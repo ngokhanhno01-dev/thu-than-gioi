@@ -70,7 +70,7 @@ function chCtx(){
   return {it:it,e:e,tiers:tiers,tier:tier,n:n,sid:sid,have:cnt(sid),rbHave:rbHave,rbLim:rbLim,rb:rb,tkHave:tkHave,tk:S.tk&&tkHave>0,rate:LT.rateAt(e,rb),tt:root.TTGTIEN?TTGTIEN.get('tt'):0};}
 function chInfo(X){
   if(!X)return '<div class="lt-em">Chạm nút <b>Chọn Trang Bị</b> bên dưới để chọn món cần cường hóa.<br><br>Rồi chạm Đá Cường Hóa, Đá Ngũ Sắc, Vé Bảo Hộ trong túi để đặt vào vòng.</div>';
-  var it=X.it,h='<div class="lt-nm" style="color:'+qcol(it.q)+'">'+esc(it.ten)+'</div><div class="lt-sm">Bộ '+esc(LT.setName(it.z))+' · mặc từ cấp '+LT.zbStart(it.z)+'</div>',cur=LT.lines(it),nx,i;
+  var it=X.it,h='<div class="lt-nm" style="color:'+qcol(it.q)+'">'+esc(it.ten)+'</div><div class="lt-sm">Bộ '+esc(LT.setName(it.z))+' · mặc từ cấp '+LT.capMac(it.z)+'</div>',cur=LT.lines(it),nx,i;
   if(X.maxed){h+='<div class="lt-lv">Đã đạt <b>+'+LT.ENH.MAX+'</b> (tối đa)</div>';cur.forEach(function(l){h+='<div class="lt-ln"><span>'+LT.STATS[l[0]].n+'</span><b>'+fmt(l[0],l[1])+'</b></div>';});return h;}
   nx=LT.lines(it,X.e+1);h+='<div class="lt-lv">+'+X.e+' → <b>+'+(X.e+1)+'</b></div>';
   for(i=0;i<cur.length;i++)h+='<div class="lt-ln"><span>'+LT.STATS[cur[i][0]].n+'</span><b>'+fmt(cur[i][0],cur[i][1])+' → <i>'+fmt(cur[i][0],nx[i][1])+'</i></b></div>';

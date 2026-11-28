@@ -53,6 +53,8 @@ function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 function r1(x){return Math.round(x*10)/10;}
 function zbStart(z){return z===0?1:Math.ceil(z*100/NZ)+1;}   /* cấp bắt đầu của vùng (khớp VAN_KIEP_ZONE_BOUNDS của main, 100 cấp / 17 vùng) */
 function zbEnd(z){return z===NZ-1?100:Math.ceil((z+1)*100/NZ);}
+/* CẤP YÊU CẦU ĐỂ MẶC = cấp đầu của vùng (quái vùng z: cấp z*15+1..z*15+17, trần thú 270). zbStart/zbEnd ở trên chỉ còn dùng để tính chỉ số trang bị + tỉ lệ rơi, KHÔNG dùng để chặn mặc */
+function capMac(z){return z*15+1;}
 function zoneName(z){return ZN[z]?ZN[z][0]:'?';}
 function zoneCol(z){var Q=root.TTG_QUAI_MAIN,i,zz;if(Q)for(i=0;i<Q.zones.length;i++){zz=Q.zones[i];if(zz.slug===ZN[z][1]&&zz.quai[0])return zz.quai[0].mauNhan||zz.quai[0].mauChuDao||'#ffd24a';}return '#ffd24a';}
 function setName(z){return (root.TTGBO&&TTGBO.SETS&&TTGBO.SETS[z]&&TTGBO.SETS[z].ten)||('Bộ '+(z+1));}
@@ -97,8 +99,8 @@ function pickKeys(excl,n){var pool=Object.keys(STATS).filter(function(k){return 
 function roll(z,s,q){var L=pickKeys(PIECE[s].main,EQ.LINES).map(function(k){return [k,Math.round((EQ.ROLL[0]+Math.random()*(EQ.ROLL[1]-EQ.ROLL[0]))*1000)/1000];});return {z:z,s:s,q:q,e:0,L:L,v:3};}   /* v:3 = dòng theo khóa chỉ số demo + ô theo bố cục mới (xem migrate) */
 /* các trường hiển thị của 1 món (tên, ảnh, mô tả, ô, bộ, cấp mặc) - dựng lại mỗi lần đổi cấp cường hóa */
 function decor(it){var P=PIECE[it.s];
-  return {id:'eq-'+it.z+'-'+P.k,ten:'['+QN[it.q]+'] '+P.n+' '+zoneName(it.z)+(it.e?' +'+it.e:''),img:eqImg(it.z,it.s),slot:P.slot,bo:it.z,lv:zbStart(it.z),
-    mo:'Bộ '+setName(it.z)+' · mặc từ cấp '+zbStart(it.z)+' · '+lines(it).map(lineTxt).join(' · ')};}
+  return {id:'eq-'+it.z+'-'+P.k,ten:'['+QN[it.q]+'] '+P.n+' '+zoneName(it.z)+(it.e?' +'+it.e:''),img:eqImg(it.z,it.s),slot:P.slot,bo:it.z,lv:capMac(it.z),
+    mo:'Bộ '+setName(it.z)+' · mặc từ cấp '+capMac(it.z)+' · '+lines(it).map(lineTxt).join(' · ')};}
 /* tổng chỉ số của món ĐANG MẶC (khóa của main) */
 function tong(){var T={},k;for(k in STATS)T[k]=0;
   try{(root.TTGTB&&TTGTB.dangMac?TTGTB.dangMac():[]).forEach(function(it){if(it&&it.z!=null&&it.L&&PIECE[it.s])lines(it).forEach(function(l){T[l[0]]=r1((T[l[0]]||0)+l[1]);});});}catch(e){}
@@ -117,6 +119,8 @@ function migrate(){if(!root.TTGTB||!TTGTB.list||!TTGTB.update)return 0;var n=0;
     var seen={},main=PIECE[it.s].main,L=it.L||[];
     if(it.v!==2){L=[];(it.L||[]).forEach(function(l){var k=OLD2NEW.hasOwnProperty(l[0])?OLD2NEW[l[0]]:l[0];if(!STATS[k]||k===main||seen[k])return;seen[k]=1;L.push([k,l[1]]);});}
     var t=Object.assign({},it,{L:L,v:3}),p=decor(t);p.L=L;p.v=3;TTGTB.update(it.uid,p);n++;});
+  /* món đã có từ trước: cập nhật cấp yêu cầu mới */
+  TTGTB.list().forEach(function(it){if(it.z==null||!PIECE[it.s]||it.lv===capMac(it.z))return;var p=decor(it);TTGTB.update(it.uid,{lv:p.lv,mo:p.mo});n++;});
   if(n&&TTGTB.fixEq)TTGTB.fixEq();
   return n;}
 /* ===================== RÈN (fgDo) ===================== */
@@ -189,8 +193,9 @@ function nhanTest(){if(!root.TTGBALO)return null;var z,s,n,t;
   return {lan:TEST_LAN,da:TEST_DA,ve:TEST_VE,ngusac:TEST_NS,tt:TEST_TT};}
 regItems();
 try{migrate();}catch(e){}
+try{if(root.TTGTB&&TTGTB.kiemCap)TTGTB.kiemCap();}catch(e){}   /* vào game: gỡ món vượt cấp thú đang ra trận (sau khi đã cập nhật cấp mới) */
 root.TTGLT={ZN:ZN,PIECE:PIECE,CATN:CATN,QN:QN,QC:QC,QB:QB,EQ:EQ,STATS:STATS,ENH:{MAX:EQ.MAX,RATE:ENH_RATE,DROP_FROM:ENH_DROP_FROM,RB_PCT:ENH_RB_PCT,TIER_MAX:ENH_TIER_MAX},
   need:need,ids:ids,check:check,ren:ren,cuongHoa:cuongHoa,tierOf:tierOf,enhNeed:enhNeed,rateAt:rateAt,rbMax:rbMax,resolve:resolve,tierZones:tierZones,
   lines:lines,lineTxt:lineTxt,mainRange:mainRange,decor:decor,tong:tong,apDung:apDung,rates:rates,roiDo:roiDo,taoMon:taoMon,moTa:moTa,
-  zoneName:zoneName,zoneCol:zoneCol,setName:setName,zbStart:zbStart,eqImg:eqImg,itemImg:itemImg,regItems:regItems,migrate:migrate,nhanTest:nhanTest,demo:demo};
+  zoneName:zoneName,zoneCol:zoneCol,setName:setName,zbStart:zbStart,capMac:capMac,eqImg:eqImg,itemImg:itemImg,regItems:regItems,migrate:migrate,nhanTest:nhanTest,demo:demo};
 })(typeof window!=='undefined'?window:globalThis);

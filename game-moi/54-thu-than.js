@@ -85,7 +85,8 @@ function demoData(){
 }
 if(demo){thus=demoData();}
 else{try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))thus=v.filter(function(t){return t&&t.uid;});rt=localStorage.getItem(KRT)||null;}catch(e){}}
-function save(){if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(thus));if(rt)localStorage.setItem(KRT,rt);else localStorage.removeItem(KRT);}catch(e){}}
+function save(){if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(thus));if(rt)localStorage.setItem(KRT,rt);else localStorage.removeItem(KRT);}catch(e){}
+  try{if(window.TTGTB&&TTGTB.kiemCap)TTGTB.kiemCap();}catch(e){}}   /* đổi thú ra trận / tái sinh / đổi cấp -> gỡ trang bị vượt cấp (55-trang-bi.js) */
 function byUid(u){for(var i=0;i<thus.length;i++)if(thus[i].uid===u)return thus[i];return null;}
 if(rt&&!byUid(rt))rt=null;
 function info(t){return (window.THU_MOI&&THU_MOI.byId&&THU_MOI.byId[t.id])||null;}

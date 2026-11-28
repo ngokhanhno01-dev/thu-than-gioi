@@ -284,9 +284,16 @@ function loop(ts){if(!isOpen){raf=0;return;}drawPet(ts);raf=requestAnimationFram
 function open(){if(!root)build();multi=false;picks={};csOpen=false;E.cs.classList.remove('on');render();renderItems();isOpen=true;openAt=performance.now();root.classList.add('on');unit();sizeCv();fitName();if(!raf)raf=requestAnimationFrame(loop);}
 function close(){if(!root)return;isOpen=false;multi=false;picks={};csOpen=false;if(E.cs)E.cs.classList.remove('on');root.classList.remove('on');}
 
+/* TỰ VĂNG ĐỒ: món đang mặc có cấp yêu cầu cao hơn cấp thú ra trận thì về túi trang bị. Gọi mỗi khi dữ liệu thú đổi (54: save) và lúc vào game (73) */
+function kiemCap(){var rt=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null;if(!rt)return 0;
+  var lp=Math.max(1,Math.floor(rt.lv||1)),n=0,ten='';
+  Object.keys(eq).forEach(function(k){var t=byUid(eq[k]);if(t&&!isNv(t)&&t.lv>lp){delete eq[k];n++;ten=t.ten;}});
+  if(n){save();if(isOpen)renderItems();var tb=n===1?'Không đủ cấp: '+ten+' đã về túi trang bị':'Không đủ cấp: '+n+' trang bị đã về túi';
+    setTimeout(function(){try{toast(tb);}catch(e){}},350);}   /* trễ một chút để không bị thông báo khác đè */
+  return n;}
 function setBo(on){}   /* giữ lại cho tương thích: nút đổi Trang Bị/Tháo Trang Bị nay tự theo món đang chọn */
 function apiMacVao(u){var t=byUid(u);if(!t||!(t.slot>=0&&t.slot<8))return false;eq[t.slot]=t.uid;save();if(isOpen)renderItems();return true;}   /* mang 1 món vào ô của nó (món cũ ở ô đó về túi) */
 function apiThao(u){var f=false;for(var k in eq)if(eq[k]===u){delete eq[k];f=true;}if(f){save();if(isOpen)renderItems();}return f;}
 function apiVut(u){var t=byUid(u);if(!t)return false;items=items.filter(function(x){return x.uid!==u;});for(var k in eq)if(eq[k]===u)delete eq[k];delete picks[u];if(sel===u)sel=null;save();if(isOpen)renderItems();return true;}   /* xóa hẳn khỏi kho (khung Nhân Vật dùng cho danh hiệu / khung UI) */
-window.TTGTB={macVao:apiMacVao,thao:apiThao,vut:apiVut,isMac:isEq,isNv:isNv,fixEq:fixEq,open:open,close:close,isOpen:function(){return isOpen;},setBo:setBo,addItem:addItem,get:getItem,update:updItem,list:function(){return items.slice();},equipped:function(){return Object.assign({},eq);},dangMac:function(){var o=[];for(var k in eq){var t=byUid(eq[k]);if(t)o.push(t);}return o;}};   /* dangMac: danh sách món ĐANG MẶC (đọc trường bo = số vùng 0..16 của bộ, dùng cho luật bộ trang bị trong trận: 70-bo-trang-bi.js) */
+window.TTGTB={kiemCap:kiemCap,macVao:apiMacVao,thao:apiThao,vut:apiVut,isMac:isEq,isNv:isNv,fixEq:fixEq,open:open,close:close,isOpen:function(){return isOpen;},setBo:setBo,addItem:addItem,get:getItem,update:updItem,list:function(){return items.slice();},equipped:function(){return Object.assign({},eq);},dangMac:function(){var o=[];for(var k in eq){var t=byUid(eq[k]);if(t)o.push(t);}return o;}};   /* dangMac: danh sách món ĐANG MẶC (đọc trường bo = số vùng 0..16 của bộ, dùng cho luật bộ trang bị trong trận: 70-bo-trang-bi.js) */
 })();
