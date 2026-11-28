@@ -8,7 +8,7 @@
   var CFG = {
     tiLe: 10,   /* % rơi gốc */
     toiDa: 5,
-    /* YÊU CẦU cho lần tái sinh thứ 1..5: nl = số lượng MỖI loại trong 3 nguyên liệu; tt = Tinh Thạch; tl = % thành công (tl TẠM, theo THIET_KE_TAI_SINH.md) */
+    /* THẤT BẠI (chốt 29/11/2026): GIỮ THÚ, chỉ mất nguyên liệu + Tinh Thạch. YÊU CẦU cho lần tái sinh thứ 1..5: nl = số lượng MỖI loại trong 3 nguyên liệu; tt = Tinh Thạch; tl = % thành công (tl TẠM, theo THIET_KE_TAI_SINH.md) */
     can: [
       { nl: 3, tt: 10000, tl: 80 }, { nl: 5, tt: 20000, tl: 65 }, { nl: 8, tt: 35000, tl: 50 },
       { nl: 12, tt: 60000, tl: 35 }, { nl: 20, tt: 100000, tl: 20 }
@@ -102,7 +102,7 @@
     if (c) {
       var tt = root.TTGTIEN ? root.TTGTIEN.get('tt') : 0;
       h += '<div>Tinh Thạch<br><b style="color:' + (tt >= c.tt ? '#7dffa8' : '#ff8a8a') + '">' + so(tt) + ' / ' + so(c.tt) + '</b></div>' +
-        '<div>Thành công: <b>' + c.tl + '%</b><br><span style="color:#ff8a8a;font-size:.85em">Thất bại sẽ mất thú</span></div>';
+        '<div>Thành công: <b>' + c.tl + '%</b><br><span style="color:#ff8a8a;font-size:.85em">Thất bại: mất nguyên liệu + Tinh Thạch, giữ thú</span></div>';
     } else h += '<div><b>Đã tái sinh tối đa</b></div>';
     EL.tt.innerHTML = h;
   }

@@ -7,7 +7,7 @@ Trạng thái (28/11/2026): **mục 3 và 4 ĐÃ làm vào game. Tái sinh (mụ
 - Thú phải lên **V3** mới được tái sinh.
 - Thành công: thú về **V1, cấp 1**. Gốc mới = **chỉ số V3 ở cấp 1** (không tính trang bị, không tính phần tăng do cấp).
 - **Nhân dồn** qua mỗi lần. Tối đa **5 lần**.
-- **Thất bại: mất thú.**
+- **Thất bại: giữ thú**, chỉ mất nguyên liệu và Tinh Thạch (đổi ngày 29/11/2026, thay cho luật mất thú). Chỉ số và số lần tái sinh giữ nguyên.
 - **Không có bùa hộ mệnh.** Muốn mạnh phải liều.
 
 Mỗi lần tái sinh, gốc được nhân: máu, công, thủ x1,8; tốc độ x1,2; may mắn x2,2.
@@ -54,7 +54,7 @@ Tỉ lệ nhân may mắn (tối đa x3). Nút Tái Sinh trong khung mới báo 
 | Tỉ lệ mỗi lần | 80% | 65% | 50% | 35% | 20% |
 | Đi từ đầu tới lần này | 80% | 52% | 26% | 9,1% | 1,82% |
 
-Trung bình khoảng 55 thú liều tới cùng mới được 1 con tái sinh 5.
+Vì thất bại không mất thú, thú nào cũng có thể lên tái sinh 5 nếu đủ nguyên liệu để thử lại. Trung bình cả 5 lần tốn khoảng 162 mỗi loại nguyên liệu và khoảng 785.000 Tinh Thạch (theo bảng ở mục Bước 2).
 
 ## 3. Bỏ hệ số vùng trong chỉ số (ĐÃ làm)
 
