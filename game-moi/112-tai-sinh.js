@@ -100,6 +100,7 @@
         var H = root.TTGTHU, tenT = H.ten ? H.ten(t) : (t.ten || t.id), tu = Math.min(3, Math.max(1, t.tien | 0 || 1));
         if (typeof tenT !== 'string') tenT = t.ten || t.id || '';
         var anhTruoc = H.anh ? H.anh(t) : '', anhSau = H.anh ? H.anh(Object.assign({}, t, { tien: 1 })) : '';
+        var lanThu = Math.min(CFG.toiDa, Math.max(0, t.taiSinh | 0) + 1);
         var k = thucHien(t.uid);
         veLai();
         if (k.err) { hoi('<p>' + esc(k.err) + '</p>', [['Đóng']]); return; }
@@ -107,7 +108,7 @@
           if (k.ok) hoi('<b style="color:#7dffa8">Tái sinh thành công!</b><p>Lần ' + k.lan + '/' + CFG.toiDa + '. Thú đã về V1, cấp 1.</p>', [['Đóng']]);
           else hoi('<b style="color:#ff8a8a">Tái sinh thất bại</b><p>Thú vẫn giữ nguyên. Nguyên liệu và Tinh Thạch đã mất.</p>', [['Đóng']]);
         };
-        if (root.TTGTSFX && root.TTGTSFX.play) root.TTGTSFX.play({ egg: (root.TTGTSFX.eggUrl ? root.TTGTSFX.eggUrl(t) : ''), before: anhTruoc, after: anhSau, ok: !!k.ok, ten: tenT, from: tu, lan: k.lan || 0, toiDa: CFG.toiDa }, veLai);
+        if (root.TTGTSFX && root.TTGTSFX.play) root.TTGTSFX.play({ mau: lanThu, egg: (root.TTGTSFX.eggUrl ? root.TTGTSFX.eggUrl(t) : ''), before: anhTruoc, after: anhSau, ok: !!k.ok, ten: tenT, from: tu, lan: k.lan || 0, toiDa: CFG.toiDa }, veLai);
         else ketQua();
       }]]);
   }
@@ -253,5 +254,5 @@
   root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
 
   /* nạp hiệu ứng (113-hieu-ung-tai-sinh.js) nếu index.html chưa nạp; không có thì dùng bảng kết quả cũ */
-  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js?v=2'; D.head.appendChild(sc); }
+  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js?v=3'; D.head.appendChild(sc); }
 })(typeof window !== 'undefined' ? window : globalThis);
