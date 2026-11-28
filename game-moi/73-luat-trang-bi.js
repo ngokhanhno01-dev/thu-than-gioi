@@ -53,8 +53,12 @@ function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 function r1(x){return Math.round(x*10)/10;}
 function zbStart(z){return z===0?1:Math.ceil(z*100/NZ)+1;}   /* cấp bắt đầu của vùng (khớp VAN_KIEP_ZONE_BOUNDS của main, 100 cấp / 17 vùng) */
 function zbEnd(z){return z===NZ-1?100:Math.ceil((z+1)*100/NZ);}
-/* CẤP YÊU CẦU ĐỂ MẶC = cấp đầu của vùng (quái vùng z: cấp z*15+1..z*15+17, trần thú 270). zbStart/zbEnd ở trên chỉ còn dùng để tính chỉ số trang bị + tỉ lệ rơi, KHÔNG dùng để chặn mặc */
-function capMac(z){return z*15+1;}
+/* CẤP YÊU CẦU ĐỂ MẶC = cấp đầu của vùng THEO THỨ TỰ BẢN ĐỒ HIỆN TẠI (quái vùng thứ v: cấp v*15+1..v*15+17). Thứ tự này KHÁC thứ tự bộ đồ trong ZN.
+   9 vùng đầu đang có trong game; các bộ chưa có bản đồ xếp tiếp phía sau. Thủy Nguyệt Cảnh chưa có bộ trang bị nhưng vẫn chiếm 1 bậc.
+   zbStart/zbEnd ở trên chỉ còn dùng để tính chỉ số trang bị + tỉ lệ rơi, KHÔNG dùng để chặn mặc */
+var THU_TU_VUNG=['tuyet-nguyen','suong-coc','van-dao','phong-nguyen','loi-vuc','nguyet-cung','thuy-nguyet-canh','xich-hoa-dia','thanh-lam',
+  'duong-son','huyen-uyen','kim-khoang','ngoc-dong','hac-am-lam','tu-tinh-hai','thien-khong','linh-hoa-vien','than-dien'];
+function capMac(z){return THU_TU_VUNG.indexOf(ZN[z][1])*15+1;}
 function zoneName(z){return ZN[z]?ZN[z][0]:'?';}
 function zoneCol(z){var Q=root.TTG_QUAI_MAIN,i,zz;if(Q)for(i=0;i<Q.zones.length;i++){zz=Q.zones[i];if(zz.slug===ZN[z][1]&&zz.quai[0])return zz.quai[0].mauNhan||zz.quai[0].mauChuDao||'#ffd24a';}return '#ffd24a';}
 function setName(z){return (root.TTGBO&&TTGBO.SETS&&TTGBO.SETS[z]&&TTGBO.SETS[z].ten)||('Bộ '+(z+1));}
