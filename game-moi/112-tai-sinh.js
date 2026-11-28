@@ -1,8 +1,9 @@
 /* ===== 112-tai-sinh.js (TTGTAISINH): 3 NGUYÊN LIỆU TÁI SINH + MÀN TÁI SINH (29/11/2026) =====
    Icon (81-nut-moi.js), khung, 3 item, đường rơi và tái sinh thật (luật: THIET_KE_TAI_SINH.md).
    RƠI: giết boss THÚ HOANG (source 'demo', boss, không phải boss Thần) đúng vùng, CFG.tiLe %, nhân may mắn như các đồ rơi khác (tối đa x3). Bắt thú không rơi.
-   Khung: game-moi/khung-tai-sinh.webp (1672x941, nền trong suốt; nút X và nút Tái Sinh vẽ sẵn, code chỉ đặt vùng bấm trong suốt). 3 ô dấu +, khung giữa, lưới balo cuộn: xem phần MÀN TÁI SINH. Nút Tái Sinh: kiểm tra điều kiện -> bảng xác nhận -> thucHien().
+   Khung: game-moi/khung-tai-sinh.webp (1672x941, nền trong suốt; nút X và nút Tái Sinh vẽ sẵn, code chỉ đặt vùng bấm trong suốt). 3 ô dấu +, khung giữa, lưới balo cuộn: xem phần MÀN TÁI SINH. Nút Tái Sinh: kiểm tra điều kiện -> bảng xác nhận -> thucHien() -> HIỆU ỨNG (113-hieu-ung-tai-sinh.js, tự nạp ở cuối file này) -> kết quả.
    Bảng giữa (29/11/2026): table-layout cố định 3 cột (tên | Trước | Sau), hiện đủ 5 chỉ số trước và sau tái sinh, không bị cắt chữ.
+   Hiệu ứng (29/11/2026): kết quả tính trước bằng thucHien rồi mới trình chiếu; có hiệu ứng thì chữ kết quả nằm trong hiệu ứng, không hiện thêm bảng; không nạp được 113 thì quay về bảng kết quả cũ.
    API: TTGTAISINH.roiDo(enemy, mm[, rng]) -> [{id,q}] đã cộng Balo | .open() | .close() | .isOpen() | .CFG */
 (function (root) {
   'use strict';
@@ -95,11 +96,19 @@
     hoi('<b>Xác nhận Tái Sinh?</b><p>Thành công <b>' + c.tl + '%</b>: thú về <b>V1, cấp 1</b> với chỉ số gốc mới.</p>' +
       '<p>Thất bại: giữ nguyên thú.</p><p>Dù thành hay bại đều mất <b>' + c.nl + '</b> mỗi loại nguyên liệu và <b>' + so(c.tt) + '</b> Tinh Thạch.</p>',
       [['Huỷ'], ['Tái Sinh', function () {
+        /* lấy ảnh/tên TRƯỚC khi tái sinh (sau đó thú đã về V1) */
+        var H = root.TTGTHU, tenT = H.ten ? H.ten(t) : (t.ten || t.id), tu = Math.min(3, Math.max(1, t.tien | 0 || 1));
+        if (typeof tenT !== 'string') tenT = t.ten || t.id || '';
+        var anhTruoc = H.anh ? H.anh(t) : '', anhSau = H.anh ? H.anh(Object.assign({}, t, { tien: 1 })) : '';
         var k = thucHien(t.uid);
         veLai();
-        if (k.err) hoi('<p>' + esc(k.err) + '</p>', [['Đóng']]);
-        else if (k.ok) hoi('<b style="color:#7dffa8">Tái sinh thành công!</b><p>Lần ' + k.lan + '/' + CFG.toiDa + '. Thú đã về V1, cấp 1.</p>', [['Đóng']]);
-        else hoi('<b style="color:#ff8a8a">Tái sinh thất bại</b><p>Thú vẫn giữ nguyên. Nguyên liệu và Tinh Thạch đã mất.</p>', [['Đóng']]);
+        if (k.err) { hoi('<p>' + esc(k.err) + '</p>', [['Đóng']]); return; }
+        var ketQua = function () {
+          if (k.ok) hoi('<b style="color:#7dffa8">Tái sinh thành công!</b><p>Lần ' + k.lan + '/' + CFG.toiDa + '. Thú đã về V1, cấp 1.</p>', [['Đóng']]);
+          else hoi('<b style="color:#ff8a8a">Tái sinh thất bại</b><p>Thú vẫn giữ nguyên. Nguyên liệu và Tinh Thạch đã mất.</p>', [['Đóng']]);
+        };
+        if (root.TTGTSFX && root.TTGTSFX.play) root.TTGTSFX.play({ before: anhTruoc, after: anhSau, ok: !!k.ok, ten: tenT, from: tu, lan: k.lan || 0, toiDa: CFG.toiDa }, veLai);
+        else ketQua();
       }]]);
   }
   /* bảng hỏi / báo kết quả phủ lên khung. nut = [[chữ, hàm?]]. Bấm nút nào cũng đóng bảng trước (chống bấm 2 lần) */
@@ -229,12 +238,20 @@
   function close() { dongHoi(); if (ov) ov.style.display = 'none'; clearTimeout(hen); }
 
   /* NÚT TEST ẨN (menu ẩn chữ "Danh Vọng"): mỗi lần bấm tặng đủ nguyên liệu + Tinh Thạch cho cả 5 lần tái sinh. Xóa khi ra bản thật. */
-  if (root.TTGNV && root.TTGNV.add) root.TTGNV.add({ id: 'ts-test', dev: true, ten: 'NL Tái Sinh +25', onTap: function () {
-    if (!root.TTGBALO || !root.TTGTIEN) return;
-    ['ts-hat-giong', 'ts-suoi-bat-tu', 'ts-niet-ban'].forEach(function (id) { root.TTGBALO.add(id, 25); });
-    root.TTGTIEN.add('tt', 120000);
-    var b = root.TTGBAO || root.TTGTBAO;
-    if (b && b.toast) b.toast('TEST: +25 mỗi nguyên liệu Tái Sinh, +120.000 Tinh Thạch', 2200);
-  } });
+  if (root.TTGNV && root.TTGNV.add) {
+    root.TTGNV.add({ id: 'ts-test', dev: true, ten: 'NL Tái Sinh +25', onTap: function () {
+      if (!root.TTGBALO || !root.TTGTIEN) return;
+      ['ts-hat-giong', 'ts-suoi-bat-tu', 'ts-niet-ban'].forEach(function (id) { root.TTGBALO.add(id, 25); });
+      root.TTGTIEN.add('tt', 120000);
+      var b = root.TTGBAO || root.TTGTBAO;
+      if (b && b.toast) b.toast('TEST: +25 mỗi nguyên liệu Tái Sinh, +120.000 Tinh Thạch', 2200);
+    } });
+    /* 2 nút xem thử hiệu ứng với thú đang ra trận (không đổi dữ liệu, không trừ gì). Xóa khi ra bản thật. */
+    root.TTGNV.add({ id: 'ts-fx-ok', dev: true, ten: 'Xem FX Tái Sinh: thành công', onTap: function () { if (root.TTGTSFX) root.TTGTSFX.test(true); else bao('Hiệu ứng chưa tải xong'); } });
+    root.TTGNV.add({ id: 'ts-fx-bad', dev: true, ten: 'Xem FX Tái Sinh: thất bại', onTap: function () { if (root.TTGTSFX) root.TTGTSFX.test(false); else bao('Hiệu ứng chưa tải xong'); } });
+  }
   root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
+
+  /* nạp hiệu ứng (113-hieu-ung-tai-sinh.js) nếu index.html chưa nạp; không có thì dùng bảng kết quả cũ */
+  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js'; D.head.appendChild(sc); }
 })(typeof window !== 'undefined' ? window : globalThis);
