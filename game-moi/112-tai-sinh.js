@@ -2,6 +2,7 @@
    Icon (81-nut-moi.js), khung, 3 item, đường rơi và tái sinh thật (luật: THIET_KE_TAI_SINH.md).
    RƠI: giết boss THÚ HOANG (source 'demo', boss, không phải boss Thần) đúng vùng, CFG.tiLe %, nhân may mắn như các đồ rơi khác (tối đa x3). Bắt thú không rơi.
    Khung: game-moi/khung-tai-sinh.webp (1672x941, nền trong suốt; nút X và nút Tái Sinh vẽ sẵn, code chỉ đặt vùng bấm trong suốt). 3 ô dấu +, khung giữa, lưới balo cuộn: xem phần MÀN TÁI SINH. Nút Tái Sinh: kiểm tra điều kiện -> bảng xác nhận -> thucHien().
+   Bảng giữa (29/11/2026): table-layout cố định 3 cột (tên | Trước | Sau), hiện đủ 5 chỉ số trước và sau tái sinh, không bị cắt chữ.
    API: TTGTAISINH.roiDo(enemy, mm[, rng]) -> [{id,q}] đã cộng Balo | .open() | .close() | .isOpen() | .CFG */
 (function (root) {
   'use strict';
@@ -42,11 +43,11 @@
 
   /* ----- DỮ LIỆU HIỂN THỊ ----- */
   var CHI_SO = [['hp', 'Máu'], ['tc', 'Tấn công'], ['pt', 'Phòng thủ'], ['td', 'Tốc độ'], ['mm', 'May mắn']];
-  /* xemTruoc(thú): {nay, sau, lan, can}. nay = chỉ số gốc hiện tại; sau = V3 cấp 1 (TTGCS.tinh đã tự nhân dồn theo t.taiSinh). Chưa tính trang bị */
+  /* xemTruoc(thú): {nay, sau, lan, can}. nay = chỉ số hiện tại (đúng V/cấp đang có); sau = V1 cấp 1 SAU khi tái sinh (taiSinh + 1, TTGCS.tinh tự nhân dồn). Chưa tính trang bị */
   function xemTruoc(t) {
     var G = root.TTGCS, lan = Math.max(0, t.taiSinh | 0);
     function tinh(o) { return G.tinh(Object.assign({}, t, o)); }
-    var nay = tinh({}), sau = tinh({ lv: 1, tien: 3 });
+    var nay = tinh({}), sau = tinh({ lv: 1, tien: 1, taiSinh: lan + 1 });
     return { nay: nay, sau: sau, lan: lan, can: lan < CFG.toiDa ? CFG.can[lan] : null };
   }
   /* thieu(thú): danh sách điều kiện còn thiếu ([] = đủ) */
@@ -128,14 +129,16 @@
     var w = x1 - x0 + 1, h = y1 - y0 + 1, s = Math.min(184 / w, 184 / h);
     g.imageSmoothingEnabled = true; g.drawImage(c, x0, y0, w, h, 96 - w * s / 2, 190 - h * s, w * s, h * s);
   }
+  /* BẢNG GIỮA: 3 cột cố định (tên | Trước | Sau), đủ 5 chỉ số trước và sau tái sinh */
   function veThongTin(t) {
     if (!t) { EL.tt.innerHTML = '<div></div><div>Chưa có thú ra trận.<br>Hãy đưa 1 thú ra trận ở <b>Linh Thú</b>.</div><div></div>'; return; }
     var v = xemTruoc(t), ten = root.TTGTHU.ten ? root.TTGTHU.ten(t) : (t.ten || t.id), c = v.can;
     if (typeof ten !== 'string') ten = t.ten || t.id;
     var h = '<div><b>' + esc(ten) + '</b><br>Rank ' + esc(t.bac || '') + ' · Tái sinh ' + v.lan + '/' + CFG.toiDa + '</div>';
-    h += '<table><tr><td></td><td>V' + (t.tien || 1) + ' · cấp ' + (t.lv || 1) + '</td><td class="moi">' + (c ? 'Sau: cấp 1' : '') + '</td></tr>';
+    h += '<table><colgroup><col style="width:31%"><col style="width:34.5%"><col style="width:34.5%"></colgroup>' +
+      '<tr class="dau"><td></td><td>Trước<br>V' + (t.tien || 1) + ' cấp ' + (t.lv || 1) + '</td><td class="moi">' + (c ? 'Sau<br>V1 cấp 1' : '') + '</td></tr>';
     CHI_SO.forEach(function (s) { h += '<tr><td>' + s[1] + '</td><td>' + so(v.nay[s[0]]) + '</td><td class="moi">' + (c ? so(v.sau[s[0]]) : '-') + '</td></tr>'; });
-    h += '</table><div style="font-size:.78em;color:#9fb2e8">Sau tái sinh về V1 cấp 1. Chưa tính trang bị.</div>';
+    h += '</table><div style="font-size:.78em;color:#9fb2e8">Chưa tính trang bị.</div>';
     if (c) {
       var tt = root.TTGTIEN ? root.TTGTIEN.get('tt') : 0;
       h += '<div>Tinh Thạch<br><b style="color:' + (tt >= c.tt ? '#7dffa8' : '#ff8a8a') + '">' + so(tt) + ' / ' + so(c.tt) + '</b></div>' +
@@ -182,8 +185,13 @@
       '#ts-ov .ts-o img{position:absolute;left:13%;top:10%;width:74%;height:68%;object-fit:contain}' +
       '#ts-ov .ts-o span{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:bold 1em/1 sans-serif;color:#7dffa8;text-shadow:0 0 3px #000,0 0 3px #000}' +
       '#ts-ov .ts-o.thieu img{filter:grayscale(.8) brightness(.65)}#ts-ov .ts-o.thieu span{color:#ff8a8a}' +
-      '#ts-ov .ts-tt{position:absolute;overflow:hidden;box-sizing:border-box;padding:.3em .5em;color:#e8ecff;font:1em/1.35 "Noto Serif",Georgia,serif;text-align:center;display:flex;flex-direction:column;justify-content:space-between}' +
-      '#ts-ov .ts-tt b{color:#ffe9a8}#ts-ov .ts-tt table{width:100%;border-collapse:collapse;font-size:.92em}#ts-ov .ts-tt td{padding:.12em 0;text-align:right;white-space:nowrap}#ts-ov .ts-tt td:first-child{text-align:left;color:#9fb2e8}#ts-ov .ts-tt .moi{color:#7dffa8;font-weight:bold}' +
+      '#ts-ov .ts-tt{position:absolute;overflow:hidden;box-sizing:border-box;padding:.3em .35em;color:#e8ecff;font:1em/1.35 "Noto Serif",Georgia,serif;text-align:center;display:flex;flex-direction:column;justify-content:space-between}' +
+      '#ts-ov .ts-tt b{color:#ffe9a8}' +
+      '#ts-ov .ts-tt table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.8em}' +
+      '#ts-ov .ts-tt td{padding:.14em 0;text-align:right;white-space:nowrap;overflow:hidden}' +
+      '#ts-ov .ts-tt td:first-child{text-align:left;color:#9fb2e8}' +
+      '#ts-ov .ts-tt .moi{color:#7dffa8;font-weight:bold}' +
+      '#ts-ov .ts-tt .dau td{text-align:center;font-size:.92em;line-height:1.25;padding-bottom:.3em;border-bottom:1px solid rgba(159,178,232,.35);color:#cfd8ff;font-weight:normal}#ts-ov .ts-tt .dau td.moi{color:#7dffa8;font-weight:bold}' +
       '#ts-ov .ts-bl{position:absolute;background:#1b2d4b;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}#ts-ov .ts-bl::-webkit-scrollbar{display:none}' +
       '#ts-ov .ts-hoi{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,4,18,.6);color:#e8ecff;font-family:"Noto Serif",Georgia,serif;text-align:center}' +
       '#ts-ov .ts-hoi>div{width:52%;padding:.9em 1em;background:#0e1e68;border:2px solid #ffd76a;border-radius:.7em;font-size:1.2em;line-height:1.35}#ts-ov .ts-hoi b{color:#ffe9a8}#ts-ov .ts-hoi p{margin:.45em 0}' +
