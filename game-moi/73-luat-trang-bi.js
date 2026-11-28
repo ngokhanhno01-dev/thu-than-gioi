@@ -39,7 +39,7 @@ var W={hp:14,tc:14,pt:14,td:12,mm:4,                                       /* tr
   xg:6,khu:7,kdb:6,kc:6,kne:5,klk:4,khutm:4,khm:4,kpd:4};
 var REFK={hp:'hp',tc:'tc',pt:'pt',td:'td'};   /* chỉ số 'f' tính theo chỉ số thú nào */
 /* Giá rèn theo vùng z (0..16): boss = Tinh Hoa, main = nguyên liệu chính của ô, shared = Linh Cốt, xu = Tinh Thạch */
-function need(z){return {boss:1+Math.floor(z/6),main:5+Math.floor(z/4),shared:3+Math.floor(z/5),xu:40*(z+1)};}
+function need(g){var z=viTri(g);return {boss:1+Math.floor(z/6),main:5+Math.floor(z/4),shared:3+Math.floor(z/5),xu:40*(z+1)};}
 /* Cường hóa (48-enh-ui.js, 46-enh-items.js) */
 var ENH_TIERS=[[1,4],[5,7],[8,10],[11,13],[14,16]],ENH_TIER_MAX=6;
 var ENH_RATE=[95,90,85,75,65,55,45,35,25,15],ENH_STONE_QTY=[1,1,2,2,3,3,4,4,5,5],ENH_XU_BASE=200,ENH_DROP_FROM=4,ENH_RB_PCT=5;
@@ -52,13 +52,15 @@ var TIER_NORMAL={E:0,D:1,C:1,B:2,A:2,S:3,SS:3,SR:3},TIER_BOSS={E:0,D:0,C:0,B:1,A
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 function r1(x){return Math.round(x*10)/10;}
 function zbStart(z){return z===0?1:Math.ceil(z*100/NZ)+1;}   /* cấp bắt đầu của vùng (khớp VAN_KIEP_ZONE_BOUNDS của main, 100 cấp / 17 vùng) */
-function zbEnd(z){return z===NZ-1?100:Math.ceil((z+1)*100/NZ);}
+function zbEnd(z){return Math.ceil((z+1)*100/NZ);}
 /* CẤP YÊU CẦU ĐỂ MẶC = cấp đầu của vùng THEO THỨ TỰ BẢN ĐỒ HIỆN TẠI (quái vùng thứ v: cấp v*15+1..v*15+17). Thứ tự này KHÁC thứ tự bộ đồ trong ZN.
    9 vùng đầu đang có trong game; các bộ chưa có bản đồ xếp tiếp phía sau. Thủy Nguyệt Cảnh chưa có bộ trang bị nhưng vẫn chiếm 1 bậc.
    zbStart/zbEnd ở trên chỉ còn dùng để tính chỉ số trang bị + tỉ lệ rơi, KHÔNG dùng để chặn mặc */
 var THU_TU_VUNG=['tuyet-nguyen','suong-coc','van-dao','phong-nguyen','loi-vuc','nguyet-cung','thuy-nguyet-canh','xich-hoa-dia','thanh-lam',
   'duong-son','huyen-uyen','kim-khoang','ngoc-dong','hac-am-lam','tu-tinh-hai','thien-khong','linh-hoa-vien','than-dien'];
-function capMac(z){return THU_TU_VUNG.indexOf(ZN[z][1])*15+1;}
+function viTri(z){return THU_TU_VUNG.indexOf(ZN[z][1]);}   /* bộ đồ số z -> vị trí vùng trên bản đồ (0..17) */
+function boTaiVung(p){for(var i=0;i<NZ;i++)if(ZN[i][1]===THU_TU_VUNG[p])return i;return -1;}   /* vị trí vùng (enemy.vung) -> bộ đồ; -1 = vùng chưa có bộ đồ */
+function capMac(z){return viTri(z)*15+1;}
 function zoneName(z){return ZN[z]?ZN[z][0]:'?';}
 function zoneCol(z){var Q=root.TTG_QUAI_MAIN,i,zz;if(Q)for(i=0;i<Q.zones.length;i++){zz=Q.zones[i];if(zz.slug===ZN[z][1]&&zz.quai[0])return zz.quai[0].mauNhan||zz.quai[0].mauChuDao||'#ffd24a';}return '#ffd24a';}
 function setName(z){return (root.TTGBO&&TTGBO.SETS&&TTGBO.SETS[z]&&TTGBO.SETS[z].ten)||('Bộ '+(z+1));}
@@ -72,7 +74,7 @@ function itemImg(id){var c=root.TTGBALO&&TTGBALO.CAT[id];return c&&c.img||'';}
 function zoneMobs(z){var Q=root.TTG_QUAI_MAIN,i,out={normal:[],boss:null};if(!Q)return out;
   for(i=0;i<Q.zones.length;i++)if(Q.zones[i].slug===ZN[z][1]){Q.zones[i].quai.forEach(function(q){if(q.boss)out.boss=q;else out.normal.push(q);});out.normal.sort(function(a,b){return a.thuTuTrongVung-b.thuTuTrongVung;});}
   return out;}
-function tierZones(t){var all=t>=ENH_TIER_MAX,a=all?1:ENH_TIERS[t-1][0],b=all?NZ:ENH_TIERS[t-1][1],o=[],v;for(v=a;v<=b;v++)o.push(v+'. '+zoneName(v-1));return o.join(' · ');}
+function tierZones(t){var all=t>=ENH_TIER_MAX,a=all?1:ENH_TIERS[t-1][0],b=all?THU_TU_VUNG.length:ENH_TIERS[t-1][1],o=[],v,g;for(v=a;v<=b;v++){g=boTaiVung(v-1);if(g>=0)o.push(v+'. '+zoneName(g));}return o.join(' · ');}
 function regItems(){
   if(!root.TTGBALO)return;var o={},z,s,Z,M;
   for(z=0;z<NZ;z++){Z=ZN[z];M=zoneMobs(z);
@@ -88,9 +90,9 @@ function regItems(){
   TTGBALO.reg(o);}
 /* ===================== TRANG BỊ: chỉ số ===================== */
 /* chỉ số thú điển hình của vùng z (cấp giữa vùng) để tính chỉ số cố định của trang bị */
-function refStat(z,k){var C=root.TTGCS&&TTGCS.CFG,goc=(C&&C.goc)||{hp:150,tc:40,pt:30,td:40},hc=(C&&C.hsCap)||{hp:.07,tc:.07,pt:.07,td:.02},hz=(C&&C.hsVungMoiZ!=null)?C.hsVungMoiZ:.3,lv=(zbStart(z)+zbEnd(z))/2;
+function refStat(z,k){var C=root.TTGCS&&TTGCS.CFG,goc=(C&&C.goc)||{hp:150,tc:40,pt:30,td:40},hc=(C&&C.hsCap)||{hp:.07,tc:.07,pt:.07,td:.02},hz=(C&&C.hsVungMoiZ!=null)?C.hsVungMoiZ:.3,p=viTri(z),lv=(zbStart(p)+zbEnd(p))/2;
   return (goc[k]||0)*(1+(hc[k]||0)*(lv-1))*(1+hz*z);}
-function val(z,k,q,r,b,e){var d=STATS[k],pct=b*(1+z*EQ.ZSTEP)*(1+QB[q])*r*(1+EQ.GAIN*(e||0));
+function val(z,k,q,r,b,e){var d=STATS[k],pct=b*(1+viTri(z)*EQ.ZSTEP)*(1+QB[q])*r*(1+EQ.GAIN*(e||0));
   return d.t==='f'?Math.max(1,Math.round(refStat(z,REFK[k])*pct/100)):Math.round(pct*10)/10;}
 /* mọi dòng của 1 món = [chỉ số mặc định] + [2 dòng bốc]; tính lại mỗi lần từ z/q/roll/cấp. Trả [[k,giá trị],...] */
 function lines(it,e){e=e==null?(it.e||0):e;var m=PIECE[it.s],out=[[m.main,val(it.z,m.main,it.q,1,m.b,e)]];
@@ -124,7 +126,7 @@ function migrate(){if(!root.TTGTB||!TTGTB.list||!TTGTB.update)return 0;var n=0;
     if(it.v!==2){L=[];(it.L||[]).forEach(function(l){var k=OLD2NEW.hasOwnProperty(l[0])?OLD2NEW[l[0]]:l[0];if(!STATS[k]||k===main||seen[k])return;seen[k]=1;L.push([k,l[1]]);});}
     var t=Object.assign({},it,{L:L,v:3}),p=decor(t);p.L=L;p.v=3;TTGTB.update(it.uid,p);n++;});
   /* món đã có từ trước: cập nhật cấp yêu cầu mới */
-  TTGTB.list().forEach(function(it){if(it.z==null||!PIECE[it.s]||it.lv===capMac(it.z))return;var p=decor(it);TTGTB.update(it.uid,{lv:p.lv,mo:p.mo});n++;});
+  TTGTB.list().forEach(function(it){if(it.z==null||!ZN[it.z]||!PIECE[it.s]||!it.L)return;var p=decor(it);if(it.lv===p.lv&&it.mo===p.mo)return;TTGTB.update(it.uid,{lv:p.lv,mo:p.mo});n++;});   /* cấp mặc + mô tả chỉ số */
   if(n&&TTGTB.fixEq)TTGTB.fixEq();
   return n;}
 /* ===================== RÈN (fgDo) ===================== */
@@ -146,10 +148,11 @@ function taoMon(z,s,q){
   if(!root.TTGTB||!(z>=0&&z<NZ))return {err:'Chưa nạp đủ hệ thống'};
   if(TTGTB.list().length>=EQ.BAG)return {err:'Kho trang bị đã đầy ('+EQ.BAG+' ô)'};
   s=(s==null)?Math.floor(Math.random()*PIECE.length):s;q=(q==null)?pickW(QW):q;if(!PIECE[s]||!(q>=0&&q<QN.length))return {err:'Sai ô hoặc phẩm'};
-  var it=roll(z,s,q),t=Object.assign({},it,decor(it)),uid=TTGTB.addItem(t);
+  var g=boTaiVung(z);if(g<0)return {err:'vùng này chưa có bộ trang bị'};
+  var it=roll(g,s,q),t=Object.assign({},it,decor(it)),uid=TTGTB.addItem(t);
   return uid?{uid:uid,item:TTGTB.get(uid),q:q,s:s}:{err:'Không thêm được trang bị'};}
 /* ===================== CƯỜNG HÓA (48-enh-ui.js) ===================== */
-function tierOf(z){var v=z+1,i;for(i=0;i<ENH_TIERS.length;i++)if(v>=ENH_TIERS[i][0]&&v<=ENH_TIERS[i][1])return [i+1,ENH_TIER_MAX];return [ENH_TIER_MAX];}
+function tierOf(z){var v=viTri(z)+1,i;for(i=0;i<ENH_TIERS.length;i++)if(v>=ENH_TIERS[i][0]&&v<=ENH_TIERS[i][1])return [i+1,ENH_TIER_MAX];return [ENH_TIER_MAX];}
 function enhNeed(e){return {stone:ENH_STONE_QTY[e],xu:ENH_XU_BASE*(e+1)};}
 function rateAt(e,rb){return Math.min(100,ENH_RATE[e]+ENH_RB_PCT*(rb||0));}
 function rbMax(e){return Math.max(0,Math.ceil((100-ENH_RATE[e])/ENH_RB_PCT));}
@@ -169,11 +172,12 @@ function cuongHoa(uid,o){o=o||{};
   return {ok:r.ok,saved:r.saved,e:e,e2:r.e2,rate:rate,rb:rb,need:n,tier:tier,item:TTGTB.get(uid)};}
 /* ===================== RƠI ĐỒ (dropRates + enhDropRates) ===================== */
 function rates(enemy,bonus){bonus=bonus||1;var out=[];if(!enemy||enemy.source!=='main')return out;
-  var z=clamp(Math.floor(+enemy.vung||0),0,NZ-1),boss=!!enemy.boss,rec=enemy.record||{},slot=boss?-1:clamp((rec.thuTuTrongVung||1)-1,0,4),
+  var z=clamp(Math.floor(+enemy.vung||0),0,THU_TU_VUNG.length-1),g=boTaiVung(z),boss=!!enemy.boss,rec=enemy.record||{},slot=boss?-1:clamp((rec.thuTuTrongVung||1)-1,0,4),
     off=clamp(Math.floor((+enemy.lv||1)-zbStart(z)),0,5),bac=enemy.bac||'C',
-    ti=boss?(TIER_BOSS[bac]!=null?TIER_BOSS[bac]:0):(TIER_NORMAL[bac]!=null?TIER_NORMAL[bac]:1),tm=boss?DROP_TIER_BOSS[ti]:DROP_TIER_NORMAL[ti],v=z+1,t;
-  if(boss)out.push({id:bossId(z),p:Math.min(95,DROP_BOSS_MAT*DROP_LV[off]*tm*bonus),q:[ti>=2?2:1,ti>=2?2:1]});
-  else out.push({id:matId(z,slot),p:Math.min(95,DROP_MAT[slot]*DROP_LV[off]*tm*bonus),q:[1,1]});
+    ti=boss?(TIER_BOSS[bac]!=null?TIER_BOSS[bac]:0):(TIER_NORMAL[bac]!=null?TIER_NORMAL[bac]:1),tm=boss?DROP_TIER_BOSS[ti]:DROP_TIER_NORMAL[ti],v=Math.min(17,z+1),t;
+  if(g<0){}   /* vùng chưa có bộ đồ (Thủy Nguyệt Cảnh): chỉ rơi đá cường hóa */
+  else if(boss)out.push({id:bossId(g),p:Math.min(95,DROP_BOSS_MAT*DROP_LV[off]*tm*bonus),q:[ti>=2?2:1,ti>=2?2:1]});
+  else out.push({id:matId(g,slot),p:Math.min(95,DROP_MAT[slot]*DROP_LV[off]*tm*bonus),q:[1,1]});
   var base=boss?ENH_DROP.boss:ENH_DROP.mob[ti],q=boss?ENH_DROP.bossQty:ENH_DROP.mobQty;
   for(t=1;t<=ENH_TIERS.length;t++)if(v>=ENH_TIERS[t-1][0]&&v<=ENH_TIERS[t-1][1])out.push({id:'da_ch'+t,p:Math.min(95,base*bonus),q:q});
   if(v>=ENH_DROP.t6Zones[0]&&v<=ENH_DROP.t6Zones[1])out.push({id:'da_ch'+ENH_TIER_MAX,p:Math.min(95,base*((boss&&v===ENH_DROP.t6BossZone)?1:ENH_DROP.t6Mul)*bonus),q:q});
