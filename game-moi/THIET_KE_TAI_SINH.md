@@ -41,20 +41,22 @@ Tỉ lệ nhân may mắn (tối đa x3). Nút Tái Sinh trong khung mới báo 
 
 | Lần | Mỗi loại trong 3 nguyên liệu | Tinh Thạch |
 |---|---|---|
-| 1 | 3 | 10.000 |
-| 2 | 5 | 20.000 |
-| 3 | 8 | 35.000 |
-| 4 | 12 | 60.000 |
-| 5 | 20 | 100.000 |
+| 1 | 2 | 5.000 |
+| 2 | 3 | 10.000 |
+| 3 | 4 | 20.000 |
+| 4 | 6 | 30.000 |
+| 5 | 8 | 50.000 |
 
-## 2. Tỉ lệ thành công (TẠM ĐỀ XUẤT, chờ chốt)
+**Bước 3 ĐÃ làm (29/11/2026): tái sinh thật** (bảng xác nhận, `TTGTAISINH.thucHien`, `TTGTHU.taiSinh`, `thu.taiSinh` được tính trong `TTGCS.tinh`). Tỉ lệ 80/65/50/35/20% đã chốt. Chưa đòi cấp tối thiểu.
+
+## 2. Tỉ lệ thành công (đã chốt)
 
 | Lần | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Tỉ lệ mỗi lần | 80% | 65% | 50% | 35% | 20% |
 | Đi từ đầu tới lần này | 80% | 52% | 26% | 9,1% | 1,82% |
 
-Vì thất bại không mất thú, thú nào cũng có thể lên tái sinh 5 nếu đủ nguyên liệu để thử lại. Trung bình cả 5 lần tốn khoảng 162 mỗi loại nguyên liệu và khoảng 785.000 Tinh Thạch (theo bảng ở mục Bước 2).
+Vì thất bại không mất thú, thú nào cũng có thể lên tái sinh 5 nếu đủ nguyên liệu để thử lại. Trung bình cả 5 lần tốn khoảng 72 mỗi loại nguyên liệu và khoảng 397.000 Tinh Thạch (theo bảng ở mục Bước 2).
 
 ## 3. Bỏ hệ số vùng trong chỉ số (ĐÃ làm)
 

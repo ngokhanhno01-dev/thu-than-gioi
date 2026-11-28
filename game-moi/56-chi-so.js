@@ -192,6 +192,9 @@ function tinh(thu,ctx){
     if(thu.boss===true&&CFG.hsBossLoai[thu.id]){var hbl=CFG.hsBossLoai[thu.id];['hp','tc','pt','td'].forEach(function(k){base[k]*=hbl;});}   /* x2 (Đế Giang) lúc ĐÁNH boss: boss vùng 18 x2 */
     if(thu.boss===true&&CFG.hsBossHp[thu.id])base.hp*=CFG.hsBossHp[thu.id];   /* máu riêng boss Thần (xem hsBossHp) */
     base.mm=b.mm*CFG.hsTien.mm[tien-1];     /* mm: không theo cấp, không theo bậc */
+    /* TÁI SINH (thu.taiSinh = số lần, 112-tai-sinh.js): mỗi lần NHÂN DỒN hệ số V3 so với V1 (hp,tc,pt x1,8; td x1,2; mm x2,2). Tính từ số lần, không lưu chỉ số đã làm tròn */
+    var ts=clamp(Math.floor(thu.taiSinh||0),0,5);
+    if(ts>0)CHINH.forEach(function(k){var h=CFG.hsTien[k];base[k]*=Math.pow(h[2]/h[0],ts);});
   }
   var mod={};
   ((ctx&&ctx.mod)||[]).forEach(function(m){mod[m.stat]=(mod[m.stat]||0)+(m.pct||0);});

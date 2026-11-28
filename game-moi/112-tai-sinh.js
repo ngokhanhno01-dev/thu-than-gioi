@@ -1,17 +1,17 @@
 /* ===== 112-tai-sinh.js (TTGTAISINH): 3 NGUYÊN LIỆU TÁI SINH + MÀN TÁI SINH (29/11/2026) =====
-   BƯỚC 1: mới có icon (81-nut-moi.js), khung, 3 item và đường rơi. LUẬT TÁI SINH CHƯA LÀM (xem THIET_KE_TAI_SINH.md).
+   Icon (81-nut-moi.js), khung, 3 item, đường rơi và tái sinh thật (luật: THIET_KE_TAI_SINH.md).
    RƠI: giết boss THÚ HOANG (source 'demo', boss, không phải boss Thần) đúng vùng, CFG.tiLe %, nhân may mắn như các đồ rơi khác (tối đa x3). Bắt thú không rơi.
-   Khung: game-moi/khung-tai-sinh.webp (1672x941, nền trong suốt; nút X và nút Tái Sinh vẽ sẵn, code chỉ đặt vùng bấm trong suốt). 3 ô dấu +, khung giữa, lưới balo cuộn: xem phần MÀN TÁI SINH. Nút Tái Sinh mới kiểm tra điều kiện, CHƯA thực hiện tái sinh.
+   Khung: game-moi/khung-tai-sinh.webp (1672x941, nền trong suốt; nút X và nút Tái Sinh vẽ sẵn, code chỉ đặt vùng bấm trong suốt). 3 ô dấu +, khung giữa, lưới balo cuộn: xem phần MÀN TÁI SINH. Nút Tái Sinh: kiểm tra điều kiện -> bảng xác nhận -> thucHien().
    API: TTGTAISINH.roiDo(enemy, mm[, rng]) -> [{id,q}] đã cộng Balo | .open() | .close() | .isOpen() | .CFG */
 (function (root) {
   'use strict';
   var CFG = {
     tiLe: 10,   /* % rơi gốc */
     toiDa: 5,
-    /* THẤT BẠI (chốt 29/11/2026): GIỮ THÚ, chỉ mất nguyên liệu + Tinh Thạch. YÊU CẦU cho lần tái sinh thứ 1..5: nl = số lượng MỖI loại trong 3 nguyên liệu; tt = Tinh Thạch; tl = % thành công (tl TẠM, theo THIET_KE_TAI_SINH.md) */
+    /* THẤT BẠI (chốt 29/11/2026): GIỮ THÚ, chỉ mất nguyên liệu + Tinh Thạch. YÊU CẦU cho lần tái sinh thứ 1..5: nl = số lượng MỖI loại trong 3 nguyên liệu; tt = Tinh Thạch; tl = % thành công (bảng nhẹ, chốt 29/11/2026) */
     can: [
-      { nl: 3, tt: 10000, tl: 80 }, { nl: 5, tt: 20000, tl: 65 }, { nl: 8, tt: 35000, tl: 50 },
-      { nl: 12, tt: 60000, tl: 35 }, { nl: 20, tt: 100000, tl: 20 }
+      { nl: 2, tt: 5000, tl: 80 }, { nl: 3, tt: 10000, tl: 65 }, { nl: 4, tt: 20000, tl: 50 },
+      { nl: 6, tt: 30000, tl: 35 }, { nl: 8, tt: 50000, tl: 20 }
     ],
     roi: [      /* {vung: z trong code, id vật phẩm} */
       { vung: 8, id: 'ts-hat-giong' },     /* Thanh Lâm */
@@ -42,15 +42,11 @@
 
   /* ----- DỮ LIỆU HIỂN THỊ ----- */
   var CHI_SO = [['hp', 'Máu'], ['tc', 'Tấn công'], ['pt', 'Phòng thủ'], ['td', 'Tốc độ'], ['mm', 'May mắn']];
-  /* xemTruoc(thú): {nay, sau, lan, can}. nay = chỉ số gốc hiện tại; sau = V3 cấp 1, nhân dồn theo số lần đã tái sinh (t.taiSinh). Chưa tính trang bị */
+  /* xemTruoc(thú): {nay, sau, lan, can}. nay = chỉ số gốc hiện tại; sau = V3 cấp 1 (TTGCS.tinh đã tự nhân dồn theo t.taiSinh). Chưa tính trang bị */
   function xemTruoc(t) {
     var G = root.TTGCS, lan = Math.max(0, t.taiSinh | 0);
     function tinh(o) { return G.tinh(Object.assign({}, t, o)); }
     var nay = tinh({}), sau = tinh({ lv: 1, tien: 3 });
-    if (lan > 0) {
-      var a = tinh({ lv: 1, tien: 1 }), b = tinh({ lv: 1, tien: 3 });
-      CHI_SO.forEach(function (c) { if (a[c[0]]) sau[c[0]] = Math.round(sau[c[0]] * Math.pow(b[c[0]] / a[c[0]], lan)); });
-    }
     return { nay: nay, sau: sau, lan: lan, can: lan < CFG.toiDa ? CFG.can[lan] : null };
   }
   /* thieu(thú): danh sách điều kiện còn thiếu ([] = đủ) */
@@ -58,10 +54,27 @@
     var lan = Math.max(0, t.taiSinh | 0), c = CFG.can[lan], r = [];
     if (lan >= CFG.toiDa || !c) return ['Đã tái sinh tối đa'];
     if ((t.tien | 0) < 3) r.push('thú phải đạt V3');
+    if (t.chiso && Object.keys(t.chiso).some(function (k) { return t.chiso[k] > 0; })) r.push('thú mẫu không tái sinh được');
     CFG.roi.forEach(function (d) { var h = root.TTGBALO.count(d.id); if (h < c.nl) r.push(ITEM[d.id].ten + ' ' + h + '/' + c.nl); });
     var tt = root.TTGTIEN ? root.TTGTIEN.get('tt') : 0;
     if (tt < c.tt) r.push('Tinh Thạch');
     return r;
+  }
+
+  /* thucHien(uid[, rng]): tái sinh thật cho thú ĐANG RA TRẬN (phải đúng uid đã xác nhận). Trừ nguyên liệu + Tinh Thạch dù thành hay bại.
+     Trả {ok:true,lan} | {that:true,tl} (giữ nguyên thú) | {err} (không trừ gì) */
+  function thucHien(uid, rng) {
+    var t = root.TTGTHU && root.TTGTHU.getRaTran ? root.TTGTHU.getRaTran() : null;
+    if (!t || t.uid !== uid) return { err: 'Thú ra trận đã thay đổi' };
+    if (!root.TTGTIEN || !root.TTGTHU.taiSinh) return { err: 'Game chưa tải xong, hãy mở lại' };
+    var r = thieu(t);
+    if (r.length) return { err: 'Chưa đủ: ' + r.join(', ') };
+    var c = CFG.can[Math.max(0, t.taiSinh | 0)];
+    var thanh = (rng || Math.random)() * 100 < c.tl, lan = null;
+    if (thanh) { lan = root.TTGTHU.taiSinh(uid); if (lan == null) return { err: 'Không tìm thấy thú' }; }
+    CFG.roi.forEach(function (d) { root.TTGBALO.add(d.id, -c.nl); });
+    root.TTGTIEN.add('tt', -c.tt);
+    return thanh ? { ok: true, lan: lan } : { that: true, tl: c.tl };
   }
 
   /* ----- MÀN TÁI SINH ----- */
@@ -76,7 +89,31 @@
     e.stopPropagation();
     var t = thuRaTran(); if (!t) { bao('Chưa có thú ra trận'); return; }
     var r = thieu(t);
-    bao(r.length ? 'Chưa đủ: ' + r.join(', ') : 'Đã đủ điều kiện. Chức năng Tái Sinh sắp ra mắt');
+    if (r.length) { bao('Chưa đủ: ' + r.join(', ')); return; }
+    var c = CFG.can[Math.max(0, t.taiSinh | 0)];
+    hoi('<b>Xác nhận Tái Sinh?</b><p>Thành công <b>' + c.tl + '%</b>: thú về <b>V1, cấp 1</b> với chỉ số gốc mới.</p>' +
+      '<p>Thất bại: giữ nguyên thú.</p><p>Dù thành hay bại đều mất <b>' + c.nl + '</b> mỗi loại nguyên liệu và <b>' + so(c.tt) + '</b> Tinh Thạch.</p>',
+      [['Huỷ'], ['Tái Sinh', function () {
+        var k = thucHien(t.uid);
+        veLai();
+        if (k.err) hoi('<p>' + esc(k.err) + '</p>', [['Đóng']]);
+        else if (k.ok) hoi('<b style="color:#7dffa8">Tái sinh thành công!</b><p>Lần ' + k.lan + '/' + CFG.toiDa + '. Thú đã về V1, cấp 1.</p>', [['Đóng']]);
+        else hoi('<b style="color:#ff8a8a">Tái sinh thất bại</b><p>Thú vẫn giữ nguyên. Nguyên liệu và Tinh Thạch đã mất.</p>', [['Đóng']]);
+      }]]);
+  }
+  /* bảng hỏi / báo kết quả phủ lên khung. nut = [[chữ, hàm?]]. Bấm nút nào cũng đóng bảng trước (chống bấm 2 lần) */
+  function dongHoi() { if (EL.hoi && EL.hoi.parentNode) EL.hoi.parentNode.removeChild(EL.hoi); EL.hoi = null; }
+  function hoi(html, nut) {
+    dongHoi();
+    var n = D.createElement('div'); n.className = 'ts-hoi';
+    var h = D.createElement('div'); h.innerHTML = html; n.appendChild(h);
+    var hang = D.createElement('div'); hang.className = 'ts-hang'; h.appendChild(hang);
+    nut.forEach(function (x) {
+      var b = D.createElement('button'); b.type = 'button'; b.textContent = x[0];
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (EL.hoi !== n) return; dongHoi(); if (x[1]) x[1](); });
+      hang.appendChild(b);
+    });
+    EL.hoi = n; EL.fr.appendChild(n);
   }
   /* thú trên bệ: cắt sát viền rồi phóng vừa ô, chân chạm đáy. Ảnh chưa nạp xong thì thử lại */
   function vePet(t, lan) {
@@ -148,6 +185,9 @@
       '#ts-ov .ts-tt{position:absolute;overflow:hidden;box-sizing:border-box;padding:.3em .5em;color:#e8ecff;font:1em/1.35 "Noto Serif",Georgia,serif;text-align:center;display:flex;flex-direction:column;justify-content:space-between}' +
       '#ts-ov .ts-tt b{color:#ffe9a8}#ts-ov .ts-tt table{width:100%;border-collapse:collapse;font-size:.92em}#ts-ov .ts-tt td{padding:.12em 0;text-align:right;white-space:nowrap}#ts-ov .ts-tt td:first-child{text-align:left;color:#9fb2e8}#ts-ov .ts-tt .moi{color:#7dffa8;font-weight:bold}' +
       '#ts-ov .ts-bl{position:absolute;background:#1b2d4b;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}#ts-ov .ts-bl::-webkit-scrollbar{display:none}' +
+      '#ts-ov .ts-hoi{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,4,18,.6);color:#e8ecff;font-family:"Noto Serif",Georgia,serif;text-align:center}' +
+      '#ts-ov .ts-hoi>div{width:52%;padding:.9em 1em;background:#0e1e68;border:2px solid #ffd76a;border-radius:.7em;font-size:1.2em;line-height:1.35}#ts-ov .ts-hoi b{color:#ffe9a8}#ts-ov .ts-hoi p{margin:.45em 0}' +
+      '#ts-ov .ts-hang{display:flex;justify-content:center;gap:1em;margin-top:.7em}#ts-ov .ts-hoi button{position:static;min-width:6.5em;padding:.5em 1em;border:1px solid #ffd76a;border-radius:.5em;background:#8a2a18;color:#fff;font:bold 1em "Noto Serif",Georgia,serif}#ts-ov .ts-hoi button:first-child{background:#23306e}' +
       '#ts-ov .ts-luoi{display:grid;grid-template-columns:repeat(4,1fr);gap:.36em .32em}' +
       '#ts-ov .ts-bl button{position:relative;touch-action:pan-y;aspect-ratio:109/111;background:url(game-moi/icon-ts/ts-o.png) 0 0/100% 100% no-repeat}' +
       '#ts-ov .ts-bl img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;pointer-events:none}' +
@@ -178,7 +218,7 @@
   }
   function isOpen() { return !!ov && ov.style.display === 'flex'; }
   function open() { if (!ov) build(); ov.style.display = 'flex'; coChu(); veLai(); EL.bl.scrollTop = 0; }
-  function close() { if (ov) ov.style.display = 'none'; clearTimeout(hen); }
+  function close() { dongHoi(); if (ov) ov.style.display = 'none'; clearTimeout(hen); }
 
-  root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
+  root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
 })(typeof window !== 'undefined' ? window : globalThis);
