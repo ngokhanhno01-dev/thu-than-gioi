@@ -37,6 +37,16 @@ Lưu ý khi code:
 
 Tỉ lệ nhân may mắn (tối đa x3). Nút Tái Sinh trong khung mới báo "sắp ra mắt".
 
+### Bước 2 ĐÃ làm: giao diện (chưa thực hiện tái sinh)
+
+| Lần | Mỗi loại trong 3 nguyên liệu | Tinh Thạch |
+|---|---|---|
+| 1 | 3 | 10.000 |
+| 2 | 5 | 20.000 |
+| 3 | 8 | 35.000 |
+| 4 | 12 | 60.000 |
+| 5 | 20 | 100.000 |
+
 ## 2. Tỉ lệ thành công (TẠM ĐỀ XUẤT, chờ chốt)
 
 | Lần | 1 | 2 | 3 | 4 | 5 |
