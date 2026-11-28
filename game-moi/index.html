@@ -262,6 +262,7 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/81-nut-moi.js?v=10"></script>
 <script src="game-moi/108-do-giam.js?v=7"></script>
 <script src="game-moi/112-tai-sinh.js?v=7"></script>
+<script src="game-moi/114-sen-aura.js"></script>
 <script src="game-moi/109-nhiem-vu.js?v=5"></script>
 <script src="game-moi/111-cham-do.js?v=1"></script>
 <script src="game-moi/85-cua-hang.js?v=11"></script>
@@ -1244,6 +1245,8 @@ function petSanh(ts){var x0=Math.round(I.l+(W-I.l-I.r)/2),bob=Math.sin(ts/380)*2
  function dpS(id,b){if(!P)return dp(id,b,x,py()+bob,true);ctx.save();ctx.translate(x,py()+bob+P.y);ctx.scale(P.face*P.sx,P.sy);var ok=dp(id,b,0,0,true);ctx.restore();return ok;}
  var rt0=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,rk=rt0?(rt0.bac||'C'):null;if(rk&&!(window.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
  if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'sau');   /* vòng rune Rank dưới chân (lượt sau), đi theo thú */
+ petSanh.lan=rt0?(rt0.taiSinh|0):0;petSanh.fy=py()+bob+(P?P.y:0);   /* aura sen theo số lần Tái Sinh (114-sen-aura.js): quầng sáng + sen vẽ trước thú, hạt sáng vẽ sau thú */
+ if(window.TTGSEN)TTGSEN.draw(ctx,petSanh.lan,x,petSanh.fy,ts,128,'sau');
  petSanh.rk=rk;petSanh.x=x;/* NHỊP THỞ mượt: không làm tròn (biên độ 2 điểm game, chu kỳ ~2,4s); đổi 2 để thở mạnh/yếu */
  var rt=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,rid=rt&&rt.id,rb=rt?Math.max(1,Math.min(3,(rt.tien|0)||1)):bm;
  /* Vẽ thú ĐANG RA TRẬN (getRaTran mỗi khung hình). Ảnh chưa tải xong thì giữ thú vừa vẽ được (không chớp trống); không có thú ra trận thì dùng ID, bm như cũ. */
@@ -1336,7 +1339,7 @@ function draw(ts){fullSync();bgSync();if(window.TTGBAT&&TTGBAT.frame)TTGBAT.fram
  if(window.TTGDV&&FRM.top.img&&FRM.top.img.naturalWidth){var dvS=sTop(TH());TTGDV.draw(ctx,I.l-BG_BLEED.l*dvS,-BG_BLEED.t*dvS,dvS);}   /* ngôi sao + số Danh Vọng trong ô dưới chữ Danh Vọng (80-danh-vong.js) */
  }
  if(SCENE==='sanh'&&window.TTGTIEN)TTGTIEN.draw(ctx,fx+fw/2,I.t,fw-460);   /* khung tiền tệ: chỉ ở sảnh, giữa Danh Vọng và EXP */
- if(SCENE==='sanh'){petSanh(ts);if(window.TTGRUNE&&petSanh.rk)TTGRUNE.ring(ctx,petSanh.rk,petSanh.x,py(),ts,'truoc');if(window.TTGNVSANH&&TTGNVSANH.draw)TTGNVSANH.draw(ctx,ts,gy());/* nhân vật người chơi đứng cạnh thú (84b-nhan-vat-sanh.js) */if(window.TTGSANH&&TTGSANH.draw)TTGSANH.draw(ctx,ts);/* bong bóng emoji + khung chat của thú sảnh, vẽ sau cùng để nằm trên thú */return;}
+ if(SCENE==='sanh'){petSanh(ts);if(window.TTGRUNE&&petSanh.rk)TTGRUNE.ring(ctx,petSanh.rk,petSanh.x,py(),ts,'truoc');if(window.TTGSEN)TTGSEN.draw(ctx,petSanh.lan,petSanh.x,petSanh.fy,ts,128,'truoc');if(window.TTGNVSANH&&TTGNVSANH.draw)TTGNVSANH.draw(ctx,ts,gy());/* nhân vật người chơi đứng cạnh thú (84b-nhan-vat-sanh.js) */if(window.TTGSANH&&TTGSANH.draw)TTGSANH.draw(ctx,ts);/* bong bóng emoji + khung chat của thú sảnh, vẽ sau cùng để nằm trên thú */return;}
  if(st.skFx&&st.skFx.tm&&st.skFx.id==='tinh-ha-van-lac'&&window.TTGTinhHa){try{TTGTinhHa.under(ctx,st.skFx,ts,knGeo(st.skFx));}catch(e){window.__fxBossErr='tinh-ha-nen: '+(e&&e.message||e);}}   /* nền đen kỹ năng cảnh dài: vẽ TRƯỚC thú để thú nằm trên nền đen */
  beDraw(ts);   /* bệ đứng 2 bên (107-be-tran.js): trên nền, dưới thú */
  tlUnder(ts);   /* Thời Gian Tỉnh Lặng: nền tối + đồng hồ sau lưng, vẽ TRƯỚC thú */
