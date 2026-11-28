@@ -107,7 +107,7 @@
           if (k.ok) hoi('<b style="color:#7dffa8">Tái sinh thành công!</b><p>Lần ' + k.lan + '/' + CFG.toiDa + '. Thú đã về V1, cấp 1.</p>', [['Đóng']]);
           else hoi('<b style="color:#ff8a8a">Tái sinh thất bại</b><p>Thú vẫn giữ nguyên. Nguyên liệu và Tinh Thạch đã mất.</p>', [['Đóng']]);
         };
-        if (root.TTGTSFX && root.TTGTSFX.play) root.TTGTSFX.play({ before: anhTruoc, after: anhSau, ok: !!k.ok, ten: tenT, from: tu, lan: k.lan || 0, toiDa: CFG.toiDa }, veLai);
+        if (root.TTGTSFX && root.TTGTSFX.play) root.TTGTSFX.play({ egg: (root.TTGTSFX.eggUrl ? root.TTGTSFX.eggUrl(t) : ''), before: anhTruoc, after: anhSau, ok: !!k.ok, ten: tenT, from: tu, lan: k.lan || 0, toiDa: CFG.toiDa }, veLai);
         else ketQua();
       }]]);
   }
@@ -253,5 +253,5 @@
   root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
 
   /* nạp hiệu ứng (113-hieu-ung-tai-sinh.js) nếu index.html chưa nạp; không có thì dùng bảng kết quả cũ */
-  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js'; D.head.appendChild(sc); }
+  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js?v=2'; D.head.appendChild(sc); }
 })(typeof window !== 'undefined' ? window : globalThis);

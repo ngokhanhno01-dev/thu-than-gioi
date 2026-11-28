@@ -3,7 +3,8 @@
      THÀNH CÔNG: trứng nứt đôi bay ra 2 bên, cột sáng + tia cầu vồng, thú (V1) nở ra từ trứng, chữ "TÁI SINH THÀNH CÔNG".
      THẤT BẠI: trứng đỏ lên, rung dữ dội rồi NỔ, mảnh vỏ văng tung tóe, khói tím đỏ, màn rung, thú quay lại nguyên vẹn, chữ "TÁI SINH THẤT BẠI".
    Chạm khi đang chạy = nhảy tới lúc lóe. Chạm sau khi có kết quả = đóng (tự đóng sau 9 giây). KẾT QUẢ ĐÃ ĐƯỢC TÍNH TRƯỚC (112-tai-sinh.js), hiệu ứng chỉ trình chiếu.
-   API: TTGTSFX.play({before:'ảnh thú trước', after:'ảnh thú sau (V1)', ok:true|false, ten, from, lan, toiDa}, callback khi đóng) | .busy() | .stop() | .test(ok) (thử với thú đang ra trận, KHÔNG đổi dữ liệu)
+   TRỨNG (29/11/2026): quả trứng dùng ảnh game-moi/egg-ts/<vùng>.png (12 ảnh: 9 vùng + de-giang, chuc-long, vo-cuc), truyền qua o.egg; thiếu ảnh thì vẽ trứng cầu vồng cũ. Thất bại: trứng ngả đỏ.
+   API: TTGTSFX.play({egg:'ảnh trứng', before:'ảnh thú trước', after:'ảnh thú sau (V1)', ok:true|false, ten, from, lan, toiDa}, callback khi đóng) | .busy() | .stop() | .test(ok) (thử với thú đang ra trận, KHÔNG đổi dữ liệu)
    Chỉnh thời gian ở CF (ms). */
 (function(root){
 'use strict';
@@ -56,12 +57,16 @@ function drawEgg(g,o){
  if(o.part){g.translate(o.dx||0,o.dy||0);g.rotate(o.r2||0);
   var zz=[[-1.3*w,.02*h],[-.6*w,-.1*h],[-.2*w,.1*h],[.2*w,-.08*h],[.6*w,.1*h],[1.3*w,0]],f=o.part===1?-2*h:2*h;
   g.beginPath();g.moveTo(-1.3*w,f);for(i=0;i<zz.length;i++)g.lineTo(zz[i][0],zz[i][1]);g.lineTo(1.3*w,f);g.closePath();g.clip();}
+ var IM=o.img&&o.img.complete&&o.img.naturalWidth?o.img:null;
+ if(IM){var sz=h*2.3;g.drawImage(IM,-sz/2,-sz/2,sz,sz);
+  if(o.red>0){g.save();eggPath(g,w,h);g.clip();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,40,40,'+(0.55*o.red).toFixed(2)+')';g.fillRect(-2*h,-2*h,4*h,4*h);g.restore();}}
+ else{
  eggPath(g,w,h);
  gr=g.createRadialGradient(-w*.3,-h*.35,w*.1,0,0,h*1.15);
  gr.addColorStop(0,hsl(o.hue,92,.9?90:90));gr.addColorStop(0.55,hsl(o.hue+30,85,68));gr.addColorStop(1,hsl(o.hue+80,75,40));
- g.fillStyle=gr;g.fill();
+ g.fillStyle=gr;g.fill();}
  g.save();eggPath(g,w,h);g.clip();
- for(i=0;i<o.speck.length;i++){c=o.speck[i];g.fillStyle=hsl(o.hue+c.h,95,88,0.6);g.beginPath();g.arc(c.x*w,c.y*h,c.r*w,0,Math.PI*2);g.fill();}
+ if(!IM)for(i=0;i<o.speck.length;i++){c=o.speck[i];g.fillStyle=hsl(o.hue+c.h,95,88,0.6);g.beginPath();g.arc(c.x*w,c.y*h,c.r*w,0,Math.PI*2);g.fill();}
  if(o.crack>0){
   for(i=0;i<o.cracks.length;i++){c=o.cracks[i];n=Math.min(c.length,Math.ceil(c.length*o.crack));
    g.lineJoin='round';g.lineCap='round';
@@ -70,7 +75,7 @@ function drawEgg(g,o){
    g.globalCompositeOperation='source-over';}
  }
  g.restore();
- eggPath(g,w,h);g.strokeStyle=hsl(o.hue,80,32,0.85);g.lineWidth=2;g.stroke();
+ if(!IM){eggPath(g,w,h);g.strokeStyle=hsl(o.hue,80,32,0.85);g.lineWidth=2;g.stroke();}
  g.restore();
 }
 function makeSpeck(){var a=[],i,r,t;for(i=0;i<13;i++){r=Math.sqrt(Math.random())*0.78;t=rnd(0,Math.PI*2);a.push({x:Math.cos(t)*r*0.8,y:Math.sin(t)*r,r:rnd(0.05,0.12),h:rnd(-60,60)});}return a;}
@@ -88,6 +93,7 @@ function play(o,done){
  size();
  ia.onload=function(){fit(this);};
  ia.src=o.before||'';
+ var EGG=null;if(o.egg){EGG=new Image();EGG.src=o.egg;}
  var S={el:el,ok:ok,done:done,t0:0,last:0,raf:0,acc:0,nextChirp:300,nextTick:2600,swapped:false,skipped:false,ready:false,text:false,end:false,resize:size,
   streaks:[],sparks:[],rings:[],shards:[],speck:makeSpeck(),cracks:makeCracks(),crackSnd:0,eggSc:1,eggHue:0};
  ST=S;
@@ -135,7 +141,7 @@ function play(o,done){
     S.eggSc=esc;S.eggHue=hE;
     var eg=g.createRadialGradient(cx,cy,R*0.1,cx,cy,R*(0.8+1.5*qq));eg.addColorStop(0,hsl(hE,75,(0.18+0.5*qq)*ea));eg.addColorStop(1,hsl(hE+60,75,0));
     g.save();g.globalCompositeOperation='lighter';g.fillStyle=eg;g.fillRect(0,0,W,H);g.restore();
-    drawEgg(g,{x:cx+rnd(-jit,jit),y:cy+rnd(-jit,jit),sc:esc,rot:rot,hue:hE,crack:clamp((qq-0.2)/0.8,0,1)*(ea>=1?1:0),w:R*0.37,h:R*0.5,part:0,al:ea,speck:S.speck,cracks:S.cracks});
+    drawEgg(g,{x:cx+rnd(-jit,jit),y:cy+rnd(-jit,jit),sc:esc,rot:rot,hue:hE,crack:clamp((qq-0.2)/0.8,0,1)*(ea>=1?1:0),w:R*0.37,h:R*0.5,part:0,al:ea,speck:S.speck,cracks:S.cracks,img:EGG,red:failRed?clamp((qq-0.55)/0.45,0,1):0});
     if(qq>0&&t>=S.nextTick){blip(160+qq*260,120+qq*200,0.07,'square',0.04+qq*0.04);S.nextTick=t+300-190*qq;}
     var cs=qq>0.9?3:qq>0.6?2:qq>0.3?1:0;if(cs>S.crackSnd){S.crackSnd=cs;noise(0.12,0.1,2500);}
    }
@@ -158,7 +164,7 @@ function play(o,done){
    if(ok){
     var kk=clamp((t-CF.flash)/1000,0,1);
     if(kk<1){
-     var egp={x:cx,y:cy,sc:S.eggSc,rot:0,hue:S.eggHue,crack:1,w:R*0.37,h:R*0.5,al:1-kk,speck:S.speck,cracks:S.cracks};
+     var egp={x:cx,y:cy,sc:S.eggSc,rot:0,hue:S.eggHue,crack:1,w:R*0.37,h:R*0.5,al:1-kk,speck:S.speck,cracks:S.cracks,img:EGG};
      egp.part=1;egp.dx=-kk*R*0.8;egp.dy=-kk*R*0.9+kk*kk*R*1.2;egp.r2=-kk*1.4;drawEgg(g,egp);
      egp.part=2;egp.dx=kk*R*0.7;egp.dy=kk*R*0.2+kk*kk*R*1.6;egp.r2=kk*1.2;drawEgg(g,egp);
      g.save();g.globalCompositeOperation='lighter';var bw=R*0.9*(1-kk*0.7),bg=g.createLinearGradient(cx-bw,0,cx+bw,0);
@@ -221,8 +227,9 @@ function end(){
  if(S.done){try{S.done();}catch(e){}}}
 function stop(){end();}
 /* thử với thú đang ra trận (không đổi dữ liệu): TTGTSFX.test(true|false) */
+function eggUrl(t){try{var b=root.THU_MOI&&root.THU_MOI.byId&&root.THU_MOI.byId[t.id];if(!b)return '';var n=b.zone==='than'?b.slug:b.zone;return 'game-moi/egg-ts/'+n+'.png';}catch(e){return '';}}
 function test(ok){var t=root.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null;if(!t){console.log('[TTGTSFX] chưa có thú ra trận');return false;}
  var ten=TTGTHU.ten?TTGTHU.ten(t):'';if(typeof ten!=='string')ten=t.ten||t.id||'';
- play({before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:1})),ok:ok!==false,ten:ten,from:Math.min(3,Math.max(1,(t.tien|0)||1)),lan:(t.taiSinh|0)+1,toiDa:5});return true;}
-root.TTGTSFX={play:play,stop:stop,busy:function(){return !!ST;},test:test,CF:CF};
+ play({egg:eggUrl(t),before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:1})),ok:ok!==false,ten:ten,from:Math.min(3,Math.max(1,(t.tien|0)||1)),lan:(t.taiSinh|0)+1,toiDa:5});return true;}
+root.TTGTSFX={eggUrl:eggUrl,play:play,stop:stop,busy:function(){return !!ST;},test:test,CF:CF};
 })(typeof window!=='undefined'?window:globalThis);
