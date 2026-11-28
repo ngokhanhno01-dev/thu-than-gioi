@@ -220,5 +220,13 @@
   function open() { if (!ov) build(); ov.style.display = 'flex'; coChu(); veLai(); EL.bl.scrollTop = 0; }
   function close() { dongHoi(); if (ov) ov.style.display = 'none'; clearTimeout(hen); }
 
+  /* NÚT TEST ẨN (menu ẩn chữ "Danh Vọng"): mỗi lần bấm tặng đủ nguyên liệu + Tinh Thạch cho cả 5 lần tái sinh. Xóa khi ra bản thật. */
+  if (root.TTGNV && root.TTGNV.add) root.TTGNV.add({ id: 'ts-test', dev: true, ten: 'NL Tái Sinh +25', onTap: function () {
+    if (!root.TTGBALO || !root.TTGTIEN) return;
+    ['ts-hat-giong', 'ts-suoi-bat-tu', 'ts-niet-ban'].forEach(function (id) { root.TTGBALO.add(id, 25); });
+    root.TTGTIEN.add('tt', 120000);
+    var b = root.TTGBAO || root.TTGTBAO;
+    if (b && b.toast) b.toast('TEST: +25 mỗi nguyên liệu Tái Sinh, +120.000 Tinh Thạch', 2200);
+  } });
   root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
 })(typeof window !== 'undefined' ? window : globalThis);
