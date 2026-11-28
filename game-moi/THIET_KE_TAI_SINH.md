@@ -27,6 +27,16 @@ Lưu ý khi code:
 - Nên lưu **số lần tái sinh** (0 đến 5) trên từng con, rồi tính hệ số = hệ số V3 mũ số lần. Không lưu số đã làm tròn, để tránh sai số dồn.
 - Rank, vai trò, độ hiếm chỉ nhân **1 lần**, không nhân lại mỗi lần tái sinh.
 
+### Bước 1 ĐÃ làm (29/11/2026): icon, khung, 3 nguyên liệu (`112-tai-sinh.js`)
+
+| Nguyên liệu | Rơi từ boss thú hoang ở | Tỉ lệ gốc |
+|---|---|---|
+| Hạt Giống Sinh Mệnh | Thanh Lâm | 10% |
+| Suối Bất Tử | Thủy Nguyệt Cảnh | 10% |
+| Niết Bàn Chi Hỏa | Xích Hỏa Địa | 10% |
+
+Tỉ lệ nhân may mắn (tối đa x3). Nút Tái Sinh trong khung mới báo "sắp ra mắt".
+
 ## 2. Tỉ lệ thành công (TẠM ĐỀ XUẤT, chờ chốt)
 
 | Lần | 1 | 2 | 3 | 4 | 5 |

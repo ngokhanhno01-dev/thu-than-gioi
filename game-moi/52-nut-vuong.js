@@ -17,7 +17,7 @@ var CFG={
   fill:'col', /* 'col' = xếp theo cột (nút 2 nằm dưới nút 1) | 'row' = xếp theo hàng */
   frame:'game-moi/khung-nut.webp?v=2',
   khung:false,   /* false = nút vuông KHÔNG có khung/nền (chỉ icon + chữ; sau này thay bằng ảnh icon riêng qua o.image). true = khung vàng-xanh đêm như cũ. Chỉ nút dài (Thám hiểm, Chọn vùng) luôn dùng ảnh riêng có khung. */
-  art:{'balo':'game-moi/icon/balo.webp','thu-than':'game-moi/icon/thu-than.webp','trang-bi':'game-moi/icon/trang-bi.webp','ren':'game-moi/icon/ren.webp','cuong-hoa':'game-moi/icon/cuong-hoa.webp','dau-truong':'game-moi/icon/dau-truong.webp','boss-the-gioi':'game-moi/icon/boss-the-gioi.webp','pho-ban':'game-moi/icon/pho-ban.webp','thap-thi-luyen':'game-moi/icon/thap-thi-luyen.webp','cua-hang':'game-moi/icon/cua-hang.webp','diem-danh':'game-moi/icon/diem-danh.webp','nhiem-vu':'game-moi/icon/nhiem-vu.webp','do-giam':'game-moi/icon/do-giam.webp','nhan-vat':'game-moi/icon/nhan-vat.webp'},   /* id nút -> ảnh icon đã tách nền (có chữ tên nằm sẵn trong ảnh). Thêm icon mới: bỏ ảnh vào game-moi/icon/ rồi thêm 1 dòng ở đây. Nút có o.image thì dùng ảnh của nó. */
+  art:{'balo':'game-moi/icon/balo.webp','thu-than':'game-moi/icon/thu-than.webp','trang-bi':'game-moi/icon/trang-bi.webp','ren':'game-moi/icon/ren.webp','cuong-hoa':'game-moi/icon/cuong-hoa.webp','dau-truong':'game-moi/icon/dau-truong.webp','boss-the-gioi':'game-moi/icon/boss-the-gioi.webp','pho-ban':'game-moi/icon/pho-ban.webp','thap-thi-luyen':'game-moi/icon/thap-thi-luyen.webp','cua-hang':'game-moi/icon/cua-hang.webp','diem-danh':'game-moi/icon/diem-danh.webp','nhiem-vu':'game-moi/icon/nhiem-vu.webp','do-giam':'game-moi/icon/do-giam.webp','nhan-vat':'game-moi/icon/nhan-vat.webp','tai-sinh':'game-moi/icon/tai-sinh.webp'},   /* id nút -> ảnh icon đã tách nền (có chữ tên nằm sẵn trong ảnh). Thêm icon mới: bỏ ảnh vào game-moi/icon/ rồi thêm 1 dòng ở đây. Nút có o.image thì dùng ảnh của nó. */
   ten:{'balo':'Túi Trữ Vật','thu-than':'Linh Thú','trang-bi':'Pháp Bảo','ren':'Luyện Khí','nhan-vat':'Nhân Vật'},   /* tên hiển thị mới (aria-label); chữ trên icon do ảnh tự mang */
   heroH:90,   /* cao nút lớn giữa thanh (icon Thám hiểm) theo đơn vị game; ô trong khung dưới cao khoảng 81 (từ pixel đo được) */
   heroCy:47.6, /* tâm dọc ô trong khung dưới, tính từ mép trên khung dưới (đã đo: cách đều viền vàng trên và dưới) */
@@ -26,6 +26,7 @@ var CFG={
   bo:{
     'balo':['l',0,0],'thu-than':['l',1,0],'trang-bi':['l',2,0],
     'do-giam':['l',0,1],'cuong-hoa':['l',1,1],'ren':['l',2,1],
+    'tai-sinh':['l',3,0],
     'nhan-vat':['r',0,0],   /* icon Nhân Vật: ngoài cùng bên phải, cao 2 hàng (cỡ + offsetY ở 90-nhan-vat-bang.js). Số cột bên phải có thể LẺ (1.45 = chừa chỗ cho icon rộng 62) */
     'boss-the-gioi':['r',1.45,0],'thap-thi-luyen':['r',2.45,0],
     'cua-hang':['r',1.45,1],'diem-danh':['r',2.45,1],'nhiem-vu':['r',3.45,1]
