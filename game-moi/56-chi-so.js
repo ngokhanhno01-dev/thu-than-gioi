@@ -42,6 +42,7 @@ var CFG={
   hsExpBoss:5,hsExpThuHoang:1.3,
   hsExpVungMoiZ:0.12,                   /* EXP nhân (1 + 0,12 x vùng z): 18 vùng (z 0..17) chia đều, vùng cuối ~ x3,04 */
   hsExpBac:{E:0.8,D:0.9,C:1,B:1.15,A:1.3,S:1.6,SS:2,SR:4},   /* EXP nhân theo Rank địch */
+  tsTiLe:0.2,                           /* TÁI SINH (29/11/2026): mỗi lần tái sinh, chỉ số gốc cấp 1 tăng thêm tsTiLe x chỉ số V3 hiện tại (0,2 = 20%). Hệ số mỗi lần = 1 + tsTiLe x (V3/V1) của từng chỉ số, nhân dồn theo số lần. Trước đây là nhân nguyên V3/V1 (100%, quá mạnh) */
   chiMang:1.5                           /* nhân sát thương khi chí mạng */
 };
 
@@ -192,9 +193,9 @@ function tinh(thu,ctx){
     if(thu.boss===true&&CFG.hsBossLoai[thu.id]){var hbl=CFG.hsBossLoai[thu.id];['hp','tc','pt','td'].forEach(function(k){base[k]*=hbl;});}   /* x2 (Đế Giang) lúc ĐÁNH boss: boss vùng 18 x2 */
     if(thu.boss===true&&CFG.hsBossHp[thu.id])base.hp*=CFG.hsBossHp[thu.id];   /* máu riêng boss Thần (xem hsBossHp) */
     base.mm=b.mm*CFG.hsTien.mm[tien-1];     /* mm: không theo cấp, không theo bậc */
-    /* TÁI SINH (thu.taiSinh = số lần, 112-tai-sinh.js): mỗi lần NHÂN DỒN hệ số V3 so với V1 (hp,tc,pt x1,8; td x1,2; mm x2,2). Tính từ số lần, không lưu chỉ số đã làm tròn */
+    /* TÁI SINH (thu.taiSinh = số lần, 112-tai-sinh.js): mỗi lần chỉ cộng tsTiLe (20%) x chỉ số V3 vào gốc, tức nhân (1 + tsTiLe x V3/V1) cho từng chỉ số (hp,tc,pt x1,36; td x1,24; mm x1,44), nhân dồn theo số lần. Tính từ số lần, không lưu chỉ số đã làm tròn */
     var ts=clamp(Math.floor(thu.taiSinh||0),0,5);
-    if(ts>0)CHINH.forEach(function(k){var h=CFG.hsTien[k];base[k]*=Math.pow(h[2]/h[0],ts);});
+    if(ts>0)CHINH.forEach(function(k){var h=CFG.hsTien[k];base[k]*=Math.pow(1+CFG.tsTiLe*h[2]/h[0],ts);});
   }
   var mod={};
   ((ctx&&ctx.mod)||[]).forEach(function(m){mod[m.stat]=(mod[m.stat]||0)+(m.pct||0);});
