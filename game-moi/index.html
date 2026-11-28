@@ -261,8 +261,8 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/110-hieu-ung-tien-hoa.js?v=1"></script>
 <script src="game-moi/81-nut-moi.js?v=10"></script>
 <script src="game-moi/108-do-giam.js?v=7"></script>
-<script src="game-moi/112-tai-sinh.js?v=7"></script>
-<script src="game-moi/114-sen-aura.js?v=2"></script>
+<script src="game-moi/112-tai-sinh.js?v=8"></script>
+<script src="game-moi/116-sen-moi.js?v=1"></script>
 <script src="game-moi/109-nhiem-vu.js?v=5"></script>
 <script src="game-moi/111-cham-do.js?v=1"></script>
 <script src="game-moi/85-cua-hang.js?v=11"></script>
@@ -978,6 +978,7 @@ function pet(w,ts){var model=BATTLE?(w==='me'?BATTLE.player:BATTLE.enemy):null,b
  if(!fxb){ctx.fillStyle='rgba(0,0,10,.3)';ctx.beginPath();ctx.ellipse(x,py(),34,5,0,0,6.2832);ctx.fill();}   /* bóng chân hình bầu dục */
  var rk=model?(w==='me'?model.bac:(model.hienBac?model.bac:null)):null,rkA=(dead?.35:1)*(fxb?fxb.a:1);if(w==='me'&&rk&&!(window.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
  if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'sau',rkA);   /* vòng rune Rank: lượt sau, dưới chân */
+ if(w==='me'&&window.TTGSEN){var ln=model&&model.taiSinh!=null?(model.taiSinh|0):((window.TTGTHU&&TTGTHU.getRaTran&&(TTGTHU.getRaTran()||{}).taiSinh)|0);TTGSEN.draw(ctx,ln,x,py(),ts,128,'sau',rkA);}   /* aura sen Tái Sinh (116-sen-moi.js): 1 bông dưới chân thú trong trận */
  ctx.save();if(dead)ctx.globalAlpha=.35;
  if(fxb){ctx.globalAlpha*=fxb.a;var pyv=py()-60;ctx.translate(x+fxb.dx,pyv+fxb.dy);if(fxb.r)ctx.rotate(fxb.r);ctx.scale(fxb.s,fxb.s);ctx.translate(-x,-pyv);}
  if(w==='me'){ctx.translate(x+o,0);ctx.scale(-1,1);dp(model?model.id:ID,b,0,py()+bob);}

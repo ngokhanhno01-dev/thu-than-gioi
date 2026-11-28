@@ -4,7 +4,7 @@
      THẤT BẠI: trứng đỏ lên, rung dữ dội rồi NỔ, mảnh vỏ văng tung tóe, khói tím đỏ, màn rung, thú quay lại nguyên vẹn, chữ "TÁI SINH THẤT BẠI".
    Chạm khi đang chạy = nhảy tới lúc lóe. Chạm sau khi có kết quả = đóng (tự đóng sau 9 giây). KẾT QUẢ ĐÃ ĐƯỢC TÍNH TRƯỚC (112-tai-sinh.js), hiệu ứng chỉ trình chiếu.
    TRỨNG (29/11/2026): quả trứng dùng ảnh game-moi/egg-ts/<vùng>.png (12 ảnh: 9 vùng + de-giang, chuc-long, vo-cuc), truyền qua o.egg; thiếu ảnh thì vẽ trứng cầu vồng cũ. Thất bại: trứng ngả đỏ.
-   MÀU SEN (29/11/2026): o.mau = lần tái sinh đang làm (1..5): 1 xanh lá, 2 lam, 3 tím, 4 đỏ, 5 cầu vồng; cả quầng sáng, vòng, tia sáng đi cùng màu đó. Chỉnh màu ở MAU (độ màu 0..360).
+   SEN CẦU VỒNG (116-sen-moi.js): 8 bông sen trong hiệu ứng LUÔN là sen cầu vồng (mỗi cánh một màu), nở dần búp -> nở rộ; màu theo lần chỉ còn áp cho quầng sáng, vòng, tia sáng. (cũ) MÀU SEN (29/11/2026): o.mau = lần tái sinh đang làm (1..5): 1 xanh lá, 2 lam, 3 tím, 4 đỏ, 5 cầu vồng; cả quầng sáng, vòng, tia sáng đi cùng màu đó. Chỉnh màu ở MAU (độ màu 0..360).
    API: TTGTSFX.play({mau:1..5, egg:'ảnh trứng', before:'ảnh thú trước', after:'ảnh thú sau (V1)', ok:true|false, ten, from, lan, toiDa}, callback khi đóng) | .busy() | .stop() | .test(ok) (thử với thú đang ra trận, KHÔNG đổi dữ liệu)
    Chỉnh thời gian ở CF (ms). */
 (function(root){
@@ -140,10 +140,10 @@ function play(o,done){
    /* 8 bông sen xoay xoắn vào tâm, nở dần theo tiến độ (búp -> nở rộ); màu theo lần tái sinh */
    var fr=Math.min(5,Math.floor(chargeP*6)),sz=R*(0.30+0.12*chargeP)*1.6;
    for(i=0;i<8;i++){var ang=t/(280-120*chargeP)+i*Math.PI/4,rad=R*(1.8-0.65*chargeP)+Math.sin(t/200+i)*R*0.05,ox=cx+Math.cos(ang)*rad,oy=cy+Math.sin(ang)*rad*0.8,
-     lh=mono?base:(hue+i*45),sw=senTint(fr,lh);
+     lh=t/5+i*45,sw=null;
     g.save();g.globalCompositeOperation='lighter';
     var og=g.createRadialGradient(ox,oy,0,ox,oy,sz*0.7);og.addColorStop(0,hsl(lh,70,0.55*(0.4+chargeP*0.6)));og.addColorStop(1,hsl(lh,70,0));g.fillStyle=og;g.beginPath();g.arc(ox,oy,sz*0.7,0,Math.PI*2);g.fill();g.restore();
-    if(sw){g.save();g.globalAlpha=clamp(t/500,0,1);g.drawImage(sw,ox-sz/2,oy-sz/2,sz,sz);g.restore();}}
+    if(!(root.TTGSEN&&TTGSEN.blit&&TTGSEN.blit(g,5,chargeP*5,ox,oy,sz*1.7,clamp(t/500,0,1)))){sw=senTint(fr,lh);if(sw){g.save();g.globalAlpha=clamp(t/500,0,1);g.drawImage(sw,ox-sz/2,oy-sz/2,sz,sz);g.restore();}}}
    if(t>300){S.acc+=dt*(0.02+0.12*chargeP*chargeP);while(S.acc>=1){S.acc-=1;spawnStreak(chargeP);}
     if(t>=S.nextChirp&&t<CF.shrink){chirp(pp0);S.nextChirp=t+300-235*pp0;}}
    /* QUẢ TRỨNG */
