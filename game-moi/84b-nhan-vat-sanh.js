@@ -253,6 +253,7 @@ function drawTran(c,ts,da){
   c.imageSmoothingEnabled=true;
   var iw=img.naturalWidth||512;   /* ảnh rộng hơn 512 (vd ra-lenh có hiệu ứng lớn): vẫn đặt thân đúng chỗ cũ, phần thừa tràn sang phải */
   c.drawImage(img,0,0,iw,512,x-slide-k/2,fy+k*.03+oy-k,k*iw/512,k);
+  try{if(root.TTGDHDAU&&TTGDHDAU.ten)TTGDHDAU.ten(c,x-slide,fy+k*.03+oy-k*(1-.075),k*.1,2);}catch(eN){}   /* biệt danh nổi trên đầu (đỉnh đầu ~.075 ảnh trận) */
   c.restore();}
 /* bọc 2 hàm có sẵn để không phải sửa index.html; hàm gốc vẫn chạy đủ (chỉ thêm 1 bước phụ phía trước) */
 function hookFx(){var A=root.TTGCombatFX;if(!A||!A.drawAttack)return false;if(A.drawAttack.__nv)return true;

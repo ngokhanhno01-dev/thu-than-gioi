@@ -1317,7 +1317,7 @@ function drawPlayer(s){
   else if(!drawSprite(s,c,k))chibi(c,k);
   c.restore();
   /* danh hiệu đang mặc nổi trên đầu nhân vật khi đi thám hiểm (đỉnh đầu: phải .133 / trước .051 / sau .115) */
-  try{if(window.TTGDHDAU){var hf=st?(p.dir==='truoc'?.051:(p.dir==='sau'?.115:.133)):.051;TTGDHDAU.draw(c,p.x,p.y-bob-k+hf*k,k*1.35,1);}}catch(eT){}}
+  try{if(window.TTGDHDAU){var hf=st?(p.dir==='truoc'?.051:(p.dir==='sau'?.115:.133)):.051;var hy=p.y-bob-k+hf*k,used=TTGDHDAU.ten?TTGDHDAU.ten(c,p.x,hy,k*.15,2):0;/* biệt danh sát đầu; danh hiệu nằm TRÊN biệt danh (chừa chỗ) */TTGDHDAU.draw(c,p.x,hy,k*1.35,used+1);}}catch(eT){}}
 
 /* ---------- THÚ RA TRẬN ĐI THEO NHÂN VẬT ---------- */
 function petTheo(s,dt){
