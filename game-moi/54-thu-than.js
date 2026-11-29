@@ -120,7 +120,7 @@ var css=[
 '.tt-he span{padding:{5} {14};border-radius:{16};border:{2} solid currentColor;background:rgba(4,12,40,.82);font-family:var(--fh);font-weight:800;font-size:{23};line-height:1.1;white-space:nowrap;text-shadow:0 {1} {3} #000}',
 '.tt-hh{z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:{4};pointer-events:none}',
 '.tt-hh img{width:100%;height:auto;display:block}',
-'.tt .bt-o{position:absolute;right:2%;top:3%;width:54%;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px}',
+'.tt .bt-o{position:absolute;right:1%;top:2%;width:36%;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:0}',
 '.tt .bt-o img{position:static;width:100%;height:auto;display:block}',
 '.tt-ph{display:flex;align-items:center;justify-content:center;overflow:hidden}',
 '.tt-ph canvas.big{position:relative!important;left:auto!important;top:auto!important;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated}'   /* ghi đè luật chung canvas{position:fixed} của index.html */,

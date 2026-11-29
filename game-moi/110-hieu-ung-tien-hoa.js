@@ -113,7 +113,7 @@ function play(o,done){
   }
   /* ---- chữ kết quả ---- */
   if(t>=CF.textAt&&!S.text){S.text=true;h2.textContent=ok?'TIẾN HÓA THÀNH CÔNG':'TIẾN HÓA THẤT BẠI';
-   pp.textContent=(o.ten?o.ten+'  ':'')+(ok?'V'+o.from+' → V'+o.to:'vẫn ở V'+o.from);if(root.TTGBT&&o.thu&&o.thu.bt){pp.textContent=TTGBT.boNhan(pp.textContent);pp.insertAdjacentHTML('beforeend',' '+TTGBT.huyHieu(o.thu.bt,'2em'));}tx.classList.toggle('bad',!ok);tx.classList.add('show');}
+   pp.textContent=(o.ten?o.ten+'  ':'')+(ok?'V'+o.from+' → V'+o.to:'vẫn ở V'+o.from);if(root.TTGBT&&o.thu&&o.thu.bt){pp.textContent=TTGBT.boNhan(pp.textContent);pp.insertAdjacentHTML('beforeend',' '+TTGBT.huyHieu(o.thu.bt,'1.5em'));}tx.classList.toggle('bad',!ok);tx.classList.add('show');}
   if(t>=CF.ready&&!S.ready){S.ready=true;el.classList.add('rdy');}
   if(t>=CF.ready+CF.auto){end();return;}
   /* ---- vẽ hạt ---- */

@@ -256,5 +256,5 @@
   root.TTGTAISINH = { CFG: CFG, xemTruoc: xemTruoc, thieu: thieu, thucHien: thucHien, roiDo: roiDo, open: open, close: close, isOpen: isOpen };
 
   /* nạp hiệu ứng (113-hieu-ung-tai-sinh.js) nếu index.html chưa nạp; không có thì dùng bảng kết quả cũ */
-  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js?v=7'; D.head.appendChild(sc); }
+  if (D && !root.TTGTSFX && D.head) { var sc = D.createElement('script'); sc.src = 'game-moi/113-hieu-ung-tai-sinh.js?v=8'; D.head.appendChild(sc); }
 })(typeof window !== 'undefined' ? window : globalThis);

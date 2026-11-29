@@ -202,7 +202,7 @@ function play(o,done){
   /* ---- chữ kết quả ---- */
   if(t>=CF.textAt&&!S.text){S.text=true;h2.textContent=ok?'TÁI SINH THÀNH CÔNG':'TÁI SINH THẤT BẠI';
    pp.textContent=ok?((o.ten?o.ten+'  ':'')+'V'+(o.from||3)+' → V1'+(o.lan?'  ·  lần '+o.lan+'/'+(o.toiDa||5):'')):((o.ten?o.ten+'  ':'')+'thú vẫn giữ nguyên');
-   if(root.TTGBT&&o.thu&&o.thu.bt){pp.textContent=TTGBT.boNhan(pp.textContent);pp.insertAdjacentHTML('beforeend',' '+TTGBT.huyHieu(o.thu.bt,'2em'));}tx.classList.toggle('bad',!ok);tx.classList.add('show');}
+   if(root.TTGBT&&o.thu&&o.thu.bt){pp.textContent=TTGBT.boNhan(pp.textContent);pp.insertAdjacentHTML('beforeend',' '+TTGBT.huyHieu(o.thu.bt,'1.5em'));}tx.classList.toggle('bad',!ok);tx.classList.add('show');}
   if(t>=CF.ready&&!S.ready){S.ready=true;el.classList.add('rdy');}
   if(t>=CF.ready+CF.auto){end();return;}
   /* ---- vẽ hạt ---- */
