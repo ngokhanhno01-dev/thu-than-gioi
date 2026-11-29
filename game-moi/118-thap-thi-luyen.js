@@ -27,8 +27,32 @@ var CFG={
   nghiGiua:900,                 /* ms nghỉ giữa 2 trận (toast "Trận n/10" hiện trong lúc này) */
   dai:{thuong:[1,4],hiem:[4,8],suthi:[8,12],huyenthoai:[12,16],boss:[17,17]},   /* dải cấp theo độ hiếm, CHỈ để hiện "cấp quái" ở bảng xác nhận (cấp thật do createEncounter tung, cùng công thức) */
   capMoiVung:15,                /* cấp = z * 15 + dải (giống createEncounter) */
-  /* Ảnh giao diện (Bước 5 sẽ gắn; thiếu ảnh thì dùng hình dự phòng DOM) */
-  img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'}
+  /* ẢNH GIAO DIỆN (Bước 5). Thiếu ảnh nào thì ảnh đó dùng hình dự phòng CSS. Đổi ảnh thì tăng verAnh. */
+  verAnh:'?v=1',
+  img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'},
+  imgThan:'thu-game/than/{slug}-b3-192.png',   /* ảnh boss Thần (bậc 3) trong 3 ô vuông tầng 19 */
+  capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
+  /* TỌA ĐỘ: pixel ẢNH GỐC, ô = [x0,y0,x1,y1]. W,H = cỡ ảnh gốc; box = vùng nhìn thấy (bỏ viền trong suốt). Màn hình đặt tỉ lệ theo --u như 85-cua-hang.js (khung co giãn giữ tỉ lệ ảnh nền). */
+  ui:{
+    nen:{W:1672,H:941,                                 /* thap-nen.png (nền đã vẽ sẵn bảng tiêu đề, ô vé, 2 khung lớn) */
+      dong:[22,18,86,82],                              /* nút ✕ (nền không vẽ sẵn nên làm bằng CSS) */
+      tieuDe:[655,52,1020,122],                        /* ô tối của bảng tiêu đề rồng phượng */
+      ve:[1382,36,1568,86],                            /* ô tối góc phải trên: icon vé + số vé */
+      trai:[88,366,1051,796],                          /* khung lớn trái: lưới 18 tầng + banner tầng 19 */
+      phai:[1099,365,1575,796],                        /* khung nhỏ phải: chi tiết tầng + nút leo */
+      chiTiet:[1099,372,1575,650]},                    /* phần chữ chi tiết (phía trên nút leo) */
+    luoi:{box:[104,378,1035,552],cot:9,gap:8},         /* 18 ô tầng = 9 cột x 2 hàng */
+    t19:{W:2172,H:724,box:[40,51,2125,610],            /* thap-tang-19.png */
+      ten:[560,255,1240,486],                          /* vùng tối bên trái để ghi chữ */
+      o:[[1259,285,1448,463],[1510,285,1698,463],[1760,285,1948,463]],   /* 3 ô vuông boss Thần */
+      dat:{x:169,y:566,w:800}},                        /* chỗ đặt trên nền: góc trái-trên và bề ngang (chiều cao suy ra) */
+    nut:{W:2172,H:724,box:[33,1,2139,652],dat:{w:400,y:658}},   /* thap-nut-leo.png, đặt giữa khung phải, sát đáy */
+    ve:{W:1024,H:1536,box:[176,3,1016,1506]},          /* thap-ve.png (hiện tại dùng nguyên ảnh trong ô vé) */
+    bang:{W:1448,H:1086,box:[62,139,1385,879],         /* thap-ban-thuong.png: popup xác nhận + tổng kết */
+      tieuDe:[520,222,935,292],                        /* cuộn tiêu đề */
+      noiDung:[150,360,1300,690],                      /* vùng chữ + phần thưởng */
+      nutHang:[150,700,1300,785]}                      /* hàng nút */
+  }
 };
 var S={ve:CFG.veDau,mo:1},R=null,root_,E={},isOpen=false;
 
@@ -119,16 +143,10 @@ function bat19(id){
   R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
   S.ve--;luu();dong();hienBang();toast('Thách đấu '+b.ten,1500);}
-function xacNhan19(id){
-  var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
-  var h='Thách đấu '+b.ten+'?<br><small>Tốn 1 vé dù thắng hay thua · quái cấp 270</small>';
-  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm(h,[{t:'Thách đấu',cls:'d',cb:function(){bat19(b.id);}},{t:'Thôi'}]);else bat19(b.id);}
-function xacNhan(k){
-  var c=capTang(k),h='Leo tầng '+k+'?<br><small>Tốn 1 vé dù thắng hay thua · quái cấp '+c[0]+'-'+c[1]+'</small>';
-  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm(h,[{t:'Leo',cls:'d',cb:function(){bat(k);}},{t:'Thôi'}]);else bat(k);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
   var r=R;R=null;if(!r)return;
   if(!r.dac&&lyDo==='xong'&&r.k+1<=CFG.soTang&&danhSach(r.k+1)&&S.mo<r.k+1)S.mo=r.k+1;
+  if(!r.dac&&lyDo==='xong'){var tk=tang(r.k+1);SEL={k:(tk==='mo'||tk==='qua')?r.k+1:r.k,b:null};}   /* mở lại màn Tháp thì đã chọn sẵn tầng kế */
   luu();anBang();tongKet(r,lyDo);}
 /* Gọi từ index.html xong(kq) khi trận có enemy.thap. thang: thắng thật (kq==='giet'); hòa/chạy/khác = thua. */
 function ketTran(thang,hoa,enemy,eb){
@@ -140,8 +158,19 @@ function ketTran(thang,hoa,enemy,eb){
   toast('Thắng! Trận '+(R.i+1)+'/'+R.ds.length,CFG.nghiGiua);
   var r0=R;setTimeout(function(){if(R!==r0)return;if(!vaoTran()){ketThuc('thua');}},CFG.nghiGiua);}   /* không dựng được trận kế: dừng như thua (đã giữ phần thắng) */
 
-/* ---------- giao diện tạm (DOM) ---------- */
+/* ---------- giao diện (Bước 5): ảnh khung game-moi/thap/*.png + tọa độ theo pixel ảnh gốc (CFG.ui). Thiếu ảnh nào thì ảnh đó tự dùng hình dự phòng CSS (class no-nen/no-tang19/no-nut/no-bang/no-ve). ---------- */
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function url(k){return CFG.img[k]+CFG.verAnh;}
+function P(b,r){var w=r[2]-r[0],h=r[3]-r[1];return 'left:'+((b[0]-r[0])/w*100).toFixed(3)+'%;top:'+((b[1]-r[1])/h*100).toFixed(3)+'%;width:'+((b[2]-b[0])/w*100).toFixed(3)+'%;height:'+((b[3]-b[1])/h*100).toFixed(3)+'%;';}   /* ô b (pixel ảnh gốc) -> % trong vùng r */
+function cropBg(k,I){   /* nền = ảnh gốc cắt đúng vùng I.box (bỏ viền trong suốt), phủ kín phần tử */
+  var b=I.box,bw=b[2]-b[0],bh=b[3]-b[1];
+  return 'background-image:url('+url(k)+');background-size:'+(I.W/bw*100).toFixed(3)+'% '+(I.H/bh*100).toFixed(3)+'%;background-position:'+(I.W>bw?b[0]/(I.W-bw)*100:0).toFixed(3)+'% '+(I.H>bh?b[1]/(I.H-bh)*100:0).toFixed(3)+'%;';}
+function tiLe(I){var b=I.box;return (b[2]-b[0])+'/'+(b[3]-b[1]);}
+/* kiểm ảnh: ảnh nào thiếu thì thêm class no-<khóa> lên mọi lớp Tháp đang có (và các lớp dựng sau) */
+var NO={},probed=false;
+function noCls(){var s='',k;for(k in NO)if(NO[k])s+=' no-'+k;return s;}
+function apNo(){var l=document.querySelectorAll('.tp'),i;for(i=0;i<l.length;i++){var c=l[i].className.replace(/\s*no-[a-z0-9]+/g,'')+noCls();if(c!==l[i].className)l[i].className=c;}}
+function probe(){if(probed)return;probed=true;Object.keys(CFG.img).forEach(function(k){var im=new Image();im.onerror=function(){NO[k.toLowerCase()]=true;apNo();};im.src=url(k);});}
 function icon(src,q,nm){return '<span class="i" title="'+esc(nm)+'">'+(src?'<img src="'+esc(src)+'" alt="" draggable="false">':esc(nm)+' ')+'×'+q+'</span>';}
 function dsThuong(T){   /* HTML liệt kê phần thưởng: Tinh Thạch + từng vật phẩm kèm số lượng */
   var h=[],B=root.TTGBALO,id,c;
@@ -149,51 +178,180 @@ function dsThuong(T){   /* HTML liệt kê phần thưởng: Tinh Thạch + từ
   for(id in T.it){c=B&&B.CAT&&B.CAT[id];h.push(icon(c&&c.img,T.it[id],c?c.ten:id));}
   return h.join('');}
 var bg=null;
-function hienBang(){   /* BẢNG THƯỞNG CỘNG DỒN (nhỏ, giữa dưới màn hình, không chặn thao tác) */
+function hienBang(){   /* BẢNG THƯỞNG CỘNG DỒN khi đang leo (nhỏ, giữa dưới màn hình, không chặn thao tác để còn thấy trận đấu) */
   if(!R)return;css();
   if(!bg){bg=document.createElement('div');bg.className='tp-bg';document.body.appendChild(bg);}
   var T=R.tong;bg.innerHTML='<div>'+(R.dac?'Đặc Biệt · '+R.ds[0].ten:'Tầng '+R.k+' · Trận '+Math.min(R.i+1,R.ds.length)+'/'+R.ds.length)+(T.exp?' · +'+T.exp+' EXP':'')+'</div>'+(T.tt||Object.keys(T.it).length?'<div class="r">'+dsThuong(T)+'</div>':'');
   bg.classList.add('on');}
 function anBang(){if(bg)bg.classList.remove('on');}
+
+/* ---------- popup khung thap-ban-thuong.png (xác nhận mất vé + tổng kết) ---------- */
+var PP=null;
+function dongPopup(){if(PP){PP.remove();PP=null;}}
+function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
+  css();probe();dongPopup();
+  var I=CFG.ui.bang,B=I.box,N=CFG.ui.nut,el=document.createElement('div'),nut='';
+  (o.nut||[]).forEach(function(n,i){nut+='<button type="button" class="tp-nb'+(n.pri?'':' sec')+'" data-i="'+i+'" style="aspect-ratio:'+tiLe(N)+'"><i class="bgi" style="'+cropBg('nut',N)+'"></i><span>'+esc(n.t)+'</span></button>';});
+  el.className='tp tp-pp on'+noCls();
+  el.innerHTML='<div class="tp-pf" style="aspect-ratio:'+tiLe(I)+'"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
+    '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(o.tit)+'</span></div>'+
+    '<div class="tp-pc" style="'+P(I.noiDung,B)+'">'+o.html+'</div>'+
+    '<div class="tp-ph" style="'+P(I.nutHang,B)+'">'+nut+'</div></div>';
+  document.body.appendChild(el);PP=el;
+  var fr=el.querySelector('.tp-pf');function unit(){fr.style.setProperty('--u',(fr.clientWidth/(B[2]-B[0]))+'px');}unit();el._unit=unit;
+  el.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('.tp-nb');
+    if(b){var n=o.nut[+b.getAttribute('data-i')];dongPopup();if(n&&n.cb)n.cb();return;}
+    if(ev.target===el){var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
+  return el;}
+function xacNhan19(id){
+  var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
+  popup({tit:'Thách đấu',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</p><p class="sm">Vé hiện có: '+S.ve+'</p>',
+    nut:[{t:'Thách đấu',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi'}]});}
+function xacNhan(k){
+  var c=capTang(k);
+  popup({tit:'Leo tầng '+k,html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss)</p><p class="sm">Vé hiện có: '+S.ve+'</p>',
+    nut:[{t:'Leo',pri:1,cb:function(){bat(k);}},{t:'Thôi'}]});}
 function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua */
-  css();var T=r.tong,el=document.createElement('div');el.className='tp on tp-tk';
-  var tit=r.dac?(lyDo==='xong'?'Đã hạ '+r.ds[0].ten+'!':'Thua '+r.ds[0].ten):(lyDo==='xong'?'Hoàn thành tầng '+r.k+'!':'Dừng ở trận '+(r.i+1)+'/'+r.ds.length);
-  el.innerHTML='<div class="tp-b" style="max-width:420px"><h3>'+tit+'</h3><div>'+(r.dac?'Thắng '+r.thang+'/1':'Thắng '+r.thang+'/'+r.ds.length+' trận')+(lyDo==='xong'&&S.mo>r.k?' · mở tầng '+S.mo:'')+'</div>'+
-   ((T.exp||T.tt||Object.keys(T.it).length)?'<div style="margin-top:6px">Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</div><div class="r">'+dsThuong(T)+'</div>':'<div style="margin-top:6px">Chưa nhận được gì</div>')+
-   '<button class="tp-ok" type="button">OK</button></div>';
-  document.body.appendChild(el);
-  el.querySelector('.tp-ok').addEventListener('click',function(){el.remove();open();});}
+  var T=r.tong,tit=r.dac?(lyDo==='xong'?'Đã hạ '+r.ds[0].ten+'!':'Thua '+r.ds[0].ten):(lyDo==='xong'?'Hoàn thành tầng '+r.k+'!':'Dừng ở trận '+(r.i+1)+'/'+r.ds.length);
+  var has=T.exp||T.tt||Object.keys(T.it).length;
+  popup({tit:tit,html:'<p class="big">'+(r.dac?'Thắng '+r.thang+'/1':'Thắng '+r.thang+'/'+r.ds.length+' trận')+(lyDo==='xong'&&!r.dac&&S.mo>r.k?' · mở tầng '+S.mo:'')+'</p>'+
+    (has?'<p>Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</p><div class="r">'+dsThuong(T)+'</div>':'<p>Chưa nhận được gì</p>'),
+    nut:[{t:'OK',pri:1,cb:open}]});}
+
+/* ---------- màn Tháp ---------- */
+var SEL={k:0,b:null},TXT={mo:'Đang mở',qua:'Đã qua',khoa:'Khóa',sapra:'Sắp ra mắt'},GLY={mo:'',qua:'✓',khoa:'🔒',sapra:'…'};
 function css(){
-  if(document.getElementById('thap-css'))return;var s=document.createElement('style');s.id='thap-css';
-  s.textContent='.tp{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(3,4,18,.8);font-family:"Noto Serif",Georgia,serif;color:#ffe9a8}.tp.on{display:flex}'+
-  '.tp-b{width:min(96vw,720px);max-height:92vh;display:flex;flex-direction:column;background:#1a1208;border:2px solid #d4a63a;border-radius:12px;padding:10px 12px;box-shadow:0 0 24px #000}'+
-  '.tp-h{display:flex;align-items:center;justify-content:space-between;font-size:1.05em;margin-bottom:6px}.tp-h b{color:#ffd24a}'+
-  '.tp-x{cursor:pointer;border:1px solid #d4a63a;border-radius:6px;background:#2a1c0a;color:#ffe9a8;padding:2px 10px}'+
-  '.tp-l{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}'+
-  '.tp-t{border:1px solid #6b5220;border-radius:8px;padding:6px;background:#241a0c;text-align:center;font-size:.85em}'+
-  '.tp-t.mo{border-color:#ffd24a;cursor:pointer;background:#3a2a0e}.tp-t.qua{border-color:#7bd88f;cursor:pointer}.tp-t.khoa,.tp-t.sapra{opacity:.5}'+
-  '.tp-t small{display:block;opacity:.8}'+
-  '.tp-bg{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;max-width:min(94vw,560px);display:none;pointer-events:none;background:rgba(20,12,4,.78);border:1px solid #d4a63a;border-radius:10px;padding:4px 10px;font:600 13px "Noto Serif",Georgia,serif;color:#ffe9a8;text-align:center;line-height:1.35}'+
-  '.tp-bg.on{display:block}.tp-bg .r{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px}.tp-bg .i{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.tp-bg img{width:1.5em;height:1.5em;object-fit:contain}'+
-  '.tp-tk{z-index:62}.tp-tk .tp-b{text-align:center}.tp-tk h3{margin:0 0 6px;color:#ffd24a;font-size:1.1em}.tp-tk .r{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:8px 0;overflow:auto}.tp-tk .i{display:inline-flex;align-items:center;gap:3px}.tp-tk img{width:1.8em;height:1.8em;object-fit:contain}'+
-  '.tp-ok{cursor:pointer;margin-top:6px;border:1px solid #d4a63a;border-radius:8px;background:#3a2a0e;color:#ffe9a8;padding:6px 26px;font:inherit}';
+  if(document.getElementById('thap-css'))return;var s=document.createElement('style');s.id='thap-css';var u='calc(var(--u)*';
+  s.textContent=[
+  '.tp{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(3,4,18,.82);font-family:"Noto Serif","Palatino Linotype",Georgia,serif;color:#ffe9a8;-webkit-tap-highlight-color:transparent}.tp.on{display:flex}',
+  '.tp-pp{z-index:70}',
+  '.bgi{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;pointer-events:none}',
+  /* khung chính */
+  '.tp-fr{position:relative;width:min(98vw,calc(96vh*'+CFG.ui.nen.W+'/'+CFG.ui.nen.H+'));aspect-ratio:'+CFG.ui.nen.W+'/'+CFG.ui.nen.H+';background:url('+url('nen')+') 0 0/100% 100% no-repeat;--u:1px;animation:tp-in .18s ease-out;overflow:hidden}',
+  '@keyframes tp-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}',
+  '.tp-fr>*{position:absolute;box-sizing:border-box}',
+  '.tp-x{padding:0;border:'+u+'3) solid #d4a63a;border-radius:50%;background:rgba(20,12,4,.8);color:#ffe9a8;font:700 '+u+'36) serif;cursor:pointer;touch-action:manipulation}.tp-x:active{box-shadow:0 0 '+u+'20) rgba(255,224,102,.8)}',
+  '.tp-ti{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:'+u+'40);letter-spacing:'+u+'2);color:#ffe27a;white-space:nowrap;pointer-events:none;text-shadow:0 0 '+u+'8) #000,'+u+'2) '+u+'2) 0 #2a1500}',
+  '.tp-vq{display:flex;align-items:center;justify-content:center;gap:'+u+'10);font-weight:800;font-size:'+u+'32);color:#ffe9a8;pointer-events:none;text-shadow:'+u+'2) '+u+'2) 0 #1a0d00}',
+  '.tp-vi{position:relative;flex:none;height:'+u+'62);margin:'+u+'-6) 0}.tp-vi img{height:100%;width:auto;display:block}.tp-vi i{display:none;font-style:normal;font-size:'+u+'40)}',
+  '.no-ve .tp-vi img{display:none}.no-ve .tp-vi i{display:block}',
+  /* lưới tầng */
+  '.tp-lu{display:grid;grid-template-columns:repeat('+CFG.ui.luoi.cot+',1fr);grid-template-rows:repeat(2,1fr);gap:'+u+CFG.ui.luoi.gap+')}',
+  '.tp-o{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:'+u+'3) solid #6b5220;border-radius:'+u+'12);background:rgba(36,26,12,.72);color:#ffe9a8;font-family:inherit;cursor:pointer;touch-action:manipulation}',
+  '.tp-o b{font-size:'+u+'44);line-height:1}.tp-o s{text-decoration:none;font-size:'+u+'24);line-height:1;margin-top:'+u+'4);min-height:'+u+'24)}',
+  '.tp-o.mo{border-color:#ffd24a;background:rgba(80,56,14,.82);box-shadow:inset 0 0 '+u+'16) rgba(255,210,74,.35)}',
+  '.tp-o.qua{border-color:#7bd88f}.tp-o.qua s{color:#7bd88f}',
+  '.tp-o.khoa,.tp-o.sapra{opacity:.55}',
+  '.tp-o.sel{border-color:#fff2b0;box-shadow:0 0 '+u+'20) #ffd24a,inset 0 0 '+u+'20) rgba(255,224,102,.5);opacity:1;z-index:2}',
+  '.tp-o:active{filter:brightness(1.3)}',
+  /* banner tầng 19 */
+  '.tp-t19{aspect-ratio:var(--ar);cursor:pointer}.tp-t19>*{position:absolute;box-sizing:border-box}',
+  '.tp-t19.sel .bgi{filter:drop-shadow(0 0 '+u+'10) #ffd24a)}',
+  '.tp-t19n{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;pointer-events:none;text-shadow:'+u+'2) '+u+'2) 0 #1a0600,0 0 '+u+'6) #000}',
+  '.tp-t19n b{font-size:'+u+'30);color:#ffd24a}.tp-t19n small{font-size:'+u+'22);color:#ffe9a8;opacity:.9}',
+  '.tp-bo{padding:0;border:'+u+'3) solid transparent;border-radius:'+u+'8);background:rgba(0,0,0,.25);overflow:hidden;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;color:#ffe9a8;font:700 '+u+'20) serif}',
+  '.tp-bo img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}',
+  '.tp-bo.sel{border-color:#fff2b0;box-shadow:0 0 '+u+'14) #ffd24a,inset 0 0 '+u+'12) rgba(255,224,102,.55)}',
+  '.tp-bo:active{filter:brightness(1.3)}',
+  /* khung phải: chi tiết */
+  '.tp-ct{padding:'+u+'10) '+u+'16);display:flex;flex-direction:column;gap:'+u+'7);overflow:hidden;font-size:'+u+'28);line-height:1.3;pointer-events:none}',
+  '.tp-ct h3{margin:0;font-size:'+u+'38);line-height:1.15;color:#ffd24a;text-shadow:'+u+'2) '+u+'2) 0 #1a0d00}',
+  '.tp-ct .st{font-size:'+u+'26);font-weight:700}.tp-ct .st.mo{color:#ffd24a}.tp-ct .st.qua{color:#7bd88f}.tp-ct .st.khoa,.tp-ct .st.sapra{color:#c9a979}',
+  '.tp-ct b{color:#ffe27a}.tp-ct .sm{font-size:'+u+'24);opacity:.85}',
+  /* nút leo */
+  '.tp-nl,.tp-nb{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+  '.tp-nl span,.tp-nb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff3c4;white-space:nowrap;pointer-events:none;text-shadow:0 0 '+u+'6) #4a0000,'+u+'2) '+u+'2) 0 #4a0000}',
+  '.tp-nl span{font-size:'+u+'42);letter-spacing:'+u+'1)}',
+  '.tp-nl:active,.tp-nb:active{filter:brightness(1.25)}',
+  '.tp-nl.off .bgi,.tp-nl.off span{filter:grayscale(.85) brightness(.75)}',
+  '.tp-nl.off{cursor:not-allowed}',
+  /* popup */
+  '.tp-pf{position:relative;width:min(94vw,calc(90vh*'+tiLe(CFG.ui.bang)+'),1000px);--u:1px;animation:tp-in .16s ease-out}',
+  '.tp-pf>*{position:absolute;box-sizing:border-box}',
+  '.tp-pt{display:flex;align-items:center;justify-content:center;overflow:hidden}.tp-pt span{font-weight:800;font-size:'+u+'32);color:#ffe27a;white-space:nowrap;text-shadow:'+u+'2) '+u+'2) 0 #1a0600}',
+  '.tp-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+u+'8);text-align:center;overflow:auto;overscroll-behavior:contain;font-size:'+u+'32);line-height:1.3;padding:'+u+'6) '+u+'20)}',
+  '.tp-pc p{margin:0}.tp-pc .big{font-size:'+u+'40);color:#ffd24a;font-weight:800}.tp-pc b{color:#ffe27a}.tp-pc .sm{font-size:'+u+'26);opacity:.8}',
+  '.tp-pc .r{display:flex;flex-wrap:wrap;justify-content:center;gap:'+u+'6) '+u+'22)}.tp-pc .i{display:inline-flex;align-items:center;gap:'+u+'6);white-space:nowrap;font-size:'+u+'30)}.tp-pc .i img{width:'+u+'50);height:'+u+'50);object-fit:contain}',
+  '.tp-ph{display:flex;align-items:center;justify-content:center;gap:'+u+'28)}',
+  '.tp-nb{position:relative;height:100%}.tp-nb span{font-size:'+u+'34)}.tp-nb.sec .bgi,.tp-nb.sec span{filter:saturate(.3) brightness(.8)}',
+  /* bảng cộng dồn nhỏ khi đang leo */
+  '.tp-bg{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;max-width:min(94vw,560px);display:none;pointer-events:none;background:rgba(20,12,4,.78);border:1px solid #d4a63a;border-radius:10px;padding:4px 10px;font:600 13px "Noto Serif",Georgia,serif;color:#ffe9a8;text-align:center;line-height:1.35}',
+  '.tp-bg.on{display:block}.tp-bg .r{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px}.tp-bg .i{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.tp-bg img{width:1.5em;height:1.5em;object-fit:contain}',
+  /* HÌNH DỰ PHÒNG khi thiếu ảnh */
+  '.no-nen .tp-fr{background:radial-gradient(ellipse at 50% 20%,#3a2a12,#0d0a16 70%)}',
+  '.no-nen .tp-ti,.no-nen .tp-vq,.no-nen .tp-pl,.no-nen .tp-pr{border:'+u+'3) solid #d4a63a;border-radius:'+u+'10);background:rgba(20,12,4,.7)}',
+  '.no-tang19 .tp-t19>.bgi{background:linear-gradient(90deg,#3a1200,#1a0c06);border:'+u+'4) solid #d4731a;border-radius:'+u+'14)}',
+  '.no-tang19 .tp-bo{border-color:#d4a63a;background:rgba(20,12,4,.8)}',
+  '.no-nutleo .tp-nl .bgi,.no-nutleo .tp-nb .bgi{background-image:linear-gradient(180deg,#e0301a,#8a0a05)!important;background-size:100% 100%!important;background-position:0 0!important;border:'+u+'4) solid #ffd24a;border-radius:999px}',
+  '.no-bang .tp-pf>.bgi{background-image:linear-gradient(180deg,#2a1c0a,#120b05)!important;background-size:100% 100%!important;background-position:0 0!important;border:'+u+'6) solid #d4a63a;border-radius:'+u+'24)}',
+  '.no-bang .tp-pt{border:'+u+'3) solid #d4a63a;border-radius:'+u+'10);background:#3a2a0e}'
+  ].join('');
   document.head.appendChild(s);}
+var root_=null,E={};
+function chonMacDinh(){   /* tầng cao nhất đang mở được; chưa có thì tầng 1 */
+  var k=Math.min(S.mo,CFG.soTang),st;for(;k>=1;k--){st=tang(k);if(st==='mo'||st==='qua')break;}return Math.max(1,k);}
 function build(){
-  if(root_)return;css();
-  root_=document.createElement('div');root_.className='tp';
-  root_.innerHTML='<div class="tp-b"><div class="tp-h"><span>🏯 <b>Tháp Thí Luyện</b></span><span id="tp-ve">Vé: 0</span><button class="tp-x" id="tp-x" type="button">✕</button></div><div class="tp-l" id="tp-l"></div><div class="tp-h" style="margin:8px 0 4px"><span>🌟 <b>Tầng 19 · Đặc Biệt</b></span><span style="font-size:.8em">1 vé / lần · không cần mở khóa</span></div><div class="tp-l" id="tp-d"></div></div>';
-  root_.addEventListener('click',function(ev){if(ev.target===root_)dong();});
-  document.body.appendChild(root_);E.ve=root_.querySelector('#tp-ve');E.l=root_.querySelector('#tp-l');E.d=root_.querySelector('#tp-d');
-  E.d.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.tp-t');if(t)xacNhan19(t.getAttribute('data-b'));});
+  if(root_)return;css();probe();var U=CFG.ui,N=U.nen,F=[0,0,N.W,N.H],L=U.luoi,T=U.t19,tb=T.box,tw=tb[2]-tb[0],th=tb[3]-tb[1],bn=U.nut,nb=bn.box,ve=U.ve,vb=ve.box;
+  var td=T.dat,tbox=[td.x,td.y,td.x+td.w,td.y+td.w*th/tw];   /* banner tầng 19: đặt theo bề ngang, cao suy ra từ tỉ lệ ảnh */
+  var nd=bn.dat,ph=N.phai,nx=ph[0]+(ph[2]-ph[0]-nd.w)/2,nbox=[nx,nd.y,nx+nd.w,nd.y+nd.w*(nb[3]-nb[1])/(nb[2]-nb[0])];
+  var bo='';T.o.forEach(function(o,i){bo+='<button type="button" class="tp-bo" data-b="" data-i="'+i+'" style="'+P(o,tb)+'"></button>';});
+  root_=document.createElement('div');root_.className='tp'+noCls();
+  root_.innerHTML='<div class="tp-fr">'+
+    '<div class="tp-pl" style="'+P(N.trai,F)+'"></div><div class="tp-pr" style="'+P(N.phai,F)+'"></div>'+
+    '<div class="tp-ti" style="'+P(N.tieuDe,F)+'">THÁP THÍ LUYỆN</div>'+
+    '<div class="tp-vq" style="'+P(N.ve,F)+'"><span class="tp-vi"><img src="'+esc(url('ve'))+'" alt="" draggable="false"><i>🎟️</i></span><span id="tp-ve">0</span></div>'+
+    '<button type="button" class="tp-x" id="tp-x" style="'+P(N.dong,F)+'">✕</button>'+
+    '<div class="tp-lu" id="tp-l" style="'+P(L.box,F)+'"></div>'+
+    '<div class="tp-t19" id="tp-t19" style="'+P(tbox,F)+';--ar:'+tw+'/'+th+'"><i class="bgi" style="'+cropBg('tang19',T)+'"></i>'+
+      '<div class="tp-t19n" style="'+P(T.ten,tb)+'"><b>Tầng 19 · Đặc Biệt</b><small>1 vé / lần · không cần mở khóa</small></div>'+bo+'</div>'+
+    '<div class="tp-ct" id="tp-ct" style="'+P(N.chiTiet,F)+'"></div>'+
+    '<button type="button" class="tp-nl" id="tp-nl" style="'+P(nbox,F)+';aspect-ratio:'+tiLe(bn)+'"><i class="bgi" style="'+cropBg('nut',bn)+'"></i><span id="tp-nlt">Leo Tháp</span></button>'+
+  '</div>';
+  document.body.appendChild(root_);
+  E.fr=root_.querySelector('.tp-fr');E.ve=root_.querySelector('#tp-ve');E.l=root_.querySelector('#tp-l');E.t19=root_.querySelector('#tp-t19');E.ct=root_.querySelector('#tp-ct');E.nl=root_.querySelector('#tp-nl');E.nlt=root_.querySelector('#tp-nlt');
+  /* ảnh boss Thần trong 3 ô vuông (thiếu ảnh thì hiện tên) */
+  var th3=thanList();[].forEach.call(root_.querySelectorAll('.tp-bo'),function(el,i){var b=th3[i];if(!b){el.style.display='none';return;}
+    el.setAttribute('data-b',b.id);el.title=b.ten;el.innerHTML='<span>'+esc(b.ten.split(' ').pop())+'</span>';
+    var im=new Image();im.draggable=false;im.alt='';im.onload=function(){el.innerHTML='';el.appendChild(im);};im.src=CFG.imgThan.replace('{slug}',b.slug);});
+  E.l.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.tp-o');if(!t)return;SEL={k:+t.getAttribute('data-k'),b:null};capNhat();});
+  E.t19.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.tp-bo'),th3=thanList();
+    var id=t?t.getAttribute('data-b'):(SEL.k===19&&SEL.b)||(th3[0]&&th3[0].id);if(id)SEL={k:19,b:id};capNhat();});
+  E.nl.addEventListener('click',nhanLeo);
   root_.querySelector('#tp-x').addEventListener('click',dong);
-  E.l.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('.tp-t');if(!t)return;var k=+t.getAttribute('data-k');var st=tang(k);if(st==='mo'||st==='qua')xacNhan(k);else if(st==='khoa')toast('Hãy thắng tầng '+(k-1)+' trước');else toast('Tầng '+k+': Sắp ra mắt');});}
+  root_.addEventListener('click',function(ev){if(ev.target===root_)dong();});
+  function unit(){if(E.fr)E.fr.style.setProperty('--u',(E.fr.clientWidth/N.W)+'px');if(PP&&PP._unit)PP._unit();}
+  unit();E.unit=unit;window.addEventListener('resize',unit);
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(PP)dongPopup();else if(isOpen)dong();});}
+function nhanLeo(){   /* nút Leo / Thách đấu */
+  var k=SEL.k,st;
+  if(k===19){if(!SEL.b){toast('Chọn 1 boss Thần');return;}if(S.ve<1){toast('Hết Vé Tháp');return;}xacNhan19(SEL.b);return;}
+  st=tang(k);
+  if(st==='sapra'){toast('Tầng '+k+': Sắp ra mắt');return;}
+  if(st==='khoa'){toast('Hãy thắng tầng '+(k-1)+' trước');return;}
+  if(S.ve<1){toast('Hết Vé Tháp');return;}
+  xacNhan(k);}
 function capNhat(){
-  if(!root_)return;E.ve.textContent='Vé: '+S.ve;var h='',k,st,z,txt={mo:'Đang mở',qua:'Đã qua',khoa:'Khóa',sapra:'Sắp ra mắt'};
-  for(k=1;k<=CFG.soTang;k++){st=tang(k);z=vung(k-1);h+='<div class="tp-t '+st+'" data-k="'+k+'"><b>Tầng '+k+'</b><small>'+(z?z.ten:'???')+'</small><small>'+txt[st]+'</small></div>';}
-  E.l.innerHTML=h;
-  h='';thanList().forEach(function(b){h+='<div class="tp-t mo" data-b="'+esc(b.id)+'"><b>'+esc(b.ten)+'</b><small>Boss Thần</small></div>';});
-  E.d.innerHTML=h;}
-function open(){if(R){toast('Đang leo Tháp');return;}build();isOpen=true;capNhat();root_.classList.add('on');}
+  if(!root_)return;E.ve.textContent='× '+S.ve;
+  if(!SEL.k)SEL.k=chonMacDinh();
+  var h='',k,st,c,z,b;
+  for(k=1;k<=CFG.soTang;k++){st=tang(k);z=vung(k-1);h+='<button type="button" class="tp-o '+st+(SEL.k===k?' sel':'')+'" data-k="'+k+'" title="'+esc((z?z.ten:'???')+' · '+TXT[st])+'"><b>'+k+'</b><s>'+GLY[st]+'</s></button>';}
+  E.l.innerHTML=h;E.t19.classList.toggle('sel',SEL.k===19);
+  [].forEach.call(root_.querySelectorAll('.tp-bo'),function(el){el.classList.toggle('sel',SEL.k===19&&String(el.getAttribute('data-b'))===String(SEL.b));});
+  var ct,off=false,nlt='Leo Tháp';
+  if(SEL.k===19){
+    b=SEL.b?thanList().filter(function(x){return String(x.id)===String(SEL.b);})[0]:null;nlt='Thách Đấu';
+    ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: Mảnh + Lõi/Châu/Thần Ấn của '+esc(b.ten)+' · không rơi trứng</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
+    off=!b||S.ve<1;
+  }else{
+    k=SEL.k;st=tang(k);z=vung(k-1);c=capTang(k);var ds=danhSach(k),boss=ds&&ds[ds.length-1];
+    ct='<h3>Tầng '+k+' · '+esc(z?z.ten:'???')+'</h3><div class="st '+st+'">'+TXT[st]+'</div>';
+    if(st==='sapra')ct+='<div class="sm">Vùng này chưa đủ dữ liệu, sắp ra mắt.</div>';
+    else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: EXP, Tinh Thạch, nguyên liệu, Mảnh thú</div>');}
+    off=(st==='sapra'||st==='khoa'||S.ve<1);nlt=(st==='sapra'?'Sắp Ra Mắt':st==='khoa'?'Chưa Mở':'Leo Tháp');
+  }
+  E.ct.innerHTML=ct;E.nlt.textContent=nlt;E.nl.classList.toggle('off',off);}
+function open(){if(R){toast('Đang leo Tháp');return;}dongPopup();build();isOpen=true;if(!SEL.k)SEL.k=chonMacDinh();capNhat();root_.classList.add('on');if(E.unit)E.unit();}
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
 root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return S.ve;},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
