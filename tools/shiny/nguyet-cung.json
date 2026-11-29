@@ -1,0 +1,108 @@
+{
+ "_ghi_chu": "Cấu hình nhóm màu Shiny vùng nguyet-cung. mau = màu Shiny CỐ ĐỊNH của loài (hue 0..1 theo thứ tự nhóm ['sang', 'tim']); nhóm không ghi thì giữ nguyên màu gốc.",
+ "mac_dinh": [
+  {
+   "ten": "sang",
+   "vai": "chinh",
+   "chuDao": true,
+   "goc": 0.72,
+   "h": [
+    0.66,
+    0.82,
+    0.03
+   ],
+   "s": [
+    0.2,
+    0.7,
+    0.08
+   ],
+   "v": [
+    0.7,
+    1,
+    0.08
+   ]
+  },
+  {
+   "ten": "tim",
+   "vai": "chinh",
+   "goc": 0.8,
+   "h": [
+    0.72,
+    0.92,
+    0.03
+   ],
+   "s": [
+    0.4,
+    1,
+    0.08
+   ],
+   "v": [
+    0.5,
+    1,
+    0.08
+   ]
+  }
+ ],
+ "loai": {
+  "nguyet-tho": {
+   "mau": {
+    "sang": 0.12,
+    "tim": 0.5
+   }
+  },
+  "nguyet-hac": {
+   "mau": {
+    "sang": 0.95,
+    "tim": 0.14
+   }
+  },
+  "nguyet-thiem": {
+   "mau": {
+    "sang": 0.33,
+    "tim": 0.12
+   }
+  },
+  "nguyet-dang": {
+   "mau": {
+    "sang": 0.08,
+    "tim": 0.5
+   }
+  },
+  "nguyet-nga": {
+   "mau": {
+    "sang": 0.5,
+    "tim": 0.95
+   }
+  },
+  "nguyet-kinh": {
+   "mau": {
+    "sang": 0.14,
+    "tim": 0.85
+   }
+  },
+  "nguyet-tuong": {
+   "mau": {
+    "sang": 0.0,
+    "tim": 0.14
+   }
+  },
+  "nguyet-quy": {
+   "mau": {
+    "sang": 0.4,
+    "tim": 0.12
+   }
+  },
+  "nguyet-tien": {
+   "mau": {
+    "sang": 0.95,
+    "tim": 0.5
+   }
+  },
+  "nguyet-thuc-te-quan": {
+   "mau": {
+    "sang": 0.08,
+    "tim": 0.14
+   }
+  }
+ }
+}
