@@ -381,11 +381,16 @@ function dChars(c,ts,E){   /* 5 nhân vật (dáng đứng chờ như trong tr�
   for(i=0;i<5;i++){r=D5[i];if(!r)continue;nx=G.bx[i]-C.pl.nvLech*sc;fy=G.gy.me-E.lift+7*sc;
     try{im=anhNv(r);if(im){iw=im.naturalWidth||512;c.save();c.translate(nx,fy);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,-kk/2,kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
     try{if(root.TTGDHDAU&&TTGDHDAU.ten)TTGDHDAU.ten(c,nx,fy+sc*(kk*.03-kk*(1-.075)),fs,2*sc,r.ten||'');}catch(e){}}}
+function dBotStat(i,ps){   /* chỉ số THẬT của thú bot i (cùng công thức TTGCS.tinh như thú người chơi); lỗi thì mượn chỉ số người chơi để trận vẫn chạy */
+  var r=dSlots()[i],m=r&&r.model,T=root.TTGCS;if(!m)return null;if(r.st)return r.st;
+  try{if(T&&T.tinh){var x=T.tinh({id:m.id,lv:r.lv||1,tien:m.tien||1,bac:m.bac||'C',boss:false},{mod:[]});if(x&&x.hp>0&&x.tc>0)return(r.st=x);}}catch(e){}
+  return ps?(r.st=Object.assign({},ps)):null;}
+function dBotPos(i,E){var G=dGeo(E),C=CFG.doiTran;return{x:Math.round(G.bx[i]+C.pl.petLech*G.sc.me),y:G.gy.me-E.lift,sc:G.sc.me};}
 function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
-  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;
+  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;var BB=E.B&&E.B[i],dead=BB&&BB.hp<=0,hu=(BB&&BB.hop)?(ts-BB.hop)/300:2;if(dead)bob=0;if(hu>=0&&hu<1)y-=Math.round(Math.sin(hu*Math.PI)*10*sc);
     if(!(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
-    try{c.save();c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,10,.3)';c.beginPath();c.ellipse(0,0,34,5,0,0,6.2832);c.fill();
+    try{c.save();if(dead)c.globalAlpha=.35;c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,10,.3)';c.beginPath();c.ellipse(0,0,34,5,0,0,6.2832);c.fill();
       if(root.TTGRUNE)TTGRUNE.ring(c,rk,0,0,ts,'sau',1);if(root.TTGSEN)TTGSEN.draw(c,ln,0,0,ts,128,'sau',1);
       c.save();c.scale(-1,1);THU_MOI.setFrame(192);THU_MOI.draw(c,m.id,b,0,bob,128,false,m);c.restore();
       if(m.bt&&root.TTGBT&&TTGBT.veHuyHieuDau)TTGBT.veHuyHieuDau(c,m,0,bob,128,m.id,b);
@@ -402,9 +407,9 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
   if(K)K.equipped=function(){return null;};
   try{for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m)continue;pos=dHudPos(i,E);
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
-      TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:hp,hpMax:hp,sh:0,shMax:0,td:(TD&&TD.me)||0,tdMax:(TD&&TD.max)||0,gauge:0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
+      var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:0,shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
 function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
-root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,vsPos:dVs,CFG:CFG.doiTran};
+root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,botStat:dBotStat,botPos:dBotPos,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
 
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;

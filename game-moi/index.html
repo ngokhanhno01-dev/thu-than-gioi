@@ -753,7 +753,7 @@ function resize(){
 /* VỊ TRÍ THÚ CỐ ĐỊNH, KHÔNG phụ thuộc nút nào (nút sau này đổi/bỏ thoải mái). PET_X = tâm thú trái tính theo tỉ lệ bề ngang khung (0 = mép trái khung, 0.5 = giữa). Thú phải đối xứng: 1 - PET_X. */
 /* ===== TRẬN ĐỘI THÁP (118-thap-thi-luyen.js: TTGDOI). Ngoài chế độ đội mọi hàm dưới trả ĐÚNG giá trị cũ. ===== */
 function TM(){return(SCENE==='tran'&&BATTLE&&window.TTGDOI&&TTGDOI.on&&TTGDOI.on())?TTGDOI:null;}
-function tmEnv(){return{W:W,H:H,I:I,gy:TH()-san(),lift:PET_LIFT,HD:HD,K:K,bg:bgImageOn&&bgImg?bgImg.img:null,heOf:heOf,P:BATTLE?BATTLE.player:null,PS:BATTLE?BATTLE.playerStats:null};}
+function tmEnv(){return{W:W,H:H,I:I,gy:TH()-san(),lift:PET_LIFT,HD:HD,K:K,bg:bgImageOn&&bgImg?bgImg.img:null,heOf:heOf,P:BATTLE?BATTLE.player:null,PS:BATTLE?BATTLE.playerStats:null,B:(function(){var b=(st&&BATTLE)?btS():null;return b?b.a:null;})()};}
 function tmGeo(){var t=TM();return t?t.geo(tmEnv()):null;}
 function gyW(w){var g=tmGeo();return g?g.gy[w]:gy();}   /* đường chân của từng bên */
 function pyW(w){return gyW(w)-PET_LIFT;}
@@ -799,7 +799,7 @@ function gaugeStep(now){
  gaugeInit();var dt=Math.min(100,Math.max(0,now-st.tg));st.tg=now;st.clk+=dt;
  var ivm=atkIv(effS('me').td),ive=atkIv(effS('en').td),g=st.g;
  var fzm=tlFrozen('me'),fze=tlFrozen('en');if(!fzm)g.me=Math.min(g.me+dt/ivm,3);if(!fze)g.en=Math.min(g.en+dt/ive,3);   /* thanh bên bị NGƯNG ĐỌNG đứng yên */
- var rm=!fzm&&g.me>=1,re=!fze&&g.en>=1;if(!rm&&!re)return null;if(rm!==re)return rm?'me':'en';
+ var rm=!fzm&&g.me>=1&&!(st.me<=0),re=!fze&&g.en>=1;if(!rm&&!re)return null;if(rm!==re)return rm?'me':'en';
  var om=(g.me-1)*ivm,oe=(g.en-1)*ive;
  if(st.run.w&&!(st.stun>0||st.stunEn>0)&&(st.hoa||0)<HOA_MAX&&Math.abs(om-oe)<=CLASH_MS)return 'both';   /* 2 thanh đầy cùng 1 lượt (sai lệch <= CLASH_MS): ĐỐI KHÁNG, trừ lượt mở màn */
  if(Math.abs(om-oe)>1e-6)return om>oe?'me':'en';
@@ -820,41 +820,71 @@ function actClash(s0){
  st.fx.push({x:mx,y:gy()-135,t:n,s:'Chặn đòn!',c:'#ffd24a'});
  if(sm)castMe(s0,sm);else castSkill(s0,sk);
  return knTm((sm||sk).id).end+KN_INTRO+tcPadK(sm?'me':'en',sm||sk);}
+/* ===== TRẬN ĐỘI 3b: 4 bot đánh boss theo tốc độ riêng, boss chọn ngẫu nhiên 1 trong số còn sống (mỗi người đều 20%), thua khi cả 5 thú chết ===== */
+function btS(){if(!TM())return null;if(st.bt)return st.bt;var a=[null],i,x,m;for(i=1;i<5;i++){x=TTGDOI.botStat(i,BATTLE.playerStats);a.push(x?{hp:x.hp,max:x.hp,s:x,g:1,hop:0}:null);}st.bt={a:a,tg:performance.now()};return st.bt;}
+function botsAlive(){if(!st||!TM())return false;var b=btS(),i;if(!b)return false;for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)return true;return false;}
+function meOut(){return st.me<=0&&!botsAlive();}   /* thua thật: thú bạn gục và không còn bot nào sống */
+function pickTg(){var b=btS(),L=[],i;if(!b)return 0;if(st.me>0)L.push(0);for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)L.push(i);if(!L.length)return 0;return L[Math.min(L.length-1,Math.floor((st.rnd?st.rnd():Math.random())*L.length))];}
+function bossHitBot(s0,i){var b=btS(),B=b.a[i],G=TTGDOI.botPos(i,tmEnv()),n=performance.now();A={w:'en',t:n};
+ setTimeout(function(){if(st!==s0||!B||B.hp<=0)return;var es=effS('en'),d,cr=false,hd={he:null,hs:1};
+  try{if(TTGCS.heDanhThuong)hd=TTGCS.heDanhThuong(heOf(BATTLE.enemy),heOf(TTGDOI.botModel(i)));if(window.TTGLCS)cr=TTGLCS.chiMang(es);d=TTGCS.satThuong({tc:es.tc,pt:B.s.pt,hsHe:hd.hs,chiMang:cr?true:undefined});if(cr&&window.TTGLCS)d=TTGLCS.stChiMang(d,es);}catch(e){d=es.tc*.5;}
+  d=Math.max(1,Math.round(d));B.hp=Math.max(0,B.hp-d);var hf=heFx(hd.he),t2=performance.now();
+  st.fx.push({x:G.x,y:G.y-100*G.sc-20,t:t2,s:(hf?hf.ten+' ':'')+'-'+d,c:(hf&&hf.c)||'#ff7a6a',he:hf?hd.he:undefined});
+  if(cr)st.fx.push({x:G.x,y:G.y-100*G.sc-46,t:t2,s:'Chí mạng!',c:'#ff7a3a'});
+  if(B.hp<=0)st.fx.push({x:G.x,y:G.y-100*G.sc-46,t:t2,s:'Gục!',c:'#cfd6e6'});},AT_HIT||300);
+ return T_DON;}
+function botFire(s0,i){var b=btS(),B=b.a[i],n=performance.now();B.hop=n;
+ setTimeout(function(){if(st!==s0||st.en<=0||B.hp<=0)return;var a=B.s,z,d,cr=false,hd={he:null,hs:1};
+  try{z=effT('me');if(TTGCS.heDanhThuong)hd=TTGCS.heDanhThuong(heOf(TTGDOI.botModel(i)),heOf(BATTLE.enemy));if(window.TTGLCS)cr=TTGLCS.chiMang(a);d=TTGCS.satThuong({tc:a.tc,pt:z.pt,hsHe:hd.hs,chiMang:cr?true:undefined});if(cr&&window.TTGLCS)d=TTGLCS.stChiMang(d,a);}catch(e){d=a.tc*.5;}
+  d=Math.max(1,Math.round(d));var dT=d;if(st.shEn>0){var ab=Math.min(st.shEn,d);st.shEn-=ab;d-=ab;}st.en=Math.max(0,st.en-d);
+  var hf=heFx(hd.he),t2=performance.now(),G=TTGDOI.botPos(i,tmEnv());
+  st.fx.push({x:px('en')+(i-2.5)*22,y:gyW('en')-135,t:t2,s:(hf?hf.ten+' ':'')+'-'+dT,c:(hf&&hf.c)||'#ffd24a',he:hf?hd.he:undefined});
+  if(cr)st.fx.push({x:px('en')+(i-2.5)*22,y:gyW('en')-165,t:t2,s:'Chí mạng!',c:'#ff7a3a'});
+  if(st.en<=0&&!st.busy&&!st.msg)atk('fin');},250);}   /* bot hạ boss lúc không ai đang ra đòn: gọi atk('fin') để chạy phần kết trận */
+function botStep(now){var b=btS();if(!b)return;var dt=Math.min(100,Math.max(0,now-b.tg)),R=[],i,B,iv;b.tg=now;
+ if(st.freeze||st.msg||st.en<=0||now<nextAt||(st.busy&&!st.liveG)||meOut())return;   /* bot đứng chờ khi: đóng băng, hết trận, đếm ngược, hoặc ai đó đang tung kỹ năng dài */
+ for(i=1;i<5;i++){B=b.a[i];if(!B||B.hp<=0)continue;iv=atkIv(B.s.td);B.g=Math.min(B.g+dt/iv,3);if(B.g>=1)R.push({i:i,o:(B.g-1)*iv});}
+ R.sort(function(x,y){return y.o-x.o;});   /* tốc độ cao ra đòn trước; bằng nhau thì ra đòn cùng lượt */
+ R.forEach(function(r){b.a[r.i].g=Math.max(0,b.a[r.i].g-1);botFire(st,r.i);});}
 /* Thực hiện lượt của bên w NGAY BÂY GIỜ, trả về số ms lượt này kéo dài. Một bên đã gục thì bỏ lượt nhưng vẫn giữ nhịp T_DON. */
 function act(s0,w){
- if(st!==s0||st.me<=0||st.en<=0)return T_DON;
+ if(st!==s0||meOut()||st.en<=0)return T_DON;
+ if(w==='me'&&st.me<=0)return T_DON;
  if(w==='me'){
   if(st.stun>0){st.stun--;st.fx.push({x:px('me'),y:gyW('me')-135,t:performance.now(),s:'Choáng',c:'#ffe45c'});return T_DON;}
   var sm=knMeDecide();if(sm){st.skRun=true;castMe(s0,sm);return knTm(sm.id).end+KN_INTRO+tcPadK('me',sm);}
   hit('me');return tlTurn();}
+ if(TM()&&!(st.stunEn>0)){var ti=pickTg();if(ti>0)return bossHitBot(s0,ti);}   /* trận đội: boss chọn ngẫu nhiên 1 trong số thú còn sống; trúng bot thì chỉ đánh thường lên bot đó */
  var sk=knDecide();/* boss hết hồi chiêu: dùng kỹ năng thay đòn thường */
  if(st.stunEn>0){st.stunEn--;st.fx.push({x:px('en'),y:gyW('en')-135,t:performance.now(),s:'Choáng',c:'#ffe45c'});return T_DON;}
  if(sk){st.skRun=true;castSkill(s0,sk);return knTm(sk.id).end+KN_INTRO+tcPadK('en',sk);}
  hit('en');return tlTurn();}
-function atk(w){if(st.busy||st.me<=0||st.en<=0)return;var s0=st;
+function atk(w){if(w!=='fin'&&(st.busy||meOut()||st.en<=0))return;var s0=st;
  if(w==null){st.alt=st.alt?0:1;w=st.alt?'me':'en';}   /* trận mẫu không có BATTLE: luân phiên */
+ else if(w==='fin'){gaugeInit();}
  else if(w==='both'){gaugeInit();st.g.me=Math.max(0,st.g.me-1);st.g.en=Math.max(0,st.g.en-1);st.run={w:'both'};st.hoa=(st.hoa||0)+1;}
  else{gaugeInit();st.g[w]=Math.max(0,st.g[w]-1);st.run={w:w};st.hoa=0;}
  if((w==='en'||w==='both')&&BATTLE&&BATTLE.enemy&&BATTLE.enemy.btg)st.btgDot=(st.btgDot||0)+1;
  if((w==='en'||w==='both')&&BATTLE&&BATTLE.enemy&&BATTLE.enemy.btg&&st.knMe&&!tcOf('me'))st.knMe.forEach(function(n){if(n.k.thaiCuc&&n.cd>0)n.cd--;});   /* trận boss Thần: hồi chiêu Thái Cực Đồ đếm theo LƯỢT CỦA BOSS (khiên đã mất), không theo lượt mình, để thú nhanh không dựng khiên liên tục khi boss còn chậm (bug bất tử 27/11) */   /* mỗi lần boss Thần ra đòn = 1 đợt */
  st.busy=true;st.actor=w;
- var fin=function(){if(st!==s0)return;hoaTick(w);mocTick(w);if(window.TTGBO&&w){if(w==='both'){TTGBO.round('me');TTGBO.round('en');}else TTGBO.round(w);lcsRound(w);TTGBO.dead();}   /* cuối lượt: Sinh Cơ/Dung Nham/Vân Ẩn; rồi Ngọc Hộ Mệnh trước khi xét thắng/thua */
-  if(w==='both'){dbTick('me');dbTick('en');}else dbTick(w);
+ var fin=function(){if(st!==s0)return;var F=w==='fin';if(!F){hoaTick(w);mocTick(w);}if(window.TTGBO&&w&&!F){if(w==='both'){TTGBO.round('me');TTGBO.round('en');}else TTGBO.round(w);lcsRound(w);TTGBO.dead();}   /* cuối lượt: Sinh Cơ/Dung Nham/Vân Ẩn; rồi Ngọc Hộ Mệnh trước khi xét thắng/thua */
+  if(F){}else if(w==='both'){dbTick('me');dbTick('en');}else dbTick(w);
   if(st.tl&&st.tl.on&&!(st[st.tl.by]>0))st.tl=null;   /* người dùng Thời Gian Tỉnh Lặng gục giữa chừng: hủy */
   if(st.tcd)['me','en'].forEach(function(x){if(st.tcd[x]&&!(st[x]>0))st.tcd[x]=null;});   /* người giữ Thái Cực Đồ gục: hủy */
   if(btgChay(s0))return;   /* boss Thần tụt tới mốc 10% thì bỏ chạy */
-  if(st.en<=0||st.me<=0){var hoa=st.en<=0&&st.me<=0;st.msg=hoa?'Hòa':(st.en<=0?'Thắng!':'Thua');var encounter=!!BATTLE,won=st.en<=0&&!hoa,eb=BATTLE;btgKet(eb,won,hoa);
+  if(st.en<=0||meOut()){var hoa=st.en<=0&&meOut();st.msg=hoa?'Hòa':(st.en<=0?'Thắng!':'Thua');var encounter=!!BATTLE,won=st.en<=0&&!hoa,eb=BATTLE;btgKet(eb,won,hoa);
    /* xong(kq): phát thưởng cuối trận. kq: 'giet' (mặc định: EXP + Tinh Thạch + đồ rơi + Danh Vọng) | 'bat' (bắt được: CHỈ EXP, thú đã vào kho ở 62) | 'chay' (ném hụt hết lượt / hết giờ sau khi hụt: KHÔNG nhận gì). 62-bat-thu.js gọi xong qua TTGBAT.hoi */
    var xong=function(kq){kq=kq||'giet';if(st!==s0)return;if(encounter){if(eb&&eb.enemy&&eb.enemy.thap&&window.TTGTHAP){TTGTHAP.ketTran(won&&kq==='giet',hoa,eb.enemy,eb,function(){BATTLE=null;SCENE='sanh';reset();});return;}/* [Tháp] giữ cảnh trận cho tới khi bảng thưởng đóng, 118 tự gọi hàm thoát về sảnh rồi vào trận kế */BATTLE=null;SCENE='sanh';reset();/* [Tháp] trận Tháp: bỏ qua thưởng/phạt thường, 118-thap-thi-luyen.js tự xử lý */var xp=null,tt=0,dvN=0,dvMo=[];try{window.TTGNHIEMVU&&won&&kq!=='chay'&&eb&&eb.enemy&&TTGNHIEMVU.sk('thang',eb.enemy);}catch(_){}if(won&&kq!=='chay'&&eb&&eb.enemy&&window.TTGDV){try{dvN=TTGDV.kill(eb.enemy);dvMo=TTGDV.moMoi();}catch(e){}}/* thú hoang/boss thú hoang chết lần đầu theo loài: +1 Danh Vọng (tính TRƯỚC khi cộng EXP để trần cấp mới có hiệu lực ngay) */if(won&&kq!=='chay'&&eb&&window.TTGTHU&&TTGTHU.addExp&&window.TTGCS){var lo=eb.enemy.boss?'boss':(eb.enemy.source==='main'?'quai':'thu');xp=TTGTHU.addExp(Math.round(TTGCS.expThuong({capQuai:eb.enemy.lv,capThu:eb.player.lv,loai:lo,vung:eb.enemy.vung,bac:eb.enemy.bac})*((eb.enemy.source==='npc'&&window.TTGNPC&&TTGNPC.heSoExp)?TTGNPC.heSoExp(eb.enemy):1)));/* NPC Boss: EXP nhiều hơn boss thường (heSoExp) */if(window.TTGTIEN&&kq==='giet'){tt=(eb.enemy.source==='npc'&&window.TTGNPC&&TTGNPC.ttThang)?TTGNPC.ttThang(eb.enemy):TTGTIEN.tinhThach({loai:lo,vung:eb.enemy.vung,bac:eb.enemy.bac});TTGTIEN.add('tt',tt);}}var bkDrop=null;if(won&&kq==='giet'&&eb&&eb.enemy.boss&&eb.enemy.source==='demo'&&eb.enemy.kn&&eb.enemy.kn[0]&&window.TTGBALO&&window.TTGCS){var mmL=(eb.playerStats&&eb.playerStats.mm)||0,pcR=(eb.enemy.than?(TTGCS.TY_LE_ROI_SACH_THAN||5):(TTGCS.TY_LE_ROI_SACH||1.5))*Math.min(3,1+mmL/100);if(Math.random()*100<pcR){bkDrop=eb.enemy.kn[0];TTGBALO.add(bkDrop,1);try{var skn=window.TTGBALO.CAT[bkDrop],sIc='game-moi/icon-kn/'+bkDrop.replace(/^sach-/,'')+'.png';if(window.TTGDROP&&TTGDROP.sach)TTGDROP.sach(bkDrop,'Rơi từ boss '+(eb.enemy.ten||''));if(eb.enemy.than&&window.TTGBAOBTG&&TTGBAOBTG.show)TTGBAOBTG.show('<span class="ic"><img src="'+sIc+'" alt=""></span> Bạn đã nhặt được <b style="color:#4fd8ff">'+((skn&&skn.ten)||'sách kỹ năng')+'</b> từ boss Thần <b style="color:#ffe066">'+eb.enemy.ten+'</b>!','roi');}catch(x){}}}/* CHỈ giết boss thú hoang mới rơi sách của boss đó: 1,5% x (1+mm/100), tối đa x3 (bắt thú không đi qua đây) */if(won&&kq!=='chay'&&eb&&eb.enemy&&window.TTGTHAP&&TTGTHAP.roiVe){try{TTGTHAP.roiVe(eb.enemy);}catch(_){}}/* [Tháp] thắng Thám hiểm: có tỉ lệ rơi Vé Tháp (118, CFG.veRoi) */var rd=[];if(won&&kq==='giet'&&eb&&window.TTGLT){try{rd=TTGLT.roiDo(eb.enemy,(eb.playerStats&&eb.playerStats.mm)||0);}catch(e){}}/* quái vùng nguồn main rơi nguyên liệu rèn + đá cường hóa (73-luat-trang-bi.js) */var rt2=[];if(won&&kq==='giet'&&eb&&eb.enemy.source==='demo'&&window.TTGTH){try{rt2=TTGTH.roiDo(eb.enemy,(eb.playerStats&&eb.playerStats.mm)||0);}catch(e){}}if(won&&kq==='giet'&&eb&&window.TTGTAISINH){try{rt2=rt2.concat(TTGTAISINH.roiDo(eb.enemy,(eb.playerStats&&eb.playerStats.mm)||0));}catch(e){}}/* nguyên liệu Tái Sinh: boss thú hoang vùng z6/z7/z8 (112-tai-sinh.js) */ /* CHỈ thú hoang và boss thú hoang chết mới rơi item tiến hóa (75-tien-hoa-thu.js); quái vùng đã có bộ item riêng nên không rơi ở đây */var rn=[];if(won&&kq==='giet'&&eb&&eb.enemy.source==='npc'&&window.TTGNPC&&TTGNPC.thang){try{rn=TTGNPC.thang(eb.enemy,(eb.playerStats&&eb.playerStats.mm)||0);}catch(e){}}/* NPC Boss thắng: Ngự Thú Châu + trang bị + nguyên liệu (88-npc-boss.js); Tinh Thạch tính ở trên */var pen=0;if(!won&&!hoa&&eb&&!eb.enemy.than&&window.TTGTIEN){/* boss Thần: thua KHÔNG trừ Tinh Thạch (chỉ khóa 60 giây) */var lo3=eb.enemy.boss?'boss':(eb.enemy.source==='main'?'quai':'thu');pen=Math.min(TTGTIEN.get('tt'),Math.max(1,Math.round(TTGTIEN.tinhThach({loai:lo3,vung:eb.enemy.vung,bac:eb.enemy.bac})/2)));if(pen>0)TTGTIEN.add('tt',-pen);}/* HÒA: không mất gì; THUA: trừ 1 nửa Tinh Thạch của lần thắng (không âm quá số đang có) */var rtT=[];if(won&&kq==='giet'&&eb&&eb.enemy&&eb.enemy.than&&window.TTGTH&&TTGTH.roiThan){try{rtT=TTGTH.roiThan(eb.enemy.id,(eb.playerStats&&eb.playerStats.mm)||0);}catch(e){}}/* giết boss Thần: rơi Lõi/Châu/Thần Ấn của chính con đó (75-tien-hoa-thu.js roiThan) */var egg=null;if(won&&kq==='giet'&&eb&&eb.enemy&&eb.enemy.than&&window.TTGTRUNG){try{egg=TTGTRUNG.roi(eb.enemy.id,null,(eb.playerStats&&eb.playerStats.mm)||0);}catch(e){}}/* giết boss Thần: tỉ lệ rơi trứng (104, CFG.tiLeRoi) */toast(hoa?'Hòa! Không mất gì':won&&kq==='chay'?'Thú hoang đã chạy mất! Không nhận gì':won?winToast((kq==='bat'?'Bắt thành công!':'Thắng!'),xp,dvN,dvMo,tt,[].concat(bkDrop&&window.TTGBALO&&TTGBALO.CAT[bkDrop]?[{id:bkDrop,q:1}]:[],rd||[],rt2||[],rtT||[],egg?[{id:egg,q:1}]:[]),rn):'Thua! Thú đã gục'+(pen?' · -'+TTGTIEN.fmt(pen)+' Tinh Thạch':'')+(eb&&eb.enemy&&eb.enemy.btg?' · Khóa khiêu chiến 60 giây':''));if(window.TTGTX&&TTGTX.active()){if(won||TTGTX.CFG.tiepKhiThua)TTGTX.next();else TTGTX.stop();}}else reset();};
    /* thắng thú hoang bắt được (62: nguồn demo, không phải thú Thần): hỏi Bắt/Giết (30 giây, không bấm = Giết). Còn lại phát thưởng giết như cũ */
    setTimeout(function(){if(st!==s0)return;if(!(won&&encounter&&eb&&!eb.enemy.thap/* [Tháp] không bắt thú */&&window.TTGBAT&&TTGBAT.hoi&&TTGBAT.hoi(eb.enemy,xong)))xong('giet');},END_WAIT);}   /* TTGTX: THẮNG hoặc THUA/HÒA đều quay lại màn bản đồ tìm mục tiêu mới (TTGTX.CFG.tiepKhiThua=false thì thua là dừng) */
   else{st.busy=false;nextAt=performance.now()+GAP_ACT;if(st.tg!=null&&!st.liveG)st.tg=nextAt;}};
- st.skRun=false;var durA=w==='both'?actClash(s0):act(s0,w);
+ st.skRun=false;var durA=w==='fin'?0:(w==='both'?actClash(s0):act(s0,w));
  st.liveG=(w!=='both'&&!st.skRun&&!(st.tl&&st.tl.on));   /* đòn THƯỜNG (kể cả cảnh phản đòn Thái Cực Đồ): thanh vẫn chạy bình thường */   /* đòn THƯỜNG: thanh tốc độ vẫn chạy trong lúc ra đòn (kỹ năng thì vẫn đứng yên như cũ) */
  setTimeout(fin,durA);}
 function autoTick(){if(!AUTO||!st)return;var now=performance.now();
  if(!BATTLE||!window.TTGCS){if(!st.busy&&now>=nextAt)atk();return;}
- if(st.busy||st.freeze||st.me<=0||st.en<=0||now<nextAt){if(st.liveG&&!st.freeze&&st.me>0&&st.en>0&&st.g)gaugeAdvance(now);else st.tg=now;return;}   /* thanh đứng yên khi ra chiêu/đếm ngược; đòn thường (liveG) thì thanh vẫn chạy */
+ if(TM()&&!st.freeze)botStep(now);
+ if(st.busy||st.freeze||meOut()||st.en<=0||now<nextAt){if(st.liveG&&!st.freeze&&st.me>0&&st.en>0&&st.g)gaugeAdvance(now);else st.tg=now;return;}   /* thanh đứng yên khi ra chiêu/đếm ngược; đòn thường (liveG) thì thanh vẫn chạy */
  var w=gaugeStep(now);if(w)atk(w);}
 
 /* ===== NÚT ẢO + CHẾ ĐỘ SẮP XẾP ===== */
