@@ -277,7 +277,8 @@ function drawPet(ts){
   var im=petImg&&petImg.complete&&petImg.naturalWidth?petImg:null;
   if(im){var sc=Math.min(128/im.naturalWidth,128/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc,bob=Math.sin(ts/380)*2;
     ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,gy,34,5,0,0,6.2832);ctx.fill();
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,x-w/2,gy-h+bob,w,h);}
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,x-w/2,gy-h+bob,w,h);
+    if(cur&&window.TTGBT&&TTGBT.la(cur,'prismatic'))TTGBT.lapLanh(ctx,x,gy+bob,128,cur.id,Math.max(1,Math.min(3,(cur.tien|0)||1)));}
   if(R&&rk)R.ring(ctx,rk,x,gy,ts,'truoc');
 }
 function loop(ts){if(!isOpen){raf=0;return;}drawPet(ts);raf=requestAnimationFrame(loop);}

@@ -105,6 +105,7 @@ function play(o,done){
  size();
  ia.onload=function(){fit(this);};
  ia.src=o.before||'';
+ if(root.TTGBT&&o.thu)TTGBT.phu(ia,o.thu);   /* Prismatic/Both: lấp lánh theo thú trong hiệu ứng */
  var EGG=null;if(o.egg){EGG=new Image();EGG.src=o.egg;}
  var S={el:el,ok:ok,done:done,t0:0,last:0,raf:0,acc:0,nextChirp:300,nextTick:2600,swapped:false,skipped:false,ready:false,text:false,end:false,resize:size,
   streaks:[],sparks:[],rings:[],shards:[],speck:makeSpeck(),cracks:makeCracks(),crackSnd:0,eggSc:1,eggHue:0};
@@ -244,6 +245,6 @@ function stop(){end();}
 function eggUrl(t){try{var b=root.THU_MOI&&root.THU_MOI.byId&&root.THU_MOI.byId[t.id];if(!b)return '';var n=b.zone==='than'?b.slug:b.zone;return 'game-moi/egg-ts/'+n+'.png';}catch(e){return '';}}
 function test(ok,mau){var t=root.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null;if(!t){console.log('[TTGTSFX] chưa có thú ra trận');return false;}
  var ten=TTGTHU.ten?TTGTHU.ten(t):'';if(typeof ten!=='string')ten=t.ten||t.id||'';
- play({mau:mau||Math.min(5,(t.taiSinh|0)+1),egg:eggUrl(t),before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:1})),ok:ok!==false,ten:ten,from:Math.min(3,Math.max(1,(t.tien|0)||1)),lan:(t.taiSinh|0)+1,toiDa:5});return true;}
+ play({thu:t,mau:mau||Math.min(5,(t.taiSinh|0)+1),egg:eggUrl(t),before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:1})),ok:ok!==false,ten:ten,from:Math.min(3,Math.max(1,(t.tien|0)||1)),lan:(t.taiSinh|0)+1,toiDa:5});return true;}
 root.TTGTSFX={eggUrl:eggUrl,play:play,stop:stop,busy:function(){return !!ST;},test:test,CF:CF};
 })(typeof window!=='undefined'?window:globalThis);

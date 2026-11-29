@@ -167,9 +167,9 @@
     if (fine) ctx.drawImage(src, cx - size / 2, by - size, size, size);
     else ctx.drawImage(src, Math.round(cx - size / 2), Math.round(by - size), size, size);
     ctx.imageSmoothingEnabled = old;
-    if (bien && bien.bt && window.TTGBT && TTGBT.la(bien, 'prismatic')) { try { TTGBT.lapLanh(ctx, cx, by, size); } catch (e) {} }
+    if (bien && bien.bt && window.TTGBT && TTGBT.la(bien, 'prismatic')) { try { TTGBT.lapLanh(ctx, cx, by, size, id, bac); } catch (e) {} }
     return true;
   }
   function setFrame(n) { FRAME = (n === 256 || n === 192) ? n : 128; THU_MOI.FRAME = FRAME; } // chỉ để xem thử
-  window.THU_MOI = { FRAME: FRAME, setFrame: setFrame, zones: zones, than: thanZone, byId: byId, draw: draw, onload: null };
+  window.THU_MOI = { nap: getImg, FRAME: FRAME, setFrame: setFrame, zones: zones, than: thanZone, byId: byId, draw: draw, onload: null };
 })();

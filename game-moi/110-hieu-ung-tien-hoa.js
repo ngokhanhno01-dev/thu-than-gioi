@@ -65,6 +65,7 @@ function play(o,done){
  size();
  ia.onload=iw.onload=function(){fit(this);};
  ia.src=iw.src=o.before||'';
+ if(root.TTGBT&&o.thu)TTGBT.phu(ia,o.thu);   /* Prismatic/Both: lấp lánh theo thú trong hiệu ứng */
  var S={el:el,ok:ok,done:done,t0:0,last:0,raf:0,acc:0,nextChirp:300,swapped:false,skipped:false,ready:false,text:false,streaks:[],sparks:[],rings:[],rays:0,rayT:0,end:false,resize:size};
  ST=S;
  var after=o.after||o.before||'';
@@ -150,6 +151,6 @@ function stop(){end();}
 /* thử với thú đang ra trận (không đổi dữ liệu): TTGTHFX.test(true|false) */
 function test(ok){var t=root.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null;if(!t){console.log('[TTGTHFX] chưa có thú ra trận');return false;}
  var from=Math.min(3,Math.max(1,(t.tien|0)||1)),to=Math.min(3,from+1);
- play({before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:to})),ok:ok!==false,ten:TTGTHU.ten?TTGTHU.ten(t):'',from:from,to:to});return true;}
+ play({thu:t,before:TTGTHU.anh(t),after:TTGTHU.anh(Object.assign({},t,{tien:to})),ok:ok!==false,ten:TTGTHU.ten?TTGTHU.ten(t):'',from:from,to:to});return true;}
 root.TTGTHFX={play:play,stop:stop,busy:function(){return !!ST;},test:test,CF:CF};
 })(typeof window!=='undefined'?window:globalThis);

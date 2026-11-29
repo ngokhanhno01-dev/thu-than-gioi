@@ -1362,7 +1362,7 @@ function drawPet(s){
     if(window.TTGRUNE){c.save();c.translate(pt.x,pt.y);c.scale(sc*T.vong,sc*T.vong);TTGRUNE.ring(c,rk,0,0,t,'sau');c.restore();}
     if(window.TTGSEN)TTGSEN.draw(c,rt.taiSinh|0,pt.x,pt.y-pt.z*0.7,t,k*T.auraCo,'sau');
   }catch(e1){}
-  if(o.ok){c.save();c.translate(pt.x,pt.y-pt.z);c.scale(pt.face*T.huongGoc,1+0.05*pt.z/T.cao);c.drawImage(o.img,-k/2,-k+4,k,k);c.restore();}
+  if(o.ok){c.save();c.translate(pt.x,pt.y-pt.z);c.scale(pt.face*T.huongGoc,1+0.05*pt.z/T.cao);c.drawImage(o.img,-k/2,-k+4,k,k);c.restore();if(window.TTGBT&&TTGBT.la(rt,'prismatic'))TTGBT.lapLanh(c,pt.x,pt.y-pt.z+4,k,rt.id,Math.max(1,Math.min(3,(rt.tien|0)||1)));}
   try{
     if(window.TTGRUNE){c.save();c.translate(pt.x,pt.y);c.scale(sc*T.vong,sc*T.vong);TTGRUNE.ring(c,rk,0,0,t,'truoc');c.restore();}
     if(window.TTGSEN)TTGSEN.draw(c,rt.taiSinh|0,pt.x,pt.y-pt.z*0.7,t,k*T.auraCo,'truoc');

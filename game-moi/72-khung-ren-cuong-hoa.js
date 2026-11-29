@@ -74,7 +74,7 @@ function renderMain(k){
  if(k!=='th')return;var p=P[k],c=p.slots.main&&p.slots.main[0];if(!c)return;
  var t=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,a=t&&TTGTHU.anh?TTGTHU.anh(t):'';
  c.item=t||null;c.el.innerHTML=a?'<canvas class="kh-pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'';
- var cv=c.el.querySelector('canvas');if(cv&&TTGTHU.pc)TTGTHU.pc(cv);   /* tự phóng vừa ô: thú nhỏ/vừa/to đều đầy ô như bên Thú Thần */
+ var cv=c.el.querySelector('canvas');if(cv&&TTGTHU.pc){TTGTHU.pc(cv);if(window.TTGBT)TTGBT.phu(cv,t);}   /* tự phóng vừa ô: thú nhỏ/vừa/to đều đầy ô như bên Thú Thần */
  c.el.classList.toggle('has',!!a);c.el.title=t&&TTGTHU.ten?TTGTHU.ten(t):'';
 }
 function thumb(k){

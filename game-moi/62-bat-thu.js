@@ -80,11 +80,10 @@ function catchable(e){
 function hoi(e,xong){
   if(!host||S.mode!=='off'||!catchable(e)||typeof xong!=='function')return false;
   S.e=e;S.cb=xong;S.nem=0;S.left=nLan();S.time=nGiay()*1000;S.sel=false;S.got=null;S.cap=pickDefault();S.mode='hoi';S.t0=performance.now();S.key='';
-  if(root.TTGBT)TTGBT.hudHien(e);   /* bộ đếm Pity góc dưới trái */
   return true;
 }
 function done(kq){   /* kết thúc, trả kết quả về index.html đúng 1 lần */
-  var cb=S.cb;S.cb=null;abort();S.e=null;if(root.TTGBT)TTGBT.hudAn();
+  var cb=S.cb;S.cb=null;abort();S.e=null;
   if(cb)try{cb(kq);}catch(x){try{console.error(x);}catch(y){}}
 }
 function abort(){S.mode='off';S.sel=false;if(els){els.sel.className='bts';els.res.className='btr';}}
@@ -530,13 +529,13 @@ function showPanel(win){
       try{cvw=body.parentNode.querySelector('.tbo-ic canvas');var c3=cvw.getContext('2d'),tryN=0;cvw.width=cvw.height=192;(function paint(){THU_MOI.setFrame(192);
           /* vẽ 1:1 ra canvas phụ, đo khung chứa hình thú (bỏ phần trong suốt), rồi phóng vừa ô và căn GIỮA => thú bậc nhỏ/lớn đều đầy đặn; ảnh chưa nạp thì thử lại ~3 giây */
           var tmp=document.createElement('canvas');tmp.width=tmp.height=192;var tc=tmp.getContext('2d');
-          if(THU_MOI.draw(tc,g2.id,g2.tien,96,192,192,false,g2)){
+          if(THU_MOI.draw(tc,g2.id,g2.tien,96,192,192,false,root.TTGBT?TTGBT.chiMau(g2):null)){
             var d=tc.getImageData(0,0,192,192).data,x0=192,y0=192,x1=-1,y1=-1,i,j;
             for(j=0;j<192;j++)for(i=0;i<192;i++)if(d[(j*192+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
             if(x1<0){x0=0;y0=0;x1=191;y1=191;}
             var bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(176/bw,176/bh,4),dw=bw*sc,dh=bh*sc;
             c3.clearRect(0,0,192,192);c3.imageSmoothingEnabled=false;
-            c3.drawImage(tmp,x0,y0,bw,bh,(192-dw)/2,(192-dh)/2,dw,dh);
+            c3.drawImage(tmp,x0,y0,bw,bh,(192-dw)/2,(192-dh)/2,dw,dh);if(root.TTGBT)TTGBT.phu(cvw,g2);
           }else if(tryN++<30&&cvw.isConnected)setTimeout(paint,100);})();}catch(x){}
     }else Pn.info({title:'Bắt thất bại',tc:'y',text:'Thú hoang đã chạy thoát.',modal:true},[{t:'Tiếp tục',cb:fin}]);
     return;

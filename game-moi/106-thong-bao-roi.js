@@ -130,7 +130,7 @@
     el.className = 'tdn'; el.style.setProperty('--rgb', k.rgb);
     el.style.backgroundImage = 'url(game-moi/khung-no/' + k.f + '.png)'; el.style.aspectRatio = String(k.r);
     var ic = D.createElement('div'); ic.className = 'tdn-ic'; ic.style.cssText = pc(k.ic);
-    if (o.icon) { var im = new Image(); im.alt = ''; im.src = o.icon; ic.appendChild(im); cropAnh(o.icon, function (u) { im.src = u; }); }
+    if (o.icon) { var im = new Image(); im.alt = ''; im.src = o.icon; ic.appendChild(im); cropAnh(o.icon, function (u) { im.src = u; }); if (o.thu && root.TTGBT) root.TTGBT.phu(im, o.thu); }
     var tx = D.createElement('div'); tx.className = 'tdn-tx'; tx.style.cssText = pc(k.tx);
     tx.innerHTML = '<div class="tdn-hd"><span>' + esc(o.tieude || 'Trứng nở!') + '</span><span class="tdn-tag">' + esc(o.nhan || '') + '</span></div><div class="tdn-nm">' + esc(o.ten || '') + '</div>' + (o.nguon ? '<div class="tdn-sb">' + esc(o.nguon) + '</div>' : '');
     el.appendChild(ic); el.appendChild(tx); box.appendChild(el);
@@ -146,7 +146,8 @@
     var m = M[o.muc] || M.E, el = D.createElement('div');
     el.className = 'tdr' + (m.rb ? ' rb' : '') + (m.hi ? ' hi' : '');
     el.style.setProperty('--rgb', m.rgb);
-    el.appendChild(iconNode(o.icon, o.fb));
+    var ico = iconNode(o.icon, o.fb); el.appendChild(ico);
+    if (o.thu && root.TTGBT && ico.querySelector('img')) root.TTGBT.phu(ico.querySelector('img'), o.thu);
     var tx = D.createElement('div'); tx.className = 'tdr-tx';
     tx.innerHTML = '<div class="tdr-hd"><span>' + esc(o.tieude || 'Nhận được') + '</span><span class="tdr-tag">' + esc(o.nhan || m.nhan) + '</span></div>' +
       '<div class="tdr-nm' + (m.rb ? ' rbt' : '') + '">' + esc(o.ten || '') + '</div>' +

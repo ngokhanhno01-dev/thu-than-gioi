@@ -324,7 +324,7 @@ function renderGrid(){
     if(t){
       var a=anhThu(t);
       var th=window.TTGCS&&TTGCS.doHiem&&TTGCS.doHiem(t.id)==='than';c.classList.toggle('than',!!th);c.innerHTML=(window.TTGTBAO&&t.bac?TTGTBAO.fx(t.bac,th?2:4):'')+(a?'<canvas class="pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'')+'<span class="b'+(t.bac==='SR'?' sr':'')+'" style="--rc:'+RKC[RKC[t.bac]?t.bac:'C'][0]+';--rl:'+RKC[RKC[t.bac]?t.bac:'C'][1]+'">'+(RKC[t.bac]?t.bac:'C')+'</span>'+(t.uid===rt?'<span class="rt">Ra trận</span>':'');
-      var pc=c.querySelector('canvas.pc');if(pc)pcPaint(pc);
+      var pc=c.querySelector('canvas.pc');if(pc){pcPaint(pc);if(window.TTGBT)TTGBT.phu(pc,t);}
       c.setAttribute('aria-label',tenThu(t));c.style.pointerEvents='';
     }else{c.classList.remove('than');c.innerHTML='';c.removeAttribute('aria-label');c.style.pointerEvents='none';}
     c.classList.toggle('sel',!!t&&t.uid===sel);
@@ -359,7 +359,7 @@ function bigPaint(cv,u){
 function renderLeft(){
   var t=byUid(sel);
   if(t){E.nm.textContent=tenThu(t);   /* khung vàng chỉ hiện tên */
-    var a=anhThu(t);E.ph.innerHTML=a?'<canvas class="big" width="780" height="658" data-u="'+esc(a)+'" aria-label="'+esc(tenThu(t))+'"></canvas>':'';var bc=E.ph.querySelector('canvas.big');if(bc)bigPaint(bc,a);}
+    var a=anhThu(t);E.ph.innerHTML=a?'<canvas class="big" width="780" height="658" data-u="'+esc(a)+'" aria-label="'+esc(tenThu(t))+'"></canvas>':'';var bc=E.ph.querySelector('canvas.big');if(bc){bigPaint(bc,a);if(window.TTGBT)TTGBT.phu(bc,t);}}
   else{E.nm.textContent='Chưa Có Thú';E.ph.innerHTML='<div class="tt-emp">Chưa có thú nào<br>Bắt thú để cất vào đây</div>';}
   renderBadges(t);
   renderHiem(t);

@@ -11,7 +11,7 @@
   var B = root.TTGBALO;
   if (!B) return;
   /* nạp động module thông báo rơi đồ (106) nếu chưa có */
-  (function () { try { var D = root.document; if (root.TTGDROP || root.__tdrLoad || !D) return; root.__tdrLoad = 1; var cs = D.currentScript, s = D.createElement('script'); s.src = (cs && cs.src ? cs.src.replace(/[^\/?#]*([?#].*)?$/, '') : 'game-moi/') + '106-thong-bao-roi.js?v=2'; D.head.appendChild(s); } catch (e) {} })();
+  (function () { try { var D = root.document; if (root.TTGDROP || root.__tdrLoad || !D) return; root.__tdrLoad = 1; var cs = D.currentScript, s = D.createElement('script'); s.src = (cs && cs.src ? cs.src.replace(/[^\/?#]*([?#].*)?$/, '') : 'game-moi/') + '106-thong-bao-roi.js?v=3'; D.head.appendChild(s); } catch (e) {} })();
   var CFG = {
     tiLeRoi: { th1: 0.015, th2: 0.015, th3: 0.015 },   /* 1,5% khi giết boss Thần, cả 3 con (chốt 28/11/2026, trước 0,5%). Sách kỹ năng boss Thần: 5% (TY_LE_ROI_SACH_THAN, 56c-buff.js) */
     soTest: 3                  /* nút test: số trứng mỗi lần bấm */
@@ -61,7 +61,7 @@
     var thu = { id: T.loai, ten: tenLoai(T.loai), bac: bac, tien: 1, lv: 1, chiso: {}, kn: [null, null, null, null, null, null] };
     if (bv.bt) { thu.bt = bv.bt; if (bv.bm) thu.bm = bv.bm; }
     var uid = TTGTHU.add(thu);
-    if (root.TTGDROP) TTGDROP.show({ no: T.loai, tieude: 'Trứng nở!', ten: tenLoai(T.loai) + (bv.bt && root.TTGBT ? TTGBT.nhan(bv, ' ') : ''), muc: bac, nhan: 'Rank ' + bac, nguon: 'Thú Đặc Biệt · cấp 1 · tiến hóa 1', icon: (TTGTHU.anh && TTGTHU.anh({ id: T.loai, tien: 1 })) || T.img, fb: '', ms: (bac === 'SR' ? 5200 : 3600) });
+    if (root.TTGDROP) TTGDROP.show({ no: T.loai, tieude: 'Trứng nở!', ten: tenLoai(T.loai) + (bv.bt && root.TTGBT ? TTGBT.nhan(bv, ' ') : ''), muc: bac, nhan: 'Rank ' + bac, nguon: 'Thú Đặc Biệt · cấp 1 · tiến hóa 1', thu: thu, icon: (TTGTHU.anh && TTGTHU.anh({ id: T.loai, tien: 1, uid: uid, bt: thu.bt, bm: thu.bm })) || T.img, fb: '', ms: (bac === 'SR' ? 5200 : 3600) });
     else toast('Trứng nở! Nhận ' + tenLoai(T.loai) + (bv.bt && root.TTGBT ? TTGBT.nhan(bv, ' ') : '') + ' (Rank ' + bac + ')');
     return uid;
   }

@@ -251,7 +251,7 @@ function doEvo(){
 function fx(res,t,before,ten,msg){
  if(root.TTGTHFX&&TTGTHFX.play&&before){
   var after=res.ok&&root.TTGTHU&&TTGTHU.anh?TTGTHU.anh(Object.assign({},t,{tien:res.to})):'';
-  TTGTHFX.play({before:before,after:after,ok:!!res.ok,ten:ten,from:res.from,to:res.to},function(){toast(msg);});}
+  TTGTHFX.play({thu:t,before:before,after:after,ok:!!res.ok,ten:ten,from:res.from,to:res.to},function(){toast(msg);});}
  else toast(msg);}
 function auto(){
  var t=ra(),r=yeuCau(t);if(!r){toast('Chưa có thú ra trận để tiến hóa.');return;}

@@ -10,7 +10,8 @@
      2) TUNG BIẾN THỂ khi nở trứng boss Thần (tungTrung, CFG.trung) và khi tạo thú hoang (bọc TTGTHAMHIEM.createEncounter): tỉ lệ gốc + Pity riêng từng loài. Bắt bằng Châu Đặc Biệt 5/6: tung theo bảng CFG.chau (khiBat).
      3) PITY: đếm theo từng loài, chỉ tăng khi BẮT THÀNH CÔNG (châu thường). Ra loại nào thì bộ đếm loại đó về 0. Lưu localStorage ttg_moi_bt_pity_v1. Hiện bộ đếm góc dưới trái khi chuẩn bị ném bắt (hudHien/hudAn, 62-bat-thu.js gọi).
      4) CHỈ SỐ: bọc TTGCS.tinh, cộng ở bước tính CUỐI (không ghi đè chỉ số đã lưu): Shiny/Both +5% mỗi chỉ số, tốc độ +10%, tối thiểu +1 (làm tròn xuống rồi áp mức tối thiểu). Tất cả ở CFG.chiSo.
-     5) LẤP LÁNH: lapLanh(ctx,cx,by,size) gọi từ THU_MOI.draw (51-thu-moi.js) khi thú có bt prismatic/both.
+     5) LẤP LÁNH: lapLanh(ctx,cx,by,size,id,bac) gọi từ THU_MOI.draw (51-thu-moi.js); lapKhung (khung thân đã biết); phu(el,thu) = lớp phủ cho <img>/<canvas> giao diện.
+     6) NẠP TRƯỚC ảnh thú ra trận + địch (chuanBi) để vào trận là hiện ngay.
    API: TTGBT.CFG / tungBt(idLoai) / khiBat(thuHoang,capChau) / apChiSo(o,bt) / nhan(t,sep) / la(t,'shiny'|'prismatic') / doiMau(info,bac,anh,bm) (canvas hoặc null) / url(t,urlGoc) / lapLanh / bm(t) / onSan / pity(idLoai) / hudHien(e) / hudAn() / datEp(bt).
    TEST: thêm ?bt=shiny|prismatic|both vào link (ép MỌI thú hoang gặp ra biến thể đó), hoặc bấm nút ẩn "Thú: ra Shiny / Prismatic / Both" (bấm lần nữa để tắt). Hai cách chỉ ép lúc tung thú hoang, không đụng thú đã có. */
 (function(root){
@@ -34,7 +35,11 @@ var CFG={
   /* hằng số đổi màu: GIỮ NGUYÊN như tools/shiny_lib.py (file shiny-cfg/<vùng>.json có khối "hang" thì khối đó ghi đè) */
   doiMau:{NGUONG_NHAN:0.30,V_VIEN:0.20,ALPHA_MIN:0.5,VOTE_W:0.70,CACH_NHOM:0.15,CACH_GOC:0.12,CUNG_CHU_DAO:[0.78,0.45],SAT_NHUOM:0.30,SAT_NHAN:0.15,THU_LAI:400},
   /* lấp lánh Prismatic: số hạt (21), nhịp (10 lần/giây), vòng đời... chép NGUYÊN từ twinkle() của 14-aura.js (main). Chỉ màu đổi sang trắng sáng */
-  lapLanh:{mau:'#ffffff',sang:1.05,w:0.8,h:0.9}  /* sang = độ sáng (main: .72 .. 1,2 theo phẩm); w,h = cỡ vùng hạt theo cỡ vẽ thú */
+  lapLanh:{mau:'#ffffff',sang:1.05,w:0.8,h:0.9,  /* sang = độ sáng (main: .72 .. 1,2 theo phẩm); w,h = cỡ vùng hạt theo cỡ vẽ thú (chuẩn = V3) */
+    hatMin:0.5,                          /* V1/V2: vùng hạt co theo thân thú so với V3 CÙNG LOÀI; cỡ hạt không nhỏ hơn hatMin lần cỡ ở V3 */
+    thanCao:120,thanRong:120,            /* thân V3 chuẩn (điểm game, cỡ vẽ 128): dùng cho ô giao diện, nơi thú đã được phóng vừa ô */
+    leTren:0.3,leBen:0.2},               /* lớp phủ giao diện chừa lề quanh thân thú để hạt không bị cắt */
+  hud:{trai:8,duoi:8}                    /* bộ đếm bảo hiểm trong trận: cách mép trái / mép dưới (px màn hình) */
 };
 function isS(bt){return bt==='shiny'||bt==='both';}
 function isP(bt){return bt==='prismatic'||bt==='both';}
@@ -108,6 +113,7 @@ function caiTungThu(){   /* bọc TTGTHAMHIEM.createEncounter: tung bt cho thú 
         var r=tungBt(e.id,typeof rng==='function'?rng:Math.random);
         if(r.bt){e.bt=r.bt;e.bm=r.bm;if(isS(r.bt)&&e.stats)apChiSo(e.stats,r.bt);}
       }
+      if(e&&e.source==='demo')chuanBi(e);   /* tải ảnh địch ngay lúc tung, trước khi vào trận */
     }catch(x){}
     return e;};
   w.__bt=1;H.createEncounter=w;
@@ -229,6 +235,8 @@ function url(t,goc){
   var bac=Math.min(3,Math.max(1,Math.floor(t.tien||1))),b=bm(t),key=khoa(info,bac,b),e=lay(key);
   if(e&&e.cv)return e.url||(e.url=e.cv.toDataURL());
   if(e||cfg===undefined||cho[key])return goc;
+  var san=root.THU_MOI.nap&&(root.THU_MOI.setFrame(192),root.THU_MOI.nap(t.id,bac)),cv=san&&doiMau(info,bac,san,b);
+  if(cv){e=lay(key);return e.url||(e.url=cv.toDataURL());}   /* đã nạp sẵn: trả ảnh đổi màu NGAY (Tiến Hóa / Tái Sinh chụp ảnh đúng màu) */
   cho[key]=1;var im=new Image();
   im.onload=function(){delete cho[key];if(doiMau(info,bac,im,b))bao();};
   im.onerror=function(){delete cho[key];};im.src=goc;
@@ -256,20 +264,133 @@ function twinkle(g,cx,by,W2,H,T,bright,al){
     if(a>.4){var hh=Math.max(1,L>>1);g.fillStyle='#ffffff';g.globalAlpha=a*.9;g.fillRect(px-1,py-hh,2,hh*2);g.fillRect(px-hh,py-1,hh*2,2);}
   }
 }
-function lapLanh(g,cx,by,size){   /* cx, by = giữa chân thú; size = cỡ vẽ thú (px game). Tắt khi tab ẩn */
+function veHat(g,cx,by,W2,H,k){   /* k = cỡ hạt (1 = như ở V3). Thu/phóng quanh chân thú, số hạt + nhịp + vòng đời giữ nguyên */
+  var T=(root.performance?performance.now():Date.now())/1000;
+  g.save();g.imageSmoothingEnabled=false;g.translate(cx,by);g.scale(k,k);twinkle(g,0,0,W2/k,H/k,T,CFG.lapLanh.sang,1);g.restore();
+}
+/* khung thân thú (bỏ phần trong suốt) của 1 ảnh / canvas, theo điểm ảnh của nó; null nếu trống. nguong: độ đục tối thiểu */
+function doKhung(nguon,w,h,nguong){
+  var c=D.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(nguon,0,0,w,h);
+  var d=g.getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1,x,y;
+  for(y=0;y<h;y++)for(x=0;x<w;x++)if(d[(y*w+x)*4+3]>nguong){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+var than={};
+function thanThu(id,bac){   /* khung thân của ảnh gốc (đơn vị khung 192) */
+  var k=id+'-'+bac;if(than[k])return than[k];
+  var M=root.THU_MOI;if(!M||!M.nap)return null;
+  M.setFrame(192);var im=M.nap(id,bac);if(!im)return null;
+  try{var r=doKhung(im,192,192,24);if(r)than[k]=r;return r;}catch(e){return null;}
+}
+function lapLanh(g,cx,by,size,id,bac){   /* cx, by = giữa chân khung thú; size = cỡ vẽ (px game). V3 giữ NGUYÊN; V1/V2 co vùng hạt theo thân thú. Tắt khi tab ẩn */
   if(D.hidden||!g)return;
-  var T=(root.performance?performance.now():Date.now())/1000,L=CFG.lapLanh,h=size*L.h,w=size*L.w,W2=Math.max(w*.55,h*.42);
-  g.save();g.imageSmoothingEnabled=false;twinkle(g,cx,by,W2,h,T,L.sang,1);g.restore();
+  var L=CFG.lapLanh,h=size*L.h,w=size*L.w,W2=Math.max(w*.55,h*.42),k=size/128,x=cx,y=by;
+  var a=id!=null?thanThu(id,bac):null,m=id!=null?thanThu(id,3):null;
+  if(a&&m){
+    var sx=Math.min(1,a.w/m.w),sy=Math.min(1,a.h/m.h);
+    if(bac<3){
+      k*=Math.max(L.hatMin,Math.sqrt(sx*sy));
+      x+=((a.x+a.w/2)-(m.x+m.w/2))*size/192;                        /* canh theo giữa thân */
+      var chan=((a.y+a.h)-(m.y+m.h))*size/192;y+=chan;               /* canh theo chân */
+      W2*=sx;h*=sy;
+    }
+  }
+  veHat(g,x,y,W2,h,k);
+}
+/* lapKhung: dùng cho khung thân thú đã biết (giữa x, chân by, rộng bw, cao bh) */
+function lapKhung(g,x,by,bw,bh){
+  if(D.hidden||!g||!(bh>0))return;
+  var L=CFG.lapLanh,k=Math.max(.3,Math.min(bh/L.thanCao,bw/L.thanRong*1.25));
+  veHat(g,x,by,Math.max(bw*.47,bh*.36),bh*.95,k);
+}
+function chiMau(t){return t&&isS(t.bt)?{id:t.id,uid:t.uid,bt:'shiny',bm:bm(t)}:null;}   /* tham số vẽ CHỈ đổi màu (không lấp lánh), cho chỗ chụp ảnh tĩnh */
+
+/* ----- LỚP PHỦ LẤP LÁNH cho giao diện DOM (<img> hoặc <canvas> chứa 1 con thú) -----
+   phu(el, thu): thu có prismatic/both thì đặt 1 canvas trong suốt đè lên el (cùng thẻ cha nên đi theo mọi hiệu ứng mờ/rung); không thì gỡ. Tự đo thân thú trong el. */
+var ds=[],raf=0;
+function goBo(o){if(o.cv.parentNode)o.cv.parentNode.removeChild(o.cv);if(o.el.__btPhu===o)o.el.__btPhu=null;}
+function phu(el,t){
+  if(!el||!D)return;
+  var cu=el.__btPhu,can=!!(t&&isP(t.bt));
+  if(!can){if(cu){goBo(cu);cu.chet=1;}return;}
+  if(cu){cu.do_=0;return;}
+  var cv=D.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.setAttribute('data-bt-phu','1');
+  cv.style.cssText='position:absolute!important;pointer-events:none;margin:0;padding:0;max-width:none;max-height:none;z-index:2;image-rendering:pixelated;filter:none;box-shadow:none;background:none;border:0;animation:none';
+  var o={el:el,cv:cv,r:null,do_:0,khoa:'',css:''};el.__btPhu=o;ds.push(o);
+  if(!raf)raf=root.requestAnimationFrame(vong);
+}
+function doTrong(o){   /* thân thú trong el, quy ra px bố cục của el */
+  var el=o.el,W=el.offsetWidth,H=el.offsetHeight,nw,nh,r;if(!W||!H)return null;
+  if(el.tagName==='IMG'){if(!el.complete||!el.naturalWidth)return null;nw=el.naturalWidth;nh=el.naturalHeight;}else{nw=el.width;nh=el.height;}
+  var f=Math.min(1,256/Math.max(nw,nh)),sw=Math.max(1,Math.round(nw*f)),sh=Math.max(1,Math.round(nh*f));
+  try{r=doKhung(el,sw,sh,170);}catch(e){r=null;}if(!r)return null;
+  var fit=root.getComputedStyle(el).objectFit,kx=W/sw,ky=H/sh,ox=0,oy=0;
+  if(fit==='contain'){kx=ky=Math.min(W/sw,H/sh);ox=(W-sw*kx)/2;oy=(H-sh*ky)/2;}
+  return {x:ox+r.x*kx,y:oy+r.y*ky,w:r.w*kx,h:r.h*ky};
+}
+function vong(ts){
+  raf=0;
+  for(var i=ds.length-1;i>=0;i--){
+    var o=ds[i],el=o.el;
+    if(o.chet){ds.splice(i,1);continue;}
+    if(!el.isConnected){if(o.daVao){goBo(o);ds.splice(i,1);}continue;}
+    o.daVao=1;
+    if(D.hidden||!el.offsetWidth){o.cv.style.display='none';continue;}
+    var khoa=(el.currentSrc||el.src||el.getAttribute('data-u')||'')+'|'+el.offsetWidth+'x'+el.offsetHeight;
+    if(khoa!==o.khoa||ts-o.do_>700){o.khoa=khoa;o.do_=ts;o.r=doTrong(o)||o.r;}
+    var r=o.r;if(!r){o.cv.style.display='none';continue;}
+    var cha=el.parentNode;
+    if(o.cv.parentNode!==cha){if(root.getComputedStyle(cha).position==='static')cha.style.position='relative';cha.appendChild(o.cv);}
+    var L=CFG.lapLanh,ex=r.w*L.leBen,et=r.h*L.leTren,w=r.w+ex*2,h=r.h+et,
+        css=[el.offsetLeft+r.x-ex,el.offsetTop+r.y-et,w,h].map(function(v){return v.toFixed(1);}).join(',');
+    if(css!==o.css){o.css=css;var p=css.split(',');o.cv.style.left=p[0]+'px';o.cv.style.top=p[1]+'px';o.cv.style.width=p[2]+'px';o.cv.style.height=p[3]+'px';}
+    o.cv.style.display='block';
+    var m=Math.min(2,root.devicePixelRatio||1),pw=Math.max(1,Math.round(w*m)),ph=Math.max(1,Math.round(h*m));
+    if(o.cv.width!==pw||o.cv.height!==ph){o.cv.width=pw;o.cv.height=ph;}
+    var g=o.cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pw,ph);g.setTransform(m,0,0,m,0,0);
+    lapKhung(g,w/2,h,r.w,r.h);
+  }
+  if(ds.length)raf=root.requestAnimationFrame(vong);
 }
 
-/* ===== BỘ ĐẾM PITY GÓC DƯỚI TRÁI (khi chuẩn bị ném bắt) ===== */
-var hud=null;
+/* ===== NẠP TRƯỚC (tránh vào trận ~2 giây mới hiện thú / đúng màu) ===== */
+function napCauHinh(){var M=root.THU_MOI;if(!M)return;M.zones.forEach(function(z){cfgVung(z.slug);});if(M.than)cfgVung(M.than.slug);}
+function chuanBi(t){   /* thú (của mình hoặc địch): tải sẵn ảnh 3 bậc; thú Shiny thì đổi màu sẵn luôn. Gọi lặp lại vô hại */
+  var M=root.THU_MOI;if(!t||!M||!M.nap||!M.byId[t.id])return false;
+  var info=M.byId[t.id],du=true,b;M.setFrame(192);
+  for(b=1;b<=3;b++){
+    var im=M.nap(t.id,b);if(!im){du=false;continue;}
+    thanThu(t.id,b);
+    if(isS(t.bt)&&!lay(khoa(info,b,bm(t)))){if(!doiMau(info,b,im,bm(t))&&cfgVung(info.zone)!==null)du=false;}
+  }
+  return du;
+}
+var cuaToi='';
+function nhipNen(){   /* mỗi CFG nhịp: thú đang ra trận luôn sẵn ảnh; cập nhật bộ đếm trong trận */
+  try{
+    var t=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran();
+    if(t){var k=t.uid+'|'+(t.bt||'')+'|'+(t.bm||0)+'|'+t.id;if(k!==cuaToi&&chuanBi(t))cuaToi=k;}
+    var e=root.TTGTRAN&&root.TTGTRAN();
+    if(e&&e.source==='demo'&&!e.than){chuanBi(e);hudHien(e);}else hudAn();
+  }catch(x){}
+}
+
+/* ===== BỘ ĐẾM BẢO HIỂM GÓC DƯỚI TRÁI (hiện SUỐT trận với thú hoang bắt được) ===== */
+var hud=null,hudNd='';
 function hudHien(e){
   try{
     if(!e||e.id==null||!D||!D.body)return;
-    if(!hud){hud=D.createElement('div');hud.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;pointer-events:none;font:600 12px/1.45 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:8px;text-shadow:0 1px 2px #000;display:none';D.body.appendChild(hud);}
+    if(!hud){
+      var st=D.createElement('style');
+      st.textContent='#bt-pity{position:fixed;left:calc('+CFG.hud.trai+'px + env(safe-area-inset-left,0px));bottom:calc('+CFG.hud.duoi+'px + env(safe-area-inset-bottom,0px));z-index:58;pointer-events:none;display:none;font:700 11px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}'+
+        '#bt-pity div{display:flex;align-items:center;gap:5px;margin-top:3px;padding:3px 9px 3px 6px;border-radius:999px;background:rgba(6,12,40,.78);border:1px solid #ffd76a;white-space:nowrap}'+
+        '#bt-pity div+div{border-color:#bfe9ff}#bt-pity i{font-style:normal;font-size:14px;width:14px;text-align:center}#bt-pity b{font-size:13px;color:#ffe9a8}#bt-pity div+div b{color:#d8f4ff}';
+      D.head.appendChild(st);hud=D.createElement('div');hud.id='bt-pity';D.body.appendChild(hud);
+    }
     var p=pity(e.id),cs=Math.max(0,CFG.pity.shiny-p.s),cp=Math.max(0,CFG.pity.prismatic-p.p);
-    hud.innerHTML='<div>'+CFG.nhan.shiny+' Shiny: '+(cs?'còn '+cs+' lần bắt':'lần bắt tới chắc ra!')+'</div><div>'+CFG.nhan.prismatic+' Prismatic: '+(cp?'còn '+cp+' lần bắt':'lần bắt tới chắc ra!')+'</div>';
+    var dong=function(ic,ten,c){return '<div><i>'+ic+'</i><span>'+ten+': '+(c?'còn <b>'+c+'</b> con':'<b>con tới chắc chắn ra!</b>')+'</span></div>';};
+    var nd=dong(CFG.nhan.shiny,'Shiny',cs)+dong(CFG.nhan.prismatic,'Prismatic',cp);
+    if(nd!==hudNd){hudNd=nd;hud.innerHTML=nd;}
     hud.style.display='block';
   }catch(x){}
 }
@@ -295,9 +416,10 @@ function nutTest(){
 }
 
 caiChiSo();caiTungThu();nutTest();
+napCauHinh();root.setInterval(nhipNen,250);
 if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
 root.addEventListener('load',function(){caiChiSo();caiTungThu();});
 
-root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
+root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};
 })(typeof window!=='undefined'?window:globalThis);
