@@ -6,6 +6,7 @@
    Địch theo VÙNG CỦA TẦNG (ép qua TTGTHAMHIEM.createEncounter opts.thap = {z,id,boss}). 1 vé = 1 lần leo, thắng hay thua đều mất vé.
    Thắng đủ 10 trận: mở tầng kế. Thua / Hòa / tắt app = dừng leo, mất vé. Nút Chạy và bắt thú bị tắt trong tháp (index.html).
    Lưu: localStorage khóa ttg_moi_thap_save (vé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
+   ĐỘI 5 NGƯỜI (30/11, Bước 1 = chỉ dựng KHUNG, chưa nối vào trận): CFG.doi + biến D (5 slot: slot 1 = người chơi, slot 2-5 = bot). Chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
    API: window.TTGTHAP = { open, close, ketTran, dangLeo, ve, addVe, tang, CFG }.
    Cổng [Tháp] ở index.html hàm xong(kq): trận có enemy.thap thì gọi TTGTHAP.ketTran(thang, hoa, enemy, eb) và bỏ qua thưởng/phạt thường. */
 (function(root){
@@ -28,6 +29,10 @@ var CFG={
   nghiGiua:900,                 /* ms nghỉ giữa 2 trận (toast "Trận n/10" hiện trong lúc này) */
   dai:{thuong:[1,4],hiem:[4,8],suthi:[8,12],huyenthoai:[12,16],boss:[17,17]},   /* dải cấp theo độ hiếm, CHỈ để hiện "cấp quái" ở bảng xác nhận (cấp thật do createEncounter tung, cùng công thức) */
   capMoiVung:15,                /* cấp = z * 15 + dải (giống createEncounter) */
+  /* ĐỘI (Bước 1, mới): chỉ là khung dữ liệu, chưa ảnh hưởng trận đấu. Mặc định TẮT. */
+  doi:{soSlot:5,                /* tổng số slot trong đội (người chơi + bot) */
+       slotNguoi:0,             /* vị trí slot của người chơi (0 = slot 1) */
+       tenBot:['Bot 1','Bot 2','Bot 3','Bot 4']},   /* tên 4 slot bot, tạm; sau này thay bằng thú thật */
   /* ẢNH GIAO DIỆN (Bước 5). Thiếu ảnh nào thì ảnh đó dùng hình dự phòng CSS. Đổi ảnh thì tăng verAnh. */
   verAnh:'?v=1',
   img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'},
@@ -62,12 +67,25 @@ var CFG={
 };
 var S={ve:CFG.veDau,mo:1,free:0,ngay:''},R=null,root_,E={},isOpen=false;
 
+/* ---------- ĐỘI 5 NGƯỜI (Bước 1: chỉ khung dữ liệu, chưa nối vào trận) ---------- */
+var D={bat:false,slot:[]};   /* bat = chế độ đội đang bật; slot = mảng CFG.doi.soSlot phần tử {loai:'nguoi'|'bot', ten} */
+function dungDoi(){   /* dựng lại 5 slot: slot người chơi + các slot bot còn lại */
+  var n=CFG.doi.soSlot,sn=CFG.doi.slotNguoi,b=0,i;D.slot=[];
+  for(i=0;i<n;i++){
+    if(i===sn)D.slot.push({loai:'nguoi',ten:'Bạn'});
+    else{D.slot.push({loai:'bot',ten:CFG.doi.tenBot[b]||('Bot '+(b+1))});b++;}}
+  return D.slot;}
+dungDoi();
+function doiBat(){D.bat=true;dungDoi();toast('Đội 5 người: BẬT ('+D.slot.length+' slot)',1600);return D.bat;}
+function doiTat(){D.bat=false;toast('Đội 5 người: TẮT',1600);return D.bat;}
+function doiTest(){return D.bat?doiTat():doiBat();}   /* nút test: bấm bật, bấm nữa tắt */
+
 /* ---------- lưu / nạp ---------- */
 function luu(){try{localStorage.setItem(CFG.key,JSON.stringify({ve:S.ve,mo:S.mo,free:S.free,ngay:S.ngay}));}catch(e){}}
 function homNay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function lamMoi(){var h=homNay();if(S.ngay!==h){S.ngay=h;S.free=CFG.veNgay;luu();}}   /* sang ngày mới (0h): vé miễn phí về lại CFG.veNgay */
 function veTong(){lamMoi();return S.free+S.ve;}
-function truVe(){lamMoi();if(S.free>0)S.free--;else truVe();}   /* tốn vé miễn phí trước, hết mới tới vé rơi */
+function truVe(){lamMoi();if(S.free>0)S.free--;else S.ve=Math.max(0,S.ve-1);luu();}   /* tốn vé miễn phí trước, hết mới tới vé rơi. (30/11: sửa lỗi cũ else truVe() tự gọi lại chính nó, lặp vô hạn khi hết vé free) */
 function nap(){try{var o=JSON.parse(localStorage.getItem(CFG.key)||'null');if(o){S.ve=Math.max(0,o.ve|0);S.mo=Math.max(1,o.mo|0);S.free=Math.max(0,o.free|0);S.ngay=o.ngay||'';}}catch(e){}}
 nap();
 
@@ -418,6 +436,7 @@ function open(){if(R){toast('Đang leo Tháp');return;}dongPopup();build();isOpe
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
 root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,chiTiet:chiTietThuong,CFG:CFG,
+  doi:{bat:doiBat,tat:doiTat,test:doiTest,dangBat:function(){return D.bat;},slot:function(){return D.slot.slice();}},
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 
 /* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
