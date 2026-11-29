@@ -858,7 +858,7 @@ var CTXI=0,DRAWI=0,CTXR=null,SW_SUB={an:null,bf:[],chay:null,db:[],dt:[],mt:0,mt
 function btS(){if(!TM())return null;if(st.bt)return st.bt;var a=[null],i,x,m,T=window.TTGCS,B,sid,sub,k,sm;
  for(i=1;i<5;i++){x=TTGDOI.botStat(i,BATTLE.playerStats);if(!x){a.push(null);continue;}m=TTGDOI.botModel(i);sm=0;try{sm=khienMax(m,x.hp)||0;}catch(e){}
   B={hp:x.hp,max:x.hp,s:x,g:1,model:m,shMe:sm,shMax:sm,stun:0,knL:[],sub:{}};
-  try{sid=T&&T.sachBoss?T.sachBoss(m.id):null;B.knL=sid?knMeList({kn:[sid]}):[];}catch(e){}   /* kỹ năng bot = sách của loài (như người chơi mang sách) */
+  try{sid=T&&T.sachBoss?T.sachBoss(m.id):null;if(!sid)sid=TTGDOI.botSach(i,heOf(m));B.knL=sid?knMeList({kn:[sid]}):[];}catch(e){}   /* kỹ năng bot = sách của loài (như người chơi mang sách) */
   for(k in SW_SUB)B.sub[k]=JSON.parse(JSON.stringify(SW_SUB[k]));
   a.push(B);}
  st.bt={a:a};return st.bt;}
