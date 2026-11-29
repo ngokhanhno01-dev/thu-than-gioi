@@ -5,8 +5,8 @@
    Luật (đã chốt): 18 tầng = 18 vùng (tầng k = vùng z = k-1). Mỗi tầng 10 trận: 9 thú (yếu -> mạnh) + boss vùng ở trận 10.
    Địch theo VÙNG CỦA TẦNG (ép qua TTGTHAMHIEM.createEncounter opts.thap = {z,id,boss}). 1 vé = 1 lần leo, thắng hay thua đều mất vé.
    Thắng đủ 10 trận: mở tầng kế. Thua / Hòa / tắt app = dừng leo, mất vé. Nút Chạy và bắt thú bị tắt trong tháp (index.html).
-   Lưu: localStorage khóa ttg_moi_thap_save (vvé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
-   ĐỘI 5 NGƯỜI (30/11): Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = NÚT TEST ẨN 'Tháp: Đội 5 người' (cạnh nút +vé) bấm bật/tắt, CHƯA nối vào trận. Chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
+   Lưu: localStorage khóa ttg_moi_thap_save (vé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
+   ĐỘI 5 NGƯỜI (30/11): Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = ở popup xác nhận boss Thần (tầng 19) nút "Thách đấu" ĐỔI THÀNH "Lập đội": bấm mở bảng 5 slot, nút "Vào trận" tạm vẫn đánh 1 vs 1 (nối đội vào trận ở Bước 3). 2 nút test ('Tháp: +5 vé', 'Tháp: Đội 5 người') KHÔNG còn nằm ngoài thanh nút, đã vào menu ẩn (chạm chữ "Danh Vọng", 80-danh-vong.js) nhờ dev:true. Đội chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
    API: window.TTGTHAP = { open, close, ketTran, dangLeo, ve, addVe, tang, CFG }.
    Cổng [Tháp] ở index.html hàm xong(kq): trận có enemy.thap thì gọi TTGTHAP.ketTran(thang, hoa, enemy, eb) và bỏ qua thưởng/phạt thường. */
 (function(root){
@@ -283,10 +283,17 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
     if(ev.target===el){var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
   return el;}
 function veTxt(){return 'Vé: <b>'+veTong()+'</b>'+(S.free>0?' (free hôm nay '+S.free+')':'');}
+function lapDoi(b){   /* bảng LẬP ĐỘI: 5 slot (slot 1 = bạn, 2-5 = bot). Bước 2: mới hiện danh sách; "Vào trận" tạm vẫn đánh 1 vs 1, nối đội vào trận ở Bước 3. */
+  D.bat=true;dungDoi();
+  var h='<p class="big">Đội thách đấu <b>'+esc(b.ten)+'</b></p>';
+  D.slot.forEach(function(s,i){h+='<div class="rw"><span class="rn">Slot '+(i+1)+' · '+esc(s.ten)+'</span><em>'+(s.loai==='nguoi'?'Người chơi':'Bot')+'</em></div>';});
+  h+='<div class="sm">Đội 5 người (1 bạn + 4 bot) · tốn <b>1 vé</b> · '+veTxt()+'</div><div class="sm">Tạm thời trận vẫn đánh 1 vs 1, đội sẽ nối vào trận ở bước sau.</div>';
+  popup({tit:'Lập đội',cls:'ct',html:h,
+    nut:[{t:'Vào trận',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi',cb:function(){D.bat=false;}}]});}
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
   popup({tit:'Thách đấu '+b.ten,cls:'ct',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1 · tốn <b>1 vé</b> dù thắng hay thua · '+veTxt()+'</p>'+chiTietThuong(19,b),
-    nut:[{t:'Thách đấu',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi'}]});}
+    nut:[{t:'Lập đội',pri:1,cb:function(){lapDoi(b);}},{t:'Thôi'}]});}
 function xacNhan(k){
   var c=capTang(k),ds=danhSach(k),bs=ds&&ds[ds.length-1];
   popup({tit:'Leo tầng '+k,cls:'ct',html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss'+(bs?' '+esc(bs.ten):'')+') · tốn <b>1 vé</b> dù thắng hay thua · '+veTxt()+'</p>'+chiTietThuong(k),
@@ -439,10 +446,7 @@ root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ket
   doi:{bat:doiBat,tat:doiTat,test:doiTest,dangBat:function(){return D.bat;},slot:function(){return D.slot.slice();}},
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 
-/* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
-if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',ten:'Tháp: +'+CFG.veTest+' vé',r:1,rc:0,onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);},
-  icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="6" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><path d="M32 20v24" stroke="#7a4a0b" stroke-width="3" stroke-dasharray="4 3"/></svg>'});
-  /* BƯỚC 2 (đội): nút test ẩn bật/tắt đội 5 người, cạnh nút +vé. Chưa nối vào trận, chỉ bật/tắt cờ và báo toast. */
-  TTGNV.add({id:'thap-doi-test',ten:'Tháp: Đội 5 người',r:1,rc:0,onTap:function(){var b=doiTest();toast(b?'TEST đội: BẬT · '+D.slot.map(function(s){return s.ten;}).join(', '):'TEST đội: TẮT',2600);},
-  icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="20" r="9" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><circle cx="12" cy="26" r="6" fill="#c9a979" stroke="#7a4a0b" stroke-width="2.5"/><circle cx="52" cy="26" r="6" fill="#c9a979" stroke="#7a4a0b" stroke-width="2.5"/><path d="M16 54c0-10 7-16 16-16s16 6 16 16z" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/></svg>'});}
+/* 2 nút test: dev:true = KHÔNG lên thanh nút, vào menu ẩn (chạm chữ "Danh Vọng", xem 52-nut-vuong.js + 80-danh-vong.js) */
+if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',dev:true,ten:'Tháp: +'+CFG.veTest+' vé',onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);}});
+  TTGNV.add({id:'thap-doi-test',dev:true,ten:'Tháp: Đội 5 người',onTap:function(){var b=doiTest();toast(b?'TEST đội: BẬT · '+D.slot.map(function(s){return s.ten;}).join(', '):'TEST đội: TẮT',2600);}});}
 })(typeof window!=='undefined'?window:globalThis);
