@@ -134,7 +134,8 @@ function vaoTran(){   /* dựng địch trận R.i rồi vào trận. Trả true
   var d=R.ds[R.i],H=root.TTGTHAMHIEM;if(!H||!H.prep||!H.battle)return false;
   var pre=H.prep(null,d.than?{than:d.id,thap:{z:CFG.zThan,id:d.id,boss:true}}:{thap:{z:R.k-1,id:d.id,boss:d.boss}});if(!pre)return false;
   if(!pre.enemy||!pre.enemy.thap){toast('Tháp: không dựng được địch tầng này');return false;}
-  if(d.than&&root.TTGCS){var tc=CFG.than,e=pre.enemy;e.lv=tc.lv;e.tien=tc.tien;e.variant='V'+tc.tien;e.bac=tc.bac;e.hienBac=true;e.stats=TTGCS.tinh({id:e.id,lv:tc.lv,tien:tc.tien,bac:tc.bac,boss:false,vung:e.vung});}   /* tầng 19: chỉ số boss Thần = Lv270 / SR / V3 như thú thường */
+  if(d.than&&root.TTGCS){var tc=CFG.than,e=pre.enemy;e.lv=tc.lv;e.tien=tc.tien;e.variant='V'+tc.tien;e.bac=tc.bac;e.hienBac=true;if((!e.kn||!e.kn[0])&&TTGCS.sachBoss){var sk=TTGCS.sachBoss(e.id);if(sk)e.kn=[sk];}   /* đảm bảo mỗi boss Thần mang ĐÚNG kỹ năng của nó (Tinh Hà Vẫn Lạc / Thời Gian Tỉnh Lặng / Thái Cực Đồ), giống ngoài bản đồ */
+    e.stats=TTGCS.tinh({id:e.id,lv:tc.lv,tien:tc.tien,bac:tc.bac,boss:false,vung:e.vung},{mod:TTGCS.sachMod?TTGCS.sachMod(e):[]});}   /* tầng 19: chỉ số boss Thần = Lv270 / SR / V3 như thú thường */
   return H.battle(pre)===true;}
 function bat(k){
   if(R)return;
