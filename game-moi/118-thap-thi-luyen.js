@@ -16,7 +16,7 @@ var CFG={
   soTran:10,                    /* số trận mỗi tầng: 9 thú + 1 boss */
   soThu:9,                      /* số thú thường trước boss */
   thuTuHiem:['thuong','hiem','suthi','huyenthoai'],   /* thứ tự yếu -> mạnh */
-  roiManh:{thuong:20,hiem:10,suthi:5,huyenthoai:2,boss:1,than:40},   /* than = boss Thần tầng 19: ĐIỂM MỞ 1, tạm 40% mỗi lần thắng (chờ chốt) */   /* % rơi Mảnh CỦA CHÍNH LOÀI vừa hạ, mỗi trận thắng (đã gật 29/11) */
+  roiManh:{thuong:20,hiem:10,suthi:5,huyenthoai:2,boss:1.5,than:40},   /* than = boss Thần tầng 19: ĐIỂM MỞ 1, tạm 40% mỗi lần thắng (chờ chốt) */   /* % rơi Mảnh CỦA CHÍNH LOÀI vừa hạ, mỗi trận thắng (đã gật 29/11) */
   roiKhac:{thuong:{da_ngu_sac:3,ve_bao_ho:3},boss:{da_ngu_sac:15,ve_bao_ho:15}},   /* % rơi Đá Ngũ Sắc / Vé Bảo Hộ (mỗi món 1 cái, nhân may mắn như rơi đồ khác). TẠM, chưa có nguồn nào khác nên để nhỏ, chỉnh sau */
   slotHiem:{thuong:1,hiem:3,suthi:4,huyenthoai:5},   /* thứ tự trong vùng (thuTuTrongVung) để TTGLT.roiDo chọn đúng nguyên liệu rèn theo độ hiếm */
   icTT:'game-moi/icon-tien/tt.webp',
@@ -35,6 +35,8 @@ var CFG={
   hud:{rong:0.42,max:400,tuTat:2000},   /* bảng thưởng sau mỗi trận thắng: hiện GIỮA màn hình, bề ngang = rong x bề ngang màn hình (tối đa max px); chạm là tắt, không chạm thì tự tắt sau tuTat ms */
   /* CHỈ SỐ boss Thần trong Tháp (người dùng chốt 29/11): Lv 270, Rank SR, V3, tính như một thú thường (KHÔNG nhân hệ số boss, KHÔNG dùng máu 2 triệu của boss ngoài bản đồ) */
   than:{lv:270,tien:3,bac:'SR'},
+  roiSach:2,                    /* % rơi Sách kỹ năng của chính boss (mọi boss trong Tháp: boss tầng 1-18 và 3 boss Thần tầng 19), nhân may mắn x(1+mm/100) tối đa x3 như các rơi khác. Chốt 29/11: 2% */
+  thanZ:{th1:17,th2:18,th3:19},   /* boss Thần -> khóa bộ item (giống THAN_Z trong 75-tien-hoa-thu.js), chỉ để liệt kê tỉ lệ ở bảng xác nhận */
   capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
   /* TỌA ĐỘ: pixel ẢNH GỐC, ô = [x0,y0,x1,y1]. W,H = cỡ ảnh gốc; box = vùng nhìn thấy (bỏ viền trong suốt). Màn hình đặt tỉ lệ theo --u như 85-cua-hang.js (khung co giãn giữ tỉ lệ ảnh nền). */
   ui:{
@@ -118,15 +120,19 @@ function thuong(d,enemy,eb){
   try{it=CFG.roiKhac[enemy.boss?'boss':'thuong'];for(i in it)if(B&&Math.random()*100<Math.min(100,it[i]*bonus)){B.add(i,1);cong(T,i,1);}}catch(e){}
   /* Mảnh của chính loài bị hạ (chỉ khi loài đã có item Mảnh) */
   try{var im=root.TTGTH&&TTGTH.idManh?TTGTH.idManh(enemy.id):null,pc=enemy.boss?CFG.roiManh.boss:CFG.roiManh[d.h];if(im&&B&&B.CAT&&B.CAT[im]&&Math.random()*100<pc){B.add(im,1);cong(T,im,1);}}catch(e){}
+  if(enemy.boss)roiSach(enemy,mm,T);   /* boss tầng: rơi sách kỹ năng của nó */
   hienBang();}
 
+/* Sách kỹ năng của chính boss vừa hạ (enemy.kn[0]): CFG.roiSach % x may mắn. Boss nào chưa có sách thì bỏ qua. */
+function roiSach(enemy,mm,T){var B=root.TTGBALO;
+  try{var kn=enemy.kn&&enemy.kn[0];if(!kn||!B||!B.CAT||!B.CAT[kn])return;
+    if(Math.random()*100<CFG.roiSach*Math.min(3,1+Math.max(0,+mm||0)/100)){B.add(kn,1);cong(T,kn,1);if(root.TTGDROP&&TTGDROP.sach)TTGDROP.sach(kn,'Rơi từ boss '+(enemy.ten||''));}}catch(e){}}
 function thuongThan(d,enemy,eb,mm){   /* tầng 19: Mảnh của chính con Thần + Lõi/Châu/Thần Ấn của con đó. KHÔNG trứng. */
   var T=R.tong,B=root.TTGBALO;
   try{if(root.TTGTH&&TTGTH.roiThan)(TTGTH.roiThan(enemy.id,mm)||[]).forEach(function(x){cong(T,x.id,x.q);});}catch(e){}
   try{var im=root.TTGTH&&TTGTH.idManh?TTGTH.idManh(enemy.id):null;if(im&&B&&B.CAT&&B.CAT[im]&&Math.random()*100<CFG.roiManh.than){B.add(im,1);cong(T,im,1);}}catch(e){}
-  /* Sách kỹ năng của chính boss Thần: GIỐNG ngoài bản đồ (index.html xong): TTGCS.TY_LE_ROI_SACH_THAN (mặc định 5%) x min(3,1+may mắn/100). Chỉ tầng 19; boss tầng thường KHÔNG rơi sách (đã chốt 29/11) */
-  try{var kn=enemy.kn&&enemy.kn[0];if(kn&&B&&B.CAT&&B.CAT[kn]&&root.TTGCS){var pc=(TTGCS.TY_LE_ROI_SACH_THAN||5)*Math.min(3,1+mm/100);
-    if(Math.random()*100<pc){B.add(kn,1);cong(T,kn,1);if(root.TTGDROP&&TTGDROP.sach)TTGDROP.sach(kn,'Rơi từ boss '+(enemy.ten||''));}}}catch(e){}}
+  roiSach(enemy,mm,T);}   /* sách kỹ năng của chính con Thần: CFG.roiSach */
+
 
 /* ---------- vòng leo ---------- */
 function dangLeo(){return !!R;}
@@ -202,6 +208,43 @@ function hienBang(){   /* BẢNG THƯỞNG sau mỗi trận thắng (cộng dồ
     '<div class="tp-pc" style="'+P(I.noiDung,B)+'">'+(T.exp?'<p>+'+T.exp+' EXP</p>':'')+(T.tt||Object.keys(T.it).length?'<div class="r">'+dsThuong(T)+'</div>':(T.exp?'':'<p class="sm">Chưa có thưởng</p>'))+'</div></div>';}
 function anBang(){clearTimeout(bgT);var c=bgCb;bgCb=null;if(bg)bg.classList.remove('on');if(c)c();}
 
+/* ---------- BẢNG CHI TIẾT THƯỞNG (hiện ở popup xác nhận): liệt kê từng món + % rơi, lấy số THẬT từ CFG / bảng rơi của game ---------- */
+function fp(x){return (Math.round(x*10)/10).toString().replace('.',',')+'%';}
+function ten(id){var c=root.TTGBALO&&TTGBALO.CAT&&TTGBALO.CAT[id];return c?c.ten:id;}
+function hRow(id,pc,qty,nhan){var c=root.TTGBALO&&TTGBALO.CAT&&TTGBALO.CAT[id],im=c&&c.img?'<img src="'+esc(c.img)+'" alt="" draggable="false">':'';
+  return '<div class="rw"><span class="rn">'+im+esc(nhan||ten(id))+(qty&&qty!=='1'&&qty!==1?' ×'+qty:'')+'</span><em>'+pc+'</em></div>';}
+function hRowTT(nhan,pc,ic){return '<div class="rw"><span class="rn">'+(ic?'<img src="'+esc(ic)+'" alt="" draggable="false">':'')+esc(nhan)+'</span><em>'+pc+'</em></div>';}
+function coManh(id){var B=root.TTGBALO,im=root.TTGTH&&TTGTH.idManh?TTGTH.idManh(id):null;return !!(im&&B&&B.CAT&&B.CAT[im]&&B.CAT[im].ten);}   /* loài đã có item Mảnh thì mới liệt kê (khớp điều kiện rơi) */
+function qtyTxt(q){return q&&q[0]!==q[1]?q[0]+'–'+q[1]:String(q?q[0]:1);}
+function chiTietThuong(k,b19){   /* k = 1..18 (tầng thường) hoặc 19 (b19 = boss Thần đã chọn) */
+  var h='',T=root.TTGTH&&TTGTH.CFG,L=root.TTGLT,sach,z,boss,ds,id;
+  h+='<div class="hd">Mỗi trận thắng</div>'+hRowTT('EXP',  '100%')+hRowTT('Tinh Thạch','100%',CFG.icTT);
+  if(k===19){
+    id=b19.id;z=CFG.thanZ[id];
+    h+='<div class="hd">Boss '+esc(b19.ten)+'</div>';
+    if(coManh(id))h+=hRow(TTGTH.idManh(id),fp(CFG.roiManh.than),1,'Mảnh '+b19.ten);
+    ((T&&T.roiThan)||[]).forEach(function(d){h+=hRow(TTGTH.id(z,d[0]),fp(d[1]),qtyTxt([d[2],d[3]]));});
+    sach=root.TTGCS&&TTGCS.sachBoss?TTGCS.sachBoss(id):null;
+    if(sach)h+=hRow(sach,fp(CFG.roiSach),1);
+    h+='<div class="sm">Không rơi trứng · thua không trừ gì</div>';
+  }else{
+    ds=danhSach(k);boss=ds&&ds[ds.length-1];z=k-1;
+    h+='<div class="hd">9 thú thường (trận 1–9)</div>';
+    if(ds&&ds[0]&&coManh(ds[0].id))h+=hRowTT('Mảnh của chính loài hạ (Thường / Hiếm / Sử Thi / Huyền Thoại)',fp(CFG.roiManh.thuong)+' / '+fp(CFG.roiManh.hiem)+' / '+fp(CFG.roiManh.suthi)+' / '+fp(CFG.roiManh.huyenthoai));
+    ((T&&T.roi&&T.roi.thuong)||[]).forEach(function(d){h+=hRow(TTGTH.id(z,d[0]),fp(d[1]),qtyTxt([d[2],d[3]]));});
+    try{if(L&&L.rates)L.rates({source:'main',boss:false,vung:z,lv:(L.zbStart?L.zbStart(z):0)+2,bac:'C',record:{thuTuTrongVung:1}},1).forEach(function(d){h+=hRow(d.id,'~'+fp(d.p),qtyTxt(d.q));});}catch(e){}
+    h+=hRow('da_ngu_sac',fp(CFG.roiKhac.thuong.da_ngu_sac),1)+hRow('ve_bao_ho',fp(CFG.roiKhac.thuong.ve_bao_ho),1);
+    h+='<div class="hd">Boss tầng'+(boss?': '+esc(boss.ten):'')+' (trận 10)</div>';
+    if(boss&&coManh(boss.id))h+=hRow(TTGTH.idManh(boss.id),fp(CFG.roiManh.boss),1,'Mảnh '+boss.ten);
+    ((T&&T.roi&&T.roi.boss)||[]).forEach(function(d){h+=hRow(TTGTH.id(z,d[0]),fp(d[1]),qtyTxt([d[2],d[3]]));});
+    try{if(L&&L.rates)L.rates({source:'main',boss:true,vung:z,lv:(L.zbStart?L.zbStart(z):0)+5,bac:'C',record:{}},1).forEach(function(d){h+=hRow(d.id,'~'+fp(d.p),qtyTxt(d.q));});}catch(e){}
+    h+=hRow('da_ngu_sac',fp(CFG.roiKhac.boss.da_ngu_sac),1)+hRow('ve_bao_ho',fp(CFG.roiKhac.boss.ve_bao_ho),1);
+    sach=boss&&root.TTGCS&&TTGCS.sachBoss?TTGCS.sachBoss(boss.id):null;
+    if(sach)h+=hRow(sach,fp(CFG.roiSach),1);
+    h+='<div class="sm">Tỉ lệ nhân may mắn của thú (tối đa ×3). “~” = tính theo Rank trung bình, thực tế dao động theo Rank địch.</div>';
+  }
+  return h;}
+
 /* ---------- popup khung thap-ban-thuong.png (xác nhận mất vé + tổng kết) ---------- */
 var PP=null;
 function dongPopup(){if(PP){PP.remove();PP=null;}}
@@ -212,7 +255,7 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
   el.className='tp tp-pp on'+noCls();
   el.innerHTML='<div class="tp-pf" style="aspect-ratio:'+tiLe(I)+'"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
     '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(o.tit)+'</span></div>'+
-    '<div class="tp-pc" style="'+P(I.noiDung,B)+'">'+o.html+'</div>'+
+    '<div class="tp-pc'+(o.cls?' '+o.cls:'')+'" style="'+P(I.noiDung,B)+'">'+o.html+'</div>'+
     '<div class="tp-ph" style="'+P(I.nutHang,B)+'">'+nut+'</div></div>';
   document.body.appendChild(el);PP=el;
   var fr=el.querySelector('.tp-pf');function unit(){fr.style.setProperty('--u',(fr.clientWidth/(B[2]-B[0]))+'px');}unit();el._unit=unit;
@@ -221,13 +264,14 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
     if(b){var n=o.nut[+b.getAttribute('data-i')];dongPopup();if(n&&n.cb)n.cb();return;}
     if(ev.target===el){var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
   return el;}
+function veTxt(){return 'Vé: <b>'+veTong()+'</b>'+(S.free>0?' (free hôm nay '+S.free+')':'');}
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
-  popup({tit:'Thách đấu',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</p><p class="sm">Vé hiện có: '+veTong()+'</p>',
+  popup({tit:'Thách đấu '+b.ten,cls:'ct',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1 · tốn <b>1 vé</b> dù thắng hay thua · '+veTxt()+'</p>'+chiTietThuong(19,b),
     nut:[{t:'Thách đấu',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi'}]});}
 function xacNhan(k){
-  var c=capTang(k);
-  popup({tit:'Leo tầng '+k,html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss)</p><p class="sm">Vé hiện có: '+veTong()+'</p>',
+  var c=capTang(k),ds=danhSach(k),bs=ds&&ds[ds.length-1];
+  popup({tit:'Leo tầng '+k,cls:'ct',html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss'+(bs?' '+esc(bs.ten):'')+') · tốn <b>1 vé</b> dù thắng hay thua · '+veTxt()+'</p>'+chiTietThuong(k),
     nut:[{t:'Leo',pri:1,cb:function(){bat(k);}},{t:'Thôi'}]});}
 function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua: thắng là thắng, thua là thua, không ghi tỉ số */
   var T=r.tong,tit=r.dac?(lyDo==='xong'?'Đã hạ '+r.ds[0].ten+'!':'Thua '+r.ds[0].ten):(lyDo==='xong'?'Hoàn thành tầng '+r.k+'!':'Dừng ở trận '+(r.i+1)+'/'+r.ds.length);
@@ -290,6 +334,7 @@ function css(){
   '.tp-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+u+'8);text-align:center;overflow:auto;overscroll-behavior:contain;font-size:'+u+'32);line-height:1.3;padding:'+u+'6) '+u+'20)}',
   '.tp-pc p{margin:0}.tp-pc .big{font-size:'+u+'40);color:#ffd24a;font-weight:800}.tp-pc b{color:#ffe27a}.tp-pc .sm{font-size:'+u+'26);opacity:.8}',
   '.tp-pc .r{display:flex;flex-wrap:wrap;justify-content:center;gap:'+u+'6) '+u+'22)}.tp-pc .i{display:inline-flex;align-items:center;gap:'+u+'6);white-space:nowrap;font-size:'+u+'30)}.tp-pc .i img{width:'+u+'50);height:'+u+'50);object-fit:contain}',
+  '.tp-pc.ct{justify-content:flex-start;align-items:stretch;text-align:left;gap:'+u+'3);font-size:'+u+'25);line-height:1.25}.tp-pc.ct .big{font-size:'+u+'34);text-align:center}.tp-pc .hd{color:#ffd24a;font-weight:800;border-bottom:1px solid rgba(255,210,74,.35);margin-top:'+u+'6);font-size:'+u+'27)}.tp-pc .rw{display:flex;justify-content:space-between;align-items:center;gap:'+u+'10)}.tp-pc .rw .rn{display:inline-flex;align-items:center;gap:'+u+'8)}.tp-pc .rw img{width:'+u+'34);height:'+u+'34);object-fit:contain}.tp-pc .rw em{font-style:normal;color:#ffe27a;font-weight:700;white-space:nowrap}',
   '.tp-ph{display:flex;align-items:center;justify-content:center;gap:'+u+'28)}',
   '.tp-nb{position:relative;height:100%}.tp-nb span{font-size:'+u+'34)}.tp-nb.sec .bgi,.tp-nb.sec span{filter:saturate(.3) brightness(.8)}',
   /* bảng cộng dồn nhỏ khi đang leo */
@@ -359,20 +404,20 @@ function capNhat(){
   var ct,off=false,nlt='Leo Tháp';
   if(SEL.k===19){
     b=SEL.b?thanList().filter(function(x){return String(x.id)===String(SEL.b);})[0]:null;nlt='Thách Đấu';
-    ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: Mảnh, Lõi, Châu, Thần Ấn · không trứng</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
+    ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng & % rơi: xem khi bấm Thách đấu</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
     off=!b||veTong()<1;
   }else{
     k=SEL.k;st=tang(k);z=vung(k-1);c=capTang(k);var ds=danhSach(k),boss=ds&&ds[ds.length-1];
     ct='<h3>Tầng '+k+' · '+esc(z?z.ten:'???')+'</h3><div class="st '+st+'">'+TXT[st]+'</div>';
     if(st==='sapra')ct+='<div class="sm">Vùng này chưa đủ dữ liệu, sắp ra mắt.</div>';
-    else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: EXP, Tinh Thạch, Mảnh…</div>');}
+    else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng & % rơi: xem khi bấm Leo Tháp</div>');}
     off=(st==='sapra'||st==='khoa'||veTong()<1);nlt=(st==='sapra'?'Sắp Ra Mắt':st==='khoa'?'Chưa Mở':'Leo Tháp');
   }
   E.ct.innerHTML=ct;E.nlt.textContent=nlt;E.nl.classList.toggle('off',off);}
 function open(){if(R){toast('Đang leo Tháp');return;}dongPopup();build();isOpen=true;if(!SEL.k)SEL.k=chonMacDinh();capNhat();root_.classList.add('on');if(E.unit)E.unit();}
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
-root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
+root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,chiTiet:chiTietThuong,CFG:CFG,
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 
 /* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
