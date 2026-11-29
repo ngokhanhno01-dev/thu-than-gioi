@@ -296,7 +296,7 @@ function bgThuSrc(id){   /* nền của ô = nền sảnh/trận của vùng con
     if(z==='than'){z='tuyet-nguyen';try{var v=root.TTGDV&&TTGDV.vung?TTGDV.vung():0,zs=THU_MOI.zones,i;for(i=0;i<zs.length;i++)if(zs[i].z===v){z=zs[i].slug;break;}}catch(e){}}
     return 'game-moi/bg-'+z+'.webp';}catch(e){return '';}}
 function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, model, truong}. model = thú dùng để vẽ ĐÚNG như trong trận (THU_MOI.draw + rune + sen + huy hiệu biến thể) */
-  var r={ten:s.ten,dh:'',nv:'',bg:'',model:null,truong:!!s.truong},N=root.TTGNHANVAT,g,sk,t,Z,z,th;
+  var r={ten:s.ten,dh:'',nv:'',bg:'',lv:0,model:null,truong:!!s.truong},N=root.TTGNHANVAT,g,sk,t,Z,z,th;
   if(s.loai==='nguoi'){
     try{var tn=N&&N.ten&&N.ten();if(tn)r.ten=tn;}catch(e){}
     try{if(root.TTGDHDAU&&TTGDHDAU.worn)r.dh=TTGDHDAU.worn()||'';}catch(e){}
@@ -306,7 +306,9 @@ function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, mo
     g=CFG.doi.botNv[(i-1)%CFG.doi.botNv.length]||'nam';r.nv=CFG.doi.dirNv+g+'/mac-dinh-tran-tu-the.png?v=2';
     Z=(root.THU_MOI&&THU_MOI.zones)||[];z=Z.length?Z[((i-1)*3)%Z.length]:null;th=z&&z.thu.filter(function(x){return !x.boss&&x.nen!=='khoi-dau';})[0];
     if(th)r.model={id:th.id,tien:2,bac:'C',taiSinh:0};}
-  if(r.model)r.bg=bgThuSrc(r.model.id);
+  if(r.model){r.bg=bgThuSrc(r.model.id);
+    try{r.lv=(+r.model.lv)||((root.TTGTHU&&TTGTHU.expInfo&&(TTGTHU.expInfo(r.model)||{}).lv)|0)||1;}catch(e){r.lv=1;}}
+  if(s.loai==='bot'&&DV[0]&&DV[0].lv)r.lv=DV[0].lv;   /* bot tạm: lấy cấp thú của bạn, Bước 3 thay bằng cấp thú bot thật */
   return r;}
 function theSlot(s,i){
   var r=hoSo(s,i);DV.push(r);
@@ -316,7 +318,7 @@ function theSlot(s,i){
       '<div class="dc-dh">'+(r.dh?'<img src="'+esc(r.dh)+'" alt="" draggable="false">':'')+'</div>'+
       '<div class="dc-tn"><span>'+esc(r.ten)+'</span></div>'+
     '</div>'+
-    '<div class="dc-sn"><canvas class="dc-cv"></canvas></div></div>';}
+    '<div class="dc-sn"><canvas class="dc-cv"></canvas>'+(r.lv?'<div class="dc-lv">Lv.'+r.lv+'</div>':'')+'</div></div>';}
 /* VẼ SÂN KHẤU 1 Ô bằng chính các hàm của trận: bệ TTGBE, nhân vật (ảnh tran-tu-the như 84b), thú THU_MOI.draw (màu Shiny + lấp lánh Prismatic),
    vòng rune Rank (TTGRUNE), sen Tái Sinh (TTGSEN), huy hiệu biến thể trên đầu (TTGBT.veHuyHieuDau). Toạ độ theo "điểm game" như index.html (thú cỡ 128). */
 var DV=[],IMGC={};
@@ -428,6 +430,7 @@ function css(){
   '.dc-tn{flex:none;max-width:100%;display:flex;align-items:center;justify-content:center;gap:'+u+'5);padding:'+u+'2) '+u+'10);border:'+u+'1.5) solid rgba(255,210,74,.55);border-radius:'+u+'14);background:rgba(8,6,14,.82);font-size:'+u+'22);font-weight:700;color:#fff2c0;white-space:nowrap}',
   '.dc-tn span{overflow:hidden;text-overflow:ellipsis;min-width:0}',
   '.dc.bot .dc-tn{color:#cfd6e6;border-color:rgba(160,175,205,.45)}',
+  '.dc-lv{position:absolute;right:'+u+'6);bottom:'+u+'5);padding:0 '+u+'7);border:'+u+'1.5) solid rgba(255,210,74,.6);border-radius:'+u+'9);background:rgba(8,6,14,.78);color:#ffe27a;font-size:'+u+'16);font-weight:800;line-height:'+u+'21);pointer-events:none}',
   '.dc-sn{position:relative;flex:1;min-height:0}.dc-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}',
   '.tp-pt{display:flex;align-items:center;justify-content:center;overflow:hidden}.tp-pt span{font-weight:800;font-size:'+u+'32);color:#ffe27a;white-space:nowrap;text-shadow:'+u+'2) '+u+'2) 0 #1a0600}',
   '.tp-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+u+'8);text-align:center;overflow:auto;overscroll-behavior:contain;font-size:'+u+'32);line-height:1.3;padding:'+u+'6) '+u+'20)}',
