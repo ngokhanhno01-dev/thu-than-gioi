@@ -221,7 +221,7 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/63-nhan-nut.js"></script>
 <script src="game-moi/53-balo.js"></script>
 <script src="game-moi/58-bong-bat.js?v=2"></script>
-<script src="game-moi/54-thu-than.js?v=18"></script>
+<script src="game-moi/54-thu-than.js?v=19"></script>
 <script src="game-moi/59-nut-tham-hiem.js?v=18"></script>
 <script src="game-moi/102-quai-vung.js"></script>
 <script src="game-moi/55-trang-bi.js?v=5"></script>
@@ -230,10 +230,10 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/56-chi-so.js?v=4"></script>
 <script src="game-moi/61-tham-hiem-tran.js?v=7"></script>
 <script src="game-moi/62-bat-thu.js?v=11"></script>
-<script src="game-moi/117-bien-the.js?v=10"></script>
+<script src="game-moi/117-bien-the.js?v=11"></script>
 <script src="game-moi/66-tien-te.js"></script>
 <script src="game-moi/67-rune-rank.js"></script>
-<script src="game-moi/68-hud-tran.js?v=7"></script>
+<script src="game-moi/68-hud-tran.js?v=8"></script>
 <script src="game-moi/69-dem-nguoc.js"></script>
 <script src="game-moi/107-be-tran.js?v=3"></script>
 <script src="game-moi/31-combat-fx.js"></script>
@@ -988,6 +988,7 @@ function pet(w,ts){var model=BATTLE?(w==='me'?BATTLE.player:BATTLE.enemy):null,b
  else if(model&&model.source==='npc'&&window.TTGNPC&&TTGNPC.veDich)TTGNPC.veDich(ctx,model,x-o,py(),bob);/* NPC Boss: ảnh nguyên người thay cho thú */
  else dp(model?model.id:ID,b,x-o,py()+bob,false,model);
  ctx.restore();
+ if(model&&model.bt&&window.TTGBT&&TTGBT.veHuyHieuDau&&!dead&&!(model.source==='main'||model.source==='npc')){ctx.save();if(fxb)ctx.globalAlpha*=fxb.a;TTGBT.veHuyHieuDau(ctx,model,w==='me'?x+o:x-o,py()+bob,128,model.id,b);ctx.restore();}   /* huy hiệu Shiny/Prismatic/Celestial nổi trên đầu thú */
  if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'truoc',rkA);
  if(w==='me'&&window.TTGSEN)TTGSEN.draw(ctx,ln,x,py(),ts,128,'truoc',rkA);}
 /* hệ của một con (thú/quái): bảng loài; quái nguồn main không có trong bảng loài thì lấy hệ chủ đạo của vùng */

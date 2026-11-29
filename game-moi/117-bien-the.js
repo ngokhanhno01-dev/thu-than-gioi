@@ -40,6 +40,7 @@ var CFG={
     thanCao:120,thanRong:120,            /* thân V3 chuẩn (điểm game, cỡ vẽ 128): dùng cho ô giao diện, nơi thú đã được phóng vừa ô */
     leTren:0.3,leBen:0.2},               /* lớp phủ giao diện chừa lề quanh thân thú để hạt không bị cắt */
   huyHieu:{dir:'game-moi/icon-bt/',v:3,to:{celestial:1.4}},   /* to: phóng riêng icon (CELESTIAL nhiều tia sét quanh chữ nên vẽ to hơn để chữ ngang cỡ 2 icon kia) */     /* icon SHINY / PRISMATIC / CELESTIAL (= Both) (ảnh người dùng gửi 29/11/2026, đã tách nền) */
+  huyHieuDau:{cao:22,hoTren:2,cach:4},   /* huy hiệu trên đầu thú trong trận: chiều cao (px game, Celestial nhân thêm 'to'), hở với đỉnh đầu, cách giữa 2 huy hiệu */
   hud:{trai:8,duoi:8}                    /* bộ đếm bảo hiểm trong trận: cách mép trái / mép dưới (px màn hình) */
 };
 function isS(bt){return bt==='shiny'||bt==='both';}
@@ -449,6 +450,22 @@ napCauHinh();anhHH('shiny');anhHH('prismatic');anhHH('celestial');root.setInterv
 if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();moChau();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
 root.addEventListener('load',function(){caiChiSo();caiTungThu();moChau();});
 
-root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,toHH:toHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
+/* HUY HIỆU TRÊN ĐẦU THÚ (29/11/2026): trong trận, huy hiệu Shiny / Prismatic / Celestial nổi ngay trên đỉnh đầu thú (giống bảng tên nhân vật), bỏ chỗ cũ ở khung máu.
+   Đỉnh đầu lấy theo điểm ảnh đặc cao nhất của ảnh thú (quét 1 lần, nhớ theo loài+bậc). cx,by = giữa chân thú; size = cỡ vẽ thú (px game). */
+var DAU={};
+function dinhDau(id,bac){var k=id+'-'+bac,v=DAU[k];if(v!==undefined)return v;
+  var im=root.THU_MOI&&root.THU_MOI.nap?root.THU_MOI.nap(id,bac):null;if(!im)return 0.1;
+  try{var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,w,h).data,r,i,t=0,hit=false;
+    for(r=0;r<h&&!hit;r++){for(i=0;i<w;i++){if(d[(r*w+i)*4+3]>60){t=r/h;hit=true;break;}}}
+    return (DAU[k]=hit?t:0.1);}catch(e){return (DAU[k]=0.1);}}
+function veHuyHieuDau(g,bien,cx,by,size,id,bac){
+  try{if(!bien||!bien.bt)return;var ds=dsHH(bien.bt),im,i,tot=0,L=[],cao=CFG.huyHieuDau.cao,gap=CFG.huyHieuDau.hoTren;
+    for(i=0;i<ds.length;i++){im=anhHH(ds[i]);if(!im)continue;var h2=cao*toHH(ds[i]);L.push({im:im,h:h2,w:h2*im.naturalWidth/im.naturalHeight});tot+=L[L.length-1].w;}
+    if(!L.length)return;tot+=CFG.huyHieuDau.cach*(L.length-1);
+    var top=by-size+dinhDau(id,bac)*size,x=cx-tot/2;
+    g.save();g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high';}catch(e1){}
+    L.forEach(function(d){g.drawImage(d.im,x,top-gap-d.h,d.w,d.h);x+=d.w+CFG.huyHieuDau.cach;});g.restore();}
+  catch(e){try{g.restore();}catch(e2){}}}
+root.TTGBT={CFG:CFG,veHuyHieuDau:veHuyHieuDau,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,toHH:toHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};
 })(typeof window!=='undefined'?window:globalThis);

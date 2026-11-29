@@ -64,9 +64,7 @@ function draw(ctx,o){
   fit(ctx,rt,cx,G.cy+4,225,190,90,'{S}px TTGRank,"Kaushan Script",cursive',rt==='SR'?'#ffd1f6':cl[1],'rgba(0,6,30,.9)',12);
   ctx.shadowBlur=0;ctx.restore();}
   /* TÊN + BẬC */
-  if(o.bt&&root.TTGBT){   /* huy hiệu SHINY / PRISMATIC / CELESTIAL: góc trên khung, ngay trên chữ Độ Hiếm */
-    var bh=HUY_CAO,ds=root.TTGBT.dsHH(o.bt).map(function(k){var im=root.TTGBT.anhHH(k);if(!im)return null;var h2=bh*(root.TTGBT.toHH?root.TTGBT.toHH(k):1);return {im:im,h:h2,w:h2*im.naturalWidth/im.naturalHeight};}).filter(Boolean),tw=ds.reduce(function(a,d){return a+d.w;},0)+8*Math.max(0,ds.length-1),bx=X(G.hiem.cx+HUY_LECH)-tw/2;
-    ds.forEach(function(d){ctx.drawImage(d.im,bx,HUY_CY-d.h/2,d.w,d.h);bx+=d.w+8;});}
+  /* (29/11) huy hiệu biến thể không còn nằm ở khung: đã chuyển lên đầu thú trong trận (TTGBT.veHuyHieuDau, gọi từ pet() ở index.html) */
   fit(ctx,o.name||'',X((G.name.x0+G.name.x1)/2),G.name.y+(F?10:0),G.name.x1-G.name.x0,56,34,'bold {S}px '+FS,NC[0],NC[1],8);
   if(!o.anBac)fit(ctx,'V'+(o.bac||1),X(G.bac.x),G.bac.y+(F?10:0),G.bac.w,56,38,'bold {S}px '+FS,NC[2],NC[3],8);
   /* ĐỘ HIẾM loài (Thường/Hiếm/Sử Thi/Huyền Thoại/Truyền Thuyết): đặt ở ô tối cuối thanh Khiên; luôn phủ nền ô này để xóa dấu + cũ */

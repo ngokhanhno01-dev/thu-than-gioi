@@ -241,7 +241,7 @@ function build(){
    E.hiem=mk('div','tt-hiem',283,249,160,32);   /* nhãn ĐỘ HIẾM loài: giữa mép trên ô ảnh thú */
   E.ph=mk('div','tt-ph',194,284,338,285);
   E.he=mk('div','tt-he',196,288,120,96);   /* HỆ của loài (1-2 hệ): góc trên trái ô ảnh thú */
-  E.hh=mk('div','tt-hh',458,288,74,120);   /* huy hiệu SHINY / PRISMATIC: góc trên phải ô ảnh thú */   /* thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
+  E.hh=mk('div','tt-hh',453,272,84,136);   /* huy hiệu SHINY / PRISMATIC: góc trên phải ô ảnh thú */   /* (29/11) phóng to nhẹ ~13% (74x120 -> 84x136), giữ tâm ngang và mép dưới. Trước đó: thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
   /* nút TIẾN HÓA (trước là TRANG BỊ): vùng bấm trong suốt đè lên tấm vàng "Tiến Hóa" vẽ sẵn dưới ô ảnh thú (x209-522,y575-632). Bấm = mở khung Tiến Hóa Thú (72-khung-ren-cuong-hoa.js). Khung Trang bị vẫn mở được từ nút Trang bị ở hàng nút dưới. */
   var eq=mk('button','tt-eq',215,578,300,52);eq.type='button';eq.setAttribute('aria-label','Tiến Hóa');
   eq.addEventListener('click',function(){if(window.TTGKH)TTGKH.open('th');else toast('Sắp có');});
