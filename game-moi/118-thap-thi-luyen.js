@@ -82,7 +82,10 @@ function thuong(d,enemy,eb){
 function thuongThan(d,enemy,eb,mm){   /* tầng 19: Mảnh của chính con Thần + Lõi/Châu/Thần Ấn của con đó. KHÔNG trứng. */
   var T=R.tong,B=root.TTGBALO;
   try{if(root.TTGTH&&TTGTH.roiThan)(TTGTH.roiThan(enemy.id,mm)||[]).forEach(function(x){cong(T,x.id,x.q);});}catch(e){}
-  try{var im=root.TTGTH&&TTGTH.idManh?TTGTH.idManh(enemy.id):null;if(im&&B&&B.CAT&&B.CAT[im]&&Math.random()*100<CFG.roiManh.than){B.add(im,1);cong(T,im,1);}}catch(e){}}
+  try{var im=root.TTGTH&&TTGTH.idManh?TTGTH.idManh(enemy.id):null;if(im&&B&&B.CAT&&B.CAT[im]&&Math.random()*100<CFG.roiManh.than){B.add(im,1);cong(T,im,1);}}catch(e){}
+  /* Sách kỹ năng của chính boss Thần: GIỐNG ngoài bản đồ (index.html xong): TTGCS.TY_LE_ROI_SACH_THAN (mặc định 5%) x min(3,1+may mắn/100). Chỉ tầng 19; boss tầng thường KHÔNG rơi sách (đã chốt 29/11) */
+  try{var kn=enemy.kn&&enemy.kn[0];if(kn&&B&&B.CAT&&B.CAT[kn]&&root.TTGCS){var pc=(TTGCS.TY_LE_ROI_SACH_THAN||5)*Math.min(3,1+mm/100);
+    if(Math.random()*100<pc){B.add(kn,1);cong(T,kn,1);if(root.TTGDROP&&TTGDROP.sach)TTGDROP.sach(kn,'Rơi từ boss '+(enemy.ten||''));}}}catch(e){}}
 
 /* ---------- vòng leo ---------- */
 function dangLeo(){return !!R;}
