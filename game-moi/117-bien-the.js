@@ -386,12 +386,12 @@ function hudHien(e){
       var st=D.createElement('style');
       st.textContent='#bt-pity{position:fixed;left:calc('+CFG.hud.trai+'px + env(safe-area-inset-left,0px));bottom:calc('+CFG.hud.duoi+'px + env(safe-area-inset-bottom,0px));z-index:58;pointer-events:none;display:none;font:700 11px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}'+
         '#bt-pity div{display:flex;align-items:center;gap:5px;margin-top:3px;padding:3px 9px 3px 6px;border-radius:999px;background:rgba(6,12,40,.78);border:1px solid #ffd76a;white-space:nowrap}'+
-        '#bt-pity div+div{border-color:#bfe9ff}#bt-pity i{font-style:normal;font-size:14px;width:14px;text-align:center}#bt-pity b{font-size:13px;color:#ffe9a8}#bt-pity div+div b{color:#d8f4ff}';
+        '#bt-pity div+div{border-color:#bfe9ff}#bt-pity .bt-ghi{border:0;background:none;padding:0 0 0 4px;font-size:10px;font-weight:600;color:#cfd8ff;opacity:.9}#bt-pity i{font-style:normal;font-size:14px;width:14px;text-align:center}#bt-pity b{font-size:13px;color:#ffe9a8}#bt-pity div+div b{color:#d8f4ff}';
       D.head.appendChild(st);hud=D.createElement('div');hud.id='bt-pity';D.body.appendChild(hud);
     }
     var p=pity(e.id),cs=Math.max(0,CFG.pity.shiny-p.s),cp=Math.max(0,CFG.pity.prismatic-p.p);
-    var dong=function(ic,ten,c){return '<div><i>'+ic+'</i><span>'+ten+': '+(c?'còn <b>'+c+'</b> con':'<b>con tới chắc chắn ra!</b>')+'</span></div>';};
-    var nd=dong(CFG.nhan.shiny,'Shiny',cs)+dong(CFG.nhan.prismatic,'Prismatic',cp);
+    var dong=function(ic,ten,c){return '<div><i>'+ic+'</i><span>'+ten+': '+(c?'bắt thêm <b>'+c+'</b> con nữa':'<b>lần bắt tới chắc chắn ra!</b>')+'</span></div>';};
+    var nd=dong(CFG.nhan.shiny,'Shiny',cs)+dong(CFG.nhan.prismatic,'Prismatic',cp)+'<div class="bt-ghi">Chỉ tính khi bắt thành công (đánh bại không tính)</div>';
     if(nd!==hudNd){hudNd=nd;hud.innerHTML=nd;}
     hud.style.display='block';
   }catch(x){}
