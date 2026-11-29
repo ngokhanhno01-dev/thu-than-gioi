@@ -451,7 +451,7 @@ if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();mo
 root.addEventListener('load',function(){caiChiSo();caiTungThu();moChau();});
 
 /* HUY HIỆU TRÊN ĐẦU THÚ (29/11/2026): trong trận, huy hiệu Shiny / Prismatic / Celestial nổi ngay trên đỉnh đầu thú (giống bảng tên nhân vật), bỏ chỗ cũ ở khung máu.
-   Đỉnh đầu lấy theo điểm ảnh đặc cao nhất của ảnh thú (quét 1 lần, nhớ theo loài+bậc). cx,by = giữa chân thú; size = cỡ vẽ thú (px game). */
+   Đỉnh đầu lấy theo điểm ảnh đặc cao nhất của ảnh thú (quét 1 lần, nhớ theo loài+bậc). cx,by = giữa chân thú; size = cỡ vẽ thú (px game; huy hiệu co giãn theo size/128: trận, sảnh, thám hiểm dùng chung). */
 var DAU={};
 function dinhDau(id,bac){var k=id+'-'+bac,v=DAU[k];if(v!==undefined)return v;
   var im=root.THU_MOI&&root.THU_MOI.nap?root.THU_MOI.nap(id,bac):null;if(!im)return 0.1;
@@ -459,12 +459,12 @@ function dinhDau(id,bac){var k=id+'-'+bac,v=DAU[k];if(v!==undefined)return v;
     for(r=0;r<h&&!hit;r++){for(i=0;i<w;i++){if(d[(r*w+i)*4+3]>60){t=r/h;hit=true;break;}}}
     return (DAU[k]=hit?t:0.1);}catch(e){return (DAU[k]=0.1);}}
 function veHuyHieuDau(g,bien,cx,by,size,id,bac){
-  try{if(!bien||!bien.bt)return;var ds=dsHH(bien.bt),im,i,tot=0,L=[],cao=CFG.huyHieuDau.cao,gap=CFG.huyHieuDau.hoTren;
+  try{if(!bien||!bien.bt)return;var ds=dsHH(bien.bt),im,i,tot=0,L=[],tl=size/128,cao=CFG.huyHieuDau.cao*tl,gap=CFG.huyHieuDau.hoTren*tl;
     for(i=0;i<ds.length;i++){im=anhHH(ds[i]);if(!im)continue;var h2=cao*toHH(ds[i]);L.push({im:im,h:h2,w:h2*im.naturalWidth/im.naturalHeight});tot+=L[L.length-1].w;}
-    if(!L.length)return;tot+=CFG.huyHieuDau.cach*(L.length-1);
+    if(!L.length)return;tot+=CFG.huyHieuDau.cach*tl*(L.length-1);
     var top=by-size+dinhDau(id,bac)*size,x=cx-tot/2;
     g.save();g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high';}catch(e1){}
-    L.forEach(function(d){g.drawImage(d.im,x,top-gap-d.h,d.w,d.h);x+=d.w+CFG.huyHieuDau.cach;});g.restore();}
+    L.forEach(function(d){g.drawImage(d.im,x,top-gap-d.h,d.w,d.h);x+=d.w+CFG.huyHieuDau.cach*tl;});g.restore();}
   catch(e){try{g.restore();}catch(e2){}}}
 root.TTGBT={CFG:CFG,veHuyHieuDau:veHuyHieuDau,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,toHH:toHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};

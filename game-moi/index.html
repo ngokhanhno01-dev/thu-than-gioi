@@ -230,7 +230,7 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/56-chi-so.js?v=4"></script>
 <script src="game-moi/61-tham-hiem-tran.js?v=7"></script>
 <script src="game-moi/62-bat-thu.js?v=11"></script>
-<script src="game-moi/117-bien-the.js?v=11"></script>
+<script src="game-moi/117-bien-the.js?v=12"></script>
 <script src="game-moi/66-tien-te.js"></script>
 <script src="game-moi/67-rune-rank.js"></script>
 <script src="game-moi/68-hud-tran.js?v=8"></script>
@@ -270,7 +270,7 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/103-boss-than-the-gioi.js?v=3"></script>
 <script src="game-moi/104-trung-than.js?v=12"></script>
 <script src="game-moi/105-bao-boss-than.js?v=8"></script>
-<script src="game-moi/89-tham-hiem-map.js?v=25"></script>
+<script src="game-moi/89-tham-hiem-map.js?v=26"></script>
 <script src="game-moi/82-tham-hiem-auto.js?v=5"></script>
 <script src="game-moi/83-sanh-song.js?v=2"></script>
 <script src="game-moi/84-chu-tran.js?v=1"></script>
@@ -1247,7 +1247,8 @@ function petSanh(ts){var x0=Math.round(I.l+(W-I.l-I.r)/2),bob=Math.sin(ts/380)*2
  /* TTGSANH (83-sanh-song.js): thú sảnh "đang sống" - nhảy lóc cóc, nhảy tại chỗ, ngó nghiêng. Không có module thì đứng giữa như cũ. */
  var P=null;try{if(window.TTGSANH&&TTGSANH.pose)P=TTGSANH.pose(ts,{cx:x0,l:I.l,r:W-I.r,t:I.t,gy:py(),bob:bob});}catch(e){P=null;}
  var x=P?P.x:x0;
- function dpS(id,b){if(!P)return dp(id,b,x,py()+bob,true,rt0);ctx.save();ctx.translate(x,py()+bob+P.y);ctx.scale(P.face*P.sx,P.sy);var ok=dp(id,b,0,0,true,rt0);ctx.restore();return ok;}
+ function hhS(id,b,cx,by){if(rt0&&rt0.bt&&window.TTGBT&&TTGBT.veHuyHieuDau)TTGBT.veHuyHieuDau(ctx,rt0,cx,by,128,id,b);}   /* huy hiệu biến thể nổi trên đầu thú ở sảnh */
+ function dpS(id,b){if(!P){var ok0=dp(id,b,x,py()+bob,true,rt0);if(ok0)hhS(id,b,x,py()+bob);return ok0;}ctx.save();ctx.translate(x,py()+bob+P.y);ctx.scale(P.face*P.sx,P.sy);var ok=dp(id,b,0,0,true,rt0);ctx.restore();if(ok)hhS(id,b,x,py()+bob+P.y);return ok;}
  var rt0=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,rk=rt0?(rt0.bac||'C'):null;if(rk&&!(window.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
  if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'sau');   /* vòng rune Rank dưới chân (lượt sau), đi theo thú */
  petSanh.lan=rt0?(rt0.taiSinh|0):0;petSanh.fy=py()+bob+(P?P.y:0);   /* aura sen theo số lần Tái Sinh (114-sen-aura.js): quầng sáng + sen vẽ trước thú, hạt sáng vẽ sau thú */
