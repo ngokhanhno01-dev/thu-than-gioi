@@ -274,7 +274,11 @@ var css=[
 '.nvq-pb{display:flex;justify-content:center;gap:calc(var(--u)*24)}',
 '.nvq-pb button{min-width:calc(var(--u)*170);height:calc(var(--u)*56);padding:0 calc(var(--u)*22);border-radius:calc(var(--u)*10);border:calc(var(--u)*3) solid #c9992f;background:#1d1d5a;color:#ffe9a0;font-family:inherit;font-weight:800;font-size:calc(var(--u)*26);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
 '.nvq-pb button.ok{background:linear-gradient(180deg,#ffd75a,#e08a12);color:#3a1c04;border-color:#7a4a00}',
-'.nvq-pb button:active{filter:brightness(1.25)}'
+'.nvq-pb button:active{filter:brightness(1.25)}',
+'.nvq-dot{display:none;pointer-events:none;z-index:3;width:calc(var(--u)*34);height:calc(var(--u)*34);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a 0%,#ff2a2a 45%,#c40d0d 100%);border:calc(var(--u)*3) solid #fff;box-shadow:0 0 calc(var(--u)*10) calc(var(--u)*3) rgba(255,40,40,.85),0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.7);animation:nvq-dot 1.3s ease-in-out infinite}',
+'.nvq-dot.on{display:block}',
+'.nvq-bt>.nvq-dot{position:absolute;right:calc(var(--u)*-6);top:calc(var(--u)*-10);width:calc(var(--u)*30);height:calc(var(--u)*30)}',
+'@keyframes nvq-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}'
 
 ].join('\n');
 var stl=document.createElement('style');stl.textContent=css;document.head.appendChild(stl);
@@ -301,7 +305,7 @@ function rowHtml(t,i){
    +'<div class="nvq-hr" data-a="r" role="button" aria-label="Xem thông tin phần thưởng" style="'+rb(R.rw)+'">'+icTh(q.th)+'</div>'
    +'<div class="nvq-hq" style="'+rb(R.rw)+'">'+fmtN(q.th.n)+'</div>';
   if(o.c)h+='<div class="nvq-dn" style="'+rb({x:R.bt.x+20,y:R.bt.y+22,w:R.bt.w-40,h:R.bt.h-44})+'">Đã nhận</div>';
-  else if(done)h+='<button type="button" class="nvq-bt on" data-a="n" aria-label="Nhận thưởng" style="'+rb(R.bt)+'background-image:url('+BSANG+')"></button>';
+  else if(done)h+='<button type="button" class="nvq-bt on" data-a="n" aria-label="Nhận thưởng" style="'+rb(R.bt)+'background-image:url('+BSANG+')"><i class="nvq-dot on"></i></button>';
   else h+='<button type="button" class="nvq-bt xam" data-a="n" aria-label="Chưa hoàn thành" style="'+rb(R.bt)+'background-image:url('+BXAM+')"></button>';
   return h+'</div>';
 }
@@ -362,6 +366,15 @@ function barW(){
   for(i=0;i<m.length;i++){var b=m[i];if(p>=b){x=xs[i+1];a=b;}else{x=xs[i]+(xs[i+1]-xs[i])*(p-a)/(b-a);break;}}
   return Math.max(0,x-xs[0]);
 }
+function coTab(t){   /* tab t có nhiệm vụ xong chưa nhận, hoặc rương đủ điểm chưa mở */
+  var T=S[t];if(!T)return false;
+  return L(t).some(function(q){var o=qs(t,q.id);return !o.c&&o.p>=q.need;})||CFG.moc.some(function(m,i){return !T.nhan[i]&&T.diem>=m;});
+}
+function dots(){   /* chấm đỏ trong bảng: 2 tab + từng rương đủ điểm chưa mở */
+  if(!E.dN)return;var T=S[tab];
+  E.dN.classList.toggle('on',coTab('ngay'));E.dT.classList.toggle('on',coTab('tuan'));
+  CFG.moc.forEach(function(m,i){E.dr[i].classList.toggle('on',!T.nhan[i]&&T.diem>=m);});
+}
 function render(){
   if(!root)return;
   var T=S[tab];
@@ -371,6 +384,7 @@ function render(){
     E.st[i].classList.toggle('on',on);E.dim[i].classList.toggle('on',on);
     E.r[i].setAttribute('aria-label','Rương '+m+' điểm'+(on?' (đã nhận)':''));
   });
+  dots();
 }
 function nhanRuong(i){
   ld();var T=S[tab],r=CFG.ruong[tab][i],can=CFG.moc[i];
@@ -399,6 +413,9 @@ function build(){
   E.txT=mk('div','nvq-tx',BOX.txTuan);E.txT.textContent='Nhiệm vụ tuần';
   E.tn=mk('button','nvq-tab',BOX.tabNgay);E.tn.type='button';E.tn.setAttribute('aria-label','Nhiệm vụ ngày');
   E.tt=mk('button','nvq-tab',BOX.tabTuan);E.tt.type='button';E.tt.setAttribute('aria-label','Nhiệm vụ tuần');
+  E.dN=mk('i','nvq-dot',{x:BOX.tabNgay.x+BOX.tabNgay.w-44,y:BOX.tabNgay.y-12,w:34,h:34});
+  E.dT=mk('i','nvq-dot',{x:BOX.tabTuan.x+BOX.tabTuan.w-44,y:BOX.tabTuan.y-12,w:34,h:34});
+  E.dr=BOX.ruong.map(function(Rg){return mk('i','nvq-dot',{x:Rg.cx+BOX.ruongY.w/2-34,y:BOX.ruongY.y-4,w:34,h:34});});
   E.tn.addEventListener('click',function(){setTab('ngay');});
   E.tt.addEventListener('click',function(){setTab('tuan');});
   /* danh sách cuộn + thanh cuộn */
@@ -437,7 +454,7 @@ function refresh(){if(isOpen){render();dsHang(true);}}
 
 window.TTGNHIEMVU={
   xemThuong:function(r){if(root&&r)showReward(r);},   /* thử: TTGNHIEMVU.xemThuong({t:'tt',n:500}) */
-  coThuong:function(){try{ld();return ['ngay','tuan'].some(function(t){var T=S[t];if(!T)return false;return L(t).some(function(q){var o=qs(t,q.id);return !o.c&&o.p>=q.need;})||CFG.moc.some(function(m,i){return !T.nhan[i]&&T.diem>=m;});});}catch(e){return false;}},   /* true = có nhiệm vụ đã xong chưa nhận, hoặc rương đủ điểm chưa mở (111-cham-do.js dùng để báo chấm đỏ) */
+  coThuong:function(){try{ld();return coTab('ngay')||coTab('tuan');}catch(e){return false;}},   /* true = có nhiệm vụ đã xong chưa nhận, hoặc rương đủ điểm chưa mở (111-cham-do.js dùng cho chấm đỏ ngoài sảnh; trong bảng dùng cùng luật: chấm ở tab, rương, nút Nhận) */
   open:open,close:close,tab:function(t){if(t&&root)setTab(t);return tab;},isOpen:function(){return isOpen;},sk:sk,
   diem:function(){ld();return S[tab].diem;},
   setDiem:function(n){ld();S[tab].diem=Math.max(0,Math.min(100,+n||0));save();render();return S[tab].diem;},
