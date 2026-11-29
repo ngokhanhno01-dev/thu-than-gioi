@@ -16,7 +16,7 @@ var CFG={
   soTran:10,                    /* số trận mỗi tầng: 9 thú + 1 boss */
   soThu:9,                      /* số thú thường trước boss */
   thuTuHiem:['thuong','hiem','suthi','huyenthoai'],   /* thứ tự yếu -> mạnh */
-  roiManh:{thuong:20,hiem:10,suthi:5,huyenthoai:2,boss:1.5,than:40},   /* than = boss Thần tầng 19: ĐIỂM MỞ 1, tạm 40% mỗi lần thắng (chờ chốt) */   /* % rơi Mảnh CỦA CHÍNH LOÀI vừa hạ, mỗi trận thắng (đã gật 29/11) */
+  roiManh:{thuong:20,hiem:10,suthi:5,huyenthoai:2,boss:1.5,than:1.5},   /* than = boss Thần tầng 19: chốt 29/11 = 1,5% (như boss tầng) */   /* % rơi Mảnh CỦA CHÍNH LOÀI vừa hạ, mỗi trận thắng (đã gật 29/11) */
   roiKhac:{thuong:{da_ngu_sac:3,ve_bao_ho:3},boss:{da_ngu_sac:15,ve_bao_ho:15}},   /* % rơi Đá Ngũ Sắc / Vé Bảo Hộ (mỗi món 1 cái, nhân may mắn như rơi đồ khác). TẠM, chưa có nguồn nào khác nên để nhỏ, chỉnh sau */
   slotHiem:{thuong:1,hiem:3,suthi:4,huyenthoai:5},   /* thứ tự trong vùng (thuTuTrongVung) để TTGLT.roiDo chọn đúng nguyên liệu rèn theo độ hiếm */
   icTT:'game-moi/icon-tien/tt.webp',
