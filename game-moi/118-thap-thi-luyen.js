@@ -191,7 +191,7 @@ function dongPopup(){if(PP){PP.remove();PP=null;}}
 function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
   css();probe();dongPopup();
   var I=CFG.ui.bang,B=I.box,N=CFG.ui.nut,el=document.createElement('div'),nut='';
-  (o.nut||[]).forEach(function(n,i){nut+='<button type="button" class="tp-nb'+(n.pri?'':' sec')+'" data-i="'+i+'" style="aspect-ratio:'+tiLe(N)+'"><i class="bgi" style="'+cropBg('nut',N)+'"></i><span>'+esc(n.t)+'</span></button>';});
+  (o.nut||[]).forEach(function(n,i){nut+='<button type="button" class="tp-nb'+(n.pri?'':' sec')+'" data-i="'+i+'" style="aspect-ratio:'+tiLe(N)+'"><i class="bgi" style="'+cropBg('nutLeo',N)+'"></i><span>'+esc(n.t)+'</span></button>';});
   el.className='tp tp-pp on'+noCls();
   el.innerHTML='<div class="tp-pf" style="aspect-ratio:'+tiLe(I)+'"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
     '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(o.tit)+'</span></div>'+
@@ -304,9 +304,9 @@ function build(){
     '<button type="button" class="tp-x" id="tp-x" style="'+P(N.dong,F)+'">✕</button>'+
     '<div class="tp-lu" id="tp-l" style="'+P(L.box,F)+'"></div>'+
     '<div class="tp-t19" id="tp-t19" style="'+P(tbox,F)+';--ar:'+tw+'/'+th+'"><i class="bgi" style="'+cropBg('tang19',T)+'"></i>'+
-      '<div class="tp-t19n" style="'+P(T.ten,tb)+'"><b>Tầng 19 · Đặc Biệt</b><small>1 vé / lần · không cần mở khóa</small></div>'+bo+'</div>'+
+      '<div class="tp-t19n" style="'+P(T.ten,tb)+'"><b>Tầng 19 · Đặc Biệt</b><small>1 vé / lần</small></div>'+bo+'</div>'+
     '<div class="tp-ct" id="tp-ct" style="'+P(N.chiTiet,F)+'"></div>'+
-    '<button type="button" class="tp-nl" id="tp-nl" style="'+P(nbox,F)+';aspect-ratio:'+tiLe(bn)+'"><i class="bgi" style="'+cropBg('nut',bn)+'"></i><span id="tp-nlt">Leo Tháp</span></button>'+
+    '<button type="button" class="tp-nl" id="tp-nl" style="'+P(nbox,F)+';aspect-ratio:'+tiLe(bn)+'"><i class="bgi" style="'+cropBg('nutLeo',bn)+'"></i><span id="tp-nlt">Leo Tháp</span></button>'+
   '</div>';
   document.body.appendChild(root_);
   E.fr=root_.querySelector('.tp-fr');E.ve=root_.querySelector('#tp-ve');E.l=root_.querySelector('#tp-l');E.t19=root_.querySelector('#tp-t19');E.ct=root_.querySelector('#tp-ct');E.nl=root_.querySelector('#tp-nl');E.nlt=root_.querySelector('#tp-nlt');
@@ -341,13 +341,13 @@ function capNhat(){
   var ct,off=false,nlt='Leo Tháp';
   if(SEL.k===19){
     b=SEL.b?thanList().filter(function(x){return String(x.id)===String(SEL.b);})[0]:null;nlt='Thách Đấu';
-    ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: Mảnh + Lõi/Châu/Thần Ấn của '+esc(b.ten)+' · không rơi trứng</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
+    ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: Mảnh, Lõi, Châu, Thần Ấn · không trứng</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
     off=!b||S.ve<1;
   }else{
     k=SEL.k;st=tang(k);z=vung(k-1);c=capTang(k);var ds=danhSach(k),boss=ds&&ds[ds.length-1];
     ct='<h3>Tầng '+k+' · '+esc(z?z.ten:'???')+'</h3><div class="st '+st+'">'+TXT[st]+'</div>';
     if(st==='sapra')ct+='<div class="sm">Vùng này chưa đủ dữ liệu, sắp ra mắt.</div>';
-    else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: EXP, Tinh Thạch, nguyên liệu, Mảnh thú</div>');}
+    else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: EXP, Tinh Thạch, Mảnh…</div>');}
     off=(st==='sapra'||st==='khoa'||S.ve<1);nlt=(st==='sapra'?'Sắp Ra Mắt':st==='khoa'?'Chưa Mở':'Leo Tháp');
   }
   E.ct.innerHTML=ct;E.nlt.textContent=nlt;E.nl.classList.toggle('off',off);}
