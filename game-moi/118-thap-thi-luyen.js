@@ -7,6 +7,7 @@
    Thắng đủ 10 trận: mở tầng kế. Thua / Hòa / tắt app = dừng leo, mất vé. Nút Chạy và bắt thú bị tắt trong tháp (index.html).
    Lưu: localStorage khóa ttg_moi_thap_save (vé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
    ĐỘI 5 NGƯỜI (30/11): [Bước 2 làm lại] bảng Lập đội = khung to, 5 ô lớn, mỗi ô nhân vật + thú đứng trên bệ, phía trên chừa chỗ danh hiệu / biệt danh / icon shiny-prismatic, trưởng nhóm có icon nhà vàng (xem hoSo/theSlot/lapDoi, CSS .dc-*). Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = ở popup xác nhận boss Thần (tầng 19) nút "Thách đấu" ĐỔI THÀNH "Lập đội": bấm mở bảng 5 slot, nút "Vào trận" tạm vẫn đánh 1 vs 1 (nối đội vào trận ở Bước 3). 2 nút test ('Tháp: +5 vé', 'Tháp: Đội 5 người') KHÔNG còn nằm ngoài thanh nút, đã vào menu ẩn (chạm chữ "Danh Vọng", 80-danh-vong.js) nhờ dev:true. Đội chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
+   BIỆT DANH TRONG TRẬN ĐỘI (29/11): vẽ bằng TTGDHDAU.ten (78-danh-hieu-tren-dau.js), cùng kiểu với trận thường và sảnh, nổi sát trên đỉnh đầu từng nhân vật (không còn bảng vàng riêng); trong trận không hiện danh hiệu.
    API: window.TTGTHAP = { open, close, ketTran, dangLeo, ve, addVe, tang, CFG }.
    Cổng [Tháp] ở index.html hàm xong(kq): trận có enemy.thap thì gọi TTGTHAP.ketTran(thang, hoa, enemy, eb) và bỏ qua thưởng/phạt thường. */
 (function(root){
@@ -373,16 +374,11 @@ function dRatio(){return(root.TTGHUD&&TTGHUD.ratio)||.298;}
 function dSlots(){return(R&&R.doi&&R.doi.slots)||[];}
 function dPed(c,ts,E,x,y,sc,loai){c.save();c.translate(x,y);c.scale(sc,sc);try{if(root.TTGBE)TTGBE.draw(c,ts,{be:[{x:0,loai:loai}],y:3,m:(E.HD?E.K:1)*sc,bg:E.bg});}catch(e){}c.restore();}
 function dBe(c,ts,E){var G=dGeo(E),i;for(i=0;i<5;i++)dPed(c,ts,E,G.bx[i],G.gy.me-E.lift,G.sc.me,'lon');dPed(c,ts,E,G.bossX,G.gy.en-E.lift,G.sc.en,'nho');}
-function dPlate(c,x,y,txt,sc){   /* bảng biệt danh nhỏ */
-  var fs=Math.max(8,Math.round(13*sc*1.15)),w,h,r;c.save();c.font='bold '+fs+'px "Noto Serif",Georgia,serif';c.textAlign='center';c.textBaseline='middle';
-  w=c.measureText(txt).width+10;h=fs+5;r=h/2;c.fillStyle='rgba(8,6,14,.82)';c.strokeStyle='rgba(255,210,74,.6)';c.lineWidth=1;
-  c.beginPath();c.moveTo(x-w/2+r,y-h/2);c.lineTo(x+w/2-r,y-h/2);c.arc(x+w/2-r,y,r,-Math.PI/2,Math.PI/2);c.lineTo(x-w/2+r,y+h/2);c.arc(x-w/2+r,y,r,Math.PI/2,Math.PI*1.5);c.closePath();c.fill();c.stroke();
-  c.fillStyle='#fff2c0';c.fillText(txt,x,y+.5);c.restore();}
-function dChars(c,ts,E){   /* 5 nhân vật (dáng đứng chờ như trong trận) + bảng biệt danh */
-  var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,im,kk=CFG.doi.nvCo,iw,nx,fy;
+function dChars(c,ts,E){   /* 5 nhân vật (dáng đứng chờ như trong trận) + biệt danh nổi sát đỉnh đầu, vẽ bằng TTGDHDAU.ten y như trận thường (84b-nhan-vat-sanh.js: đỉnh đầu ~.075 ảnh, gap 2); trong trận không hiện danh hiệu */
+  var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,im,kk=CFG.doi.nvCo,iw,nx,fy,fs=Math.max(8,kk*.1*sc);
   for(i=0;i<5;i++){r=D5[i];if(!r)continue;nx=G.bx[i]-C.pl.nvLech*sc;fy=G.gy.me-E.lift+7*sc;
     try{im=anhC(r.nv);if(im){iw=im.naturalWidth||512;c.save();c.translate(nx,fy);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,-kk/2,kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
-    try{dPlate(c,G.bx[i],fy-kk*sc*.92-2,r.ten||'',sc);}catch(e){}}}
+    try{if(root.TTGDHDAU&&TTGDHDAU.ten)TTGDHDAU.ten(c,nx,fy+sc*(kk*.03-kk*(1-.075)),fs,2*sc,r.ten||'');}catch(e){}}}
 function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
   for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;
