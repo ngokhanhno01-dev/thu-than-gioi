@@ -65,7 +65,7 @@ function draw(ctx,o){
   ctx.shadowBlur=0;ctx.restore();}
   /* TÊN + BẬC */
   if(o.bt&&root.TTGBT){   /* huy hiệu SHINY / PRISMATIC: ngay dưới khung máu, phía giữa màn hình */
-    var bx=IW-HUY_LE,bh=HUY_CAO;root.TTGBT.dsHH(o.bt).slice().reverse().forEach(function(k){var im=root.TTGBT.anhHH(k);if(!im)return;var bw=bh*im.naturalWidth/im.naturalHeight;bx-=bw;ctx.drawImage(im,m?IW-bx-bw:bx,IH-HUY_CHONG,bw,bh);bx-=8;});}
+    var bx=IW-HUY_LE,bh=HUY_CAO;root.TTGBT.dsHH(o.bt).slice().reverse().forEach(function(k){var im=root.TTGBT.anhHH(k);if(!im)return;var kh=root.TTGBT.toHH?root.TTGBT.toHH(k):1,h2=bh*kh,bw=h2*im.naturalWidth/im.naturalHeight;bx-=bw;ctx.drawImage(im,m?IW-bx-bw:bx,IH-HUY_CHONG-(h2-bh)/2,bw,h2);bx-=8;});}
   fit(ctx,o.name||'',X((G.name.x0+G.name.x1)/2),G.name.y+(F?10:0),G.name.x1-G.name.x0,56,34,'bold {S}px '+FS,NC[0],NC[1],8);
   if(!o.anBac)fit(ctx,'V'+(o.bac||1),X(G.bac.x),G.bac.y+(F?10:0),G.bac.w,56,38,'bold {S}px '+FS,NC[2],NC[3],8);
   /* ĐỘ HIẾM loài (Thường/Hiếm/Sử Thi/Huyền Thoại/Truyền Thuyết): đặt ở ô tối cuối thanh Khiên; luôn phủ nền ô này để xóa dấu + cũ */

@@ -39,7 +39,7 @@ var CFG={
     hatMin:0.5,                          /* V1/V2: vùng hạt co theo thân thú so với V3 CÙNG LOÀI; cỡ hạt không nhỏ hơn hatMin lần cỡ ở V3 */
     thanCao:120,thanRong:120,            /* thân V3 chuẩn (điểm game, cỡ vẽ 128): dùng cho ô giao diện, nơi thú đã được phóng vừa ô */
     leTren:0.3,leBen:0.2},               /* lớp phủ giao diện chừa lề quanh thân thú để hạt không bị cắt */
-  huyHieu:{dir:'game-moi/icon-bt/',v:2},     /* icon SHINY / PRISMATIC (ảnh người dùng gửi 29/11/2026, đã tách nền) */
+  huyHieu:{dir:'game-moi/icon-bt/',v:3,to:{celestial:1.4}},   /* to: phóng riêng icon (CELESTIAL nhiều tia sét quanh chữ nên vẽ to hơn để chữ ngang cỡ 2 icon kia) */     /* icon SHINY / PRISMATIC / CELESTIAL (= Both) (ảnh người dùng gửi 29/11/2026, đã tách nền) */
   hud:{trai:8,duoi:8}                    /* bộ đếm bảo hiểm trong trận: cách mép trái / mép dưới (px màn hình) */
 };
 function isS(bt){return bt==='shiny'||bt==='both';}
@@ -399,11 +399,12 @@ function hudAn(){if(hud)hud.style.display='none';}
 
 /* ===== HUY HIỆU SHINY / PRISMATIC (ảnh) ===== */
 var HH={};
-function dsHH(bt){var a=[];if(isS(bt))a.push('shiny');if(isP(bt))a.push('prismatic');return a;}
+function dsHH(bt){if(bt==='both')return ['celestial'];var a=[];if(isS(bt))a.push('shiny');if(isP(bt))a.push('prismatic');return a;}   /* Both dùng 1 icon gộp CELESTIAL */
 function srcHH(k){return CFG.huyHieu.dir+k+'.webp?v='+CFG.huyHieu.v;}
 function anhHH(k){var o=HH[k];if(!o){o=HH[k]=new Image();o.src=srcHH(k);}return o.complete&&o.naturalWidth?o:null;}   /* cho canvas (khung máu trong trận) */
+function toHH(k){return (CFG.huyHieu.to&&CFG.huyHieu.to[k])||1;}
 function huyHieu(bt,cao){   /* HTML các huy hiệu, cao = chiều cao CSS (vd '34px', '1.6em'); '' nếu thú thường */
-  return dsHH(bt).map(function(k){return '<img src="'+srcHH(k)+'" alt="'+(k==='shiny'?'Shiny':'Prismatic')+'" draggable="false" data-bt-hh="'+k+'" style="height:'+cao+';width:auto;max-width:none;position:static;display:inline-block;vertical-align:middle;margin:0 2px;filter:none">';}).join('');
+  return dsHH(bt).map(function(k){return '<img src="'+srcHH(k)+'" alt="'+({shiny:'Shiny',prismatic:'Prismatic',celestial:'Celestial'}[k]||k)+'" draggable="false" data-bt-hh="'+k+'" style="height:'+(cao==='auto'||toHH(k)===1?cao:'calc('+cao+' * '+toHH(k)+')')+';width:auto;max-width:none;position:static;display:inline-block;vertical-align:middle;margin:0 2px;filter:none">';}).join('');
 }
 function boNhan(s){return String(s==null?'':s).replace(/\s*[✦✧]+/g,'');}   /* bỏ ký hiệu ✦✧ khỏi tên ở chỗ đã có huy hiệu ảnh */
 function baoGap(e){   /* thông báo khi vào trận gặp thú hoang biến thể */
@@ -444,10 +445,10 @@ function nutTest(){
 }
 
 caiChiSo();caiTungThu();nutTest();moChau();
-napCauHinh();anhHH('shiny');anhHH('prismatic');root.setInterval(nhipNen,250);
+napCauHinh();anhHH('shiny');anhHH('prismatic');anhHH('celestial');root.setInterval(nhipNen,250);
 if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();moChau();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
 root.addEventListener('load',function(){caiChiSo();caiTungThu();moChau();});
 
-root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
+root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,toHH:toHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};
 })(typeof window!=='undefined'?window:globalThis);
