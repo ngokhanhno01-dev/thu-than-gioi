@@ -11,7 +11,7 @@ function createEncounter(player,rng,opts){
     if(!tq)return null;
     var tbac='C';   /* KHÔNG có Rank: Rank của thú Thần chỉ tung lúc nở trứng (104). 'C' chỉ là mốc để công thức chỉ số chạy (giống NPC Boss) */
     return {id:tq.id,ten:tq.ten,source:'demo',boss:true,than:true,lv:270,tien:3,variant:'V3',bac:tbac,hienBac:false,vung:tn.z,zoneSlug:tq.nen||tn.slug,rarity:'truyenthuyet',
-      stats:root.TTGCS.tinh({id:tq.id,lv:270,tien:3,bac:tbac,boss:true,vung:tn.z}),record:tq};}
+      stats:root.TTGCS.tinh({id:tq.id,lv:270,tien:3,bac:tbac,boss:true,vung:tn.z}),record:tq,thap:opts.thap?true:undefined};}   /* [Tháp] tầng 19: boss Thần trận riêng (máu đầy, không btg) */
   var cfg=root.TTGBONG.CFG.tx||{},species=root.TTGCS.loai(player.id),z=species&&species.vung!=null?species.vung:0;
   if(root.TTGDV&&root.TTGDV.vung)z=root.TTGDV.vung();
   if(opts.thap&&opts.thap.z!=null){z=Number(opts.thap.z)||0;opts=Object.assign({},opts,{chon:{source:'demo',id:opts.thap.id,boss:!!opts.thap.boss}});}   /* [Tháp] (118): ép VÙNG của tầng + ép đúng loài; địch tính cấp/chỉ số theo công thức vùng như thường */
