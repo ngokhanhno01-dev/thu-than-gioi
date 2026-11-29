@@ -261,8 +261,8 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/110-hieu-ung-tien-hoa.js?v=1"></script>
 <script src="game-moi/81-nut-moi.js?v=10"></script>
 <script src="game-moi/108-do-giam.js?v=7"></script>
-<script src="game-moi/112-tai-sinh.js?v=8"></script>
-<script src="game-moi/116-sen-moi.js?v=1"></script>
+<script src="game-moi/112-tai-sinh.js?v=9"></script>
+<script src="game-moi/116-sen-moi.js?v=2"></script>
 <script src="game-moi/109-nhiem-vu.js?v=5"></script>
 <script src="game-moi/111-cham-do.js?v=1"></script>
 <script src="game-moi/85-cua-hang.js?v=11"></script>
@@ -986,7 +986,8 @@ function pet(w,ts){var model=BATTLE?(w==='me'?BATTLE.player:BATTLE.enemy):null,b
  else if(model&&model.source==='npc'&&window.TTGNPC&&TTGNPC.veDich)TTGNPC.veDich(ctx,model,x-o,py(),bob);/* NPC Boss: ảnh nguyên người thay cho thú */
  else dp(model?model.id:ID,b,x-o,py()+bob);
  ctx.restore();
- if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'truoc',rkA);}
+ if(window.TTGRUNE&&rk)TTGRUNE.ring(ctx,rk,x,py(),ts,'truoc',rkA);
+ if(w==='me'&&window.TTGSEN)TTGSEN.draw(ctx,ln,x,py(),ts,128,'truoc',rkA);}
 /* hệ của một con (thú/quái): bảng loài; quái nguồn main không có trong bảng loài thì lấy hệ chủ đạo của vùng */
 function heOf(u){try{if(!u||!window.TTGCS)return [];if(u.he&&u.he.length)return u.he;var l=TTGCS.loai?TTGCS.loai(u.id):null;if(l&&l.he&&l.he.length)return l.he;var h=TTGCS.heVung&&u.vung!=null?TTGCS.heVung(u.vung):null;return h?[h]:[];}catch(e){return [];}}
 /* giáp (khiên đầu trận) tối đa của một con: TTGCS.khienDau (buff vùng, vd Vân Hộ); không có thì 0 */

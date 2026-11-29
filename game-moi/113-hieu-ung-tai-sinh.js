@@ -3,14 +3,14 @@
      THÀNH CÔNG: trứng nứt đôi bay ra 2 bên, cột sáng + tia cầu vồng, thú (V1) nở ra từ trứng, chữ "TÁI SINH THÀNH CÔNG".
      THẤT BẠI: trứng đỏ lên, rung dữ dội rồi NỔ, mảnh vỏ văng tung tóe, khói tím đỏ, màn rung, thú quay lại nguyên vẹn, chữ "TÁI SINH THẤT BẠI".
    Chạm khi đang chạy = nhảy tới lúc lóe. Chạm sau khi có kết quả = đóng (tự đóng sau 9 giây). KẾT QUẢ ĐÃ ĐƯỢC TÍNH TRƯỚC (112-tai-sinh.js), hiệu ứng chỉ trình chiếu.
-   TRỨNG (29/11/2026): quả trứng dùng ảnh game-moi/egg-ts/<vùng>.png (12 ảnh: 9 vùng + de-giang, chuc-long, vo-cuc), truyền qua o.egg; thiếu ảnh thì vẽ trứng cầu vồng cũ. Thất bại: trứng ngả đỏ.
+   TRÌNH TỰ MỚI: thú TRẮNG dần -> thu nhỏ -> trứng TRẮNG nhỏ -> lớn dần -> lên màu -> nứt -> lóe. Sen: nở chậm búp->rộ (xoay chậm) rồi MỚI xoay nhanh dần. TRỨNG (29/11/2026): quả trứng dùng ảnh game-moi/egg-ts/<vùng>.png (12 ảnh: 9 vùng + de-giang, chuc-long, vo-cuc), truyền qua o.egg; thiếu ảnh thì vẽ trứng cầu vồng cũ. Thất bại: trứng ngả đỏ.
    SEN CẦU VỒNG (116-sen-moi.js): 8 bông sen trong hiệu ứng LUÔN là sen cầu vồng (mỗi cánh một màu), nở dần búp -> nở rộ; màu theo lần chỉ còn áp cho quầng sáng, vòng, tia sáng. (cũ) MÀU SEN (29/11/2026): o.mau = lần tái sinh đang làm (1..5): 1 xanh lá, 2 lam, 3 tím, 4 đỏ, 5 cầu vồng; cả quầng sáng, vòng, tia sáng đi cùng màu đó. Chỉnh màu ở MAU (độ màu 0..360).
    API: TTGTSFX.play({mau:1..5, egg:'ảnh trứng', before:'ảnh thú trước', after:'ảnh thú sau (V1)', ok:true|false, ten, from, lan, toiDa}, callback khi đóng) | .busy() | .stop() | .test(ok) (thử với thú đang ra trận, KHÔNG đổi dữ liệu)
    Chỉnh thời gian ở CF (ms). */
 (function(root){
 'use strict';
-var CF={fade:1800,shrink:2600,flashIn:4300,flash:4500,flashEnd:5200,textAt:5000,ready:5600,auto:9000,sound:true};
-var ST=null,AC=null;
+var CF={fade:1700,shrink:2600,flashIn:4300,flash:4500,flashEnd:5200,textAt:5000,ready:5600,auto:9000,sound:true};
+var ST=null,AC=null,WT=null;
 /* SEN (29/11/2026): 6 khung nở dần game-moi/sen-ts/sen-1..6.png (sen trắng, nhuộm màu bằng code). Màu theo lần tái sinh: 1 xanh lá, 2 lam, 3 tím, 4 đỏ, 5 cầu vồng đổi màu */
 var SEN_DIR='game-moi/sen-ts/',SEN=null,SEN_CACHE={},MAU={1:130,2:215,3:275,4:2};
 function senLoad(){if(SEN)return SEN;SEN=[];for(var i=1;i<=6;i++){var im=new Image();im.src=SEN_DIR+'sen-'+i+'.png';SEN.push(im);}return SEN;}
@@ -69,13 +69,13 @@ function drawEgg(g,o){
   var zz=[[-1.3*w,.02*h],[-.6*w,-.1*h],[-.2*w,.1*h],[.2*w,-.08*h],[.6*w,.1*h],[1.3*w,0]],f=o.part===1?-2*h:2*h;
   g.beginPath();g.moveTo(-1.3*w,f);for(i=0;i<zz.length;i++)g.lineTo(zz[i][0],zz[i][1]);g.lineTo(1.3*w,f);g.closePath();g.clip();}
  var IM=o.img&&o.img.complete&&o.img.naturalWidth?o.img:null;
- if(IM){var sz=h*2.3;g.drawImage(IM,-sz/2,-sz/2,sz,sz);
+ if(IM){var sz=h*2.3;if(o.wh>0.001){var tc=WT||(WT=document.createElement('canvas'));tc.width=tc.height=256;var tg=tc.getContext('2d');tg.clearRect(0,0,256,256);tg.drawImage(IM,0,0,256,256);tg.globalCompositeOperation='source-atop';tg.fillStyle='rgba(255,255,255,'+o.wh.toFixed(3)+')';tg.fillRect(0,0,256,256);g.drawImage(tc,-sz/2,-sz/2,sz,sz);}else g.drawImage(IM,-sz/2,-sz/2,sz,sz);
   if(o.red>0){g.save();eggPath(g,w,h);g.clip();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,40,40,'+(0.55*o.red).toFixed(2)+')';g.fillRect(-2*h,-2*h,4*h,4*h);g.restore();}}
  else{
  eggPath(g,w,h);
  gr=g.createRadialGradient(-w*.3,-h*.35,w*.1,0,0,h*1.15);
  gr.addColorStop(0,hsl(o.hue,92,.9?90:90));gr.addColorStop(0.55,hsl(o.hue+30,85,68));gr.addColorStop(1,hsl(o.hue+80,75,40));
- g.fillStyle=gr;g.fill();}
+ g.fillStyle=gr;g.fill();if(o.wh>0){g.fillStyle='rgba(255,255,255,'+o.wh.toFixed(3)+')';g.fill();}}
  g.save();eggPath(g,w,h);g.clip();
  if(!IM)for(i=0;i<o.speck.length;i++){c=o.speck[i];g.fillStyle=hsl(o.hue+c.h,95,88,0.6);g.beginPath();g.arc(c.x*w,c.y*h,c.r*w,0,Math.PI*2);g.fill();}
  if(o.crack>0){
@@ -122,40 +122,40 @@ function play(o,done){
   var t=now-S.t0,dt=Math.min(48,now-S.last);S.last=now;
   g.clearRect(0,0,W,H);
   var hue=mono?base:(t/5)%360,i,s,q,k;
-  var pp0=clamp(t/CF.shrink,0,1),e=pp0*pp0*(3-2*pp0);
+  var pp0=clamp((t-1000)/(CF.shrink-1000),0,1),e=pp0*pp0*(3-2*pp0);
   var qq=t>=CF.shrink?clamp((t-CF.shrink)/(CF.flash-CF.shrink),0,1):0;
   var chargeP=clamp((t-300)/(CF.flash-300),0,1);
   /* ---- trước lóe: thu nhỏ -> trứng ---- */
   if(t<CF.flash){
    var op=clamp(t/400,0,1)*(1-clamp((t-CF.fade)/(CF.shrink-CF.fade),0,1));
-   var sc=1-0.72*e,sh=(1-e)*3;
+   var sc=1-0.72*e,sh=(1-e)*3,pw=clamp(t/1500,0,1);pw=pw*pw*(3-2*pw);
    pet.style.opacity=op.toFixed(3);
    pet.style.transform='translate(calc(-50% + '+rnd(-sh,sh).toFixed(1)+'px),calc(-50% + '+rnd(-sh,sh).toFixed(1)+'px)) scale('+sc.toFixed(3)+')';
-   pet.style.filter='drop-shadow(0 0 '+(8+e*34).toFixed(0)+'px '+hsl(hue,65,0.9)+') drop-shadow(0 0 '+(4+e*18).toFixed(0)+'px '+hsl(hue+120*sp,65,0.7)+') brightness('+(1+e*0.4).toFixed(2)+')';
+   pet.style.filter='brightness('+(1+pw*9).toFixed(2)+') drop-shadow(0 0 '+(8+e*34).toFixed(0)+'px '+hsl(hue,65,0.9)+') drop-shadow(0 0 '+(4+e*18).toFixed(0)+'px '+hsl(hue+120*sp,65,0.7)+')';
    var gl=g.createRadialGradient(cx,cy,R*0.15,cx,cy,R*(1.1+chargeP*1.7));gl.addColorStop(0,hsl(hue,75,0.12+chargeP*0.4));gl.addColorStop(0.5,hsl(hue+90*sp,70,0.05+chargeP*0.18));gl.addColorStop(1,hsl(hue+180*sp,70,0));
    g.fillStyle=gl;g.fillRect(0,0,W,H);
    /* vòng pháp trận nhiều màu */
    g.save();g.translate(cx,cy);g.setLineDash([10,8]);g.lineWidth=2;g.strokeStyle=hsl(hue,70,0.2+chargeP*0.55);g.rotate(t/1400);g.beginPath();g.arc(0,0,R*(1.2-0.3*e),0,Math.PI*2);g.stroke();
    g.setLineDash([3,12]);g.strokeStyle=hsl(hue+150*sp,70,0.15+chargeP*0.45);g.rotate(-t/700);g.beginPath();g.arc(0,0,R*(1.5-0.4*e),0,Math.PI*2);g.stroke();g.restore();
    /* 8 bông sen xoay xoắn vào tâm, nở dần theo tiến độ (búp -> nở rộ); màu theo lần tái sinh */
-   var fr=Math.min(5,Math.floor(chargeP*6)),sz=R*(0.30+0.12*chargeP)*1.6;
-   for(i=0;i<8;i++){var ang=t/(280-120*chargeP)+i*Math.PI/4,rad=R*(1.8-0.65*chargeP)+Math.sin(t/200+i)*R*0.05,ox=cx+Math.cos(ang)*rad,oy=cy+Math.sin(ang)*rad*0.8,
+   var bloomP=clamp((t-300)/2300,0,1),fastS=clamp((t-2600)/(CF.flash-2600),0,1),lotAng=t*0.0006+26*fastS*fastS,fr=Math.min(5,Math.floor(chargeP*6)),sz=R*(0.30+0.12*chargeP)*1.6;
+   for(i=0;i<8;i++){var ang=lotAng+i*Math.PI/4,rad=R*(1.8-0.65*fastS)+Math.sin(t/200+i)*R*0.05,ox=cx+Math.cos(ang)*rad,oy=cy+Math.sin(ang)*rad*0.8,
      lh=t/5+i*45,sw=null;
     g.save();g.globalCompositeOperation='lighter';
     var og=g.createRadialGradient(ox,oy,0,ox,oy,sz*0.7);og.addColorStop(0,hsl(lh,70,0.55*(0.4+chargeP*0.6)));og.addColorStop(1,hsl(lh,70,0));g.fillStyle=og;g.beginPath();g.arc(ox,oy,sz*0.7,0,Math.PI*2);g.fill();g.restore();
-    if(!(root.TTGSEN&&TTGSEN.blit&&TTGSEN.blit(g,5,chargeP*5,ox,oy,sz*1.7,clamp(t/500,0,1)))){sw=senTint(fr,lh);if(sw){g.save();g.globalAlpha=clamp(t/500,0,1);g.drawImage(sw,ox-sz/2,oy-sz/2,sz,sz);g.restore();}}}
+    if(!(root.TTGSEN&&TTGSEN.blit&&TTGSEN.blit(g,5,bloomP*5,ox,oy,sz*1.7,clamp(t/500,0,1)))){sw=senTint(fr,lh);if(sw){g.save();g.globalAlpha=clamp(t/500,0,1);g.drawImage(sw,ox-sz/2,oy-sz/2,sz,sz);g.restore();}}}
    if(t>300){S.acc+=dt*(0.02+0.12*chargeP*chargeP);while(S.acc>=1){S.acc-=1;spawnStreak(chargeP);}
     if(t>=S.nextChirp&&t<CF.shrink){chirp(pp0);S.nextChirp=t+300-235*pp0;}}
    /* QUẢ TRỨNG */
-   var ea=clamp((t-1900)/700,0,1);
+   var ea=clamp((t-1700)/500,0,1),gw=clamp((t-1800)/1700,0,1),ew=1-clamp((t-3400)/900,0,1);gw=gw*gw*(3-2*gw);ew=ew*ew*(3-2*ew);
    if(ea>0){
     var failRed=!ok&&qq>0.55,hE=failRed?(Math.random()<0.85?355:hue):hue,
      rot=Math.sin(t/(130-85*qq))*0.15*qq,jit=qq*qq*(ok?3:7),
-     esc=(0.6+0.4*ea)*(1+0.12*qq*qq)*(1+0.03*Math.sin(t/190));
+     esc=(0.16+0.84*gw)*(1+0.12*qq*qq)*(1+0.03*Math.sin(t/190));
     S.eggSc=esc;S.eggHue=hE;
     var eg=g.createRadialGradient(cx,cy,R*0.1,cx,cy,R*(0.8+1.5*qq));eg.addColorStop(0,hsl(hE,75,(0.18+0.5*qq)*ea));eg.addColorStop(1,hsl(hE+60,75,0));
     g.save();g.globalCompositeOperation='lighter';g.fillStyle=eg;g.fillRect(0,0,W,H);g.restore();
-    drawEgg(g,{x:cx+rnd(-jit,jit),y:cy+rnd(-jit,jit),sc:esc,rot:rot,hue:hE,crack:clamp((qq-0.2)/0.8,0,1)*(ea>=1?1:0),w:R*0.37,h:R*0.5,part:0,al:ea,speck:S.speck,cracks:S.cracks,img:EGG,red:failRed?clamp((qq-0.55)/0.45,0,1):0});
+    drawEgg(g,{x:cx+rnd(-jit,jit),y:cy+rnd(-jit,jit),sc:esc,rot:rot,hue:hE,crack:clamp((qq-0.6)/0.4,0,1)*(ea>=1?1:0),wh:ew,w:R*0.37,h:R*0.5,part:0,al:ea,speck:S.speck,cracks:S.cracks,img:EGG,red:failRed?clamp((qq-0.55)/0.45,0,1):0});
     if(qq>0&&t>=S.nextTick){blip(160+qq*260,120+qq*200,0.07,'square',0.04+qq*0.04);S.nextTick=t+300-190*qq;}
     var cs=qq>0.9?3:qq>0.6?2:qq>0.3?1:0;if(cs>S.crackSnd){S.crackSnd=cs;noise(0.12,0.1,2500);}
    }

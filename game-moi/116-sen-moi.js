@@ -1,15 +1,14 @@
 /* ===== 116-sen-moi.js (TTGSEN): SEN MỚI (ảnh pixel phát sáng) cho TÁI SINH, thay 114-sen-aura.js (29/11/2026) =====
    Ảnh: game-moi/sen-ts/ts-<màu>.png, mỗi ảnh là 1 TỜ 3x2 gồm 6 khung (khung 256x300, nền trong suốt, tâm gợn nước ở (128,232)):
      khung 1 búp -> 2 -> 3 -> 4 -> 5 nở rộ có tia -> 6 nở rộ có vòng pháp trận.  Màu theo lần Tái Sinh: 1 xanh lá, 2 lam, 3 tím, 4 đỏ, 5 cầu vồng (mỗi cánh một màu).
-   1) AURA ở SẢNH và TRẬN ĐẤU: chỉ 1 bông duy nhất ĐẶT DƯỚI CHÂN thú, nằm trong khoảng trống của vòng Rank, vẽ SAU lưng thú nên không vướng tầm nhìn.
+   1) AURA ở SẢNH và TRẬN ĐẤU (bản 3): số bông NHỎ = số lần tái sinh, bay vòng vòng quanh thân thú như vòng Rank, nhấp nhô lên xuống; nửa sau vẽ trước thú, nửa trước vẽ sau thú. Chỉnh CFG: cop (cỡ bông), rx/ry (bán kính vòng ngang/dọc), than (độ cao vòng so với chân), nho2 (độ nhấp nhô), toc (tốc độ), al (độ rõ). (Mô tả cũ bên dưới đã lỗi thời)   chỉ 1 bông duy nhất ĐẶT DƯỚI CHÂN thú, nằm trong khoảng trống của vòng Rank, vẽ SAU lưng thú nên không vướng tầm nhìn.
       Vòng lặp (CFG.T ms): búp -> nở dần -> ĐỂ YÊN một chút -> mờ dần biến mất -> lặp lại từ búp. Lúc mờ lúc rõ (alpha dập dờn) cho cảm giác ảo ảo. Lần 0: không vẽ.
       API: TTGSEN.draw(ctx, lan, x, chanY, ts, size, luot, a)  luot = 'sau' (vẽ TRƯỚC thú) | 'truoc' (không vẽ gì, giữ cho khớp chỗ gọi cũ); a = độ trong suốt thêm (thú gục)
    2) HIỆU ỨNG TÁI SINH toàn màn hình (113-hieu-ung-tai-sinh.js): luôn dùng SEN CẦU VỒNG (màu 5): TTGSEN.blit(g, 5, q, x, y, rong, alpha) q = 0..5 (búp -> nở rộ).
    Chỉnh: CFG.rong (bề rộng gợn nước, điểm game), dy (xuống dưới chân), al (độ rõ tối đa), T (chu kỳ), tinh (độ dập dờn). TTGSEN.test(n) ép lần n (0 = theo thú thật). */
 (function (root) {
   'use strict';
-  var CFG = { dir: 'game-moi/sen-ts/', FW: 256, FH: 300, bx: 128, by: 232, rip: 190,   /* kích thước khung, tâm gợn nước, bề rộng gợn nước trong ảnh */
-    rong: 104, dy: 3, al: 0.82, tinh: 0.2, T: 6400, vao: 0.08, bung: 0.52, yen: 0.78, tat: 0.98, glow: 0.35 };
+  var CFG = { dir: 'game-moi/sen-ts/', FW: 256, FH: 300, cop: 46, rx: 62, ry: 16, than: 46, nho2: 7, toc: 0.0011, al: 1, glow: 0.4 };
   var HUE = { 1: 130, 2: 215, 3: 275, 4: 5 };
   var IM = {}, force = 0;
   function nap(m) {
@@ -35,26 +34,28 @@
     if (k < 5 && r > 0.01) khung(ctx, o, k + 1, x, y, w, al * r);
     ctx.restore(); ctx.globalAlpha = old; return true;
   }
+  /* AURA: lan bông nhỏ bay vòng quanh THÂN thú như vòng Rank nhưng nhấp nhô; nửa sau vẽ trước thú ('sau'), nửa trước vẽ sau thú ('truoc') */
   function draw(ctx, lan, x, cy, ts, size, luot, a) {
     if (force) lan = force;
-    lan = Math.min(5, lan | 0); if (lan < 1 || !ctx || luot !== 'sau') return;
+    lan = Math.min(5, lan | 0); if (lan < 1 || !ctx || (luot !== 'sau' && luot !== 'truoc')) return;
     var o = nap(lan); if (!o.ok) return;
-    var u = ((ts || 0) / CFG.T + (x || 0) * 0.0007) % 1, A = a == null ? 1 : a, sc = (size || 128) / 128;
-    var q = ss(u / CFG.bung) * 5, env = ss(u / CFG.vao) * (1 - ss((u - CFG.yen) / (CFG.tat - CFG.yen)));
-    var sh = 0.5 + 0.5 * Math.sin(ts / 520) * Math.sin(ts / 833 + 1.3);   /* lúc mờ lúc rõ */
-    var al = CFG.al * A * env * (1 - CFG.tinh + CFG.tinh * 2 * sh);
-    if (al <= 0.01) return;
-    var w = CFG.rong * sc * CFG.FW / CFG.rip, h = CFG.FH * w / CFG.FW, py = cy + CFG.dy * sc,
-        px = x, mx = px, my = py - (CFG.by - CFG.FH / 2) * w / CFG.FW;   /* tâm khung sao cho gợn nước nằm ở chân thú */
-    var hb = lan >= 5 ? (ts / 14) % 360 : HUE[lan], old = ctx.globalAlpha, oc = ctx.globalCompositeOperation;
+    var sc = (size || 128) / 128, A = a == null ? 1 : a, hb = lan >= 5 ? (ts / 14) % 360 : HUE[lan], old = ctx.globalAlpha, oc = ctx.globalCompositeOperation, i, ang, sn, bx, by, w, al, q;
     ctx.save();
-    /* quầng sáng mỏng ở chân, cùng màu */
-    ctx.globalCompositeOperation = 'lighter'; ctx.translate(px, py); ctx.scale(1, 0.34);
-    var R = CFG.rong * sc * 0.62, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-    g.addColorStop(0, hsl(hb, 60, CFG.glow * al * 0.9)); g.addColorStop(1, hsl(hb, 60, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    ctx.restore(); ctx.save();
-    blit(ctx, lan, q, mx, my, w, al);
+    for (i = 0; i < lan; i++) {
+      ang = ts * CFG.toc + i * Math.PI * 2 / lan; sn = Math.sin(ang);
+      if (luot === 'sau' ? sn >= 0 : sn < 0) continue;   /* sn>0: nửa trước (gần người xem) */
+      bx = x + Math.cos(ang) * CFG.rx * sc;
+      by = cy - CFG.than * sc + sn * CFG.ry * sc + Math.sin(ts / 380 + i * 1.9) * CFG.nho2 * sc;
+      w = CFG.cop * sc * (1 + 0.14 * sn);
+      q = 2.4 + 2 * (0.5 + 0.5 * Math.sin(ts / 900 + i * 1.3));
+      al = CFG.al * A * (0.88 + 0.12 * Math.sin(ts / 260 + i * 2.1)) * (luot === 'sau' ? 0.9 : 1);
+      ctx.globalCompositeOperation = 'lighter';
+      var R = w * 0.5, g = ctx.createRadialGradient(bx, by, 0, bx, by, R);
+      g.addColorStop(0, hsl(hb + i * 18, 60, CFG.glow * al)); g.addColorStop(1, hsl(hb, 60, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      blit(ctx, lan, q, bx, by, w, al);
+    }
     ctx.restore(); ctx.globalAlpha = old; ctx.globalCompositeOperation = oc;
   }
   function test(n) { force = Math.max(0, Math.min(5, n | 0)); return force; }
