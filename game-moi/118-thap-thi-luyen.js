@@ -24,6 +24,7 @@ var CFG={
   zThan:17,                     /* z của nhóm boss Thần (THU_MOI.than.z) */
   veTest:5,                     /* nút test ẩn: +5 vé */
   veDau:0,                      /* vé ban đầu */
+  veNgay:5,                     /* vé MIỄN PHÍ mỗi ngày: làm mới về đúng số này lúc 0h (giờ máy), dùng trước vé rơi; không cộng dồn qua ngày */
   nghiGiua:900,                 /* ms nghỉ giữa 2 trận (toast "Trận n/10" hiện trong lúc này) */
   dai:{thuong:[1,4],hiem:[4,8],suthi:[8,12],huyenthoai:[12,16],boss:[17,17]},   /* dải cấp theo độ hiếm, CHỈ để hiện "cấp quái" ở bảng xác nhận (cấp thật do createEncounter tung, cùng công thức) */
   capMoiVung:15,                /* cấp = z * 15 + dải (giống createEncounter) */
@@ -32,6 +33,8 @@ var CFG={
   img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'},
   imgThan:'thu-game/than/{slug}-b3-192.png',   /* ảnh boss Thần (bậc 3) trong 3 ô vuông tầng 19 */
   hud:{rong:0.42,max:400,tuTat:2000},   /* bảng thưởng sau mỗi trận thắng: hiện GIỮA màn hình, bề ngang = rong x bề ngang màn hình (tối đa max px); chạm là tắt, không chạm thì tự tắt sau tuTat ms */
+  /* CHỈ SỐ boss Thần trong Tháp = chỉ số boss ngoài bản đồ (2.000.000 máu, đánh 1 phát chết thú người chơi) x hệ số dưới. Ước tính: thú V1 Lv270 đánh khó nhưng còn thắng được, thú V3 thắng khá nhàn. Đổi số để chỉnh độ khó */
+  than:{hp:0.007,tc:0.05,pt:0.15,td:0.4},
   capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
   /* TỌA ĐỘ: pixel ẢNH GỐC, ô = [x0,y0,x1,y1]. W,H = cỡ ảnh gốc; box = vùng nhìn thấy (bỏ viền trong suốt). Màn hình đặt tỉ lệ theo --u như 85-cua-hang.js (khung co giãn giữ tỉ lệ ảnh nền). */
   ui:{
@@ -55,11 +58,15 @@ var CFG={
       nutHang:[150,700,1300,785]}                      /* hàng nút */
   }
 };
-var S={ve:CFG.veDau,mo:1},R=null,root_,E={},isOpen=false;
+var S={ve:CFG.veDau,mo:1,free:0,ngay:''},R=null,root_,E={},isOpen=false;
 
 /* ---------- lưu / nạp ---------- */
-function luu(){try{localStorage.setItem(CFG.key,JSON.stringify({ve:S.ve,mo:S.mo}));}catch(e){}}
-function nap(){try{var o=JSON.parse(localStorage.getItem(CFG.key)||'null');if(o){S.ve=Math.max(0,o.ve|0);S.mo=Math.max(1,o.mo|0);}}catch(e){}}
+function luu(){try{localStorage.setItem(CFG.key,JSON.stringify({ve:S.ve,mo:S.mo,free:S.free,ngay:S.ngay}));}catch(e){}}
+function homNay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function lamMoi(){var h=homNay();if(S.ngay!==h){S.ngay=h;S.free=CFG.veNgay;luu();}}   /* sang ngày mới (0h): vé miễn phí về lại CFG.veNgay */
+function veTong(){lamMoi();return S.free+S.ve;}
+function truVe(){lamMoi();if(S.free>0)S.free--;else truVe();}   /* tốn vé miễn phí trước, hết mới tới vé rơi */
+function nap(){try{var o=JSON.parse(localStorage.getItem(CFG.key)||'null');if(o){S.ve=Math.max(0,o.ve|0);S.mo=Math.max(1,o.mo|0);S.free=Math.max(0,o.free|0);S.ngay=o.ngay||'';}}catch(e){}}
 nap();
 
 /* ---------- dữ liệu tầng ---------- */
@@ -86,13 +93,13 @@ function tang(k){   /* trạng thái tầng k: 'sapra' | 'khoa' | 'mo' | 'qua' (
 function capTang(k){var b=(k-1)*CFG.capMoiVung;return [b+CFG.dai.thuong[0],b+CFG.dai.boss[1]];}
 
 /* ---------- vé ---------- */
-function addVe(n){S.ve=Math.max(0,S.ve+(Math.floor(+n)||0));luu();capNhat();return S.ve;}
+function addVe(n){S.ve=Math.max(0,S.ve+(Math.floor(+n)||0));luu();capNhat();return veTong();}
 /* Gọi từ index.html xong(kq) khi THẮNG trận Thám hiểm (mọi địch, boss Thần có tỉ lệ riêng). Trả true nếu rơi vé. Trận Tháp và NPC Boss không rơi. */
 function roiVe(enemy){
   if(!enemy||enemy.thap||enemy.source==='npc')return false;
   if(Math.random()*100>=(enemy.than?CFG.veRoi.than:CFG.veRoi.thuong))return false;
   addVe(1);
-  try{if(root.TTGDROP&&TTGDROP.show)TTGDROP.show({tieude:'Nhận được',ten:'Vé Tháp',so:1,muc:'A',nguon:'Rơi từ '+(enemy.ten||'trận Thám hiểm')+' · có '+S.ve+' vé',icon:CFG.img.ve,fb:'🎟️',ms:3200});else toast('Nhận 1 Vé Tháp (có '+S.ve+')',2200);}catch(e){}
+  try{if(root.TTGDROP&&TTGDROP.show)TTGDROP.show({tieude:'Nhận được',ten:'Vé Tháp',so:1,muc:'A',nguon:'Rơi từ '+(enemy.ten||'trận Thám hiểm')+' · có '+veTong()+' vé',icon:CFG.img.ve,fb:'🎟️',ms:3200});else toast('Nhận 1 Vé Tháp (có '+veTong()+')',2200);}catch(e){}
   return true;}
 
 /* ---------- thưởng (Bước 2) ---------- */
@@ -127,37 +134,39 @@ function vaoTran(){   /* dựng địch trận R.i rồi vào trận. Trả true
   var d=R.ds[R.i],H=root.TTGTHAMHIEM;if(!H||!H.prep||!H.battle)return false;
   var pre=H.prep(null,d.than?{than:d.id,thap:{z:CFG.zThan,id:d.id,boss:true}}:{thap:{z:R.k-1,id:d.id,boss:d.boss}});if(!pre)return false;
   if(!pre.enemy||!pre.enemy.thap){toast('Tháp: không dựng được địch tầng này');return false;}
+  if(d.than&&pre.enemy.stats&&!pre.enemy.thapStat){pre.enemy.thapStat=1;['hp','tc','pt','td'].forEach(function(k){pre.enemy.stats[k]=Math.max(1,Math.round(pre.enemy.stats[k]*(CFG.than[k]||1)));});}   /* tầng 19: hạ chỉ số boss ngoài bản đồ xuống mức đánh được */
   return H.battle(pre)===true;}
 function bat(k){
   if(R)return;
   var ds=danhSach(k),tt=tang(k);if(!ds||tt==='sapra'||tt==='khoa'){toast('Tầng này chưa mở');return;}
-  if(S.ve<1){toast('Hết Vé Tháp');return;}
+  if(veTong()<1){toast('Hết Vé Tháp');return;}
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi leo Tháp');return;}
   R={k:k,ds:ds,i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}   /* chưa trừ vé nếu chưa vào được trận */
-  S.ve--;luu();dong();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
+  truVe();dong();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
 function thanList(){var t=root.THU_MOI&&THU_MOI.than;return t&&t.thu?t.thu:[];}
 function bat19(id){
   if(R)return;var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b){toast('Không tìm thấy boss');return;}
-  if(S.ve<1){toast('Hết Vé Tháp');return;}
+  if(veTong()<1){toast('Hết Vé Tháp');return;}
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
   R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
-  S.ve--;luu();dong();toast('Thách đấu '+b.ten,1500);}
+  truVe();dong();toast('Thách đấu '+b.ten,1500);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
   var r=R;R=null;bgCb=null;if(!r)return;
   if(!r.dac&&lyDo==='xong'&&r.k+1<=CFG.soTang&&danhSach(r.k+1)&&S.mo<r.k+1)S.mo=r.k+1;
   if(!r.dac&&lyDo==='xong'){var tk=tang(r.k+1);SEL={k:(tk==='mo'||tk==='qua')?r.k+1:r.k,b:null};}   /* mở lại màn Tháp thì đã chọn sẵn tầng kế */
   luu();anBang();tongKet(r,lyDo);}
 /* Gọi từ index.html xong(kq) khi trận có enemy.thap. thang: thắng thật (kq==='giet'); hòa/chạy/khác = thua. */
-function ketTran(thang,hoa,enemy,eb){
-  if(!R)return;
-  if(!thang){ketThuc('thua');return;}
+function ketTran(thang,hoa,enemy,eb,thoat){   /* thoat(): index.html trả cảnh về sảnh. Giữ nguyên cảnh trận (chữ Thắng/Thua) cho tới khi bảng thưởng đóng rồi mới thoat + vào trận kế, KHÔNG qua sảnh */
+  thoat=thoat||function(){};
+  if(!R){thoat();return;}
+  if(!thang){thoat();ketThuc('thua');return;}
   var d=R.ds[R.i];thuong(d,enemy,eb);
   R.thang++;R.i++;
-  if(R.i>=R.ds.length){ketThuc('xong');return;}
-  /* chữ Thắng/Thua của trận đã hiện xong rồi mới tới đây: hiện bảng thưởng, bảng đóng (chạm hoặc 2s) mới vào trận kế */
-  var r0=R;bgCb=function(){if(R!==r0)return;if(!vaoTran()){ketThuc('thua');}};if(!bg||!bg.classList.contains('on'))anBang();}   /* không dựng được trận kế: dừng như thua (đã giữ phần thắng) */
+  if(R.i>=R.ds.length){thoat();ketThuc('xong');return;}
+  /* chữ Thắng/Thua của trận đã hiện xong rồi mới tới đây: hiện bảng thưởng ngay trên cảnh trận, bảng đóng (chạm hoặc 2s) mới vào trận kế */
+  var r0=R;bgCb=function(){thoat();if(R!==r0)return;if(!vaoTran()){ketThuc('thua');}};if(!bg||!bg.classList.contains('on'))anBang();}
 
 /* ---------- giao diện (Bước 5): ảnh khung game-moi/thap/*.png + tọa độ theo pixel ảnh gốc (CFG.ui). Thiếu ảnh nào thì ảnh đó tự dùng hình dự phòng CSS (class no-nen/no-tang19/no-nut/no-bang/no-ve). ---------- */
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -213,16 +222,16 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
   return el;}
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
-  popup({tit:'Thách đấu',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</p><p class="sm">Vé hiện có: '+S.ve+'</p>',
+  popup({tit:'Thách đấu',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</p><p class="sm">Vé hiện có: '+veTong()+'</p>',
     nut:[{t:'Thách đấu',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi'}]});}
 function xacNhan(k){
   var c=capTang(k);
-  popup({tit:'Leo tầng '+k,html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss)</p><p class="sm">Vé hiện có: '+S.ve+'</p>',
+  popup({tit:'Leo tầng '+k,html:'<p class="big">Leo tầng <b>'+k+'</b>?</p><p>Tốn <b>1 vé</b> dù thắng hay thua</p><p>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận (9 thú + boss)</p><p class="sm">Vé hiện có: '+veTong()+'</p>',
     nut:[{t:'Leo',pri:1,cb:function(){bat(k);}},{t:'Thôi'}]});}
-function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua */
+function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua: thắng là thắng, thua là thua, không ghi tỉ số */
   var T=r.tong,tit=r.dac?(lyDo==='xong'?'Đã hạ '+r.ds[0].ten+'!':'Thua '+r.ds[0].ten):(lyDo==='xong'?'Hoàn thành tầng '+r.k+'!':'Dừng ở trận '+(r.i+1)+'/'+r.ds.length);
   var has=T.exp||T.tt||Object.keys(T.it).length;
-  popup({tit:tit,html:'<p class="big">'+(r.dac?'Thắng '+r.thang+'/1':'Thắng '+r.thang+'/'+r.ds.length+' trận')+(lyDo==='xong'&&!r.dac&&S.mo>r.k?' · mở tầng '+S.mo:'')+'</p>'+
+  popup({tit:tit,html:(lyDo==='xong'&&!r.dac&&S.mo>r.k?'<p class="big">Mở tầng '+S.mo+'</p>':'')+
     (has?'<p>Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</p><div class="r">'+dsThuong(T)+'</div>':'<p>Chưa nhận được gì</p>'),
     nut:[{t:'OK',pri:1,cb:open}]});}
 
@@ -333,14 +342,14 @@ function build(){
   document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(PP)dongPopup();else if(isOpen)dong();});}
 function nhanLeo(){   /* nút Leo / Thách đấu */
   var k=SEL.k,st;
-  if(k===19){if(!SEL.b){toast('Chọn 1 boss Thần');return;}if(S.ve<1){toast('Hết Vé Tháp');return;}xacNhan19(SEL.b);return;}
+  if(k===19){if(!SEL.b){toast('Chọn 1 boss Thần');return;}if(veTong()<1){toast('Hết Vé Tháp');return;}xacNhan19(SEL.b);return;}
   st=tang(k);
   if(st==='sapra'){toast('Tầng '+k+': Sắp ra mắt');return;}
   if(st==='khoa'){toast('Hãy thắng tầng '+(k-1)+' trước');return;}
-  if(S.ve<1){toast('Hết Vé Tháp');return;}
+  if(veTong()<1){toast('Hết Vé Tháp');return;}
   xacNhan(k);}
 function capNhat(){
-  if(!root_)return;E.ve.textContent='× '+S.ve;
+  if(!root_)return;E.ve.textContent='× '+veTong();
   if(!SEL.k)SEL.k=chonMacDinh();
   var h='',k,st,c,z,b;
   for(k=1;k<=CFG.soTang;k++){st=tang(k);z=vung(k-1);h+='<button type="button" class="tp-o '+st+(SEL.k===k?' sel':'')+'" data-k="'+k+'" title="'+esc((z?z.ten:'???')+' · '+TXT[st])+'"><b>'+k+'</b><s>'+GLY[st]+'</s></button>';}
@@ -350,22 +359,22 @@ function capNhat(){
   if(SEL.k===19){
     b=SEL.b?thanList().filter(function(x){return String(x.id)===String(SEL.b);})[0]:null;nlt='Thách Đấu';
     ct='<h3>Tầng 19 · Đặc Biệt</h3><div class="st mo">'+(b?esc(b.ten):'Chọn 1 trong 3 boss Thần')+'</div>'+(b?'<div>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1</div><div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: Mảnh, Lõi, Châu, Thần Ấn · không trứng</div>':'<div class="sm">Chạm ô vuông trên thanh Đặc Biệt để chọn boss</div>');
-    off=!b||S.ve<1;
+    off=!b||veTong()<1;
   }else{
     k=SEL.k;st=tang(k);z=vung(k-1);c=capTang(k);var ds=danhSach(k),boss=ds&&ds[ds.length-1];
     ct='<h3>Tầng '+k+' · '+esc(z?z.ten:'???')+'</h3><div class="st '+st+'">'+TXT[st]+'</div>';
     if(st==='sapra')ct+='<div class="sm">Vùng này chưa đủ dữ liệu, sắp ra mắt.</div>';
     else{ct+='<div>Quái cấp <b>'+c[0]+'–'+c[1]+'</b> · 10 trận</div><div>Boss: <b>'+esc(boss?boss.ten:'?')+'</b></div>'+(st==='khoa'?'<div class="sm">Hãy thắng tầng '+(k-1)+' trước.</div>':'<div>Tốn <b>1 vé</b> dù thắng hay thua</div><div class="sm">Thưởng: EXP, Tinh Thạch, Mảnh…</div>');}
-    off=(st==='sapra'||st==='khoa'||S.ve<1);nlt=(st==='sapra'?'Sắp Ra Mắt':st==='khoa'?'Chưa Mở':'Leo Tháp');
+    off=(st==='sapra'||st==='khoa'||veTong()<1);nlt=(st==='sapra'?'Sắp Ra Mắt':st==='khoa'?'Chưa Mở':'Leo Tháp');
   }
   E.ct.innerHTML=ct;E.nlt.textContent=nlt;E.nl.classList.toggle('off',off);}
 function open(){if(R){toast('Đang leo Tháp');return;}dongPopup();build();isOpen=true;if(!SEL.k)SEL.k=chonMacDinh();capNhat();root_.classList.add('on');if(E.unit)E.unit();}
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
-root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return S.ve;},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
+root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 
 /* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
-if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',ten:'Tháp: +'+CFG.veTest+' vé',r:1,rc:0,onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+S.ve+')',1800);},
+if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',ten:'Tháp: +'+CFG.veTest+' vé',r:1,rc:0,onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);},
   icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="6" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><path d="M32 20v24" stroke="#7a4a0b" stroke-width="3" stroke-dasharray="4 3"/></svg>'});}
 })(typeof window!=='undefined'?window:globalThis);
