@@ -80,7 +80,7 @@ function draw(ctx,o){
   fit(ctx,Math.ceil(sh)+'/'+Math.ceil(sM),X((G.sh.x0+G.sh.x1)/2),(G.sh.y0+G.sh.y1)/2+2,G.sh.x1-G.sh.x0-90,36,24,'bold {S}px sans-serif','#fff','rgba(0,0,0,.85)',7);
   /* MÁU */
   var hpM=Math.max(1,o.hpMax||1),hp=Math.max(0,Math.min(hpM,o.hp||0));
-  barFill(ctx,G.hp,hp/hpM,m,o.enemy?'#f06060':'#58e05a',o.enemy?'#a21c1c':'#1f9b2a',7);
+  barFill(ctx,G.hp,hp/hpM,m,o.c1||(o.enemy?'#f06060':'#58e05a'),o.c2||(o.enemy?'#a21c1c':'#1f9b2a'),7);   /* o.c1/o.c2: màu thanh máu tuỳ chọn (trận đội: đồng đội cam-vàng) */
   fit(ctx,Math.ceil(hp)+'/'+Math.ceil(hpM),X((G.hp.x0+G.hp.x1)/2),(G.hp.y0+G.hp.y1)/2+2,G.hp.x1-G.hp.x0-100,50,32,'bold {S}px sans-serif','#fff','rgba(0,0,0,.85)',9);
   /* TỐC ĐỘ (dưới, tô vàng) = THANH ĐÁNH THƯỜNG: đầy thì tới lượt đánh; chạy nhanh/chậm theo td. gauge 0..1 do trận truyền vào (không có thì tô theo td/tdMax) */
   var hasTd=o.td!=null,td=Math.max(0,o.td||0),tdM=Math.max(td,o.tdMax||0,1),gp=o.gauge!=null?o.gauge:(hasTd?td/tdM:0);

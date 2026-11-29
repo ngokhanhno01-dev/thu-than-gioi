@@ -236,6 +236,7 @@ function tranImg(loai){
 function noteAtk(u){if(u<CFG.tran.lenhU)TR.lenh=performance.now()+CFG.tran.lenhTre;}
 function drawTran(c,ts,da){
   var Q=CFG.tran;if(!CFG.on||!Q.on||!da||!(da.w>0))return;
+  if(root.TTGDOI&&TTGDOI.on&&TTGDOI.on())return;   /* trận đội Tháp: 118-thap-thi-luyen.js tự vẽ 5 nhân vật */
   var stI=tranImg('tu-the'),li=tranImg('ra-lenh');if(!stI)return;   /* gọi cả 2 mỗi khung để ảnh được tải sẵn từ lúc vào trận */
   var now=performance.now(),k=Q.kich;
   if(now-TR.seen>600){TR.t0=now;TR.lenh=0;TR.was=false;TR.hop=null;}   /* vừa vào trận mới */

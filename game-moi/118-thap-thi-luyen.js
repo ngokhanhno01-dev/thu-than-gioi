@@ -174,7 +174,7 @@ function bat19(id){
   if(R)return;var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b){toast('Không tìm thấy boss');return;}
   if(veTong()<1){toast('Hết Vé Tháp');return;}
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
-  R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
+  R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}},doi:D.bat?{slots:D.slot.map(function(sl,ix){return hoSo(sl,ix);})}:null};   /* doi = trận đội (3a: bố cục) */
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
   truVe();dong();toast('Thách đấu '+b.ten,1500);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
@@ -352,6 +352,61 @@ function lapDoi(b){   /* slot 1 = bạn (trưởng nhóm), 2-5 = bot. "Vào tr�
     nut:[{t:'Vào trận',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi',cb:function(){D.bat=false;}}]});
   try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(r){if(r.model&&r.model.bt)TTGBT.chuanBi(r.model);});}catch(e){}   /* nạp trước ảnh Shiny (nếu có) */
   chayDoi(el,DV.slice());}
+
+/* ---------- TRẬN ĐỘI (Bước 3a: BỐ CỤC). index.html gọi TM()/TTGDOI khi trận Tháp có R.doi. Engine vẫn là 1 đánh 1: slot 1 (thú đang ra trận) đánh boss thật,
+   4 bot chỉ đứng (luật đánh nhiều người ở 3b). Boss đứng giữa phía trên, 5 người một hàng dưới; thu nhỏ hết, HUD nhỏ trên đầu từng người.
+   Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
+CFG.doiTran={
+  boss:{sc:.85,gyR:.42,w:190,hudY:6},         /* sc = tỉ lệ vẽ boss; gyR = chân boss ở H*gyR; w = bề ngang HUD boss; hudY = cách mép trên */
+  pl:{sc:.62,xs:[.1,.3,.5,.7,.9],hudW:146,hudGap:15,petLech:35,nvLech:46},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ */
+  vs:{rong:70},                                /* bề rộng khe cho chữ VS (tự co chữ) */
+  bot:{c1:'#ffb347',c2:'#c2641a'}                /* màu thanh máu đồng đội */
+};
+var GC={k:'',v:null};
+function dGeo(E){
+  var key=[E.W,E.H,E.I.l,E.I.r,E.gy].join(',');if(GC.k===key)return GC.v;
+  var C=CFG.doiTran,fw=E.W-E.I.l-E.I.r,bx=[],i,sp=C.pl.sc,bX=E.I.l+fw/2;
+  for(i=0;i<5;i++)bx.push(E.I.l+fw*C.pl.xs[i]);
+  var v={sc:{me:sp,en:C.boss.sc},bx:bx,bossX:bX,x:{me:Math.round(bx[0]+C.pl.petLech*sp),en:Math.round(bX)},gy:{me:E.gy,en:Math.round(E.H*C.boss.gyR)}};
+  GC={k:key,v:v};return v;}
+function dRatio(){return(root.TTGHUD&&TTGHUD.ratio)||.298;}
+function dSlots(){return(R&&R.doi&&R.doi.slots)||[];}
+function dPed(c,ts,E,x,y,sc,loai){c.save();c.translate(x,y);c.scale(sc,sc);try{if(root.TTGBE)TTGBE.draw(c,ts,{be:[{x:0,loai:loai}],y:3,m:(E.HD?E.K:1)*sc,bg:E.bg});}catch(e){}c.restore();}
+function dBe(c,ts,E){var G=dGeo(E),i;for(i=0;i<5;i++)dPed(c,ts,E,G.bx[i],G.gy.me-E.lift,G.sc.me,'lon');dPed(c,ts,E,G.bossX,G.gy.en-E.lift,G.sc.en,'nho');}
+function dPlate(c,x,y,txt,sc){   /* bảng biệt danh nhỏ */
+  var fs=Math.max(8,Math.round(13*sc*1.15)),w,h,r;c.save();c.font='bold '+fs+'px "Noto Serif",Georgia,serif';c.textAlign='center';c.textBaseline='middle';
+  w=c.measureText(txt).width+10;h=fs+5;r=h/2;c.fillStyle='rgba(8,6,14,.82)';c.strokeStyle='rgba(255,210,74,.6)';c.lineWidth=1;
+  c.beginPath();c.moveTo(x-w/2+r,y-h/2);c.lineTo(x+w/2-r,y-h/2);c.arc(x+w/2-r,y,r,-Math.PI/2,Math.PI/2);c.lineTo(x-w/2+r,y+h/2);c.arc(x-w/2+r,y,r,Math.PI/2,Math.PI*1.5);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#fff2c0';c.fillText(txt,x,y+.5);c.restore();}
+function dChars(c,ts,E){   /* 5 nhân vật (dáng đứng chờ như trong trận) + bảng biệt danh */
+  var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,im,kk=CFG.doi.nvCo,iw,nx,fy;
+  for(i=0;i<5;i++){r=D5[i];if(!r)continue;nx=G.bx[i]-C.pl.nvLech*sc;fy=G.gy.me-E.lift+7*sc;
+    try{im=anhC(r.nv);if(im){iw=im.naturalWidth||512;c.save();c.translate(nx,fy);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,-kk/2,kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
+    try{dPlate(c,G.bx[i],fy-kk*sc*.92-2,r.ten||'',sc);}catch(e){}}}
+function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
+  var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
+  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;
+    if(!(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
+    try{c.save();c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,10,.3)';c.beginPath();c.ellipse(0,0,34,5,0,0,6.2832);c.fill();
+      if(root.TTGRUNE)TTGRUNE.ring(c,rk,0,0,ts,'sau',1);if(root.TTGSEN)TTGSEN.draw(c,ln,0,0,ts,128,'sau',1);
+      c.save();c.scale(-1,1);THU_MOI.setFrame(192);THU_MOI.draw(c,m.id,b,0,bob,128,false,m);c.restore();
+      if(m.bt&&root.TTGBT&&TTGBT.veHuyHieuDau)TTGBT.veHuyHieuDau(c,m,0,bob,128,m.id,b);
+      if(root.TTGRUNE)TTGRUNE.ring(c,rk,0,0,ts,'truoc',1);if(root.TTGSEN)TTGSEN.draw(c,ln,0,0,ts,128,'truoc',1);c.restore();}catch(e){try{c.restore();}catch(e2){}}}}
+function dHudPos(w,E){
+  var G=dGeo(E),C=CFG.doiTran,hw,hh,i=0;
+  if(w==='en'){hw=C.boss.w;return{x:Math.round(G.bossX-hw/2),y:E.I.t+C.boss.hudY,w:hw};}
+  if(typeof w==='number')i=w;hw=C.pl.hudW;hh=hw*dRatio();
+  var o={x:Math.round(G.bx[i]-hw/2),y:Math.round(G.gy.me-E.lift-128*G.sc.me-C.pl.hudGap-hh),w:hw};
+  if(i>0){o.c1=C.bot.c1;o.c2=C.bot.c2;}return o;}
+function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot chưa đánh) */
+  var D5=dSlots(),i,r,m,pos,hp=(E.PS&&E.PS.hp)||100,sp=E.P&&E.P.td,T=root.TTGCS;
+  if(!root.TTGHUD||!TTGHUD.ready())return;
+  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m)continue;pos=dHudPos(i,E);
+    try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
+      TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:hp,hpMax:hp,sh:0,shMax:0,td:(TD&&TD.me)||0,tdMax:(TD&&TD.max)||0,gauge:0});}catch(e){}}}
+function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round((G.gy.en+top)/2)};}
+root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,vsPos:dVs,CFG:CFG.doiTran};
+
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
   popup({tit:'Thách đấu '+b.ten,cls:'ct',html:'<p class="big">Thách đấu <b>'+esc(b.ten)+'</b>?</p><p>Quái cấp <b>'+CFG.capThan+'</b> · 1 trận 1 vs 1 · tốn <b>1 vé</b> dù thắng hay thua · '+veTxt()+'</p>'+chiTietThuong(19,b),
