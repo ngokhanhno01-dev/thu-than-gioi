@@ -37,7 +37,7 @@ function hiemKey(sp,idx){   /* độ hiếm loài: TTGCS.hiemInfo(id).key; thi�
 /* Danh sách 10 địch của tầng k (1..18): 9 thú xếp yếu -> mạnh rồi boss. Trả null nếu vùng chưa đủ dữ liệu (khóa "Sắp ra mắt"). */
 function danhSach(k){
   var zn=vung(k-1);if(!zn||!zn.thu)return null;
-  var boss=zn.thu.filter(function(x){return x.boss;})[0],thu=zn.thu.filter(function(x){return !x.boss;});
+  var boss=zn.thu.filter(function(x){return x.boss;})[0],thu=zn.thu.filter(function(x){return !x.boss&&x.nen!=='khoi-dau';});   /* loại 3 thú khởi đầu (nen:'khoi-dau', không thuộc bộ loài của vùng) */
   if(!boss||thu.length<CFG.soThu)return null;
   var arr=thu.map(function(x,i){return {sp:x,h:hiemKey(x,i),i:i};});
   arr.sort(function(a,b){var d=CFG.thuTuHiem.indexOf(a.h)-CFG.thuTuHiem.indexOf(b.h);return d||a.i-b.i;});   /* ổn định: cùng độ hiếm giữ thứ tự gốc */
