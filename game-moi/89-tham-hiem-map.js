@@ -66,7 +66,7 @@ var CFG={
   banKinhMaskDiem:0,          /* đơn vị map: vòng tròn đi được quanh mỗi điểm rung/boss, bất chấp mask */
   cooldownSauTran:3000,       /* ms không cho chạm lại sau khi quay về map */
   nhanVat:{toc:190,kich:64,anh:null,nhun:3},   /* toc = đơn vị map/giây; anh = đường dẫn ảnh 512x512 quay PHẢI (null = vẽ tạm bằng THU_MOI.draw/chibi); nhun = biên độ nhún khi đi (px) */
-  thuTheo:{kich:46,tre:380,gan:30,toc:230,nhay:11,cao:9,vong:1,auraCo:1.3,huongGoc:-1},   /* THÚ ĐANG RA TRẬN đi lẽo đẽo theo nhân vật (khoe thú): kich = cỡ thú; tre = độ trễ bám (ms); gan = đứng cách nhân vật bấy nhiêu thì dừng; nhay/cao = tốc độ/độ cao nhảy tưng tưng; vong = cỡ vòng Rank (nhân kich/128); auraCo = cỡ aura sen; huongGoc = hướng gốc của ảnh thú (-1 quay TRÁI như trong trận, 1 quay PHẢI; đổi nếu thấy thú quay ngược) */
+  thuTheo:{kich:46,tre:380,gan:30,toc:230,nhay:11,cao:9,vong:1,auraCo:1.3,huongGoc:-1,xa:100,lang:[28,70],tocLang:85,nghi:[500,1800]},   /* THÚ ĐANG RA TRẬN đi lẽo đẽo theo nhân vật (khoe thú): kich = cỡ thú; tre = độ trễ bám (ms); gan = đứng cách nhân vật bấy nhiêu thì dừng; nhay/cao = tốc độ/độ cao nhảy tưng tưng; vong = cỡ vòng Rank (nhân kich/128); auraCo = cỡ aura sen; xa = xa quá bấy nhiêu thì chạy về theo nhân vật; lang = khoảng cách tự do quanh nhân vật khi đứng yên; tocLang = tốc độ chạy chơi; nghi = thời gian nghỉ giữa 2 lần chạy (ms); huongGoc = hướng gốc của ảnh thú (-1 quay TRÁI như trong trận, 1 quay PHẢI; đổi nếu thấy thú quay ngược) */
   camera:{zoom:1},
   joystick:{kinh:152,kinhNho:136,hanhTrinh:0.58},
   boss:{hoiMs:15*60*1000,luuKhoa:'ttg_map_boss_'},   /* hồi theo GIỜ THỰC (Date.now), lưu localStorage theo từng vùng */
@@ -1321,17 +1321,34 @@ function drawPlayer(s){
 
 /* ---------- THÚ RA TRẬN ĐI THEO NHÂN VẬT ---------- */
 function petTheo(s,dt){
-  var p=s.p,T=CFG.thuTheo,tr=s.trail||(s.trail=[]),pt=s.pet,tg,dx,dy,d,dp,st;
+  var p=s.p,T=CFG.thuTheo,tr=s.trail||(s.trail=[]),pt=s.pet,tg,dx,dy,d,dp,st,i,an,r,nx,ny,chase,hop=false;
   if(!(window.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran())){s.pet=null;return;}
   tr.push({x:p.x,y:p.y,t:s.clock});while(tr.length>2&&tr[1].t<s.clock-T.tre)tr.shift();
-  tg=tr[0];
-  if(!pt)pt=s.pet={x:p.x-p.face*T.gan,y:p.y,z:0,ph:0,face:p.face,mv:false};
-  dx=tg.x-pt.x;dy=tg.y-pt.y;d=Math.sqrt(dx*dx+dy*dy);dp=Math.sqrt((p.x-pt.x)*(p.x-pt.x)+(p.y-pt.y)*(p.y-pt.y));
-  if(d>2&&dp>T.gan){st=Math.min(d,Math.max(T.toc*dt,d*dt*6));pt.x+=dx/d*st;pt.y+=dy/d*st;pt.mv=true;if(Math.abs(dx)>1.2)pt.face=dx>0?1:-1;}
-  else{pt.mv=false;if(dp>1&&Math.abs(p.x-pt.x)>6)pt.face=p.x>pt.x?1:-1;}
+  if(!pt)pt=s.pet={x:p.x-p.face*T.gan,y:p.y,z:0,ph:0,face:p.face,mv:false,wx:null,wy:null,nghi:0};
+  dp=Math.sqrt((p.x-pt.x)*(p.x-pt.x)+(p.y-pt.y)*(p.y-pt.y));
+  chase=dp>T.xa||(p.moving&&dp>T.gan);   /* nhân vật đi (hoặc thú lạc xa) thì chạy theo; nhân vật đứng yên thì chạy nhảy tự do quanh đó */
+  if(chase){
+    pt.wx=null;tg=tr[0];dx=tg.x-pt.x;dy=tg.y-pt.y;d=Math.sqrt(dx*dx+dy*dy);
+    if(d>2){st=Math.min(d,Math.max(T.toc*dt,d*dt*6));pt.x+=dx/d*st;pt.y+=dy/d*st;pt.mv=true;hop=true;if(Math.abs(dx)>1.2)pt.face=dx>0?1:-1;}else pt.mv=false;
+    pt.nghi=300;
+  }else{
+    if(pt.wx==null){
+      pt.mv=false;pt.nghi-=dt*1000;
+      if(pt.nghi<=0){
+        for(i=0;i<8;i++){an=Math.random()*6.2832;r=T.lang[0]+Math.random()*(T.lang[1]-T.lang[0]);nx=p.x+Math.cos(an)*r;ny=p.y+Math.sin(an)*r*0.7;
+          if(nx>0&&ny>0&&nx<s.v.rong&&ny<s.v.cao&&canStand(s,nx,ny)){pt.wx=nx;pt.wy=ny;break;}}
+        pt.nghi=T.nghi[0]+Math.random()*(T.nghi[1]-T.nghi[0]);}
+    }
+    if(pt.wx!=null){
+      dx=pt.wx-pt.x;dy=pt.wy-pt.y;d=Math.sqrt(dx*dx+dy*dy);
+      if(d<3)pt.wx=null;
+      else{st=Math.min(d,T.tocLang*dt);nx=pt.x+dx/d*st;ny=pt.y+dy/d*st;
+        if(canStand(s,nx,ny)){pt.x=nx;pt.y=ny;pt.mv=true;hop=true;pt.face=dx>0?1:-1;}else pt.wx=null;}
+    }
+  }
   pt.x=clamp(pt.x,0,s.v.rong);pt.y=clamp(pt.y,0,s.v.cao);
-  if(pt.mv){pt.ph+=dt*T.nhay;pt.z=Math.abs(Math.sin(pt.ph))*T.cao;}
-  else{pt.ph=0;pt.z=3*Math.pow(Math.max(0,Math.sin(s.clock/450)),2);}   /* đứng yên: nhún nhẹ khoe */
+  if(hop){pt.ph+=dt*T.nhay;pt.z=Math.abs(Math.sin(pt.ph))*T.cao*(chase?1:0.8);}
+  else{pt.ph=0;pt.z=3*Math.pow(Math.max(0,Math.sin(s.clock/450)),2);}   /* đứng nghỉ: nhún nhẹ */
 }
 function drawPet(s){
   var pt=s.pet,T=CFG.thuTheo,rt=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,url,o,k=T.kich,c=s.ctx,rk,sc=k/128,t=s.clock,fx;
