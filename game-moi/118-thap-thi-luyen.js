@@ -6,7 +6,7 @@
    Địch theo VÙNG CỦA TẦNG (ép qua TTGTHAMHIEM.createEncounter opts.thap = {z,id,boss}). 1 vé = 1 lần leo, thắng hay thua đều mất vé.
    Thắng đủ 10 trận: mở tầng kế. Thua / Hòa / tắt app = dừng leo, mất vé. Nút Chạy và bắt thú bị tắt trong tháp (index.html).
    Lưu: localStorage khóa ttg_moi_thap_save (vé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
-   ĐỘI 5 NGƯỜI (30/11): Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = ở popup xác nhận boss Thần (tầng 19) nút "Thách đấu" ĐỔI THÀNH "Lập đội": bấm mở bảng 5 slot, nút "Vào trận" tạm vẫn đánh 1 vs 1 (nối đội vào trận ở Bước 3). 2 nút test ('Tháp: +5 vé', 'Tháp: Đội 5 người') KHÔNG còn nằm ngoài thanh nút, đã vào menu ẩn (chạm chữ "Danh Vọng", 80-danh-vong.js) nhờ dev:true. Đội chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
+   ĐỘI 5 NGƯỜI (30/11): [Bước 2 làm lại] bảng Lập đội = khung to, 5 ô lớn, mỗi ô nhân vật + thú đứng trên bệ, phía trên chừa chỗ danh hiệu / biệt danh / icon shiny-prismatic, trưởng nhóm có icon nhà vàng (xem hoSo/theSlot/lapDoi, CSS .dc-*). Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = ở popup xác nhận boss Thần (tầng 19) nút "Thách đấu" ĐỔI THÀNH "Lập đội": bấm mở bảng 5 slot, nút "Vào trận" tạm vẫn đánh 1 vs 1 (nối đội vào trận ở Bước 3). 2 nút test ('Tháp: +5 vé', 'Tháp: Đội 5 người') KHÔNG còn nằm ngoài thanh nút, đã vào menu ẩn (chạm chữ "Danh Vọng", 80-danh-vong.js) nhờ dev:true. Đội chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
    API: window.TTGTHAP = { open, close, ketTran, dangLeo, ve, addVe, tang, CFG }.
    Cổng [Tháp] ở index.html hàm xong(kq): trận có enemy.thap thì gọi TTGTHAP.ketTran(thang, hoa, enemy, eb) và bỏ qua thưởng/phạt thường. */
 (function(root){
@@ -72,7 +72,7 @@ var D={bat:false,slot:[]};   /* bat = chế độ đội đang bật; slot = m�
 function dungDoi(){   /* dựng lại 5 slot: slot người chơi + các slot bot còn lại */
   var n=CFG.doi.soSlot,sn=CFG.doi.slotNguoi,b=0,i;D.slot=[];
   for(i=0;i<n;i++){
-    if(i===sn)D.slot.push({loai:'nguoi',ten:'Bạn'});
+    if(i===sn)D.slot.push({loai:'nguoi',ten:'Bạn',truong:true});   /* truong = trưởng nhóm (người tạo đội): hiện icon nhà vàng */
     else{D.slot.push({loai:'bot',ten:CFG.doi.tenBot[b]||('Bot '+(b+1))});b++;}}
   return D.slot;}
 dungDoi();
@@ -268,13 +268,13 @@ var PP=null;
 function dongPopup(){if(PP){PP.remove();PP=null;}}
 function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
   css();probe();dongPopup();
-  var I=CFG.ui.bang,B=I.box,N=CFG.ui.nut,el=document.createElement('div'),nut='';
+  var I=CFG.ui.bang,B=I.box,N=CFG.ui.nut,el=document.createElement('div'),nut='',ND=o.nd||I.noiDung,NH=o.nh||I.nutHang;   /* o.nd / o.nh: đổi vùng nội dung / hàng nút (bảng Lập đội dùng vùng rộng hơn) */
   (o.nut||[]).forEach(function(n,i){nut+='<button type="button" class="tp-nb'+(n.pri?'':' sec')+'" data-i="'+i+'" style="aspect-ratio:'+tiLe(N)+'"><i class="bgi" style="'+cropBg('nutLeo',N)+'"></i><span>'+esc(n.t)+'</span></button>';});
-  el.className='tp tp-pp on'+noCls();
+  el.className='tp tp-pp on'+(o.doi?' doi':'')+noCls();
   el.innerHTML='<div class="tp-pf" style="aspect-ratio:'+tiLe(I)+'"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
     '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(o.tit)+'</span></div>'+
-    '<div class="tp-pc'+(o.cls?' '+o.cls:'')+'" style="'+P(I.noiDung,B)+'">'+o.html+'</div>'+
-    '<div class="tp-ph" style="'+P(I.nutHang,B)+'">'+nut+'</div></div>';
+    '<div class="tp-pc'+(o.cls?' '+o.cls:'')+'" style="'+P(ND,B)+'">'+o.html+'</div>'+
+    '<div class="tp-ph" style="'+P(NH,B)+'">'+nut+'</div></div>';
   document.body.appendChild(el);PP=el;
   var fr=el.querySelector('.tp-pf');function unit(){fr.style.setProperty('--u',(fr.clientWidth/(B[2]-B[0]))+'px');}unit();el._unit=unit;
   el.addEventListener('click',function(ev){
@@ -283,12 +283,47 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
     if(ev.target===el){var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
   return el;}
 function veTxt(){return 'Vé: <b>'+veTong()+'</b>'+(S.free>0?' (free hôm nay '+S.free+')':'');}
-function lapDoi(b){   /* bảng LẬP ĐỘI: 5 slot (slot 1 = bạn, 2-5 = bot). Bước 2: mới hiện danh sách; "Vào trận" tạm vẫn đánh 1 vs 1, nối đội vào trận ở Bước 3. */
+/* ---------- BẢNG LẬP ĐỘI (30/11, Bước 2 làm lại): khung to, 5 ô lớn; mỗi ô = nhân vật + thú đứng cạnh nhau trên 1 bệ (như trong trận),
+   phía trên chừa chỗ: DANH HIỆU, BIỆT DANH, icon biến thể thú (✦ shiny / ✧ prismatic / ✦✧ both). Trưởng nhóm (người tạo đội) có icon NHÀ VÀNG ở góc ô. ---------- */
+CFG.doi.nd=[128,350,1322,744];   /* vùng nội dung của khung thap-ban-thuong.png khi lập đội (to hơn vùng mặc định) */
+CFG.doi.nh=[150,748,1300,815];   /* hàng nút */
+CFG.doi.dirNv='game-moi/nhan-vat/';
+CFG.doi.botNv=['nam','nu','nam','nu'];   /* bot: dùng dáng mặc định, xen kẽ nam/nữ (thiếu ảnh thì ô tự ẩn nhân vật) */
+var NHA='<svg class="dc-nha" viewBox="0 0 24 24" aria-label="Trưởng nhóm"><path d="M12 2.2 1.6 11.5h3v9.9h5.6v-6.3h3.6v6.3h5.6v-9.9h3L12 2.2z" fill="#ffc41f" stroke="#8a5200" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 4.6 4.2 11.6v1.4L12 6.2l7.8 6.8v-1.4L12 4.6z" fill="#fff0a0" opacity=".75"/></svg>';
+function srcThu(id,tien){var t=root.THU_MOI&&THU_MOI.byId&&THU_MOI.byId[id];return t?'thu-game/'+t.zone+'/'+t.slug+'-b'+(tien||1)+'-192.png':'';}
+function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, thu, bt, truong} */
+  var r={ten:s.ten,dh:'',nv:'',thu:'',bt:'',truong:!!s.truong},N=root.TTGNHANVAT,g,sk,t,Z,z,th,k;
+  if(s.loai==='nguoi'){
+    try{var tn=N&&N.ten&&N.ten();if(tn)r.ten=tn;}catch(e){}
+    try{if(root.TTGDHDAU&&TTGDHDAU.worn)r.dh=TTGDHDAU.worn()||'';}catch(e){}
+    try{g=N.gioi();sk=N.skin();if(!N.daMo(g,sk))sk='mac-dinh';r.nv=CFG.doi.dirNv+N.thuMuc(g,sk)+'/'+sk+'-tran-tu-the.png?v=1';}catch(e){}
+    try{t=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran();if(t){r.thu=TTGTHU.anh(t);r.bt=t.bt||'';}}catch(e){}
+  }else{
+    g=CFG.doi.botNv[(i-1)%CFG.doi.botNv.length]||'nam';r.nv=CFG.doi.dirNv+g+'/mac-dinh-tran-tu-the.png?v=1';
+    Z=(root.THU_MOI&&THU_MOI.zones)||[];z=Z.length?Z[((i-1)*3)%Z.length]:null;th=z&&z.thu.filter(function(x){return !x.boss&&x.nen!=='khoi-dau';})[0];
+    if(th)r.thu=srcThu(th.id,2);}
+  return r;}
+function theBt(bt){   /* icon biến thể của thú */
+  var m=root.TTGBT&&TTGBT.CFG&&TTGBT.CFG.nhan,k={shiny:'sh',prismatic:'pr',both:'bo'}[bt],ten={shiny:'Shiny',prismatic:'Prismatic',both:'Shiny + Prismatic'}[bt];
+  return k?'<b class="dc-bt '+k+'" title="'+ten+'">'+esc((m&&m[bt])||{shiny:'✦',prismatic:'✧',both:'✦✧'}[bt])+'</b>':'';}
+function theSlot(s,i){
+  var r=hoSo(s,i);
+  return '<div class="dc'+(r.truong?' tr':'')+(s.loai==='bot'?' bot':'')+'">'+
+    (r.truong?NHA:'')+
+    '<div class="dc-top">'+
+      '<div class="dc-dh">'+(r.dh?'<img src="'+esc(r.dh)+'" alt="" draggable="false">':'')+'</div>'+
+      '<div class="dc-tn"><span>'+esc(r.ten)+'</span>'+theBt(r.bt)+'</div>'+
+    '</div>'+
+    '<div class="dc-sn"><i class="dc-be"></i>'+
+      (r.nv?'<img class="dc-nv" src="'+esc(r.nv)+'" alt="" draggable="false" onerror="this.style.display=\'none\'">':'')+
+      (r.thu?'<img class="dc-th" src="'+esc(r.thu)+'" alt="" draggable="false" onerror="this.style.display=\'none\'">':'')+
+    '</div></div>';}
+function lapDoi(b){   /* slot 1 = bạn (trưởng nhóm), 2-5 = bot. "Vào trận" tạm vẫn đánh 1 vs 1, nối đội vào trận ở Bước 3. */
   D.bat=true;dungDoi();
-  var h='<p class="big">Đội thách đấu <b>'+esc(b.ten)+'</b></p>';
-  D.slot.forEach(function(s,i){h+='<div class="rw"><span class="rn">Slot '+(i+1)+' · '+esc(s.ten)+'</span><em>'+(s.loai==='nguoi'?'Người chơi':'Bot')+'</em></div>';});
-  h+='<div class="sm">Đội 5 người (1 bạn + 4 bot) · tốn <b>1 vé</b> · '+veTxt()+'</div><div class="sm">Tạm thời trận vẫn đánh 1 vs 1, đội sẽ nối vào trận ở bước sau.</div>';
-  popup({tit:'Lập đội',cls:'ct',html:h,
+  var h='<div class="dt-g">';
+  D.slot.forEach(function(s,i){h+=theSlot(s,i);});
+  h+='</div><div class="dt-ft">Đội thách đấu <b>'+esc(b.ten)+'</b> · '+D.slot.length+' người · tốn <b>1 vé</b> · '+veTxt()+'</div>';
+  popup({tit:'Lập đội',cls:'dt',doi:true,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
     nut:[{t:'Vào trận',pri:1,cb:function(){bat19(b.id);}},{t:'Thôi',cb:function(){D.bat=false;}}]});}
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
@@ -355,6 +390,28 @@ function css(){
   /* popup */
   '.tp-pf{position:relative;width:min(94vw,calc(90vh*'+tiLe(CFG.ui.bang)+'),1000px);--u:1px;animation:tp-in .16s ease-out}',
   '.tp-pf>*{position:absolute;box-sizing:border-box}',
+  /* BẢNG LẬP ĐỘI: khung to + 5 ô lớn (nhân vật + thú trên bệ) */
+  '.tp-pp.doi .tp-pf{width:min(98vw,calc(96vh*'+tiLe(CFG.ui.bang)+'),1900px)}',
+  '.tp-pc.dt{justify-content:flex-start;align-items:stretch;text-align:center;gap:'+u+'4);padding:0 '+u+'2);overflow:hidden}',
+  '.dt-g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:'+u+'8)}',
+  '.dt-ft{flex:none;font-size:'+u+'20);line-height:1.1;opacity:.85;white-space:nowrap}',
+  '.dc{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border:'+u+'3) solid #6b5220;border-radius:'+u+'12);background:linear-gradient(180deg,rgba(40,30,16,.9),rgba(14,10,6,.95));box-shadow:inset 0 0 '+u+'18) rgba(0,0,0,.6);overflow:hidden}',
+  '.dc.tr{border-color:#ffd24a;box-shadow:0 0 '+u+'14) rgba(255,210,74,.65),inset 0 0 '+u+'20) rgba(255,210,74,.28)}',
+  '.dc-nha{position:absolute;left:'+u+'5);top:'+u+'5);width:'+u+'42);height:'+u+'42);z-index:3;filter:drop-shadow(0 0 '+u+'6) rgba(255,196,31,.9)) drop-shadow('+u+'1) '+u+'2) 0 #3a2000)}',
+  '.dc-top{flex:none;height:'+u+'92);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:'+u+'4);padding:'+u+'4) '+u+'6) '+u+'4)}',
+  '.dc-dh{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}.dc-dh img{max-width:92%;max-height:100%;object-fit:contain;display:block}',
+  '.dc-tn{flex:none;max-width:100%;display:flex;align-items:center;justify-content:center;gap:'+u+'5);padding:'+u+'2) '+u+'10);border:'+u+'1.5) solid rgba(255,210,74,.55);border-radius:'+u+'14);background:rgba(8,6,14,.82);font-size:'+u+'22);font-weight:700;color:#fff2c0;white-space:nowrap}',
+  '.dc-tn span{overflow:hidden;text-overflow:ellipsis;min-width:0}',
+  '.dc.bot .dc-tn{color:#cfd6e6;border-color:rgba(160,175,205,.45)}',
+  '.dc-bt{flex:none;font-size:'+u+'22);line-height:1;font-weight:800}',
+  '.dc-bt.sh{color:#ffd84a;text-shadow:0 0 '+u+'6) #ff9a00}',
+  '.dc-bt.pr{background:linear-gradient(90deg,#ff7ab8,#ffd84a,#7affc8,#7ab8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 '+u+'3) #fff)}',
+  '.dc-bt.bo{background:linear-gradient(90deg,#ffd84a,#ff7ab8,#7ab8ff,#7affc8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 '+u+'4) #ffd84a)}',
+  '.dc-sn{position:relative;flex:1;min-height:0}',
+  '.dc-be{position:absolute;left:'+u+'6);right:'+u+'6);bottom:'+u+'10);height:'+u+'54);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#9a95a8 0,#575266 55%,#2e2a3c 100%);box-shadow:0 '+u+'9) 0 '+u+'-1) #1b1826,0 '+u+'14) '+u+'16) rgba(0,0,0,.65),inset 0 0 0 '+u+'2) rgba(255,230,160,.35)}',
+  '.dc-nv,.dc-th{position:absolute;object-fit:contain;object-position:50% 100%;pointer-events:none;-webkit-user-drag:none}',
+  '.dc-nv{left:'+u+'-6);bottom:'+u+'30);width:62%;max-height:92%}',
+  '.dc-th{right:'+u+'-2);bottom:'+u+'26);width:54%;max-height:80%}',
   '.tp-pt{display:flex;align-items:center;justify-content:center;overflow:hidden}.tp-pt span{font-weight:800;font-size:'+u+'32);color:#ffe27a;white-space:nowrap;text-shadow:'+u+'2) '+u+'2) 0 #1a0600}',
   '.tp-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+u+'8);text-align:center;overflow:auto;overscroll-behavior:contain;font-size:'+u+'32);line-height:1.3;padding:'+u+'6) '+u+'20)}',
   '.tp-pc p{margin:0}.tp-pc .big{font-size:'+u+'40);color:#ffd24a;font-weight:800}.tp-pc b{color:#ffe27a}.tp-pc .sm{font-size:'+u+'26);opacity:.8}',
