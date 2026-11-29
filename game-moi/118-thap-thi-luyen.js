@@ -31,7 +31,7 @@ var CFG={
   verAnh:'?v=1',
   img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'},
   imgThan:'thu-game/than/{slug}-b3-192.png',   /* ảnh boss Thần (bậc 3) trong 3 ô vuông tầng 19 */
-  hud:{rong:0.42,max:400},      /* bảng cộng dồn khi leo: bề ngang = rong x bề ngang màn hình, tối đa max px */
+  hud:{rong:0.42,max:400,tuTat:2000},   /* bảng thưởng sau mỗi trận thắng: hiện GIỮA màn hình, bề ngang = rong x bề ngang màn hình (tối đa max px); chạm là tắt, không chạm thì tự tắt sau tuTat ms */
   capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
   /* TỌA ĐỘ: pixel ẢNH GỐC, ô = [x0,y0,x1,y1]. W,H = cỡ ảnh gốc; box = vùng nhìn thấy (bỏ viền trong suốt). Màn hình đặt tỉ lệ theo --u như 85-cua-hang.js (khung co giãn giữ tỉ lệ ảnh nền). */
   ui:{
@@ -135,7 +135,7 @@ function bat(k){
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi leo Tháp');return;}
   R={k:k,ds:ds,i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}   /* chưa trừ vé nếu chưa vào được trận */
-  S.ve--;luu();dong();hienBang();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
+  S.ve--;luu();dong();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
 function thanList(){var t=root.THU_MOI&&THU_MOI.than;return t&&t.thu?t.thu:[];}
 function bat19(id){
   if(R)return;var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b){toast('Không tìm thấy boss');return;}
@@ -143,7 +143,7 @@ function bat19(id){
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
   R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}}};
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
-  S.ve--;luu();dong();hienBang();toast('Thách đấu '+b.ten,1500);}
+  S.ve--;luu();dong();toast('Thách đấu '+b.ten,1500);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
   var r=R;R=null;if(!r)return;
   if(!r.dac&&lyDo==='xong'&&r.k+1<=CFG.soTang&&danhSach(r.k+1)&&S.mo<r.k+1)S.mo=r.k+1;
@@ -179,16 +179,18 @@ function dsThuong(T){   /* HTML liệt kê phần thưởng: Tinh Thạch + từ
   for(id in T.it){c=B&&B.CAT&&B.CAT[id];h.push(icon(c&&c.img,T.it[id],c?c.ten:id));}
   return h.join('');}
 var bg=null;
-function hienBang(){   /* BẢNG THƯỞNG CỘNG DỒN khi đang leo: dùng khung thap-ban-thuong.png thu nhỏ, giữa dưới màn hình, không chặn thao tác */
+var bgT=0;
+function hienBang(){   /* BẢNG THƯỞNG sau mỗi trận thắng (cộng dồn): khung thap-ban-thuong.png thu nhỏ, hiện GIỮA màn hình; chạm vào là tắt, không chạm thì tự tắt sau CFG.hud.tuTat ms */
   if(!R)return;css();probe();
-  if(!bg){bg=document.createElement('div');document.body.appendChild(bg);}
+  if(!bg){bg=document.createElement('div');document.body.appendChild(bg);bg.addEventListener('click',anBang);}
+  clearTimeout(bgT);bgT=setTimeout(anBang,CFG.hud.tuTat);
   var I=CFG.ui.bang,B=I.box,T=R.tong,w=Math.round(Math.min(window.innerWidth*CFG.hud.rong,CFG.hud.max)),
   tit=R.dac?'Đặc Biệt · '+R.ds[0].ten:'Tầng '+R.k+' · Trận '+Math.min(R.i+1,R.ds.length)+'/'+R.ds.length;
   bg.className='tp-bg on'+noCls();
   bg.innerHTML='<div class="tp-hf" style="width:'+w+'px;aspect-ratio:'+tiLe(I)+';--u:'+(w/(B[2]-B[0])).toFixed(4)+'px"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
     '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(tit)+'</span></div>'+
     '<div class="tp-pc" style="'+P(I.noiDung,B)+'">'+(T.exp?'<p>+'+T.exp+' EXP</p>':'')+(T.tt||Object.keys(T.it).length?'<div class="r">'+dsThuong(T)+'</div>':(T.exp?'':'<p class="sm">Chưa có thưởng</p>'))+'</div></div>';}
-function anBang(){if(bg)bg.classList.remove('on');}
+function anBang(){clearTimeout(bgT);if(bg)bg.classList.remove('on');}
 
 /* ---------- popup khung thap-ban-thuong.png (xác nhận mất vé + tổng kết) ---------- */
 var PP=null;
@@ -281,7 +283,8 @@ function css(){
   '.tp-ph{display:flex;align-items:center;justify-content:center;gap:'+u+'28)}',
   '.tp-nb{position:relative;height:100%}.tp-nb span{font-size:'+u+'34)}.tp-nb.sec .bgi,.tp-nb.sec span{filter:saturate(.3) brightness(.8)}',
   /* bảng cộng dồn nhỏ khi đang leo */
-  '.tp-bg{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:50;display:none;pointer-events:none}.tp-bg.on{display:block}',
+  '.tp-bg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.tp-bg.on{display:block}',
+  '.tp-bg,.tp-bg .tp-pc,.tp-bg .tp-pc b,.tp-bg .tp-pc .big,.tp-bg .tp-pt span{color:#fff!important;text-shadow:1px 1px 3px #000,0 0 2px #000}',   /* chữ trắng cho khỏi lẫn với nền khung */
   '.tp-hf{position:relative}.tp-hf>*{position:absolute;box-sizing:border-box}.tp-hf .tp-pt span{font-size:'+u+'36)}.tp-hf .tp-pc{font-size:'+u+'44);gap:'+u+'6)}.tp-hf .tp-pc .i{font-size:'+u+'42)}.tp-hf .tp-pc .i img{width:'+u+'56);height:'+u+'56)}.tp-hf .tp-pc .r{gap:'+u+'4) '+u+'16)}',
   /* /* HÌNH DỰ PHÒNG khi thiếu ảnh */
   '.no-nen .tp-fr{background:radial-gradient(ellipse at 50% 20%,#3a2a12,#0d0a16 70%)}',
