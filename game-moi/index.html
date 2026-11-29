@@ -253,7 +253,7 @@ img,canvas,video,svg{-webkit-user-drag:none;user-drag:none}
 <script src="game-moi/60d-fx-de-giang.js?v=2"></script>
 <script src="game-moi/60e-fx-tinh-ha.js?v=1"></script>
 <script src="game-moi/60f-fx-thoi-gian.js?v=1"></script>
-<script src="game-moi/60g-fx-thai-cuc.js?v=1"></script>
+<script src="game-moi/60g-fx-thai-cuc.js?v=2"></script>
 <script src="game-moi/70-bo-trang-bi.js"></script>
 <script src="game-moi/77-luat-chien-dau.js"></script>
 <script src="game-moi/73-luat-trang-bi.js?v=5"></script>
@@ -398,7 +398,7 @@ function tcHit(k,att,a,d,n){var def=att==='me'?'en':'me';
  if(k.tuHoi){if(!tcBlock(def,n))return false;st.fx.push({x:px(def),y:gyW(def)-165,t:n,s:'Đoạt buff!',c:'#5dffc0'});mocCast(k,def,n);return true;}
  if(tcBlock(def,n)){tcPhanKn(k,att,def,d,a,n);return true;}
  return false;}
-function tcGeo(o){var by=o.by,tg=by==='me'?'en':'me';return{x0:I.l,y0:0,w:W-I.l-I.r,h:TH(),ux:px(by),tx:px(tg),ty:gyW(tg)-70,gy:gyW(tg),dir:px(tg)>px(by)?1:-1};}
+function tcGeo(o){var by=o.by,tg=by==='me'?'en':'me';return{x0:I.l,y0:0,w:W-I.l-I.r,h:TH(),ux:px(by),uy:gyW(by),us:scW(by),tx:px(tg),ty:gyW(tg)-70,gy:gyW(tg),dir:px(tg)>px(by)?1:-1};}
 function tcDraw(ts,lop){if(!st||!st.tcd||!window.TTGThaiCuc)return;['me','en'].forEach(function(w){var o=st.tcd[w];if(!o)return;try{TTGThaiCuc[lop](ctx,o,ts,tcGeo(o));if(lop==='over'&&TTGThaiCuc.done(o,ts))st.tcd[w]=null;}catch(e){window.__fxBossErr='tc-'+lop+': '+(e&&e.message||e);}});}
 var tlShK=0;function tlShake(ts){var amp=0,tl=st&&st.tl,sf=st&&st.skFx;if(tl&&window.TTGThoiGian)try{amp=TTGThoiGian.shake(tl,ts)||0;}catch(e){}
  if(sf&&sf.id==='tinh-ha-van-lac'&&window.TTGTinhHa&&TTGTinhHa.shake)try{amp=Math.max(amp,TTGTinhHa.shake(sf,ts)||0);}catch(e){}   /* Tinh Hà Vẫn Lạc cũng rung màn */

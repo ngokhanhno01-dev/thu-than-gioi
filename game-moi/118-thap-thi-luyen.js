@@ -359,9 +359,9 @@ function lapDoi(b){   /* slot 1 = bạn (trưởng nhóm), 2-5 = bot. "Vào tr�
    4 bot chỉ đứng (luật đánh nhiều người ở 3b). Boss đứng giữa phía trên, 5 người một hàng dưới; thu nhỏ hết, HUD nhỏ trên đầu từng người.
    Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
 CFG.doiTran={
-  boss:{sc:1,gyR:.5,w:170,hudY:4},            /* sc = tỉ lệ vẽ boss; gyR = chân boss ở H*gyR; w = bề ngang HUD boss; hudY = cách mép trên */
-  pl:{sc:.62,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:12,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
-  vs:{rong:70,cao:46},                         /* rong = bề rộng khe cho chữ VS (tự co chữ); cao = chiều cao chữ VS, để đặt VS ngay trên hàng khung của 5 người */
+  boss:{sc:.85,gyR:.5,w:170,hudY:4},            /* sc = tỉ lệ vẽ boss; gyR = chân boss ở H*gyR; w = bề ngang HUD boss; hudY = cách mép trên */
+  pl:{sc:.5,tren:36,nick:12,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:12,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; tren = chiều cao huy hiệu biến thể trên đầu thú (điểm game, nhân với sc), nick = chỗ chừa cho biệt danh; khung HUD nằm TRÊN cả 2 · dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
+  vs:{rong:52,cao:34},                         /* rong = bề rộng khe cho chữ VS (tự co chữ); cao = chiều cao chữ VS, để đặt VS ngay trên hàng khung của 5 người */
   bot:{c1:'#ffb347',c2:'#c2641a'}                /* màu thanh máu đồng đội */
 };
 var GC={k:'',v:null};
@@ -393,7 +393,7 @@ function dHudPos(w,E){
   var G=dGeo(E),C=CFG.doiTran,hw,hh,i=0;
   if(w==='en'){hw=C.boss.w;return{x:Math.round(G.bossX-hw/2),y:E.I.t+C.boss.hudY,w:hw};}
   if(typeof w==='number')i=w;hw=C.pl.hudW;hh=hw*dRatio();
-  var o={x:Math.round(G.bx[i]-hw/2),y:Math.round(G.gy.me-E.lift-128*G.sc.me-C.pl.hudGap-hh),w:hw};
+  var o={x:Math.round(G.bx[i]-hw/2),y:Math.round(G.gy.me-E.lift-128*G.sc.me-C.pl.tren*G.sc.me-C.pl.nick-C.pl.hudGap-hh),w:hw};
   if(i>0){o.c1=C.bot.c1;o.c2=C.bot.c2;}return o;}
 function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot chưa đánh). Khung UI: ai nấy dùng khung của mình, đồng đội luôn dùng khung mặc định (KHÔNG mượn khung UI đang mặc của người chơi) */
   var D5=dSlots(),i,r,m,pos,hp=(E.PS&&E.PS.hp)||100,sp=E.P&&E.P.td,T=root.TTGCS,K=root.TTGKHUNG,ke=K&&K.equipped;
@@ -402,7 +402,7 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
   try{for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m)continue;pos=dHudPos(i,E);
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
       TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:hp,hpMax:hp,sh:0,shMax:0,td:(TD&&TD.me)||0,tdMax:(TD&&TD.max)||0,gauge:0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
-function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(top-C.vs.cao/2-2)};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
+function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
 root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,vsPos:dVs,CFG:CFG.doiTran};
 
 function xacNhan19(id){

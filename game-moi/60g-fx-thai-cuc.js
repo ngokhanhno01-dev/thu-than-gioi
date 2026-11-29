@@ -3,7 +3,7 @@
    o = {by,on,left,need,t0,shots:[{i,t0 (lúc khiên đỡ),tb (lúc phản đòn trúng),last,dmg,crit}]}  (ms = performance.now)
      dur[id]={hit,end} · draw(ctx,f,ts,G) lớp phủ lúc tung chiêu · under(ctx,o,ts,G) TRƯỚC thú: nền tối + bát quái dưới chân địch
      over(ctx,o,ts,G) SAU thú: khiên âm dương nghiêng 3/4 + số tầng + phản đòn · shake(o,ts) rung màn · done(o,ts) vẽ xong
-   G = {x0,y0,w,h, ux (x người dùng), tx,ty (thân địch), gy (mặt đất), dir (1 = địch ở bên phải)}.
+   G = {x0,y0,w,h, ux (x người dùng), uy (chân người dùng), us (tỉ lệ thú người dùng), tx,ty (thân địch), gy (mặt đất), dir (1 = địch ở bên phải)}.
    Sprite fx-boss/thai-cuc-do.png: 3x2 ô 480x405, nền trong suốt. ô0 bát quái (CỐ ĐỊNH dưới chân địch suốt kỹ năng) · ô1..ô5 = dạng 2..6 dùng khi phản đòn:
      đòn 1..4 lần lượt dạng 2,3,4,5 · đòn CUỐI: dạng 3 (cột sáng) -> 4 (nổ vỡ) -> 5 (xoáy) -> 6 (tàn), to và rung mạnh hơn.
    Khiên: icon-st/thai-cuc-do.png. Chưa xem bằng mắt trong game: cỡ / vị trí là số ước lượng. */
@@ -81,8 +81,8 @@
   if(sl)a=1;
   if(!o.on&&sl)a=1-ph(ts,sl.tb-120,sl.tb+120);
   if(a<=.01)return;
-  const x=G.ux+G.dir*(56*k+(hit>0?-7*hit:0)),y=G.gy-60*k+Math.sin(ts/420)*3,
-   S=96*k*(.5+.5*back(ph(t,HIT-500,HIT+100))+(sl?.5:0)*(t<HIT+100?1-ph(t,HIT-500,HIT+100):0))*(1+.14*hit);
+  const us=G.us||1,x=G.ux+G.dir*(56*k*us+(hit>0?-7*hit:0)),y=(G.uy==null?G.gy:G.uy)-60*k*us+Math.sin(ts/420)*3,
+   S=96*k*us*(.5+.5*back(ph(t,HIT-500,HIT+100))+(sl?.5:0)*(t<HIT+100?1-ph(t,HIT-500,HIT+100):0))*(1+.14*hit);
   glow(g,x,y,S*.85,'60,255,180',(.3+.45*hit)*a);
   g.save();g.translate(x,y);g.transform(.56,-.2*G.dir,0,1,0,0);
   if(IC.ok){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -98,7 +98,7 @@
  /* tia phản đòn bay từ khiên sang địch */
  function bolt(g,s,ts,G){
   if(ts<s.t0||ts>=s.tb)return;
-  const k=K(G),sx=G.ux+G.dir*56*k,sy=G.gy-60*k,q=ph(ts,s.t0,s.tb),charge=s.last?.5:0;
+  const k=K(G),us=G.us||1,sx=G.ux+G.dir*56*k*us,sy=(G.uy==null?G.gy:G.uy)-60*k*us,q=ph(ts,s.t0,s.tb),charge=s.last?.5:0;
   if(s.last&&q<charge){const c=q/charge;   /* đòn cuối: tụ lực ở khiên trước */
    glow(g,sx,sy,40*k+80*k*c,'140,255,210',.4+.5*c);ring(g,sx,sy,(1-c)*110*k+10,(1-c)*110*k+10,c,3);
    g.save();g.globalCompositeOperation='lighter';for(let j=0;j<20;j++){const u=(ts/300+j/20)%1,an=hs(j*5.3)*6.2832,r=(1-u)*120*k;g.fillStyle=j%2?'#5dffc0':'#ffffff';g.fillRect(Math.round(sx+Math.cos(an)*r),Math.round(sy+Math.sin(an)*r),2,2)}g.restore();return}
