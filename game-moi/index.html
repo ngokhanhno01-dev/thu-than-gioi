@@ -460,6 +460,7 @@ function castSkill(s0,k,tb){var n0=performance.now(),tm=knTm(k.id);s0.skIn={ten:
  setTimeout(function(){if(st!==s0||!BATTLE)return;s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,t0:n1,i:++knSeq,tb:tb,tm:tm.hit===KN_T_HIT?null:tm};A={w:'en',t:n1};if(!tb)tcStart(k,'en',n1);
  setTimeout(function(){if(st!==s0||!BATTLE)return;var n=performance.now(),a=effS('en'),z=effT('en'),
    hs=TTGCS.heHeSo?TTGCS.heHeSo(k.he,heOf(BATTLE.player)):1,d=lcsSk(TTGCS.satThuong({tc:a.tc,pt:z.pt,hsKyNang:k.hsTc,hsHe:hs}),a,z);
+  if(tb&&k.tuHoi){mocCast(k,'en',n);return;}
   if(tb)return botTakeSkill(s0,k,tb,a,n);
   if(tcHit(k,'en',a,d,n))return;
   if(k.tuHoi){mocCast(k,'en',n);return;}
@@ -835,16 +836,16 @@ function actClash(s0){
 /* ===== TRẬN ĐỘI 3b: 4 bot vào hàng đợi lượt CHUNG với thú bạn và boss theo tốc độ (thanh vàng riêng mỗi bot); bot dùng đòn thường + kỹ năng của loài; boss chọn ngẫu nhiên 1 trong số thú còn sống; thua khi cả 5 thú chết ===== */
 function btS(){if(!TM())return null;if(st.bt)return st.bt;var a=[null],i,x,m,T=window.TTGCS,B,sid,kk;
  for(i=1;i<5;i++){x=TTGDOI.botStat(i,BATTLE.playerStats);if(!x){a.push(null);continue;}B={hp:x.hp,max:x.hp,s:x,g:1,kn:null};
-  try{m=TTGDOI.botModel(i);sid=T&&T.sachBoss?T.sachBoss(m.id):null;kk=sid&&T.sachKyNang?T.sachKyNang(sid):null;if(kk&&!kk.thaiCuc&&!kk.tinhLang&&!kk.tuHoi)B.kn={k:kk,cd:KN_START};}catch(e){}   /* kỹ năng của bot = sách của loài (nếu là kiểu gây sát thương); loại đặc biệt (Thái Cực/Tỉnh Lặng/Tự Hồi) bot chưa dùng */
+  try{m=TTGDOI.botModel(i);sid=T&&T.sachBoss?T.sachBoss(m.id):null;kk=sid&&T.sachKyNang?T.sachKyNang(sid):null;if(kk)B.kn={k:kk,cd:KN_START};}catch(e){}   /* kỹ năng của bot = sách của loài; loại đặc biệt (Thái Cực/Tỉnh Lặng) bot dùng như kỹ năng gây sát thương, Tự Hồi thì hồi máu cho bot */
   a.push(B);}
  st.bt={a:a};return st.bt;}
 function botsAlive(){if(!st||!TM())return false;var b=btS(),i;if(!b)return false;for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)return true;return false;}
 function meOut(){return st.me<=0&&!botsAlive();}   /* thua thật: thú bạn gục và không còn bot nào sống */
 function zoneOfM(m){try{if(!m)return 0;var z=null,l=window.TTGCS&&TTGCS.loai?TTGCS.loai(m.id):null;if(l&&l.goc!=null)z=l.goc;else z=m.vung;z=Math.floor(+z)||0;if(FX_ZONE[z]!=null)z=FX_ZONE[z];return Math.max(0,Math.min(18,z));}catch(e){return 0;}}
 function botNum(d,B){return Math.max(1,Math.round(d));}
-/* boss chọn mục tiêu: ngẫu nhiên đều trong số thú còn sống; kỹ năng đặc biệt (Thái Cực Đồ / Thời Gian Tỉnh Lặng / Tự Hồi) đã sẵn sàng thì LUÔN nhắm thú bạn */
+/* boss chọn mục tiêu: ngẫu nhiên đều trong số thú còn sống; riêng Thái Cực Đồ (kỹ năng phòng thủ) đã sẵn sàng thì LUÔN nhắm thú bạn */
 function pickTgBoss(){var b=btS(),L=[],i,n=st.kn;if(!b)return 0;
- if(st.me>0&&n&&(n.k.thaiCuc||n.k.tinhLang||n.k.tuHoi)&&n.cd<=0&&!khoaKn('en')&&!tlOn('en')&&!(n.k.thaiCuc&&tcOf('en')))return 0;
+ if(st.me>0&&n&&n.k.thaiCuc&&n.cd<=0&&!khoaKn('en')&&!tcOf('en'))return 0;
  if(st.me>0)L.push(0);for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)L.push(i);if(!L.length)return 0;
  return L[Math.min(L.length-1,Math.floor((st.rnd?st.rnd():Math.random())*L.length))];}
 function botTxt(i,off,s,c,he){var G=TTGDOI.botPos(i,tmEnv());st.fx.push({x:G.x,y:G.y-100*G.sc-20-(off||0),t:performance.now(),s:s,c:c,he:he});}
@@ -860,12 +861,13 @@ function botTakeSkill(s0,k,i,a,n){var B=btS().a[i];if(!B||B.hp<=0)return;var hs=
  try{d=lcsSk(TTGCS.satThuong({tc:a.tc,pt:B.s.pt,hsKyNang:k.hsTc,hsHe:hs}),a,B.s);}catch(e){d=a.tc;}
  d=botNum(d);B.hp=Math.max(0,B.hp-d);var hf=heFx(k.he);botTxt(i,0,(hf?hf.ten+' ':'')+'-'+d,(hf&&hf.c)||'#ff8a2a',hf?k.he:undefined);if(B.hp<=0)botTxt(i,26,'Gục!','#cfd6e6');
  (k.ev||[]).forEach(function(ev){if(ev.k==='hutMau'&&st.en>0){var h=Math.floor(d*ev.pct/100);if(h>0){st.en=Math.min(st.maxEn,st.en+h);st.fx.push({x:px('en'),y:gyW('en')-135,t:n,s:'+'+h,c:'#3c3'});}}});}
-function bossOnBot(s0,i){var n=st.kn,k=null;if(n&&!n.k.thaiCuc&&!n.k.tinhLang&&!n.k.tuHoi)k=knDecide();
+function bossOnBot(s0,i){var n=st.kn,k=null;if(n&&!n.k.thaiCuc)k=knDecide();
  if(k){st.skRun=true;castSkill(s0,k,i);return knTm(k.id).end+KN_INTRO+tcPadK('en',k);}
  return bossHitBot(s0,i);}
 /* bot i đánh thường lên boss */
 function botNormal(s0,i){var b=btS(),B=b.a[i],m=TTGDOI.botModel(i),dl=atkFxOn()?AT_HIT:0;if(dl)atkStart('me',false,{ab:i,s:zoneOfM(m),sp:m&&m.id});
  var ap=function(){if(st!==s0||st.en<=0||B.hp<=0)return;var a=B.s,z,d,cr=false,hd={he:null,hs:1};
+  if(tcMien('en',performance.now()))return;   /* boss đang giữ Thái Cực Đồ: đòn của bot bị chặn */
   try{z=effT('me');if(TTGCS.heDanhThuong)hd=TTGCS.heDanhThuong(heOf(m),heOf(BATTLE.enemy));if(window.TTGLCS)cr=TTGLCS.chiMang(a);d=TTGCS.satThuong({tc:a.tc,pt:z.pt,hsHe:hd.hs,chiMang:cr?true:undefined});if(cr&&window.TTGLCS)d=TTGLCS.stChiMang(d,a);d=btgDmg(d,'don');}catch(e){d=a.tc*.5;}
   d=botNum(d);var dT=d;if(st.shEn>0){var ab=Math.min(st.shEn,d);st.shEn-=ab;d-=ab;}st.en=Math.max(0,st.en-d);
   var hf=heFx(hd.he),t2=performance.now(),ox=(i-2.5)*20;
@@ -875,6 +877,8 @@ function botNormal(s0,i){var b=btS(),B=b.a[i],m=TTGDOI.botModel(i),dl=atkFxOn()?
 function castBotSkill(s0,i,k){var B=btS().a[i],n0=performance.now(),tm=knTm(k.id);s0.skIn={ten:k.ten,he:k.he,t0:n0,by:'me',bi:i};
  setTimeout(function(){if(st!==s0||!BATTLE||st.en<=0||B.hp<=0){if(st===s0)s0.skIn=null;return;}s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,t0:n1,i:++knSeq,by:'me',ba:i,tm:tm.hit===KN_T_HIT?null:tm};
  setTimeout(function(){if(st!==s0||!BATTLE||B.hp<=0)return;var n=performance.now(),a=B.s,z=effT('me'),hs=TTGCS.heHeSo?TTGCS.heHeSo(k.he,heOf(BATTLE.enemy)):1,d;
+  if(k.tuHoi){var hh=Math.floor(B.max*((k.tuHoi.pct)||10)/100);B.hp=Math.min(B.max,B.hp+hh);botTxt(i,0,'+'+hh,'#6ce57a');return;}
+  if(tcMien('en',n))return;   /* boss đang giữ Thái Cực Đồ: đòn của bot bị chặn */
   try{d=lcsSk(TTGCS.satThuong({tc:a.tc,pt:z.pt,hsKyNang:k.hsTc,hsHe:hs}),a,z);d=btgDmg(d,'kn');}catch(e){d=a.tc;}
   d=botNum(d);knHurt('en',d,n,'#ffd24a',k.he);heTag(hs,'en',n);
   (k.ev||[]).forEach(function(ev){if(ev.k==='hutMau'){var h=Math.floor(d*ev.pct/100);if(h>0){B.hp=Math.min(B.max,B.hp+h);botTxt(i,0,'+'+h,'#3c3');}}
