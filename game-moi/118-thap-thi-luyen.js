@@ -288,11 +288,15 @@ function veTxt(){return 'Vé: <b>'+veTong()+'</b>'+(S.free>0?' (free hôm nay '+
 CFG.doi.nd=[128,350,1322,744];   /* vùng nội dung của khung thap-ban-thuong.png khi lập đội (to hơn vùng mặc định) */
 CFG.doi.nh=[150,748,1300,815];   /* hàng nút */
 CFG.doi.dirNv='game-moi/nhan-vat/';
-CFG.doi.rongGame=232;CFG.doi.dayGame=54;CFG.doi.petLech=35;CFG.doi.nvLech=43;CFG.doi.nvCo=124;   /* sân khấu mỗi ô theo điểm game (như trong trận): rộng, chừa đáy cho bệ, thú lệch phải / nhân vật lệch trái so với tâm bệ, cỡ ô vẽ nhân vật */
+CFG.doi.rongGame=232;CFG.doi.dayGame=54;CFG.doi.petLech=40;CFG.doi.nvLech=60;CFG.doi.nvCo=124;   /* sân khấu mỗi ô theo điểm game (như trong trận): rộng, chừa đáy cho bệ, thú lệch phải / nhân vật lệch trái so với tâm bệ, cỡ ô vẽ nhân vật */
 CFG.doi.botNv=['nam','nu','nam','nu'];   /* bot: dùng dáng mặc định, xen kẽ nam/nữ (thiếu ảnh thì ô tự ẩn nhân vật) */
 var NHA='<svg class="dc-nha" viewBox="0 0 24 24" aria-label="Trưởng nhóm"><path d="M12 2.2 1.6 11.5h3v9.9h5.6v-6.3h3.6v6.3h5.6v-9.9h3L12 2.2z" fill="#ffc41f" stroke="#8a5200" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 4.6 4.2 11.6v1.4L12 6.2l7.8 6.8v-1.4L12 4.6z" fill="#fff0a0" opacity=".75"/></svg>';
+function bgThuSrc(id){   /* nền của ô = nền sảnh/trận của vùng con thú đó (cùng luật bgZoneOf trong index.html: t.nen hoặc t.zone; thú Thần không có nền riêng -> nền vùng người chơi đang ở) */
+  try{var t=root.THU_MOI&&THU_MOI.byId&&THU_MOI.byId[id],z=t&&(t.nen||t.zone);if(!z)return '';
+    if(z==='than'){z='tuyet-nguyen';try{var v=root.TTGDV&&TTGDV.vung?TTGDV.vung():0,zs=THU_MOI.zones,i;for(i=0;i<zs.length;i++)if(zs[i].z===v){z=zs[i].slug;break;}}catch(e){}}
+    return 'game-moi/bg-'+z+'.webp';}catch(e){return '';}}
 function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, model, truong}. model = thú dùng để vẽ ĐÚNG như trong trận (THU_MOI.draw + rune + sen + huy hiệu biến thể) */
-  var r={ten:s.ten,dh:'',nv:'',model:null,truong:!!s.truong},N=root.TTGNHANVAT,g,sk,t,Z,z,th;
+  var r={ten:s.ten,dh:'',nv:'',bg:'',model:null,truong:!!s.truong},N=root.TTGNHANVAT,g,sk,t,Z,z,th;
   if(s.loai==='nguoi'){
     try{var tn=N&&N.ten&&N.ten();if(tn)r.ten=tn;}catch(e){}
     try{if(root.TTGDHDAU&&TTGDHDAU.worn)r.dh=TTGDHDAU.worn()||'';}catch(e){}
@@ -302,10 +306,11 @@ function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, mo
     g=CFG.doi.botNv[(i-1)%CFG.doi.botNv.length]||'nam';r.nv=CFG.doi.dirNv+g+'/mac-dinh-tran-tu-the.png?v=2';
     Z=(root.THU_MOI&&THU_MOI.zones)||[];z=Z.length?Z[((i-1)*3)%Z.length]:null;th=z&&z.thu.filter(function(x){return !x.boss&&x.nen!=='khoi-dau';})[0];
     if(th)r.model={id:th.id,tien:2,bac:'C',taiSinh:0};}
+  if(r.model)r.bg=bgThuSrc(r.model.id);
   return r;}
 function theSlot(s,i){
   var r=hoSo(s,i);DV.push(r);
-  return '<div class="dc'+(r.truong?' tr':'')+(s.loai==='bot'?' bot':'')+'">'+
+  return '<div class="dc'+(r.truong?' tr':'')+(s.loai==='bot'?' bot':'')+'"'+(r.bg?' style="background-image:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 38%,rgba(0,0,0,.2)),url('+esc(r.bg)+')"':'')+'>'+
     (r.truong?NHA:'')+
     '<div class="dc-top">'+
       '<div class="dc-dh">'+(r.dh?'<img src="'+esc(r.dh)+'" alt="" draggable="false">':'')+'</div>'+
@@ -321,7 +326,7 @@ function veSan(cv,r,ts){
   var pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
   var c=cv.getContext('2d'),k=pw/CFG.doi.rongGame,gy=ph/k-CFG.doi.dayGame,bx=CFG.doi.rongGame/2,petX=bx+CFG.doi.petLech,nvX=bx-CFG.doi.nvLech,m=r.model;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pw,ph);c.setTransform(k,0,0,k,0,0);
-  try{if(root.TTGBE)TTGBE.draw(c,ts,{be:[{x:bx,loai:'lon'}],y:gy+3,m:k,bg:null});}catch(e){}   /* bệ đứng giống trong trận */
+  try{if(root.TTGBE)TTGBE.draw(c,ts,{be:[{x:bx,loai:'lon'}],y:gy+3,m:k,bg:anhC(r.bg)});}catch(e){}   /* bệ đứng giống trong trận */
   try{var im=anhC(r.nv);if(im){var kk=CFG.doi.nvCo,iw=im.naturalWidth||512,fy=gy+7;c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(nvX,fy-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,nvX-kk/2,fy+kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
   if(!m||!root.THU_MOI)return;
   try{
@@ -415,7 +420,7 @@ function css(){
   '.tp-pc.dt{justify-content:flex-start;align-items:stretch;text-align:center;gap:'+u+'4);padding:0 '+u+'2);overflow:hidden}',
   '.dt-g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:'+u+'8)}',
   '.dt-ft{flex:none;font-size:'+u+'20);line-height:1.1;opacity:.85;white-space:nowrap}',
-  '.dc{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border:'+u+'3) solid #6b5220;border-radius:'+u+'12);background:linear-gradient(180deg,rgba(40,30,16,.9),rgba(14,10,6,.95));box-shadow:inset 0 0 '+u+'18) rgba(0,0,0,.6);overflow:hidden}',
+  '.dc{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border:'+u+'3) solid #6b5220;border-radius:'+u+'12);background-color:#140e08;background-size:cover;background-position:50% 65%;background-repeat:no-repeat;box-shadow:inset 0 0 '+u+'18) rgba(0,0,0,.6);overflow:hidden}',
   '.dc.tr{border-color:#ffd24a;box-shadow:0 0 '+u+'14) rgba(255,210,74,.65),inset 0 0 '+u+'20) rgba(255,210,74,.28)}',
   '.dc-nha{position:absolute;left:'+u+'5);top:'+u+'5);width:'+u+'42);height:'+u+'42);z-index:3;filter:drop-shadow(0 0 '+u+'6) rgba(255,196,31,.9)) drop-shadow('+u+'1) '+u+'2) 0 #3a2000)}',
   '.dc-top{flex:none;height:'+u+'92);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:'+u+'4);padding:'+u+'4) '+u+'6) '+u+'4)}',
