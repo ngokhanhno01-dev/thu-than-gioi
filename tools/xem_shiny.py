@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Ảnh XEM TRƯỚC Shiny: mỗi loài 1 ảnh, hàng V1/V2/V3, cột = ảnh gốc + N màu ngẫu nhiên.
 Dùng: python3 tools/xem_shiny.py tuyet-nguyen [slug-loai ...] [--seeds 1,2,3,4] [--zoom 3]"""
-import sys, os, json, glob
+import sys, os, json, glob, re
 import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
@@ -21,9 +21,9 @@ def main():
     cfg = json.load(open(os.path.join(root, "tools/shiny", vung + ".json"), encoding="utf-8"))
     os.makedirs(os.path.join(root, "tools/xem-shiny"), exist_ok=True)
     if not loais:
-        loais = sorted({os.path.basename(p)[3:].rsplit("-b", 1)[0] for p in glob.glob(f"{root}/thu-game/{vung}/*-b1-192.png")})
+        loais = sorted({re.sub(r"^\d+-", "", os.path.basename(p)).rsplit("-b", 1)[0] for p in glob.glob(f"{root}/thu-game/{vung}/*-b1-192.png")})
     for slug in loais:
-        files = {b: glob.glob(f"{root}/thu-game/{vung}/*-{slug}-{b}-192.png")[0] for b in ("b1", "b2", "b3")}
+        files = {b: (glob.glob(f"{root}/thu-game/{vung}/*-{slug}-{b}-192.png") or glob.glob(f"{root}/thu-game/{vung}/{slug}-{b}-192.png"))[0] for b in ("b1", "b2", "b3")}
         ims = {b: np.array(Image.open(f).convert("RGBA")) for b, f in files.items()}
         box = {}
         for b, im in ims.items():

@@ -7,7 +7,7 @@
    CÁC VIỆC MODULE NÀY LÀM:
      1) ĐỔI MÀU LÚC CHẠY: port tools/shiny_lib.py sang JS (RNG mulberry32, thứ tự bốc số, mặt nạ mềm, bỏ phiếu 3x3, hue shift theo độ lệch). Cấu hình nhóm màu đọc lười từ shiny-cfg/<slug-vùng>.json;
         thiếu file cấu hình của vùng = vẽ ảnh thường (KHÔNG báo lỗi). Kết quả cache theo (vùng, loài, bậc, bm), giới hạn CFG.cache ảnh, bỏ ảnh dùng lâu nhất.
-     2) TUNG BIẾN THỂ khi tạo thú hoang (bọc TTGTHAMHIEM.createEncounter): tỉ lệ gốc + Pity riêng từng loài. Bắt bằng Châu Đặc Biệt 5/6: tung theo bảng CFG.chau (khiBat).
+     2) TUNG BIẾN THỂ khi nở trứng boss Thần (tungTrung, CFG.trung) và khi tạo thú hoang (bọc TTGTHAMHIEM.createEncounter): tỉ lệ gốc + Pity riêng từng loài. Bắt bằng Châu Đặc Biệt 5/6: tung theo bảng CFG.chau (khiBat).
      3) PITY: đếm theo từng loài, chỉ tăng khi BẮT THÀNH CÔNG (châu thường). Ra loại nào thì bộ đếm loại đó về 0. Lưu localStorage ttg_moi_bt_pity_v1. Hiện bộ đếm góc dưới trái khi chuẩn bị ném bắt (hudHien/hudAn, 62-bat-thu.js gọi).
      4) CHỈ SỐ: bọc TTGCS.tinh, cộng ở bước tính CUỐI (không ghi đè chỉ số đã lưu): Shiny/Both +5% mỗi chỉ số, tốc độ +10%, tối thiểu +1 (làm tròn xuống rồi áp mức tối thiểu). Tất cả ở CFG.chiSo.
      5) LẤP LÁNH: lapLanh(ctx,cx,by,size) gọi từ THU_MOI.draw (51-thu-moi.js) khi thú có bt prismatic/both.
@@ -20,6 +20,7 @@ var D=root.document;
 /* ===== CẤU HÌNH (chỗ chỉnh số) ===== */
 var CFG={
   tiLe:{shiny:0.002,prismatic:0.0045},          /* tỉ lệ gốc khi sinh thú hoang: Shiny 1/500, Prismatic 0,45%. Hai lần tung ĐỘC LẬP */
+  trung:{shiny:0.05,prismatic:0.08},            /* NỞ TRỨNG BOSS THẦN (104-trung-than.js): Shiny 5%, Prismatic 8%, hai lần tung ĐỘC LẬP (cả hai ~0,4%). Trứng đã rất hiếm (rơi 1,5%), KHÔNG tính Pity */
   pity:{shiny:600,prismatic:150},               /* chắc chắn ra sau từng này lần BẮT THÀNH CÔNG cùng loài */
   /* % cộng cho Shiny/Both, TỪNG chỉ số (pct %), min = mức cộng tối thiểu. Làm tròn xuống rồi áp min */
   chiSo:{hp:{pct:5,min:1},tc:{pct:5,min:1},pt:{pct:5,min:1},mm:{pct:5,min:1},td:{pct:10,min:1}},
@@ -28,7 +29,7 @@ var CFG={
   chauTinhPity:false,                           /* false: bắt bằng Châu 5/6 KHÔNG cộng vào Pity (đề xuất). true: tính như châu thường */
   nhan:{shiny:'✦',prismatic:'✧',both:'✦✧'},
   cache:60,                                     /* số ảnh đã đổi màu giữ lại; vượt thì bỏ ảnh dùng lâu nhất */
-  cfgDir:'shiny-cfg/',cfgV:1,                   /* thư mục cấu hình nhóm màu; đổi cfgV khi sửa file json để trình duyệt tải lại */
+  cfgDir:'shiny-cfg/',cfgV:2,                   /* thư mục cấu hình nhóm màu; đổi cfgV khi sửa file json để trình duyệt tải lại */
   khoaPity:'ttg_moi_bt_pity_v1',
   /* hằng số đổi màu: GIỮ NGUYÊN như tools/shiny_lib.py (file shiny-cfg/<vùng>.json có khối "hang" thì khối đó ghi đè) */
   doiMau:{NGUONG_NHAN:0.30,V_VIEN:0.20,ALPHA_MIN:0.5,VOTE_W:0.70,CACH_NHOM:0.15,CACH_GOC:0.12,CUNG_CHU_DAO:[0.78,0.45],SAT_NHUOM:0.30,SAT_NHAN:0.15,THU_LAI:400},
@@ -57,6 +58,12 @@ function tungBt(id,rng){   /* khi tạo thú hoang: {bt,bm}. Ép test > Pity > t
   rng=rng||Math.random;var p=pity(id),sh,pr;
   if(ep){sh=isS(ep);pr=isP(ep);}
   else{sh=p.s>=CFG.pity.shiny||rng()<CFG.tiLe.shiny;pr=p.p>=CFG.pity.prismatic||rng()<CFG.tiLe.prismatic;}
+  var bt=ghep(sh,pr);return {bt:bt,bm:isS(bt)?bocBm():0};
+}
+function tungTrung(){   /* khi NỞ TRỨNG boss Thần: {bt,bm}. Ép test (?bt=) vẫn có tác dụng */
+  var sh,pr;
+  if(ep){sh=isS(ep);pr=isP(ep);}
+  else{sh=Math.random()<CFG.trung.shiny;pr=Math.random()<CFG.trung.prismatic;}
   var bt=ghep(sh,pr);return {bt:bt,bm:isS(bt)?bocBm():0};
 }
 function tungChau(cap){   /* bảng của Châu 5/6, tổng 100 */
@@ -282,6 +289,6 @@ caiChiSo();caiTungThu();nutTest();
 if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
 root.addEventListener('load',function(){caiChiSo();caiTungThu();});
 
-root.TTGBT={CFG:CFG,tungBt:tungBt,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
+root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};
 })(typeof window!=='undefined'?window:globalThis);
