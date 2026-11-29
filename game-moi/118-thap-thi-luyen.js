@@ -361,7 +361,7 @@ function lapDoi(b){   /* slot 1 = bạn (trưởng nhóm), 2-5 = bot. "Vào tr�
    Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
 CFG.doiTran={
   boss:{sc:.85,gyR:.484,w:170,hudY:4},            /* sc = tỉ lệ vẽ boss; gyR = chân boss ở H*gyR; w = bề ngang HUD boss; hudY = cách mép trên */
-  pl:{sc:.5,tren:30,nick:0,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:3,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; tren = chiều cao huy hiệu biến thể trên đầu thú (điểm game, nhân với sc), nick = chỗ chừa cho biệt danh; khung HUD nằm TRÊN cả 2 · dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
+  pl:{sc:.5,tren:30,nick:0,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:21,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; tren = chiều cao huy hiệu biến thể trên đầu thú (điểm game, nhân với sc), nick = chỗ chừa cho biệt danh; khung HUD nằm TRÊN cả 2 · dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
   vs:{rong:52,cao:34},                         /* rong = bề rộng khe cho chữ VS (tự co chữ); cao = chiều cao chữ VS, để đặt VS ngay trên hàng khung của 5 người */
   bot:{c1:'#ffb347',c2:'#c2641a'}                /* màu thanh máu đồng đội */
 };
