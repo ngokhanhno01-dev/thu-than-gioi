@@ -145,7 +145,7 @@ function bat19(id){
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
   S.ve--;luu();dong();toast('Thách đấu '+b.ten,1500);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
-  var r=R;R=null;if(!r)return;
+  var r=R;R=null;bgCb=null;if(!r)return;
   if(!r.dac&&lyDo==='xong'&&r.k+1<=CFG.soTang&&danhSach(r.k+1)&&S.mo<r.k+1)S.mo=r.k+1;
   if(!r.dac&&lyDo==='xong'){var tk=tang(r.k+1);SEL={k:(tk==='mo'||tk==='qua')?r.k+1:r.k,b:null};}   /* mở lại màn Tháp thì đã chọn sẵn tầng kế */
   luu();anBang();tongKet(r,lyDo);}
@@ -156,8 +156,8 @@ function ketTran(thang,hoa,enemy,eb){
   var d=R.ds[R.i];thuong(d,enemy,eb);
   R.thang++;R.i++;
   if(R.i>=R.ds.length){ketThuc('xong');return;}
-  toast('Thắng! Trận '+(R.i+1)+'/'+R.ds.length,CFG.nghiGiua);
-  var r0=R;setTimeout(function(){if(R!==r0)return;if(!vaoTran()){ketThuc('thua');}},CFG.nghiGiua);}   /* không dựng được trận kế: dừng như thua (đã giữ phần thắng) */
+  /* chữ Thắng/Thua của trận đã hiện xong rồi mới tới đây: hiện bảng thưởng, bảng đóng (chạm hoặc 2s) mới vào trận kế */
+  var r0=R;bgCb=function(){if(R!==r0)return;if(!vaoTran()){ketThuc('thua');}};if(!bg||!bg.classList.contains('on'))anBang();}   /* không dựng được trận kế: dừng như thua (đã giữ phần thắng) */
 
 /* ---------- giao diện (Bước 5): ảnh khung game-moi/thap/*.png + tọa độ theo pixel ảnh gốc (CFG.ui). Thiếu ảnh nào thì ảnh đó tự dùng hình dự phòng CSS (class no-nen/no-tang19/no-nut/no-bang/no-ve). ---------- */
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -179,7 +179,7 @@ function dsThuong(T){   /* HTML liệt kê phần thưởng: Tinh Thạch + từ
   for(id in T.it){c=B&&B.CAT&&B.CAT[id];h.push(icon(c&&c.img,T.it[id],c?c.ten:id));}
   return h.join('');}
 var bg=null;
-var bgT=0;
+var bgT=0,bgCb=null;   /* bgCb: việc làm tiếp khi bảng thưởng đóng (vào trận kế) */
 function hienBang(){   /* BẢNG THƯỞNG sau mỗi trận thắng (cộng dồn): khung thap-ban-thuong.png thu nhỏ, hiện GIỮA màn hình; chạm vào là tắt, không chạm thì tự tắt sau CFG.hud.tuTat ms */
   if(!R)return;css();probe();
   if(!bg){bg=document.createElement('div');document.body.appendChild(bg);bg.addEventListener('click',anBang);}
@@ -190,7 +190,7 @@ function hienBang(){   /* BẢNG THƯỞNG sau mỗi trận thắng (cộng dồ
   bg.innerHTML='<div class="tp-hf" style="width:'+w+'px;aspect-ratio:'+tiLe(I)+';--u:'+(w/(B[2]-B[0])).toFixed(4)+'px"><i class="bgi" style="'+cropBg('bang',I)+'"></i>'+
     '<div class="tp-pt" style="'+P(I.tieuDe,B)+'"><span>'+esc(tit)+'</span></div>'+
     '<div class="tp-pc" style="'+P(I.noiDung,B)+'">'+(T.exp?'<p>+'+T.exp+' EXP</p>':'')+(T.tt||Object.keys(T.it).length?'<div class="r">'+dsThuong(T)+'</div>':(T.exp?'':'<p class="sm">Chưa có thưởng</p>'))+'</div></div>';}
-function anBang(){clearTimeout(bgT);if(bg)bg.classList.remove('on');}
+function anBang(){clearTimeout(bgT);var c=bgCb;bgCb=null;if(bg)bg.classList.remove('on');if(c)c();}
 
 /* ---------- popup khung thap-ban-thuong.png (xác nhận mất vé + tổng kết) ---------- */
 var PP=null;
