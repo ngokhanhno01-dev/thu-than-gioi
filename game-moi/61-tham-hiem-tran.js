@@ -14,6 +14,7 @@ function createEncounter(player,rng,opts){
       stats:root.TTGCS.tinh({id:tq.id,lv:270,tien:3,bac:tbac,boss:true,vung:tn.z}),record:tq};}
   var cfg=root.TTGBONG.CFG.tx||{},species=root.TTGCS.loai(player.id),z=species&&species.vung!=null?species.vung:0;
   if(root.TTGDV&&root.TTGDV.vung)z=root.TTGDV.vung();
+  if(opts.thap&&opts.thap.z!=null){z=Number(opts.thap.z)||0;opts=Object.assign({},opts,{chon:{source:'demo',id:opts.thap.id,boss:!!opts.thap.boss}});}   /* [Tháp] (118): ép VÙNG của tầng + ép đúng loài; địch tính cấp/chỉ số theo công thức vùng như thường */
   var demoZone=null,i;for(i=0;i<root.THU_MOI.zones.length;i++)if(root.THU_MOI.zones[i].z===z){demoZone=root.THU_MOI.zones[i];break;}
   var mainZone=null;for(i=0;i<root.TTG_QUAI_MAIN.zones.length;i++){var mz=root.TTG_QUAI_MAIN.zones[i];if((demoZone&&mz.slug===demoZone.slug)||(!demoZone&&Number(mz.soVung)===Number(z)+1)){mainZone=mz;break;}}
   if(!demoZone&&!mainZone)return null;
@@ -44,7 +45,7 @@ function createEncounter(player,rng,opts){
   if(boss)tien=Math.max(1,Math.min(3,Number(cfg.bacBoss)||3));   /* Boss (thú & quái) luôn V3 khi đánh; bắt về theo bacKhiBat (V1) ở 62 */
   var bacCS=root.TTGCS.CFG,bac=typeof root.TTGCS.tungBac==='function'?root.TTGCS.tungBac(rng):(bacCS.bacQuai||'C');
   var stats=root.TTGCS.tinh({id:q.id,lv:lv,tien:tien,bac:bac,boss:boss,vung:z,vai:source==='main'?'canbang':undefined});
-  return {id:q.id,ten:q.ten,source:source,boss:boss,lv:lv,tien:tien,variant:'V'+tien,bac:bac,hienBac:true,vung:z,zoneSlug:zoneSlug,rarity:tier,stats:stats,record:q};
+  return {id:q.id,ten:q.ten,source:source,boss:boss,lv:lv,tien:tien,variant:'V'+tien,bac:bac,hienBac:true,vung:z,zoneSlug:zoneSlug,rarity:tier,stats:stats,record:q,thap:opts.thap?true:undefined};   /* [Tháp] thap:true = địch của Tháp Thí Luyện */
 }
 root.TTGTHAMHIEM={createEncounter:createEncounter};
 })(typeof window!=='undefined'?window:globalThis);

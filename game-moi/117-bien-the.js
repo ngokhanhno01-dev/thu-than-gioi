@@ -111,7 +111,7 @@ function caiTungThu(){   /* bọc TTGTHAMHIEM.createEncounter: tung bt cho thú 
   var g=H.createEncounter,w=function(player,rng,opts){
     var e=g.call(H,player,rng,opts);
     try{
-      if(e&&e.source==='demo'&&!e.than&&!e.bt){
+      if(e&&e.source==='demo'&&!e.than&&!e.bt&&!e.thap){/* [Tháp] địch Tháp không tung biến thể (tránh đốt Pity) */
         var r=tungBt(e.id,typeof rng==='function'?rng:Math.random);
         if(r.bt){e.bt=r.bt;e.bm=r.bm;if(isS(r.bt)&&e.stats)apChiSo(e.stats,r.bt);}
       }
