@@ -37,7 +37,7 @@ def main():
         for r, b in enumerate(("b1", "b2", "b3")):
             nhom = L.lay_nhom(cfg, slug, b)
             for c in range(cols):
-                im = ims[b] if c == 0 else L.doi_mau(ims[b], nhom, L.boc_mau(seeds[c - 1], nhom))
+                im = ims[b] if c == 0 else L.doi_mau(ims[b], nhom, L.mau_co_dinh(cfg, slug) or L.boc_mau(seeds[c - 1], nhom))
                 y0, y1, x0, x1 = box[b]
                 t = Image.fromarray(im[y0:y1, x0:x1]); t = t.resize((t.width * zoom, t.height * zoom), Image.NEAREST)
                 sheet.alpha_composite(t, (c * w + (w - t.width) // 2, 22 + r * h + (h - t.height)))

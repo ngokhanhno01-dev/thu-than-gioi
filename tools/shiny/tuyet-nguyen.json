@@ -1,21 +1,6 @@
 {
- "_ghi_chu": "Cấu hình nhóm màu Shiny vùng Tuyết Nguyên. h/s/v = [min, max, độ mềm]. vai: chinh | gom (gom nốt, đi theo chủ đạo). goc = hue gốc. nhuom = lông trắng nhuộm nhẹ. vung = hình chữ nhật [x0,y0,x1,y1].",
+ "_ghi_chu": "Cấu hình nhóm màu Shiny vùng Tuyết Nguyên. h/s/v = [min, max, độ mềm]. vai: chinh | gom (gom nốt, đi theo chủ đạo). goc = hue gốc. nhuom = lông trắng nhuộm nhẹ. vung = hình chữ nhật [x0,y0,x1,y1]. mau = màu Shiny CỐ ĐỊNH của loài (hue 0..1 cho từng nhóm; kiểu Evomon).",
  "mac_dinh": [
-  {
-   "ten": "long-trang",
-   "vai": "chinh",
-   "nhuom": true,
-   "s": [
-    0,
-    0.36,
-    0.1
-   ],
-   "v": [
-    0.68,
-    1,
-    0.1
-   ]
-  },
   {
    "ten": "ngoc",
    "vai": "chinh",
@@ -56,48 +41,68 @@
     0.92,
     0.08
    ]
-  },
-  {
-   "ten": "xanh-dam",
-   "vai": "gom",
-   "goc": 0.64,
-   "h": [
-    0.5,
-    0.75,
-    0.04
-   ],
-   "v": [
-    0.2,
-    0.45,
-    0.06
-   ]
-  },
-  {
-   "ten": "xanh-khac",
-   "vai": "gom",
-   "goc": 0.6,
-   "h": [
-    0.42,
-    0.78,
-    0.05
-   ],
-   "s": [
-    0.2,
-    1,
-    0.1
-   ]
   }
  ],
  "loai": {
-  "tuyet-cau": {},
-  "tuyet-hung": {},
-  "bang-loc": {},
-  "tuyet-bao": {},
-  "bang-hai": {},
-  "tuyet-cu": {},
-  "bang-duong": {},
-  "bang-linh": {},
-  "bang-nham": {},
-  "bang-son-cu-thu": {}
+  "tuyet-cau": {
+   "mau": {
+    "xanh-vua": 0.92,
+    "ngoc": 0.14
+   }
+  },
+  "tuyet-hung": {
+   "mau": {
+    "xanh-vua": 0.98,
+    "ngoc": 0.12
+   }
+  },
+  "bang-loc": {
+   "mau": {
+    "xanh-vua": 0.33,
+    "ngoc": 0.13
+   }
+  },
+  "tuyet-bao": {
+   "mau": {
+    "xanh-vua": 0.08,
+    "ngoc": 0.78
+   }
+  },
+  "bang-hai": {
+   "mau": {
+    "xanh-vua": 0.35,
+    "ngoc": 0.9
+   }
+  },
+  "tuyet-cu": {
+   "mau": {
+    "xanh-vua": 0.14,
+    "ngoc": 0.0
+   }
+  },
+  "bang-duong": {
+   "mau": {
+    "xanh-vua": 0.85,
+    "ngoc": 0.14
+   }
+  },
+  "bang-linh": {
+   "mau": {
+    "xanh-vua": 0.75,
+    "ngoc": 0.12
+   }
+  },
+  "bang-nham": {
+   "mau": {
+    "xanh-vua": 0.05,
+    "ngoc": 0.15
+   }
+  },
+  "bang-son-cu-thu": {
+   "mau": {
+    "xanh-vua": 0.0,
+    "ngoc": 0.13
+   }
+  }
  }
 }

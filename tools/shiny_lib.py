@@ -118,6 +118,10 @@ def lay_nhom(cfg, slug, bac):
     return nhom
 
 # ---------- bốc màu từ hạt giống ----------
+def mau_co_dinh(cfg, slug):
+    """Màu Shiny CỐ ĐỊNH theo loài (kiểu Evomon): cfg.loai[slug].mau = {tên nhóm: hue đích}, hoặc None."""
+    return cfg.get("loai", {}).get(slug, {}).get("mau")
+
 def boc_mau(seed, nhom):
     """Trả {ten_nhom: hue đích}. Cùng seed + cùng cấu hình luôn ra cùng kết quả."""
     chinh = [n for n in nhom if n.get("vai", "chinh") == "chinh"]
@@ -184,7 +188,9 @@ def doi_mau(img, nhom, dich):
         sel = moi == g
         if not sel.any():
             continue
-        t = dich[n["ten"]]
+        t = dich.get(n["ten"])
+        if t is None:                            # nhóm không có màu đích: giữ nguyên
+            continue
         ww = w[sel]
         if n.get("nhuom"):                       # lông trắng: nhuộm nhẹ, hue đặt thẳng
             h2[sel] = np.where(ww > 0, t, h[sel])

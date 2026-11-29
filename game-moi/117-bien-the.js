@@ -153,6 +153,8 @@ function bocMau(seed,nhom,K){   /* {tên nhóm: hue đích}. Cùng seed + cùng 
   if(!ok){thu.forEach(function(n,j){dich[n.ten]=mod1(dich[chu.ten]+j/Math.max(1,chinh.length));});}   /* dự phòng: rải đều quanh vòng từ màu chủ đạo */
   gom.forEach(function(n){dich[n.ten]=dich[chu.ten];});   /* nhóm gom nốt đi theo nhóm chủ đạo */
   return dich;}
+function mauCoDinh(cfg,slug){   /* màu Shiny CỐ ĐỊNH theo loài: cfg.loai[slug].mau = {tên nhóm: hue đích}; nhóm không ghi thì giữ nguyên màu gốc */
+  var l=cfg.loai&&cfg.loai[slug];return (l&&l.mau)?l.mau:null;}
 function doiMauPixel(id,nhom,dich,W,H,K){   /* id: ImageData, sửa tại chỗ */
   var d=id.data,N=W*H,G=nhom.length,h=new Float32Array(N),s=new Float32Array(N),v=new Float32Array(N),ok=new Uint8Array(N),M=[],g,i,x,y,p,q,c;
   for(g=0;g<G;g++)M.push(new Float32Array(N));
@@ -206,8 +208,8 @@ function doiMau(info,bac,im,b){
   try{
     var W=im.naturalWidth||192,H=im.naturalHeight||192,cv=D.createElement('canvas');cv.width=W;cv.height=H;
     var g=cv.getContext('2d');g.drawImage(im,0,0,W,H);var id=g.getImageData(0,0,W,H);
-    var K=Object.assign({},CFG.doiMau,cfg.hang||{}),nhom=layNhom(cfg,info.slug.replace(/^\d+-/,''),'b'+bac);
-    doiMauPixel(id,nhom,bocMau(b,nhom,K),W,H,K);g.putImageData(id,0,0);
+    var K=Object.assign({},CFG.doiMau,cfg.hang||{}),sl=info.slug.replace(/^\d+-/,''),nhom=layNhom(cfg,sl,'b'+bac);
+    doiMauPixel(id,nhom,mauCoDinh(cfg,sl)||bocMau(b,nhom,K),W,H,K);   /* loài có `mau` (kiểu Evomon): luôn 1 màu cố định theo loài; không có thì bốc theo bm */g.putImageData(id,0,0);
     cat(key,{cv:cv});return cv;
   }catch(x){cat(key,{cv:null});return null;}   /* lỗi (vd canvas bị khóa): nhớ là hỏng, vẽ ảnh thường */
 }
