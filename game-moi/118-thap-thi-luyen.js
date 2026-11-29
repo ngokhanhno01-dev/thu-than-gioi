@@ -302,7 +302,7 @@ function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, mo
   if(s.loai==='nguoi'){
     try{var tn=N&&N.ten&&N.ten();if(tn)r.ten=tn;}catch(e){}
     try{if(root.TTGDHDAU&&TTGDHDAU.worn)r.dh=TTGDHDAU.worn()||'';}catch(e){}
-    try{g=N.gioi();sk=N.skin();if(!N.daMo(g,sk))sk='mac-dinh';r.nv=CFG.doi.dirNv+N.thuMuc(g,sk)+'/'+sk+'-tran-tu-the.png?v=2';}catch(e){}
+    try{g=N.gioi();sk=N.skin();if(!N.daMo(g,sk))sk='mac-dinh';r.nv=CFG.doi.dirNv+N.thuMuc(g,sk)+'/'+sk+'-tran-tu-the.png?v=2';r.nvDef=CFG.doi.dirNv+g+'/mac-dinh-tran-tu-the.png?v=2';}catch(e){}
     try{t=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran();if(t)r.model=t;}catch(e){}
   }else{
     g=CFG.doi.botNv[(i-1)%CFG.doi.botNv.length]||'nam';r.nv=CFG.doi.dirNv+g+'/mac-dinh-tran-tu-the.png?v=2';
@@ -324,6 +324,7 @@ function theSlot(s,i){
 /* VẼ SÂN KHẤU 1 Ô bằng chính các hàm của trận: bệ TTGBE, nhân vật (ảnh tran-tu-the như 84b), thú THU_MOI.draw (màu Shiny + lấp lánh Prismatic),
    vòng rune Rank (TTGRUNE), sen Tái Sinh (TTGSEN), huy hiệu biến thể trên đầu (TTGBT.veHuyHieuDau). Toạ độ theo "điểm game" như index.html (thú cỡ 128). */
 var DV=[],IMGC={};
+function anhNv(r){var im=anhC(r.nv),e=IMGC[r.nv];if(im)return im;if(e&&e.bad&&r.nvDef)return anhC(r.nvDef);return null;}   /* ảnh skin lỗi/không nạp được -> dùng bộ mặc định cùng giới để nhân vật không bị tàn hình */
 function anhC(src){if(!src)return null;var e=IMGC[src];if(!e){e=IMGC[src]={im:new Image(),ok:false};e.im.onload=function(){e.ok=true;};e.im.onerror=function(){e.bad=true;};e.im.src=src;}return e.ok?e.im:null;}
 function veSan(cv,r,ts){
   var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
@@ -331,7 +332,7 @@ function veSan(cv,r,ts){
   var c=cv.getContext('2d'),k=pw/CFG.doi.rongGame,gy=ph/k-CFG.doi.dayGame,bx=CFG.doi.rongGame/2,petX=bx+CFG.doi.petLech,nvX=bx-CFG.doi.nvLech,m=r.model;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pw,ph);c.setTransform(k,0,0,k,0,0);
   try{if(root.TTGBE)TTGBE.draw(c,ts,{be:[{x:bx,loai:'lon'}],y:gy+3,m:k,bg:anhC(r.bg)});}catch(e){}   /* bệ đứng giống trong trận */
-  try{var im=anhC(r.nv);if(im){var kk=CFG.doi.nvCo,iw=im.naturalWidth||512,fy=gy+7;c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(nvX,fy-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,nvX-kk/2,fy+kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
+  try{var im=anhNv(r);if(im){var kk=CFG.doi.nvCo,iw=im.naturalWidth||512,fy=gy+7;c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(nvX,fy-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,nvX-kk/2,fy+kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
   if(!m||!root.THU_MOI)return;
   try{
     var b=m.tien||1,bob=Math.round(Math.sin(ts/380)*2),rk=m.bac||'C',ln=m.taiSinh|0;if(!(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
@@ -360,7 +361,7 @@ function lapDoi(b){   /* slot 1 = bạn (trưởng nhóm), 2-5 = bot. "Vào tr�
    Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
 CFG.doiTran={
   boss:{sc:.85,gyR:.5,w:170,hudY:4},            /* sc = tỉ lệ vẽ boss; gyR = chân boss ở H*gyR; w = bề ngang HUD boss; hudY = cách mép trên */
-  pl:{sc:.5,tren:36,nick:12,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:12,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; tren = chiều cao huy hiệu biến thể trên đầu thú (điểm game, nhân với sc), nick = chỗ chừa cho biệt danh; khung HUD nằm TRÊN cả 2 · dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
+  pl:{sc:.5,tren:30,nick:0,xs:[.1,.3,.5,.7,.9],hudW:140,hudGap:3,petLech:35,nvLech:46,dy:28},   /* sc = tỉ lệ vẽ người+thú; xs = tâm 5 bệ theo bề ngang; petLech/nvLech: thú lệch phải / nhân vật lệch trái so với tâm bệ; tren = chiều cao huy hiệu biến thể trên đầu thú (điểm game, nhân với sc), nick = chỗ chừa cho biệt danh; khung HUD nằm TRÊN cả 2 · dy = hạ cả hàng 5 người xuống bấy nhiêu điểm (tự giới hạn để bệ không tràn đáy màn) */
   vs:{rong:52,cao:34},                         /* rong = bề rộng khe cho chữ VS (tự co chữ); cao = chiều cao chữ VS, để đặt VS ngay trên hàng khung của 5 người */
   bot:{c1:'#ffb347',c2:'#c2641a'}                /* màu thanh máu đồng đội */
 };
@@ -378,7 +379,7 @@ function dBe(c,ts,E){var G=dGeo(E),i;for(i=0;i<5;i++)dPed(c,ts,E,G.bx[i],G.gy.me
 function dChars(c,ts,E){   /* 5 nhân vật (dáng đứng chờ như trong trận) + biệt danh nổi sát đỉnh đầu, vẽ bằng TTGDHDAU.ten y như trận thường (84b-nhan-vat-sanh.js: đỉnh đầu ~.075 ảnh, gap 2); trong trận không hiện danh hiệu */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,im,kk=CFG.doi.nvCo,iw,nx,fy,fs=Math.max(8,kk*.1*sc);
   for(i=0;i<5;i++){r=D5[i];if(!r)continue;nx=G.bx[i]-C.pl.nvLech*sc;fy=G.gy.me-E.lift+7*sc;
-    try{im=anhC(r.nv);if(im){iw=im.naturalWidth||512;c.save();c.translate(nx,fy);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,-kk/2,kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
+    try{im=anhNv(r);if(im){iw=im.naturalWidth||512;c.save();c.translate(nx,fy);c.scale(sc,sc);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,-1,kk*.22,kk*.05,0,0,Math.PI*2);c.fill();c.imageSmoothingEnabled=true;c.drawImage(im,0,0,iw,512,-kk/2,kk*.03-kk,kk*iw/512,kk);c.restore();}}catch(e){}
     try{if(root.TTGDHDAU&&TTGDHDAU.ten)TTGDHDAU.ten(c,nx,fy+sc*(kk*.03-kk*(1-.075)),fs,2*sc,r.ten||'');}catch(e){}}}
 function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
