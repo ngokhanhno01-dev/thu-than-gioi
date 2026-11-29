@@ -5,8 +5,8 @@
    Luật (đã chốt): 18 tầng = 18 vùng (tầng k = vùng z = k-1). Mỗi tầng 10 trận: 9 thú (yếu -> mạnh) + boss vùng ở trận 10.
    Địch theo VÙNG CỦA TẦNG (ép qua TTGTHAMHIEM.createEncounter opts.thap = {z,id,boss}). 1 vé = 1 lần leo, thắng hay thua đều mất vé.
    Thắng đủ 10 trận: mở tầng kế. Thua / Hòa / tắt app = dừng leo, mất vé. Nút Chạy và bắt thú bị tắt trong tháp (index.html).
-   Lưu: localStorage khóa ttg_moi_thap_save (vé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
-   ĐỘI 5 NGƯỜI (30/11, Bước 1 = chỉ dựng KHUNG, chưa nối vào trận): CFG.doi + biến D (5 slot: slot 1 = người chơi, slot 2-5 = bot). Chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
+   Lưu: localStorage khóa ttg_moi_thap_save (vvé + tầng đã mở). Game hiện chưa có tài khoản nên thoát vào lại là mất (tạm), cấu trúc lưu để sẵn nối kho sau.
+   ĐỘI 5 NGƯỜI (30/11): Bước 1 = KHUNG (CFG.doi + biến D: 5 slot, slot 1 = người chơi, slot 2-5 = bot). Bước 2 = NÚT TEST ẨN 'Tháp: Đội 5 người' (cạnh nút +vé) bấm bật/tắt, CHƯA nối vào trận. Chỉ lưu trong bộ nhớ, KHÔNG lưu localStorage. API: TTGTHAP.doi = { bat, tat, dangBat, slot, test }.
    API: window.TTGTHAP = { open, close, ketTran, dangLeo, ve, addVe, tang, CFG }.
    Cổng [Tháp] ở index.html hàm xong(kq): trận có enemy.thap thì gọi TTGTHAP.ketTran(thang, hoa, enemy, eb) và bỏ qua thưởng/phạt thường. */
 (function(root){
@@ -441,5 +441,8 @@ root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ket
 
 /* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
 if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',ten:'Tháp: +'+CFG.veTest+' vé',r:1,rc:0,onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);},
-  icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="6" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><path d="M32 20v24" stroke="#7a4a0b" stroke-width="3" stroke-dasharray="4 3"/></svg>'});}
+  icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="32" rx="6" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><path d="M32 20v24" stroke="#7a4a0b" stroke-width="3" stroke-dasharray="4 3"/></svg>'});
+  /* BƯỚC 2 (đội): nút test ẩn bật/tắt đội 5 người, cạnh nút +vé. Chưa nối vào trận, chỉ bật/tắt cờ và báo toast. */
+  TTGNV.add({id:'thap-doi-test',ten:'Tháp: Đội 5 người',r:1,rc:0,onTap:function(){var b=doiTest();toast(b?'TEST đội: BẬT · '+D.slot.map(function(s){return s.ten;}).join(', '):'TEST đội: TẮT',2600);},
+  icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="20" r="9" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/><circle cx="12" cy="26" r="6" fill="#c9a979" stroke="#7a4a0b" stroke-width="2.5"/><circle cx="52" cy="26" r="6" fill="#c9a979" stroke="#7a4a0b" stroke-width="2.5"/><path d="M16 54c0-10 7-16 16-16s16 6 16 16z" fill="#ffd24a" stroke="#7a4a0b" stroke-width="3"/></svg>'});}
 })(typeof window!=='undefined'?window:globalThis);
