@@ -1,4 +1,5 @@
 /* 118-thap-thi-luyen.js (29/11/2026) - THÁP THÍ LUYỆN, BƯỚC 1 (hạ tầng + luật leo) + BƯỚC 2 (thưởng + bảng cộng dồn) + BƯỚC 3 (tầng 19 Đặc Biệt), giao diện tạm bằng DOM.
+   VÉ RƠI (Bước 4): thắng trận Thám hiểm rơi Vé Tháp theo CFG.veRoi (thường 2%, boss 15%); index.html xong(kq) gọi TTGTHAP.roiVe(enemy). Trận trong Tháp và NPC Boss không rơi vé.
    TẦNG 19 ĐẶC BIỆT: không cần mở khóa, tự chọn 1 trong 3 boss Thần (THU_MOI.than.thu), 1 trận 1 vs 1, tốn 1 vé dù thắng hay thua. Địch dựng bằng createEncounter({than,thap}) (lv 270, V3, máu đầy riêng). Thưởng: EXP + Tinh Thạch + Mảnh của chính con đó (CFG.roiManh.than) + TTGTH.roiThan (Lõi/Châu/Thần Ấn của con đó). KHÔNG rơi trứng, KHÔNG khóa 60 giây, thua không trừ gì.
    THƯỞNG (Bước 2): mỗi trận THẮNG tung thưởng NGAY và cộng thẳng vào Balo/Tinh Thạch/EXP (nên thua giữa chừng hay tắt app vẫn giữ đúng phần đã thắng); bảng cộng dồn chỉ HIỂN THỊ tổng đang có, cuối tầng hiện bảng tổng kết. KHÔNG thưởng Thú Thần Thạch, KHÔNG cộng Danh Vọng / nhiệm vụ tuần.
    Luật (đã chốt): 18 tầng = 18 vùng (tầng k = vùng z = k-1). Mỗi tầng 10 trận: 9 thú (yếu -> mạnh) + boss vùng ở trận 10.
@@ -19,6 +20,7 @@ var CFG={
   roiKhac:{thuong:{da_ngu_sac:3,ve_bao_ho:3},boss:{da_ngu_sac:15,ve_bao_ho:15}},   /* % rơi Đá Ngũ Sắc / Vé Bảo Hộ (mỗi món 1 cái, nhân may mắn như rơi đồ khác). TẠM, chưa có nguồn nào khác nên để nhỏ, chỉnh sau */
   slotHiem:{thuong:1,hiem:3,suthi:4,huyenthoai:5},   /* thứ tự trong vùng (thuTuTrongVung) để TTGLT.roiDo chọn đúng nguyên liệu rèn theo độ hiếm */
   icTT:'game-moi/icon-tien/tt.webp',
+  veRoi:{thuong:2,boss:15},     /* % rơi 1 Vé Tháp khi THẮNG trận Thám hiểm (thường / boss). Chỉnh ở đây */
   zThan:17,                     /* z của nhóm boss Thần (THU_MOI.than.z) */
   veTest:5,                     /* nút test ẩn: +5 vé */
   veDau:0,                      /* vé ban đầu */
@@ -60,6 +62,13 @@ function capTang(k){var b=(k-1)*CFG.capMoiVung;return [b+CFG.dai.thuong[0],b+CFG
 
 /* ---------- vé ---------- */
 function addVe(n){S.ve=Math.max(0,S.ve+(Math.floor(+n)||0));luu();capNhat();return S.ve;}
+/* Gọi từ index.html xong(kq) khi THẮNG trận Thám hiểm (thường, boss thú/quái/Thần). Trả true nếu rơi vé. Trận Tháp và NPC Boss không rơi. */
+function roiVe(enemy){
+  if(!enemy||enemy.thap||enemy.source==='npc')return false;
+  if(Math.random()*100>=(enemy.boss?CFG.veRoi.boss:CFG.veRoi.thuong))return false;
+  addVe(1);
+  try{if(root.TTGDROP&&TTGDROP.show)TTGDROP.show({tieude:'Nhận được',ten:'Vé Tháp',so:1,muc:'A',nguon:'Rơi từ '+(enemy.ten||'trận Thám hiểm')+' · có '+S.ve+' vé',icon:CFG.img.ve,fb:'🎟️',ms:3200});else toast('Nhận 1 Vé Tháp (có '+S.ve+')',2200);}catch(e){}
+  return true;}
 
 /* ---------- thưởng (Bước 2) ---------- */
 function cong(tong,id,q){if(!id||!(q>0))return;tong.it[id]=(tong.it[id]||0)+q;}
@@ -187,7 +196,7 @@ function capNhat(){
 function open(){if(R){toast('Đang leo Tháp');return;}build();isOpen=true;capNhat();root_.classList.add('on');}
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
-root.TTGTHAP={leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return S.ve;},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
+root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return S.ve;},addVe:addVe,tang:tang,danhSach:danhSach,CFG:CFG,
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 
 /* nút test ẩn (hàng test, kiểu 'Lấy đồ TH' ở 75-tien-hoa-thu.js) */
