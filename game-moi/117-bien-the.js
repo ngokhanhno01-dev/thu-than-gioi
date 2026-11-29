@@ -39,7 +39,7 @@ var CFG={
     hatMin:0.5,                          /* V1/V2: vùng hạt co theo thân thú so với V3 CÙNG LOÀI; cỡ hạt không nhỏ hơn hatMin lần cỡ ở V3 */
     thanCao:120,thanRong:120,            /* thân V3 chuẩn (điểm game, cỡ vẽ 128): dùng cho ô giao diện, nơi thú đã được phóng vừa ô */
     leTren:0.3,leBen:0.2},               /* lớp phủ giao diện chừa lề quanh thân thú để hạt không bị cắt */
-  huyHieu:{dir:'game-moi/icon-bt/',v:1},     /* icon SHINY / PRISMATIC (ảnh người dùng gửi 29/11/2026, đã tách nền) */
+  huyHieu:{dir:'game-moi/icon-bt/',v:2},     /* icon SHINY / PRISMATIC (ảnh người dùng gửi 29/11/2026, đã tách nền) */
   hud:{trai:8,duoi:8}                    /* bộ đếm bảo hiểm trong trận: cách mép trái / mép dưới (px màn hình) */
 };
 function isS(bt){return bt==='shiny'||bt==='both';}
@@ -410,8 +410,18 @@ function baoGap(e){   /* thông báo khi vào trận gặp thú hoang biến th�
   try{
     if(!e||!e.bt||!root.TTGDROP)return;
     var th={id:e.id,tien:e.tien||1,bt:e.bt,bm:e.bm};
-    root.TTGDROP.show({tieude:'Phát hiện thú hiếm!',ten:boNhan(e.ten),muc:'SR',nhan:'Thú hoang',nguon:'Bắt được sẽ giữ nguyên biến thể',thu:th,icon:(root.TTGTHU&&TTGTHU.anh&&TTGTHU.anh(th))||'',fb:'✨',ms:4200});
+    root.TTGDROP.show({tieude:'Phát hiện thú hiếm!',ten:boNhan(e.ten),muc:'SR',nhan:'Thú hoang',nguon:'Bắt được sẽ giữ nguyên biến thể',to:1,thu:th,icon:(root.TTGTHU&&TTGTHU.anh&&TTGTHU.anh(th))||'',fb:'✨',ms:4200});
   }catch(x){}
+}
+
+/* ===== MÔ TẢ CHÂU 5/6 trong Túi: ghép thêm tỉ lệ biến thể từ CFG.chau (một nguồn số duy nhất) ===== */
+function moChau(){
+  var C=root.TTGBALO&&TTGBALO.CAT,B=root.TTGBONG;if(!C||!B||!B.idBong)return;
+  Object.keys(CFG.chau).forEach(function(cap){
+    var it=C[B.idBong(+cap)],T=CFG.chau[cap];if(!it)return;
+    var goc=it.__moGoc||(it.__moGoc=it.mo||'');
+    it.mo=goc+' Luôn ra biến thể: Shiny '+T.shiny+'%, Prismatic '+T.prismatic+'%, Both '+T.both+'% (thú hoang đã là biến thể thì giữ nguyên).';
+  });
 }
 
 /* ===== NÚT TEST ẨN: ép thú hoang gặp sau ra biến thể (bấm lại để tắt) ===== */
@@ -433,10 +443,10 @@ function nutTest(){
   });
 }
 
-caiChiSo();caiTungThu();nutTest();
+caiChiSo();caiTungThu();nutTest();moChau();
 napCauHinh();anhHH('shiny');anhHH('prismatic');root.setInterval(nhipNen,250);
-if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
-root.addEventListener('load',function(){caiChiSo();caiTungThu();});
+if(D)D.addEventListener('DOMContentLoaded',function(){caiChiSo();caiTungThu();moChau();});   /* phòng khi TTGCS/TTGTHAMHIEM nạp sau file này */
+root.addEventListener('load',function(){caiChiSo();caiTungThu();moChau();});
 
 root.TTGBT={CFG:CFG,tungBt:tungBt,tungTrung:tungTrung,khiBat:khiBat,apChiSo:apChiSo,nhan:nhan,la:la,doiMau:doiMau,url:url,lapLanh:lapLanh,lapKhung:lapKhung,phu:phu,chiMau:chiMau,chuanBi:chuanBi,huyHieu:huyHieu,anhHH:anhHH,dsHH:dsHH,boNhan:boNhan,baoGap:baoGap,bm:bm,onSan:onSan,pity:pity,hudHien:hudHien,hudAn:hudAn,datEp:datEp,
   tinh:{bocMau:bocMau,layNhom:layNhom,RNG:RNG,doiMauPixel:doiMauPixel}};
