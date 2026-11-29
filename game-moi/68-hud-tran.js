@@ -38,7 +38,7 @@ function barFill(c,b,p,mir,c1,c2,n){
     c.fillStyle='rgba(255,255,255,.28)';c.fillRect(fx,b.y0+n+2,fw,(h-2*n)*.28);}   /* vệt sáng trên */
   c.restore();}
 var RBC={};
-var HUY_CAO=150,HUY_CHONG=14,HUY_LE=60;   /* huy hiệu biến thể (đơn vị ảnh khung): chiều cao, phần chồng lên đáy khung, cách mép trong */
+var HUY_CAO=100,HUY_CHONG=12,HUY_LE=60;   /* huy hiệu biến thể (đơn vị ảnh khung): chiều cao, phần chồng lên đáy khung, cách mép trong */
 /* ảnh chữ Rank neon giống trang Thú Thần: vẽ bằng TTGTHU.badges vào canvas 208x208, nhớ theo rank (SR đổi màu nên vẽ lại ~8 lần/giây). Chưa nạp font thì không nhớ. */
 function rankBadge(rk){if(!rk||!root.TTGTHU||!root.TTGTHU.badges)return null;var fo=!document.fonts||!document.fonts.check||document.fonts.check('40px TTGRank'),now=Date.now(),e=RBC[rk];
   if(e&&(rk!=='SR'||now-e.t<120))return e.c;

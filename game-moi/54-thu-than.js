@@ -120,7 +120,7 @@ var css=[
 '.tt-he span{padding:{5} {14};border-radius:{16};border:{2} solid currentColor;background:rgba(4,12,40,.82);font-family:var(--fh);font-weight:800;font-size:{23};line-height:1.1;white-space:nowrap;text-shadow:0 {1} {3} #000}',
 '.tt-hh{z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:{4};pointer-events:none}',
 '.tt-hh img{width:100%;height:auto;display:block}',
-'.tt .bt-o{position:absolute;right:1%;top:2%;width:36%;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:0}',
+'.tt .bt-o{position:absolute;right:1%;top:2%;width:28%;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:0}',
 '.tt .bt-o img{position:static;width:100%;height:auto;display:block}',
 '.tt-ph{display:flex;align-items:center;justify-content:center;overflow:hidden}',
 '.tt-ph canvas.big{position:relative!important;left:auto!important;top:auto!important;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated}'   /* ghi đè luật chung canvas{position:fixed} của index.html */,
@@ -241,7 +241,7 @@ function build(){
    E.hiem=mk('div','tt-hiem',283,249,160,32);   /* nhãn ĐỘ HIẾM loài: giữa mép trên ô ảnh thú */
   E.ph=mk('div','tt-ph',194,284,338,285);
   E.he=mk('div','tt-he',196,288,120,96);   /* HỆ của loài (1-2 hệ): góc trên trái ô ảnh thú */
-  E.hh=mk('div','tt-hh',420,286,112,170);   /* huy hiệu SHINY / PRISMATIC: góc trên phải ô ảnh thú */   /* thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
+  E.hh=mk('div','tt-hh',458,288,74,120);   /* huy hiệu SHINY / PRISMATIC: góc trên phải ô ảnh thú */   /* thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
   /* nút TIẾN HÓA (trước là TRANG BỊ): vùng bấm trong suốt đè lên tấm vàng "Tiến Hóa" vẽ sẵn dưới ô ảnh thú (x209-522,y575-632). Bấm = mở khung Tiến Hóa Thú (72-khung-ren-cuong-hoa.js). Khung Trang bị vẫn mở được từ nút Trang bị ở hàng nút dưới. */
   var eq=mk('button','tt-eq',215,578,300,52);eq.type='button';eq.setAttribute('aria-label','Tiến Hóa');
   eq.addEventListener('click',function(){if(window.TTGKH)TTGKH.open('th');else toast('Sắp có');});
@@ -512,7 +512,7 @@ function moTha(t){
    mn=(window.TTGTH&&TTGTH.tenManh)?TTGTH.tenManh(t.id):'',   /* tên Mảnh của loài này ('' nếu loài chưa có item Mảnh) */
    mh=mn?'<br>Thả sẽ nhận <b>1 '+esc(mn)+'</b> (dùng để tiến hóa).':'';
   if(window.TTGTBAO){
-    var tit='Bạn chắc chắn muốn thả <b>'+esc(window.TTGBT?TTGBT.boNhan(tenThu(t)):tenThu(t))+'</b> '+(window.TTGBT?TTGBT.huyHieu(t.bt,'1.7em'):'')+' <span style="color:#fff3c4">Lv.'+lv+' · V'+tien+' · Rank</span> '+TTGTBAO.rankHtml(rk)+'?';
+    var tit='Bạn chắc chắn muốn thả <b>'+esc(window.TTGBT?TTGBT.boNhan(tenThu(t)):tenThu(t))+'</b> '+(window.TTGBT?TTGBT.huyHieu(t.bt,'1.2em'):'')+' <span style="color:#fff3c4">Lv.'+lv+' · V'+tien+' · Rank</span> '+TTGTBAO.rankHtml(rk)+'?';
     var txt='Thú sẽ rời khỏi kho và không lấy lại được. Sách kỹ năng đang gắn (nếu có) được trả về Túi Trữ Vật.'+mh+'<br><span class="'+(cb[0]?'tbo-w'+(cb[0]==='r'?' r':''):'')+'">'+cb[1]+'</span>';
     var body=TTGTBAO.info({bac:t.bac,ts:true,icon:(a?'<canvas class="pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'?')+TTGTBAO.corner(rk),title:tit,tc:'y',text:txt},
      [{t:'Thả',cls:'d',cb:function(){tha(t.uid);}},{t:'Hủy',cb:function(){hidePop();}}]);
