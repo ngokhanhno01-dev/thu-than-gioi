@@ -410,7 +410,7 @@ function baoGap(e){   /* thông báo khi vào trận gặp thú hoang biến th�
   try{
     if(!e||!e.bt||!root.TTGDROP)return;
     var th={id:e.id,tien:e.tien||1,bt:e.bt,bm:e.bm};
-    root.TTGDROP.show({tieude:'Đã phát hiện biến thể hiếm',hhHd:1,ten:boNhan(e.ten),muc:'SR',nguon:'Bắt được sẽ giữ nguyên biến thể',to:1,thu:th,icon:(root.TTGTHU&&TTGTHU.anh&&TTGTHU.anh(th))||'',fb:'✨',ms:4200});
+    root.TTGDROP.show({tieude:e.bt==='both'?'Đã phát hiện biến thể siêu hiếm':'Đã phát hiện biến thể hiếm',hhHd:1,ten:boNhan(e.ten),muc:'SR',nguon:'Bắt được sẽ giữ nguyên biến thể',to:1,thu:th,icon:(root.TTGTHU&&TTGTHU.anh&&TTGTHU.anh(th))||'',fb:'✨',ms:4200});
   }catch(x){}
 }
 

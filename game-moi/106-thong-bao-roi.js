@@ -153,8 +153,8 @@
     var ico = iconNode(o.icon, o.fb, o.to); el.appendChild(ico);
     if (o.thu && root.TTGBT && ico.querySelector('img')) root.TTGBT.phu(ico.querySelector('img'), o.thu);
     var tx = D.createElement('div'); tx.className = 'tdr-tx';
-    var hhHd = o.hhHd && hh(o, '28px');   /* o.hhHd: huy hiệu Shiny/Prismatic nằm ngay trên dòng tiêu đề, thay cho nhãn (thông báo gặp biến thể) */
-    tx.innerHTML = '<div class="tdr-hd"><span>' + esc(o.tieude || 'Nhận được') + '</span>' + (hhHd ? '<span style="line-height:0;display:inline-flex;align-items:center">' + hhHd + '</span>' : '<span class="tdr-tag">' + esc(o.nhan || m.nhan) + '</span>') + '</div>' +
+    var hhHd = o.hhHd && hh(o, o.thu.bt === 'both' ? '24px' : '28px');   /* both: 2 huy hiệu, nhỏ hơn chút để vừa 1 dòng */   /* o.hhHd: huy hiệu Shiny/Prismatic nằm ngay trên dòng tiêu đề, thay cho nhãn (thông báo gặp biến thể) */
+    tx.innerHTML = '<div class="tdr-hd"><span' + (hhHd ? ' style="white-space:nowrap"' : '') + '>' + esc(o.tieude || 'Nhận được') + '</span>' + (hhHd ? '<span style="line-height:0;display:inline-flex;align-items:center">' + hhHd + '</span>' : '<span class="tdr-tag">' + esc(o.nhan || m.nhan) + '</span>') + '</div>' +
       '<div class="tdr-nm' + (m.rb ? ' rbt' : '') + '">' + esc(hhTen(o)) + '</div>' + (!hhHd && hh(o, '20px') ? '<div style="line-height:0;margin:2px 0">' + hh(o, '20px') + '</div>' : '') +
       (o.nguon ? '<div class="tdr-sb">' + esc(o.nguon) + '</div>' : '');
     el.appendChild(tx);
