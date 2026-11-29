@@ -38,6 +38,7 @@ function barFill(c,b,p,mir,c1,c2,n){
     c.fillStyle='rgba(255,255,255,.28)';c.fillRect(fx,b.y0+n+2,fw,(h-2*n)*.28);}   /* vệt sáng trên */
   c.restore();}
 var RBC={};
+var HUY_CAO=150,HUY_CHONG=14,HUY_LE=60;   /* huy hiệu biến thể (đơn vị ảnh khung): chiều cao, phần chồng lên đáy khung, cách mép trong */
 /* ảnh chữ Rank neon giống trang Thú Thần: vẽ bằng TTGTHU.badges vào canvas 208x208, nhớ theo rank (SR đổi màu nên vẽ lại ~8 lần/giây). Chưa nạp font thì không nhớ. */
 function rankBadge(rk){if(!rk||!root.TTGTHU||!root.TTGTHU.badges)return null;var fo=!document.fonts||!document.fonts.check||document.fonts.check('40px TTGRank'),now=Date.now(),e=RBC[rk];
   if(e&&(rk!=='SR'||now-e.t<120))return e.c;
@@ -63,6 +64,8 @@ function draw(ctx,o){
   fit(ctx,rt,cx,G.cy+4,225,190,90,'{S}px TTGRank,"Kaushan Script",cursive',rt==='SR'?'#ffd1f6':cl[1],'rgba(0,6,30,.9)',12);
   ctx.shadowBlur=0;ctx.restore();}
   /* TÊN + BẬC */
+  if(o.bt&&root.TTGBT){   /* huy hiệu SHINY / PRISMATIC: ngay dưới khung máu, phía giữa màn hình */
+    var bx=IW-HUY_LE,bh=HUY_CAO;root.TTGBT.dsHH(o.bt).slice().reverse().forEach(function(k){var im=root.TTGBT.anhHH(k);if(!im)return;var bw=bh*im.naturalWidth/im.naturalHeight;bx-=bw;ctx.drawImage(im,m?IW-bx-bw:bx,IH-HUY_CHONG,bw,bh);bx-=8;});}
   fit(ctx,o.name||'',X((G.name.x0+G.name.x1)/2),G.name.y+(F?10:0),G.name.x1-G.name.x0,56,34,'bold {S}px '+FS,NC[0],NC[1],8);
   if(!o.anBac)fit(ctx,'V'+(o.bac||1),X(G.bac.x),G.bac.y+(F?10:0),G.bac.w,56,38,'bold {S}px '+FS,NC[2],NC[3],8);
   /* ĐỘ HIẾM loài (Thường/Hiếm/Sử Thi/Huyền Thoại/Truyền Thuyết): đặt ở ô tối cuối thanh Khiên; luôn phủ nền ô này để xóa dấu + cũ */
@@ -94,5 +97,5 @@ function draw(ctx,o){
     if(he.length===1)fit(ctx,HT[he[0]]||HE_TEN[he[0]]||he[0],hcx,hcy,hw2,40,24,'bold {S}px sans-serif',heC(he[0]),heV(he[0]),6);
     else he.forEach(function(k,i){fit(ctx,HT[k]||HE_TEN[k]||k,hcx,hcy+(i?15:-15),hw2,28,18,'bold {S}px sans-serif',heC(k),heV(k),5);});}
   ctx.restore();return true;}
-root.TTGHUD={draw:draw,ratio:IH/IW,G:G,ready:function(){return ok;}};
+root.TTGHUD={heMau:heC,draw:draw,ratio:IH/IW,G:G,ready:function(){return ok;}};
 })(typeof window!=='undefined'?window:globalThis);

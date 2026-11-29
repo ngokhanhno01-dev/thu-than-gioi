@@ -116,6 +116,12 @@ var css=[
 /* TRÁI: tên + ảnh thú */
 '.tt-nm{display:flex;align-items:center;justify-content:center;gap:{10};padding:0 {30};font-family:var(--fh);font-weight:800;font-size:{34};line-height:1;white-space:nowrap;overflow:hidden;color:#3b2406;text-shadow:0 {1} 0 rgba(255,246,200,.7)}',
 '.tt-nm i{font-style:normal;font-size:{30};color:#7a1f10}',
+'.tt-he{z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:{6};pointer-events:none}',
+'.tt-he span{padding:{5} {14};border-radius:{16};border:{2} solid currentColor;background:rgba(4,12,40,.82);font-family:var(--fh);font-weight:800;font-size:{23};line-height:1.1;white-space:nowrap;text-shadow:0 {1} {3} #000}',
+'.tt-hh{z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:{4};pointer-events:none}',
+'.tt-hh img{width:100%;height:auto;display:block}',
+'.tt .bt-o{position:absolute;right:2%;top:3%;width:54%;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px}',
+'.tt .bt-o img{position:static;width:100%;height:auto;display:block}',
 '.tt-ph{display:flex;align-items:center;justify-content:center;overflow:hidden}',
 '.tt-ph canvas.big{position:relative!important;left:auto!important;top:auto!important;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated}'   /* ghi đè luật chung canvas{position:fixed} của index.html */,
 '.tt-ph img{width:{'+ANH_THU+'};height:{'+ANH_THU+'};object-fit:contain;filter:drop-shadow(0 {6} {10} rgba(0,0,0,.55));-webkit-user-drag:none;user-select:none}',
@@ -233,7 +239,9 @@ function build(){
   /* --- TRÁI: thanh vàng tên + bậc (x164-566,y176-229), ảnh thú trong ô lớn (x168-558,y241-570) --- */
   E.nm=mk('div','tt-nm',200,181,330,44);
    E.hiem=mk('div','tt-hiem',283,249,160,32);   /* nhãn ĐỘ HIẾM loài: giữa mép trên ô ảnh thú */
-  E.ph=mk('div','tt-ph',194,284,338,285);   /* thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
+  E.ph=mk('div','tt-ph',194,284,338,285);
+  E.he=mk('div','tt-he',196,288,120,96);   /* HỆ của loài (1-2 hệ): góc trên trái ô ảnh thú */
+  E.hh=mk('div','tt-hh',420,286,112,170);   /* huy hiệu SHINY / PRISMATIC: góc trên phải ô ảnh thú */   /* thu nhỏ ~13%, hạ đỉnh xuống dưới nhãn độ hiếm (nhãn y 249..281), giữ nguyên tâm ngang và mép dưới */
   /* nút TIẾN HÓA (trước là TRANG BỊ): vùng bấm trong suốt đè lên tấm vàng "Tiến Hóa" vẽ sẵn dưới ô ảnh thú (x209-522,y575-632). Bấm = mở khung Tiến Hóa Thú (72-khung-ren-cuong-hoa.js). Khung Trang bị vẫn mở được từ nút Trang bị ở hàng nút dưới. */
   var eq=mk('button','tt-eq',215,578,300,52);eq.type='button';eq.setAttribute('aria-label','Tiến Hóa');
   eq.addEventListener('click',function(){if(window.TTGKH)TTGKH.open('th');else toast('Sắp có');});
@@ -323,7 +331,7 @@ function renderGrid(){
     var t=thus[row0*4+i],c=E.cells[i];
     if(t){
       var a=anhThu(t);
-      var th=window.TTGCS&&TTGCS.doHiem&&TTGCS.doHiem(t.id)==='than';c.classList.toggle('than',!!th);c.innerHTML=(window.TTGTBAO&&t.bac?TTGTBAO.fx(t.bac,th?2:4):'')+(a?'<canvas class="pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'')+'<span class="b'+(t.bac==='SR'?' sr':'')+'" style="--rc:'+RKC[RKC[t.bac]?t.bac:'C'][0]+';--rl:'+RKC[RKC[t.bac]?t.bac:'C'][1]+'">'+(RKC[t.bac]?t.bac:'C')+'</span>'+(t.uid===rt?'<span class="rt">Ra trận</span>':'');
+      var th=window.TTGCS&&TTGCS.doHiem&&TTGCS.doHiem(t.id)==='than';c.classList.toggle('than',!!th);c.innerHTML=(window.TTGTBAO&&t.bac?TTGTBAO.fx(t.bac,th?2:4):'')+(a?'<canvas class="pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'')+'<span class="b'+(t.bac==='SR'?' sr':'')+'" style="--rc:'+RKC[RKC[t.bac]?t.bac:'C'][0]+';--rl:'+RKC[RKC[t.bac]?t.bac:'C'][1]+'">'+(RKC[t.bac]?t.bac:'C')+'</span>'+(t.uid===rt?'<span class="rt">Ra trận</span>':'')+(t.bt&&window.TTGBT?'<span class="bt-o">'+TTGBT.huyHieu(t.bt,'auto').replace(/ style="[^"]*"/g,'')+'</span>':'');
       var pc=c.querySelector('canvas.pc');if(pc){pcPaint(pc);if(window.TTGBT)TTGBT.phu(pc,t);}
       c.setAttribute('aria-label',tenThu(t));c.style.pointerEvents='';
     }else{c.classList.remove('than');c.innerHTML='';c.removeAttribute('aria-label');c.style.pointerEvents='none';}
@@ -358,11 +366,12 @@ function bigPaint(cv,u){
 }
 function renderLeft(){
   var t=byUid(sel);
-  if(t){E.nm.textContent=tenThu(t);   /* khung vàng chỉ hiện tên */
+  if(t){E.nm.textContent=window.TTGBT?TTGBT.boNhan(tenThu(t)):tenThu(t);   /* khung vàng chỉ hiện tên */
     var a=anhThu(t);E.ph.innerHTML=a?'<canvas class="big" width="780" height="658" data-u="'+esc(a)+'" aria-label="'+esc(tenThu(t))+'"></canvas>':'';var bc=E.ph.querySelector('canvas.big');if(bc){bigPaint(bc,a);if(window.TTGBT)TTGBT.phu(bc,t);}}
   else{E.nm.textContent='Chưa Có Thú';E.ph.innerHTML='<div class="tt-emp">Chưa có thú nào<br>Bắt thú để cất vào đây</div>';}
   renderBadges(t);
   renderHiem(t);
+  renderHe(t);
 }
 /* 3 ô tròn: Lv / Bậc / Rank. VẼ BẰNG CANVAS và căn giữa theo khung NÉT CHỮ thật (actualBoundingBox) nên chữ nghiêng/bút lông vẫn nằm giữa vòng.
    Rank thiếu thì coi là C. Màu neon: [màu phát sáng, màu lõi]. SR (cực hiếm): chữ tô gradient cầu vồng (rb:true). */
@@ -385,6 +394,12 @@ function ocDraw(cv,items,gap){
     g.shadowColor='transparent';g.shadowBlur=0;
     g.strokeStyle=cf;g.lineWidth=it.lw2||3;g.strokeText(it.t,x,base);g.fillStyle=cf;g.fillText(it.t,x,base);   /* lõi: stroke cùng màu làm nét bút đậm hơn */
     y+=bx.a+bx.d+gap;}
+}
+var HE_THAN={th1:['khonggian'],th2:['thoigian'],th3:['vocuc']};
+function heCua(t){var l=window.TTGCS&&TTGCS.loai?TTGCS.loai(t.id):null,b=info(t);if(l&&l.he&&l.he.length)return l.he;if(HE_THAN[t.id])return HE_THAN[t.id];var h=b&&window.TTGCS&&TTGCS.HE_VUNG&&TTGCS.HE_VUNG[b.z];return h?[].concat(h):[];}
+function renderHe(t){   /* hệ + huy hiệu biến thể ở ô ảnh thú */
+  if(E.he){var T=(window.TTGCS&&TTGCS.HE_TEN)||{};E.he.innerHTML=t?heCua(t).slice(0,2).map(function(k){var m=(window.TTGHUD&&TTGHUD.heMau&&TTGHUD.heMau(k))||'#fff';return '<span style="color:'+m+'">'+esc(T[k]||k)+'</span>';}).join(''):'';}
+  if(E.hh)E.hh.innerHTML=t&&window.TTGBT?TTGBT.huyHieu(t.bt,'auto').replace(/ style="[^"]*"/g,''):'';
 }
 function renderHiem(t){if(!E.hiem)return;var h=t&&window.TTGCS&&TTGCS.hiemInfo?TTGCS.hiemInfo(t.id):null;E.hiem.style.display=h?'flex':'none';if(h){E.hiem.textContent=h.ten;E.hiem.style.color=h.mau;E.hiem.classList.toggle('ttg-cau',!!h.cau);}}
 function renderBadges(t){if(E.oc)drawBadges(E.oc,t);}
@@ -497,7 +512,7 @@ function moTha(t){
    mn=(window.TTGTH&&TTGTH.tenManh)?TTGTH.tenManh(t.id):'',   /* tên Mảnh của loài này ('' nếu loài chưa có item Mảnh) */
    mh=mn?'<br>Thả sẽ nhận <b>1 '+esc(mn)+'</b> (dùng để tiến hóa).':'';
   if(window.TTGTBAO){
-    var tit='Bạn chắc chắn muốn thả <b>'+esc(tenThu(t))+'</b> <span style="color:#fff3c4">Lv.'+lv+' · V'+tien+' · Rank</span> '+TTGTBAO.rankHtml(rk)+'?';
+    var tit='Bạn chắc chắn muốn thả <b>'+esc(window.TTGBT?TTGBT.boNhan(tenThu(t)):tenThu(t))+'</b> '+(window.TTGBT?TTGBT.huyHieu(t.bt,'1.7em'):'')+' <span style="color:#fff3c4">Lv.'+lv+' · V'+tien+' · Rank</span> '+TTGTBAO.rankHtml(rk)+'?';
     var txt='Thú sẽ rời khỏi kho và không lấy lại được. Sách kỹ năng đang gắn (nếu có) được trả về Túi Trữ Vật.'+mh+'<br><span class="'+(cb[0]?'tbo-w'+(cb[0]==='r'?' r':''):'')+'">'+cb[1]+'</span>';
     var body=TTGTBAO.info({bac:t.bac,ts:true,icon:(a?'<canvas class="pc" width="192" height="192" data-u="'+esc(a)+'"></canvas>':'?')+TTGTBAO.corner(rk),title:tit,tc:'y',text:txt},
      [{t:'Thả',cls:'d',cb:function(){tha(t.uid);}},{t:'Hủy',cb:function(){hidePop();}}]);

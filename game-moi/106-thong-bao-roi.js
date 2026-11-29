@@ -124,6 +124,8 @@
     th2: { f: 'chuc-long', r: 720 / 300, rgb: '255,215,106', ic: [0.09, 0.311, 0.18, 0.431], tx: [0.305, 0.311, 0.614, 0.419] },
     th3: { f: 'vo-cuc', r: 1899 / 590, rgb: '109,255,192', ic: [0.096, 0.195, 0.2, 0.619], tx: [0.346, 0.271, 0.571, 0.551] }
   };
+  function hh(o, cao) { return o.thu && o.thu.bt && root.TTGBT ? root.TTGBT.huyHieu(o.thu.bt, cao) : ''; }   /* huy hiệu Shiny / Prismatic */
+  function hhTen(o) { var t = o.ten || ''; return hh(o, '1em') ? root.TTGBT.boNhan(t) : t; }
   function showNo(o, k) {
     ensure();
     var el = D.createElement('div'), pc = function (a) { return 'left:' + (a[0] * 100) + '%;top:' + (a[1] * 100) + '%;width:' + (a[2] * 100) + '%;height:' + (a[3] * 100) + '%'; };
@@ -132,7 +134,7 @@
     var ic = D.createElement('div'); ic.className = 'tdn-ic'; ic.style.cssText = pc(k.ic);
     if (o.icon) { var im = new Image(); im.alt = ''; im.src = o.icon; ic.appendChild(im); cropAnh(o.icon, function (u) { im.src = u; }); if (o.thu && root.TTGBT) root.TTGBT.phu(im, o.thu); }
     var tx = D.createElement('div'); tx.className = 'tdn-tx'; tx.style.cssText = pc(k.tx);
-    tx.innerHTML = '<div class="tdn-hd"><span>' + esc(o.tieude || 'Trứng nở!') + '</span><span class="tdn-tag">' + esc(o.nhan || '') + '</span></div><div class="tdn-nm">' + esc(o.ten || '') + '</div>' + (o.nguon ? '<div class="tdn-sb">' + esc(o.nguon) + '</div>' : '');
+    tx.innerHTML = '<div class="tdn-hd"><span>' + esc(o.tieude || 'Trứng nở!') + '</span><span class="tdn-tag">' + esc(o.nhan || '') + '</span></div><div class="tdn-nm">' + esc(hhTen(o)) + hh(o, '1.8em') + '</div>' + (o.nguon ? '<div class="tdn-sb">' + esc(o.nguon) + '</div>' : '');
     el.appendChild(ic); el.appendChild(tx); box.appendChild(el);
     while (box.children.length > MAXV) box.removeChild(box.firstChild);
     setTimeout(function () { remove(el); }, o.ms || 3600);
@@ -150,7 +152,7 @@
     if (o.thu && root.TTGBT && ico.querySelector('img')) root.TTGBT.phu(ico.querySelector('img'), o.thu);
     var tx = D.createElement('div'); tx.className = 'tdr-tx';
     tx.innerHTML = '<div class="tdr-hd"><span>' + esc(o.tieude || 'Nhận được') + '</span><span class="tdr-tag">' + esc(o.nhan || m.nhan) + '</span></div>' +
-      '<div class="tdr-nm' + (m.rb ? ' rbt' : '') + '">' + esc(o.ten || '') + '</div>' +
+      '<div class="tdr-nm' + (m.rb ? ' rbt' : '') + '">' + esc(hhTen(o)) + '</div>' + (hh(o, '30px') ? '<div style="line-height:0;margin:2px 0">' + hh(o, '30px') + '</div>' : '') +
       (o.nguon ? '<div class="tdr-sb">' + esc(o.nguon) + '</div>' : '');
     el.appendChild(tx);
     if (o.so != null && +o.so > 1) { var sl = D.createElement('div'); sl.className = 'tdr-sl'; sl.textContent = 'x' + o.so; el.appendChild(sl); }
