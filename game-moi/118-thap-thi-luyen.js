@@ -188,6 +188,7 @@ function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
 function ketTran(thang,hoa,enemy,eb,thoat){   /* thoat(): index.html trả cảnh về sảnh. Giữ nguyên cảnh trận (chữ Thắng/Thua) cho tới khi bảng thưởng đóng rồi mới thoat + vào trận kế, KHÔNG qua sảnh */
   thoat=thoat||function(){};
   if(!R){thoat();return;}
+  if(R.doi)R.tong.bxh=bxhHtml();   /* bảng sát thương chốt lúc hết trận (chỉ để xem; thưởng không phụ thuộc) */
   if(!thang){thoat();ketThuc('thua');return;}
   var d=R.ds[R.i];thuong(d,enemy,eb);
   R.thang++;R.i++;
@@ -386,6 +387,18 @@ function dBotStat(i,ps){   /* chỉ số THẬT của thú bot i (cùng công th
   try{if(T&&T.tinh){var x=T.tinh({id:m.id,lv:r.lv||1,tien:m.tien||1,bac:m.bac||'C',boss:false},{mod:[]});if(x&&x.hp>0&&x.tc>0)return(r.st=x);}}catch(e){}
   return ps?(r.st=Object.assign({},ps)):null;}
 function dBotPos(i,E){var G=dGeo(E),C=CFG.doiTran;return{x:Math.round(G.bx[i]+C.pl.petLech*G.sc.me),y:G.gy.me-E.lift,sc:G.sc.me};}
+/* ---------- BẢNG SÁT THƯƠNG (góc trên phải trận đội): tổng sát thương mỗi người đã gây lên boss; thưởng KHÔNG dựa vào bảng này (ai cũng như ai, theo vận may) ---------- */
+var DMG=null;
+function dSetDmg(a){DMG=a;}
+function dBxh(){var D5=dSlots(),r=[],i,x;if(!DMG)return r;for(i=0;i<5;i++){x=D5[i];r.push({i:i,ten:(x&&x.ten)||('Bot '+i),d:DMG[i]||0});}r.sort(function(a,b){return b.d-a.d;});return r;}
+function sNum(n){n=Math.round(n||0);return n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n);}
+function dDmg(c,ts,E){var L=dBxh();if(!L.length)return;var pw=128,rh=12,ph=16+L.length*rh,x=E.W-E.I.r-pw-4,y=4,mx=Math.max(1,L[0].d),i,r,yy,bw;
+  c.save();c.fillStyle='rgba(6,10,30,.72)';c.strokeStyle='rgba(140,170,255,.55)';c.lineWidth=1;c.beginPath();c.rect(x,y,pw,ph);c.fill();c.stroke();
+  c.font='700 8px "Noto Serif",Georgia,serif';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#ffe9a0';c.fillText('Sát thương',x+5,y+8);
+  for(i=0;i<L.length;i++){r=L[i];yy=y+16+i*rh;bw=Math.round((pw-8)*r.d/mx);c.fillStyle=r.i===0?'rgba(255,200,80,.30)':'rgba(120,160,255,.22)';c.fillRect(x+4,yy+1,bw,rh-2);
+   c.font='600 7.5px "Noto Serif",Georgia,serif';c.fillStyle=r.i===0?'#ffe08a':'#dbe8ff';c.textAlign='left';c.fillText((i+1)+'. '+(r.ten.length>9?r.ten.slice(0,9)+'…':r.ten),x+6,yy+rh/2);c.textAlign='right';c.fillText(sNum(r.d),x+pw-5,yy+rh/2);}
+  c.restore();}
+function bxhHtml(){var L=dBxh();if(!L.length)return '';return '<p class="sm">Bảng sát thương</p>'+L.map(function(r,i){return '<p class="sm">'+(i+1)+'. '+esc(r.ten)+' — '+sNum(r.d)+'</p>';}).join('');}
 function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
   for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;var BB=E.B&&E.B[i],dead=BB&&BB.hp<=0,bfx=E.bf?E.bf(i,ts):null;if(dead)bob=0;if(bfx){x+=bfx.dx;y+=bfx.dy;}
@@ -409,7 +422,7 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
       var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:BB?BB.shMe:0,shMax:BB?BB.shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
 function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
-root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,botStat:dBotStat,botPos:dBotPos,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
+root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,setDmg:dSetDmg,drawDmg:dDmg,botStat:dBotStat,botPos:dBotPos,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
 
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
@@ -423,7 +436,7 @@ function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua: t
   var T=r.tong,tit=r.dac?(lyDo==='xong'?'Đã hạ '+r.ds[0].ten+'!':'Thua '+r.ds[0].ten):(lyDo==='xong'?'Hoàn thành tầng '+r.k+'!':'Dừng ở trận '+(r.i+1)+'/'+r.ds.length);
   var has=T.exp||T.tt||Object.keys(T.it).length;
   popup({tit:tit,html:(lyDo==='xong'&&!r.dac&&S.mo>r.k?'<p class="big">Mở tầng '+S.mo+'</p>':'')+
-    (has?'<p>Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</p><div class="r">'+dsThuong(T)+'</div>':'<p>Chưa nhận được gì</p>'),
+    (T.bxh||'')+(has?'<p>Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</p><div class="r">'+dsThuong(T)+'</div>':'<p>Chưa nhận được gì</p>'),
     nut:[{t:'OK',pri:1,cb:open}]});}
 
 /* ---------- màn Tháp ---------- */
