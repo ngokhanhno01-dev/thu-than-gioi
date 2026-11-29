@@ -90,7 +90,7 @@ function save(){if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(thus)
 function byUid(u){for(var i=0;i<thus.length;i++)if(thus[i].uid===u)return thus[i];return null;}
 if(rt&&!byUid(rt))rt=null;
 function info(t){return (window.THU_MOI&&THU_MOI.byId&&THU_MOI.byId[t.id])||null;}
-function tenThu(t){var b=info(t);return t.ten||(b&&b.ten)||'?';}
+function tenThu(t){var b=info(t),n=t.ten||(b&&b.ten)||'?';return n+(window.TTGBT?TTGBT.nhan(t,' '):'');}   /* thêm nhãn ✦ ✧ ✦✧ cho thú Shiny/Prismatic/Both (117-bien-the.js) */
 /* ẢNH THÚ TRONG Ô LƯỚI: đo khung chứa hình thú (bỏ phần trong suốt) rồi phóng vừa ô + căn giữa => thú nhỏ/vừa/lớn đều đầy đặn. Cache theo đường dẫn ảnh. */
 var PCV={};
 function pcPaint(cv){var u=cv.getAttribute('data-u'),e=PCV[u];
@@ -102,7 +102,7 @@ function pcPaint(cv){var u=cv.getAttribute('data-u'),e=PCV[u];
 function pcDraw(cv,e){if(!cv.isConnected)return;var g=cv.getContext('2d'),b=e.b,sc=Math.min(184/b[2],184/b[3],4),dw=b[2]*sc,dh=b[3]*sc;
   cv.width=cv.height=192;g.clearRect(0,0,192,192);g.imageSmoothingEnabled=sc<1;if(sc<1)g.imageSmoothingQuality='high';
   g.drawImage(e.im,b[0],b[1],b[2],b[3],(192-dw)/2,(192-dh)/2,dw,dh);}
-function anhThu(t){var b=info(t);return b?'thu-game/'+b.zone+'/'+b.slug+'-b'+(t.tien||1)+'-192.png':'';}   /* ảnh 192px, cùng đường dẫn 51-thu-moi.js */
+function anhThu(t){var b=info(t),u=b?'thu-game/'+b.zone+'/'+b.slug+'-b'+(t.tien||1)+'-192.png':'';return (u&&window.TTGBT)?TTGBT.url(t,u):u;}   /* Shiny/Both: trả ảnh đã đổi màu (data-URL) khi đã sẵn */   /* ảnh 192px, cùng đường dẫn 51-thu-moi.js */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
 /* ===== CSS: {n} = n px ảnh (tự co theo --u) ===== */
@@ -575,6 +575,7 @@ function setTien(u,n){var t=byUid(u);if(!t)return null;n=Math.max(1,Math.min(3,M
 function taiSinh(u){var t=byUid(u);if(!t)return null;t.taiSinh=Math.max(0,t.taiSinh|0)+1;t.tien=1;t.lv=1;t.exp=0;save();if(isOpen)render();return t.taiSinh;}
 function list(){dongBo();return thus.map(function(t){return Object.assign({},t);});}
 function setLv(n){var t=rt&&byUid(rt);if(!t)return null;n=Math.max(1,Math.min(capGoc(),Math.floor(n)||1));t.lv=n;t.exp=0;save();if(isOpen)render();return n;}   /* NÚT TEST: đặt cấp thú ra trận, BỎ QUA trần cấp theo vùng (tối đa capMax = 270), EXP về 0 */
+function datBm(u,bm){var t=byUid(u);if(!t)return null;t.bm=bm;save();return bm;}   /* lưu hạt giống màu cho thú Shiny/Both cũ chưa có bm (117-bien-the.js) */
 function getRaTran(){var t=rt&&byUid(rt);return t?Object.assign({},t):null;}   /* sau này nối vào trận đấu/sảnh bằng hàm này */
 /* khoiTao(thu): TÀI KHOẢN MỚI. Xóa sạch kho + thú ra trận + danh sách thả (bộ nhớ và localStorage), thêm đúng con `thu`, cho ra trận luôn. Trả uid (null nếu đang ở chế độ ?thu=demo hoặc thiếu id). Không đụng Balo. */
 function khoiTao(t){
@@ -595,7 +596,8 @@ function addExp(n){var t=rt&&byUid(rt);n=Math.max(0,Math.floor(n)||0);if(!t||!wi
   while(lv<capMax()&&e>=TTGCS.expCan(lv)){e-=TTGCS.expCan(lv);lv++;}
   var tr=lv>=capMax()&&lv<capGoc();if(lv>=capMax())e=0;t.lv=lv;t.exp=e;save();return {gain:(lv0>=capMax()?0:n),lv0:lv0,lv1:lv,exp:e,need:lv>=capMax()?0:TTGCS.expCan(lv),tran:tr};}
 function lamMoi(){try{if(isOpen&&E&&E.cap)renderStats();}catch(e){}}   /* gọi khi đổi trang bị (55-trang-bi.js) để trang chỉ số cập nhật */
-window.TTGTHU={setLv:setLv,lamMoi:lamMoi,tha:tha,open:open,close:close,isOpen:function(){return isOpen;},add:add,list:list,getRaTran:getRaTran,doiRank:doiRank,setTien:setTien,taiSinh:taiSinh,khoiTao:khoiTao,anh:anhThu,expInfo:expInfo,addExp:addExp,ten:tenThu,badges:drawBadges,pc:pcPaint};   /* pc(canvas có data-u=đường dẫn ảnh): vẽ thú tự phóng vừa ô (khung Tiến Hóa 72-khung-ren-cuong-hoa.js dùng) */   /* anh(thu) = đường dẫn ảnh thú (dùng cho khung Trang Bị) */
+window.addEventListener('ttgbt-san',function(){if(isOpen)render();});   /* ảnh đổi màu Shiny đã sẵn: vẽ lại panel */
+window.TTGTHU={datBm:datBm,setLv:setLv,lamMoi:lamMoi,tha:tha,open:open,close:close,isOpen:function(){return isOpen;},add:add,list:list,getRaTran:getRaTran,doiRank:doiRank,setTien:setTien,taiSinh:taiSinh,khoiTao:khoiTao,anh:anhThu,expInfo:expInfo,addExp:addExp,ten:tenThu,badges:drawBadges,pc:pcPaint};   /* pc(canvas có data-u=đường dẫn ảnh): vẽ thú tự phóng vừa ô (khung Tiến Hóa 72-khung-ren-cuong-hoa.js dùng) */   /* anh(thu) = đường dẫn ảnh thú (dùng cho khung Trang Bị) */
 })();
 /* NÚT TEST ẨN (menu ẩn: chạm chữ "Danh Vọng"): đổi cấp thú đang ra trận. Xóa khối này khi ra bản thật. */
 (function(){

@@ -156,15 +156,18 @@
     return e.complete && e.naturalWidth ? e : null;
   }
   // Quy ước như drawStage: chân tại (cx, by), size = cạnh khung hiển thị. Trả true nếu đã vẽ.
-  function draw(ctx, id, bac, cx, by, size, fine) { // fine=true: KHÔNG làm tròn toạ độ (cho chuyển động mượt như nhịp thở ở sảnh)
+  function draw(ctx, id, bac, cx, by, size, fine, bien) { // bien (tuỳ chọn) = thú có bt/bm (Shiny/Prismatic, 117-bien-the.js): shiny/both vẽ ảnh đã đổi màu, prismatic/both thêm lấp lánh. // fine=true: KHÔNG làm tròn toạ độ (cho chuyển động mượt như nhịp thở ở sảnh)
     var im = getImg(id, bac); if (!im) return false;
+    var src = im;
+    if (bien && bien.bt && window.TTGBT) { try { if (TTGBT.la(bien, 'shiny')) { var rc = TTGBT.doiMau(byId[id], bac, im, TTGBT.bm(bien)); if (rc) src = rc; } } catch (e) {} }
     size = size || FRAME; // vẽ ở size = khung là 1:1
     var old = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = (FRAME !== 128 && size < FRAME); // ảnh 192/256 vẽ nhỏ lại thì làm mượt, còn lại giữ pixel cứng
     if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = 'high';
-    if (fine) ctx.drawImage(im, cx - size / 2, by - size, size, size);
-    else ctx.drawImage(im, Math.round(cx - size / 2), Math.round(by - size), size, size);
+    if (fine) ctx.drawImage(src, cx - size / 2, by - size, size, size);
+    else ctx.drawImage(src, Math.round(cx - size / 2), Math.round(by - size), size, size);
     ctx.imageSmoothingEnabled = old;
+    if (bien && bien.bt && window.TTGBT && TTGBT.la(bien, 'prismatic')) { try { TTGBT.lapLanh(ctx, cx, by, size); } catch (e) {} }
     return true;
   }
   function setFrame(n) { FRAME = (n === 256 || n === 192) ? n : 128; THU_MOI.FRAME = FRAME; } // chỉ để xem thử
