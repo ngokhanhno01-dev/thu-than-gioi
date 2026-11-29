@@ -66,6 +66,7 @@ var CFG={
   banKinhMaskDiem:0,          /* đơn vị map: vòng tròn đi được quanh mỗi điểm rung/boss, bất chấp mask */
   cooldownSauTran:3000,       /* ms không cho chạm lại sau khi quay về map */
   nhanVat:{toc:190,kich:64,anh:null,nhun:3},   /* toc = đơn vị map/giây; anh = đường dẫn ảnh 512x512 quay PHẢI (null = vẽ tạm bằng THU_MOI.draw/chibi); nhun = biên độ nhún khi đi (px) */
+  thuTheo:{kich:46,tre:380,gan:30,toc:230,nhay:11,cao:9,vong:1,auraCo:1.3,huongGoc:-1},   /* THÚ ĐANG RA TRẬN đi lẽo đẽo theo nhân vật (khoe thú): kich = cỡ thú; tre = độ trễ bám (ms); gan = đứng cách nhân vật bấy nhiêu thì dừng; nhay/cao = tốc độ/độ cao nhảy tưng tưng; vong = cỡ vòng Rank (nhân kich/128); auraCo = cỡ aura sen; huongGoc = hướng gốc của ảnh thú (-1 quay TRÁI như trong trận, 1 quay PHẢI; đổi nếu thấy thú quay ngược) */
   camera:{zoom:1},
   joystick:{kinh:152,kinhNho:136,hanhTrinh:0.58},
   boss:{hoiMs:15*60*1000,luuKhoa:'ttg_map_boss_'},   /* hồi theo GIỜ THỰC (Date.now), lưu localStorage theo từng vùng */
@@ -1008,6 +1009,7 @@ function update(s,dt){
     if(inp.x<-0.05)p.face=-1;else if(inp.x>0.05)p.face=1;
     p.dir=(Math.abs(inp.y)>0.05&&Math.abs(inp.y)>Math.abs(inp.x)*1.2)?(inp.y>0?'truoc':'sau'):'phai';}   /* đi xuống rõ rệt = chính diện, đi lên rõ rệt = quay lưng; còn lại = ngang */
   if(p.moving)p.walk+=dt*12;else p.walk=0;
+  try{petTheo(s,dt);}catch(eP){}
   /* camera bám nhân vật, kẹp trong biên map */
   s.cam.x+=(clampCam(p.x-s.vw/z/2,s.vw/z,v.rong)-s.cam.x)*Math.min(1,dt*9);
   s.cam.y+=(clampCam(p.y-s.vh/z/2,s.vh/z,v.cao)-s.cam.y)*Math.min(1,dt*9);
@@ -1317,6 +1319,39 @@ function drawPlayer(s){
   /* danh hiệu đang mặc nổi trên đầu nhân vật khi đi thám hiểm (đỉnh đầu: phải .133 / trước .051 / sau .115) */
   try{if(window.TTGDHDAU){var hf=st?(p.dir==='truoc'?.051:(p.dir==='sau'?.115:.133)):.051;TTGDHDAU.draw(c,p.x,p.y-bob-k+hf*k,k*1.35,1);}}catch(eT){}}
 
+/* ---------- THÚ RA TRẬN ĐI THEO NHÂN VẬT ---------- */
+function petTheo(s,dt){
+  var p=s.p,T=CFG.thuTheo,tr=s.trail||(s.trail=[]),pt=s.pet,tg,dx,dy,d,dp,st;
+  if(!(window.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran())){s.pet=null;return;}
+  tr.push({x:p.x,y:p.y,t:s.clock});while(tr.length>2&&tr[1].t<s.clock-T.tre)tr.shift();
+  tg=tr[0];
+  if(!pt)pt=s.pet={x:p.x-p.face*T.gan,y:p.y,z:0,ph:0,face:p.face,mv:false};
+  dx=tg.x-pt.x;dy=tg.y-pt.y;d=Math.sqrt(dx*dx+dy*dy);dp=Math.sqrt((p.x-pt.x)*(p.x-pt.x)+(p.y-pt.y)*(p.y-pt.y));
+  if(d>2&&dp>T.gan){st=Math.min(d,Math.max(T.toc*dt,d*dt*6));pt.x+=dx/d*st;pt.y+=dy/d*st;pt.mv=true;if(Math.abs(dx)>1.2)pt.face=dx>0?1:-1;}
+  else{pt.mv=false;if(dp>1&&Math.abs(p.x-pt.x)>6)pt.face=p.x>pt.x?1:-1;}
+  pt.x=clamp(pt.x,0,s.v.rong);pt.y=clamp(pt.y,0,s.v.cao);
+  if(pt.mv){pt.ph+=dt*T.nhay;pt.z=Math.abs(Math.sin(pt.ph))*T.cao;}
+  else{pt.ph=0;pt.z=3*Math.pow(Math.max(0,Math.sin(s.clock/450)),2);}   /* đứng yên: nhún nhẹ khoe */
+}
+function drawPet(s){
+  var pt=s.pet,T=CFG.thuTheo,rt=window.TTGTHU&&TTGTHU.getRaTran?TTGTHU.getRaTran():null,url,o,k=T.kich,c=s.ctx,rk,sc=k/128,t=s.clock,fx;
+  if(!pt||!rt)return;
+  url=TTGTHU.anh?TTGTHU.anh(rt):'';if(!url)return;
+  fx=s.petImg||(s.petImg={});o=fx[url];
+  if(!o){o=fx[url]={img:new Image(),ok:false};o.img.onload=function(){o.ok=true;};o.img.src=url;}
+  rk=rt.bac||'C';if(!(window.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
+  ellipse(c,pt.x,pt.y,k*0.28*(1-pt.z*0.02),k*0.08,'rgba(0,0,0,.3)');
+  try{
+    if(window.TTGRUNE){c.save();c.translate(pt.x,pt.y);c.scale(sc*T.vong,sc*T.vong);TTGRUNE.ring(c,rk,0,0,t,'sau');c.restore();}
+    if(window.TTGSEN)TTGSEN.draw(c,rt.taiSinh|0,pt.x,pt.y-pt.z*0.7,t,k*T.auraCo,'sau');
+  }catch(e1){}
+  if(o.ok){c.save();c.translate(pt.x,pt.y-pt.z);c.scale(pt.face*T.huongGoc,1+0.05*pt.z/T.cao);c.drawImage(o.img,-k/2,-k+4,k,k);c.restore();}
+  try{
+    if(window.TTGRUNE){c.save();c.translate(pt.x,pt.y);c.scale(sc*T.vong,sc*T.vong);TTGRUNE.ring(c,rk,0,0,t,'truoc');c.restore();}
+    if(window.TTGSEN)TTGSEN.draw(c,rt.taiSinh|0,pt.x,pt.y-pt.z*0.7,t,k*T.auraCo,'truoc');
+  }catch(e2){}
+}
+
 /* lớp phủ mask (chỉ khi Debug Mask): xanh bán trong suốt = đi được; viền vàng đứt nét = gợi ý quảng trường khu 4; vòng trắng = đầu cọ */
 function drawMask(s){
   var m=s.mask,c=s.ctx,v=s.v,i,o,d,g=m.g,cw=v.rong/m.w;
@@ -1344,6 +1379,7 @@ function draw(s){
   if(v.boss)ents.push({y:v.boss.y,f:drawBoss});
   if(s.than)ents.push({y:s.than.y,f:drawThan});
   ents.push({y:s.p.y,f:drawPlayer});
+  if(s.pet)ents.push({y:s.pet.y,f:drawPet});
   ents.sort(function(a,b){return a.y-b.y;});
   for(i=0;i<ents.length;i++)ents[i].f(s);}
 
