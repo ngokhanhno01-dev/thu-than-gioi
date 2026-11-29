@@ -1,0 +1,108 @@
+{
+ "_ghi_chu": "Cấu hình nhóm màu Shiny vùng loi-vuc. mau = màu Shiny CỐ ĐỊNH của loài (hue 0..1 theo thứ tự nhóm ['vang', 'pha-le']); nhóm không ghi thì giữ nguyên màu gốc.",
+ "mac_dinh": [
+  {
+   "ten": "vang",
+   "vai": "chinh",
+   "chuDao": true,
+   "goc": 0.12,
+   "h": [
+    0.07,
+    0.19,
+    0.02
+   ],
+   "s": [
+    0.4,
+    1,
+    0.08
+   ],
+   "v": [
+    0.5,
+    1,
+    0.08
+   ]
+  },
+  {
+   "ten": "pha-le",
+   "vai": "chinh",
+   "goc": 0.78,
+   "h": [
+    0.72,
+    0.9,
+    0.03
+   ],
+   "s": [
+    0.25,
+    1,
+    0.08
+   ],
+   "v": [
+    0.6,
+    1,
+    0.08
+   ]
+  }
+ ],
+ "loai": {
+  "loi-ung": {
+   "mau": {
+    "vang": 0.5,
+    "pha-le": 0.12
+   }
+  },
+  "loi-ngu": {
+   "mau": {
+    "vang": 0.38,
+    "pha-le": 0.95
+   }
+  },
+  "loi-nguu": {
+   "mau": {
+    "vang": 0.0,
+    "pha-le": 0.55
+   }
+  },
+  "loi-mang": {
+   "mau": {
+    "vang": 0.33,
+    "pha-le": 0.14
+   }
+  },
+  "loi-co": {
+   "mau": {
+    "vang": 0.55,
+    "pha-le": 0.1
+   }
+  },
+  "loi-giap": {
+   "mau": {
+    "vang": 0.85,
+    "pha-le": 0.45
+   }
+  },
+  "loi-su": {
+   "mau": {
+    "vang": 0.95,
+    "pha-le": 0.5
+   }
+  },
+  "loi-linh": {
+   "mau": {
+    "vang": 0.42,
+    "pha-le": 0.12
+   }
+  },
+  "loi-dong": {
+   "mau": {
+    "vang": 0.6,
+    "pha-le": 0.92
+   }
+  },
+  "loi-vuc-chien-than": {
+   "mau": {
+    "vang": 0.0,
+    "pha-le": 0.5
+   }
+  }
+ }
+}
