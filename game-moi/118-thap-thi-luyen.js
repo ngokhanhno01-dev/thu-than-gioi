@@ -407,7 +407,7 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
   if(K)K.equipped=function(){return null;};
   try{for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m)continue;pos=dHudPos(i,E);
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
-      var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:0,shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
+      var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:BB?BB.shMe:0,shMax:BB?BB.shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
 function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
 root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,botStat:dBotStat,botPos:dBotPos,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
 
