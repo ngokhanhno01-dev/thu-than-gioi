@@ -98,24 +98,24 @@
  /* tia phản đòn bay từ khiên sang địch */
  function bolt(g,s,ts,G){
   if(ts<s.t0||ts>=s.tb)return;
-  const k=K(G),us=G.us||1,sx=G.ux+G.dir*56*k*us,sy=(G.uy==null?G.gy:G.uy)-60*k*us,q=ph(ts,s.t0,s.tb),charge=s.last?.5:0;
+  const TX=s.tx!=null?s.tx:G.tx,TY=s.ty!=null?s.ty:G.ty,k=K(G),us=G.us||1,sx=G.ux+G.dir*56*k*us,sy=(G.uy==null?G.gy:G.uy)-60*k*us,q=ph(ts,s.t0,s.tb),charge=s.last?.5:0;
   if(s.last&&q<charge){const c=q/charge;   /* đòn cuối: tụ lực ở khiên trước */
    glow(g,sx,sy,40*k+80*k*c,'140,255,210',.4+.5*c);ring(g,sx,sy,(1-c)*110*k+10,(1-c)*110*k+10,c,3);
    g.save();g.globalCompositeOperation='lighter';for(let j=0;j<20;j++){const u=(ts/300+j/20)%1,an=hs(j*5.3)*6.2832,r=(1-u)*120*k;g.fillStyle=j%2?'#5dffc0':'#ffffff';g.fillRect(Math.round(sx+Math.cos(an)*r),Math.round(sy+Math.sin(an)*r),2,2)}g.restore();return}
-  const p=Math.pow((q-charge)/(1-charge),1.5),x=lerp(sx,G.tx,p),y=lerp(sy,G.ty,p)-Math.sin(p*Math.PI)*18*k,R=(s.last?30:16)*k;
-  for(let j=6;j>=0;j--){const pp=Math.max(0,p-j*.045);glow(g,lerp(sx,G.tx,pp),lerp(sy,G.ty,pp)-Math.sin(pp*Math.PI)*18*k,R*(2-j*.2),'60,255,180',.75-j*.1)}
+  const p=Math.pow((q-charge)/(1-charge),1.5),x=lerp(sx,TX,p),y=lerp(sy,TY,p)-Math.sin(p*Math.PI)*18*k,R=(s.last?30:16)*k;
+  for(let j=6;j>=0;j--){const pp=Math.max(0,p-j*.045);glow(g,lerp(sx,TX,pp),lerp(sy,TY,pp)-Math.sin(pp*Math.PI)*18*k,R*(2-j*.2),'60,255,180',.75-j*.1)}
   if(IC.ok){g.save();g.translate(x,y);g.rotate(ts/70);g.drawImage(IC.img,-R,-R,R*2,R*2);g.restore()}}
 
  function burst(g,s,ts,G){
   const d=ts-s.tb;if(d<0)return;
-  const k=K(G),x=G.tx,y=G.ty;
+  const k=K(G),x=s.tx!=null?s.tx:G.tx,y=s.ty!=null?s.ty:G.ty,GY=s.gy!=null?s.gy:G.gy;
   if(!s.last){
    if(d>760)return;
    const i=Math.max(1,Math.min(4,s.i)),a=ph(d,0,70)*(1-ph(d,380,740)),sc=k*(.4+.2*eo(ph(d,0,320)));
    const fl=1-ph(d,0,200);if(fl>0){g.fillStyle='rgba(200,255,230,'+(.28*fl)+')';g.fillRect(G.x0,G.y0,G.w,G.h)}
    glow(g,x,y,150*k,'80,255,190',.7*a);
    cell(g,i,x,i===2?y+8*k:y,sc,a,1,i===4?d/900:0);
-   ring(g,x,G.gy,20*k+200*k*eo(ph(d,0,520)),7*k+55*k*eo(ph(d,0,520)),1-ph(d,0,520),3);
+   ring(g,x,GY,20*k+200*k*eo(ph(d,0,520)),7*k+55*k*eo(ph(d,0,520)),1-ph(d,0,520),3);
    sparks(g,x,y,ph(d,0,650),20,130*k,13*s.i);return}
   if(d>TAN)return;
   const fl=1-ph(d,0,430);if(fl>0){g.fillStyle='rgba(235,255,246,'+(.95*fl)+')';g.fillRect(G.x0,G.y0,G.w,G.h)}
@@ -125,7 +125,7 @@
   cell(g,3,x,y,k*(.55+.6*eo(ph(d,260,720))),ph(d,260,340)*(1-ph(d,760,1100)),1);
   cell(g,4,x,y-6*k,k*(.7+.45*ph(d,650,1350)),ph(d,650,850)*(1-ph(d,1100,1450)),1,d/1100);
   cell(g,5,x,y,k*(.9+.15*ph(d,1100,TAN)),ph(d,1100,1300)*(1-ph(d,1400,TAN)),1);
-  for(let j=0;j<3;j++){const rp=ph(d,j*220,j*220+850);if(rp>0&&rp<1)ring(g,x,G.gy,40*k+430*k*eo(rp),12*k+125*k*eo(rp),(1-rp)*.95,6-j,j%2?'#ffffff':'#8dffd0')}
+  for(let j=0;j<3;j++){const rp=ph(d,j*220,j*220+850);if(rp>0&&rp<1)ring(g,x,GY,40*k+430*k*eo(rp),12*k+125*k*eo(rp),(1-rp)*.95,6-j,j%2?'#ffffff':'#8dffd0')}
   sparks(g,x,y,ph(d,0,950),40,250*k,71);sparks(g,x,y,ph(d,280,1300),34,220*k,117)}
 
  function over(g,o,ts,G){
