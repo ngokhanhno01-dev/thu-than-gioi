@@ -373,7 +373,7 @@ function nhipNen(){   /* mỗi CFG nhịp: thú đang ra trận luôn sẵn ản
     var t=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran();
     if(t){var k=t.uid+'|'+(t.bt||'')+'|'+(t.bm||0)+'|'+t.id;if(k!==cuaToi&&chuanBi(t))cuaToi=k;}
     var e=root.TTGTRAN&&root.TTGTRAN();
-    if(e&&e.source==='demo'&&!e.than){chuanBi(e);hudHien(e);}else hudAn();
+    if(e&&e.source==='demo'&&!e.than){chuanBi(e);if(e.thap)hudAn();/* [Tháp] trong Tháp không hiện đếm Shiny/Prismatic */else hudHien(e);}else hudAn();
   }catch(x){}
 }
 

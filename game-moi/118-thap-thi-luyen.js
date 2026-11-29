@@ -70,7 +70,7 @@ function bat(k){
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}   /* chưa trừ vé nếu chưa vào được trận */
   S.ve--;luu();dong();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
 function xacNhan(k){
-  var c=capTang(k),h='Leo tầng '+k+' ('+((vung(k-1)||{}).ten||'')+')?<br><small>Tốn <b>1 vé</b> dù thắng hay thua · quái cấp '+c[0]+'-'+c[1]+'</small>';
+  var c=capTang(k),h='Leo tầng '+k+'?<br><small>Tốn 1 vé dù thắng hay thua · quái cấp '+c[0]+'-'+c[1]+'</small>';
   if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm(h,[{t:'Leo',cls:'d',cb:function(){bat(k);}},{t:'Thôi'}]);else bat(k);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
   var r=R;R=null;if(!r)return;
