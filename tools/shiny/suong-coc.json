@@ -1,0 +1,108 @@
+{
+ "_ghi_chu": "Cấu hình nhóm màu Shiny vùng Sương Cốc (tông xanh lục/ngọc). h/s/v = [min, max, độ mềm]. mau = màu Shiny CỐ ĐỊNH của loài (hue 0..1 cho từng nhóm; kiểu Evomon). Nhóm không ghi trong mau thì giữ nguyên màu gốc.",
+ "mac_dinh": [
+  {
+   "ten": "ngoc",
+   "vai": "chinh",
+   "goc": 0.52,
+   "h": [
+    0.47,
+    0.58,
+    0.025
+   ],
+   "s": [
+    0.4,
+    1,
+    0.08
+   ],
+   "v": [
+    0.7,
+    1,
+    0.08
+   ]
+  },
+  {
+   "ten": "reu-la",
+   "vai": "chinh",
+   "chuDao": true,
+   "goc": 0.3,
+   "h": [
+    0.18,
+    0.4,
+    0.03
+   ],
+   "s": [
+    0.3,
+    1,
+    0.08
+   ],
+   "v": [
+    0.3,
+    1,
+    0.08
+   ]
+  }
+ ],
+ "loai": {
+  "suong-that": {
+   "mau": {
+    "reu-la": 0.08,
+    "ngoc": 0.85
+   }
+  },
+  "vu-duc": {
+   "mau": {
+    "reu-la": 0.98,
+    "ngoc": 0.14
+   }
+  },
+  "suong-xuyen": {
+   "mau": {
+    "reu-la": 0.14,
+    "ngoc": 0.75
+   }
+  },
+  "suong-khai": {
+   "mau": {
+    "reu-la": 0.85,
+    "ngoc": 0.14
+   }
+  },
+  "suong-diep": {
+   "mau": {
+    "reu-la": 0.75,
+    "ngoc": 0.12
+   }
+  },
+  "vu-tieu": {
+   "mau": {
+    "reu-la": 0.05,
+    "ngoc": 0.14
+   }
+  },
+  "suong-vien": {
+   "mau": {
+    "reu-la": 0.92,
+    "ngoc": 0.14
+   }
+  },
+  "vu-tung": {
+   "mau": {
+    "reu-la": 0.12,
+    "ngoc": 0.98
+   }
+  },
+  "suong-nha": {
+   "mau": {
+    "reu-la": 0.75,
+    "ngoc": 0.12
+   }
+  },
+  "van-truong-vu-thu": {
+   "mau": {
+    "reu-la": 0.0,
+    "ngoc": 0.14
+   }
+  }
+ }
+}
