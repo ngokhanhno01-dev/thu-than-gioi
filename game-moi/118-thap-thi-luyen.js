@@ -388,7 +388,7 @@ function dBotStat(i,ps){   /* chỉ số THẬT của thú bot i (cùng công th
 function dBotPos(i,E){var G=dGeo(E),C=CFG.doiTran;return{x:Math.round(G.bx[i]+C.pl.petLech*G.sc.me),y:G.gy.me-E.lift,sc:G.sc.me};}
 function dBots(c,ts,E){   /* 4 thú bot đứng yên (cùng cách vẽ như ô Lập đội / trận) */
   var G=dGeo(E),C=CFG.doiTran,sc=G.sc.me,D5=dSlots(),i,r,m,x,y,b,bob,rk,ln;
-  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;var BB=E.B&&E.B[i],dead=BB&&BB.hp<=0,hu=(BB&&BB.hop)?(ts-BB.hop)/300:2;if(dead)bob=0;if(hu>=0&&hu<1)y-=Math.round(Math.sin(hu*Math.PI)*10*sc);
+  for(i=1;i<5;i++){r=D5[i];m=r&&r.model;if(!m||!root.THU_MOI)continue;x=G.bx[i]+C.pl.petLech*sc;y=G.gy.me-E.lift;b=m.tien||1;bob=Math.round(Math.sin(ts/380+i)*2);rk=m.bac||'C';ln=m.taiSinh|0;var BB=E.B&&E.B[i],dead=BB&&BB.hp<=0,bfx=E.bf?E.bf(i,ts):null;if(dead)bob=0;if(bfx){x+=bfx.dx;y+=bfx.dy;}
     if(!(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[rk]))rk='C';
     try{c.save();if(dead)c.globalAlpha=.35;c.translate(x,y);c.scale(sc,sc);c.fillStyle='rgba(0,0,10,.3)';c.beginPath();c.ellipse(0,0,34,5,0,0,6.2832);c.fill();
       if(root.TTGRUNE)TTGRUNE.ring(c,rk,0,0,ts,'sau',1);if(root.TTGSEN)TTGSEN.draw(c,ln,0,0,ts,128,'sau',1);
