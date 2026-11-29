@@ -13,6 +13,7 @@
 
 /* ================= CFG: CHỈNH Ở ĐÂY ================= */
 var CFG={
+  btFit:190,   /* thú Shiny/Prismatic/Celestial: ảnh trong ô Bắt thành công phóng tới cỡ này (trên khung 192; thú thường 176) */
   dir:'game-moi/img/chau/',
   file:{dong:'closed',mo:'absorbing',rung:'shaking',thanhcong:'success',thatbai:'failed'},   /* mã trạng thái nội bộ > tên file */
   /* THEO TỪNG BẬC (sinh tự động bởi tools/cat_chau_vfx.py > img/chau/meta.json): sc = đơn vị game / pixel (quả châu closed ~42 đơn vị, MỌI trạng thái cùng tỉ lệ nên không méo/lệch cỡ); mỗi trạng thái = điểm neo [x,y] theo TỈ LỆ ảnh (mo = tâm lõi pha lê, thanhcong = tâm quả châu phía trên vòng trận, còn lại = tâm ảnh) */
@@ -28,6 +29,15 @@ var CFG={
 var host=null,els=null,IMGS={};
 /* VFX HÚT mới nằm ở 62b-hut-vfx.js (TTGHUT), nạp động ngay cạnh file này. Chưa nạp xong / lỗi => tự dùng 6 hiệu ứng hút cũ bên dưới làm dự phòng. */
 (function(){try{var cs=document.currentScript,sc=document.createElement('script');sc.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'62b-hut-vfx.js';sc.async=false;document.head.appendChild(sc);}catch(e){}})();
+/* CSS ô ảnh thú biến thể trong bảng Bắt thành công: viền cầu vồng chạy (giống thẻ gặp thú hiếm), ẩn viền màu Rank, ảnh phóng to */
+function cssBt(){
+  if(document.getElementById('bat-bt-css'))return;
+  var RB='#ff3b3b,#ff9a2e,#ffe23b,#4dff6a,#3bd6ff,#5b6bff,#c44dff,#ff3b3b',st=document.createElement('style');st.id='bat-bt-css';
+  st.textContent='.tbo-ic.bt-rb{border-color:transparent!important;background:linear-gradient(160deg,#141a66,#070a2c) padding-box,linear-gradient(90deg,'+RB+') border-box!important;background-size:auto,300% 100%!important;animation:bat-bt-bg 3s linear infinite;box-shadow:0 0 calc(var(--u)*22) rgba(255,255,255,.35)!important}'+
+    '.tbo-ic.bt-rb>.rk{display:none!important}.tbo-ic.bt-rb canvas{width:96%!important;height:96%!important}'+
+    '@keyframes bat-bt-bg{to{background-position:0 0,300% 0}}';
+  document.head.appendChild(st);
+}
 var S={mode:'off',t0:0,cap:1,capUsed:1,left:0,time:0,sel:false,win:false,last:0,got:null,selCap:1,key:'',nem:0,cb:null,e:null};
 
 /* ================= TIỆN ÍCH ================= */
@@ -525,7 +535,8 @@ function showPanel(win){
     if(win&&S.got){
       var g2=S.got,lo2=root.TTGCS&&TTGCS.loai?TTGCS.loai(g2.id):null,hT=root.TTGCS&&TTGCS.HE_TEN||{},he2=lo2&&lo2.he?lo2.he.map(function(x){return hT[x]||x;}).join(' / '):'?';
       var rk2=g2.bac&&Pn.RKC&&Pn.RKC[g2.bac]?g2.bac:'C',cb2={B:'Thú Rank B khá mạnh!',A:'Thú Rank A rất mạnh và khó kiếm!',S:'⚠ Thú Rank S cực hiếm!',SS:'⚠ Thú Rank SS huyền thoại!'}[rk2];   /* chữ Rank ở góc ô hình như kho; Rank cao có thêm dòng chúc mừng */
-       var body=Pn.info({icon:'<canvas width="128" height="128"></canvas>'+Pn.corner(rk2),bac:g2.bac,title:'Bắt thành công!',sub:esc(g2.ten)+(root.TTGBT&&g2.bt?' '+TTGBT.huyHieu(g2.bt,'1.3em'):'')+(g2.boss?' <span style="color:#ff9f6f">[BOSS]</span>':''),text:'Hệ: '+esc(he2)+' · Lv.<b>'+g2.lv+'</b> · Bậc <b>'+g2.tien+'</b> · Rank '+Pn.rankHtml(rk2)+(cb2?'<br><span class="tbo-w'+(rk2==='S'||rk2==='SS'?' r':'')+'">'+cb2+'</span>':''),modal:true},[{t:'Tiếp tục',cb:fin}]);
+       var body=Pn.info({icon:'<canvas width="128" height="128"></canvas>'+Pn.corner(rk2),bac:g2.bac,title:'Bắt thành công!',sub:esc(root.TTGBT&&g2.bt?TTGBT.boNhan(g2.ten):g2.ten)+(root.TTGBT&&g2.bt?' '+TTGBT.huyHieu(g2.bt,'1.9em'):'')+(g2.boss?' <span style="color:#ff9f6f">[BOSS]</span>':''),text:'Hệ: '+esc(he2)+' · Lv.<b>'+g2.lv+'</b> · Bậc <b>'+g2.tien+'</b> · Rank '+Pn.rankHtml(rk2)+(cb2?'<br><span class="tbo-w'+(rk2==='S'||rk2==='SS'?' r':'')+'">'+cb2+'</span>':''),modal:true},[{t:'Tiếp tục',cb:fin}]);
+      if(g2.bt)try{cssBt();var icb=body.parentNode.querySelector('.tbo-ic');if(icb)icb.classList.add('bt-rb');}catch(x){}   /* thú biến thể: ô ảnh viền cầu vồng + ảnh to, hợp với thẻ thông báo lúc gặp (106-thong-bao-roi.js) */
       try{cvw=body.parentNode.querySelector('.tbo-ic canvas');var c3=cvw.getContext('2d'),tryN=0;cvw.width=cvw.height=192;(function paint(){THU_MOI.setFrame(192);
           /* vẽ 1:1 ra canvas phụ, đo khung chứa hình thú (bỏ phần trong suốt), rồi phóng vừa ô và căn GIỮA => thú bậc nhỏ/lớn đều đầy đặn; ảnh chưa nạp thì thử lại ~3 giây */
           var tmp=document.createElement('canvas');tmp.width=tmp.height=192;var tc=tmp.getContext('2d');
@@ -533,7 +544,7 @@ function showPanel(win){
             var d=tc.getImageData(0,0,192,192).data,x0=192,y0=192,x1=-1,y1=-1,i,j;
             for(j=0;j<192;j++)for(i=0;i<192;i++)if(d[(j*192+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
             if(x1<0){x0=0;y0=0;x1=191;y1=191;}
-            var bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(176/bw,176/bh,4),dw=bw*sc,dh=bh*sc;
+            var bw=x1-x0+1,bh=y1-y0+1,FIT=g2.bt?CFG.btFit:176,sc=Math.min(FIT/bw,FIT/bh,4),dw=bw*sc,dh=bh*sc;
             c3.clearRect(0,0,192,192);c3.imageSmoothingEnabled=false;
             c3.drawImage(tmp,x0,y0,bw,bh,(192-dw)/2,(192-dh)/2,dw,dh);if(root.TTGBT)TTGBT.phu(cvw,g2);
           }else if(tryN++<30&&cvw.isConnected)setTimeout(paint,100);})();}catch(x){}
