@@ -33,8 +33,8 @@ var CFG={
   img:{nen:'game-moi/thap/thap-nen.png',bang:'game-moi/thap/thap-ban-thuong.png',tang19:'game-moi/thap/thap-tang-19.png',nutLeo:'game-moi/thap/thap-nut-leo.png',ve:'game-moi/thap/thap-ve.png'},
   imgThan:'thu-game/than/{slug}-b3-192.png',   /* ảnh boss Thần (bậc 3) trong 3 ô vuông tầng 19 */
   hud:{rong:0.42,max:400,tuTat:2000},   /* bảng thưởng sau mỗi trận thắng: hiện GIỮA màn hình, bề ngang = rong x bề ngang màn hình (tối đa max px); chạm là tắt, không chạm thì tự tắt sau tuTat ms */
-  /* CHỈ SỐ boss Thần trong Tháp = chỉ số boss ngoài bản đồ (2.000.000 máu, đánh 1 phát chết thú người chơi) x hệ số dưới. Ước tính: thú V1 Lv270 đánh khó nhưng còn thắng được, thú V3 thắng khá nhàn. Đổi số để chỉnh độ khó */
-  than:{hp:0.007,tc:0.05,pt:0.15,td:0.4},
+  /* CHỈ SỐ boss Thần trong Tháp (người dùng chốt 29/11): Lv 270, Rank SR, V3, tính như một thú thường (KHÔNG nhân hệ số boss, KHÔNG dùng máu 2 triệu của boss ngoài bản đồ) */
+  than:{lv:270,tien:3,bac:'SR'},
   capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
   /* TỌA ĐỘ: pixel ẢNH GỐC, ô = [x0,y0,x1,y1]. W,H = cỡ ảnh gốc; box = vùng nhìn thấy (bỏ viền trong suốt). Màn hình đặt tỉ lệ theo --u như 85-cua-hang.js (khung co giãn giữ tỉ lệ ảnh nền). */
   ui:{
@@ -134,7 +134,7 @@ function vaoTran(){   /* dựng địch trận R.i rồi vào trận. Trả true
   var d=R.ds[R.i],H=root.TTGTHAMHIEM;if(!H||!H.prep||!H.battle)return false;
   var pre=H.prep(null,d.than?{than:d.id,thap:{z:CFG.zThan,id:d.id,boss:true}}:{thap:{z:R.k-1,id:d.id,boss:d.boss}});if(!pre)return false;
   if(!pre.enemy||!pre.enemy.thap){toast('Tháp: không dựng được địch tầng này');return false;}
-  if(d.than&&pre.enemy.stats&&!pre.enemy.thapStat){pre.enemy.thapStat=1;['hp','tc','pt','td'].forEach(function(k){pre.enemy.stats[k]=Math.max(1,Math.round(pre.enemy.stats[k]*(CFG.than[k]||1)));});}   /* tầng 19: hạ chỉ số boss ngoài bản đồ xuống mức đánh được */
+  if(d.than&&root.TTGCS){var tc=CFG.than,e=pre.enemy;e.lv=tc.lv;e.tien=tc.tien;e.variant='V'+tc.tien;e.bac=tc.bac;e.hienBac=true;e.stats=TTGCS.tinh({id:e.id,lv:tc.lv,tien:tc.tien,bac:tc.bac,boss:false,vung:e.vung});}   /* tầng 19: chỉ số boss Thần = Lv270 / SR / V3 như thú thường */
   return H.battle(pre)===true;}
 function bat(k){
   if(R)return;
