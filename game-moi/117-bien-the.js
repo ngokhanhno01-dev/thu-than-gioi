@@ -276,8 +276,17 @@ function hudHien(e){
 function hudAn(){if(hud)hud.style.display='none';}
 
 /* ===== NÚT TEST ẨN: ép thú hoang gặp sau ra biến thể (bấm lại để tắt) ===== */
+function doiThuRaTran(k){   /* NÚT TEST: bật/tắt Shiny hoặc Prismatic cho thú ĐANG RA TRẬN (bấm Shiny rồi Prismatic = Both). Chỉ số Shiny tính lại khi vào trận kế */
+  var T=root.TTGTHU,t=T&&T.getRaTran&&T.getRaTran(),B=root.TTGTBAO&&TTGTBAO.toast;
+  if(!t||!T.datBt){if(B)B('Chưa có thú ra trận',2200);return;}
+  var sh=isS(t.bt),pr=isP(t.bt);if(k==='shiny')sh=!sh;else pr=!pr;
+  var bt=ghep(sh,pr),r=T.datBt(t.uid,bt,isS(bt)?bocBm():0);
+  if(B)B('TEST: '+(t.ten||'Thú')+' giờ là '+(r?r+' '+CFG.nhan[r]:'thường')+' (vào trận mới để thấy chỉ số)',2600);
+}
 function nutTest(){
   if(!root.TTGNV||!root.TTGNV.add)return;
+  [['shiny','Thú ra trận: bật/tắt Shiny'],['prismatic','Thú ra trận: bật/tắt Prismatic']].forEach(function(a){
+    root.TTGNV.add({id:'bt-thu-'+a[0],dev:true,ten:a[1],onTap:function(){doiThuRaTran(a[0]);}});});
   [['shiny','Thú: ra Shiny'],['prismatic','Thú: ra Prismatic'],['both','Thú: ra Both']].forEach(function(a){
     root.TTGNV.add({id:'bt-ep-'+a[0],dev:true,ten:a[1],onTap:function(){
       datEp(ep===a[0]?'':a[0]);

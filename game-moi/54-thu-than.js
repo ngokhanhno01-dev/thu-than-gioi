@@ -575,6 +575,7 @@ function setTien(u,n){var t=byUid(u);if(!t)return null;n=Math.max(1,Math.min(3,M
 function taiSinh(u){var t=byUid(u);if(!t)return null;t.taiSinh=Math.max(0,t.taiSinh|0)+1;t.tien=1;t.lv=1;t.exp=0;save();if(isOpen)render();return t.taiSinh;}
 function list(){dongBo();return thus.map(function(t){return Object.assign({},t);});}
 function setLv(n){var t=rt&&byUid(rt);if(!t)return null;n=Math.max(1,Math.min(capGoc(),Math.floor(n)||1));t.lv=n;t.exp=0;save();if(isOpen)render();return n;}   /* NÚT TEST: đặt cấp thú ra trận, BỎ QUA trần cấp theo vùng (tối đa capMax = 270), EXP về 0 */
+function datBt(u,bt,bm){var t=byUid(u);if(!t)return null;if(bt){t.bt=bt;if(bm&&!t.bm)t.bm=bm;}else{delete t.bt;}save();if(isOpen)render();try{window.dispatchEvent(new Event('ttgbt-san'));}catch(e){}return t.bt||'';}   /* NÚT TEST (117-bien-the.js): đặt/gỡ Shiny-Prismatic cho 1 thú, lưu + vẽ lại */
 function datBm(u,bm){var t=byUid(u);if(!t)return null;t.bm=bm;save();return bm;}   /* lưu hạt giống màu cho thú Shiny/Both cũ chưa có bm (117-bien-the.js) */
 function getRaTran(){var t=rt&&byUid(rt);return t?Object.assign({},t):null;}   /* sau này nối vào trận đấu/sảnh bằng hàm này */
 /* khoiTao(thu): TÀI KHOẢN MỚI. Xóa sạch kho + thú ra trận + danh sách thả (bộ nhớ và localStorage), thêm đúng con `thu`, cho ra trận luôn. Trả uid (null nếu đang ở chế độ ?thu=demo hoặc thiếu id). Không đụng Balo. */
@@ -597,7 +598,7 @@ function addExp(n){var t=rt&&byUid(rt);n=Math.max(0,Math.floor(n)||0);if(!t||!wi
   var tr=lv>=capMax()&&lv<capGoc();if(lv>=capMax())e=0;t.lv=lv;t.exp=e;save();return {gain:(lv0>=capMax()?0:n),lv0:lv0,lv1:lv,exp:e,need:lv>=capMax()?0:TTGCS.expCan(lv),tran:tr};}
 function lamMoi(){try{if(isOpen&&E&&E.cap)renderStats();}catch(e){}}   /* gọi khi đổi trang bị (55-trang-bi.js) để trang chỉ số cập nhật */
 window.addEventListener('ttgbt-san',function(){if(isOpen)render();});   /* ảnh đổi màu Shiny đã sẵn: vẽ lại panel */
-window.TTGTHU={datBm:datBm,setLv:setLv,lamMoi:lamMoi,tha:tha,open:open,close:close,isOpen:function(){return isOpen;},add:add,list:list,getRaTran:getRaTran,doiRank:doiRank,setTien:setTien,taiSinh:taiSinh,khoiTao:khoiTao,anh:anhThu,expInfo:expInfo,addExp:addExp,ten:tenThu,badges:drawBadges,pc:pcPaint};   /* pc(canvas có data-u=đường dẫn ảnh): vẽ thú tự phóng vừa ô (khung Tiến Hóa 72-khung-ren-cuong-hoa.js dùng) */   /* anh(thu) = đường dẫn ảnh thú (dùng cho khung Trang Bị) */
+window.TTGTHU={datBt:datBt,datBm:datBm,setLv:setLv,lamMoi:lamMoi,tha:tha,open:open,close:close,isOpen:function(){return isOpen;},add:add,list:list,getRaTran:getRaTran,doiRank:doiRank,setTien:setTien,taiSinh:taiSinh,khoiTao:khoiTao,anh:anhThu,expInfo:expInfo,addExp:addExp,ten:tenThu,badges:drawBadges,pc:pcPaint};   /* pc(canvas có data-u=đường dẫn ảnh): vẽ thú tự phóng vừa ô (khung Tiến Hóa 72-khung-ren-cuong-hoa.js dùng) */   /* anh(thu) = đường dẫn ảnh thú (dùng cho khung Trang Bị) */
 })();
 /* NÚT TEST ẨN (menu ẩn: chạm chữ "Danh Vọng"): đổi cấp thú đang ra trận. Xóa khối này khi ra bản thật. */
 (function(){
