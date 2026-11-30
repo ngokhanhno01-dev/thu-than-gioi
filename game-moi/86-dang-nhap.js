@@ -6,7 +6,7 @@
    API: window.TTGACC = { uid, nick, ready: Promise<{uid,nick}> (không bao giờ reject), signOut(), doiNick(nick), loiNick(nick), offline }.
      Sự kiện window: 'ttg-acc-ready' {uid,nick} khi vào game; 'ttg-acc-nick' {nick} khi đổi biệt danh.
    Tên nhân vật = biệt danh: ghi vào ttg_moi_nhanvat_ten_v1 (qua TTGNHANVAT.datTen nếu có). Nút Đổi biệt danh / Đăng xuất trong game sẽ làm ở BƯỚC 3 cùng nút Tài khoản (hiện mới có API).
-   Mất mạng + từng đăng nhập trên máy này: vào game ở chế độ ngoại tuyến (TTGACC.offline = true) bằng uid/biệt danh nhớ lần trước.
+   Game online: KHÔNG có chế độ ngoại tuyến. Mất mạng/không nạp được máy chủ thì hiện bảng "Cần có mạng để chơi" (nút Thử lại).
    CHƯA CHẠY THỬ (không chạy được game trong môi trường làm việc). */
 (function () {
   'use strict';
@@ -260,12 +260,12 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=3';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=4';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }
-          var tm = setTimeout(vd, 20000); /* chốt an toàn: đồng bộ treo thì vẫn vào game */
-          TTGLUU.vao({ uid: API.uid, nick: API.nick, offline: API.offline }).then(function (r) { clearTimeout(tm); if (r !== 'reload') vd(); }, function () { clearTimeout(tm); vd(); });
+          var tm = setTimeout(function () { try { TTGLUU.chan(); } catch (e) { vd(); } }, 20000); /* đồng bộ treo quá 20 giây: coi như mất mạng, KHÔNG vào game */
+          TTGLUU.vao({ uid: API.uid, nick: API.nick, offline: API.offline }).then(function (r) { clearTimeout(tm); if (r !== 'reload' && r !== 'block') vd(); }, function () { clearTimeout(tm); vd(); });
         } catch (e) { vd(); }
       };
       s.onerror = vd; document.head.appendChild(s);
@@ -283,11 +283,7 @@
   function vao(u) { /* u = người dùng Firebase đã đăng nhập thật */
     try { var nn = $('acc-n'); if (nn && nn.value) lsSet(KNAME, nn.value.trim()); } catch (e) {}
     msg('Đang tải hồ sơ...', true);
-    return loadNick(u.uid).catch(function (e) {
-      var c = lsGet(KNICK + u.uid); /* mất mạng / hết lượt: dùng biệt danh đã nhớ trên máy */
-      if (c) { console.warn('[acc] không tải được hồ sơ, dùng biệt danh đã nhớ', e); return c; }
-      throw e;
-    }).then(function (nick) {
+    return loadNick(u.uid).then(function (nick) {
       if (nick) return nick;
       return askNick(u.uid);
     }).then(function (nick) {
@@ -295,11 +291,10 @@
       xong(u.uid, nick, false);
     });
   }
-  function vaoNgoaiTuyen(lyDo) { /* không nạp được Firebase: cho vào nếu máy này từng đăng nhập */
-    var last = null; try { last = JSON.parse(lsGet(KLAST) || 'null'); } catch (e) {}
-    if (last && last.uid && last.nick) { console.warn('[acc] chế độ ngoại tuyến:', lyDo); xong(last.uid, last.nick, true); return; }
-    panel('<div class="t">Thú Thần Giới</div><div class="s">Không kết nối được máy chủ</div>' +
-      '<div class="n">Lần đầu đăng nhập cần có mạng. Hãy kiểm tra kết nối rồi thử lại.</div>' +
+  function vaoNgoaiTuyen(lyDo) { /* game online: KHÔNG cho vào khi mất mạng/không nạp được máy chủ */
+    console.warn('[acc] cần mạng:', lyDo);
+    panel('<div class="t">Thú Thần Giới</div><div class="s">Cần có mạng để chơi</div>' +
+      '<div class="n">Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.</div>' +
       '<button class="alt" id="acc-re">Thử lại</button>');
     $('acc-re').onclick = function () { try { location.reload(); } catch (e) {} };
   }
@@ -319,9 +314,7 @@
           busy = true;
           vao(u).catch(function (e) {
             busy = false; console.warn('[acc] vào game lỗi', e);
-            var last = null; try { last = JSON.parse(lsGet(KLAST) || 'null'); } catch (x) {}
-            if (last && last.uid === u.uid && last.nick) xong(u.uid, last.nick, true);
-            else showLogin(authErr(e));
+            showLogin(authErr(e));
           });
           return;
         }

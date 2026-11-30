@@ -11,7 +11,7 @@
   var introLoaded = false;
   function intro() {
     if (introLoaded) return; introLoaded = true; API.done = true;
-    try { var s = document.createElement('script'); s.src = 'game-moi/86-dang-nhap.js?v=5'; s.onerror = function () { try { var v = document.createElement('script'); v.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(v); } catch (e2) {} }; document.head.appendChild(s); } catch (e) {} /* [ĐĂNG NHẬP] 86 tự nạp 85 (video) sau khi đăng nhập; lỗi nạp 86 thì nạp thẳng 85 để game không kẹt */
+    try { var s = document.createElement('script'); s.src = 'game-moi/86-dang-nhap.js?v=6'; s.onerror = function () { try { var v = document.createElement('script'); v.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(v); } catch (e2) {} }; document.head.appendChild(s); } catch (e) {} /* [ĐĂNG NHẬP] 86 tự nạp 85 (video) sau khi đăng nhập; lỗi nạp 86 thì nạp thẳng 85 để game không kẹt */
   }
   if (!window.caches || !window.fetch || location.protocol === 'file:') { intro(); return; }
 

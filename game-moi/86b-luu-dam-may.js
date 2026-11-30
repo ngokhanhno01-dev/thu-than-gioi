@@ -203,13 +203,15 @@
 
   /* ---------- điểm vào: 86-dang-nhap.js gọi sau khi đăng nhập ---------- */
   function timeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
+  function chanMang() {
+    bang('<div class="t">Cần có mạng để chơi</div><div class="s">Không kết nối được máy chủ để tải tiến trình. Hãy kiểm tra mạng rồi thử lại.</div><button class="alt" id="luu-re">Thử lại</button>');
+    $('luu-re').onclick = function () { try { location.reload(); } catch (e) {} };
+  }
   function vao(acc) {
     uid = acc && acc.uid || '';
     var offline = !uid || (acc && acc.offline) || !(window.firebase && firebase.firestore);
-    if (offline) { /* chỉ lưu máy; vẫn đánh dấu chủ dữ liệu nếu đã biết */
-      console.warn('[luu] không đồng bộ (ngoại tuyến)'); ganNut(); return Promise.resolve('ok');
-    }
-    try { db = firebase.firestore(); ref = db.collection('saves').doc(uid); } catch (e) { console.warn('[luu]', e); return Promise.resolve('ok'); }
+    if (offline) { chanMang(); return Promise.resolve('block'); }
+    try { db = firebase.firestore(); ref = db.collection('saves').doc(uid); } catch (e) { console.warn('[luu]', e); chanMang(); return Promise.resolve('block'); }
 
     /* 1) dữ liệu trên máy thuộc người khác (hoặc không rõ chủ)? -> xóa rồi nạp lại 1 lần */
     var owner = lsGet(KOWNER), local = docKhoa();
@@ -252,17 +254,10 @@
         return push(true).then(function () { return 'ok'; });
       });
     }).catch(function (e) {
-      console.warn('[luu] không tải được bản đám mây, chạy bằng bản trên máy', e);
-      canPush = false; /* KHÔNG đẩy khi chưa đọc được đám mây (tránh ghi đè bản mới hơn) */
-      ganNut();
-      canhBao('⚠️ Chưa kết nối được đám mây. Đang chơi bằng dữ liệu trên máy, chưa lưu lên đám mây.');
-      var thu = setInterval(function () { /* thử lại: thành công thì nạp lại để chạy luồng đồng bộ đúng */
-        if (locked) { clearInterval(thu); return; }
-        timeout(ref.get(), GET_TIMEOUT).then(function () { clearInterval(thu); canhBao('Đã kết nối lại, đang đồng bộ...'); setTimeout(function () { try { location.reload(); } catch (x) {} }, 800); }).catch(function () {});
-      }, 45000);
-      return 'ok';
+      console.warn('[luu] không tải được bản đám mây', e);
+      chanMang(); return 'block'; /* game online: chưa đọc được đám mây thì KHÔNG vào (tránh ghi đè bản mới hơn) */
     });
   }
 
-  window.TTGLUU = { vao: vao, luuNgay: luuNgay, moBang: moBang, khoa: laKhoaDongBo, ver: VER };
+  window.TTGLUU = { vao: vao, chan: chanMang, luuNgay: luuNgay, moBang: moBang, khoa: laKhoaDongBo, ver: VER };
 })();
