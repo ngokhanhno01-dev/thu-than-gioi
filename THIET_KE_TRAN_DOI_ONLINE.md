@@ -1,0 +1,88 @@
+# THIẾT KẾ TRẬN ĐỘI ONLINE (Bước 0 — khảo sát, chưa sửa code)
+
+Nguồn đọc: `game-moi/index.html` (nhánh `demo-thu-moi`, 1456 dòng) và `game-moi/118-thap-thi-luyen.js` (704 dòng).
+Ghi chú: mục nào ghi **[CHƯA ĐỌC]** là file/hàm ngoài hai file trên, cần xác minh ở bước tương ứng. Chưa chạy thử gì.
+
+## 1. Phát hiện quan trọng (ảnh hưởng thiết kế)
+
+1. **Mọi thứ guest cần vẽ đều nằm trong `st` + `btS().a[i]`.** Slot 0 = thú host (`st.me`...), slot 1–4 = `btS().a[i]` (bot HOẶC thú guest, đều cùng cấu trúc `{hp,max,s,g,model,shMe,shMax,stun,knL,sub}`). Nên chế độ gương chỉ cần **ghi đè đúng các trường này từ snap**, không cần viết lại hàm vẽ. Guest KHÔNG có "ô của tôi = 0"; thú guest luôn ở ô 1–4 trên máy host; "ô của tôi" chỉ là cờ tô sáng.
+2. **Không cần sửa ~60 chỗ `st.fx.push`.** `st.fx`/`st.atk` bị gán lại liên tục (`st.fx=st.fx.filter(...)` ở `draw`, `st.atk=...filter` ở `atkStart`/`drawAtkFx0`) nên không thể ghi đè `push`. Cách gọn: **quét-và-đánh-dấu** — mỗi chu kỳ ~110ms host duyệt `st.fx`, `st.atk`, `st.skIn`, `st.skFx`, `st.tl`, `st.tcd`, mục nào chưa có cờ `_e` thì phát thành `ev` và gắn `_e=1`. Bước 3 vì thế gần như không đụng hành vi engine (chỉ thêm 1 hàm đọc).
+3. **Tọa độ pixel không được gửi thô.** `st.fx[].x/y`, `tcd.shots[].tx/ty/gy` là pixel theo màn hình host. Guest khác kích thước màn hình → phải gửi **neo + độ lệch** (neo = `0..4` hay `'en'`, tìm ngược từ `x` khớp `px('en')`/`botPos(i).x`; `dy` = `gyW(neo)-y`, với bot chia thêm `sc`) rồi guest tự tính lại bằng `tmGeo`/`botPos` của nó.
+4. **`k` (kỹ năng) trong `st.tl`, `st.tcd[w]`, `st.kn`, `st.knMe[].k` là object cả cấu hình** — không gửi nguyên. Gửi **id sách** và guest tra lại bằng `TTGCS.sachKyNang(idSach)` (đã dùng ở `knMeList`). Cần xác minh ở Bước 2 `k.id` (id kỹ năng) có suy ngược ra id sách được không; nếu không, host phải nhớ id sách cạnh `k`.
+5. **`i` (knSeq) phải gửi cùng `st.atk`/`st.skFx`** — nó là hạt giống hiệu ứng (`drawAttack(..., i:f.i)`), gửi thì hình hai máy giống nhau.
+6. **`dSlots()` đọc `R.doi.slots` (biến riêng của 118)**, và `TM()` = `TTGDOI.on()` = `R&&R.doi`. Guest không được tạo `R` giả (làm 118 tưởng đang có lượt chạy: `dangBan`, `ketTran`...). Cần biến riêng `MIR={slots}` để `dSlots()` và `on()` trả về khi chế độ gương.
+7. **Setup nên gửi thẳng object, không dựng lại.** `BATTLE.player`, `playerStats`, `enemy`, `enemyStats` (+ `kn` boss) đưa nguyên JSON một lần lúc bắt đầu → guest không cần chạy lại `vaoTran()`/công thức boss (tránh lệch phiên bản).
+8. **Đồng hồ:** mọi `t/t0/tb/tBoom...` là `performance.now()` của host. Quy đổi qua giờ máy chủ Firebase (`.info/serverTimeOffset`, 118 đã dùng). Host gửi `H0 = Date.now()+offH - performance.now()` trong setup; guest tính `G0` tương tự; `tGuest = tHost + H0 - G0`. Guest chạy **trễ cố định ~200ms** (jitter buffer) cho mượt.
+9. **Rủi ro chưa đọc:** `TTGBO` (bộ trang bị: Vân Ẩn, Sinh Cơ, Dung Nham... có trạng thái RIÊNG ngoài `st`, vẽ qua `TTGBO.draw`), `TTGDEM` (đếm ngược, chữ Thắng/Thua dùng `st.msg`), `TTGBAT.draw`, `TTGHUD`, `TTGCHU.fx`. Nếu chúng giữ timer riêng, guest sẽ thiếu hình phần đó → Bước 4 phải đọc từng module và thêm sự kiện nếu cần.
+
+## 2. (a) Trường dữ liệu hàm vẽ cần
+
+`draw(ts)` gọi: `drawBe`, `drawChars`, `pet('en')`, `pet('me')`, `drawBots`, `drawSkillFx`, `drawAtkFx`, `drawAn`, `tlUnder/tlOver`, `tcDraw`, `TTGBO.draw`, HUD (`TTGHUD.draw` ×2 + `drawBotHud`), `knIconsTeam`, `drawDmg`, `TTGCHU.fx(st.fx)`, `drawSkillIn`, `TTGDEM.result(st.msg)`.
+
+| Trường | Ai đọc | Gửi qua | Kiểu / nén |
+|---|---|---|---|
+| `st.me`, `st.en` (máu) | HUD, pet gục (`st[w]<=0`) | snap | số nguyên |
+| `st.maxMe`, `st.maxEn`, `BATTLE.playerStats.hp` | HUD | setup | 1 lần |
+| `st.shMe/shEn`, `shMaxMe/shMaxEn` | HUD (khiên) | snap (sh); max ở setup rồi chỉ gửi khi đổi | số nguyên |
+| `st.g.me/en` (thanh tốc độ 0..1) | HUD `gauge` | snap | `round(g*100)` 0–100, 1 byte |
+| `TD.me/en/max` (tốc độ `effS().td`) | HUD vạch tốc độ | snap (khi đổi) | số nguyên |
+| `st.stun`, `st.stunEn` | icon Choáng | snap | 0–3 |
+| `st.knMe[].cd` (hồi chiêu thú host) | `knIcon` | snap | mảng ≤3 số nhỏ |
+| `st.kn.cd` (hồi chiêu boss) | `knIcon` | snap | 1 số |
+| `st.db[me/en]`, `st.dt[me/en]`, `st.bf[me/en]` | `stList` (icon buff/debuff) | snap khi đổi | mảng ngắn `[loại,pct,luot]` |
+| `st.an[w]`, `st.chay[w]` (`{t0}`, `{luot,dmg,t0}`) | `drawAn`, `stList` | snap (t0 quy đổi giờ) | bool/số |
+| `st.mt[w]`, `st.mtCfg` | `stList` Mộc Tâm | snap (`mtCfg` setup) | số |
+| `st.tl` (Tỉnh Lặng) | `tlUnder/tlOver`, `stList`, rung | snap + ev `tl` lúc bắt đầu | bỏ `k`→id sách; gồm `by,bi,tbi,tgt,on,need,hits,form,t0,t2,t3,tb,tBoom,tHit,dmg,crit` |
+| `st.tcd[w]` (Thái Cực Đồ) | `tcDraw`, `stList`, rung | snap + ev `tc` mỗi `shots[]` mới | bỏ `k`; `shots[]` bỏ `tx,ty,gy` (guest tính lại từ `ab`) |
+| `st.skFx` | `drawSkillFx`, `tlShake` | ev `sf` | `{id,ten,self,t0,i,by,bi,tb,ba}`; bỏ `tm` (guest gọi `knTm(id)`) |
+| `st.skIn` | `drawSkillIn` | ev `si` | `{ten,he,t0,by,bi}` |
+| `st.atk[]` | `drawAtkFx`, `hopY`, `atkOff`, `botFx` | ev `at` | `{w,s,sp,t0,i,miss,mel,ab,tb,bi,text}` |
+| `st.fx[]` (chữ nổi) | `TTGCHU.fx` | ev `fx` | `{neo,dy,t,s,c,he}` (xem mục 1.3) |
+| `st.dmg[0..4]` | `drawDmg` | snap | 5 số |
+| `st.msg` | `TTGDEM.result` | ev `end` | chuỗi ('Thắng!'/'Thua'/'Hòa') |
+| `btS().a[i].hp/max/shMe/shMax/g/stun` (i=1..4) | `dBots` (gục mờ), `dBotHud`, ô icon | snap | như trên |
+| `btS().a[i].s.td` | `dBotHud` | snap (khi đổi) | số |
+| `btS().a[i].knL[].cd` | `knIconsTeam` (qua `inCtx`) | snap | mảng ≤3 |
+| `btS().a[i].sub.{db,dt,bf,an,chay,mt,mtF,tcd}` | `stList` qua `inCtx(i)` | snap khi đổi | như slot 0 |
+| `btS().a[i].model`, `.s` | `dBots` (vẽ thú), `dBotHud` | setup | model gọn (không chép dữ liệu thừa) |
+| `R.doi.slots[i]`: `ten,lv,dh,nv,nvDef,model,tid,loai` | `dChars`, `dBotHud`, `dBxh` | setup → `MIR.slots` | 1 lần |
+| `BATTLE.player/enemy` (+stats) | HUD slot 0 + boss, `pet`, `headY`, `zoneOfW` | setup | JSON 1 lần |
+| `CTXI`/`DRAWI` | `px('me')` chọn vị trí bot | **không gửi** — guest dựng lại từ `ev.bi/ab/tb` | — |
+
+Không cần gửi (nội bộ logic): `st.clk/tg/rnd/run/busy/actor/liveG/skRun/hoa/btgDot/tcX/tlX/nextAt/grp/lastEn`, `st.mtF` (chỉ logic), `B.g` của bot chỉ dùng cho thanh (đã có trong snap).
+
+## 3. (b) Nơi tạo hiệu ứng thời gian
+
+| Nơi | Tạo | Ghi chú |
+|---|---|---|
+| `atkStart` (index.html:524) | `st.atk.push` | đòn thường (cả miss); điểm vào duy nhất |
+| `TTGBO.attach.fxText` (:553) | `st.atk.push` kèm `text` | hiệu ứng trang bị, `t0` lùi `.2*1900*AT_K` |
+| `castSkill` (:465) / `castMe` (:563) | `skIn` rồi `skFx` (+ `tcStart`) | `skIn.t0=n0`, `skFx.t0=n1` sau `KN_INTRO`=900ms |
+| `tlBegin` (:357) | `st.tl` | `t0=n`; `tlAcc` cập nhật `hits,form,t2,t3,tb,tBoom,tHit`; `tlBoom` gán `dmg,crit` |
+| `tcBegin` (:379) / `tcBlock` (:383) / `tcBlockBot` (:385) | `st.tcd[by]` + `shots[]` | bot có `tx,ty,gy` pixel |
+| `anGan`, `hoaGan` | `st.an`, `st.chay` | `t0` |
+| `dbApply`, `dtApply`, `addBf`, `mocCast` | `st.db/dt/bf/mt` | trạng thái, không phải hiệu ứng thời gian |
+| `knHurt`, `lcsHurt`, `hit`'s `ap`, `lsChk`, `tlFire`, `mocCast/Tick`, `heTag`, `botTxt`, `tcReflect`... | `st.fx.push` (~60 chỗ) | chữ nổi; quét-và-đánh-dấu thay vì sửa từng chỗ |
+| `setTimeout` bị vá (:876) | chạy callback trong ngữ cảnh bot | quan trọng: `fx` tạo trong `inCtx(i)` có `x` của bot `i` |
+
+## 4. (c) Trường là `performance.now()` (cần đổi sang giờ guest)
+
+`st.fx[].t` (có thể là tương lai: `n+150`, `n+300`, `n+450`) · `st.atk[].t0` · `st.skIn.t0` · `st.skFx.t0` · `st.tl.t0/t2/t3/tb/tBoom/tHit` · `st.tcd[w].t0` · `st.tcd[w].shots[].t0/tb` · `st.an[w].t0` · `st.chay[w].t0` · biến toàn cục `A={w,t}` (dùng bởi `pet`, **[CHƯA ĐỌC pet()]**).
+Không dùng giờ: `st.g`, `cd`, `luot` (đếm theo lượt).
+
+## 5. Gói truyền (chốt sơ bộ)
+
+- **setup** (1 lần): `H0`, `BATTLE.{player,playerStats,enemy,enemyStats}`, 5 slot (`ten,lv,dh,nv,nvDef,model gọn,tid,loai`), `maxMe/maxEn/shMax`, `mtCfg`, id sách kỹ năng từng bên, cờ nền Tháp, `roomId`. Ước 3–6KB.
+- **snap** (~9 lần/s, chỉ khi đổi): mảng phẳng nén, ~60 số nguyên ≈ 250–350B. 4 guest × ~3KB/s tải xuống ≈ 43MB/giờ/guest (còn xa trần 10GB/tháng Spark; vẫn nên đo ở Bước 7).
+- **ev** (push theo lô vài lần/s): `at, fx, sf, si, tl, tc, end`; mỗi ev ~30–80B; host xóa ev cũ >5s; guest vào giữa trận nghe `limitToLast`/`startAt` để không phát lại cả lịch sử.
+- **end** (1 lần): thắng/thua + `dmg[5]`.
+
+## 6. Hành vi engine host không đổi
+
+Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu ứng (cờ vô hại với code vẽ). Bước 4 chỉ thêm `if(st.mirror)return` ở `gaugeStep/act/atk/autoTick/pickTgBoss` và biến `MIR` trong 118.
+
+## 7. Việc phát sinh cần chốt sau (không chặn Bước 1)
+
+- Guest rớt mạng giữa trận: bot giữ máu hay gục (Bước 6).
+- Host rớt mạng: hoàn vé hay không (Bước 6).
+- Trang bị của guest (`TTGBO`) trong trận host: hiện `TTGBO.pre/mod/after` tính theo `eff(w)` của host nên bộ trang bị riêng của guest **không áp** — hành vi có sẵn, không thuộc phạm vi này, nhưng cần biết khi nói "đúng như host".
