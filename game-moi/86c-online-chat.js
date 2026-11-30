@@ -4,7 +4,7 @@
    - Giới hạn MAX_ONLINE người cùng lúc (gói Spark: 100 kết nối RTDB cùng lúc): người vào sau thấy "Server đang đầy", NGẮT kết nối trong lúc chờ (để không chiếm kết nối) và tự thử lại.
    - chat/{uid} = {name,text,t}: chỉ giữ tin mới nhất của mỗi người; cách nhau tối thiểu COOLDOWN_MS (luật máy chủ cũng chặn). Chỉ hiện tin từ lúc vào game.
    - Tên hiển thị = biệt danh tài khoản (TTGACC.nick), đổi biệt danh thì cập nhật ngay (sự kiện 'ttg-acc-nick').
-   - Nút chat nổi (icon game-moi/chat/icon.webp; khung game-moi/chat/khung.webp đã xóa số online + tin mẫu, chữ thật đặt đè lên), mặc định ở góc phải-dưới khung sảnh (index.html xuất window.TTGKHUNG), KÉO được (vị trí nhớ trong localStorage 'ttg_ol_pos', theo máy); chỉ hiện ở sảnh, vào trận/màn khác thì ẩn. Số xanh = số người online, số đỏ = tin chưa đọc.
+   - Nút chat nổi (icon game-moi/chat/icon.webp; khung game-moi/chat/khung.webp đã xóa số online + tin mẫu, chữ thật đặt đè lên), mặc định ở góc phải-dưới khung sảnh (index.html xuất window.TTGKHUNGPOS), KÉO được (vị trí nhớ trong localStorage 'ttg_ol_pos', theo máy); chỉ hiện ở sảnh, vào trận/màn khác thì ẩn. Số xanh = số người online, số đỏ = tin chưa đọc.
    - Presence của Tháp (thapPres trong 118-thap-thi-luyen.js) giữ RIÊNG, nhưng dùng chung uid + biệt danh đăng nhập.
    Luật RTDB: presence/chat/lastSeen đã có (RTDB_RULES_V3.json ở nhánh main, V4 trên Firebase), KHÔNG đổi.
    API: window.TTGNET = { blocked(), offset(), online(), setName(n), toggle(v) }.
@@ -129,7 +129,7 @@
   }
   function viTri() { /* chỉ hiện ở sảnh (drawExp đang chạy, giống thanh nút tài khoản); vào trận/màn khác thì ẩn nút + khung chat */
     var f = $('ol-fab'), c = $('ol-chat'); if (!f) return;
-    var p = window.TTGEXPPOS, cv = $('g'), K = window.TTGKHUNG, now = performance.now();
+    var p = window.TTGEXPPOS, cv = $('g'), K = window.TTGKHUNGPOS, now = performance.now();
     var lobby = !!(p && cv && now - p.at < 400 && !document.body.classList.contains('ttg-tran'));
     if (!lobby) { if (f.style.display !== 'none') f.style.display = 'none'; if (c) c.classList.add('off'); return; }
     if (c) c.classList.remove('off');
