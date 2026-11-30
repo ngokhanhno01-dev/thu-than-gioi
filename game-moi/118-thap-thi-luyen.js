@@ -178,10 +178,11 @@ function bat19(id){
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
   R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}},doi:D.bat?{slots:D.slot.map(function(sl,ix){return hoSo(sl,ix);})}:null};   /* doi = trận đội (3a: bố cục) */
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
-  thanhVien().forEach(function(t){gui({k:'start',to:t});});LOBBY=null;
+  var rid=(R.doi&&thanhVien().length)?moPhongDoi():null;   /* có người thật trong đội: mở phòng thapRoom để họ xem trận (Bước 2: snap; xem ở Bước 4) */
+  thanhVien().forEach(function(t){gui({k:'start',to:t,rid:rid||''});});LOBBY=null;
   truVe();dong();toast('Thách đấu '+b.ten,1500);}
 function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
-  var r=R;R=null;bgCb=null;if(!r)return;
+  var r=R;R=null;bgCb=null;if(r&&r.rid&&PH&&PH.rid===r.rid&&!PH.ket)phongDong();if(!r)return;   /* trận bỏ dở: dọn phòng ngay */
   if(!r.dac&&lyDo==='xong'&&r.k+1<=CFG.soTang&&danhSach(r.k+1)&&S.mo<r.k+1)S.mo=r.k+1;
   if(!r.dac&&lyDo==='xong'){var tk=tang(r.k+1);SEL={k:(tk==='mo'||tk==='qua')?r.k+1:r.k,b:null};}   /* mở lại màn Tháp thì đã chọn sẵn tầng kế */
   luu();anBang();tongKet(r,lyDo);}
@@ -189,7 +190,8 @@ function ketThuc(lyDo){   /* lyDo: 'xong' | 'thua' */
 function ketTran(thang,hoa,enemy,eb,thoat){   /* thoat(): index.html trả cảnh về sảnh. Giữ nguyên cảnh trận (chữ Thắng/Thua) cho tới khi bảng thưởng đóng rồi mới thoat + vào trận kế, KHÔNG qua sảnh */
   thoat=thoat||function(){};
   if(!R){thoat();return;}
-  if(R.doi)R.tong.bxh=bxhHtml();   /* bảng sát thương chốt lúc hết trận (chỉ để xem; thưởng không phụ thuộc) */
+  if(R.doi)R.tong.bxh=bxhHtml();
+  if(R.rid&&PH&&PH.rid===R.rid)phongKet({thang:!!thang,hoa:!!hoa,dmg:(DMG||[]).map(function(x){return Math.round(x||0);})});   /* phòng trận đội: ghi end, tự đóng sau RC.giuSauEnd */   /* bảng sát thương chốt lúc hết trận (chỉ để xem; thưởng không phụ thuộc) */
   if(!thang){thanhVien().forEach(function(t){gui({k:'end',to:t,thang:false});});thoat();ketThuc('thua');return;}
   var d=R.ds[R.i];thanhVien().forEach(function(t){gui({k:'end',to:t,thang:true});});thuong(d,enemy,eb);
   R.thang++;R.i++;
@@ -521,6 +523,13 @@ function phongNghe(hostUid,cb,rid){
     if(v.end&&!daEnd){var en=giai(v.end,'end');if(en){daEnd=true;goi('end',en);}}}
   try{ref.on('value',f,function(e){phongLoi(nghe,'nghe phòng',e);goi('loi',e);});}catch(e){phongLoi(nghe,'nghe phòng',e);return null;}
   return function(){huy=true;try{ref.off('value',f);}catch(e){}};}
+/* mở phòng cho trận đội đang vào (gọi ngay sau vaoTran() ở bat19). setup = slots đã dựng + dữ liệu trận index.html (TTGTMSETUP). Quá cỡ thì gửi bản gọn. */
+function gonThu(m){if(!m)return m;var r={},k,K=['id','tien','bac','taiSinh','bt','kn','lv','ten','variant','hienBac','anBac','boss','than','thap','source','vung','hiem','btg','stats'];for(k=0;k<K.length;k++)if(m[K[k]]!==undefined)r[K[k]]=m[K[k]];return r;}
+function moPhongDoi(){
+  try{var S=root.TTGTMSETUP?TTGTMSETUP():null,d=R.ds[R.i],c=null,o={v:1,k:R.k,boss:d.id,ten:d.ten,than:!!d.than,slots:R.doi.slots.map(function(x){var y=Object.assign({},x);delete y.bg;return y;}),b:S};
+    try{c=JSON.stringify(o);}catch(e){}
+    if(!c||c.length>RC.max.setup-500){if(S)o.b={player:gonThu(S.player),ps:S.ps,enemy:gonThu(S.enemy),es:S.es,mx:S.mx,mtCfg:S.mtCfg};o.slots=o.slots.map(function(x){var y=Object.assign({},x);y.model=gonThu(x.model);return y;});o.gon=1;}
+    var rid=phongMo(o);if(rid)R.rid=rid;return rid;}catch(e){phongLoi(null,'mở phòng trận',e);return null;}}
 var ROOM={mo:phongMo,snap:phongGhiSnap,ev:phongPushEv,ket:phongKet,dong:phongDong,nghe:phongNghe,h0:phongH0,dangMo:function(){return !!(PH&&!PH.ket);}};
 /* TEST THỦ CÔNG Bước 1 (menu ẩn): 2 máy, 2 tài khoản khác nhau. Máy khách bấm "nghe" trước, máy chủ bấm "mở" sau. Xoá ở Bước 9. */
 var TESTP=null;

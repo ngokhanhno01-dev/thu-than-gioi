@@ -873,6 +873,35 @@ function ctxOut(){var i=CTXI,B=st.bt.a[i],k,was=B.hp;B.hp=Math.max(0,st.me);B.sh
 function dmgAdd(i,d){if(!st.dmg)st.dmg=[0,0,0,0,0];st.dmg[i]=(st.dmg[i]||0)+d;}
 function dmgFlush(){if(!st||!BATTLE)return;if(st.lastEn==null)st.lastEn=st.en;var d=st.lastEn-st.en;if(d>0)dmgAdd(CTXI||0,d);st.lastEn=st.en;}   /* sát thương lên boss ngoài ngữ cảnh bot = của thú bạn */
 function inCtx(i,fn){if(CTXI)return fn();dmgFlush();if(!ctxIn(i))return fn();var e0=st.en;try{return fn();}finally{var d=e0-st.en;if(d>0)dmgAdd(i,d);st.lastEn=st.en;ctxOut();}}   /* sát thương lên boss trong ngữ cảnh bot i = của bot i (kể cả Phản đòn từ khiên bot) */
+/* [Trận đội online · Bước 2] CHỦ NHÓM: gói trạng thái trận gửi phòng thapRoom (118 ROOM). CHỈ ĐỌC st/btS(), KHÔNG đổi engine; chỉ chạy khi TM() và phòng đang mở (có người thật trong đội).
+   Gói snap: e=[máu,max,khiên,khiênMax,thanh%,choáng,tốc độ,hồi chiêu] của boss; p[0..4]=[máu,max,khiên,khiênMax,thanh%,choáng,tốc độ,[hồi chiêu]] (0 = ô trống);
+   s[0]=trạng thái boss, s[1..5]=ô 0..4: {a:Thủy Ấn,c:[lượt,st] Hỏa Ấn,m:Mộc Tâm,d:[[chỉ số,%,lượt]] giảm,x:[lượt,td,pt,cx,tc,gh,kn] Diệt Thế,b:[[loại,%,lượt]] buff,t:Thái Cực còn đỡ};
+   tl=[chủ dùng là đội?1:0,bi,tbi,hits,need] Tỉnh Lặng; d=bảng sát thương 5 ô; m=chữ kết quả. */
+var RSN=0;
+function rsR(v){v=Math.round(v||0);return isFinite(v)?v:0;}
+function rsSub(o){var r={},t;if(!o)return r;
+ if(o.an)r.a=1;if(o.chay&&o.chay.luot>0)r.c=[o.chay.luot|0,rsR(o.chay.dmg)];if(o.mt>0)r.m=o.mt|0;
+ if(o.db&&o.db.length)r.d=o.db.map(function(d){return[d.stat,rsR(d.pct),d.luot|0];});
+ t=o.dt&&o.dt[0];if(t&&t.luot>0)r.x=[t.luot|0,rsR(t.td),rsR(t.pt),rsR(t.cx),rsR(t.tc),rsR(t.gh),t.kn?1:0];
+ if(o.bf&&o.bf.length)r.b=o.bf.map(function(d){return[d.t,rsR(d.pct),d.luot|0];});
+ if(o.tcd&&o.tcd.on)r.t=o.tcd.left|0;return r;}
+function rsKn(L){return(L||[]).map(function(x){return(x&&x.cd)|0;});}
+function rsPct(g){g=Math.min(1,g==null?1:g);return isFinite(g)?Math.round(g*100):0;}
+function roomSnap(){
+ if(CTXI||!st||!BATTLE||!TM())return;var RM=TTGDOI.room;if(!RM||!RM.dangMo||!RM.dangMo())return;
+ var n=performance.now();if(n-RSN<110)return;RSN=n;
+ try{var b=btS(),i,B,k,s0={},sE={},p,s,tl=st.tl,o;
+  for(k in SW_SUB){s0[k]=st[k]?st[k].me:undefined;sE[k]=st[k]?st[k].en:undefined;}
+  p=[[rsR(st.me),rsR(st.maxMe),rsR(st.shMe),rsR(st.shMaxMe),rsPct(gaugeOf('me')),st.stun|0,rsR(effS('me').td),rsKn(st.knMe)]];
+  s=[rsSub(sE),rsSub(s0)];
+  for(i=1;i<5;i++){B=b&&b.a[i];p.push(B?[rsR(B.hp),rsR(B.max),rsR(B.shMe),rsR(B.shMax),rsPct(B.g||0),B.stun|0,rsR(B.s&&B.s.td),rsKn(B.knL)]:0);s.push(B?rsSub(B.sub):0);}
+  o={e:[rsR(st.en),rsR(st.maxEn),rsR(st.shEn),rsR(st.shMaxEn),rsPct(gaugeOf('en')),st.stunEn|0,rsR(effS('en').td),st.kn?(st.kn.cd|0):-1],p:p,s:s,d:(st.dmg||[0,0,0,0,0]).map(rsR)};
+  if(tl&&tl.on)o.tl=[tl.by==='me'?1:0,tl.bi|0,tl.tbi|0,tl.hits|0,tl.need|0];
+  if(st.msg)o.m=st.msg;
+  RM.snap(o);
+ }catch(e){if(!roomSnap.loi){roomSnap.loi=1;console.warn('[thap-phong] roomSnap:',e);}}}
+/* setup gửi 1 lần lúc mở phòng (118 moPhongDoi gọi): dữ liệu trận đã dựng sẵn để khách KHÔNG phải chạy lại công thức */
+window.TTGTMSETUP=function(){if(!TM()||!st)return null;return{player:BATTLE.player,ps:BATTLE.playerStats,enemy:BATTLE.enemy,es:BATTLE.enemyStats,mx:[st.maxMe,st.maxEn,st.shMaxMe||0,st.shMaxEn||0],mtCfg:st.mtCfg||null};};
 (function(){var o=window.setTimeout.bind(window);window.setTimeout=function(f,t){var ci=CTXI,s1=st;if(!ci||typeof f!=='function')return o.apply(window,arguments);var a=[].slice.call(arguments,2);return o(function(){if(st!==s1||CTXI)return f.apply(null,a);inCtx(ci,function(){f.apply(null,a);});},t);};})();   /* hẹn giờ tạo trong ngữ cảnh bot -> chạy lại trong ngữ cảnh bot đó */
 function botsAlive(){if(!st||!TM())return false;var b=btS(),i;if(!b)return false;for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)return true;return false;}
 function meOut(){if(CTXI)return false;return st.me<=0&&!botsAlive();}   /* thua thật: thú bạn gục và không còn bot nào sống */
@@ -1447,7 +1476,7 @@ function draw(ts){fullSync();bgSync();if(window.TTGBAT&&TTGBAT.frame)TTGBAT.fram
  if(window.TTGCHU&&TTGCHU.fx)TTGCHU.fx(ctx,ts,st.fx,{px:{me:px('me'),en:px('en')},head:{me:headY('me'),en:headY('en')},mid:gy()-110,top:I.t+104});/* 84-chu-tran.js: số đậm mọc từ đầu thú bay lên + chữ hiệu ứng kiểu CHIẾN! nhỏ xếp trên đầu */else st.fx.forEach(function(f){if(ts<f.t)return;ctx.fillStyle=f.c||'#d11';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.s,f.x,f.y-Math.round((ts-f.t)/20));});
  if(window.TTGDEM)TTGDEM.draw(ctx,ts,DA);if(st&&st.skIn)drawSkillIn(ts);drawTip(ts);
  if(window.TTGDEM)TTGDEM.result(ctx,ts,DA,st.msg);else if(st.msg){ctx.fillStyle='#123';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st.msg,W/2,Math.max(I.t+70,gy()-170));}}
-function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran')autoTick();draw(ts);tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
+function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran')autoTick();draw(ts);if(SCENE==='tran')roomSnap();tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',function(){setTimeout(resize,200);});
 reset();resize();if(!document.hidden)mainRaf=requestAnimationFrame(loop);
 /* Màn chờ: nạp ảnh bậc đang chọn của 2 bên (vẽ ra ngoài màn để kích hoạt nạp lười) rồi mới cho hiện nút BẮT ĐẦU. Quá 30 giây màn chờ tự cho vào. */

@@ -101,3 +101,14 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
 - Thử tay: 2 máy, 2 tài khoản đăng nhập khác nhau; menu ẩn (chạm chữ "Danh Vọng"): khách bấm "Test phòng (khách nghe)" trước,
   chủ bấm "Test phòng (chủ mở)" sau. Đạt khi khách thấy "XONG · snap 150/150 · sự kiện 30/30 đủ, đúng thứ tự" rồi "phòng đã đóng ✓".
   Mã test (`testPhongChu/Khach`, 2 nút) xóa ở Bước 9.
+
+## 9. Bước 2 đã làm: chủ nhóm gửi snap trận thật (chưa có phía khách)
+
+- Đo ở Bước 1: trễ tối đa thực tế 347ms → Bước 4 dùng bộ đệm trễ ~350–400ms.
+- 118 `bat19`: nếu trận đội có người thật (`thanhVien()`), gọi `moPhongDoi()` → `phongMo(setup)`; tin `start` gửi thêm `rid`. Không có người thật → KHÔNG mở phòng.
+  setup = `{v,k,boss,ten,than,slots (R.doi.slots bỏ bg),b:TTGTMSETUP()}`; `b={player,ps,enemy,es,mx:[maxMe,maxEn,shMaxMe,shMaxEn],mtCfg}`. Quá cỡ/lỗi JSON → bản gọn (`gon:1`, model chỉ giữ trường vẽ).
+- `ketTran` → `phongKet({thang,hoa,dmg})` (đóng sau 8s). `ketThuc` khi trận bỏ dở mà phòng chưa ket → `phongDong()`.
+- index.html `roomSnap()` (gọi trong `loop` sau `draw`, mỗi ≥110ms, chỉ khi `TM()` + `TTGDOI.room.dangMo()` + `CTXI===0`). Chỉ đọc.
+  Khuôn snap (xem chú thích trên `roomSnap`): `e` boss, `p[0..4]` ô, `s[0]` trạng thái boss, `s[1..5]` trạng thái ô 0..4, `tl`, `d`, `m`.
+  Ước lượng: ~350B thường, ~550B khi nhiều buff → 3–5KB/s mỗi khách (tối ưu delta ở Bước 7).
+- Máy chủ ẩn tab → `loop` dừng → engine + snap đều dừng (khách sẽ thấy đứng hình; xử lý ở Bước 6).
