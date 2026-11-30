@@ -516,7 +516,7 @@ function doiKhach(){   /* KHÁCH: bảng Lập đội chỉ xem, đồng bộ t�
    setup/snap/end/d là CHUỖI JSON (RTDB tự xoá null và mảng rỗng của object thô; chuỗi thì luật giới hạn được cỡ gói). Giới hạn phải khớp luật RTDB_RULES_V5.json.
    Chỉ dùng setInterval riêng, KHÔNG dùng setTimeout (index.html vá setTimeout để chạy lại trong ngữ cảnh bot).
    CHƯA xử lý chủ phòng rớt mạng rồi nối lại (onDisconnect đã xoá phòng, các lần ghi sau bị luật từ chối): để Bước 6. ---------- */
-var RC={nhip:50,snapMs:100,evMs:200,evSong:5000,evCu:6000,evVaoMuon:3000,giuSauEnd:8000,hang:400,max:{setup:40000,snap:4000,end:4000,d:8000}};
+var RC={nhip:50,snapMs:100,keyMs:2000,evMs:200,evSong:5000,evCu:6000,evVaoMuon:3000,giuSauEnd:8000,hang:400,max:{setup:40000,snap:4000,end:4000,d:8000}};
 var PH=null,FBOFF=0;   /* PH = phòng máy này đang làm chủ; FBOFF = giờ máy chủ - Date.now() */
 function gioMayChu(){return Date.now()+FBOFF;}
 function phongH0(){return gioMayChu()-performance.now();}   /* chủ gửi H0 trong setup; khách tính G0 cùng cách: tKhach = tChu + H0 - G0 */
@@ -524,7 +524,7 @@ function phongLoi(p,viec,e){var m=(e&&e.message)||String(e||'');console.warn('[t
 function phongMo(setup){   /* chủ mở phòng. Trả rid, hoặc null nếu không mở được */
   if(!FBR||!TID)return null;
   if(PH&&PH.nhip)clearInterval(PH.nhip);PH=null;   /* phòng cũ (kể cả đang chờ đóng) bị set() bên dưới ghi đè */
-  var p={fb:FBR,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),snap:null,daGui:null,tSnap:0,hang:[],tEv:0,song:[],ket:false,dongLuc:0,daBao:false,nhip:0};
+  var p={fb:FBR,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),snap:null,daGui:null,tSnap:0,hang:[],tEv:0,song:[],ket:false,dongLuc:0,daBao:false,nhip:0,snapO:null,base:null,seq:0,tKey:0,nb:{s:0,e:0,n:0,t0:Date.now()}};
   try{var chuoi=JSON.stringify(Object.assign({},setup,{rid:p.rid,H0:phongH0()}));
     if(chuoi.length>RC.max.setup){phongLoi(p,'setup quá lớn',chuoi.length+' ký tự');return null;}
     p.ref=FBR.ref('thapRoom/'+TID);p.setupChuoi=chuoi;
@@ -534,9 +534,26 @@ function phongMo(setup){   /* chủ mở phòng. Trả rid, hoặc null nếu kh
     if(PH===p)p.nhip=setInterval(phongNhip,RC.nhip);
   }catch(e){phongLoi(p,'mở phòng',e);if(PH===p)PH=null;return null;}
   return PH===p?p.rid:null;}
+function dfS(a,b,d){   /* so sánh snap (d=3 object gốc, 2 và 1 = mảng): trả undefined nếu y hệt, {'~':{khóa:con}} nếu lệch từng phần, còn lại = giá trị thay thế (khóa bị bỏ = null) */
+  if(JSON.stringify(a)===JSON.stringify(b))return undefined;
+  var r={},k,x;
+  if(d>0&&Array.isArray(a)&&Array.isArray(b)&&a.length===b.length){for(k=0;k<b.length;k++){x=dfS(a[k],b[k],d-1);if(x!==undefined)r[k]=x;}return{'~':r};}
+  if(d===3&&a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){for(k in b){x=dfS(a[k],b[k],d-1);if(x!==undefined)r[k]=x;}for(k in a)if(!(k in b))r[k]=null;return{'~':r};}
+  return b;}
+function apS(b,dl,d){   /* khách: áp delta lên bản gốc b (sửa tại chỗ) */
+  var c=dl&&dl['~'],k,v;if(!c)return dl;
+  for(k in c){v=c[k];if(d===3&&v===null){delete b[k];continue;}
+    b[k]=(v&&typeof v==='object'&&!Array.isArray(v)&&v['~']&&b[k]&&typeof b[k]==='object')?apS(b[k],v,d-1):v;}
+  return b;}
+function snapGiai(m,d){   /* khách: gói snap {q,f}|{q,b,'~'} → object snap đầy đủ (bản sao); lệch số thứ tự thì bỏ, chờ bản đầy đủ kế (<=2s) */
+  if(!d||typeof d!=='object')return null;
+  if(d.q==null)return d;   /* định dạng cũ / gói test */
+  if(d.f){m.sq=d.q;m.base=d.f;return JSON.parse(JSON.stringify(d.f));}
+  if(d['~']&&m.base&&d.b===m.sq){apS(m.base,d,3);m.sq=d.q;return JSON.parse(JSON.stringify(m.base));}
+  return null;}
 function phongGhiSnap(obj){   /* chỉ giữ bản mới nhất; nhịp phòng ghi tối đa 1 lần / RC.snapMs, bỏ qua nếu không đổi */
   if(!PH||PH.ket)return false;
-  try{var c=JSON.stringify(obj);if(c.length>RC.max.snap){phongLoi(PH,'snap quá lớn',c.length+' ký tự');return false;}PH.snap=c;return true;}catch(e){phongLoi(PH,'snap',e);return false;}}
+  try{var c=JSON.stringify(obj);if(c.length>RC.max.snap){phongLoi(PH,'snap quá lớn',c.length+' ký tự');return false;}PH.snap=c;PH.snapO=obj;return true;}catch(e){phongLoi(PH,'snap',e);return false;}}
 function phongPushEv(obj){   /* nhận 1 sự kiện hoặc mảng; xếp hàng rồi gửi theo lô */
   if(!PH||PH.ket)return false;
   try{var a=Array.isArray(obj)?obj:[obj],i;for(i=0;i<a.length;i++){var c=JSON.stringify(a[i]);if(c===undefined)continue;
@@ -544,18 +561,23 @@ function phongPushEv(obj){   /* nhận 1 sự kiện hoặc mảng; xếp hàng 
     if(PH.hang.length>RC.hang)PH.hang.splice(0,PH.hang.length-RC.hang);return true;}catch(e){phongLoi(PH,'sự kiện',e);return false;}}
 function phongXa(p,het,endChuoi){   /* gom snap + lô sự kiện + xoá sự kiện cũ vào MỘT lần update. het = xả sạch ngay (lúc kết thúc) */
   var nay=Date.now(),u={},co=false;
-  if(p.snap!==null&&p.snap!==p.daGui&&(het||nay-p.tSnap>=RC.snapMs)){u.snap=p.snap;p.daGui=p.snap;p.tSnap=nay;co=true;}
+  if(p.snap!==null&&(p.snap!==p.daGui||nay-p.tKey>=RC.keyMs)&&(het||nay-p.tSnap>=RC.snapMs)){   /* Bước 7: gửi delta so với bản đã gửi trước; bản đầy đủ mỗi RC.keyMs (khách vào muộn / lỡ gói có gốc mới) */
+    var seq=(p.seq||0)+1,full=!p.base||het||nay-p.tKey>=RC.keyMs,w=JSON.stringify({q:seq,f:p.snapO}),dl;
+    if(!full){dl=dfS(p.base,p.snapO,3);dl=JSON.stringify({q:seq,b:seq-1,'~':(dl&&dl['~'])||{}});if(dl.length<w.length*0.9)w=dl;else full=true;}
+    if(w.length<=RC.max.snap){u.snap=w;p.seq=seq;p.base=p.snapO;if(full)p.tKey=nay;p.daGui=p.snap;p.tSnap=nay;co=true;if(p.nb){p.nb.s+=w.length;p.nb.n++;}}}
   if(p.hang.length&&(het||nay-p.tEv>=RC.evMs)){
     do{var lo=[],dai=2;while(p.hang.length&&dai+p.hang[0].length+1<=RC.max.d){dai+=p.hang[0].length+1;lo.push(p.hang.shift());}
-      var k=p.ref.child('ev').push().key;u['ev/'+k]={t:firebase.database.ServerValue.TIMESTAMP,d:'['+lo.join(',')+']'};p.song.push({k:k,t:nay});co=true;}while(het&&p.hang.length);
+      var k=p.ref.child('ev').push().key;u['ev/'+k]={t:firebase.database.ServerValue.TIMESTAMP,d:'['+lo.join(',')+']'};if(p.nb)p.nb.e+=dai+30;p.song.push({k:k,t:nay});co=true;}while(het&&p.hang.length);
     p.tEv=nay;}
   if(p.song.length&&(co||nay-p.song[0].t>=RC.evSong+1000)){while(p.song.length&&nay-p.song[0].t>=RC.evSong){u['ev/'+p.song.shift().k]=null;co=true;}}
   if(endChuoi){u.end=endChuoi;co=true;}
   if(!co)return;
   try{p.ref.update(u).catch(function(e){phongLoi(p,'ghi phòng',e);});}catch(e){phongLoi(p,'ghi phòng',e);}}
-function phongMoLai(p){try{p.ref.onDisconnect().remove().catch(function(){});p.ref.set({rid:p.rid,t:firebase.database.ServerValue.TIMESTAMP,setup:p.setupChuoi}).catch(function(e){phongLoi(p,'mở lại phòng',e);});p.daGui=null;p.kiemLai=Date.now()+4000;}catch(e){phongLoi(p,'mở lại phòng',e);}}
+function phongMoLai(p){try{p.ref.onDisconnect().remove().catch(function(){});p.ref.set({rid:p.rid,t:firebase.database.ServerValue.TIMESTAMP,setup:p.setupChuoi}).catch(function(e){phongLoi(p,'mở lại phòng',e);});p.daGui=null;p.base=null;p.kiemLai=Date.now()+4000;}catch(e){phongLoi(p,'mở lại phòng',e);}}
 function phongNoiLai(){var p=PH;if(!p||p.ket||!p.rot||!p.setupChuoi)return;p.rot=false;phongMoLai(p);}   /* chủ rớt mạng rồi nối lại (tab còn sống, trận vẫn chạy): máy chủ đã xoá phòng → dựng lại đúng phòng cũ, snap/ev ghi tiếp */
-function phongNhip(){var p=PH;if(!p)return;if(p.dongLuc&&Date.now()>=p.dongLuc){phongDong();return;}
+function phongStat(){var p=PH;if(!p||!p.nb)return null;var sec=Math.max(1,(Date.now()-p.nb.t0)/1000);return{giay:Math.round(sec),snapB_s:Math.round(p.nb.s/sec),evB_s:Math.round(p.nb.e/sec),tongB_s:Math.round((p.nb.s+p.nb.e)/sec),snap_s:Math.round(p.nb.n/sec*10)/10};}   /* số liệu băng thông phòng (mỗi khách tải ≈ tongB_s). Gõ TTGDOI.room.stat() trong console, hoặc đặt window.TTG_PHONG_DEBUG=1 để tự in mỗi 10s */
+function phongNhip(){var p=PH;if(!p)return;
+  if(root.TTG_PHONG_DEBUG&&p.nb&&Date.now()-(p.tLog||0)>=10000){p.tLog=Date.now();console.log('[thap-phong] băng thông',phongStat());}if(p.dongLuc&&Date.now()>=p.dongLuc){phongDong();return;}
   if(p.kiemLai&&Date.now()>=p.kiemLai){p.kiemLai=0;try{p.ref.child('rid').once('value').then(function(sn){if(PH===p&&!p.ket&&sn.val()!==p.rid)phongMoLai(p);}).catch(function(){});}catch(e){}}   /* onDisconnect cũ có thể chạy muộn sau khi ghi lại: kiểm tra lần nữa */
   phongXa(p,false);}
 function phongKet(obj,giu){   /* kết thúc trận: xả hết hàng + ghi end, rồi tự đóng phòng sau 'giu' ms để khách kịp nhận */
@@ -623,7 +645,7 @@ function miroVao(hid,rid){
       m.vao=true;m.d=d;clearTimeout(m.tv);
       truVe();m.ve=1;try{capNhat();}catch(e){}toast('Đã trừ 1 Vé Tháp',2000);}   /* khách tự trừ vé của mình khi vào trận (chủ trừ ở bat19) */
     else if(!m.vao)return;
-    else if(l==='snap')TTGMIR.snap(d);
+    else if(l==='snap'){var so=snapGiai(m,d);if(so)TTGMIR.snap(so);}
     else if(l==='ev')TTGMIR.ev(d);
     else if(l==='end'){TTGMIR.end(d);m.thang=!!(d&&d.thang)&&!(d&&d.hoa);if(d&&d.afk&&d.afk.indexOf(TID)>=0){m.afk=1;toast('Bạn bị tính AFK (mất kết nối quá lâu) nên không nhận thưởng',4000);}if(m.thang&&m.ve&&!m.tg&&!m.afk){m.tg=1;guestThuong(m);}clearTimeout(m.tt);m.tt=setTimeout(function(){if(MIR===m)miroDong();},CFG.miroThoat||2800);}   /* chữ Thắng/Thua ~1,2s (như chủ) rồi thoát */
     else if(l==='mat'){if(!(d&&d.daKet)&&!m.matI){var nn=0;toast('Chủ nhóm mất kết nối · chờ kết nối lại (tối đa 90 giây)',3500);
@@ -639,7 +661,7 @@ function moPhongDoi(){
     try{c=JSON.stringify(o);}catch(e){}
     if(!c||c.length>RC.max.setup-500){if(S)o.b={player:gonThu(S.player),ps:S.ps,enemy:gonThu(S.enemy),es:S.es,mx:S.mx,mtCfg:S.mtCfg};o.slots=o.slots.map(function(x){var y=Object.assign({},x);y.model=gonThu(x.model);return y;});o.gon=1;}
     var rid=phongMo(o);if(rid)R.rid=rid;return rid;}catch(e){phongLoi(null,'mở phòng trận',e);return null;}}
-var ROOM={mo:phongMo,snap:phongGhiSnap,ev:phongPushEv,ket:phongKet,dong:phongDong,nghe:phongNghe,h0:phongH0,dangMo:function(){return !!(PH&&!PH.ket);}};
+var ROOM={mo:phongMo,snap:phongGhiSnap,ev:phongPushEv,ket:phongKet,dong:phongDong,stat:phongStat,nghe:phongNghe,h0:phongH0,dangMo:function(){return !!(PH&&!PH.ket);}};
 /* TEST THỦ CÔNG Bước 1 (menu ẩn): 2 máy, 2 tài khoản khác nhau. Máy khách bấm "nghe" trước, máy chủ bấm "mở" sau. Xoá ở Bước 9. */
 var TESTP=null;
 function testPhongChu(){
