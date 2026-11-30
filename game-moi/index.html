@@ -492,7 +492,7 @@ function drawSkillFx(ts){var f=st.skFx;DRAWI=f&&f.bi||0;try{drawSkillFx0(ts);}fi
 function drawSkillFx0(ts){var f=st.skFx,api=window.TTGCombatFX;if(!f)return;
  if(f.tm){var FXM=f.id==='thoi-gian-tinh-lang'?window.TTGThoiGian:f.id==='thai-cuc-do'?window.TTGThaiCuc:window.TTGTinhHa;if(ts-f.t0>f.tm.end||!FXM){st.skFx=null;return;}try{FXM.draw(ctx,f,ts,Object.assign(knGeo(f),{hy:headY(f.by==='me'?'en':'me')}));}catch(e){window.__fxBossErr='tinh-ha: '+(e&&e.message||e);}return;}   /* cảnh dài riêng (60e) */
  var tv=f.t0+(ts-f.t0)/KN_SLOW,t=(tv-f.t0)/1000;if(t<0)t=0;if(t>1.8||!api||!api.drawAttack){st.skFx=null;return;}
- var by=f.by==='me',sc=1.25,BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),tY=BPt?BPt.y:pyW(by?'en':'me'),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
+ var by=f.by==='me',sc=1.25*scW(f.by==='me'?'en':'me'),BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),tY=BPt?BPt.y:pyW(by?'en':'me'),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
  ctx.save();ctx.beginPath();ctx.rect(I.l,0,W-I.l-I.r,TH());ctx.clip();
  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.imageSmoothingEnabled=true;
  try{window.BSPD=1;api.drawAttack(ctx,tv/1000,{on:1,s:0,u:Math.min(1,t/1.9),pa:by,sx:(aX-ox)/sc,cl:0,cr:false,miss:false,h:'',i:f.i,kyNang:f.id,text:''});}catch(e){window.__fxBossErr='index: '+(e&&e.message||e);}
@@ -537,12 +537,12 @@ function drawAtkFx(ts){try{drawAtkFx0(ts);}finally{DRAWI=0;}}
 function drawAtkFx0(ts){var L=st.atk,api=window.TTGCombatFX;if(!L||!L.length)return;if(!api||!api.drawAttack){st.atk=null;return;}
  var sc=AT_SC,tt=ts/1000,fw=W-I.l-I.r;st.atk=L=L.filter(function(f){return atkU(f,ts)<1;});
  L.forEach(function(f){var u=atkU(f,ts);if(u<0)return;DRAWI=f.bi||0;var pa=f.w==='me',att=pa?'me':'en',tg=pa?'en':'me',BA=f.ab?TTGDOI.botPos(f.ab,tmEnv()):null,BT=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,apx=BA?BA.x:px(att),apy=BA?BA.y:pyW(att),tpx=BT?BT.x:px(tg),tpy=BT?BT.y:pyW(tg),
-   ox0=apx-(pa?85:272)*sc,ox1=tpx-(pa?272:85)*sc,tn=(f.s===17||f.s===18)&&!f.text,ox=(f.mel||tn)?ox1:ox0+(ox1-ox0)*smo((u-.18)/.25),oyA=apy-204*sc,oyT=tpy-204*sc,oy=(f.mel||tn)?oyT:oyA+(oyT-oyA)*smo((u-.18)/.25);   /* xa: tụ lực ở bên đánh, bay tới bên bị đánh (cao độ 2 bên khác nhau ở trận đội) */
+   sA=sc*scW(att),sT=sc*scW(tg),ox0=apx-(pa?85:272)*sA,ox1=tpx-(pa?272:85)*sA,tn=(f.s===17||f.s===18)&&!f.text,ox=(f.mel||tn)?ox1:ox0+(ox1-ox0)*smo((u-.18)/.25),oyA=apy-204*sA,oyT=tpy-204*sA,oy=(f.mel||tn)?oyT:oyA+(oyT-oyA)*smo((u-.18)/.25);   /* xa: tụ lực ở bên đánh, bay tới bên bị đánh (cao độ 2 bên khác nhau ở trận đội) */
   ctx.save();ctx.beginPath();ctx.rect(I.l,0,fw,TH());ctx.clip();
-  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.imageSmoothingEnabled=true;window.BSPD=1/AT_K;
-  try{api.drawAttack(ctx,tt,{on:1,s:f.s,u:u,pa:pa,sx:tn?(apx-ox1)/sc:undefined,cl:0,cr:false,miss:f.miss,h:'',i:f.i,sp:f.sp,text:f.text||''});}catch(e){window.__fxAtkErr='atk: '+(e&&e.message||e);}
+  ctx.save();ctx.translate(ox,oy);ctx.scale(sA,sA);ctx.imageSmoothingEnabled=true;window.BSPD=1/AT_K;
+  try{api.drawAttack(ctx,tt,{on:1,s:f.s,u:u,pa:pa,sx:tn?(apx-ox1)/sA:undefined,cl:0,cr:false,miss:f.miss,h:'',i:f.i,sp:f.sp,text:f.text||''});}catch(e){window.__fxAtkErr='atk: '+(e&&e.message||e);}
   ctx.restore();
-  ctx.save();ctx.translate(ox1,oyT);ctx.scale(sc,sc);ctx.imageSmoothingEnabled=true;window.BSPD=1/AT_K;
+  ctx.save();ctx.translate(tpx-(pa?272:85)*sT,tpy-204*sT);ctx.scale(sT,sT);ctx.imageSmoothingEnabled=true;window.BSPD=1/AT_K;
   try{if(u>=.35&&u<.9)api.drawImpact(ctx,{k:f.miss?'miss':'hit',s:f.s,sp:f.sp,q:Math.max(0,Math.min(.9999,(u-.35)/.55)),pp:pa,text:f.text||'',i:f.i,d:f.miss?0:1,r:1,h:''},tt);
    if(f.miss&&api.drawDodge)api.drawDodge(ctx,u,pa,tt);}catch(e){window.__fxAtkErr='imp: '+(e&&e.message||e);}
   ctx.restore();ctx.restore();});
