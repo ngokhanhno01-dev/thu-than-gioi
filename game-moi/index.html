@@ -463,7 +463,7 @@ function drawAn(ts){if(!st||(!st.an&&!st.chay))return;['me','en'].forEach(functi
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.shadowColor=a.glow;ctx.shadowBlur=8+4*Math.sin(ts/220);ctx.drawImage(im,x-S/2,y-S/2,S,S);ctx.restore();});});}
 function heTag(hs,tgt,n){var t=hs>=1.15?'Khắc hệ!':hs<=0.4?'Miễn nhiễm':hs<1?'Kém hiệu quả':null;if(t)st.fx.push({x:px(tgt),y:gyW(tgt)-165,t:n,s:t+' ×'+(Math.round(hs*100)/100),c:hs>1?'#ffb347':'#9fb4d8'});}   /* hiện hệ số khắc hệ của kỹ năng để người chơi hiểu vì sao sát thương khác % */
 function castSkill(s0,k){var n0=performance.now(),tm=knTm(k.id);s0.skIn={ten:k.ten,he:k.he,t0:n0,by:'en',bi:CTXI};
- setTimeout(function(){if(st!==s0||!BATTLE)return;s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,t0:n1,i:++knSeq,bi:CTXI,tm:tm.hit===KN_T_HIT?null:tm};A={w:'en',t:n1};tcStart(k,'en',n1);
+ setTimeout(function(){if(st!==s0||!BATTLE)return;s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,self:!!k.tuHoi,t0:n1,i:++knSeq,bi:CTXI,tm:tm.hit===KN_T_HIT?null:tm};A={w:'en',t:n1};tcStart(k,'en',n1);
  setTimeout(function(){if(st!==s0||!BATTLE)return;var n=performance.now(),a=effS('en'),z=effT('en'),
    hs=TTGCS.heHeSo?TTGCS.heHeSo(k.he,heOf(BATTLE.player)):1,d=lcsSk(TTGCS.satThuong({tc:a.tc,pt:z.pt,hsKyNang:k.hsTc,hsHe:hs}),a,z);
   if(tcHit(k,'en',a,d,n))return;
@@ -492,7 +492,7 @@ function drawSkillFx(ts){var f=st.skFx;DRAWI=f&&f.bi||0;try{drawSkillFx0(ts);}fi
 function drawSkillFx0(ts){var f=st.skFx,api=window.TTGCombatFX;if(!f)return;
  if(f.tm){var FXM=f.id==='thoi-gian-tinh-lang'?window.TTGThoiGian:f.id==='thai-cuc-do'?window.TTGThaiCuc:window.TTGTinhHa;if(ts-f.t0>f.tm.end||!FXM){st.skFx=null;return;}try{FXM.draw(ctx,f,ts,Object.assign(knGeo(f),{hy:headY(f.by==='me'?'en':'me')}));}catch(e){window.__fxBossErr='tinh-ha: '+(e&&e.message||e);}return;}   /* cảnh dài riêng (60e) */
  var tv=f.t0+(ts-f.t0)/KN_SLOW,t=(tv-f.t0)/1000;if(t<0)t=0;if(t>1.8||!api||!api.drawAttack){st.skFx=null;return;}
- var by=f.by==='me',sc=1.25*scW(f.by==='me'?'en':'me'),BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),tY=BPt?BPt.y:pyW(by?'en':'me'),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
+ var by=f.by==='me',sc=1.25*scW(f.self?(by?'me':'en'):(by?'en':'me')),BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),aBP=(f.self&&f.bi&&by)?TTGDOI.botPos(f.bi,tmEnv()):null,tY=f.self?(aBP?aBP.y:pyW(by?'me':'en')):(BPt?BPt.y:pyW(by?'en':'me')),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
  ctx.save();ctx.beginPath();ctx.rect(I.l,0,W-I.l-I.r,TH());ctx.clip();
  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.imageSmoothingEnabled=true;
  try{window.BSPD=1;api.drawAttack(ctx,tv/1000,{on:1,s:0,u:Math.min(1,t/1.9),pa:by,sx:(aX-ox)/sc,cl:0,cr:false,miss:false,h:'',i:f.i,kyNang:f.id,text:''});}catch(e){window.__fxBossErr='index: '+(e&&e.message||e);}
@@ -561,7 +561,7 @@ function knMeList(p){var r=[];(p&&p.kn||[]).forEach(function(id){var k=id&&windo
 function knMeDecide(){var a=st&&st.knMe,r=null;if(!a||!BATTLE)return null;if(khoaKn('me')||tlOn('me'))return null;var btgE=!!(BATTLE.enemy&&BATTLE.enemy.btg);a.forEach(function(n){if(n.k.thaiCuc&&tcOf('me'))return;if(n.k.thaiCuc&&btgE){if(n.cd<=0&&!r){n.cd=Math.max(0,n.k.cd-1);r=n.k;}return;}if(n.cd>0)n.cd--;else if(!r){n.cd=Math.max(0,n.k.cd-1);r=n.k;}});return r;}
 /* thú bạn dùng kỹ năng của sách: cùng FX/sát thương/hiệu ứng như boss nhưng đánh từ trái sang địch (FX pa:true, đích x=272). Lượt kéo dài KN_T_END. */
 function castMe(s0,k){var n0=performance.now(),tm=knTm(k.id);s0.skIn={ten:k.ten,he:k.he,t0:n0,by:'me',bi:CTXI};
- setTimeout(function(){if(st!==s0||!BATTLE)return;s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,t0:n1,i:++knSeq,by:'me',bi:CTXI,tm:tm.hit===KN_T_HIT?null:tm};A={w:'me',t:n1};tcStart(k,'me',n1);
+ setTimeout(function(){if(st!==s0||!BATTLE)return;s0.skIn=null;var n1=performance.now();s0.skFx={id:k.id,ten:k.ten,self:!!k.tuHoi,t0:n1,i:++knSeq,by:'me',bi:CTXI,tm:tm.hit===KN_T_HIT?null:tm};A={w:'me',t:n1};tcStart(k,'me',n1);
  setTimeout(function(){if(st!==s0||!BATTLE)return;var n=performance.now(),a=effS('me'),z=effT('me'),hs=TTGCS.heHeSo?TTGCS.heHeSo(k.he,heOf(BATTLE.enemy)):1,d=lcsSk(TTGCS.satThuong({tc:a.tc,pt:z.pt,hsKyNang:k.hsTc,hsHe:hs}),a,z);d=btgDmg(d,'kn');
   if(tcHit(k,'me',a,d,n))return;
   if(k.tuHoi){mocCast(k,'me',n);return;}
