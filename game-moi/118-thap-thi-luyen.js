@@ -360,7 +360,27 @@ function moiBot(b){var i,ok=false;for(i=0;i<D.slot.length;i++)if(D.slot[i].loai=
 /* ---------- ONLINE GIẢ LẬP GIỮA CÁC TAB (BroadcastChannel, cùng trình duyệt): mời / đồng ý / rời / đuổi. Người được mời đóng góp thú + chỉ số THẬT của họ, trận chạy ở máy chủ nhóm. ---------- */
 var TID=Math.random().toString(36).slice(2,8),BC=null,PEERS={},GUEST=null,LOBBY=null,INVO=null,GBAR=null;
 try{BC=new BroadcastChannel('ttg-thap-doi');BC.onmessage=function(e){try{nhan(e.data||{});}catch(x){}};}catch(e){}
-function gui(m){m.from=TID;try{if(BC)BC.postMessage(m);}catch(e){}}
+var FBR=null;   /* FBR = Firebase Realtime Database (dùng chung dự án với bản chính); null = chưa/không nối được -> dự phòng BroadcastChannel (chỉ giữa các tab) */
+function gui(m){m.from=TID;
+  if(FBR){if(m.to){try{FBR.ref('thapMsg/'+m.to).push(JSON.parse(JSON.stringify(Object.assign({},m,{ts:firebase.database.ServerValue.TIMESTAMP}))));}catch(e){console.warn('[thap-doi]',e);}}return;}
+  try{if(BC)BC.postMessage(m);}catch(e){}}
+function nhanFB(uid,db){TID=uid;FBR=db;PEERS={};
+  var pr=db.ref('thapPres/'+uid);
+  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,14)+' #'+uid.slice(0,3),t:firebase.database.ServerValue.TIMESTAMP});}catch(e){}
+  db.ref('thapPres').on('value',function(sn){var o={};sn.forEach(function(c){if(c.key===uid)return;var v=c.val()||{};o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});PEERS=o;});
+  var mr=db.ref('thapMsg/'+uid);
+  mr.remove().then(function(){mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove();if(v&&v.k){try{nhan(v);}catch(e){}}});});}
+(function khoiFB(){   /* nạp Firebase (app+auth+database) nếu trang chưa có, đăng nhập sẵn (cùng tài khoản bản chính nếu cùng địa chỉ) hoặc ẩn danh */
+  var CFG_FB={apiKey:'AIzaSyB_LfMna798-9lpK8m205F3sKtUQwTlyQo',authDomain:'thu-than-gioi.firebaseapp.com',projectId:'thu-than-gioi',databaseURL:'https://thu-than-gioi-default-rtdb.asia-southeast1.firebasedatabase.app',appId:'1:422450444342:web:95516a9cdf2f50c0f28097'};
+  function nap(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){console.warn('[thap-doi] không nạp được '+u);};document.head.appendChild(x);}
+  function chay(){try{var app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG_FB),au=firebase.auth(),first=true;
+    au.onAuthStateChanged(function(u){if(u){if(!FBR||TID!==u.uid)nhanFB(u.uid,firebase.database());}
+      else if(first){first=false;au.signInAnonymously().catch(function(e){console.warn('[thap-doi] đăng nhập ẩn danh lỗi (bật Anonymous trong Firebase Auth?):',e&&e.message);});}});}catch(e){console.warn('[thap-doi]',e);}}
+  function chuanBi(){var V='https://www.gstatic.com/firebasejs/10.12.5/';
+    if(window.firebase&&firebase.auth&&firebase.database)return chay();
+    var L=[];if(!window.firebase)L.push('firebase-app-compat.js');if(!(window.firebase&&firebase.auth))L.push('firebase-auth-compat.js');if(!(window.firebase&&firebase.database))L.push('firebase-database-compat.js');
+    (function n(i){if(i>=L.length)return chay();nap(V+L[i],function(){n(i+1);});})(0);}
+  if(document.readyState==='complete')setTimeout(chuanBi,500);else window.addEventListener('load',function(){setTimeout(chuanBi,500);});})();
 function tenMinh(){var t='';try{t=root.TTGNHANVAT&&TTGNHANVAT.ten&&TTGNHANVAT.ten();}catch(e){}return t||'Người chơi';}
 function snapMinh(){   /* gói thú ra trận + chỉ số THẬT của máy này (cùng công thức prepExplore) để gửi cho chủ nhóm */
   var p=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran(),T=root.TTGCS,ps,h;if(!p||!T||!T.tinh)return null;
@@ -403,7 +423,7 @@ function bangMoi(b){   /* khung Mời: người chơi đang online (các tab kh�
   css();var ov=document.createElement('div');ov.className='tp on tp-inv';
   ov.innerHTML='<div class="inv-b"><div class="inv-t">Mời</div><div class="inv-l"></div><div class="inv-n"><button type="button" class="inv-bt" data-a="bot">Mời bot</button><button type="button" class="inv-bt sec" data-a="x">Đóng</button></div></div>';
   document.body.appendChild(ov);var L=ov.querySelector('.inv-l');
-  function ve(){var h='',k,n=0,t=Date.now();for(k in PEERS){var p=PEERS[k];if(t-p.t>4500)continue;n++;
+  function ve(){var h='',k,n=0,t=Date.now();for(k in PEERS){var p=PEERS[k];if(!p.fb&&t-p.t>4500)continue;n++;
       h+='<div class="inv-p"><span>'+esc(p.ten)+(p.busy?' · bận':'')+'</span>'+(p.busy?'':'<button type="button" class="inv-bt sm" data-inv="'+k+'">Mời</button>')+'</div>';}
     L.className='inv-l'+(n?' has':'');L.innerHTML=n?h:'Chưa có người chơi nào online';}
   function hoi(){if(!ov.isConnected)return;gui({k:'who'});ve();setTimeout(hoi,1500);}hoi();
