@@ -56,8 +56,8 @@
     var s = document.createElement('style'); s.id = 'ttg-luu-css';
     s.textContent =
       '#ttg-luu-warn{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:2147483000;display:none;max-width:90vw;padding:4px 10px;font:18px "VT323",monospace;color:#f5edcf;background:#5a2a24;border:2px solid #ff8a7a;box-shadow:0 2px 0 #040a0e;text-align:center}' +
-      '#ttg-luu-btn{position:fixed;left:23vw;top:1.2vh;z-index:2147482000;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(20,39,45,.88);border:2px solid #f6c66a;box-shadow:0 2px 0 #040a0e;border-radius:50%;-webkit-tap-highlight-color:transparent}' +
-      '#ttg-luu-btn svg{width:28px;height:28px;display:block}' +
+      '#ttg-luu-btn{position:fixed;left:22vw;top:1vh;z-index:2147482000;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '#ttg-luu-btn img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}#ttg-luu-btn:active{transform:scale(.94)}' +
       '#ttg-luu{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;background:rgba(4,10,14,.88);padding:12px;box-sizing:border-box;font-family:"VT323",monospace}' +
       '#ttg-luu.show{display:flex}' +
       '#ttg-luu .bx{width:min(90vw,320px);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:12px 14px 14px;border:3px solid #f6c66a;background:#14272d;box-shadow:0 3px 0 0 #040a0e,0 0 0 2px #040a0e,inset 0 0 0 2px #78613a;color:#f5edcf}' +
@@ -68,7 +68,14 @@
       '#ttg-luu button.alt{background:#f6c66a;box-shadow:inset 0 -3px 0 #a07c28}' +
       '#ttg-luu button.dim{background:#3a4a50;color:#cfd6c4;box-shadow:inset 0 -3px 0 #232f33}' +
       '#ttg-luu button.bad{background:#ff8a7a;box-shadow:inset 0 -3px 0 #a04a40}' +
-      '#ttg-luu button:disabled{opacity:.55;cursor:default}';
+      '#ttg-luu button:disabled{opacity:.55;cursor:default}' +
+      '#ttg-luu .fr{position:relative;width:min(94vw,calc(76vh*1.3333),560px);aspect-ratio:4/3;background:center/100% 100% no-repeat;container-type:inline-size;flex:none}' +
+      '#ttg-luu .fr .nk{position:absolute;left:30%;width:40%;top:27.8%;height:8.4%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ffe9a8;font:700 5.6cqw/1 system-ui,sans-serif;text-shadow:1px 1px 0 #040a0e}' +
+      '#ttg-luu .fr .nk input{width:100%;height:100%;box-sizing:border-box;margin:0;padding:0 2%;border:0;outline:0;border-radius:0;background:#02224c;text-align:center;color:#ffe9a8;font:inherit}' +
+      '#ttg-luu .fr button{position:absolute;left:23.5%;width:53%;height:9.6%;margin:0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:16px}' +
+      '#ttg-luu .fr button:active{background:rgba(255,255,255,.22)}' +
+      '#ttg-luu .fr .k1{top:43.9%}#ttg-luu .fr .k2{top:55.4%}#ttg-luu .fr .k3{top:65.8%}#ttg-luu .fr .k4{top:76.3%}' +
+      '#ttg-luu .fr .m{position:absolute;left:0;right:0;top:100%;min-height:0;margin:0;font-size:4.4cqw;text-shadow:1px 1px 0 #040a0e}';
     document.head.appendChild(s);
   }
   function canhBao(t) {
@@ -77,11 +84,11 @@
     if (!w) { w = document.createElement('div'); w.id = 'ttg-luu-warn'; document.body.appendChild(w); }
     w.textContent = t || ''; w.style.display = t ? 'block' : 'none'; warnOn = !!t;
   }
-  function bang(html) {
+  function bang(html, raw) {
     css();
     var o = $('ttg-luu');
     if (!o) { o = document.createElement('div'); o.id = 'ttg-luu'; document.body.appendChild(o); }
-    o.innerHTML = '<div class="bx">' + html + '</div>'; o.classList.add('show'); return o;
+    o.innerHTML = raw ? html : '<div class="bx">' + html + '</div>'; o.classList.add('show'); return o;
   }
   function dongBang() { var o = $('ttg-luu'); if (o) o.classList.remove('show'); }
   function tb(t, ok) { var m = $('luu-m'); if (m) { m.textContent = t || ''; m.style.color = ok ? '#72e4b0' : '#ff8a7a'; } }
@@ -178,16 +185,38 @@
   }
 
   /* ---------- nút Tài khoản ---------- */
-  function moBang() {
-    var a = window.TTGACC || {}, off = !canPush;
-    bang('<div class="t">Tài khoản</div><div class="s">' + (a.nick || '') + '<br>' + (off ? '(chưa đồng bộ đám mây)' : 'Game tự động lưu') + '</div><div class="m" id="luu-m"></div>' +
-      '<button class="dim" id="luu-o">Đăng xuất</button><button class="bad" id="luu-d">Xóa dữ liệu</button><button class="dim" id="luu-z">Đóng</button>');
+  function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function moBang() { /* khung ảnh game-moi/tai-khoan/khung-tai-khoan.webp: chữ TÀI KHOẢN, ô tên, "Game tự động lưu" và 4 nút đã vẽ sẵn trong ảnh; ở đây chỉ đặt vùng bấm lên đúng vị trí */
+    var a = window.TTGACC || {}, sua = false;
+    bang('<div class="fr" style="background-image:url(game-moi/tai-khoan/khung-tai-khoan.webp?v=1)">' +
+      '<div class="nk" id="luu-nk">' + esc(a.nick) + '</div>' +
+      '<button class="k1" id="luu-n" aria-label="Đổi biệt danh"></button><button class="k2" id="luu-o" aria-label="Đăng xuất"></button>' +
+      '<button class="k3" id="luu-d" aria-label="Xóa dữ liệu"></button><button class="k4" id="luu-z" aria-label="Đóng"></button>' +
+      '<div class="m" id="luu-m"></div></div>', true);
     $('luu-o').onclick = dangXuat; $('luu-d').onclick = xoaDuLieu; $('luu-z').onclick = dongBang;
+    $('luu-n').onclick = function () {
+      var nk = $('luu-nk');
+      if (!sua) {
+        sua = true; nk.innerHTML = '<input id="luu-ni" type="text" maxlength="16" autocomplete="off" spellcheck="false">';
+        var inp = $('luu-ni'); inp.value = (window.TTGACC && TTGACC.nick) || '';
+        inp.onkeydown = function (e) { if (e.key === 'Enter') $('luu-n').click(); };
+        tb('Nhập biệt danh mới rồi bấm "Đổi biệt danh" lần nữa.', true);
+        setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 50); return;
+      }
+      var v = ($('luu-ni').value || '').trim().replace(/\s+/g, ' ');
+      if (!window.TTGACC || !TTGACC.doiNick) { tb('Chưa đổi được biệt danh.'); return; }
+      if (v === TTGACC.nick) { sua = false; nk.textContent = v; tb(''); return; }
+      var er = TTGACC.loiNick(v); if (er) { tb(er); return; }
+      tb('Đang đổi...', true);
+      TTGACC.doiNick(v).then(function (n) { sua = false; nk.textContent = n; tb('Đã đổi biệt danh.', true); }).catch(function (e) {
+        tb(e && e.message === 'taken' ? 'Biệt danh này đã có người dùng.' : e && e.code === 'permission-denied' ? 'Biệt danh vừa bị người khác lấy.' : (e && e.message) || 'Không đổi được, thử lại.');
+      });
+    };
   }
   function ganNut() {
     css();
     if ($('ttg-luu-btn')) return;
-    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="#f6c66a"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg>';
+    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<img alt="Tài khoản" src="game-moi/tai-khoan/icon.webp?v=1">';
     b.onclick = moBang; document.body.appendChild(b);
   }
 

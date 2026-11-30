@@ -128,14 +128,24 @@
       '#ttg-acc .row{display:flex;gap:8px}#ttg-acc .row button{flex:1}' +
       '#ttg-acc .m{min-height:22px;font-size:18px;color:#ff8a7a;margin:2px 0}' +
       '#ttg-acc .m.ok{color:#72e4b0}' +
-      '#ttg-acc .n{font-size:16px;color:#97a091;line-height:1.15;margin-top:6px}';
+      '#ttg-acc .n{font-size:16px;color:#97a091;line-height:1.15;margin-top:6px}' +
+      '#ttg-acc .fr{position:relative;width:min(94vw,calc(76vh*1.3333),560px);aspect-ratio:4/3;background:center/100% 100% no-repeat;container-type:inline-size;flex:none}' +
+      '#ttg-acc .fr input{position:absolute;box-sizing:border-box;left:33%;width:47%;height:9%;margin:0;padding:0 2%;border:0;outline:0;border-radius:0;background:#02224c;color:#9ff0ff;font:600 4.6cqw/1 system-ui,sans-serif}' +
+      '#ttg-acc .fr input:placeholder-shown{background:transparent}#ttg-acc .fr input::placeholder{color:transparent}' +
+      '#ttg-acc .fr input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #02224c inset;-webkit-text-fill-color:#9ff0ff}' +
+      '#ttg-acc .fr .f1{top:35.8%}#ttg-acc .fr .f2{top:49.4%}' +
+      '#ttg-acc .fr button{position:absolute;margin:0;padding:0;width:auto;background:transparent;border:0;box-shadow:none;border-radius:16px;top:61.8%;height:13.2%}' +
+      '#ttg-acc .fr button:active{background:rgba(255,255,255,.22)}' +
+      '#ttg-acc .fr .b1{left:18.3%;width:30.6%}#ttg-acc .fr .b2{left:51.2%;width:30.6%}' +
+      '#ttg-acc .fr .m{position:absolute;left:0;right:0;top:100%;min-height:0;margin:0;font-size:4.4cqw;text-shadow:1px 1px 0 #040a0e}' +
+      '#ttg-acc .fr .n{position:absolute;left:4%;right:4%;top:calc(100% + 6.4cqw);margin:0;font-size:3.3cqw;line-height:1.2}';
     document.head.appendChild(s);
   }
-  function panel(html) {
+  function panel(html, raw) {
     css();
     var o = $('ttg-acc');
     if (!o) { o = document.createElement('div'); o.id = 'ttg-acc'; document.body.appendChild(o); }
-    o.innerHTML = '<div class="bx">' + html + '</div>';
+    o.innerHTML = raw ? html : '<div class="bx">' + html + '</div>';
     o.classList.add('show');
     return o;
   }
@@ -143,12 +153,12 @@
   function msg(t, ok) { var m = $('acc-m'); if (m) { m.textContent = t || ''; m.className = 'm' + (ok ? ' ok' : ''); } }
 
   function showLogin(thongBao) {
-    panel('<div class="t">Thú Thần Giới</div><div class="s">Đăng nhập để lưu tiến trình</div>' +
-      '<input type="text" id="acc-n" placeholder="Tài khoản (a-z, 0-9, _)" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false">' +
-      '<input type="password" id="acc-p" placeholder="Mật khẩu (6–32 ký tự)" autocomplete="current-password">' +
+    panel('<div class="fr" style="background-image:url(game-moi/tai-khoan/khung-dang-nhap.webp?v=1)">' +
+      '<input type="text" class="f1" id="acc-n" placeholder=" " maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Tài khoản">' +
+      '<input type="password" class="f2" id="acc-p" placeholder=" " autocomplete="current-password" aria-label="Mật khẩu">' +
+      '<button class="b1" id="acc-reg" aria-label="Đăng ký"></button><button class="b2" id="acc-in" aria-label="Đăng nhập"></button>' +
       '<div class="m" id="acc-m"></div>' +
-      '<div class="row"><button id="acc-in">Đăng nhập</button><button class="alt" id="acc-reg">Đăng ký</button></div>' +
-      '<div class="n">Đăng ký mới: tài khoản ' + ACC_MIN + '–' + ACC_MAX + ' ký tự a-z, 0-9, _ (không dấu, không cách); sau đó bạn sẽ đặt biệt danh. Tài khoản của game cũ vẫn đăng nhập được.</div>');
+      '<div class="n" style="text-align:center">Đăng ký mới: tài khoản ' + ACC_MIN + '–' + ACC_MAX + ' ký tự a-z, 0-9, _ (không dấu, không cách), mật khẩu ' + PW_MIN + '–' + PW_MAX + ' ký tự; sau đó bạn sẽ đặt biệt danh. Tài khoản game cũ vẫn đăng nhập được.</div></div>', true);
     function go(fn) {
       return function () {
         if (busy) return; busy = true;
@@ -260,7 +270,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=4';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=5';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }
