@@ -150,7 +150,7 @@
     return o;
   }
   function dong() { var o = $('ttg-acc'); if (o) o.classList.remove('show'); }
-  function msg(t, ok) { var m = $('acc-m'); if (m) { m.textContent = t || ''; m.className = 'm' + (ok ? ' ok' : ''); } }
+  function msg(t, ok) { var m = $('acc-m'); if (m) { m.textContent = t || ''; m.className = 'm' + (ok ? ' ok' : ''); m.style.color = ''; } }
 
   function choBoot() { /* đợi màn chờ (#ttg-boot) tải xong (hiện "Chạm vào màn hình để vào") rồi mới hiện bảng đăng nhập; tối đa 60 giây */
     return new Promise(function (res) {
@@ -175,7 +175,8 @@
       '<input type="password" class="f2" id="acc-p" placeholder=" " autocomplete="current-password" aria-label="Mật khẩu">' +
       '<button class="b1" id="acc-reg" aria-label="Đăng ký"></button><button class="b2" id="acc-in" aria-label="Đăng nhập"></button>' +
       '<div class="m" id="acc-m"></div>' +
-      '<div class="n" style="text-align:center">Đăng ký mới: tài khoản ' + ACC_MIN + '–' + ACC_MAX + ' ký tự a-z, 0-9, _ (không dấu, không cách), mật khẩu ' + PW_MIN + '–' + PW_MAX + ' ký tự; sau đó bạn sẽ đặt biệt danh. Tài khoản game cũ vẫn đăng nhập được.</div></div>', true);
+      '</div>', true);
+    var mh = $('acc-m'); if (mh) { mh.textContent = 'Đăng ký mới: tài khoản ' + ACC_MIN + '–' + ACC_MAX + ' ký tự a-z, 0-9, _'; mh.style.color = '#b7bda9'; }
     function go(fn) {
       return function () {
         if (busy) return; busy = true;
@@ -287,7 +288,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=6';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=7';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }

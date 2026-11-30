@@ -135,18 +135,6 @@
   }
   function daKhoiPhucRoi(t) { try { return sessionStorage.getItem(KRESTORED) === String(t); } catch (e) { return false; } }
 
-  /* ---------- 2 bên cùng đổi: hỏi người chơi ---------- */
-  function hoiChon(moi) {
-    return new Promise(function (res) {
-      bang('<div class="t">Chọn bản lưu</div><div class="s">Dữ liệu trên máy này và trên đám mây đều đã thay đổi từ lần đồng bộ trước.<br>Đám mây: ' +
-        new Date(num(moi.t)).toLocaleString('vi-VN') + '</div>' +
-        '<button id="luu-c">Dùng bản đám mây</button><button class="alt" id="luu-m2">Dùng bản trên máy này</button>' +
-        '<div class="s">Bản không chọn sẽ bị ghi đè.</div>');
-      $('luu-c').onclick = function () { res('cloud'); };
-      $('luu-m2').onclick = function () { res('may'); };
-    });
-  }
-
   /* ---------- theo dõi thiết bị khác (chống ghi đè) ---------- */
   function khoaTab(moi) {
     if (locked) return; locked = true; restoring = false;
@@ -300,15 +288,8 @@
       var hc = bam(cloud.keys);
       if (!has) { khoiPhuc(cloud); return 'reload'; }
       if (hl === hc) { lastHash = hl; ghiMeta(); canPush = true; batDau(); return 'ok'; }
-      var localDoi = !meta || meta.h !== hl, cloudDoi = !meta || num(meta.t) !== ct;
-      if (!localDoi && cloudDoi) { khoiPhuc(cloud); return 'reload'; }
-      if (localDoi && !cloudDoi) { lastHash = (meta && meta.h) || ''; canPush = true; batDau(); push(true); return 'ok'; }
-      /* cả hai cùng đổi (hoặc chưa từng đồng bộ mà khác nhau): để người chơi chọn */
-      return hoiChon(cloud).then(function (c) {
-        if (c === 'cloud') { khoiPhuc(cloud); return 'reload'; }
-        lastHash = ''; knownT = ct; canPush = true; dongBang(); batDau();
-        return push(true).then(function () { return 'ok'; });
-      });
+      /* GAME ONLINE: đám mây là bản chính. Khác bản trên máy -> luôn lấy bản đám mây (không hỏi). */
+      khoiPhuc(cloud); return 'reload';
     }).catch(function (e) {
       console.warn('[luu] không tải được bản đám mây', e);
       chanMang(); return 'block'; /* game online: chưa đọc được đám mây thì KHÔNG vào (tránh ghi đè bản mới hơn) */

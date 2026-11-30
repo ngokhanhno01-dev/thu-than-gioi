@@ -12,7 +12,7 @@
   } catch (e) {}
 })();
 // [INTRO] Mở game: nạp game-moi/84-tai-truoc.js (màn tải dữ liệu trước), tải xong nó tự nạp game-moi/85-video-gioi-thieu.js (video giới thiệu) (chỉ ở trang có màn chờ của game-moi; lỗi/thiếu file thì bỏ qua, không ảnh hưởng game).
-(function () { try { if (document.getElementById('tb-scene')) { var s = document.createElement('script'); s.src = 'game-moi/84-tai-truoc.js?v=9'; document.head.appendChild(s); } } catch (e) {} })();
+(function () { try { if (document.getElementById('tb-scene')) { var s = document.createElement('script'); s.src = 'game-moi/84-tai-truoc.js?v=10'; document.head.appendChild(s); } } catch (e) {} })();
 (function () {
   var FRAME = 192; // cạnh khung CHỐT (px) = 192 (người dùng chốt 18/11/2026). Ảnh 192 có hậu tố -192; bản 128 cũ (không hậu tố) và 256 thử (-256) giữ nguyên để so sánh
   var DIR = 'thu-game/';

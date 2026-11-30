@@ -31,8 +31,9 @@ Mỗi mục ghi ✅/❌ và chụp màn hình nếu lỗi.
 - [ ] Tắt mạng rồi MỞ APP: hiện "Cần có mạng để chơi" + Thử lại, KHÔNG vào được game.
 - [ ] Chơi ở A khi mạng yếu rồi mất mạng đúng lúc đóng app: mở lại có mạng, tiến trình mất tối đa vài chục giây gần nhất (chấp nhận được).
 
-## 6. Hai bên cùng đổi (hiếm)
-- [ ] Mở app → chơi ở A → (bản trên máy A đổi) trong khi B lưu bản khác trước khi A kịp đẩy → mở lại A: hiện bảng "Chọn bản lưu" (đám mây / máy này), chọn xong đúng như đã chọn.
+## 6. Đám mây là bản chính (không hỏi chọn bản)
+- [ ] Mở app → luôn lấy dữ liệu đám mây nếu khác bản trên máy, KHÔNG hiện bảng "Chọn bản lưu".
+- [ ] Chấp nhận: thay đổi chưa kịp đẩy lên (tối đa ~15 giây trước khi đóng app đột ngột) có thể mất.
 
 ## 7. Đổi biệt danh / đăng xuất / xóa
 - [ ] Icon người → Đổi biệt danh: bấm lần 1 ô tên thành ô nhập, lần 2 xác nhận. Tên trùng bị từ chối; đổi được tên mới; tên nhân vật đổi theo; đăng nhập lại vẫn đúng.
