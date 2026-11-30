@@ -56,7 +56,8 @@
     var s = document.createElement('style'); s.id = 'ttg-luu-css';
     s.textContent =
       '#ttg-luu-warn{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:2147483000;display:none;max-width:90vw;padding:4px 10px;font:18px "VT323",monospace;color:#f5edcf;background:#5a2a24;border:2px solid #ff8a7a;box-shadow:0 2px 0 #040a0e;text-align:center}' +
-      '#ttg-luu-btn{position:fixed;right:6px;top:6px;z-index:2147482000;width:30px;height:30px;padding:0;font:18px/26px "VT323",monospace;text-align:center;cursor:pointer;color:#f6c66a;background:#14272d;border:2px solid #f6c66a;box-shadow:0 2px 0 #040a0e;border-radius:0;opacity:.8;-webkit-tap-highlight-color:transparent}' +
+      '#ttg-luu-btn{position:fixed;left:23vw;top:1.2vh;z-index:2147482000;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(20,39,45,.88);border:2px solid #f6c66a;box-shadow:0 2px 0 #040a0e;border-radius:50%;-webkit-tap-highlight-color:transparent}' +
+      '#ttg-luu-btn svg{width:28px;height:28px;display:block}' +
       '#ttg-luu{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;background:rgba(4,10,14,.88);padding:12px;box-sizing:border-box;font-family:"VT323",monospace}' +
       '#ttg-luu.show{display:flex}' +
       '#ttg-luu .bx{width:min(90vw,320px);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:12px 14px 14px;border:3px solid #f6c66a;background:#14272d;box-shadow:0 3px 0 0 #040a0e,0 0 0 2px #040a0e,inset 0 0 0 2px #78613a;color:#f5edcf}' +
@@ -186,7 +187,7 @@
   function ganNut() {
     css();
     if ($('ttg-luu-btn')) return;
-    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.type = 'button'; b.title = 'Tài khoản'; b.textContent = '☁';
+    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<svg viewBox="0 0 24 24" fill="#f6c66a"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg>';
     b.onclick = moBang; document.body.appendChild(b);
   }
 

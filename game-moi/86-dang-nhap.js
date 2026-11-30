@@ -19,7 +19,7 @@
     appId: '1:422450444342:web:95516a9cdf2f50c0f28097'
   };
   var FB_VER = '10.12.5', FB_BASE = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
-  var KLAST = 'ttg_acc_last', KNICK = 'ttg_acc_nick_'; /* KHÔNG mang tiền tố ttg_moi_ nên 51-thu-moi.js không xóa */
+  var KLAST = 'ttg_acc_last', KNAME = 'ttg_acc_name', KNICK = 'ttg_acc_nick_'; /* KHÔNG mang tiền tố ttg_moi_ nên 51-thu-moi.js không xóa */
   var ACC_MIN = 4, ACC_MAX = 16, PW_MIN = 6, PW_MAX = 32, NICK_MIN = 3, NICK_MAX = 16;
   var NICK_BAD = /admin|qtv|gamemaster|hethong|system|moderator|thuthangioi/;
   var auth = null, db = null, resolveReady, entered = false, busy = false;
@@ -103,6 +103,7 @@
       try {
         if (!(firebase.apps && firebase.apps.length)) firebase.initializeApp(FB_CONFIG);
         auth = firebase.auth(); db = firebase.firestore();
+        try { return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function () { return true; }, function (e) { console.warn('[acc] setPersistence', e); return true; }); } catch (e2) {}
         return true;
       } catch (e) { console.warn('[acc] khởi tạo Firebase lỗi', e); return false; }
     });
@@ -159,6 +160,7 @@
     }
     $('acc-in').onclick = go(doLogin); $('acc-reg').onclick = go(doRegister);
     [$('acc-n'), $('acc-p')].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('acc-in').click(); }); });
+    try { var ln = lsGet(KNAME); if (ln && $('acc-n')) $('acc-n').value = ln; } catch (e) {}
     if (thongBao) msg(thongBao);
     setTimeout(function () { try { $('acc-n').focus(); } catch (e) {} }, 100);
   }
@@ -258,7 +260,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=2';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=3';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }
@@ -278,6 +280,7 @@
     tiep();
   }
   function vao(u) { /* u = người dùng Firebase đã đăng nhập thật */
+    try { var nn = $('acc-n'); if (nn && nn.value) lsSet(KNAME, nn.value.trim()); } catch (e) {}
     msg('Đang tải hồ sơ...', true);
     return loadNick(u.uid).catch(function (e) {
       var c = lsGet(KNICK + u.uid); /* mất mạng / hết lượt: dùng biệt danh đã nhớ trên máy */
