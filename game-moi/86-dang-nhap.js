@@ -354,20 +354,7 @@
       }
     }).catch(function (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi ' + (e && e.message)); });
   }
-  /* Thanh trạng thái trắng đè màn hình: bàn phím hiện lúc nhập tên/mật khẩu làm app thoát chế độ toàn màn hình (Android). Khi phát hiện khung nhìn thấp hơn màn hình (chỉ ở bản đã cài, đang ngang)
-     thì xin lại toàn màn hình ở lần chạm kế tiếp (cần cử chỉ người dùng). Tối đa 1 lần / 3 giây. */
-  var fsAt = 0;
-  function fsFix() {
-    try {
-      if (document.fullscreenElement || window.innerWidth < window.innerHeight) return;
-      var app = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      if (!app || window.innerHeight >= Math.min(screen.width, screen.height) - 16) return;
-      if (Date.now() - fsAt < 3000) return; fsAt = Date.now();
-      var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (f) { var r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () {}); }
-    } catch (e) {}
-  }
-  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(fsFix, 80); }, true); });
-  document.addEventListener('focusout', function () { setTimeout(fsFix, 400); }, true);
+  /* 30/11/2026: BỎ requestFullscreen (làm Chrome hiện thông báo 'Để thoát khỏi chế độ toàn màn hình...'). Thanh trắng trên cùng = bản cài cũ (cài theo manifest cũ, chạy kiểu standalone):
+     gỡ app cũ rồi cài lại từ trang-chu để nhận manifest toàn màn hình (pwa-moi.webmanifest). */
   try { chay(); } catch (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi khởi động'); }
 })();
