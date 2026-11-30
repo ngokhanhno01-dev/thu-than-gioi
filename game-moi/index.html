@@ -900,6 +900,47 @@ function roomSnap(){
   if(st.msg)o.m=st.msg;
   RM.snap(o);
  }catch(e){if(!roomSnap.loi){roomSnap.loi=1;console.warn('[thap-phong] roomSnap:',e);}}}
+/* ===== BƯỚC 3 (trận đội online): chủ nhóm phát SỰ KIỆN HÌNH ẢNH lên phòng (ROOM.ev). CHỈ ĐỌC st/btS(); chỉ gắn cờ `_e` lên mục hiệu ứng (code vẽ không đọc cờ này).
+   Cách làm "quét-và-đánh-dấu": mỗi khung hình (sau draw) duyệt st.atk / st.fx / st.skIn / st.skFx / st.tl / st.tcd / an / chay của ô 0, boss và 4 bot;
+   mục nào chưa có `_e` thì phát 1 sự kiện {k,t,...}. `t` = performance.now() của CHỦ (khách đổi giờ bằng setup.H0). Loại sự kiện:
+   at đòn thường {w,s,sp,i,miss,mel,ab,tb,bi,text} · fx chữ nổi {n:neo,d:độ cao,s,c,he | ax,ay nếu không tìm được neo} · si/sf mở màn + hiệu ứng kỹ năng {ten,he,by,bi,id,self,i}
+   tl Tỉnh Lặng bắt đầu {by,bi,tbi,id,need} + tu cập nhật {h,f,t2,t3,tb,tB,tH,on,dm,cr} · tc Thái Cực Đồ {w,id,need} + ts mỗi tầng {w,n,tb,last,ab} + td sát thương phản {w,n,dm,cr}
+   an Thủy Ấn {w} · ch Hỏa Ấn {w} · pa hoạt ảnh thú (biến A) {w}.   w (ô): 0..4 = thú ô đó, 'e' = boss (riêng at/pa: w là 'me'|'en' như engine).
+   Neo của fx: n = 'en' | 0..4 (ô); d = (đường chân - y) với boss/ô 0, = (đường chân bot - y)/sc với bot 1..4 → khách tính lại y = chân' - d (× sc'). */
+var RVA=null;
+function rvN(v){v=+v;return isFinite(v)?(v%1?Math.round(v*100)/100:v):0;}
+function rvCp(o,skip){var r={},k,v;for(k in o){if(k.charAt(0)==='_'||skip.indexOf(k)>=0)continue;v=o[k];if(v===true)r[k]=1;else if(typeof v==='number'){if(isFinite(v))r[k]=rvN(v);}else if(typeof v==='string')r[k]=v;}return r;}
+function rvAnc(x,y,g,E){var c,i,G,d,bd=4,best=null;if(!g||!isFinite(x)||!isFinite(y))return null;
+ d=Math.abs(x-g.x.en);if(d<bd){bd=d;best={n:'en',d:g.gy.en-y};}
+ d=Math.abs(x-g.x.me);if(d<bd){bd=d;best={n:0,d:g.gy.me-y};}
+ for(i=1;i<5;i++){G=TTGDOI.botPos(i,E);d=Math.abs(x-G.x);if(d<bd){bd=d;best={n:i,d:(G.y-y)/(G.sc||1)};}}
+ if(best)best.d=Math.round(best.d);return best;}
+function roomEv(){
+ if(CTXI||!st||!BATTLE||!TM())return;var RM=TTGDOI.room;if(!RM||!RM.dangMo||!RM.dangMo()||!RM.ev)return;
+ var out=[],i,j,L,f,o,a,sg,n=performance.now(),g=tmGeo(),E=tmEnv(),b=btS();
+ function tcQ(c,w){var S,sh;if(!c)return;
+  if(!c._e){c._e=1;out.push({k:'tc',t:rvN(c.t0),w:w,id:c.k&&c.k.id,need:c.need|0});}
+  S=c.shots||[];for(var q=0;q<S.length;q++){sh=S[q];
+   if(!sh._e){sh._e=1;o={k:'ts',t:rvN(sh.t0),w:w,n:sh.i|0,tb:rvN(sh.tb),last:sh.last?1:0};if(sh.ab)o.ab=sh.ab|0;out.push(o);}
+   if(sh.dmg>0&&!sh._d){sh._d=1;out.push({k:'td',t:rvN(n),w:w,n:sh.i|0,dm:sh.dmg|0,cr:sh.crit?1:0});}}}
+ function anQ(an,ch,w){if(an&&an._e!==an.t0){an._e=an.t0;out.push({k:'an',t:rvN(an.t0),w:w});}
+  if(ch&&ch.t0&&ch._e!==ch.t0){ch._e=ch.t0;out.push({k:'ch',t:rvN(ch.t0),w:w});}}
+ try{
+  if(A&&A!==RVA){RVA=A;out.push({k:'pa',t:rvN(A.t),w:A.w});}
+  L=st.atk||[];for(i=0;i<L.length;i++){f=L[i];if(f._e)continue;f._e=1;o=rvCp(f,['t0']);o.k='at';o.t=rvN(f.t0);out.push(o);}
+  L=st.fx||[];for(i=0;i<L.length;i++){f=L[i];if(f._e)continue;f._e=1;o=rvCp(f,['x','y','t']);o.k='fx';o.t=rvN(f.t);a=rvAnc(f.x,f.y,g,E);
+   if(a){o.n=a.n;o.d=a.d;}else if(g&&isFinite(f.x)&&isFinite(f.y)){o.ax=Math.round((f.x-I.l)/Math.max(1,W-I.l-I.r)*1000);o.ay=Math.round(f.y/Math.max(1,TH())*1000);}
+   out.push(o);}
+  f=st.skIn;if(f&&!f._e){f._e=1;o=rvCp(f,['t0']);o.k='si';o.t=rvN(f.t0);if(!o.by)o.by='en';out.push(o);}
+  f=st.skFx;if(f&&!f._e){f._e=1;o=rvCp(f,['t0']);o.k='sf';o.t=rvN(f.t0);if(!o.by)o.by='en';out.push(o);}
+  f=st.tl;if(f){sg=[f.hits,f.form,f.t2,f.t3,f.tb,f.tBoom,f.tHit,f.on?1:0,f.dmg||0,f.crit?1:0].join(',');
+   if(!f._e){f._e=1;f._sg=sg;out.push({k:'tl',t:rvN(f.t0),by:f.by,bi:f.bi|0,tbi:f.tbi|0,id:f.k&&f.k.id,need:f.need|0});}
+   else if(sg!==f._sg){f._sg=sg;out.push({k:'tu',t:rvN(n),h:f.hits|0,f:f.form|0,t2:rvN(f.t2),t3:rvN(f.t3),tb:rvN(f.tb),tB:rvN(f.tBoom),tH:rvN(f.tHit),on:f.on?1:0,dm:f.dmg|0,cr:f.crit?1:0});}}
+  if(st.tcd){tcQ(st.tcd.me,0);tcQ(st.tcd.en,'e');}
+  anQ(st.an&&st.an.me,st.chay&&st.chay.me,0);anQ(st.an&&st.an.en,st.chay&&st.chay.en,'e');
+  for(j=1;j<5;j++){o=b&&b.a[j]&&b.a[j].sub;if(!o)continue;tcQ(o.tcd,j);anQ(o.an,o.chay,j);}
+  if(out.length)RM.ev(out);
+ }catch(e){if(!roomEv.loi){roomEv.loi=1;console.warn('[thap-phong] roomEv:',e);}}}
 /* setup gửi 1 lần lúc mở phòng (118 moPhongDoi gọi): dữ liệu trận đã dựng sẵn để khách KHÔNG phải chạy lại công thức */
 window.TTGTMSETUP=function(){if(!TM()||!st)return null;return{player:BATTLE.player,ps:BATTLE.playerStats,enemy:BATTLE.enemy,es:BATTLE.enemyStats,mx:[st.maxMe,st.maxEn,st.shMaxMe||0,st.shMaxEn||0],mtCfg:st.mtCfg||null};};
 (function(){var o=window.setTimeout.bind(window);window.setTimeout=function(f,t){var ci=CTXI,s1=st;if(!ci||typeof f!=='function')return o.apply(window,arguments);var a=[].slice.call(arguments,2);return o(function(){if(st!==s1||CTXI)return f.apply(null,a);inCtx(ci,function(){f.apply(null,a);});},t);};})();   /* hẹn giờ tạo trong ngữ cảnh bot -> chạy lại trong ngữ cảnh bot đó */
@@ -1476,7 +1517,7 @@ function draw(ts){fullSync();bgSync();if(window.TTGBAT&&TTGBAT.frame)TTGBAT.fram
  if(window.TTGCHU&&TTGCHU.fx)TTGCHU.fx(ctx,ts,st.fx,{px:{me:px('me'),en:px('en')},head:{me:headY('me'),en:headY('en')},mid:gy()-110,top:I.t+104});/* 84-chu-tran.js: số đậm mọc từ đầu thú bay lên + chữ hiệu ứng kiểu CHIẾN! nhỏ xếp trên đầu */else st.fx.forEach(function(f){if(ts<f.t)return;ctx.fillStyle=f.c||'#d11';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.s,f.x,f.y-Math.round((ts-f.t)/20));});
  if(window.TTGDEM)TTGDEM.draw(ctx,ts,DA);if(st&&st.skIn)drawSkillIn(ts);drawTip(ts);
  if(window.TTGDEM)TTGDEM.result(ctx,ts,DA,st.msg);else if(st.msg){ctx.fillStyle='#123';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st.msg,W/2,Math.max(I.t+70,gy()-170));}}
-function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran')autoTick();draw(ts);if(SCENE==='tran')roomSnap();tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
+function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran')autoTick();draw(ts);if(SCENE==='tran'){roomSnap();roomEv();}tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',function(){setTimeout(resize,200);});
 reset();resize();if(!document.hidden)mainRaf=requestAnimationFrame(loop);
 /* Màn chờ: nạp ảnh bậc đang chọn của 2 bên (vẽ ra ngoài màn để kích hoạt nạp lười) rồi mới cho hiện nút BẮT ĐẦU. Quá 30 giây màn chờ tự cho vào. */

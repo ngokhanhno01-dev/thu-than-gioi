@@ -112,3 +112,23 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
   Khuôn snap (xem chú thích trên `roomSnap`): `e` boss, `p[0..4]` ô, `s[0]` trạng thái boss, `s[1..5]` trạng thái ô 0..4, `tl`, `d`, `m`.
   Ước lượng: ~350B thường, ~550B khi nhiều buff → 3–5KB/s mỗi khách (tối ưu delta ở Bước 7).
 - Máy chủ ẩn tab → `loop` dừng → engine + snap đều dừng (khách sẽ thấy đứng hình; xử lý ở Bước 6).
+
+## 10. Bước 3 đã làm: chủ nhóm phát SỰ KIỆN HÌNH ẢNH (chưa có phía khách)
+
+- index.html `roomEv()` (gọi trong `loop` ngay sau `roomSnap()`, MỖI khung hình, chỉ khi `TM()` + phòng đang mở + `CTXI===0`). Chỉ đọc; chỉ gắn cờ `_e` lên mục hiệu ứng.
+  Quét-và-đánh-dấu: mục chưa có `_e` → đẩy 1 sự kiện qua `TTGDOI.room.ev(mảng)` (118 tự gộp lô 200ms, xóa ev cũ >5s). Sao chép trường kiểu số/chuỗi/bool tự động (`rvCp`), bỏ đối tượng (`k`, `tm`), bỏ trường bắt đầu bằng `_`.
+- Sự kiện (`t` = `performance.now()` của chủ; khách đổi giờ bằng `setup.H0`):
+  - `at` đòn thường `{w:'me'|'en',s,sp,i,miss,mel,ab,tb,bi,text}` · `pa` hoạt ảnh thú (biến `A`, gồm cả đòn không có vùng hiệu ứng) `{w}`
+  - `fx` chữ nổi `{s,c,he}` + neo `n`=`'en'`|0..4, độ cao `d`; không tìm được neo (lệch >4px) thì `ax,ay` (‰ theo vùng chơi / chiều cao)
+  - `si` mở màn kỹ năng `{ten,he,by,bi}` · `sf` hiệu ứng kỹ năng `{id,ten,self,i,by,bi}` (`by` mặc định `'en'`; `tm` bỏ — khách gọi `knTm(id)`)
+  - `tl` Tỉnh Lặng bắt đầu `{by,bi,tbi,id,need}` + `tu` cập nhật `{h,f,t2,t3,tb,tB,tH,on,dm,cr}` (mỗi khi một trường đổi)
+  - `tc` Thái Cực Đồ bắt đầu `{w,id,need}` + `ts` mỗi tầng `{w,n,tb,last,ab}` + `td` sát thương phản `{w,n,dm,cr}`; `w`=0..4 ô, `'e'` boss. Cả khiên của bot (`btS().a[i].sub.tcd`).
+  - `an` Thủy Ấn · `ch` Hỏa Ấn `{w}` (t = t0 của trạng thái; gồm bot qua `sub.an/sub.chay`).
+- `id` (tl/tc/sf) là `k.id`; khách dựng lại kỹ năng bằng `TTGCS.sachKyNang('sach-'+id)`. Tọa độ pixel KHÔNG gửi thô: khách tính `y = chân(neo) - d` (bot: `chân bot - d*sc`) bằng `tmGeo/botPos` của nó.
+- Chú ý cho Bước 4:
+  1. `pa` phát cả khi `A` đặt trong ngữ cảnh bot (engine gán `A={w:'me'}`); khách chỉ nên áp `pa` cho ô 0/boss và bỏ nếu có `at` với `bi>0` cùng thời điểm ±50ms.
+  2. `fx` của bot do `px('me')` tạo lúc chạy trong `inCtx(i)` có `y` theo `gy.me` (không trừ `lift`), còn `botTxt` theo `G.y`; neo gộp cả hai về `G.y` → lệch vài px, chấp nhận.
+  3. `ts` của khiên bị bot đánh có `ab`; `tx,ty,gy` khách tự tính từ `ab`.
+  4. Sự kiện kết thúc/Gục đã nằm trong `fx` ('Gục!') và `end`; trận này chưa có "boss đổi pha" trong engine nên không phát.
+- Đã thử: `node --check` index.html (khối script inline cuối) + 118 OK; thử `roomEv` bằng dữ liệu giả trong Node (mọi loại sự kiện, quét lần 2 không phát lại). CHƯA chạy thử trong game thật.
+- Băng thông: ~30–80B/sự kiện; gần như không đổi so với ước lượng mục 5 (đo thực tế ở Bước 7).
