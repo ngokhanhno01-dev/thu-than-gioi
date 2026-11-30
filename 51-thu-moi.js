@@ -4,7 +4,7 @@
 // Đặt ở đây vì đây là file game-moi nạp ĐẦU TIÊN, trước mọi module đọc localStorage. Xóa mọi khóa ttg_moi_* TRỪ cài đặt giao diện (bố cục nút ttg_moi_layout_v1, khung HD ttg_moi_hd), cùng danh sách với GIU của 65-chon-thu-dau.js. Không đụng khóa game bản cũ (khác tiền tố). Không chạy khi chưa cài app (TTG_BLOCK).
 // Khi đã có kho/tài khoản: đổi XOA_KHI_MO = false (hoặc xóa khối này).
 (function () {
-  var XOA_KHI_MO = true, GIU = ['ttg_moi_layout_v1', 'ttg_moi_hd'];
+  var XOA_KHI_MO = false, GIU = ['ttg_moi_layout_v1', 'ttg_moi_hd'];
   try {
     if (!XOA_KHI_MO || window.TTG_BLOCK || !document.getElementById('tb-scene')) return;
     var ks = [], i;
@@ -13,7 +13,7 @@
   } catch (e) {}
 })();
 // [INTRO] Mở game: nạp game-moi/84-tai-truoc.js (màn tải dữ liệu trước), tải xong nó tự nạp game-moi/85-video-gioi-thieu.js (video giới thiệu) (chỉ ở trang có màn chờ của game-moi; lỗi/thiếu file thì bỏ qua, không ảnh hưởng game).
-(function () { try { if (document.getElementById('tb-scene')) { var s = document.createElement('script'); s.src = 'game-moi/84-tai-truoc.js?v=2'; document.head.appendChild(s); } } catch (e) {} })();
+(function () { try { if (document.getElementById('tb-scene')) { var s = document.createElement('script'); s.src = 'game-moi/84-tai-truoc.js?v=3'; document.head.appendChild(s); } } catch (e) {} })();
 (function () {
   var FRAME = 192; // cạnh khung CHỐT (px) = 192 (người dùng chốt 18/11/2026). Ảnh 192 có hậu tố -192; bản 128 cũ (không hậu tố) và 256 thử (-256) giữ nguyên để so sánh
   var DIR = 'thu-game/';

@@ -1,5 +1,5 @@
 /* 86-dang-nhap.js - ĐĂNG NHẬP (Firebase Auth) + BIỆT DANH (Firestore) cho game-moi. BƯỚC 2 của PROMPT_DANG_NHAP_LUU_DAM_MAY.md.
-   CHƯA LƯU DỮ LIỆU (đó là BƯỚC 3). File này do 84-tai-truoc.js nạp (sau màn tải dữ liệu); đăng nhập xong mới nạp 85-video-gioi-thieu.js.
+   File này do 84-tai-truoc.js nạp (sau màn tải dữ liệu); đăng nhập xong nạp 86b-luu-dam-may.js (BƯỚC 3, đồng bộ đám mây) rồi mới nạp 85-video-gioi-thieu.js (trừ khi 86b đã khôi phục dữ liệu và nạp lại trang).
    Luồng: nạp Firebase -> nếu đã có phiên đăng nhập thật thì vào thẳng, không thì hiện bảng Đăng nhập / Đăng ký -> (chưa có biệt danh) bảng Đặt biệt danh -> TTGACC sẵn sàng -> video/màn chờ.
    BẮT BUỘC đăng nhập (KHÔNG có chơi khách). Phiên ẩn danh (do bản cũ của 118 từng tạo) KHÔNG tính là đã đăng nhập.
    Tương thích tài khoản của game cũ: email giả = SHA-256('ttg:' + tên viết thường) + '@thuthangioi.app'; biệt danh giữ chỗ ở nicks/{nickKey}, hồ sơ ở profiles/{uid} (luật Firestore: FIRESTORE_RULES_MOI.txt ở nhánh main, KHÔNG đổi).
@@ -251,9 +251,23 @@
   }
 
   /* ---------- vào game ---------- */
-  function tiep() { /* nạp video giới thiệu (và màn chờ) như luồng cũ */
-    if (entered) return; entered = true;
+  function napVideo() { /* nạp video giới thiệu (và màn chờ) như luồng cũ */
     try { var s = document.createElement('script'); s.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(s); } catch (e) {}
+  }
+  function tiep() { /* BƯỚC 3: đồng bộ đám mây (86b) TRƯỚC video. 'reload' = đã khôi phục dữ liệu và nạp lại trang -> không nạp video. Lỗi/thiếu 86b thì vào thẳng video để game không kẹt. */
+    if (entered) return; entered = true;
+    var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
+    try {
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=1';
+      s.onload = function () {
+        try {
+          if (!window.TTGLUU) { vd(); return; }
+          var tm = setTimeout(vd, 20000); /* chốt an toàn: đồng bộ treo thì vẫn vào game */
+          TTGLUU.vao({ uid: API.uid, nick: API.nick, offline: API.offline }).then(function (r) { clearTimeout(tm); if (r !== 'reload') vd(); }, function () { clearTimeout(tm); vd(); });
+        } catch (e) { vd(); }
+      };
+      s.onerror = vd; document.head.appendChild(s);
+    } catch (e) { vd(); }
   }
   function xong(uid, nick, offline) {
     API.uid = uid; API.nick = nick; API.offline = !!offline;
