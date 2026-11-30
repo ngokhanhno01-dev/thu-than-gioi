@@ -1,8 +1,7 @@
 // 51-thu-moi.js - Đăng ký thú mới (chỉ khai báo + hàm vẽ, không tự chạy, không móc vào chức năng nào)
 // Ảnh nạp LƯỜI: chỉ nạp khi vẽ lần đầu. Tên là TÊN TẠM, đổi tên chỉ sửa ở file này.
-// [XÓA DỮ LIỆU TẠM] Chưa có kho + tài khoản online nên MỖI LẦN MỞ GAME xóa sạch dữ liệu cũ = coi như người chơi vào lần đầu (thấy lại video giới thiệu, màn chọn thú đầu).
-// Đặt ở đây vì đây là file game-moi nạp ĐẦU TIÊN, trước mọi module đọc localStorage. Xóa mọi khóa ttg_moi_* TRỪ cài đặt giao diện (bố cục nút ttg_moi_layout_v1, khung HD ttg_moi_hd), cùng danh sách với GIU của 65-chon-thu-dau.js. Không đụng khóa game bản cũ (khác tiền tố). Không chạy khi chưa cài app (TTG_BLOCK).
-// Khi đã có kho/tài khoản: đổi XOA_KHI_MO = false (hoặc xóa khối này).
+// [XÓA DỮ LIỆU TẠM] ĐÃ TẮT (BƯỚC 4, 30/11/2026): game đã có đăng nhập + lưu đám mây (86-dang-nhap.js, 86b-luu-dam-may.js) nên KHÔNG xóa dữ liệu khi mở nữa.
+// Khối bên dưới giữ lại để dev bật khi cần thử "người chơi lần đầu" trên máy mình: đổi XOA_KHI_MO = true (xóa mọi khóa ttg_moi_* trừ GIU; nhớ tắt lại trước khi đẩy).
 (function () {
   var XOA_KHI_MO = false, GIU = ['ttg_moi_layout_v1', 'ttg_moi_hd'];
   try {

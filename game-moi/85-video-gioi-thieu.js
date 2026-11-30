@@ -4,7 +4,7 @@
    Màn chờ vẫn tải game ngầm bên dưới trong lúc video chạy, nên hết video thường đã sẵn sàng.
    VIDEO: đặt file đúng đường dẫn CFG.file (game-moi/video/gioi-thieu.mp4) rồi đẩy lên GitHub là chạy. Chưa có file / lỗi tải -> tự bỏ qua, vào màn chờ như bình thường (KHÔNG ghi là đã xem, nên khi có video rồi vẫn phát ở lần vào đầu tiên).
    "LẦN ĐẦU" = máy chưa có khóa CFG.key trong localStorage. Xem hết hoặc bấm Bỏ qua thì ghi khóa. Muốn mọi người xem lại bản video mới: đổi CFG.key (ttg_moi_intro_v1 -> ttg_moi_intro_v2).
-   (Hiện đang bật [XÓA DỮ LIỆU TẠM] ở 51-thu-moi.js: mỗi lần mở game đều xóa khóa này nên video phát mỗi lần mở.)
+   Cờ này THEO TÀI KHOẢN: nằm trong dữ liệu lưu đám mây (86b-luu-dam-may.js), đăng nhập máy khác không xem lại. [XÓA DỮ LIỆU TẠM] ở 51-thu-moi.js đã tắt.
    Trình duyệt chặn tự phát có tiếng (hay gặp trên iPhone) -> hiện chữ "Chạm để xem video giới thiệu", chạm là phát có tiếng.
    KHUNG HÌNH (CFG.fit): 'cover' = phủ KÍN màn hình, cắt phần thừa ở mép (hiện dùng: video 1920x960 có sẵn dải đen ~4% trên/dưới, 'cover' cắt đúng dải đó trên màn 19,5:9); 'contain' = hiện ĐỦ cả khung, còn dải đen 4 cạnh.
    THỬ LẠI: đặt CFG.luonPhat = true (lần nào vào cũng phát), hoặc thêm ?intro=1 vào link. */
