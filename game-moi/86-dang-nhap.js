@@ -152,7 +152,24 @@
   function dong() { var o = $('ttg-acc'); if (o) o.classList.remove('show'); }
   function msg(t, ok) { var m = $('acc-m'); if (m) { m.textContent = t || ''; m.className = 'm' + (ok ? ' ok' : ''); } }
 
-  function showLogin(thongBao) {
+  function choBoot() { /* đợi màn chờ (#ttg-boot) tải xong (hiện "Chạm vào màn hình để vào") rồi mới hiện bảng đăng nhập; tối đa 60 giây */
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function p() { var b = $('ttg-boot'); if (!b || /\bready\b/.test(b.className) || /\bout\b/.test(b.className) || Date.now() - t0 > 60000) return res(); setTimeout(p, 100); })();
+    });
+  }
+  function anhTruoc(urls, cb) { /* tải sẵn ảnh khung rồi mới vẽ bảng (không hiện bảng trơ khung); quá 8 giây vẫn vẽ */
+    var n = urls.length, done = false, fin = function () { if (!done) { done = true; cb(); } };
+    urls.forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { if (--n <= 0) fin(); }; im.src = u; });
+    setTimeout(fin, 8000);
+  }
+  function khien(bat) { /* lớp trong suốt chặn chạm vào màn chờ trong lúc chưa đăng nhập */
+    var k = $('ttg-acc-shield');
+    if (bat && !k) { k = document.createElement('div'); k.id = 'ttg-acc-shield'; k.style.cssText = 'position:fixed;inset:0;z-index:2147483590;background:transparent'; document.body.appendChild(k); }
+    else if (!bat && k) k.parentNode.removeChild(k);
+  }
+  function showLogin(thongBao) { anhTruoc(['game-moi/tai-khoan/khung-dang-nhap.webp?v=1'], function () { veLogin(thongBao); }); }
+  function veLogin(thongBao) {
     panel('<div class="fr" style="background-image:url(game-moi/tai-khoan/khung-dang-nhap.webp?v=1)">' +
       '<input type="text" class="f1" id="acc-n" placeholder=" " maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Tài khoản">' +
       '<input type="password" class="f2" id="acc-p" placeholder=" " autocomplete="current-password" aria-label="Mật khẩu">' +
@@ -270,7 +287,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=5';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=6';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }
@@ -285,7 +302,7 @@
     API.uid = uid; API.nick = nick; API.offline = !!offline;
     try { sessionStorage.setItem(KLIVE, '1'); } catch (e) {}
     dongBoTen(nick);
-    dong();
+    dong(); khien(false);
     resolveReady({ uid: uid, nick: nick });
     try { window.dispatchEvent(new CustomEvent('ttg-acc-ready', { detail: { uid: uid, nick: nick } })); } catch (e) {}
     tiep();
@@ -310,7 +327,8 @@
   }
 
   function chay() {
-    napFirebase().then(function (ok) {
+    khien(true);
+    napFirebase().then(function (ok) { return choBoot().then(function () { return ok; }); }).then(function (ok) {
       if (!ok) { vaoNgoaiTuyen('không nạp được Firebase'); return; }
       var timer = setTimeout(function () { if (!entered && !busy) showLogin(); }, 8000);
       /* MỖI LẦN MỞ APP phải đăng nhập lại: sessionStorage chỉ sống trong 1 lần mở app (qua các lần nạp lại trang do khôi phục dữ liệu vẫn còn). Chưa có cờ = vừa mở app -> đăng xuất phiên cũ rồi hiện bảng đăng nhập. */

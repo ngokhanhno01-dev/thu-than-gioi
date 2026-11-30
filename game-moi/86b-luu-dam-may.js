@@ -58,6 +58,8 @@
       '#ttg-luu-warn{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:2147483000;display:none;max-width:90vw;padding:4px 10px;font:18px "VT323",monospace;color:#f5edcf;background:#5a2a24;border:2px solid #ff8a7a;box-shadow:0 2px 0 #040a0e;text-align:center}' +
       '#ttg-luu-btn{position:fixed;left:22vw;top:1vh;z-index:2147482000;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '#ttg-luu-btn img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}#ttg-luu-btn:active{transform:scale(.94)}' +
+      '#ttg-luu-off{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(4,10,14,.94);font-family:"VT323",monospace;color:#f5edcf;text-align:center}' +
+      '#ttg-luu-off .t{font-size:30px;color:#ff8a7a}#ttg-luu-off .s{font-size:20px;color:#b7bda9;margin-top:8px}' +
       '#ttg-luu{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;background:rgba(4,10,14,.88);padding:12px;box-sizing:border-box;font-family:"VT323",monospace}' +
       '#ttg-luu.show{display:flex}' +
       '#ttg-luu .bx{width:min(90vw,320px);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:12px 14px 14px;border:3px solid #f6c66a;background:#14272d;box-shadow:0 3px 0 0 #040a0e,0 0 0 2px #040a0e,inset 0 0 0 2px #78613a;color:#f5edcf}' +
@@ -220,6 +222,30 @@
     b.onclick = moBang; document.body.appendChild(b);
   }
 
+  /* ---------- giám sát mạng khi đang chơi: game online, mất mạng thì khóa màn hình tới khi có mạng lại ---------- */
+  var PING = 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js', offOn = false, fails = 0, pinging = false;
+  function manOff(bat) {
+    var o = $('ttg-luu-off');
+    if (bat) {
+      if (o) return; css();
+      o = document.createElement('div'); o.id = 'ttg-luu-off';
+      o.innerHTML = '<div class="bx"><div class="t">Mất kết nối mạng</div><div class="s">Game cần có mạng để chơi.<br>Đang thử kết nối lại...</div></div>';
+      document.body.appendChild(o);
+    } else if (o) o.parentNode.removeChild(o);
+  }
+  function ping() {
+    if (pinging) return; pinging = true;
+    var ok = function () { pinging = false; fails = 0; if (offOn) { offOn = false; manOff(false); canhBao(''); push(false); } };
+    var ko = function () { pinging = false; fails++; if (fails >= 2 && !offOn) { offOn = true; manOff(true); } };
+    if (navigator.onLine === false) { ko(); return; }
+    try { timeout(fetch(PING + '?p=' + Date.now(), { method: 'HEAD', mode: 'no-cors', cache: 'no-store' }), 6000).then(ok, ko); } catch (e) { ko(); }
+  }
+  function giamSat() {
+    setInterval(function () { if (offOn || !document.hidden) ping(); }, 5000);
+    window.addEventListener('offline', function () { fails = 2; ping(); });
+    window.addEventListener('online', function () { ping(); });
+  }
+
   /* ---------- chạy tự động sau khi vào game ---------- */
   function batDau() {
     if (started) return; started = true;
@@ -227,7 +253,8 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) push(true); });
     window.addEventListener('pagehide', function () { push(true); });
     window.addEventListener('online', function () { push(false); });
-    theoDoi(); ganNut();
+    theoDoi(); ganNut(); giamSat();
+    try { var pi = new Image(); pi.src = 'game-moi/tai-khoan/khung-tai-khoan.webp?v=1'; window.__luuKeep = pi; } catch (e) {}
   }
 
   /* ---------- điểm vào: 86-dang-nhap.js gọi sau khi đăng nhập ---------- */
