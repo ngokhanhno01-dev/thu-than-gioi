@@ -4,7 +4,7 @@
    - Giới hạn MAX_ONLINE người cùng lúc (gói Spark: 100 kết nối RTDB cùng lúc): người vào sau thấy "Server đang đầy", NGẮT kết nối trong lúc chờ (để không chiếm kết nối) và tự thử lại.
    - chat/{uid} = {name,text,t}: chỉ giữ tin mới nhất của mỗi người; cách nhau tối thiểu COOLDOWN_MS (luật máy chủ cũng chặn). Chỉ hiện tin từ lúc vào game.
    - Tên hiển thị = biệt danh tài khoản (TTGACC.nick), đổi biệt danh thì cập nhật ngay (sự kiện 'ttg-acc-nick').
-   - Nút 💬 nổi, mặc định ở góc phải-dưới khung sảnh (index.html xuất window.TTGKHUNG), KÉO được (vị trí nhớ trong localStorage 'ttg_ol_pos', theo máy); chỉ hiện ở sảnh, vào trận/màn khác thì ẩn. Số xanh = số người online, số đỏ = tin chưa đọc.
+   - Nút chat nổi (icon game-moi/chat/icon.webp; khung game-moi/chat/khung.webp đã xóa số online + tin mẫu, chữ thật đặt đè lên), mặc định ở góc phải-dưới khung sảnh (index.html xuất window.TTGKHUNG), KÉO được (vị trí nhớ trong localStorage 'ttg_ol_pos', theo máy); chỉ hiện ở sảnh, vào trận/màn khác thì ẩn. Số xanh = số người online, số đỏ = tin chưa đọc.
    - Presence của Tháp (thapPres trong 118-thap-thi-luyen.js) giữ RIÊNG, nhưng dùng chung uid + biệt danh đăng nhập.
    Luật RTDB: presence/chat/lastSeen đã có (RTDB_RULES_V3.json ở nhánh main, V4 trên Firebase), KHÔNG đổi.
    API: window.TTGNET = { blocked(), offset(), online(), setName(n), toggle(v) }.
@@ -32,22 +32,22 @@
     var s = document.createElement('style'); s.id = 'ol-css';
     s.textContent =
       'body.ttg-tran #ol-chat{display:none!important}' +
-      '#ol-fab{position:fixed;left:0;top:0;z-index:6;display:none;width:var(--sz,40px);height:var(--sz,40px);box-sizing:border-box;margin:0;padding:0;font-size:calc(var(--sz,40px)*.58);line-height:1;color:#f5edcf;background:rgba(20,39,45,.9);border:2px solid #f6c66a;border-radius:50%;box-shadow:0 2px 0 #040a0e;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
+      '#ol-fab{position:fixed;left:0;top:0;z-index:6;display:none;width:var(--sz,48px);height:var(--sz,48px);box-sizing:border-box;margin:0;padding:0;background:url(game-moi/chat/icon.webp?v=1) center/contain no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 2px 0 rgba(4,10,14,.9));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
       '#ol-fab.drag{cursor:grabbing;opacity:.85}' +
       '#ol-chat.off{display:none!important}' +
-      '#ol-fab #ol-n{position:absolute;right:-5px;bottom:-5px;min-width:16px;padding:0 3px;font:normal 15px/16px "VT323",monospace;text-align:center;color:#72e4b0;background:#071116;border:1px solid #397858;border-radius:8px}' +
-      '#ol-fab b{display:none;position:absolute;top:-7px;right:-6px;min-width:18px;padding:0 4px;font:normal 16px/18px "VT323",monospace;text-align:center;color:#fff;background:#e34e48;border:2px solid #040a0e;border-radius:9px}' +
+      '#ol-fab #ol-n{position:absolute;right:-4px;bottom:-4px;min-width:16px;padding:0 3px;font:normal 15px/16px "VT323",monospace;text-align:center;color:#72e4b0;background:#071116;border:1px solid #397858;border-radius:8px}' +
+      '#ol-fab b{display:none;position:absolute;top:-4px;right:-4px;min-width:18px;padding:0 4px;font:normal 16px/18px "VT323",monospace;text-align:center;color:#fff;background:#e34e48;border:2px solid #040a0e;border-radius:9px}' +
       '#ol-fab.has b{display:block}' +
-      '#ol-chat{position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:90;width:min(94vw,340px);height:min(56vh,380px);display:none;flex-direction:column;box-sizing:border-box;border:3px solid #f6c66a;background-color:#14272d;background-image:repeating-conic-gradient(#1a3335 0 25%,#12262e 0 50%);background-size:4px 4px;box-shadow:0 3px 0 0 #040a0e,0 0 0 2px #040a0e,inset 0 0 0 2px #78613a;color:#f5edcf;font-family:"VT323",monospace}' +
-      '#ol-chat.show{display:flex}' +
-      '#ol-chat .h{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:2px solid #78613a;font-size:22px;color:#f6c66a;text-shadow:1px 1px 0 #071116}' +
-      '#ol-chat .h span{font-size:17px;color:#72e4b0;margin-left:6px;text-shadow:none}' +
-      '#ol-chat .h button{margin:0;padding:0 8px;font:inherit;font-size:20px;line-height:1.1;cursor:pointer;color:#f5edcf;background:#3b4a4f;border:2px solid #040a0e;box-shadow:inset 0 -2px 0 #232e32;border-radius:0}' +
-      '#ol-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px 8px;font-size:19px;line-height:1.15;word-break:break-word}' +
-      '#ol-msgs div{margin:0 0 3px}#ol-msgs .t{color:#78864f;font-size:15px;margin-right:4px}#ol-msgs .n{color:#f6c66a}#ol-msgs .me .n{color:#72e4b0}#ol-msgs .sys{color:#b7bda9;text-align:center}#ol-msgs .tx{color:#f5edcf}' +
-      '#ol-form{display:flex;gap:4px;padding:5px;border-top:2px solid #78613a;margin:0}' +
-      '#ol-in{flex:1;min-width:0;margin:0;padding:4px 7px;font:inherit;font-size:19px;color:#f5edcf;background:#0b1a20;border:2px solid #78613a;outline:none;border-radius:0}#ol-in:focus{border-color:#72e4b0}#ol-in:disabled{opacity:.6}' +
-      '#ol-send{margin:0;padding:2px 10px;font:inherit;font-size:20px;cursor:pointer;color:#14272d;background:#72e4b0;border:2px solid #040a0e;box-shadow:inset 0 -3px 0 #397858;border-radius:0}#ol-send:disabled{opacity:.5}' +
+      '#ol-chat{position:fixed;right:6px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:90;width:min(96vw,calc(62vh*1.3333),540px);aspect-ratio:1448/1086;display:none;box-sizing:border-box;container-type:inline-size;background:url(game-moi/chat/khung.webp?v=1) center/100% 100% no-repeat;color:#f5edcf;font-family:"VT323",monospace}' +
+      '#ol-chat.show{display:block}' +
+      '#ol-chat>*{position:absolute;box-sizing:border-box;margin:0}' +
+      '#ol-hc{left:56.5%;top:15.5%;width:18%;height:9.5%;display:flex;align-items:center;font-size:4.6cqw;line-height:1;color:#46e85a;text-shadow:0 .4cqw 0 #04210a,.3cqw 0 0 #04210a,-.3cqw 0 0 #04210a;white-space:nowrap}' +
+      '#ol-x{left:83.4%;top:14.4%;width:8.2%;height:10.4%;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '#ol-msgs{left:9.6%;top:30.5%;width:80.8%;height:44%;overflow-y:auto;overscroll-behavior:contain;padding:1cqw 1.5cqw;font-size:4.4cqw;line-height:1.1;word-break:break-word;scrollbar-width:thin;scrollbar-color:#c99a3a transparent}' +
+      '#ol-msgs div{margin:0 0 .6cqw}#ol-msgs .t{color:#d9d9e0;font-size:4.3cqw;margin-right:1.6cqw}#ol-msgs .n{color:#ffd23a}#ol-msgs .me .n{color:#72e4b0}#ol-msgs .sys{color:#b7c6dc;text-align:center}#ol-msgs .tx{color:#fff}' +
+      '#ol-form{left:0;top:0;width:100%;height:100%;pointer-events:none}' +
+      '#ol-in{position:absolute;left:9.6%;top:79%;width:61.5%;height:9%;margin:0;padding:0 1.5cqw;font:inherit;font-size:4.6cqw;color:#9ff4ff;background:transparent;border:0;outline:none;border-radius:0;pointer-events:auto}#ol-in::placeholder{color:#35c9e8;opacity:.85;font-style:italic}#ol-in:disabled{opacity:.6}' +
+      '#ol-send{position:absolute;left:74.4%;top:79%;width:17.6%;height:10%;margin:0;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;color:transparent;font-size:0}#ol-send:disabled{opacity:.5}' +
       '#ol-full{position:fixed;inset:0;z-index:2147483400;display:none;align-items:center;justify-content:center;background:rgba(5,12,16,.95);font-family:"VT323",monospace}' +
       '#ol-full .bx{width:min(88vw,340px);padding:16px;text-align:center;border:3px solid #f6c66a;background:#14272d;box-shadow:0 3px 0 0 #040a0e}' +
       '#ol-full .t{font-size:26px;color:#f6c66a;margin-bottom:8px}#ol-full .s{font-size:19px;color:#f5edcf;line-height:1.25;margin-bottom:12px}' +
@@ -99,14 +99,14 @@
   }
 
   /* ---------- giao diện chat ---------- */
-  var POSK = 'ttg_ol_pos', posUser = null, drag = null, szF = 40;
+  var POSK = 'ttg_ol_pos', posUser = null, drag = null, szF = 48;
   try { posUser = JSON.parse(localStorage.getItem(POSK) || 'null'); } catch (e) { posUser = null; }
   function kep(x, y) { return [Math.max(0, Math.min(window.innerWidth - szF, x)), Math.max(0, Math.min(window.innerHeight - szF, y))]; }
   function dat(f, x, y) { var c = kep(x, y); f.style.left = Math.round(c[0]) + 'px'; f.style.top = Math.round(c[1]) + 'px'; return c; }
   function gan() { /* nút 💬 nổi: mặc định ở góc phải-dưới khung sảnh, KÉO được, vị trí nhớ theo máy */
     if ($('ol-fab')) return;
     var f = document.createElement('button'); f.type = 'button'; f.id = 'ol-fab'; f.title = 'Chat chung (kéo để di chuyển)';
-    f.innerHTML = '💬<i id="ol-n">' + (online == null ? '…' : online) + '</i><b>0</b>';
+    f.innerHTML = '<i id="ol-n">' + (online == null ? '…' : online) + '</i><b>0</b>';
     f.addEventListener('pointerdown', function (e) {
       try { f.setPointerCapture(e.pointerId); } catch (x) {}
       var r = f.getBoundingClientRect(); drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
@@ -133,7 +133,7 @@
     var lobby = !!(p && cv && now - p.at < 400 && !document.body.classList.contains('ttg-tran'));
     if (!lobby) { if (f.style.display !== 'none') f.style.display = 'none'; if (c) c.classList.add('off'); return; }
     if (c) c.classList.remove('off');
-    szF = Math.max(36, Math.min(46, Math.round(p.s * 140 * p.k)));
+    szF = Math.max(44, Math.min(58, Math.round(p.s * 170 * p.k)));
     f.style.setProperty('--sz', szF + 'px'); if (f.style.display !== 'flex') f.style.display = 'flex';
     if (drag) return;
     var x, y;
@@ -145,9 +145,9 @@
   function buildChat() {
     if ($('ol-chat')) return;
     var p = document.createElement('div'); p.id = 'ol-chat';
-    p.innerHTML = '<div class="h"><div>💬 Chat chung<span id="ol-hc"></span></div><button type="button" id="ol-x" title="Đóng">✕</button></div>' +
+    p.innerHTML = '<div id="ol-hc"></div><button type="button" id="ol-x" aria-label="Đóng"></button>' +
       '<div id="ol-msgs"><div class="sys">Đang tải tin nhắn...</div></div>' +
-      '<form id="ol-form" autocomplete="off"><input id="ol-in" type="text" maxlength="' + MAX_LEN + '" placeholder="Nhập tin nhắn..." autocomplete="off" enterkeyhint="send"><button type="submit" id="ol-send">Gửi</button></form>';
+      '<form id="ol-form" autocomplete="off"><input id="ol-in" type="text" maxlength="' + MAX_LEN + '" placeholder="Nhập tin nhắn..." autocomplete="off" enterkeyhint="send"><button type="submit" id="ol-send" aria-label="Gửi">Gửi</button></form>';
     document.body.appendChild(p);
     $('ol-x').onclick = function () { toggle(false); };
     $('ol-form').onsubmit = function (e) { e.preventDefault(); send(); };
@@ -223,6 +223,7 @@
   function start(acc) {
     me = { uid: acc.uid, name: String(acc.nick || (window.TTGACC && TTGACC.nick) || 'Người chơi').slice(0, 20) }; joinAt = Date.now();
     try { rdb = firebase.database(); } catch (e) { console.warn('[online] thiếu firebase-database hoặc databaseURL', e); return; }
+    try { ['game-moi/chat/icon.webp?v=1', 'game-moi/chat/khung.webp?v=1'].forEach(function (u) { new Image().src = u; }); } catch (e) {}
     css(); buildChat();
     gan(); setInterval(viTri, 300); viTri();
     watchPresence();

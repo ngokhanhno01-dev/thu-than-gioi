@@ -284,7 +284,7 @@
   /* ---------- vào game ---------- */
   function napVideo() { /* nạp video giới thiệu (và màn chờ) như luồng cũ */
     try { var s = document.createElement('script'); s.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(s); } catch (e) {}
-    try { var o = document.createElement('script'); o.src = 'game-moi/86c-online-chat.js?v=2'; document.head.appendChild(o); } catch (e) {} /* BƯỚC 5: online + chat chung (RTDB), lỗi cũng không ảnh hưởng game */
+    try { var o = document.createElement('script'); o.src = 'game-moi/86c-online-chat.js?v=3'; document.head.appendChild(o); } catch (e) {} /* BƯỚC 5: online + chat chung (RTDB), lỗi cũng không ảnh hưởng game */
   }
   function tiep() { /* BƯỚC 3: đồng bộ đám mây (86b) TRƯỚC video. 'reload' = đã khôi phục dữ liệu và nạp lại trang -> không nạp video. Lỗi/thiếu 86b thì vào thẳng video để game không kẹt. */
     if (entered) return; entered = true;
