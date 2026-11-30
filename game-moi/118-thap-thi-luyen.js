@@ -172,10 +172,26 @@ function bat(k){
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}   /* chưa trừ vé nếu chưa vào được trận */
   truVe();dong();toast('Tầng '+k+' · Trận 1/'+CFG.soTran,1500);}
 function thanList(){var t=root.THU_MOI&&THU_MOI.than;return t&&t.thu?t.thu:[];}
-function bat19(id){
+var KV=null;   /* đang chờ khách trả lời kiểm tra vé trước khi bắt đầu: {need:{tid:undefined|true|false}, tm, cb, lb} */
+function tenKhach(t){var i,s;for(i=0;i<D.slot.length;i++){s=D.slot[i];if(s&&s.tid===t)return s.ten||'Người chơi';}return 'Người chơi';}
+function kiemVeDoi(ts,ok,lb){   /* hỏi từng khách còn vé không; đủ vé mới gọi ok(); thiếu/không trả lời thì báo tên người đó và KHÔNG bắt đầu */
+  if(KV){toast('Đang kiểm tra vé của đội...',1500);return;}
+  var k={need:{},tm:0,lb:lb};KV=k;ts.forEach(function(t){k.need[t]=undefined;});
+  function xong(){if(KV!==k)return;KV=null;clearTimeout(k.tm);}
+  function loi(msg){xong();toast(msg,4500);try{if(LOBBY||lb)lapDoi(LOBBY||lb,true);}catch(e){}}   /* popup Lập đội đã đóng khi bấm Vào trận: mở lại */
+  k.kiem=function(){if(KV!==k)return;var t,bad=null,wait=false;
+    for(t in k.need){if(k.need[t]===false){bad=t;break;}if(k.need[t]===undefined)wait=true;}
+    if(bad){loi('Người chơi '+tenKhach(bad)+' đã hết vé nên không thể bắt đầu trận đấu.');return;}
+    if(!wait){xong();ok();}};
+  k.tm=setTimeout(function(){if(KV!==k)return;var t,bad=null;for(t in k.need)if(k.need[t]===undefined){bad=t;break;}
+    loi('Người chơi '+tenKhach(bad)+' không phản hồi nên không thể bắt đầu trận đấu.');},3000);
+  toast('Đang kiểm tra vé của đội...',1200);
+  ts.forEach(function(t){gui({k:'vq',to:t});});}
+function bat19(id,daKiem){
   if(R)return;var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b){toast('Không tìm thấy boss');return;}
   if(veTong()<1){toast('Hết Vé Tháp');return;}
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
+  if(!daKiem){var ts0=thanhVien();if(ts0.length){kiemVeDoi(ts0,function(){bat19(id,true);},b);return;}}   /* có người thật: ai hết vé thì chủ không bắt đầu được */
   R={k:19,dac:true,lb:b,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}},doi:D.bat?{slots:D.slot.map(function(sl,ix){return hoSo(sl,ix);})}:null};   /* doi = trận đội (3a: bố cục) */
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
   var rid=(R.doi&&thanhVien().length)?moPhongDoi():null;   /* có người thật trong đội: mở phòng thapRoom để họ xem trận (Bước 2: snap; xem ở Bước 4) */
@@ -425,6 +441,8 @@ function nhan(m){
     for(i=0;i<D.slot.length;i++){if(D.slot[i].tid===m.from){return;}if(j<0&&D.slot[i].loai==='trong')j=i;}
     if(j<0){gui({k:'no',to:m.from,why:'đội đã đầy'});return;}
     D.slot[j]={loai:'ban',tid:m.from,ten:m.snap.ten,snap:m.snap};toast(m.snap.ten+' đã vào đội');lamMoiDoi();}
+  else if(m.k==='vq'){if(GUEST&&GUEST.host===m.from)gui({k:'vr',to:m.from,ok:veTong()>=1?1:0});}
+  else if(m.k==='vr'){if(KV&&Object.prototype.hasOwnProperty.call(KV.need,m.from)){KV.need[m.from]=!!m.ok;KV.kiem();}}
   else if(m.k==='no'){toast('Lời mời không thành: '+(m.why||''));}
   else if(m.k==='leave'){var i2;for(i2=0;i2<D.slot.length;i2++)if(D.slot[i2].tid===m.from){D.slot[i2]={loai:'trong'};toast('Một thành viên đã rời đội');lamMoiDoi();}}
   else if(m.k==='team'){if(GUEST&&GUEST.host===m.from){GUEST.doi=m;if(!MIR&&!R&&!LOBBY)doiKhach();}}
@@ -575,7 +593,6 @@ function miroDong(lyDo){var m=MIR;if(!m)return;var bx='';try{bx=bxhHtml();}catch
   try{if(root.TTGMIR&&TTGMIR.dong)TTGMIR.dong();}catch(e){console.warn('[thap-phong] đóng gương:',e);}
   if(lyDo)toast(lyDo,3000);
   setTimeout(function(){if(MIR||R||LOBBY)return;
-    if(m.ve===0&&GUEST){gui({k:'leave',to:GUEST.host});GUEST=null;dongDoiKhach();toast('Hết vé nên bạn đã rời đội',3000);}   /* hết vé lúc bắt đầu: xem xong rời đội */
     thanhGuest();
     if(m.T&&m.thang)tongKetKhach(m,bx);else if(GUEST&&GUEST.doi)doiKhach();},400);}   /* trận xong: khách ở lại đội, về bảng Lập đội */
 function miroVao(hid,rid){
@@ -586,10 +603,11 @@ function miroVao(hid,rid){
   m.huy=phongNghe(hid,function(l,d){
     if(MIR!==m)return;
     if(l==='setup'){if(m.vao)return;m.slots=(d&&d.slots)||[];
+      if(veTong()<1){var gh=GUEST&&GUEST.host;if(gh)gui({k:'leave',to:gh});GUEST=null;dongDoiKhach();miroDong('Bạn đã hết vé nên không thể vào trận · đã rời đội');return;}   /* hiếm: hết vé giữa lúc chủ kiểm tra và lúc bắt đầu → không xem, rời đội */
       var off=(+d.H0||0)-phongH0(),ok=false;dongTrenGuong();try{ok=TTGMIR.vao(d,off);}catch(e){phongLoi(null,'vào gương',e);}
       if(!ok){miroDong('Không vào được trận của chủ nhóm (đang có trận khác?)');return;}
       m.vao=true;m.d=d;clearTimeout(m.tv);
-      if(veTong()>=1){truVe();m.ve=1;try{capNhat();}catch(e){}toast('Đã trừ 1 Vé Tháp',2000);}else{m.ve=0;toast('Bạn hết vé nên không nhận thưởng trận này',3000);}}   /* khách tự trừ vé của mình khi vào trận (chủ trừ ở bat19) */
+      truVe();m.ve=1;try{capNhat();}catch(e){}toast('Đã trừ 1 Vé Tháp',2000);}   /* khách tự trừ vé của mình khi vào trận (chủ trừ ở bat19) */
     else if(!m.vao)return;
     else if(l==='snap')TTGMIR.snap(d);
     else if(l==='ev')TTGMIR.ev(d);
