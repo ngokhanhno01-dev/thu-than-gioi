@@ -366,29 +366,31 @@ function gui(m){m.from=TID;
   try{if(BC)BC.postMessage(m);}catch(e){}}
 function nhanFB(uid,db){TID=uid;FBR=db;PEERS={};
   var pr=db.ref('thapPres/'+uid);
-  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,14)+' #'+uid.slice(0,3),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}
+  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,20),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}
   db.ref('thapPres').on('value',function(sn){var o={};sn.forEach(function(c){if(c.key===uid)return;var v=c.val()||{};o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});PEERS=o;});
   var mr=db.ref('thapMsg/'+uid);
   var off=0;db.ref('.info/serverTimeOffset').on('value',function(o){off=o.val()||0;});
   mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove().catch(function(){});   /* chỉ xoá từng thư (luật không cho xoá cả hộp); thư cũ quá 90 giây thì bỏ qua */
     if(!v||!v.k)return;if(v.ts&&Date.now()+off-v.ts>90000)return;try{nhan(v);}catch(e){console.warn('[thap-doi]',e);}},function(e){console.warn('[thap-doi] không nghe được hộp thư (luật RTDB?):',e&&e.message);});}
+try{window.addEventListener('ttg-acc-nick',function(){try{if(FBR&&TID)FBR.ref('thapPres/'+TID).update({name:tenMinh().slice(0,20)}).catch(function(){});}catch(e){}});}catch(e){}
 (function khoiFB(){   /* nạp Firebase (app+auth+database) nếu trang chưa có, đăng nhập sẵn (cùng tài khoản bản chính nếu cùng địa chỉ) hoặc ẩn danh */
   var CFG_FB={apiKey:'AIzaSyB_LfMna798-9lpK8m205F3sKtUQwTlyQo',authDomain:'thu-than-gioi.firebaseapp.com',projectId:'thu-than-gioi',databaseURL:'https://thu-than-gioi-default-rtdb.asia-southeast1.firebasedatabase.app',appId:'1:422450444342:web:95516a9cdf2f50c0f28097'};
   function nap(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){console.warn('[thap-doi] không nạp được '+u);};document.head.appendChild(x);}
   function chay(){try{var app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG_FB),au=firebase.auth(),first=true;
-    au.onAuthStateChanged(function(u){if(u){if(!FBR||TID!==u.uid)nhanFB(u.uid,firebase.database());}
+    au.onAuthStateChanged(function(u){if(u&&!u.isAnonymous){if(!FBR||TID!==u.uid)nhanFB(u.uid,firebase.database());}
       else if(first){first=false;/* không đăng nhập ẩn danh nữa: đăng nhập thật do 86-dang-nhap.js, onAuthStateChanged sẽ báo khi có người dùng */}});}catch(e){console.warn('[thap-doi]',e);}}
   function chuanBi(){var V='https://www.gstatic.com/firebasejs/10.12.5/';
     if(window.firebase&&firebase.auth&&firebase.database)return chay();
+    if(!(window.firebase&&firebase.database)&&document.querySelector('script[src="'+V+'firebase-database-compat.js"]')){var w=0,iv=setInterval(function(){if((window.firebase&&firebase.database)||++w>60){clearInterval(iv);chuanBi();}},300);return;}
     var L=[];if(!window.firebase)L.push('firebase-app-compat.js');if(!(window.firebase&&firebase.auth))L.push('firebase-auth-compat.js');if(!(window.firebase&&firebase.database))L.push('firebase-database-compat.js');
     (function n(i){if(i>=L.length)return chay();nap(V+L[i],function(){n(i+1);});})(0);}
   if(document.readyState==='complete')setTimeout(chuanBi,500);else window.addEventListener('load',function(){setTimeout(chuanBi,500);});})();
-function tenMinh(){var t='';try{t=root.TTGNHANVAT&&TTGNHANVAT.ten&&TTGNHANVAT.ten();}catch(e){}return t||'Người chơi';}
+function tenMinh(){var t='';try{t=(root.TTGACC&&TTGACC.nick)||'';}catch(e){}if(t)return t;try{t=root.TTGNHANVAT&&TTGNHANVAT.ten&&TTGNHANVAT.ten();}catch(e){}return t||'Người chơi';}
 function snapMinh(){   /* gói thú ra trận + chỉ số THẬT của máy này (cùng công thức prepExplore) để gửi cho chủ nhóm */
   var p=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran(),T=root.TTGCS,ps,h;if(!p||!T||!T.tinh)return null;
   try{ps=T.tinh(p,{mod:T.sachMod?T.sachMod(p):[]});if(root.TTGLT&&TTGLT.apDung)ps=TTGLT.apDung(ps);}catch(e){return null;}
   h=hoSo({loai:'nguoi',ten:'Bạn'},0);
-  try{return JSON.parse(JSON.stringify({ten:tenMinh()+' #'+TID.slice(0,3),dh:h.dh,nv:h.nv,nvDef:h.nvDef,model:p,st:ps,lv:h.lv}));}catch(e){return null;}}
+  try{return JSON.parse(JSON.stringify({ten:tenMinh(),dh:h.dh,nv:h.nv,nvDef:h.nvDef,model:p,st:ps,lv:h.lv}));}catch(e){return null;}}
 function dangBan(){return !!(GUEST||LOBBY||R||INVO);}
 function lamMoiDoi(){if(LOBBY&&PP&&PP.classList.contains('doi'))lapDoi(LOBBY,true);}
 function giaiTan(){D.slot.forEach(function(s){if(s&&s.tid)gui({k:'disband',to:s.tid});});}
