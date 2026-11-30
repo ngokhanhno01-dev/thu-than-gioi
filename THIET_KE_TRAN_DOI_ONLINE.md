@@ -86,3 +86,18 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
 - Guest rớt mạng giữa trận: bot giữ máu hay gục (Bước 6).
 - Host rớt mạng: hoàn vé hay không (Bước 6).
 - Trang bị của guest (`TTGBO`) trong trận host: hiện `TTGBO.pre/mod/after` tính theo `eff(w)` của host nên bộ trang bị riêng của guest **không áp** — hành vi có sẵn, không thuộc phạm vi này, nhưng cần biết khi nói "đúng như host".
+
+## 8. Bước 1 đã làm: khung truyền `ROOM` (trong 118, xuất `TTGDOI.room`), CHƯA gắn vào trận
+
+- Luật: `RTDB_RULES_V5.json` = V4 + `thapRoom` (phải dán vào Firebase Console rồi Publish).
+- Nút dữ liệu: `thapRoom/{uid chủ} = {rid, t, setup, snap, end, ev/{pushId}:{t,d}}`. `setup/snap/end/d` là CHUỖI JSON (`d` = mảng sự kiện).
+  Giới hạn ký tự: setup 40000, snap 4000, end 4000, d 8000 (sửa thì sửa cả `RC.max` và luật).
+- Chủ: `mo(setup)` → rid|null (tự thêm `rid`, `H0`); `snap(obj)` (≤10 lần/s, bỏ bản trùng); `ev(obj|mảng)` (lô mỗi 200ms, xóa ev cũ >5s);
+  `ket(obj)` (xả hết + ghi `end`, tự đóng sau 8s); `dong()` (xóa ngay). `onDisconnect().remove()` đã đăng ký.
+- Khách: `nghe(hostUid, cb, rid)` → hàm hủy; `cb(loai,d)`: `setup`, `ev` (mảng), `snap`, `end`, `mat` `{daKet}`, `loi`.
+  Gửi `rid` kèm tin `start` (Bước 4) để không nghe nhầm phòng trận trước. Đổi giờ: `tKhach = tChu + setup.H0 - room.h0()`.
+- Mục 5 dự kiến 250–350B, đo lại ở Bước 2.
+- Còn để Bước 6: chủ rớt mạng rồi nối lại (phòng đã bị xóa, chưa mở lại).
+- Thử tay: 2 máy, 2 tài khoản đăng nhập khác nhau; menu ẩn (chạm chữ "Danh Vọng"): khách bấm "Test phòng (khách nghe)" trước,
+  chủ bấm "Test phòng (chủ mở)" sau. Đạt khi khách thấy "XONG · snap 150/150 · sự kiện 30/30 đủ, đúng thứ tự" rồi "phòng đã đóng ✓".
+  Mã test (`testPhongChu/Khach`, 2 nút) xóa ở Bước 9.

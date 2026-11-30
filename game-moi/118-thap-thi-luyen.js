@@ -364,12 +364,13 @@ var FBR=null;   /* FBR = Firebase Realtime Database (dùng chung dự án với 
 function gui(m){m.from=TID;
   if(FBR){if(m.to){try{FBR.ref('thapMsg/'+m.to).push(JSON.parse(JSON.stringify(Object.assign({},m,{ts:firebase.database.ServerValue.TIMESTAMP})))).catch(function(e){toast('Gửi lời mời lỗi: '+(e&&e.message||''));});}catch(e){console.warn('[thap-doi]',e);}}return;}
   try{if(BC)BC.postMessage(m);}catch(e){}}
-function nhanFB(uid,db){TID=uid;FBR=db;PEERS={};
+function nhanFB(uid,db){if(PH){clearInterval(PH.nhip);PH=null;}   /* đổi tài khoản: bỏ phòng của uid cũ */
+  TID=uid;FBR=db;PEERS={};
   var pr=db.ref('thapPres/'+uid);
   try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,20),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}
   db.ref('thapPres').on('value',function(sn){var o={};sn.forEach(function(c){if(c.key===uid)return;var v=c.val()||{};o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});PEERS=o;});
   var mr=db.ref('thapMsg/'+uid);
-  var off=0;db.ref('.info/serverTimeOffset').on('value',function(o){off=o.val()||0;});
+  var off=0;db.ref('.info/serverTimeOffset').on('value',function(o){off=o.val()||0;FBOFF=off;});
   mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove().catch(function(){});   /* chỉ xoá từng thư (luật không cho xoá cả hộp); thư cũ quá 90 giây thì bỏ qua */
     if(!v||!v.k)return;if(v.ts&&Date.now()+off-v.ts>90000)return;try{nhan(v);}catch(e){console.warn('[thap-doi]',e);}},function(e){console.warn('[thap-doi] không nghe được hộp thư (luật RTDB?):',e&&e.message);});}
 try{window.addEventListener('ttg-acc-nick',function(){try{if(FBR&&TID)FBR.ref('thapPres/'+TID).update({name:tenMinh().slice(0,20)}).catch(function(){});}catch(e){}});}catch(e){}
@@ -451,6 +452,109 @@ function lapDoi(b,giu){   /* slot 1 = bạn (trưởng nhóm); các ô còn lạ
   try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(r){if(r&&r.model&&r.model.bt)TTGBT.chuanBi(r.model);});}catch(e){}
   chayDoi(el,DV.slice());}
 
+/* ---------- PHÒNG TRẬN ĐỘI ONLINE (Bước 1: khung truyền, CHƯA gắn vào trận). thapRoom/{uid chủ} = { rid, t, setup, snap, end, ev/{pushId}:{t,d} }.
+   setup/snap/end/d là CHUỖI JSON (RTDB tự xoá null và mảng rỗng của object thô; chuỗi thì luật giới hạn được cỡ gói). Giới hạn phải khớp luật RTDB_RULES_V5.json.
+   Chỉ dùng setInterval riêng, KHÔNG dùng setTimeout (index.html vá setTimeout để chạy lại trong ngữ cảnh bot).
+   CHƯA xử lý chủ phòng rớt mạng rồi nối lại (onDisconnect đã xoá phòng, các lần ghi sau bị luật từ chối): để Bước 6. ---------- */
+var RC={nhip:50,snapMs:100,evMs:200,evSong:5000,evCu:6000,evVaoMuon:3000,giuSauEnd:8000,hang:400,max:{setup:40000,snap:4000,end:4000,d:8000}};
+var PH=null,FBOFF=0;   /* PH = phòng máy này đang làm chủ; FBOFF = giờ máy chủ - Date.now() */
+function gioMayChu(){return Date.now()+FBOFF;}
+function phongH0(){return gioMayChu()-performance.now();}   /* chủ gửi H0 trong setup; khách tính G0 cùng cách: tKhach = tChu + H0 - G0 */
+function phongLoi(p,viec,e){var m=(e&&e.message)||String(e||'');console.warn('[thap-phong] '+viec+':',m);if(p&&!p.daBao){p.daBao=true;toast('Phòng trận lỗi ('+viec+'): '+m,3500);}}
+function phongMo(setup){   /* chủ mở phòng. Trả rid, hoặc null nếu không mở được */
+  if(!FBR||!TID)return null;
+  if(PH&&PH.nhip)clearInterval(PH.nhip);PH=null;   /* phòng cũ (kể cả đang chờ đóng) bị set() bên dưới ghi đè */
+  var p={fb:FBR,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),snap:null,daGui:null,tSnap:0,hang:[],tEv:0,song:[],ket:false,dongLuc:0,daBao:false,nhip:0};
+  try{var chuoi=JSON.stringify(Object.assign({},setup,{rid:p.rid,H0:phongH0()}));
+    if(chuoi.length>RC.max.setup){phongLoi(p,'setup quá lớn',chuoi.length+' ký tự');return null;}
+    p.ref=FBR.ref('thapRoom/'+TID);
+    p.ref.onDisconnect().remove().catch(function(e){phongLoi(p,'đăng ký dọn phòng',e);});
+    PH=p;
+    p.ref.set({rid:p.rid,t:firebase.database.ServerValue.TIMESTAMP,setup:chuoi}).catch(function(e){phongLoi(p,'mở phòng',e);if(PH===p){clearInterval(p.nhip);PH=null;}});
+    if(PH===p)p.nhip=setInterval(phongNhip,RC.nhip);
+  }catch(e){phongLoi(p,'mở phòng',e);if(PH===p)PH=null;return null;}
+  return PH===p?p.rid:null;}
+function phongGhiSnap(obj){   /* chỉ giữ bản mới nhất; nhịp phòng ghi tối đa 1 lần / RC.snapMs, bỏ qua nếu không đổi */
+  if(!PH||PH.ket)return false;
+  try{var c=JSON.stringify(obj);if(c.length>RC.max.snap){phongLoi(PH,'snap quá lớn',c.length+' ký tự');return false;}PH.snap=c;return true;}catch(e){phongLoi(PH,'snap',e);return false;}}
+function phongPushEv(obj){   /* nhận 1 sự kiện hoặc mảng; xếp hàng rồi gửi theo lô */
+  if(!PH||PH.ket)return false;
+  try{var a=Array.isArray(obj)?obj:[obj],i;for(i=0;i<a.length;i++){var c=JSON.stringify(a[i]);if(c===undefined)continue;
+      if(c.length+2>RC.max.d){phongLoi(PH,'sự kiện quá lớn',c.length+' ký tự');continue;}PH.hang.push(c);}
+    if(PH.hang.length>RC.hang)PH.hang.splice(0,PH.hang.length-RC.hang);return true;}catch(e){phongLoi(PH,'sự kiện',e);return false;}}
+function phongXa(p,het,endChuoi){   /* gom snap + lô sự kiện + xoá sự kiện cũ vào MỘT lần update. het = xả sạch ngay (lúc kết thúc) */
+  var nay=Date.now(),u={},co=false;
+  if(p.snap!==null&&p.snap!==p.daGui&&(het||nay-p.tSnap>=RC.snapMs)){u.snap=p.snap;p.daGui=p.snap;p.tSnap=nay;co=true;}
+  if(p.hang.length&&(het||nay-p.tEv>=RC.evMs)){
+    do{var lo=[],dai=2;while(p.hang.length&&dai+p.hang[0].length+1<=RC.max.d){dai+=p.hang[0].length+1;lo.push(p.hang.shift());}
+      var k=p.ref.child('ev').push().key;u['ev/'+k]={t:firebase.database.ServerValue.TIMESTAMP,d:'['+lo.join(',')+']'};p.song.push({k:k,t:nay});co=true;}while(het&&p.hang.length);
+    p.tEv=nay;}
+  if(p.song.length&&(co||nay-p.song[0].t>=RC.evSong+1000)){while(p.song.length&&nay-p.song[0].t>=RC.evSong){u['ev/'+p.song.shift().k]=null;co=true;}}
+  if(endChuoi){u.end=endChuoi;co=true;}
+  if(!co)return;
+  try{p.ref.update(u).catch(function(e){phongLoi(p,'ghi phòng',e);});}catch(e){phongLoi(p,'ghi phòng',e);}}
+function phongNhip(){var p=PH;if(!p)return;if(p.dongLuc&&Date.now()>=p.dongLuc){phongDong();return;}phongXa(p,false);}
+function phongKet(obj,giu){   /* kết thúc trận: xả hết hàng + ghi end, rồi tự đóng phòng sau 'giu' ms để khách kịp nhận */
+  var p=PH;if(!p||p.ket)return false;
+  try{var c=JSON.stringify(obj||{});if(c.length>RC.max.end){phongLoi(p,'end quá lớn',c.length+' ký tự');c='{}';}
+    p.ket=true;p.dongLuc=Date.now()+(giu==null?RC.giuSauEnd:giu);phongXa(p,true,c);return true;}catch(e){phongLoi(p,'kết thúc',e);return false;}}
+function phongDong(){   /* xoá phòng ngay (hủy trận / hết hạn chờ sau end) */
+  var p=PH;if(!p)return;PH=null;if(p.nhip)clearInterval(p.nhip);
+  try{p.ref.remove().then(function(){if(!PH)p.ref.onDisconnect().cancel().catch(function(){});}).catch(function(e){phongLoi(p,'đóng phòng',e);});}catch(e){phongLoi(p,'đóng phòng',e);}}
+/* khách nghe phòng của chủ. cb(loai,duLieu): 'setup' obj | 'ev' mảng sự kiện | 'snap' obj | 'end' obj | 'mat' {daKet} (phòng biến mất) | 'loi' Error.
+   rid (tuỳ chọn) = chỉ nhận đúng phòng này, tránh vớ phải phòng trận trước còn chờ đóng. Trả hàm huỷ nghe, hoặc null. */
+function phongNghe(hostUid,cb,rid){
+  if(!FBR||!hostUid)return null;
+  var ref=FBR.ref('thapRoom/'+hostUid),cur=null,daSnap=null,daEnd=false,thay={},huy=false,nghe={};
+  function goi(l,d){if(huy)return;try{cb(l,d);}catch(e){console.warn('[thap-phong] xử lý '+l+':',e);}}
+  function giai(c,l){try{return JSON.parse(c);}catch(e){phongLoi(nghe,'đọc '+l,e);return null;}}
+  function mat(){if(cur!==null){var k=daEnd;cur=null;goi('mat',{daKet:k});}}
+  function f(sn){
+    var v=sn.val();
+    if(!v||!v.rid||!v.setup||(rid&&v.rid!==rid)){mat();return;}
+    var moi=v.rid!==cur;
+    if(moi){var st0=giai(v.setup,'setup');if(!st0)return;cur=v.rid;daSnap=null;daEnd=false;thay={};goi('setup',st0);}
+    var ev=v.ev||{},nay=gioMayChu(),han=moi?RC.evVaoMuon:RC.evCu,ds=[],giu={};
+    Object.keys(ev).sort().forEach(function(k){giu[k]=1;if(thay[k])return;var x=ev[k];if(!x||!x.d||(x.t&&nay-x.t>han))return;var a=giai(x.d,'sự kiện');if(a)ds=ds.concat(a);});
+    thay=giu;if(ds.length)goi('ev',ds);
+    if(v.snap&&v.snap!==daSnap){daSnap=v.snap;var sp=giai(v.snap,'snap');if(sp)goi('snap',sp);}
+    if(v.end&&!daEnd){var en=giai(v.end,'end');if(en){daEnd=true;goi('end',en);}}}
+  try{ref.on('value',f,function(e){phongLoi(nghe,'nghe phòng',e);goi('loi',e);});}catch(e){phongLoi(nghe,'nghe phòng',e);return null;}
+  return function(){huy=true;try{ref.off('value',f);}catch(e){}};}
+var ROOM={mo:phongMo,snap:phongGhiSnap,ev:phongPushEv,ket:phongKet,dong:phongDong,nghe:phongNghe,h0:phongH0,dangMo:function(){return !!(PH&&!PH.ket);}};
+/* TEST THỦ CÔNG Bước 1 (menu ẩn): 2 máy, 2 tài khoản khác nhau. Máy khách bấm "nghe" trước, máy chủ bấm "mở" sau. Xoá ở Bước 9. */
+var TESTP=null;
+function testPhongChu(){
+  if(!FBR){toast('Chưa nối Firebase (cần đăng nhập)',2600);return;}
+  if(R||PH){toast('Đang có trận / phòng khác',2000);return;}
+  var rid=phongMo({test:1,enemy:{ten:'Boss giả'},slots:['Chủ','Bot 1','Bot 2','Bot 3','Bot 4'],rong:[null,[]]});
+  if(!rid){toast('Không mở được phòng',2600);return;}
+  var n=0,soEv=0,iv=setInterval(function(){
+    if(!PH||PH.rid!==rid){clearInterval(iv);return;}
+    n++;phongGhiSnap({n:n,me:1000-n,en:5000-n*10,g:[n%101,0,0,0,0]});
+    if(n%5===0){soEv++;phongPushEv({k:'fx',so:soEv,t:Math.round(performance.now())});}
+    if(n>=150){clearInterval(iv);phongKet({thang:true,soSnap:n,soEv:soEv,dmg:[1,2,3,4,5]});toast('Chủ: đã gửi xong · '+n+' snap, '+soEv+' sự kiện',5000);}},110);
+  toast('Chủ: đã mở phòng test, đang gửi ~17 giây',3000);}
+function testPhongKhach(){
+  if(!FBR){toast('Chưa nối Firebase (cần đăng nhập)',2600);return;}
+  if(TESTP){TESTP();toast('Khách: đã dừng nghe',1800);return;}
+  var ids=Object.keys(PEERS).filter(function(k){return PEERS[k].fb;});
+  if(!ids.length){toast('Không thấy ai online (cần 2 tài khoản khác nhau)',3500);return;}
+  var offs=[],chon=null,sn=0,ds=[],tre=0,H0=0,het;
+  function dung(){clearTimeout(het);offs.forEach(function(o){if(o)o();});offs=[];TESTP=null;}
+  ids.forEach(function(id){offs.push(phongNghe(id,function(l,d){
+    if(chon&&chon!==id)return;
+    if(l==='setup'){if(!d.test)return;chon=id;H0=d.H0;sn=0;ds=[];console.log('[test-phong] setup',d);toast('Khách: nhận setup ✓',2000);return;}
+    if(chon!==id)return;
+    if(l!=='snap')console.log('[test-phong]',l,d);
+    if(l==='snap'){sn++;if(sn%20===0){console.log('[test-phong] snap',d);toast('Khách: snap #'+d.n+' · sự kiện '+ds.length,1500);}}
+    else if(l==='ev'){d.forEach(function(e){ds.push(e.so);tre=Math.max(tre,Math.round(performance.now()-(e.t+H0-phongH0())));});}
+    else if(l==='end'){var du=ds.length===d.soEv&&ds.every(function(x,i){return x===i+1;});
+      toast('Khách: XONG · snap '+sn+'/'+d.soSnap+' · sự kiện '+ds.length+'/'+d.soEv+(du?' đủ, đúng thứ tự':' THIẾU/SAI')+' · trễ tối đa '+tre+'ms',12000);}
+    else if(l==='mat'){toast('Khách: phòng đã đóng '+(d.daKet?'✓ (sau khi kết thúc)':'(đứt giữa chừng)'),4000);dung();}
+  }));});
+  TESTP=dung;het=setTimeout(function(){if(TESTP===dung){dung();toast('Khách: hết giờ nghe (90 giây)',2600);}},90000);
+  toast('Khách: đang chờ phòng test từ '+ids.length+' người online',3000);}
 /* ---------- TRẬN ĐỘI (Bước 3a: BỐ CỤC). index.html gọi TM()/TTGDOI khi trận Tháp có R.doi. Engine vẫn là 1 đánh 1: slot 1 (thú đang ra trận) đánh boss thật,
    4 bot chỉ đứng (luật đánh nhiều người ở 3b). Boss đứng giữa phía trên, 5 người một hàng dưới; thu nhỏ hết, HUD nhỏ trên đầu từng người.
    Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
@@ -520,7 +624,7 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
       var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:BB?BB.shMe:0,shMax:BB?BB.shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
 function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
-root.TTGDOI={on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,setDmg:dSetDmg,drawDmg:dDmg,botStat:dBotStat,botPos:dBotPos,botSach:dBotSach,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
+root.TTGDOI={room:ROOM,on:function(){return !!(R&&R.doi);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,setDmg:dSetDmg,drawDmg:dDmg,botStat:dBotStat,botPos:dBotPos,botSach:dBotSach,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
 
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
@@ -700,5 +804,7 @@ root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ket
 
 /* 2 nút test: dev:true = KHÔNG lên thanh nút, vào menu ẩn (chạm chữ "Danh Vọng", xem 52-nut-vuong.js + 80-danh-vong.js) */
 if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',dev:true,ten:'Tháp: +'+CFG.veTest+' vé',onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);}});
+  TTGNV.add({id:'thap-phong-chu',dev:true,ten:'Tháp: Test phòng (chủ mở)',onTap:testPhongChu});
+  TTGNV.add({id:'thap-phong-khach',dev:true,ten:'Tháp: Test phòng (khách nghe)',onTap:testPhongKhach});
   TTGNV.add({id:'thap-doi-test',dev:true,ten:'Tháp: Đội 5 người',onTap:function(){var b=doiTest();toast(b?'TEST đội: BẬT · '+D.slot.map(function(s){return s.ten;}).join(', '):'TEST đội: TẮT',2600);}});}
 })(typeof window!=='undefined'?window:globalThis);
