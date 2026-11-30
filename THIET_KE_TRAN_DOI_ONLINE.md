@@ -153,3 +153,11 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
   4. Chủ ẩn tab → chủ đứng trận (xem mục 9); khách thấy đứng hình tới khi chủ quay lại.
   5. Boss đổi pha: engine chưa có.
 - Cách thử 2 máy: 2 tài khoản; chủ lập đội, mời khách, khách Đồng ý (có thú ra trận), chủ bấm bắt đầu (Thách đấu Thần). Khách phải thấy cảnh trận như chủ rồi quay về sảnh sau chữ Thắng/Thua. Mở console khách xem `[thap-phong]` nếu lỗi.
+
+## 12. Sửa lỗi sau thử 2 máy (1/12): danh sách Mời, bảng đội của khách, ở lại phòng sau trận
+
+- **Tên "ma" trong khung Mời** (vd `tienanh #YrZ`): do BroadcastChannel (chỉ để dự phòng khi chưa có Firebase) vẫn nhận tin `here` từ tab/bản cũ với TID ngẫu nhiên → mời vào hư không. Có Firebase thì BC bị bỏ qua hoàn toàn; danh sách chỉ lấy từ `thapPres`.
+- **Mất tên sau trận**: presence chỉ ghi 1 lần lúc đăng nhập; mất mạng/ẩn app → máy chủ chạy `onDisconnect().remove()` và không bao giờ ghi lại. Nay: ghi lại mỗi lần `.info/connected` = true + nhịp sống 30s (`t` mới) + ghi lại khi tab hiện lại. Khung Mời chỉ liệt kê người có `t` trong 90s (giờ máy chủ), đọc `thapPres` 1 lần/3s CHỈ khi khung đang mở (bỏ listener cả nhánh để tiết kiệm băng thông).
+- **Bảng đội của khách**: chủ gửi tin `team {bid,bten,sl[5]}` cho mọi khách mỗi lần bảng Lập đội vẽ lại (`phatDoi`, cuối `lapDoi`); `sl[i]` = hồ sơ ô (ten,dh,nv,nvDef,lv,truong,vacant,tid,model gọn `gonThu`). Khách `doiKhach()` vẽ cùng `theSlot(null,i,r,true)` (chế độ xem: không nút …/+), nút duy nhất "Rời nhóm". Vào gương thì đóng bảng; thoát gương (`miroDong`) mở lại bảng.
+- **Ở lại phòng sau trận**: `R.lb` = boss; `tongKet` bấm OK → `open()` rồi `lapDoi(R.lb,true)` (cùng đội/bot). Khách không còn bị `GUEST=null` khi nhận tin `end`; chỉ bị đuổi khi chủ bấm Thôi (disband), kick, hoặc tự Rời nhóm.
+- Chưa chạy thử trong game thật (chỉ `node --check`).

@@ -176,7 +176,7 @@ function bat19(id){
   if(R)return;var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b){toast('Không tìm thấy boss');return;}
   if(veTong()<1){toast('Hết Vé Tháp');return;}
   if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi thách đấu');return;}
-  R={k:19,dac:true,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}},doi:D.bat?{slots:D.slot.map(function(sl,ix){return hoSo(sl,ix);})}:null};   /* doi = trận đội (3a: bố cục) */
+  R={k:19,dac:true,lb:b,ds:[{id:b.id,ten:b.ten,boss:true,than:true,h:'than'}],i:0,thang:0,tong:{exp:0,tt:0,lv:0,it:{}},doi:D.bat?{slots:D.slot.map(function(sl,ix){return hoSo(sl,ix);})}:null};   /* doi = trận đội (3a: bố cục) */
   if(!vaoTran()){R=null;toast('Chưa vào được trận (cho thú ra trận ở sảnh trước)');return;}
   var rid=(R.doi&&thanhVien().length)?moPhongDoi():null;   /* có người thật trong đội: mở phòng thapRoom để họ xem trận (Bước 2: snap; xem ở Bước 4) */
   thanhVien().forEach(function(t){gui({k:'start',to:t,rid:rid||''});});LOBBY=null;
@@ -316,11 +316,11 @@ function hoSo(s,i){   /* dữ liệu hiển thị của 1 slot: {ten, dh, nv, mo
     try{r.lv=(+r.model.lv)||((root.TTGTHU&&TTGTHU.expInfo&&(TTGTHU.expInfo(r.model)||{}).lv)|0)||1;}catch(e){r.lv=1;}}
   if(s.loai==='bot'&&s.lv)r.lv=s.lv;   /* bot: cấp ngẫu nhiên lúc mời */
   return r;}
-function theSlot(s,i){
-  var r=hoSo(s,i);DV[i]=r;
-  if(r.vacant)return '<div class="dc dc-e" data-add="'+i+'"><div class="dc-add">+</div></div>';
+function theSlot(s,i,pre,kh){   /* pre = hồ sơ ô dựng sẵn (khách nhận từ chủ nhóm); kh = giao diện khách: không có nút … / dấu + */
+  var r=pre||hoSo(s,i);if(pre)s={loai:r.loai};DV[i]=r;
+  if(r.vacant)return kh?'<div class="dc dc-e"></div>':'<div class="dc dc-e" data-add="'+i+'"><div class="dc-add">+</div></div>';
   return '<div class="dc'+(r.truong?' tr':'')+((s.loai==='bot'||s.loai==='ban')?' bot':'')+'"'+(r.bg?' style="background-image:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 38%,rgba(0,0,0,.2)),url('+esc(r.bg)+')"':'')+'>'+
-    (r.truong?NHA:'')+((s.loai==='bot'||s.loai==='ban')?'<button type="button" class="dc-mo" data-mo="'+i+'">…</button>':'')+
+    (r.truong?NHA:'')+((!kh&&(s.loai==='bot'||s.loai==='ban'))?'<button type="button" class="dc-mo" data-mo="'+i+'">…</button>':'')+
     '<div class="dc-top">'+
       '<div class="dc-dh">'+(r.dh?'<img src="'+esc(r.dh)+'" alt="" draggable="false">':'')+'</div>'+
       '<div class="dc-tn"><span>'+esc(r.ten)+'</span></div>'+
@@ -361,16 +361,22 @@ function moiBot(b){var i,ok=false;for(i=0;i<D.slot.length;i++)if(D.slot[i].loai=
   if(!ok){toast('Đội đã đầy');return false;}return true;}
 /* ---------- ONLINE GIẢ LẬP GIỮA CÁC TAB (BroadcastChannel, cùng trình duyệt): mời / đồng ý / rời / đuổi. Người được mời đóng góp thú + chỉ số THẬT của họ, trận chạy ở máy chủ nhóm. ---------- */
 var TID=Math.random().toString(36).slice(2,8),BC=null,PEERS={},GUEST=null,LOBBY=null,INVO=null,GBAR=null,MIR=null;
-try{BC=new BroadcastChannel('ttg-thap-doi');BC.onmessage=function(e){try{nhan(e.data||{});}catch(x){}};}catch(e){}
+try{BC=new BroadcastChannel('ttg-thap-doi');BC.onmessage=function(e){if(FBR)return;try{nhan(e.data||{});}catch(x){}};}catch(e){}
 var FBR=null;   /* FBR = Firebase Realtime Database (dùng chung dự án với bản chính); null = chưa/không nối được -> dự phòng BroadcastChannel (chỉ giữa các tab) */
 function gui(m){m.from=TID;
   if(FBR){if(m.to){try{FBR.ref('thapMsg/'+m.to).push(JSON.parse(JSON.stringify(Object.assign({},m,{ts:firebase.database.ServerValue.TIMESTAMP})))).catch(function(e){toast('Gửi lời mời lỗi: '+(e&&e.message||''));});}catch(e){console.warn('[thap-doi]',e);}}return;}
   try{if(BC)BC.postMessage(m);}catch(e){}}
+var HB=0,PCON=null,GHI=null;
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden&&GHI)GHI();});}catch(e){}
 function nhanFB(uid,db){if(PH){clearInterval(PH.nhip);PH=null;}   /* đổi tài khoản: bỏ phòng của uid cũ */
+  if(HB){clearInterval(HB);HB=0;}if(PCON){try{PCON();}catch(e){}PCON=null;}
   TID=uid;FBR=db;PEERS={};
   var pr=db.ref('thapPres/'+uid);
-  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,20),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}
-  db.ref('thapPres').on('value',function(sn){var o={};sn.forEach(function(c){if(c.key===uid)return;var v=c.val()||{};o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});PEERS=o;});
+  function ghi(){try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,20),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}}
+  GHI=ghi;
+  /* presence tự ghi lại mỗi lần nối lại mạng (mất kết nối -> máy chủ chạy onDisconnect xóa tên; không ghi lại thì mất tên vĩnh viễn) + nhịp sống 30s (t mới = còn online) */
+  var cr=db.ref('.info/connected'),cf=function(sn){if(sn.val()===true)ghi();};cr.on('value',cf);PCON=function(){cr.off('value',cf);};
+  HB=setInterval(function(){if(!document.hidden)ghi();},30000);
   var mr=db.ref('thapMsg/'+uid);
   var off=0;db.ref('.info/serverTimeOffset').on('value',function(o){off=o.val()||0;FBOFF=off;});
   mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove().catch(function(){});   /* chỉ xoá từng thư (luật không cho xoá cả hộp); thư cũ quá 90 giây thì bỏ qua */
@@ -400,7 +406,7 @@ function giaiTan(){D.slot.forEach(function(s){if(s&&s.tid)gui({k:'disband',to:s.
 function thanhVien(){var a=[];((R&&R.doi&&R.doi.slots)||D.slot).forEach(function(s){if(s&&s.tid)a.push(s.tid);});return a;}
 function thanhGuest(){if(GBAR){GBAR.remove();GBAR=null;}if(!GUEST)return;css();
   GBAR=document.createElement('div');GBAR.className='tp-gbar';GBAR.innerHTML='Đang trong đội của <b>'+esc(GUEST.ten)+'</b> <button type="button">Rời nhóm</button>';
-  GBAR.querySelector('button').onclick=function(){gui({k:'leave',to:GUEST.host});GUEST=null;thanhGuest();miroDong();toast('Đã rời nhóm');};
+  GBAR.querySelector('button').onclick=function(){gui({k:'leave',to:GUEST.host});GUEST=null;dongDoiKhach();thanhGuest();miroDong();toast('Đã rời nhóm');};
   document.body.appendChild(GBAR);}
 function hoiMoi(hid,hten){css();if(INVO)INVO.remove();
   INVO=document.createElement('div');INVO.className='tp on tp-inv';
@@ -413,7 +419,7 @@ function hoiMoi(hid,hten){css();if(INVO)INVO.remove();
 function nhan(m){
   if(m.to&&m.to!==TID)return;
   if(m.k==='who'){gui({k:'here',to:m.from,ten:tenMinh()+' #'+TID.slice(0,3),busy:dangBan()});}
-  else if(m.k==='here'){PEERS[m.from]={ten:m.ten,t:Date.now(),busy:!!m.busy};}
+  else if(m.k==='here'){if(FBR)return;PEERS[m.from]={ten:m.ten,t:Date.now(),busy:!!m.busy};}
   else if(m.k==='inv'){if(dangBan()){gui({k:'no',to:m.from,why:'đang bận'});return;}hoiMoi(m.from,m.ten);}
   else if(m.k==='acc'){var i,j=-1;if(!LOBBY||R){gui({k:'no',to:m.from,why:'đội đã đóng'});return;}
     for(i=0;i<D.slot.length;i++){if(D.slot[i].tid===m.from){return;}if(j<0&&D.slot[i].loai==='trong')j=i;}
@@ -421,11 +427,17 @@ function nhan(m){
     D.slot[j]={loai:'ban',tid:m.from,ten:m.snap.ten,snap:m.snap};toast(m.snap.ten+' đã vào đội');lamMoiDoi();}
   else if(m.k==='no'){toast('Lời mời không thành: '+(m.why||''));}
   else if(m.k==='leave'){var i2;for(i2=0;i2<D.slot.length;i2++)if(D.slot[i2].tid===m.from){D.slot[i2]={loai:'trong'};toast('Một thành viên đã rời đội');lamMoiDoi();}}
-  else if(m.k==='kick'||m.k==='disband'){if(GUEST&&GUEST.host===m.from){GUEST=null;thanhGuest();toast(m.k==='kick'?'Bạn đã bị mời ra khỏi nhóm':'Nhóm đã giải tán');}}
+  else if(m.k==='team'){if(GUEST&&GUEST.host===m.from){GUEST.doi=m;if(!MIR&&!R&&!LOBBY)doiKhach();}}
+  else if(m.k==='kick'||m.k==='disband'){if(GUEST&&GUEST.host===m.from){GUEST=null;dongDoiKhach();miroDong();thanhGuest();toast(m.k==='kick'?'Bạn đã bị mời ra khỏi nhóm':'Nhóm đã giải tán');}}
   else if(m.k==='start'){if(GUEST&&GUEST.host===m.from){toast('Đội bắt đầu trận · thú bạn đang chiến đấu trong đội',3000);if(m.rid)miroVao(m.from,m.rid);}}
-  else if(m.k==='end'){if(GUEST&&GUEST.host===m.from){toast(m.thang?'Đội đã hạ boss!':'Đội đã thua trận',3500);GUEST=null;thanhGuest();var mm=MIR;if(mm)setTimeout(function(){if(MIR===mm)miroDong();},6000);}}}   /* dự phòng: nếu tin end của phòng không tới thì vẫn thoát cảnh gương */
+  else if(m.k==='end'){if(GUEST&&GUEST.host===m.from){toast(m.thang?'Đội đã hạ boss!':'Đội đã thua trận',3500);var mm=MIR;if(mm)setTimeout(function(){if(MIR===mm)miroDong();},6000);}}}   /* dự phòng: nếu tin end của phòng không tới thì vẫn thoát cảnh gương */
 function moiBot(b){var i,ok=false;for(i=0;i<D.slot.length;i++)if(D.slot[i].loai==='trong'){D.slot[i]=taoBot();ok=true;break;}
   if(!ok){toast('Đội đã đầy');return false;}return true;}
+function lamMoiPeers(cb){   /* danh sách người online = thapPres còn nhịp sống (t trong 90s theo giờ máy chủ). Đọc 1 lần mỗi lần gọi (chỉ khi khung Mời đang mở) để đỡ tốn băng thông */
+  if(!FBR){cb();return;}
+  FBR.ref('thapPres').once('value').then(function(sn){var o={},now=Date.now()+FBOFF;
+    sn.forEach(function(c){if(c.key===TID)return;var v=c.val()||{};if(!(now-(+v.t||0)<90000))return;o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});
+    PEERS=o;cb();}).catch(function(e){console.warn('[thap-doi] đọc danh sách online lỗi:',e&&e.message);cb();});}
 function bangMoi(b){   /* khung Mời: người chơi đang online (các tab khác cùng trình duyệt) + nút Mời bot */
   css();var ov=document.createElement('div');ov.className='tp on tp-inv';
   ov.innerHTML='<div class="inv-b"><div class="inv-t">Mời</div><div class="inv-l"></div><div class="inv-n"><button type="button" class="inv-bt" data-a="bot">Mời bot</button><button type="button" class="inv-bt sec" data-a="x">Đóng</button></div></div>';
@@ -433,7 +445,7 @@ function bangMoi(b){   /* khung Mời: người chơi đang online (các tab kh�
   function ve(){var h='',k,n=0,t=Date.now();for(k in PEERS){var p=PEERS[k];if(!p.fb&&t-p.t>4500)continue;n++;
       h+='<div class="inv-p"><span>'+esc(p.ten)+(p.busy?' · bận':'')+'</span>'+(p.busy?'':'<button type="button" class="inv-bt sm" data-inv="'+k+'">Mời</button>')+'</div>';}
     L.className='inv-l'+(n?' has':'');L.innerHTML=n?h:'Chưa có người chơi nào online';}
-  function hoi(){if(!ov.isConnected)return;gui({k:'who'});ve();setTimeout(hoi,1500);}hoi();
+  function hoi(){if(!ov.isConnected)return;if(FBR)lamMoiPeers(function(){if(ov.isConnected)ve();});else{gui({k:'who'});ve();}setTimeout(hoi,FBR?3000:1500);}hoi();
   ov.addEventListener('click',function(ev){var t=ev.target,a=t.getAttribute&&t.getAttribute('data-a'),iv=t.getAttribute&&t.getAttribute('data-inv');
     if(iv){gui({k:'inv',to:iv,ten:tenMinh()+' #'+TID.slice(0,3)});toast('Đã gửi lời mời');return;}
     if(a==='bot'){if(moiBot(b)){ov.remove();lapDoi(b,true);}else ov.remove();return;}
@@ -452,7 +464,26 @@ function lapDoi(b,giu){   /* slot 1 = bạn (trưởng nhóm); các ô còn lạ
       var mn=document.createElement('div');mn.className='dc-menu';mn.innerHTML='<button type="button" data-rl="'+i+'">Rời Nhóm</button>';c.appendChild(mn);return;}
     if(a)bangMoi(b);});
   try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(r){if(r&&r.model&&r.model.bt)TTGBT.chuanBi(r.model);});}catch(e){}
+  try{phatDoi(b);}catch(e){console.warn('[thap-doi] phát đội:',e);}
   chayDoi(el,DV.slice());}
+/* CHỦ -> KHÁCH: gửi danh sách 5 ô (đã dựng sẵn hồ sơ) mỗi khi bảng Lập đội vẽ lại, để khách thấy ĐÚNG bảng đội như chủ (chỉ xem, có nút Rời nhóm). */
+function phatDoi(b){
+  if(!FBR||!b)return;var ts=thanhVien();if(!ts.length)return;
+  var sl=DV.map(function(r,i){var sx=D.slot[i]||{};return{loai:sx.loai||'trong',ten:(r&&r.ten)||'',dh:(r&&r.dh)||'',nv:(r&&r.nv)||'',nvDef:(r&&r.nvDef)||'',lv:(r&&r.lv)|0,truong:(r&&r.truong)?1:0,vacant:(r&&r.vacant)?1:0,tid:(r&&r.tid)||'',model:(r&&gonThu(r.model))||null};});
+  ts.forEach(function(t){gui({k:'team',to:t,bid:b.id,bten:b.ten,sl:sl});});}
+var GP=null;   /* bảng đội của khách đang mở (PP) */
+function dongDoiKhach(){if(GP&&GP===PP)dongPopup();GP=null;}
+function doiKhach(){   /* KHÁCH: bảng Lập đội chỉ xem, đồng bộ từ chủ */
+  var m=GUEST&&GUEST.doi;if(!m||MIR||R||LOBBY||!m.sl)return;
+  var sl=Array.isArray(m.sl)?m.sl:Object.keys(m.sl).sort(function(a,b){return a-b;}).map(function(k){return m.sl[k];}),h='<div class="dt-g">',n=0;DV=[];
+  sl.forEach(function(x,i){x=x||{};var r={loai:x.loai||'trong',ten:x.ten||'',dh:x.dh||'',nv:x.nv||'',nvDef:x.nvDef||'',lv:x.lv|0,truong:!!x.truong,vacant:!!x.vacant,tid:x.tid||'',model:x.model||null,bg:''};
+    if(r.model){try{r.bg=bgThuSrc(r.model.id);}catch(e){}}if(!r.vacant)n++;h+=theSlot(null,i,r,true);});
+  h+='</div><div class="dt-ft">Đội thách đấu <b>'+esc(m.bten||'')+'</b> · '+n+' người · chờ chủ nhóm bắt đầu · '+veTxt()+'</div>';
+  var el=popup({tit:'Lập đội',cls:'dt',doi:true,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
+    nut:[{t:'Rời nhóm',cb:function(){if(GUEST)gui({k:'leave',to:GUEST.host});GUEST=null;GP=null;thanhGuest();toast('Đã rời nhóm');}}]});
+  GP=el;try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(r){if(r&&r.model&&r.model.bt)TTGBT.chuanBi(r.model);});}catch(e){}
+  chayDoi(el,DV.slice());}
+
 
 /* ---------- PHÒNG TRẬN ĐỘI ONLINE (Bước 1: khung truyền, CHƯA gắn vào trận). thapRoom/{uid chủ} = { rid, t, setup, snap, end, ev/{pushId}:{t,d} }.
    setup/snap/end/d là CHUỖI JSON (RTDB tự xoá null và mảng rỗng của object thô; chuỗi thì luật giới hạn được cỡ gói). Giới hạn phải khớp luật RTDB_RULES_V5.json.
@@ -528,7 +559,8 @@ function phongNghe(hostUid,cb,rid){
    Luồng: tin `start` (có rid) -> miroVao -> nghe thapRoom/{chủ} -> setup: TTGMIR.vao (dựng cảnh trận giả, st.mirror) -> snap/ev đẩy vào TTGMIR -> end: hiện Thắng/Thua rồi thoát về sảnh (miroDong). */
 function miroDong(lyDo){var m=MIR;if(!m)return;MIR=null;m.dong=true;clearTimeout(m.tt);clearTimeout(m.tv);try{if(m.huy)m.huy();}catch(e){}
   try{if(root.TTGMIR&&TTGMIR.dong)TTGMIR.dong();}catch(e){console.warn('[thap-phong] đóng gương:',e);}
-  if(lyDo)toast(lyDo,3000);}
+  if(lyDo)toast(lyDo,3000);
+  if(GUEST&&GUEST.doi)setTimeout(function(){if(GUEST&&!MIR&&!R&&!LOBBY)doiKhach();},400);}   /* trận xong: khách ở lại đội, về bảng Lập đội */
 function miroVao(hid,rid){
   if(MIR||R||!rid||!root.TTGMIR||!TTGMIR.vao)return false;
   if(!FBR){toast('Chưa kết nối máy chủ phòng trận');return false;}
@@ -537,7 +569,7 @@ function miroVao(hid,rid){
   m.huy=phongNghe(hid,function(l,d){
     if(MIR!==m)return;
     if(l==='setup'){if(m.vao)return;m.slots=(d&&d.slots)||[];
-      var off=(+d.H0||0)-phongH0(),ok=false;try{ok=TTGMIR.vao(d,off);}catch(e){phongLoi(null,'vào gương',e);}
+      var off=(+d.H0||0)-phongH0(),ok=false;dongDoiKhach();try{ok=TTGMIR.vao(d,off);}catch(e){phongLoi(null,'vào gương',e);}
       if(!ok){miroDong('Không vào được trận của chủ nhóm (đang có trận khác?)');return;}
       m.vao=true;clearTimeout(m.tv);}
     else if(!m.vao)return;
@@ -673,7 +705,7 @@ function tongKet(r,lyDo){   /* bảng tổng kết sau khi xong tầng / thua: t
   var has=T.exp||T.tt||Object.keys(T.it).length;
   popup({tit:tit,html:(lyDo==='xong'&&!r.dac&&S.mo>r.k?'<p class="big">Mở tầng '+S.mo+'</p>':'')+
     (T.bxh||'')+(has?'<p>Phần thưởng đã nhận'+(T.exp?' · +'+T.exp+' EXP'+(T.lv?' (Lv '+T.lv+')':''):'')+'</p><div class="r">'+dsThuong(T)+'</div>':'<p>Chưa nhận được gì</p>'),
-    nut:[{t:'OK',pri:1,cb:open}]});}
+    nut:[{t:'OK',pri:1,cb:function(){open();if(r.doi&&r.lb&&D.bat)lapDoi(r.lb,true);}}]});}   /* trận đội xong: ở lại phòng (cùng đội), bấm Mời/Vào trận tiếp */
 
 /* ---------- màn Tháp ---------- */
 var SEL={k:0,b:null},TXT={mo:'Đang mở',qua:'Đã qua',khoa:'Khóa',sapra:'Sắp ra mắt'},GLY={mo:'',qua:'✓',khoa:'🔒',sapra:'…'};
