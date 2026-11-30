@@ -56,7 +56,8 @@
     var s = document.createElement('style'); s.id = 'ttg-luu-css';
     s.textContent =
       '#ttg-luu-warn{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:2147483000;display:none;max-width:90vw;padding:4px 10px;font:18px "VT323",monospace;color:#f5edcf;background:#5a2a24;border:2px solid #ff8a7a;box-shadow:0 2px 0 #040a0e;text-align:center}' +
-      '#ttg-luu-bar{position:fixed;left:0;top:0;z-index:2147482000;display:none;flex-direction:row-reverse;align-items:center;gap:3px;transform:translate(-100%,-50%);pointer-events:none}' +
+      '#ttg-luu-bar{position:fixed;left:0;top:0;z-index:6;display:none;flex-direction:row-reverse;align-items:center;gap:3px;transform:translate(-100%,-50%);pointer-events:none}' +
+      'body.ttg-tran #ttg-luu-bar{display:none!important}' +
       '#ttg-luu-bar .ib{pointer-events:auto;flex:none;width:var(--sz,36px);height:var(--sz,36px);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '#ttg-luu-bar .ib img{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}#ttg-luu-bar .ib:active{transform:scale(.92)}' +
       '#ttg-luu-off{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(4,10,14,.94);font-family:"VT323",monospace;color:#f5edcf;text-align:center}' +
@@ -219,18 +220,15 @@
   }
   /* Thanh nút nhỏ nằm ngay bên TRÁI vòng EXP (index.html drawExp xuất window.TTGEXPPOS = {x: mép trái họa tiết EXP, y: tâm vòng, s: tỉ lệ khung, k: px CSS/px logic, at}).
      Nút mới thêm sau này: append thêm .ib vào #ttg-luu-bar (row-reverse => nút mới nằm tiếp về bên trái). Không vẽ ở trận (drawExp không chạy -> TTGEXPPOS cũ -> ẩn). */
-  function viTri() {
+  var vtKey = '';
+  function viTri() { /* gọi NGAY trong drawExp mỗi khung hình (đồng bộ với canvas nên không trễ) + 300ms/lần để ẩn khi drawExp ngừng chạy */
     var bar = $('ttg-luu-bar'); if (!bar) return;
     var p = window.TTGEXPPOS, cv = $('g');
-    if (!p || !cv || performance.now() - p.at > 400) { if (bar.style.display !== 'none') bar.style.display = 'none'; return; }
+    if (!p || !cv || performance.now() - p.at > 400) { if (bar.style.display !== 'none') bar.style.display = 'none'; vtKey = ''; return; }
     var r = cv.getBoundingClientRect(), sz = Math.max(26, Math.min(42, Math.round(p.s * 140 * p.k)));
-    var x = Math.round(r.left + p.x * p.k - 4), y = Math.round(Math.max(r.top, 0) + sz / 2 + 2); /* sát viền trên */
-    bar.style.setProperty('--sz', sz + 'px'); bar.style.left = x + 'px'; bar.style.top = y + 'px';
-    /* chỉ hiện khi tại đó là sảnh (canvas / #sa): có khung/bảng/màn khác phủ lên (bản đồ, chọn nhân vật, đăng nhập...) thì ẩn */
-    bar.style.display = 'none';
-    var t = document.elementFromPoint(Math.max(0, x - sz / 2), y), sa = $('sa'),
-      ok = !t || t === cv || t === document.body || t === document.documentElement || (sa && (t === sa));
-    bar.style.display = ok ? 'flex' : 'none';
+    var x = Math.round(r.left + p.x * p.k - 4), y = Math.round(Math.max(r.top, 0) + sz / 2 + 2), key = x + ',' + y + ',' + sz;
+    if (key !== vtKey) { vtKey = key; bar.style.setProperty('--sz', sz + 'px'); bar.style.left = x + 'px'; bar.style.top = y + 'px'; }
+    if (bar.style.display !== 'flex') bar.style.display = 'flex';
   }
   function ganNut() {
     css();
@@ -238,7 +236,7 @@
     var bar = document.createElement('div'); bar.id = 'ttg-luu-bar';
     var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.className = 'ib'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<img alt="Tài khoản" src="game-moi/tai-khoan/icon.webp?v=1">';
     b.onclick = moBang; bar.appendChild(b); document.body.appendChild(bar);
-    setInterval(viTri, 100); viTri();
+    window.TTGEXPHOOK = viTri; setInterval(viTri, 300); viTri();
   }
 
   /* ---------- giám sát mạng khi đang chơi: game online, mất mạng thì khóa màn hình tới khi có mạng lại ---------- */

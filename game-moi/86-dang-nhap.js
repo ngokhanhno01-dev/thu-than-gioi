@@ -289,7 +289,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=9';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=10';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }

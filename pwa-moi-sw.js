@@ -3,7 +3,7 @@
      Chưa có trong kho thì lấy từ mạng như cũ.
    - Còn lại (mã game, cấu hình): ưu tiên MẠNG (luôn bản mới nhất khi có mạng), mất mạng thì dùng bản đã lưu lần trước.
    Chỉ xử lý file cùng trang web, phản hồi 200; không đụng tới Firebase hay các yêu cầu khác (POST...). */
-var CACHE = 'ttg-moi-v88', DATA = 'ttg-moi-data';
+var CACHE = 'ttg-moi-v89', DATA = 'ttg-moi-data';
 var ASSET = /\.(png|webp|jpe?g|gif|svg|mp4|webm|ogg|mp3|m4a|wav|woff2?|ttf)$/i;
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

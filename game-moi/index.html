@@ -1364,7 +1364,7 @@ function drawExp(ts){
  ctx.save();ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle';
  /* ---- ô tròn: nền + nước EXP ---- */
  var cx=ox+EXPC.cx*s,cy=oy+EXPC.cy*s,rx=EXPC.rx*s,ry=EXPC.ry*s;
- window.TTGEXPPOS={x:ox+1480*s,y:cy,s:s,k:K/DPR,at:performance.now()};/* vị trí họa tiết EXP cho thanh nút tài khoản (86b-luu-dam-may.js); 1480 = mép trái họa tiết trong ảnh khung-sanh.webp */
+ window.TTGEXPPOS={x:ox+1480*s,y:cy,s:s,k:K/DPR,at:performance.now()};if(window.TTGEXPHOOK)window.TTGEXPHOOK();/* vị trí họa tiết EXP cho thanh nút tài khoản (86b-luu-dam-may.js); 1480 = mép trái họa tiết trong ảnh khung-sanh.webp */
  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.clip();
  ctx.fillStyle='rgba(6,26,38,.7)';ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);                       /* nền */
  if(p>0){   /* nước fill: cùng kiểu thanh tiến trình màn chờ (gradient ngọc + dải tím trôi + 3 sóng sáng + đốm sáng + lớp bóng) */
