@@ -362,14 +362,16 @@ var TID=Math.random().toString(36).slice(2,8),BC=null,PEERS={},GUEST=null,LOBBY=
 try{BC=new BroadcastChannel('ttg-thap-doi');BC.onmessage=function(e){try{nhan(e.data||{});}catch(x){}};}catch(e){}
 var FBR=null;   /* FBR = Firebase Realtime Database (dùng chung dự án với bản chính); null = chưa/không nối được -> dự phòng BroadcastChannel (chỉ giữa các tab) */
 function gui(m){m.from=TID;
-  if(FBR){if(m.to){try{FBR.ref('thapMsg/'+m.to).push(JSON.parse(JSON.stringify(Object.assign({},m,{ts:firebase.database.ServerValue.TIMESTAMP}))));}catch(e){console.warn('[thap-doi]',e);}}return;}
+  if(FBR){if(m.to){try{FBR.ref('thapMsg/'+m.to).push(JSON.parse(JSON.stringify(Object.assign({},m,{ts:firebase.database.ServerValue.TIMESTAMP})))).catch(function(e){toast('Gửi lời mời lỗi: '+(e&&e.message||''));});}catch(e){console.warn('[thap-doi]',e);}}return;}
   try{if(BC)BC.postMessage(m);}catch(e){}}
 function nhanFB(uid,db){TID=uid;FBR=db;PEERS={};
   var pr=db.ref('thapPres/'+uid);
-  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,14)+' #'+uid.slice(0,3),t:firebase.database.ServerValue.TIMESTAMP});}catch(e){}
+  try{pr.onDisconnect().remove();pr.set({name:tenMinh().slice(0,14)+' #'+uid.slice(0,3),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('[thap-doi] ghi presence lỗi:',e&&e.message);});}catch(e){}
   db.ref('thapPres').on('value',function(sn){var o={};sn.forEach(function(c){if(c.key===uid)return;var v=c.val()||{};o[c.key]={ten:String(v.name||c.key.slice(0,6)),t:Date.now(),busy:false,fb:true};});PEERS=o;});
   var mr=db.ref('thapMsg/'+uid);
-  mr.remove().then(function(){mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove();if(v&&v.k){try{nhan(v);}catch(e){}}});});}
+  var off=0;db.ref('.info/serverTimeOffset').on('value',function(o){off=o.val()||0;});
+  mr.on('child_added',function(sn){var v=sn.val();sn.ref.remove().catch(function(){});   /* chỉ xoá từng thư (luật không cho xoá cả hộp); thư cũ quá 90 giây thì bỏ qua */
+    if(!v||!v.k)return;if(v.ts&&Date.now()+off-v.ts>90000)return;try{nhan(v);}catch(e){console.warn('[thap-doi]',e);}},function(e){console.warn('[thap-doi] không nghe được hộp thư (luật RTDB?):',e&&e.message);});}
 (function khoiFB(){   /* nạp Firebase (app+auth+database) nếu trang chưa có, đăng nhập sẵn (cùng tài khoản bản chính nếu cùng địa chỉ) hoặc ẩn danh */
   var CFG_FB={apiKey:'AIzaSyB_LfMna798-9lpK8m205F3sKtUQwTlyQo',authDomain:'thu-than-gioi.firebaseapp.com',projectId:'thu-than-gioi',databaseURL:'https://thu-than-gioi-default-rtdb.asia-southeast1.firebasedatabase.app',appId:'1:422450444342:web:95516a9cdf2f50c0f28097'};
   function nap(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){console.warn('[thap-doi] không nạp được '+u);};document.head.appendChild(x);}
