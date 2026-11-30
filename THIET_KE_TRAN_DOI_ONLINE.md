@@ -161,3 +161,12 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
 - **Bảng đội của khách**: chủ gửi tin `team {bid,bten,sl[5]}` cho mọi khách mỗi lần bảng Lập đội vẽ lại (`phatDoi`, cuối `lapDoi`); `sl[i]` = hồ sơ ô (ten,dh,nv,nvDef,lv,truong,vacant,tid,model gọn `gonThu`). Khách `doiKhach()` vẽ cùng `theSlot(null,i,r,true)` (chế độ xem: không nút …/+), nút duy nhất "Rời nhóm". Vào gương thì đóng bảng; thoát gương (`miroDong`) mở lại bảng.
 - **Ở lại phòng sau trận**: `R.lb` = boss; `tongKet` bấm OK → `open()` rồi `lapDoi(R.lb,true)` (cùng đội/bot). Khách không còn bị `GUEST=null` khi nhận tin `end`; chỉ bị đuổi khi chủ bấm Thôi (disband), kick, hoặc tự Rời nhóm.
 - Chưa chạy thử trong game thật (chỉ `node --check`).
+
+## 13. Vé + thưởng cho khách (Bước 5 phần chính), dọn giao diện khi vào gương, tên đội
+
+- **Dọn giao diện khi vào gương** (`dongTrenGuong`): đóng màn Tháp (`dong`), mọi popup (bảng đội, tổng kết cũ), lời mời, bảng thưởng; ẩn thanh "Bạn đã vào đội…" (hiện lại khi thoát). Không còn toast "Đội bắt đầu / hạ boss" đè lên cảnh gương (chỉ toast khi KHÔNG vào được gương).
+- **Tên đội**: lời mời gửi tên sạch (không còn `#mã`), khách thấy "Bạn đã vào đội của <tên>"; tên cũ có `#mã` được cắt khi nhận.
+- **Vé khách**: đồng ý lời mời mà hết vé → từ chối, chủ thấy "<tên> hết vé". Khi vào gương thành công, khách tự `truVe()` (1 vé, trừ vé free trước). Hết vé đúng lúc bắt đầu: vẫn xem trận nhưng không thưởng, xem xong tự rời đội. Chủ mất kết nối giữa trận (`mat` chưa `end`) → hoàn 1 vé (cộng vào vé thường) + toast.
+- **Thưởng khách**: nhận `end` thắng + đã trừ vé → `guestThuong` gọi `thuong(d,enemy,eb,T)` (tham số T mới: bảng cộng dồn riêng, không đụng `R`, không hiện bảng của chủ) với địch trong setup và thú/chỉ số THẬT của khách (`snapMinh`); khóa `m.tg` mỗi phòng nên không nhận hai lần. Sau khi thoát gương hiện bảng "Đã hạ <boss>!" (bảng sát thương + phần thưởng), OK → về bảng đội. Thua: không thưởng (vé vẫn mất, giống chủ).
+- Chưa làm: khóa chống nhận thưởng lại nếu tải lại trang giữa chừng (khóa chỉ trong bộ nhớ); chủ chưa kiểm tra vé của khách trước khi bấm Vào trận; thưởng khách dùng may mắn (`mm`) của chính khách.
+- Chưa chạy thử trong game thật (chỉ `node --check`).
