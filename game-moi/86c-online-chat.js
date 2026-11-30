@@ -4,7 +4,7 @@
    - Giới hạn MAX_ONLINE người cùng lúc (gói Spark: 100 kết nối RTDB cùng lúc): người vào sau thấy "Server đang đầy", NGẮT kết nối trong lúc chờ (để không chiếm kết nối) và tự thử lại.
    - chat/{uid} = {name,text,t}: chỉ giữ tin mới nhất của mỗi người; cách nhau tối thiểu COOLDOWN_MS (luật máy chủ cũng chặn). Chỉ hiện tin từ lúc vào game.
    - Tên hiển thị = biệt danh tài khoản (TTGACC.nick), đổi biệt danh thì cập nhật ngay (sự kiện 'ttg-acc-nick').
-   - Nút 💬 nằm trong thanh nút tài khoản (#ttg-luu-bar của 86b-luu-dam-may.js, bên trái vòng EXP) nên tự ẩn khi vào trận; số xanh = số người online, số đỏ = tin chưa đọc.
+   - Nút 💬 nổi, mặc định ở góc phải-dưới khung sảnh (index.html xuất window.TTGKHUNG), KÉO được (vị trí nhớ trong localStorage 'ttg_ol_pos', theo máy); chỉ hiện ở sảnh, vào trận/màn khác thì ẩn. Số xanh = số người online, số đỏ = tin chưa đọc.
    - Presence của Tháp (thapPres trong 118-thap-thi-luyen.js) giữ RIÊNG, nhưng dùng chung uid + biệt danh đăng nhập.
    Luật RTDB: presence/chat/lastSeen đã có (RTDB_RULES_V3.json ở nhánh main, V4 trên Firebase), KHÔNG đổi.
    API: window.TTGNET = { blocked(), offset(), online(), setName(n), toggle(v) }.
@@ -32,7 +32,9 @@
     var s = document.createElement('style'); s.id = 'ol-css';
     s.textContent =
       'body.ttg-tran #ol-chat{display:none!important}' +
-      '#ttg-luu-bar #ol-fab{position:relative;flex:none;font-size:calc(var(--sz,36px)*.6);line-height:1;color:#f5edcf;background:rgba(20,39,45,.9);border:2px solid #f6c66a;border-radius:50%;box-shadow:0 2px 0 #040a0e;display:flex;align-items:center;justify-content:center}' +
+      '#ol-fab{position:fixed;left:0;top:0;z-index:6;display:none;width:var(--sz,40px);height:var(--sz,40px);box-sizing:border-box;margin:0;padding:0;font-size:calc(var(--sz,40px)*.58);line-height:1;color:#f5edcf;background:rgba(20,39,45,.9);border:2px solid #f6c66a;border-radius:50%;box-shadow:0 2px 0 #040a0e;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
+      '#ol-fab.drag{cursor:grabbing;opacity:.85}' +
+      '#ol-chat.off{display:none!important}' +
       '#ol-fab #ol-n{position:absolute;right:-5px;bottom:-5px;min-width:16px;padding:0 3px;font:normal 15px/16px "VT323",monospace;text-align:center;color:#72e4b0;background:#071116;border:1px solid #397858;border-radius:8px}' +
       '#ol-fab b{display:none;position:absolute;top:-7px;right:-6px;min-width:18px;padding:0 4px;font:normal 16px/18px "VT323",monospace;text-align:center;color:#fff;background:#e34e48;border:2px solid #040a0e;border-radius:9px}' +
       '#ol-fab.has b{display:block}' +
@@ -97,13 +99,48 @@
   }
 
   /* ---------- giao diện chat ---------- */
-  function gan() { /* nút 💬 vào thanh nút tài khoản (do 86b tạo); trả true khi xong */
-    if ($('ol-fab')) return true;
-    var bar = $('ttg-luu-bar'); if (!bar) return false;
-    var f = document.createElement('button'); f.type = 'button'; f.id = 'ol-fab'; f.className = 'ib'; f.title = 'Chat chung';
+  var POSK = 'ttg_ol_pos', posUser = null, drag = null, szF = 40;
+  try { posUser = JSON.parse(localStorage.getItem(POSK) || 'null'); } catch (e) { posUser = null; }
+  function kep(x, y) { return [Math.max(0, Math.min(window.innerWidth - szF, x)), Math.max(0, Math.min(window.innerHeight - szF, y))]; }
+  function dat(f, x, y) { var c = kep(x, y); f.style.left = Math.round(c[0]) + 'px'; f.style.top = Math.round(c[1]) + 'px'; return c; }
+  function gan() { /* nút 💬 nổi: mặc định ở góc phải-dưới khung sảnh, KÉO được, vị trí nhớ theo máy */
+    if ($('ol-fab')) return;
+    var f = document.createElement('button'); f.type = 'button'; f.id = 'ol-fab'; f.title = 'Chat chung (kéo để di chuyển)';
     f.innerHTML = '💬<i id="ol-n">' + (online == null ? '…' : online) + '</i><b>0</b>';
-    f.onclick = function () { toggle(); };
-    bar.appendChild(f); return true;
+    f.addEventListener('pointerdown', function (e) {
+      try { f.setPointerCapture(e.pointerId); } catch (x) {}
+      var r = f.getBoundingClientRect(); drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false };
+    });
+    f.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+      drag.moved = true; f.classList.add('drag'); dat(f, drag.ox + dx, drag.oy + dy); e.preventDefault();
+    });
+    function xong(e, huy) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null; f.classList.remove('drag');
+      if (d.moved) { var r = f.getBoundingClientRect(); posUser = { x: r.left / window.innerWidth, y: r.top / window.innerHeight }; try { localStorage.setItem(POSK, JSON.stringify(posUser)); } catch (x) {} }
+      else if (!huy) toggle();
+    }
+    f.addEventListener('pointerup', function (e) { xong(e, false); });
+    f.addEventListener('pointercancel', function (e) { xong(e, true); });
+    document.body.appendChild(f);
+  }
+  function viTri() { /* chỉ hiện ở sảnh (drawExp đang chạy, giống thanh nút tài khoản); vào trận/màn khác thì ẩn nút + khung chat */
+    var f = $('ol-fab'), c = $('ol-chat'); if (!f) return;
+    var p = window.TTGEXPPOS, cv = $('g'), K = window.TTGKHUNG, now = performance.now();
+    var lobby = !!(p && cv && now - p.at < 400 && !document.body.classList.contains('ttg-tran'));
+    if (!lobby) { if (f.style.display !== 'none') f.style.display = 'none'; if (c) c.classList.add('off'); return; }
+    if (c) c.classList.remove('off');
+    szF = Math.max(36, Math.min(46, Math.round(p.s * 140 * p.k)));
+    f.style.setProperty('--sz', szF + 'px'); if (f.style.display !== 'flex') f.style.display = 'flex';
+    if (drag) return;
+    var x, y;
+    if (posUser) { x = posUser.x * window.innerWidth; y = posUser.y * window.innerHeight; }
+    else if (K && now - K.at < 400) { var r = cv.getBoundingClientRect(); x = r.left + K.r * K.k - szF - 8; y = Math.max(r.top, 0) + K.b * K.k - szF - 8; }
+    else { x = window.innerWidth - szF - 8; y = window.innerHeight * 0.5; }
+    dat(f, x, y);
   }
   function buildChat() {
     if ($('ol-chat')) return;
@@ -187,7 +224,7 @@
     me = { uid: acc.uid, name: String(acc.nick || (window.TTGACC && TTGACC.nick) || 'Người chơi').slice(0, 20) }; joinAt = Date.now();
     try { rdb = firebase.database(); } catch (e) { console.warn('[online] thiếu firebase-database hoặc databaseURL', e); return; }
     css(); buildChat();
-    var t = setInterval(function () { if (gan()) clearInterval(t); }, 500); gan();
+    gan(); setInterval(viTri, 300); viTri();
     watchPresence();
     rdb.ref('.info/serverTimeOffset').once('value').then(function (s) { offset = +s.val() || 0; }).catch(function () {}).then(listenChat);
     rdb.ref('.info/connected').on('value', function (s) { if (s.val() === true) joinCheck(); }); /* kết nối (lại) -> vào chỗ */
