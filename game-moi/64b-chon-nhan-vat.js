@@ -108,7 +108,7 @@ function buocTen(){if(!root)return;locked=false;
   '<input class="nin" id="cnv-in" type="text" maxlength="'+TEN_MAX+'" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập biệt danh"><div class="ncnt" id="cnv-cnt"></div>'+
   '<div class="ok" id="cnv-ok">Xác Nhận</div>';
  var inp=document.getElementById('cnv-in'),cnt=document.getElementById('cnv-cnt');
- inp.value=ten();
+ inp.value=ten();if(window.TTGACC&&TTGACC.nick){inp.value=TTGACC.nick;inp.readOnly=true;}/* tên nhân vật = biệt danh tài khoản (86-dang-nhap.js) */
  function cap(){var v=chuanTen(inp.value);cnt.textContent=Array.from(v).length+'/'+TEN_MAX;root.classList.toggle('ready',!loiTen(v));}
  inp.addEventListener('input',cap);
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();xacTen();}});

@@ -377,7 +377,7 @@ function nhanFB(uid,db){TID=uid;FBR=db;PEERS={};
   function nap(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){console.warn('[thap-doi] không nạp được '+u);};document.head.appendChild(x);}
   function chay(){try{var app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG_FB),au=firebase.auth(),first=true;
     au.onAuthStateChanged(function(u){if(u){if(!FBR||TID!==u.uid)nhanFB(u.uid,firebase.database());}
-      else if(first){first=false;au.signInAnonymously().catch(function(e){console.warn('[thap-doi] đăng nhập ẩn danh lỗi (bật Anonymous trong Firebase Auth?):',e&&e.message);});}});}catch(e){console.warn('[thap-doi]',e);}}
+      else if(first){first=false;/* không đăng nhập ẩn danh nữa: đăng nhập thật do 86-dang-nhap.js, onAuthStateChanged sẽ báo khi có người dùng */}});}catch(e){console.warn('[thap-doi]',e);}}
   function chuanBi(){var V='https://www.gstatic.com/firebasejs/10.12.5/';
     if(window.firebase&&firebase.auth&&firebase.database)return chay();
     var L=[];if(!window.firebase)L.push('firebase-app-compat.js');if(!(window.firebase&&firebase.auth))L.push('firebase-auth-compat.js');if(!(window.firebase&&firebase.database))L.push('firebase-database-compat.js');

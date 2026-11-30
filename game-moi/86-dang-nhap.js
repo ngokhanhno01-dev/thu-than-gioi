@@ -1,0 +1,312 @@
+/* 86-dang-nhap.js - ĐĂNG NHẬP (Firebase Auth) + BIỆT DANH (Firestore) cho game-moi. BƯỚC 2 của PROMPT_DANG_NHAP_LUU_DAM_MAY.md.
+   CHƯA LƯU DỮ LIỆU (đó là BƯỚC 3). File này do 84-tai-truoc.js nạp (sau màn tải dữ liệu); đăng nhập xong mới nạp 85-video-gioi-thieu.js.
+   Luồng: nạp Firebase -> nếu đã có phiên đăng nhập thật thì vào thẳng, không thì hiện bảng Đăng nhập / Đăng ký -> (chưa có biệt danh) bảng Đặt biệt danh -> TTGACC sẵn sàng -> video/màn chờ.
+   BẮT BUỘC đăng nhập (KHÔNG có chơi khách). Phiên ẩn danh (do bản cũ của 118 từng tạo) KHÔNG tính là đã đăng nhập.
+   Tương thích tài khoản của game cũ: email giả = SHA-256('ttg:' + tên viết thường) + '@thuthangioi.app'; biệt danh giữ chỗ ở nicks/{nickKey}, hồ sơ ở profiles/{uid} (luật Firestore: FIRESTORE_RULES_MOI.txt ở nhánh main, KHÔNG đổi).
+   API: window.TTGACC = { uid, nick, ready: Promise<{uid,nick}> (không bao giờ reject), signOut(), doiNick(nick), loiNick(nick), offline }.
+     Sự kiện window: 'ttg-acc-ready' {uid,nick} khi vào game; 'ttg-acc-nick' {nick} khi đổi biệt danh.
+   Tên nhân vật = biệt danh: ghi vào ttg_moi_nhanvat_ten_v1 (qua TTGNHANVAT.datTen nếu có). Nút Đổi biệt danh / Đăng xuất trong game sẽ làm ở BƯỚC 3 cùng nút Tài khoản (hiện mới có API).
+   Mất mạng + từng đăng nhập trên máy này: vào game ở chế độ ngoại tuyến (TTGACC.offline = true) bằng uid/biệt danh nhớ lần trước.
+   CHƯA CHẠY THỬ (không chạy được game trong môi trường làm việc). */
+(function () {
+  'use strict';
+  if (window.TTGACC) return;
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyB_LfMna798-9lpK8m205F3sKtUQwTlyQo',
+    authDomain: 'thu-than-gioi.firebaseapp.com',
+    projectId: 'thu-than-gioi',
+    databaseURL: 'https://thu-than-gioi-default-rtdb.asia-southeast1.firebasedatabase.app',
+    appId: '1:422450444342:web:95516a9cdf2f50c0f28097'
+  };
+  var FB_VER = '10.12.5', FB_BASE = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+  var KLAST = 'ttg_acc_last', KNICK = 'ttg_acc_nick_'; /* KHÔNG mang tiền tố ttg_moi_ nên 51-thu-moi.js không xóa */
+  var ACC_MIN = 4, ACC_MAX = 16, PW_MIN = 6, PW_MAX = 32, NICK_MIN = 3, NICK_MAX = 16;
+  var NICK_BAD = /admin|qtv|gamemaster|hethong|system|moderator|thuthangioi/;
+  var auth = null, db = null, resolveReady, entered = false, busy = false;
+  var API = window.TTGACC = { uid: '', nick: '', offline: false, ready: null, signOut: signOut, doiNick: doiNick, loiNick: loiNick };
+  API.ready = new Promise(function (r) { resolveReady = r; });
+
+  /* ---------- tiện ích ---------- */
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function normName(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
+  function keyOf(n) { return normName(n).toLowerCase(); }
+  function nameOk(n) { return /^[\p{L}\p{N}_ ]{3,20}$/u.test(normName(n)); } /* chỉ cho ĐĂNG NHẬP: giữ tương thích tài khoản cũ */
+  function accErr(n) {
+    n = String(n || '').trim();
+    if (!/^[A-Za-z0-9_]*$/.test(n)) return 'Tài khoản chỉ dùng a-z, 0-9 và _ (không dấu, không dấu cách).';
+    if (n.length < ACC_MIN || n.length > ACC_MAX) return 'Tài khoản dài ' + ACC_MIN + '–' + ACC_MAX + ' ký tự.';
+    return '';
+  }
+  function nickNorm(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
+  function nickKey(n) { return nickNorm(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, ''); }
+  function loiNick(n) {
+    n = nickNorm(n);
+    if (n.length < NICK_MIN || n.length > NICK_MAX) return 'Biệt danh dài ' + NICK_MIN + '–' + NICK_MAX + ' ký tự.';
+    if (!/^[\p{Script=Latin}0-9 ]+$/u.test(n)) return 'Biệt danh chỉ dùng chữ cái, số và dấu cách (không ký tự đặc biệt/emoji).';
+    var k = nickKey(n);
+    if (k.length < NICK_MIN) return 'Biệt danh cần ít nhất ' + NICK_MIN + ' chữ hoặc số.';
+    if (NICK_BAD.test(k)) return 'Biệt danh này không được dùng.';
+    return '';
+  }
+  function authErr(e) {
+    var m = {
+      'auth/invalid-credential': 'Sai tên hoặc mật khẩu.', 'auth/wrong-password': 'Sai tên hoặc mật khẩu.', 'auth/user-not-found': 'Sai tên hoặc mật khẩu.',
+      'auth/invalid-login-credentials': 'Sai tên hoặc mật khẩu.',
+      'auth/email-already-in-use': 'Tên này đã có người dùng.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
+      'auth/network-request-failed': 'Không kết nối được mạng.', 'auth/too-many-requests': 'Thử quá nhiều lần, hãy đợi một lát.',
+      'auth/operation-not-allowed': 'Chưa bật đăng nhập Email/Mật khẩu trong Firebase.',
+      'permission-denied': 'Chưa mở quyền hồ sơ/biệt danh trên máy chủ (xem FIRESTORE_RULES_MOI.txt).',
+      'unavailable': 'Không kết nối được máy chủ, thử lại.',
+      'resource-exhausted': 'Máy chủ đã hết lượt dùng trong ngày, hãy thử lại sau.'
+    };
+    return (e && m[e.code]) || 'Có lỗi, thử lại.';
+  }
+  function emailOf(n) { /* tên có dấu/khoảng trắng -> email giả hợp lệ (không gửi mail nào cả) */
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('nosubtle'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('ttg:' + keyOf(n))).then(function (b) {
+      return 'u' + Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('').slice(0, 30) + '@thuthangioi.app';
+    });
+  }
+
+  /* ---------- nạp Firebase (app + auth + firestore, bản compat) ---------- */
+  function dang(src) { return !!document.querySelector('script[src*="' + src + '"]'); }
+  function cho(cond, ms) { /* đợi điều kiện đúng (script khác đang nạp) tối đa ms */
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function p() { if (cond()) return res(true); if (Date.now() - t0 > ms) return res(false); setTimeout(p, 120); })();
+    });
+  }
+  function napScript(file) {
+    return new Promise(function (res) {
+      var x = document.createElement('script');
+      x.src = FB_BASE + file; x.onload = function () { res(true); }; x.onerror = function () { res(false); };
+      document.head.appendChild(x);
+    });
+  }
+  function napMot(file, cond) { /* nạp 1 file nếu chưa có; nếu file khác (118) đang nạp thì đợi nó */
+    if (cond()) return Promise.resolve(true);
+    if (dang(file)) return cho(cond, 15000);
+    return napScript(file).then(function (ok) { return ok ? cho(cond, 3000) : false; });
+  }
+  function napFirebase() {
+    return napMot('firebase-app-compat.js', function () { return !!window.firebase; }).then(function (ok) {
+      if (!ok) return false;
+      return napMot('firebase-auth-compat.js', function () { return !!(window.firebase && firebase.auth); });
+    }).then(function (ok) {
+      if (!ok) return false;
+      return napMot('firebase-firestore-compat.js', function () { return !!(window.firebase && firebase.firestore); });
+    }).then(function (ok) {
+      if (!ok) return false;
+      try {
+        if (!(firebase.apps && firebase.apps.length)) firebase.initializeApp(FB_CONFIG);
+        auth = firebase.auth(); db = firebase.firestore();
+        return true;
+      } catch (e) { console.warn('[acc] khởi tạo Firebase lỗi', e); return false; }
+    });
+  }
+
+  /* ---------- CSS + bảng ---------- */
+  function css() {
+    if ($('ttg-acc-css')) return;
+    var s = document.createElement('style'); s.id = 'ttg-acc-css';
+    s.textContent =
+      '#ttg-acc{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;background:rgba(4,10,14,.9);padding:12px;box-sizing:border-box;font-family:"VT323",monospace;-webkit-tap-highlight-color:transparent}' +
+      '#ttg-acc.show{display:flex}' +
+      '#ttg-acc .bx{width:min(90vw,340px);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:12px 14px 14px;border:3px solid #f6c66a;background:#14272d;box-shadow:0 3px 0 0 #040a0e,0 0 0 2px #040a0e,inset 0 0 0 2px #78613a;color:#f5edcf}' +
+      '#ttg-acc .t{font-size:30px;color:#f6c66a;text-shadow:1px 1px 0 #071116;line-height:1.1}' +
+      '#ttg-acc .s{font-size:18px;color:#b7bda9;margin:2px 0 8px}' +
+      '#ttg-acc input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:7px 9px;font:inherit;font-size:20px;color:#f5edcf;background:#0b1a20;border:2px solid #78613a;outline:none;border-radius:0}' +
+      '#ttg-acc input:focus{border-color:#72e4b0}' +
+      '#ttg-acc button{font-family:inherit;font-size:20px;padding:7px 10px;margin:4px 0;width:100%;cursor:pointer;color:#14272d;background:#72e4b0;border:2px solid #040a0e;box-shadow:inset 0 -3px 0 #397858;border-radius:0}' +
+      '#ttg-acc button.alt{background:#f6c66a;box-shadow:inset 0 -3px 0 #a07c28}' +
+      '#ttg-acc button.dim{background:#3a4a50;color:#cfd6c4;box-shadow:inset 0 -3px 0 #232f33}' +
+      '#ttg-acc button:disabled{opacity:.55;cursor:default}' +
+      '#ttg-acc .row{display:flex;gap:8px}#ttg-acc .row button{flex:1}' +
+      '#ttg-acc .m{min-height:22px;font-size:18px;color:#ff8a7a;margin:2px 0}' +
+      '#ttg-acc .m.ok{color:#72e4b0}' +
+      '#ttg-acc .n{font-size:16px;color:#97a091;line-height:1.15;margin-top:6px}';
+    document.head.appendChild(s);
+  }
+  function panel(html) {
+    css();
+    var o = $('ttg-acc');
+    if (!o) { o = document.createElement('div'); o.id = 'ttg-acc'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="bx">' + html + '</div>';
+    o.classList.add('show');
+    return o;
+  }
+  function dong() { var o = $('ttg-acc'); if (o) o.classList.remove('show'); }
+  function msg(t, ok) { var m = $('acc-m'); if (m) { m.textContent = t || ''; m.className = 'm' + (ok ? ' ok' : ''); } }
+
+  function showLogin(thongBao) {
+    panel('<div class="t">Thú Thần Giới</div><div class="s">Đăng nhập để lưu tiến trình</div>' +
+      '<input type="text" id="acc-n" placeholder="Tài khoản (a-z, 0-9, _)" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false">' +
+      '<input type="password" id="acc-p" placeholder="Mật khẩu (6–32 ký tự)" autocomplete="current-password">' +
+      '<div class="m" id="acc-m"></div>' +
+      '<div class="row"><button id="acc-in">Đăng nhập</button><button class="alt" id="acc-reg">Đăng ký</button></div>' +
+      '<div class="n">Đăng ký mới: tài khoản ' + ACC_MIN + '–' + ACC_MAX + ' ký tự a-z, 0-9, _ (không dấu, không cách); sau đó bạn sẽ đặt biệt danh. Tài khoản của game cũ vẫn đăng nhập được.</div>');
+    function go(fn) {
+      return function () {
+        if (busy) return; busy = true;
+        var b = [$('acc-in'), $('acc-reg')]; b.forEach(function (x) { x.disabled = true; });
+        fn().catch(function (e) {
+          msg(e && e.message === 'nosubtle' ? 'Trình duyệt cần https để kiểm tra mật khẩu.' : authErr(e));
+        }).then(function () { busy = false; b.forEach(function (x) { if (x) x.disabled = false; }); });
+      };
+    }
+    $('acc-in').onclick = go(doLogin); $('acc-reg').onclick = go(doRegister);
+    [$('acc-n'), $('acc-p')].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('acc-in').click(); }); });
+    if (thongBao) msg(thongBao);
+    setTimeout(function () { try { $('acc-n').focus(); } catch (e) {} }, 100);
+  }
+
+  function askNick(uid) { /* bắt buộc đặt biệt danh (tài khoản mới, hoặc tài khoản cũ chưa có) */
+    return new Promise(function (res) {
+      panel('<div class="t">Đặt biệt danh</div><div class="s">Tên hiển thị của nhân vật, chat & xếp hạng</div>' +
+        '<input type="text" id="acc-k" placeholder="Biệt danh" maxlength="' + NICK_MAX + '" autocomplete="off" autocapitalize="words" spellcheck="false">' +
+        '<div class="n" id="acc-c"></div><div class="m" id="acc-m"></div>' +
+        '<button class="alt" id="acc-ok">Xác nhận</button><button class="dim" id="acc-out">Đăng xuất</button>' +
+        '<div class="n">' + NICK_MIN + '–' + NICK_MAX + ' ký tự: chữ (có dấu được), số, dấu cách. Không được trùng người khác.</div>');
+      var inp = $('acc-k'), ok = $('acc-ok');
+      function cnt() { $('acc-c').textContent = nickNorm(inp.value).length + '/' + NICK_MAX; }
+      cnt(); inp.oninput = function () { msg(''); cnt(); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
+      ok.onclick = function () {
+        var n = nickNorm(inp.value), er = loiNick(n);
+        if (er) { msg(er); return; }
+        ok.disabled = true; msg('Đang kiểm tra...', true);
+        claimNick(uid, n).then(function () { res(n); }).catch(function (e) {
+          msg(e && e.message === 'taken' ? 'Biệt danh này đã có người dùng, chọn tên khác.'
+            : e && e.code === 'permission-denied' ? 'Biệt danh vừa bị người khác lấy, hoặc chưa mở quyền trên máy chủ.'
+            : 'Không kết nối được, thử lại.');
+          ok.disabled = false;
+        });
+      };
+      $('acc-out').onclick = function () { signOut(); };
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 100);
+    });
+  }
+
+  /* ---------- biệt danh (Firestore) ---------- */
+  function loadNick(uid) {
+    return db.collection('profiles').doc(uid).get().then(function (sn) { return sn.exists && sn.data().nick ? String(sn.data().nick) : ''; });
+  }
+  function claimNick(uid, nick) {
+    var key = nickKey(nick), nref = db.collection('nicks').doc(key);
+    return nref.get().then(function (ex) {
+      if (ex.exists && ex.data().uid !== uid) throw new Error('taken');
+      var b = db.batch();
+      if (!ex.exists) b.set(nref, { uid: uid, nick: nick });
+      b.set(db.collection('profiles').doc(uid), { nick: nick, nickKey: key, t: firebase.firestore.FieldValue.serverTimestamp() });
+      return b.commit();
+    }).then(function () { try { return auth.currentUser.updateProfile({ displayName: nick }); } catch (e) {} });
+  }
+  function doiNick(nick) { /* đổi biệt danh: giữ chỗ tên mới rồi nhả tên cũ. MIỄN PHÍ (game cũ có thu xu, chưa chốt cho game mới) */
+    nick = nickNorm(nick);
+    var er = loiNick(nick);
+    if (er) return Promise.reject(new Error(er));
+    if (!db || !API.uid || API.offline) return Promise.reject(new Error('Cần kết nối máy chủ để đổi biệt danh.'));
+    var uid = API.uid, oldKey = '';
+    return db.collection('profiles').doc(uid).get().then(function (ps) {
+      oldKey = ps.exists ? String(ps.data().nickKey || '') : '';
+      return claimNick(uid, nick);
+    }).then(function () {
+      var nk = nickKey(nick);
+      if (oldKey && oldKey !== nk) { try { db.collection('nicks').doc(oldKey).delete().catch(function (e) { console.warn('[acc] không nhả được tên cũ', e); }); } catch (e) {} }
+      API.nick = nick; lsSet(KNICK + uid, nick); lsSet(KLAST, JSON.stringify({ uid: uid, nick: nick }));
+      dongBoTen(nick);
+      try { window.dispatchEvent(new CustomEvent('ttg-acc-nick', { detail: { nick: nick } })); } catch (e) {}
+      return nick;
+    });
+  }
+  function dongBoTen(nick) { /* tên nhân vật = biệt danh */
+    try {
+      if (window.TTGNHANVAT && TTGNHANVAT.datTen) { if (!TTGNHANVAT.datTen(nick)) lsSet('ttg_moi_nhanvat_ten_v1', JSON.stringify(nick)); }
+      else lsSet('ttg_moi_nhanvat_ten_v1', JSON.stringify(nick));
+    } catch (e) {}
+  }
+
+  /* ---------- đăng nhập / đăng ký / đăng xuất ---------- */
+  function doLogin() {
+    var n = $('acc-n').value, pw = $('acc-p').value; msg('');
+    if (!nameOk(n)) { msg('Tên 3–20 ký tự (chữ, số, gạch dưới, dấu cách).'); return Promise.resolve(); }
+    if (!pw) { msg('Nhập mật khẩu.'); return Promise.resolve(); }
+    return emailOf(n).then(function (em) { return auth.signInWithEmailAndPassword(em, pw); }).then(function (cr) { return vao(cr.user); });
+  }
+  function doRegister() {
+    var n = $('acc-n').value, pw = $('acc-p').value; msg('');
+    var ae = accErr(n); if (ae) { msg(ae); return Promise.resolve(); }
+    if (pw.length < PW_MIN || pw.length > PW_MAX) { msg('Mật khẩu dài ' + PW_MIN + '–' + PW_MAX + ' ký tự.'); return Promise.resolve(); }
+    if (pw.toLowerCase() === n.trim().toLowerCase()) { msg('Mật khẩu không được trùng tên tài khoản.'); return Promise.resolve(); }
+    return emailOf(n).then(function (em) { return auth.createUserWithEmailAndPassword(em, pw); }).then(function (cr) { return vao(cr.user); });
+  }
+  function signOut() {
+    lsDel(KLAST);
+    var done = function () { try { location.reload(); } catch (e) {} };
+    try { if (auth) { auth.signOut().then(done, done); return; } } catch (e) {}
+    done();
+  }
+
+  /* ---------- vào game ---------- */
+  function tiep() { /* nạp video giới thiệu (và màn chờ) như luồng cũ */
+    if (entered) return; entered = true;
+    try { var s = document.createElement('script'); s.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(s); } catch (e) {}
+  }
+  function xong(uid, nick, offline) {
+    API.uid = uid; API.nick = nick; API.offline = !!offline;
+    dongBoTen(nick);
+    dong();
+    resolveReady({ uid: uid, nick: nick });
+    try { window.dispatchEvent(new CustomEvent('ttg-acc-ready', { detail: { uid: uid, nick: nick } })); } catch (e) {}
+    tiep();
+  }
+  function vao(u) { /* u = người dùng Firebase đã đăng nhập thật */
+    msg('Đang tải hồ sơ...', true);
+    return loadNick(u.uid).catch(function (e) {
+      var c = lsGet(KNICK + u.uid); /* mất mạng / hết lượt: dùng biệt danh đã nhớ trên máy */
+      if (c) { console.warn('[acc] không tải được hồ sơ, dùng biệt danh đã nhớ', e); return c; }
+      throw e;
+    }).then(function (nick) {
+      if (nick) return nick;
+      return askNick(u.uid);
+    }).then(function (nick) {
+      lsSet(KNICK + u.uid, nick); lsSet(KLAST, JSON.stringify({ uid: u.uid, nick: nick }));
+      xong(u.uid, nick, false);
+    });
+  }
+  function vaoNgoaiTuyen(lyDo) { /* không nạp được Firebase: cho vào nếu máy này từng đăng nhập */
+    var last = null; try { last = JSON.parse(lsGet(KLAST) || 'null'); } catch (e) {}
+    if (last && last.uid && last.nick) { console.warn('[acc] chế độ ngoại tuyến:', lyDo); xong(last.uid, last.nick, true); return; }
+    panel('<div class="t">Thú Thần Giới</div><div class="s">Không kết nối được máy chủ</div>' +
+      '<div class="n">Lần đầu đăng nhập cần có mạng. Hãy kiểm tra kết nối rồi thử lại.</div>' +
+      '<button class="alt" id="acc-re">Thử lại</button>');
+    $('acc-re').onclick = function () { try { location.reload(); } catch (e) {} };
+  }
+
+  function chay() {
+    napFirebase().then(function (ok) {
+      if (!ok) { vaoNgoaiTuyen('không nạp được Firebase'); return; }
+      var timer = setTimeout(function () { if (!entered && !busy) showLogin(); }, 8000);
+      auth.onAuthStateChanged(function (u) {
+        clearTimeout(timer);
+        if (u && !u.isAnonymous) {
+          if (entered || busy) return; /* đang đăng nhập bằng nút: để luồng nút lo */
+          busy = true;
+          vao(u).catch(function (e) {
+            busy = false; console.warn('[acc] vào game lỗi', e);
+            var last = null; try { last = JSON.parse(lsGet(KLAST) || 'null'); } catch (x) {}
+            if (last && last.uid === u.uid && last.nick) xong(u.uid, last.nick, true);
+            else showLogin(authErr(e));
+          });
+          return;
+        }
+        if (u && u.isAnonymous) { try { auth.signOut(); } catch (e) {} return; } /* bỏ phiên ẩn danh cũ; lần gọi kế (u = null) sẽ hiện bảng đăng nhập */
+        if (!entered && !busy) showLogin();
+      });
+    }).catch(function (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi ' + (e && e.message)); });
+  }
+  try { chay(); } catch (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi khởi động'); }
+})();
