@@ -132,3 +132,24 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
   4. Sự kiện kết thúc/Gục đã nằm trong `fx` ('Gục!') và `end`; trận này chưa có "boss đổi pha" trong engine nên không phát.
 - Đã thử: `node --check` index.html (khối script inline cuối) + 118 OK; thử `roomEv` bằng dữ liệu giả trong Node (mọi loại sự kiện, quét lần 2 không phát lại). CHƯA chạy thử trong game thật.
 - Băng thông: ~30–80B/sự kiện; gần như không đổi so với ước lượng mục 5 (đo thực tế ở Bước 7).
+
+## 11. Bước 4 đã làm: KHÁCH xem trận ("chế độ gương")
+
+- 118: `MIR={host,rid,slots,...}`; `dSlots()` trả `MIR.slots` và `TTGDOI.on()` trả true khi có MIR → toàn bộ hàm vẽ 5 ô/HUD/bảng sát thương dùng lại NGUYÊN của chủ.
+  `miroVao(hostUid,rid)` (gọi khi nhận tin `start` có `rid`, chỉ khi đang là GUEST) → `phongNghe` → setup: `TTGMIR.vao(setup, off)` với `off = setup.H0 - phongH0()`; snap/ev/end chuyển thẳng cho `TTGMIR`.
+  `miroDong(lyDo)` hủy nghe + `TTGMIR.dong()`. Thoát: 2,8s sau `end` của phòng (hoặc 6s sau tin `end` nếu phòng không báo), hoặc phòng mất giữa trận (toast "Chủ nhóm mất kết nối"), hoặc bấm Rời nhóm, hoặc 9s chưa nhận được setup.
+- index.html `window.TTGMIR` (khối ngay sau `TTGTMSETUP`):
+  - `vao`: chỉ khi `SCENE==='sanh'`; dựng `BATTLE`/`st` giả (`st.mirror=true`) từ setup (`player,ps,enemy,es,mx,mtCfg`), `st[k]` theo `SW_SUB`, boss kỹ năng `bossSkill`, `knMe`; đếm ngược 3-2-1 như chủ.
+  - Chặn logic khi `st.mirror`: `autoTick`, `gaugeStep`, `act`, `atk`, `pickTgBoss`, `dmgAdd/dmgFlush` (bảng sát thương lấy từ snap, không tự cộng). Nút Chạy vốn đã ẩn ở trận Tháp.
+  - Đồng hồ: `tKhách = tChủ + MIRO`, `MIRO = (H0chủ − H0khách) + MIR_DELAY(400ms)`. Snap hoãn `MIR_SNAPD=250ms` kể từ lúc nhận (cho khớp sự kiện); sự kiện xếp hàng theo giờ chiếu, bỏ nếu trễ >3s.
+  - Áp snap (`mirApply`): máu/khiên/thanh/choáng/hồi chiêu boss + 5 ô; Thủy Ấn, Hỏa Ấn, Mộc Tâm, giảm chỉ số, Diệt Thế, buff từng bên (kể cả ô đồng đội qua `btS().a[i].sub`); `st.dmg`, `st.msg`. KHÔNG đụng `tcd`/`tl` (do sự kiện lo). An/Ấn vừa tạo từ sự kiện <700ms không bị snap cũ xóa.
+  - Dựng sự kiện (`mirDo`): `at`→`st.atk`; `pa`→`A` (bỏ nếu có `at/sf/si` của đồng đội `bi>0` trong ±60ms); `fx`→`st.fx` với neo `n,d`→(x,y) bằng `tmGeo/botPos` của khách (hoặc `ax,ay`); `si/sf`→`st.skIn/skFx` (`tm` = `knTm(id)`); `tl/tu`; `tc/ts/td` (cả khiên của đồng đội); `an/ch`.
+  - `end`: áp snap cuối, `st.msg` = Thắng!/Thua/Hòa, `st.dmg` = bảng cuối. `dong`: `BATTLE=null; SCENE='sanh'; reset()`.
+- Đã thử: `node --check` index.html (khối script inline cuối) + 118 OK; chạy `TTGMIR` bằng dữ liệu giả trong Node (vao → snap → mọi loại ev → end → dong) cho kết quả đúng. CHƯA chạy thử trong game thật, chưa thử 2 máy.
+- Chưa làm / biết trước:
+  1. Thanh tốc độ/máu nhảy theo nhịp snap (~110ms), chưa nội suy.
+  2. Thưởng + vé của khách là Bước 5; trong gương khách KHÔNG trừ vé, KHÔNG nhận thưởng.
+  3. Khách cần cùng phiên bản code (`?v=`) với chủ. Trận đang mở khi khách vào giữa chừng (nối lại) chưa hỗ trợ: khách chỉ vào được từ lúc `start`.
+  4. Chủ ẩn tab → chủ đứng trận (xem mục 9); khách thấy đứng hình tới khi chủ quay lại.
+  5. Boss đổi pha: engine chưa có.
+- Cách thử 2 máy: 2 tài khoản; chủ lập đội, mời khách, khách Đồng ý (có thú ra trận), chủ bấm bắt đầu (Thách đấu Thần). Khách phải thấy cảnh trận như chủ rồi quay về sảnh sau chữ Thắng/Thua. Mở console khách xem `[thap-phong]` nếu lỗi.
