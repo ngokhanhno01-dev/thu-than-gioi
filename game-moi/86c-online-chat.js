@@ -153,13 +153,27 @@
     $('ol-form').onsubmit = function (e) { e.preventDefault(); send(); };
     p.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') toggle(false); }); /* gõ chữ không kích hoạt phím tắt của game */
     p.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    var inp = $('ol-in'); inp.addEventListener('focus', function () { fitKb(); setTimeout(fitKb, 250); setTimeout(fitKb, 600); }); inp.addEventListener('blur', function () { setTimeout(fitKb, 50); });
+    try { if (window.visualViewport) { visualViewport.addEventListener('resize', fitKb); visualViewport.addEventListener('scroll', fitKb); } } catch (e) {}
     if (online != null) setCount(online);
   }
   function toggle(v) {
     open = v === undefined ? !open : !!v;
     var p = $('ol-chat'); if (!p) return;
     p.classList.toggle('show', open);
-    if (open) { unread = 0; badge(); var m = $('ol-msgs'); m.scrollTop = m.scrollHeight; setTimeout(function () { try { $('ol-in').focus(); } catch (e) {} }, 50); }
+    if (open) { unread = 0; badge(); var m = $('ol-msgs'); m.scrollTop = m.scrollHeight; }
+    fitKb();
+  }
+  /* NÉ BÀN PHÍM: khi gõ chữ, đưa khung chat lên ngay trên bàn phím (theo visualViewport) và thu nhỏ vừa phần còn trống; tắt bàn phím thì trả về như cũ */
+  function fitKb() {
+    var p = $('ol-chat'); if (!p) return;
+    try {
+      var vv = window.visualViewport, a = document.activeElement, typing = open && a && a.id === 'ol-in';
+      if (!typing || !vv) { p.style.bottom = ''; p.style.transform = ''; p.style.transformOrigin = ''; return; }
+      var gap = Math.max(0, window.innerHeight - (vv.offsetTop + vv.height)); /* phần bàn phím đè lên trang (0 nếu trình duyệt tự co trang) */
+      var h = p.offsetHeight || 1, k = Math.max(0.5, Math.min(1, (vv.height - 10) / h));
+      p.style.bottom = (gap + 4) + 'px'; p.style.transformOrigin = 'right bottom'; p.style.transform = k < 1 ? 'scale(' + k.toFixed(3) + ')' : '';
+    } catch (e) {}
   }
   function badge() { var f = $('ol-fab'); if (!f) return; f.classList.toggle('has', unread > 0); f.querySelector('b').textContent = unread > 99 ? '99+' : String(unread); }
   /* danh hiệu đang MẶC (76-admin-danh-hieu.js + 55-trang-bi.js): lấy id để gửi kèm tin; vẽ ảnh trước tên */
