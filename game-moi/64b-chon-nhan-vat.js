@@ -108,7 +108,7 @@ function buocTen(){if(!root)return;locked=false;
   '<input class="nin" id="cnv-in" type="text" maxlength="'+TEN_MAX+'" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nhập biệt danh"><div class="ncnt" id="cnv-cnt"></div>'+
   '<div class="ok" id="cnv-ok">Xác Nhận</div>';
  var inp=document.getElementById('cnv-in'),cnt=document.getElementById('cnv-cnt');
- inp.value=ten();if(window.TTGACC&&TTGACC.nick){inp.value=TTGACC.nick;inp.readOnly=true;}/* tên nhân vật = biệt danh tài khoản (86-dang-nhap.js) */
+ inp.value=ten();if(window.TTGACC&&TTGACC.nick){inp.value=TTGACC.nick;inp.readOnly=true;}else if(window.TTGACC&&TTGACC.doiNick&&!TTGACC.offline){inp.value='';}/* tên nhân vật = biệt danh tài khoản (86-dang-nhap.js); tài khoản mới chưa có biệt danh thì đặt ở đây (xacTen -> TTGACC.doiNick) */
  function cap(){var v=chuanTen(inp.value);cnt.textContent=Array.from(v).length+'/'+TEN_MAX;root.classList.toggle('ready',!loiTen(v));}
  inp.addEventListener('input',cap);
  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();xacTen();}});
@@ -117,10 +117,16 @@ function buocTen(){if(!root)return;locked=false;
  setTimeout(function(){try{if(root&&!locked)inp.focus();}catch(e){}},350);}
 function xacTen(){if(locked||!root)return;var inp=document.getElementById('cnv-in');if(!inp)return;
  var v=chuanTen(inp.value),e=loiTen(v);
+ if(!e&&window.TTGACC&&!TTGACC.nick&&TTGACC.doiNick&&TTGACC.loiNick)e=TTGACC.loiNick(v);
  if(e){say(e,true);setTimeout(function(){if(!locked)say('Tên hiển thị của bạn trong game');},1800);return;}
- locked=true;datTen(v);try{inp.blur();}catch(x){}
- say('Chào mừng, '+v+'!');
- setTimeout(dong,500);}
+ var xong=function(n){locked=true;datTen(n);try{inp.blur();}catch(x){}say('Chào mừng, '+n+'!');setTimeout(dong,500);};
+ if(window.TTGACC&&!TTGACC.nick&&TTGACC.doiNick&&!TTGACC.offline){/* biệt danh tài khoản phải duy nhất: giữ chỗ trên máy chủ rồi mới vào */
+  locked=true;say('Đang kiểm tra...');
+  TTGACC.doiNick(v).then(function(n){locked=false;xong(n||v);}).catch(function(er){locked=false;
+   say(er&&er.message==='taken'?'Biệt danh này đã có người dùng, chọn tên khác.':er&&er.code==='permission-denied'?'Biệt danh vừa bị người khác lấy.':(er&&er.message&&er.message!=='taken'?er.message:'Không kết nối được, thử lại.'),true);
+   setTimeout(function(){if(!locked)say('Tên hiển thị của bạn trong game');},2200);});
+  return;}
+ xong(v);}
 function build(){
  css();
  root=document.createElement('div');root.id='cnv';

@@ -253,6 +253,7 @@
     });
   }
   function dongBoTen(nick) { /* tên nhân vật = biệt danh */
+    if (!nick) return; /* chưa đặt biệt danh: không ghi tên rỗng */
     try {
       if (window.TTGNHANVAT && TTGNHANVAT.datTen) { if (!TTGNHANVAT.datTen(nick)) lsSet('ttg_moi_nhanvat_ten_v1', JSON.stringify(nick)); }
       else lsSet('ttg_moi_nhanvat_ten_v1', JSON.stringify(nick));
@@ -288,7 +289,7 @@
     if (entered) return; entered = true;
     var xong3 = false, vd = function () { if (xong3) return; xong3 = true; napVideo(); };
     try {
-      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=8';
+      var s = document.createElement('script'); s.src = 'game-moi/86b-luu-dam-may.js?v=9';
       s.onload = function () {
         try {
           if (!window.TTGLUU) { vd(); return; }
@@ -312,10 +313,9 @@
     try { var nn = $('acc-n'); if (nn && nn.value) lsSet(KNAME, nn.value.trim()); } catch (e) {}
     msg('Đang tải hồ sơ...', true);
     return loadNick(u.uid).then(function (nick) {
-      if (nick) return nick;
-      return askNick(u.uid);
-    }).then(function (nick) {
-      lsSet(KNICK + u.uid, nick); lsSet(KLAST, JSON.stringify({ uid: u.uid, nick: nick }));
+      /* KHÔNG hỏi biệt danh ở đây nữa: tài khoản mới (nick rỗng) sẽ đặt biệt danh ở màn Chọn nhân vật (64b-chon-nhan-vat.js -> TTGACC.doiNick) */
+      nick = nick || '';
+      if (nick) { lsSet(KNICK + u.uid, nick); lsSet(KLAST, JSON.stringify({ uid: u.uid, nick: nick })); } else { lsSet(KLAST, JSON.stringify({ uid: u.uid, nick: '' })); }
       xong(u.uid, nick, false);
     });
   }
@@ -353,5 +353,20 @@
       }
     }).catch(function (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi ' + (e && e.message)); });
   }
+  /* Thanh trạng thái trắng đè màn hình: bàn phím hiện lúc nhập tên/mật khẩu làm app thoát chế độ toàn màn hình (Android). Khi phát hiện khung nhìn thấp hơn màn hình (chỉ ở bản đã cài, đang ngang)
+     thì xin lại toàn màn hình ở lần chạm kế tiếp (cần cử chỉ người dùng). Tối đa 1 lần / 3 giây. */
+  var fsAt = 0;
+  function fsFix() {
+    try {
+      if (document.fullscreenElement || window.innerWidth < window.innerHeight) return;
+      var app = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (!app || window.innerHeight >= Math.min(screen.width, screen.height) - 16) return;
+      if (Date.now() - fsAt < 3000) return; fsAt = Date.now();
+      var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (f) { var r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () {}); }
+    } catch (e) {}
+  }
+  ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(fsFix, 80); }, true); });
+  document.addEventListener('focusout', function () { setTimeout(fsFix, 400); }, true);
   try { chay(); } catch (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi khởi động'); }
 })();

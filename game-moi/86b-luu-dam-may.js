@@ -224,9 +224,13 @@
     var p = window.TTGEXPPOS, cv = $('g');
     if (!p || !cv || performance.now() - p.at > 400) { if (bar.style.display !== 'none') bar.style.display = 'none'; return; }
     var r = cv.getBoundingClientRect(), sz = Math.max(26, Math.min(42, Math.round(p.s * 140 * p.k)));
-    bar.style.setProperty('--sz', sz + 'px');
-    bar.style.left = Math.round(r.left + p.x * p.k - 4) + 'px'; bar.style.top = Math.round(r.top + p.y * p.k) + 'px';
-    if (bar.style.display !== 'flex') bar.style.display = 'flex';
+    var x = Math.round(r.left + p.x * p.k - 4), y = Math.round(Math.max(r.top, 0) + sz / 2 + 2); /* sát viền trên */
+    bar.style.setProperty('--sz', sz + 'px'); bar.style.left = x + 'px'; bar.style.top = y + 'px';
+    /* chỉ hiện khi tại đó là sảnh (canvas / #sa): có khung/bảng/màn khác phủ lên (bản đồ, chọn nhân vật, đăng nhập...) thì ẩn */
+    bar.style.display = 'none';
+    var t = document.elementFromPoint(Math.max(0, x - sz / 2), y), sa = $('sa'),
+      ok = !t || t === cv || t === document.body || t === document.documentElement || (sa && (t === sa));
+    bar.style.display = ok ? 'flex' : 'none';
   }
   function ganNut() {
     css();
