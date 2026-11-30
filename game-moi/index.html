@@ -492,7 +492,7 @@ function drawSkillFx(ts){var f=st.skFx;DRAWI=f&&f.bi||0;try{drawSkillFx0(ts);}fi
 function drawSkillFx0(ts){var f=st.skFx,api=window.TTGCombatFX;if(!f)return;
  if(f.tm){var FXM=f.id==='thoi-gian-tinh-lang'?window.TTGThoiGian:f.id==='thai-cuc-do'?window.TTGThaiCuc:window.TTGTinhHa;if(ts-f.t0>f.tm.end||!FXM){st.skFx=null;return;}try{FXM.draw(ctx,f,ts,Object.assign(knGeo(f),{hy:headY(f.by==='me'?'en':'me')}));}catch(e){window.__fxBossErr='tinh-ha: '+(e&&e.message||e);}return;}   /* cảnh dài riêng (60e) */
  var tv=f.t0+(ts-f.t0)/KN_SLOW,t=(tv-f.t0)/1000;if(t<0)t=0;if(t>1.8||!api||!api.drawAttack){st.skFx=null;return;}
- var by=f.by==='me',sc=1.25*scW(f.self?(by?'me':'en'):(by?'en':'me')),BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),aBP=(f.self&&f.bi&&by)?TTGDOI.botPos(f.bi,tmEnv()):null,tY=f.self?(aBP?aBP.y:pyW(by?'me':'en')):(BPt?BPt.y:pyW(by?'en':'me')),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
+ var by=f.by==='me',sc=1.25*scW(f.self?(by?'me':'en'):(by?'en':'me')),BPt=f.tb?TTGDOI.botPos(f.tb,tmEnv()):null,BPa=f.ba?TTGDOI.botPos(f.ba,tmEnv()):null,tX=BPt?BPt.x:px(by?'en':'me'),aBP=(f.bi&&by)?TTGDOI.botPos(f.bi,tmEnv()):null,aY=aBP?aBP.y:pyW(by?'me':'en'),tY0=BPt?BPt.y:pyW(by?'en':'me'),tY=f.self?aY:aY+(tY0-aY)*smo((t-.25)/.45),aX=BPa?BPa.x:px(by?'me':'en'),ox=by?tX-272*sc:tX-85*sc,oy=tY-204*sc;
  ctx.save();ctx.beginPath();ctx.rect(I.l,0,W-I.l-I.r,TH());ctx.clip();
  ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.imageSmoothingEnabled=true;
  try{window.BSPD=1;api.drawAttack(ctx,tv/1000,{on:1,s:0,u:Math.min(1,t/1.9),pa:by,sx:(aX-ox)/sc,cl:0,cr:false,miss:false,h:'',i:f.i,kyNang:f.id,text:''});}catch(e){window.__fxBossErr='index: '+(e&&e.message||e);}
