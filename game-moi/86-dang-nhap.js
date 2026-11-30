@@ -19,7 +19,7 @@
     appId: '1:422450444342:web:95516a9cdf2f50c0f28097'
   };
   var FB_VER = '10.12.5', FB_BASE = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
-  var KLAST = 'ttg_acc_last', KNAME = 'ttg_acc_name', KNICK = 'ttg_acc_nick_'; /* KHÔNG mang tiền tố ttg_moi_ nên 51-thu-moi.js không xóa */
+  var KLAST = 'ttg_acc_last', KNAME = 'ttg_acc_name', KLIVE = 'ttg_acc_live', KNICK = 'ttg_acc_nick_'; /* KHÔNG mang tiền tố ttg_moi_ nên 51-thu-moi.js không xóa */
   var ACC_MIN = 4, ACC_MAX = 16, PW_MIN = 6, PW_MAX = 32, NICK_MIN = 3, NICK_MAX = 16;
   var NICK_BAD = /admin|qtv|gamemaster|hethong|system|moderator|thuthangioi/;
   var auth = null, db = null, resolveReady, entered = false, busy = false;
@@ -273,6 +273,7 @@
   }
   function xong(uid, nick, offline) {
     API.uid = uid; API.nick = nick; API.offline = !!offline;
+    try { sessionStorage.setItem(KLIVE, '1'); } catch (e) {}
     dongBoTen(nick);
     dong();
     resolveReady({ uid: uid, nick: nick });
@@ -307,6 +308,10 @@
     napFirebase().then(function (ok) {
       if (!ok) { vaoNgoaiTuyen('không nạp được Firebase'); return; }
       var timer = setTimeout(function () { if (!entered && !busy) showLogin(); }, 8000);
+      /* MỖI LẦN MỞ APP phải đăng nhập lại: sessionStorage chỉ sống trong 1 lần mở app (qua các lần nạp lại trang do khôi phục dữ liệu vẫn còn). Chưa có cờ = vừa mở app -> đăng xuất phiên cũ rồi hiện bảng đăng nhập. */
+      var moi = true; try { moi = sessionStorage.getItem(KLIVE) !== '1'; } catch (e) {}
+      (moi ? auth.signOut().catch(function () {}) : Promise.resolve()).then(function () { lang(); });
+      function lang() {
       auth.onAuthStateChanged(function (u) {
         clearTimeout(timer);
         if (u && !u.isAnonymous) {
@@ -323,6 +328,7 @@
         if (u && u.isAnonymous) { try { auth.signOut(); } catch (e) {} return; } /* bỏ phiên ẩn danh cũ; lần gọi kế (u = null) sẽ hiện bảng đăng nhập */
         if (!entered && !busy) showLogin();
       });
+      }
     }).catch(function (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi ' + (e && e.message)); });
   }
   try { chay(); } catch (e) { console.warn('[acc]', e); vaoNgoaiTuyen('lỗi khởi động'); }
