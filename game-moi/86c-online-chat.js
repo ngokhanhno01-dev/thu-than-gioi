@@ -44,7 +44,7 @@
       '#ol-hc{left:56.5%;top:15.5%;width:18%;height:9.5%;display:flex;align-items:center;font-size:4.6cqw;line-height:1;color:#46e85a;text-shadow:0 .4cqw 0 #04210a,.3cqw 0 0 #04210a,-.3cqw 0 0 #04210a;white-space:nowrap}' +
       '#ol-x{left:83.4%;top:14.4%;width:8.2%;height:10.4%;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '#ol-msgs{left:9.6%;top:30.5%;width:80.8%;height:44%;overflow-y:auto;overscroll-behavior:contain;padding:1cqw 1.5cqw;font-size:4.4cqw;line-height:1.1;word-break:break-word;scrollbar-width:thin;scrollbar-color:#c99a3a transparent}' +
-      '#ol-msgs div{margin:0 0 .6cqw}#ol-msgs .t{color:#d9d9e0;font-size:4.3cqw;margin-right:1.6cqw}#ol-msgs .n{color:#ffd23a}#ol-msgs .me .n{color:#72e4b0}#ol-msgs .sys{color:#b7c6dc;text-align:center}#ol-msgs .tx{color:#fff}' +
+      '#ol-msgs div{margin:0 0 .6cqw}#ol-msgs .t{color:#d9d9e0;font-size:4.3cqw;margin-right:1.6cqw}#ol-msgs .n{color:#ffd23a}#ol-msgs .me .n{color:#72e4b0}#ol-msgs .sys{color:#b7c6dc;text-align:center}#ol-msgs .tx{color:#fff}#ol-msgs .dh{display:inline-block;height:6.2cqw;vertical-align:middle;margin:-1cqw 1.2cqw 0 0}#ol-msgs .dh img{height:100%;width:auto;display:block}' +
       '#ol-form{left:0;top:0;width:100%;height:100%;pointer-events:none}' +
       '#ol-in{position:absolute;left:9.6%;top:79%;width:61.5%;height:9%;margin:0;padding:0 1.5cqw;font:inherit;font-size:4.6cqw;color:#9ff4ff;background:transparent;border:0;outline:none;border-radius:0;pointer-events:auto}#ol-in::placeholder{color:#35c9e8;opacity:.85;font-style:italic}#ol-in:disabled{opacity:.6}' +
       '#ol-send{position:absolute;left:74.4%;top:79%;width:17.6%;height:10%;margin:0;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;color:transparent;font-size:0}#ol-send:disabled{opacity:.5}' +
@@ -162,6 +162,16 @@
     if (open) { unread = 0; badge(); var m = $('ol-msgs'); m.scrollTop = m.scrollHeight; setTimeout(function () { try { $('ol-in').focus(); } catch (e) {} }, 50); }
   }
   function badge() { var f = $('ol-fab'); if (!f) return; f.classList.toggle('has', unread > 0); f.querySelector('b').textContent = unread > 99 ? '99+' : String(unread); }
+  /* danh hiệu đang MẶC (76-admin-danh-hieu.js + 55-trang-bi.js): lấy id để gửi kèm tin; vẽ ảnh trước tên */
+  var DH_OK = /^(admin|vip[1-7]|top[1-3])$/;
+  function dhMac() { try { var tb = window.TTGTB, a = tb && tb.dangMac ? tb.dangMac() : [], i; for (i = 0; i < a.length; i++) if (a[i] && a[i].dh && DH_OK.test(a[i].dh)) return a[i].dh; } catch (e) {} return ''; }
+  function dhHtml(id) {
+    if (!id || !DH_OK.test(id)) return '';
+    var d = null; try { d = window.TTGDH && TTGDH.by(id); } catch (e) {}
+    if (!d) return '';
+    if (d.img) return '<span class="dh" title="' + esc(d.ten) + '"><img src="' + esc(d.img) + '" alt="" draggable="false" onerror="this.parentNode.remove()"></span>';
+    return '<span class="dh" style="color:' + d.col + '">' + esc(d.ic || '') + '</span>';
+  }
   function fmtT(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function tOf(x) { return (+x.t) || (Date.now() + offset); }
   function render(items) {
@@ -171,7 +181,7 @@
     if (!items.length) { m.innerHTML = '<div class="sys">Chưa có tin nhắn mới. Hãy nói lời chào!</div>'; return; }
     items.forEach(function (it) {
       var x = it.x, row = document.createElement('div'); if (me && x.uid === me.uid) row.className = 'me';
-      row.innerHTML = '<span class="t">' + fmtT(tOf(x) - offset) + '</span><span class="n">' + esc(x.name || 'Ẩn danh') + ':</span> <span class="tx">' + esc(x.text || '') + '</span>';
+      row.innerHTML = '<span class="t">' + fmtT(tOf(x) - offset) + '</span><span class="n">' + dhHtml(x.dh) + esc(x.name || 'Ẩn danh') + ':</span> <span class="tx">' + esc(x.text || '') + '</span>';
       m.appendChild(row);
     });
     if (near || (open && firstSnap)) m.scrollTop = m.scrollHeight;
@@ -185,7 +195,7 @@
     /* chat/{uid} = tin MỚI NHẤT của người đó (ghi đè tin cũ); máy này tự giữ danh sách tin nhận được. Chỉ lấy tin từ lúc vào game (giờ máy chủ). */
     var q = rdb.ref('chat').orderByChild('t').startAt(joinAt + offset).limitToLast(CHAT_LIMIT);
     function put(s) {
-      var v = s.val() || {}, x = { uid: s.key, name: v.name, text: v.text, t: v.t };
+      var v = s.val() || {}, x = { uid: s.key, name: v.name, text: v.text, t: v.t, dh: v.dh };
       list = list.filter(function (i) { return !(i.x.uid === x.uid && Math.abs(tOf(i.x) - tOf(x)) < 3000); }); /* cùng người, cách <3 giây = cùng 1 tin (giờ ước tính -> giờ máy chủ) */
       list.push({ x: x }); schedRender(); return x;
     }
@@ -209,9 +219,15 @@
     var now = Date.now(), wait = COOLDOWN_MS - (now - lastSend);
     if (wait > 0) { flash('Chờ ' + Math.ceil(wait / 1000) + ' giây nữa mới gửi được nhé...'); return; }
     lastSend = now; i.value = '';
-    rdb.ref('chat/' + me.uid).set({ name: me.name, text: text, t: SVR() }).catch(function (e) {
+    var dh = dhMac(), msg = { name: me.name, text: text, t: SVR() }, ref = rdb.ref('chat/' + me.uid);
+    if (dh) msg.dh = dh;
+    function loi(e) {
       console.warn('[chat] send', e); i.value = text; lastSend = 0;
       flash(permErr(e) ? 'Không gửi được (gửi quá nhanh hoặc chưa mở luật chat).' : 'Gửi lỗi, thử lại.');
+    }
+    ref.set(msg).catch(function (e) {
+      /* luật RTDB chưa cho trường dh (chưa cập nhật): gửi lại không kèm danh hiệu để tin vẫn đi được */
+      if (dh && permErr(e)) { delete msg.dh; ref.set(msg).catch(loi); } else loi(e);
     });
   }
 

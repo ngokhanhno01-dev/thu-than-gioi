@@ -1,0 +1,8 @@
+THEM VAO LUAT RTDB (Firebase > Realtime Database > Rules): trong "chat" > "$uid", them 1 khoi "dh" NGAY TRUOC "$other":
+
+  "dh": {
+    ".validate": "newData.isString() && newData.val().matches(/^(admin|vip[1-7]|top[1-3])$/)"
+  },
+
+Giu nguyen cac khoi name / text / t / $other. Bam Publish.
+Chua them luat thi chat van chay, chi la tin khong kem danh hieu (game tu gui lai khong co dh).
