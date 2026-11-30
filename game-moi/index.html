@@ -1093,7 +1093,8 @@ function enTag(e){if(e.source==='npc')return 'Boss NPC';return e.source==='main'
    Hiệu ứng có sẵn: 'snow' tuyết rơi | 'mist' sương trôi | 'aurora' cực quang đổi sáng nhẹ | 'twinkle' sao lấp lánh | 'sparkle' tinh thể lóe | 'firefly' hạt sáng/đom đóm bay lơ lửng | 'streak' vệt gió | 'leaf' lá bay | 'spark' tia điện chớp | 'star' sao lấp lánh ngẫu nhiên (nửa trên) | 'bolt' tia sét uốn lượn từ trời đánh xuống (boltX = chỗ sét, tỉ lệ ngang 0..1) | 'glint' ánh lóe chữ thập (theo crystals nếu có). Màu riêng theo vùng: streakRgb, leafRgb, sparkRgb, glintRgb, flyRgb, mistRgb ('r,g,b'). Tọa độ stars/crystals là tỉ lệ 0..1 trên ảnh gốc (x ngang, y dọc). */
 var BGV=document.getElementById('bgv'),BGV2=document.getElementById('bgv2'),bgOn=false,
  BGV_ZONE={},
- BG_FX_ZONE={'tuyet-nguyen':{image:'game-moi/bg-tuyet-nguyen.webp',fit:true,fy:.55,fx:['aurora','twinkle','sparkle','snow'],
+ BG_FX_ZONE={'thap-thi-luyen':{image:'game-moi/bg-thap-thi-luyen.webp',fit:true,fy:.55,fx:[]},/* nền riêng trận Tháp Thí Luyện: chưa có file ảnh thì tự dùng nền vùng như cũ */
+ 'tuyet-nguyen':{image:'game-moi/bg-tuyet-nguyen.webp',fit:true,fy:.55,fx:['aurora','twinkle','sparkle','snow'],
   stars:[[.178,.142],[.255,.185],[.67,.074],[.724,.232],[.88,.109]],
   crystals:[[.06,.9],[.03,.82],[.945,.9],[.97,.84],[.27,.66],[.285,.73],[.745,.68],[.765,.7]]},
  'suong-coc':{image:'game-moi/bg-suong-coc.webp',fit:true,fy:.55,fx:['mist','firefly'],mistY:[.5,.62],mistOpacity:.26},
@@ -1183,7 +1184,7 @@ function bgTick(g){if(!bgOn||g!==bgGen)return;if(document.hidden){bgRaf=0;return
  requestAnimationFrame(function(){bgTick(g);});}
 function bgSync(){
  var t=bgThu(),zone=bgZoneOf(t);/* t.nen = nền ngoại lệ của thú (3 thú khởi đầu), không có thì theo vùng */
- if(SCENE==='tran'&&BATTLE&&BATTLE.enemy&&BATTLE.enemy.zoneSlug)zone=BATTLE.enemy.zoneSlug;/* trận thật: nền theo vùng của quái/thú hoang */
+ if(SCENE==='tran'&&BATTLE&&BATTLE.enemy&&BATTLE.enemy.zoneSlug)zone=BATTLE.enemy.zoneSlug;if(SCENE==='tran'&&BATTLE&&BATTLE.enemy&&BATTLE.enemy.thap&&bgUseImg('thap-thi-luyen'))zone='thap-thi-luyen';/* trận thật: nền theo vùng của quái/thú hoang */
  bgImageOn=!!((SCENE==='sanh'||(SCENE==='tran'&&BATTLE))&&zone&&bgUseImg(zone));
  if(bgImageOn){bgImg=BG_IMGS[zone];bgConf=BG_FX_ZONE[zone];}else{bgImg=null;bgConf=null;bgBase=null;}/* rời sảnh / vùng không có ảnh: thả bộ nhớ nền ảnh, hiệu ứng tự tắt */
  var w=bgWant(),f=w?BGV_ZONE[zone]:'';
