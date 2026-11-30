@@ -41,7 +41,7 @@ var CFG={
   imgThan:'thu-game/than/{slug}-b3-192.png',   /* ảnh boss Thần (bậc 3) trong 3 ô vuông tầng 19 */
   hud:{rong:0.42,max:400,tuTat:2000},   /* bảng thưởng sau mỗi trận thắng: hiện GIỮA màn hình, bề ngang = rong x bề ngang màn hình (tối đa max px); chạm là tắt, không chạm thì tự tắt sau tuTat ms */
   /* CHỈ SỐ boss Thần trong Tháp (người dùng chốt 29/11): Lv 270, Rank SR, V3, tính như một thú thường (KHÔNG nhân hệ số boss, KHÔNG dùng máu 2 triệu của boss ngoài bản đồ) */
-  than:{lv:270,tien:3,bac:'SR',hs:{hp:20,tc:1,pt:1,td:1}},   /* hs = hệ số nhân thêm lên chỉ số Lv270/SR/V3 (30/11: thú V3 SR tái sinh 5 + shiny/prismatic đánh 1 phát chết nên nhân máu x20 để đánh được vài chục lượt). Boss yếu/mạnh thì chỉnh số này */
+  than:{lv:270,tien:3,bac:'SR',hs:{hp:20,tc:1,pt:1,td:1},hpCo:1000000},   /* hs = hệ số nhân thêm lên chỉ số Lv270/SR/V3 (30/11: thú V3 SR tái sinh 5 + shiny/prismatic đánh 1 phát chết nên nhân máu x20 để đánh được vài chục lượt). Boss yếu/mạnh thì chỉnh số này */
   roiSach:2,                    /* % rơi Sách kỹ năng của chính boss (mọi boss trong Tháp: boss tầng 1-18 và 3 boss Thần tầng 19), nhân may mắn x(1+mm/100) tối đa x3 như các rơi khác. Chốt 29/11: 2% */
   thanZ:{th1:17,th2:18,th3:19},   /* boss Thần -> khóa bộ item (giống THAN_Z trong 75-tien-hoa-thu.js), chỉ để liệt kê tỉ lệ ở bảng xác nhận */
   capThan:270,                  /* cấp boss Thần, chỉ để hiện ở bảng xác nhận */
@@ -161,7 +161,7 @@ function vaoTran(){   /* dựng địch trận R.i rồi vào trận. Trả true
   var pre=H.prep(null,d.than?{than:d.id,thap:{z:CFG.zThan,id:d.id,boss:true}}:{thap:{z:R.k-1,id:d.id,boss:d.boss}});if(!pre)return false;
   if(!pre.enemy||!pre.enemy.thap){toast('Tháp: không dựng được địch tầng này');return false;}
   if(d.than&&root.TTGCS){var tc=CFG.than,e=pre.enemy;e.lv=tc.lv;e.tien=tc.tien;e.variant='V'+tc.tien;e.bac=tc.bac;e.hienBac=true;if((!e.kn||!e.kn[0])&&TTGCS.sachBoss){var sk=TTGCS.sachBoss(e.id);if(sk)e.kn=[sk];}   /* đảm bảo mỗi boss Thần mang ĐÚNG kỹ năng của nó (Tinh Hà Vẫn Lạc / Thời Gian Tỉnh Lặng / Thái Cực Đồ), giống ngoài bản đồ */
-    e.stats=TTGCS.tinh({id:e.id,lv:tc.lv,tien:tc.tien,bac:tc.bac,boss:false,vung:e.vung},{mod:TTGCS.sachMod?TTGCS.sachMod(e):[]});['hp','tc','pt','td'].forEach(function(k){e.stats[k]=Math.max(1,Math.round(e.stats[k]*((tc.hs&&tc.hs[k])||1)));});}   /* tầng 19: chỉ số boss Thần = Lv270 / SR / V3 như thú thường */
+    e.stats=TTGCS.tinh({id:e.id,lv:tc.lv,tien:tc.tien,bac:tc.bac,boss:false,vung:e.vung},{mod:TTGCS.sachMod?TTGCS.sachMod(e):[]});['hp','tc','pt','td'].forEach(function(k){e.stats[k]=Math.max(1,Math.round(e.stats[k]*((tc.hs&&tc.hs[k])||1)));});if(tc.hpCo)e.stats.hp=tc.hpCo;}   /* tầng 19: chỉ số boss Thần = Lv270 / SR / V3 như thú thường */
   return H.battle(pre)===true;}
 function bat(k){
   if(R)return;
