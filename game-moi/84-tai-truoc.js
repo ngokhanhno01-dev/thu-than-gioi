@@ -6,7 +6,7 @@
    - Xong (hoặc bỏ qua) thì nạp 85-video-gioi-thieu.js. File này do 51-thu-moi.js nạp. Cập nhật danh sách: python3 tools/gen-tai-truoc.py. */
 (function () {
   if (window.TTGDATA || window.TTG_BLOCK || !document.getElementById('tb-scene')) return;
-  var CFG = { manifest: 'game-moi/tai-truoc.json', cache: 'ttg-moi-data', idx: '__ttg_index__', song: 6, thu: 3 };
+  var CFG = { manifest: 'game-moi/tai-truoc.json', cache: 'ttg-moi-data', idx: '__ttg_index__', song: 12, thu: 3 };
   var API = window.TTGDATA = { cfg: CFG, done: false };
   var introLoaded = false;
   function intro() {
@@ -16,7 +16,7 @@
   if (!window.caches || !window.fetch || location.protocol === 'file:') { intro(); return; }
 
   var U = function (p) { return new URL(p, document.baseURI).href; };
-  var cache = null, idx = {}, todo = [], total = 0, got = 0, nTotal = 0, nDone = 0, failed = [], stopped = false, ui = null, running = 0, started = false;
+  var t0 = Date.now(), cache = null, idx = {}, todo = [], total = 0, got = 0, nTotal = 0, nDone = 0, failed = [], stopped = false, ui = null, running = 0, started = false;
   function fmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 1.05e8 ? 0 : 1) + ' MB' : Math.ceil(b / 1024) + ' KB'; }
 
   function saveIdx() {
@@ -35,7 +35,7 @@
     document.head.appendChild(css);
     var el = document.createElement('div'); el.id = 'ttg-data';
     el.innerHTML = '<div class="bx"><div class="t">Đang tải dữ liệu game</div><div class="s" id="td-s">Đang chuẩn bị…</div><div class="bar"><i id="td-f"></i></div><div class="pc" id="td-p">0%</div>' +
-      '<div class="s">Lần đầu tải hơi lâu, nên dùng Wi-Fi. Các lần sau mở game gần như ngay.</div><div class="err" id="td-e"></div>' +
+      '<div class="s">Lần đầu tải hơi lâu, nên dùng Wi-Fi. Các lần sau mở game không cần tải lại.</div><div class="err" id="td-e"></div>' +
       '<button type="button" class="bt" id="td-r">Thử lại</button><button type="button" class="bt sec" id="td-k">Bỏ qua</button></div>';
     document.body.appendChild(el);
     ui = { el: el, f: el.querySelector('#td-f'), p: el.querySelector('#td-p'), s: el.querySelector('#td-s'), e: el.querySelector('#td-e'), r: el.querySelector('#td-r'), k: el.querySelector('#td-k'), css: css };
@@ -45,7 +45,8 @@
   }
   function paint() {
     if (!ui) return; var p = total ? Math.min(100, got / total * 100) : 0;
-    ui.f.style.width = p + '%'; ui.p.textContent = Math.floor(p) + '%'; ui.s.textContent = fmt(got) + ' / ' + fmt(total) + ' · ' + nDone + '/' + nTotal + ' tệp';
+    var sec = Math.max(1, (Date.now() - t0) / 1000), sp = got / sec, left = sp > 1 ? Math.ceil((total - got) / sp) : 0;
+    ui.f.style.width = p + '%'; ui.p.textContent = Math.floor(p) + '%'; ui.s.textContent = fmt(got) + ' / ' + fmt(total) + ' · ' + nDone + '/' + nTotal + ' tệp' + (got > 2e6 ? ' · ' + fmt(sp) + '/s · còn ~' + (left >= 60 ? Math.ceil(left / 60) + ' phút' : left + ' giây') : '');
   }
   function finish() {
     if (ui) { var u = ui; ui = null; u.el.className = 'out'; setTimeout(function () { if (u.el.parentNode) u.el.parentNode.removeChild(u.el); if (u.css.parentNode) u.css.parentNode.removeChild(u.css); }, 600); }
@@ -53,7 +54,7 @@
   }
   function one(it, att) {   /* it = [path,size,hash] */
     var url = U(it[0]), mine = 0;
-    return fetch(url, { cache: 'reload' }).then(function (res) {
+    return fetch(url, { cache: 'reload', headers: { 'X-TTG-Preload': '1' } }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var ct = res.headers.get('Content-Type') || '', rd = res.body && res.body.getReader ? res.body.getReader() : null;
       if (!rd) return res.blob().then(function (b) { got += b.size; mine += b.size; paint(); return [b, ct]; });
@@ -95,6 +96,7 @@
       return Promise.all(del);
     }).then(function () {
       nTotal = todo.length; todo.forEach(function (f) { total += f[1]; });
+      todo.sort(function (a, b) { return b[1] - a[1]; });   /* tệp to tải trước, tránh video lớn chạy một mình ở cuối */
       if (!nTotal) { finish(); return; }
       build(); started = true;
       var est = navigator.storage && navigator.storage.estimate ? navigator.storage.estimate() : Promise.resolve(null);
