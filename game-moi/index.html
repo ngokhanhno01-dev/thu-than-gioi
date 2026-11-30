@@ -365,7 +365,7 @@ function tlBoom(s0){if(st!==s0||!BATTLE)return;var tl=st.tl;if(!tl||!tl.on)retur
  if(tcBlock(tg,n)){tl.dmg=0;tl.crit=false;return;}   /* mục tiêu đang giữ Thái Cực Đồ: chặn cả cú nổ */
  knHurt(tg,d,n,'#ffd24a');if(cr)st.fx.push({x:px(tg),y:gyW(tg)-165,t:n,s:'Chí mạng!',c:'#ff7a3a'});lsChk(by,d,n);}
 function tlTurn(){var x=(st.tlX||0)+(st.tcX||0);st.tlX=0;st.tcX=0;return T_DON+x;}   /* đòn cuối kéo dài thêm: đòn trúng + dồn lực + nổ */
-function tlGeo(tl){var tg=tl.tgt;return{x0:I.l,y0:0,w:W-I.l-I.r,h:TH(),tx:px(tg),ty:gyW(tg)-70,gy:gyW(tg),hy:headY(tg)};}
+function tlGeo(tl){var tg=tl.tgt,o9=DRAWI,tx;DRAWI=(tl.by==='en'&&tg==='me')?(tl.tbi||0):0;try{tx=px(tg);}finally{DRAWI=o9;}return{x0:I.l,y0:0,w:W-I.l-I.r,h:TH(),tx:tx,ty:gyW(tg)-70,gy:gyW(tg),hy:headY(tg)};}   /* nạn nhân Tỉnh Lặng của boss có thể là bot: vẽ đúng chỗ bot đứng */
 function tlUnder(ts){var tl=st&&st.tl;if(!tl||!window.TTGThoiGian)return;try{TTGThoiGian.under(ctx,st,ts,tlGeo(tl));}catch(e){window.__fxBossErr='tl-under: '+(e&&e.message||e);}}
 function tlOver(ts){var tl=st&&st.tl;if(!tl||!window.TTGThoiGian)return;try{TTGThoiGian.over(ctx,st,ts,tlGeo(tl));if(TTGThoiGian.done(tl,ts))st.tl=null;}catch(e){window.__fxBossErr='tl-over: '+(e&&e.message||e);}}
 /* THÁI CỰC ĐỒ (sách Thái Cực Đồ, k.thaiCuc={hits,pct,last}; hình: 60g-fx-thai-cuc.js). Trạng thái st.tcd[bên dùng]={by,k,on,left,need,t0,shots:[{i,t0,tb,last,dmg,crit}]}.
@@ -832,7 +832,7 @@ function gaugeStep(now){
    if(bq[0].p>=mp-1e-9){st.grp=bq.filter(function(x){return Math.abs(x.p-bq[0].p)<=1e-9;}).map(function(x){return x.i;});return 'bot';}}}
  if(!rm&&!re)return null;if(rm!==re)return rm?'me':'en';
  var om=(g.me-1)*ivm,oe=(g.en-1)*ive;
- if(st.run.w&&!(st.stun>0||st.stunEn>0)&&(st.hoa||0)<HOA_MAX&&Math.abs(om-oe)<=CLASH_MS)return 'both';   /* 2 thanh đầy cùng 1 lượt (sai lệch <= CLASH_MS): ĐỐI KHÁNG, trừ lượt mở màn */
+ if(!TM()&&st.run.w&&!(st.stun>0||st.stunEn>0)&&(st.hoa||0)<HOA_MAX&&Math.abs(om-oe)<=CLASH_MS)return 'both';   /* 2 thanh đầy cùng 1 lượt (sai lệch <= CLASH_MS): ĐỐI KHÁNG, trừ lượt mở màn */
  if(Math.abs(om-oe)>1e-6)return om>oe?'me':'en';
  if(ivm!==ive)return ivm<ive?'me':'en';
  return st.run.w==='me'?'en':(st.run.w==='en'?'me':(st.rnd()<.5?'me':'en'));}
@@ -872,7 +872,7 @@ function ctxOut(){var i=CTXI,B=st.bt.a[i],k,was=B.hp;B.hp=Math.max(0,st.me);B.sh
  CTXI=0;CTXR=null;if(was>0&&B.hp<=0)botTxt(i,26,'Gục!','#cfd6e6');}
 function dmgAdd(i,d){if(!st.dmg)st.dmg=[0,0,0,0,0];st.dmg[i]=(st.dmg[i]||0)+d;}
 function dmgFlush(){if(!st||!BATTLE)return;if(st.lastEn==null)st.lastEn=st.en;var d=st.lastEn-st.en;if(d>0)dmgAdd(CTXI||0,d);st.lastEn=st.en;}   /* sát thương lên boss ngoài ngữ cảnh bot = của thú bạn */
-function inCtx(i,fn){if(CTXI||!ctxIn(i))return fn();dmgFlush();var e0=st.en;try{return fn();}finally{var d=e0-st.en;if(d>0)dmgAdd(i,d);st.lastEn=st.en;ctxOut();}}   /* sát thương lên boss trong ngữ cảnh bot i = của bot i (kể cả Phản đòn từ khiên bot) */
+function inCtx(i,fn){if(CTXI)return fn();dmgFlush();if(!ctxIn(i))return fn();var e0=st.en;try{return fn();}finally{var d=e0-st.en;if(d>0)dmgAdd(i,d);st.lastEn=st.en;ctxOut();}}   /* sát thương lên boss trong ngữ cảnh bot i = của bot i (kể cả Phản đòn từ khiên bot) */
 (function(){var o=window.setTimeout.bind(window);window.setTimeout=function(f,t){var ci=CTXI,s1=st;if(!ci||typeof f!=='function')return o.apply(window,arguments);var a=[].slice.call(arguments,2);return o(function(){if(st!==s1||CTXI)return f.apply(null,a);inCtx(ci,function(){f.apply(null,a);});},t);};})();   /* hẹn giờ tạo trong ngữ cảnh bot -> chạy lại trong ngữ cảnh bot đó */
 function botsAlive(){if(!st||!TM())return false;var b=btS(),i;if(!b)return false;for(i=1;i<5;i++)if(b.a[i]&&b.a[i].hp>0)return true;return false;}
 function meOut(){if(CTXI)return false;return st.me<=0&&!botsAlive();}   /* thua thật: thú bạn gục và không còn bot nào sống */
