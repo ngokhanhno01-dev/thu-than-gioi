@@ -15,7 +15,7 @@
   var KOWNER = 'ttg_acc_owner', KSYNC = 'ttg_sync_', KRESTORED = 'ttg_restored', KSTARTER = 'ttg_moi_starter_v1';
   var DEV = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   var db = null, uid = '', ref = null, unsub = null, timer = 0;
-  var knownT = 0, lastHash = '', pushAt = 0, canPush = false, locked = false, restoring = false, pushing = false, warnOn = false, started = false;
+  var knownT = 0, lastHash = '', pushAt = 0, canPush = false, locked = false, restoring = false, pushing = false, warnOn = false, started = false, claimed = false, kicked = false;
 
   /* ---------- tiện ích ---------- */
   function $(id) { return document.getElementById(id); }
@@ -56,8 +56,9 @@
     var s = document.createElement('style'); s.id = 'ttg-luu-css';
     s.textContent =
       '#ttg-luu-warn{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:2147483000;display:none;max-width:90vw;padding:4px 10px;font:18px "VT323",monospace;color:#f5edcf;background:#5a2a24;border:2px solid #ff8a7a;box-shadow:0 2px 0 #040a0e;text-align:center}' +
-      '#ttg-luu-btn{position:fixed;left:22vw;top:1vh;z-index:2147482000;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-      '#ttg-luu-btn img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}#ttg-luu-btn:active{transform:scale(.94)}' +
+      '#ttg-luu-bar{position:fixed;left:0;top:0;z-index:2147482000;display:none;flex-direction:row-reverse;align-items:center;gap:3px;transform:translate(-100%,-50%);pointer-events:none}' +
+      '#ttg-luu-bar .ib{pointer-events:auto;flex:none;width:var(--sz,36px);height:var(--sz,36px);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '#ttg-luu-bar .ib img{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}#ttg-luu-bar .ib:active{transform:scale(.92)}' +
       '#ttg-luu-off{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;background:rgba(4,10,14,.94);font-family:"VT323",monospace;color:#f5edcf;text-align:center}' +
       '#ttg-luu-off .t{font-size:30px;color:#ff8a7a}#ttg-luu-off .s{font-size:20px;color:#b7bda9;margin-top:8px}' +
       '#ttg-luu{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;background:rgba(4,10,14,.88);padding:12px;box-sizing:border-box;font-family:"VT323",monospace}' +
@@ -143,10 +144,23 @@
       '<button id="luu-r">Tải bản mới nhất</button>');
     $('luu-r').onclick = function () { if (moi && moi.keys) khoiPhuc(moi); else { try { location.reload(); } catch (e) {} } };
   }
+  /* MỘT PHIÊN DUY NHẤT: đăng nhập xong ghi saves/{uid}.sess = {dev}. Máy khác đăng nhập sau sẽ ghi đè sess => máy cũ thấy dev khác (sau khi chính nó đã ghi xong) => bị đăng xuất về màn hình đăng nhập.
+     Máy cũ KHÔNG đẩy dữ liệu lên nữa (tránh ghi đè bản của máy mới); dữ liệu trên máy cũ bị xóa như khi đăng xuất. Ghi bằng mergeFields ['sess'] nên không đụng `moi`. */
+  function chiemPhien() { return ref.set({ sess: { dev: DEV, t: Date.now() } }, { mergeFields: ['sess'] }).then(function () { claimed = true; }); }
+  function biDa() {
+    if (kicked) return; kicked = true; locked = true; restoring = true; clearInterval(timer);
+    try { if (unsub) unsub(); } catch (e) {}
+    var lam = function () { if (lam.x) return; lam.x = 1; xoaMay(); lsDel(KOWNER); lsDel(KSYNC + uid); if (window.TTGACC) TTGACC.signOut(); else { try { location.reload(); } catch (e) {} } };
+    bang('<div class="t">Bị đăng xuất</div><div class="s">Tài khoản này vừa đăng nhập ở thiết bị khác nên máy này đã bị thoát.</div><button class="alt" id="luu-k">Về màn hình đăng nhập</button>');
+    $('luu-k').onclick = lam; setTimeout(lam, 3000);
+  }
   function theoDoi() {
     if (unsub) { try { unsub(); } catch (e) {} }
     unsub = ref.onSnapshot(function (sn) {
-      if (!sn.exists || sn.metadata.hasPendingWrites) return;
+      if (sn.metadata.hasPendingWrites) return;
+      var ss = sn.exists && sn.data() && sn.data().sess;
+      if (claimed && ss && ss.dev && ss.dev !== DEV) { biDa(); return; }
+      if (!sn.exists) return;
       var m = sn.data() && sn.data().moi;
       if (m && m.dev !== DEV && num(m.t) > knownT) khoaTab(m);
     }, function (e) { console.warn('[luu] theo dõi lỗi', e); });
@@ -203,11 +217,24 @@
       });
     };
   }
+  /* Thanh nút nhỏ nằm ngay bên TRÁI vòng EXP (index.html drawExp xuất window.TTGEXPPOS = {x: mép trái họa tiết EXP, y: tâm vòng, s: tỉ lệ khung, k: px CSS/px logic, at}).
+     Nút mới thêm sau này: append thêm .ib vào #ttg-luu-bar (row-reverse => nút mới nằm tiếp về bên trái). Không vẽ ở trận (drawExp không chạy -> TTGEXPPOS cũ -> ẩn). */
+  function viTri() {
+    var bar = $('ttg-luu-bar'); if (!bar) return;
+    var p = window.TTGEXPPOS, cv = $('g');
+    if (!p || !cv || performance.now() - p.at > 400) { if (bar.style.display !== 'none') bar.style.display = 'none'; return; }
+    var r = cv.getBoundingClientRect(), sz = Math.max(26, Math.min(42, Math.round(p.s * 140 * p.k)));
+    bar.style.setProperty('--sz', sz + 'px');
+    bar.style.left = Math.round(r.left + p.x * p.k - 4) + 'px'; bar.style.top = Math.round(r.top + p.y * p.k) + 'px';
+    if (bar.style.display !== 'flex') bar.style.display = 'flex';
+  }
   function ganNut() {
     css();
-    if ($('ttg-luu-btn')) return;
-    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<img alt="Tài khoản" src="game-moi/tai-khoan/icon.webp?v=1">';
-    b.onclick = moBang; document.body.appendChild(b);
+    if ($('ttg-luu-bar')) return;
+    var bar = document.createElement('div'); bar.id = 'ttg-luu-bar';
+    var b = document.createElement('button'); b.id = 'ttg-luu-btn'; b.className = 'ib'; b.type = 'button'; b.title = 'Tài khoản'; b.innerHTML = '<img alt="Tài khoản" src="game-moi/tai-khoan/icon.webp?v=1">';
+    b.onclick = moBang; bar.appendChild(b); document.body.appendChild(bar);
+    setInterval(viTri, 100); viTri();
   }
 
   /* ---------- giám sát mạng khi đang chơi: game online, mất mạng thì khóa màn hình tới khi có mạng lại ---------- */
@@ -272,7 +299,7 @@
     }
 
     /* 2) so với đám mây */
-    return timeout(ref.get(), GET_TIMEOUT).then(function (sn) {
+    return timeout(chiemPhien(), GET_TIMEOUT).then(function () { return timeout(ref.get(), GET_TIMEOUT); }).then(function (sn) {
       var cloud = sn.exists && sn.data() ? sn.data().moi : null, meta = docMeta(), has = soKhoa(local) > 0;
       local = docKhoa();
       var hl = bam(local);
