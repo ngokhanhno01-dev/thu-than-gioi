@@ -110,7 +110,7 @@
       return false;
     });
   }
-  function luuNgay() { return push(true).then(function (ok) { if (ok) toast('Đã lưu lên đám mây'); return ok; }); }
+  function luuNgay() { return push(true); }
 
   /* ---------- khôi phục (ghi localStorage rồi reload ĐÚNG 1 lần) ---------- */
   function khoiPhuc(moi) {
@@ -154,40 +154,7 @@
     }, function (e) { console.warn('[luu] theo dõi lỗi', e); });
   }
 
-  /* ---------- xuất / nhập / xóa / đăng xuất ---------- */
-  function xuatFile() {
-    try {
-      var o = { game: 'ttg-moi', v: 1, t: Date.now(), ver: VER, keys: docKhoa() };
-      var blob = new Blob([JSON.stringify(o)], { type: 'application/json' }), a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      var n = (window.TTGACC && TTGACC.nick || 'luu').replace(/[^\w\-]+/g, '_');
-      a.download = 'ttg-moi-' + n + '-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
-      tb('Đã xuất file.', true);
-    } catch (e) { tb('Không xuất được file.'); }
-  }
-  function nhapFile() {
-    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
-    inp.onchange = function () {
-      var f = inp.files && inp.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () {
-        var o = null; try { o = JSON.parse(String(r.result)); } catch (e) {}
-        if (!o || o.game !== 'ttg-moi' || !o.keys || typeof o.keys !== 'object' || !soKhoa(o.keys)) { tb('File không đúng định dạng.'); return; }
-        if (!confirm('Nhập file sẽ THAY THẾ toàn bộ tiến trình hiện tại bằng bản trong file (' + new Date(num(o.t)).toLocaleString('vi-VN') + '). Tiếp tục?')) return;
-        restoring = true;
-        var cu = docKhoa(), k; for (k in cu) lsDel(k);
-        for (k in o.keys) if (laKhoaDongBo(k) && typeof o.keys[k] === 'string') lsSet(k, o.keys[k]);
-        lsSet(KOWNER, uid);
-        /* bản vừa nhập là "đổi trên máy": giữ meta cũ (h khác) để lần mở sau/đẩy kế tiếp lên đám mây; ép đẩy ngay trước khi nạp lại */
-        restoring = false; lastHash = lastHash || '';
-        push(true).then(function () { try { location.reload(); } catch (e) {} });
-      };
-      r.readAsText(f);
-    };
-    inp.click();
-  }
+  /* ---------- xóa / đăng xuất (đã bỏ Lưu ngay, Xuất file, Nhập file: game tự lưu) ---------- */
   function xoaDuLieu() {
     if (!confirm('XÓA toàn bộ tiến trình của tài khoản này (cả trên máy và trên đám mây)? Không thể hoàn tác.')) return;
     if (!confirm('Chắc chắn xóa? Đây là lần xác nhận cuối.')) return;
@@ -212,12 +179,9 @@
   /* ---------- nút Tài khoản ---------- */
   function moBang() {
     var a = window.TTGACC || {}, off = !canPush;
-    bang('<div class="t">Tài khoản</div><div class="s">' + (a.nick || '') + (off ? '<br>(chưa đồng bộ đám mây)' : '') + '</div><div class="m" id="luu-m"></div>' +
-      '<button id="luu-s">Lưu ngay</button><button class="alt" id="luu-x">Xuất file</button><button class="alt" id="luu-i">Nhập file</button>' +
+    bang('<div class="t">Tài khoản</div><div class="s">' + (a.nick || '') + '<br>' + (off ? '(chưa đồng bộ đám mây)' : 'Game tự động lưu') + '</div><div class="m" id="luu-m"></div>' +
       '<button class="dim" id="luu-o">Đăng xuất</button><button class="bad" id="luu-d">Xóa dữ liệu</button><button class="dim" id="luu-z">Đóng</button>');
-    $('luu-s').onclick = function () { tb('Đang lưu...', true); luuNgay().then(function (ok) { tb(ok ? 'Đã lưu lên đám mây.' : (canPush ? 'Chưa lưu được, sẽ thử lại.' : 'Chưa đăng nhập đám mây.'), ok); }); };
-    $('luu-x').onclick = xuatFile; $('luu-i').onclick = nhapFile; $('luu-o').onclick = dangXuat; $('luu-d').onclick = xoaDuLieu;
-    $('luu-z').onclick = dongBang;
+    $('luu-o').onclick = dangXuat; $('luu-d').onclick = xoaDuLieu; $('luu-z').onclick = dongBang;
   }
   function ganNut() {
     css();
@@ -299,5 +263,5 @@
     });
   }
 
-  window.TTGLUU = { vao: vao, luuNgay: luuNgay, moBang: moBang, xuatFile: xuatFile, nhapFile: nhapFile, khoa: laKhoaDongBo, ver: VER };
+  window.TTGLUU = { vao: vao, luuNgay: luuNgay, moBang: moBang, khoa: laKhoaDongBo, ver: VER };
 })();
