@@ -1,0 +1,15 @@
+{
+  "appId": "app.thuthangioi.game",
+  "appName": "Thú Thần Giới",
+  "webDir": "www",
+  "backgroundColor": "#0b1020",
+  "appendUserAgent": "TTGApp/1",
+  "server": {
+    "url": "https://thu-than-gioi.vercel.app/game-moi/index.html?from=app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

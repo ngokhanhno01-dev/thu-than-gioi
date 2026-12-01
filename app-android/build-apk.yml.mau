@@ -1,0 +1,39 @@
+# Tự build app Android (APK) của Thú Thần Giới. Chạy khi sửa thư mục app-android/ hoặc bấm tay: Actions -> "Build APK" -> Run workflow.
+# Kết quả: file ttg.apk ở mục Releases (thẻ apk-moi, luôn là bản mới nhất) và ở "Artifacts" của lần chạy.
+name: Build APK
+on:
+  push:
+    branches: [demo-thu-moi]
+    paths: ['app-android/**', '.github/workflows/build-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: Cài gói + đồng bộ Capacitor
+        working-directory: app-android
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Build APK (debug, cài thẳng được)
+        working-directory: app-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Đổi tên file
+        run: cp app-android/android/app/build/outputs/apk/debug/app-debug.apk ttg.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: ttg-apk, path: ttg.apk }
+      - name: Đăng lên Releases (thẻ apk-moi)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view apk-moi >/dev/null 2>&1 || gh release create apk-moi --title "Thú Thần Giới (Android)" --notes "Bản app Android mới nhất. Tải ttg.apk, cài, mở." --prerelease
+          gh release upload apk-moi ttg.apk --clobber
