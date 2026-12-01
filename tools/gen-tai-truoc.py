@@ -4,7 +4,7 @@ Chạy lại mỗi khi thêm/sửa/xóa ảnh, video hay âm thanh:  python3 too
 Mỗi mục: [đường dẫn từ thư mục gốc repo, kích thước byte, 8 ký tự đầu mã git của file]. Mã đổi -> máy người chơi tự tải lại đúng file đó."""
 import json, os, subprocess, sys
 EXT = {'.png', '.webp', '.jpg', '.jpeg', '.gif', '.svg', '.mp4', '.webm', '.ogg', '.mp3', '.m4a', '.wav', '.woff2', '.woff', '.ttf'}
-SKIP = ('tools/', 'scripts/', '.github/')
+SKIP = ('tools/', 'scripts/', '.github/', 'app-android/')   # app-android bị .vercelignore loại khỏi deploy -> tải 404
 root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip()
 os.chdir(root)
 out = subprocess.check_output(['git', 'ls-files', '-s'], text=True)
