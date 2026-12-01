@@ -1,4 +1,6 @@
-# THIẾT KẾ TRẬN ĐỘI ONLINE (Bước 0 — khảo sát, chưa sửa code)
+# THIẾT KẾ TRẬN ĐỘI ONLINE
+
+> **ĐỌC TRƯỚC: mục 10 ở cuối file = trạng thái cuối sau Bước 1–9 (giao thức, hằng số, luật vé/AFK, checklist test, giới hạn).** Các mục 1–9 là khảo sát Bước 0, vẫn đúng về cách dữ liệu hình ảnh được lấy từ `st`.
 
 Nguồn đọc: `game-moi/index.html` (nhánh `demo-thu-moi`, 1456 dòng) và `game-moi/118-thap-thi-luyen.js` (704 dòng).
 Ghi chú: mục nào ghi **[CHƯA ĐỌC]** là file/hàm ngoài hai file trên, cần xác minh ở bước tương ứng. Chưa chạy thử gì.
@@ -170,3 +172,75 @@ Bước 2–3 chỉ ĐỌC `st`/`btS()` và gắn cờ `_e` lên mục hiệu �
 - **Thưởng khách**: nhận `end` thắng + đã trừ vé → `guestThuong` gọi `thuong(d,enemy,eb,T)` (tham số T mới: bảng cộng dồn riêng, không đụng `R`, không hiện bảng của chủ) với địch trong setup và thú/chỉ số THẬT của khách (`snapMinh`); khóa `m.tg` mỗi phòng nên không nhận hai lần. Sau khi thoát gương hiện bảng "Đã hạ <boss>!" (bảng sát thương + phần thưởng), OK → về bảng đội. Thua: không thưởng (vé vẫn mất, giống chủ).
 - Chưa làm: khóa chống nhận thưởng lại nếu tải lại trang giữa chừng (khóa chỉ trong bộ nhớ); chủ chưa kiểm tra vé của khách trước khi bấm Vào trận; thưởng khách dùng may mắn (`mm`) của chính khách.
 - Chưa chạy thử trong game thật (chỉ `node --check`).
+
+
+---
+
+## 10. TRẠNG THÁI CUỐI (sau Bước 9 · `?v=51`, cache SW `v107`) — CHƯA CHẠY THỬ TRÊN THIẾT BỊ THẬT
+
+### 10.1 Kiến trúc
+Chủ nhóm (host) chạy engine, là nguồn sự thật. Khách chỉ XEM ở "chế độ gương" (`st.mirror=true`, `TTGMIR` trong index.html) và tự nhận thưởng ở máy mình. Mọi thứ nằm trong `game-moi/118-thap-thi-luyen.js` (module ROOM/MIR/đội) và `game-moi/index.html` (`roomSnap`, `roomEv`, `mirStep`, TTGMIR). Trận thường 1 đấu 1 không đổi: mọi nhánh mới bọc `TM()` / `st.mirror` / `st.room` / `R.doi`.
+
+### 10.2 Firebase RTDB (luật hiện hành: `RTDB_RULES_V6.json`)
+- `thapPres/{uid}` = `{name,t}` — presence + nhịp sống 30s (ghi lại khi nối mạng; tab ẩn thì không ghi).
+- `thapMsg/{toUid}/{pushId}` — hộp thư; thư cũ quá 90s bị bỏ. Trường cho phép: `from,to,k,ts,ten,why,snapS,rid,bten,bid,thang,busy,afk,ok,sl` (V6 chặn trường lạ, `from` phải = uid người gửi, `snapS` ≤ 12000 ký tự).
+- `thapRoom/{hostUid}` = `{rid,t,setup,snap,end,ev/{id}:{t,d}}` — setup/snap/end/d là CHUỖI JSON (setup ≤ 40000, snap ≤ 4000, end ≤ 4000, d ≤ 8000).
+
+### 10.3 Tin nhắn (`k`)
+`who/here` (danh sách online) · `inv` (mời) · `acc` (khách đồng ý, kèm `snapS` = JSON gói thú) · `no` (từ chối, kèm `why`) · `leave` · `kick` (kèm `afk:1` nếu do AFK) · `disband` · `team` (chủ gửi bảng 5 ô cho khách xem) · `vq/vr` (chủ hỏi/khách trả lời còn vé không, `ok:1/0`) · `start` (kèm `rid` phòng) · `end` (`thang`).
+
+### 10.4 Luồng
+1. **Mời → vào đội:** chủ mời (ghi `INVD[uid]`); khách bấm Đồng ý → phải còn vé (`veTong()>=1`) và có thú ra trận → gửi `acc`. Chủ chỉ nhận `acc` từ người đã mời ≤ 3 phút, rồi `kiemSnap()` (Bước 8). Sai → `no` + toast, khách tự bỏ trạng thái "đã vào đội".
+2. **Bắt đầu:** chủ bấm "Vào trận" → gửi `vq` cho mọi khách, chờ ≤ 3s. Ai hết vé: toast "Người chơi X đã hết vé nên không thể bắt đầu trận đấu."; không trả lời: "không phản hồi". Đủ vé → `bat19`: mở phòng `thapRoom`, gửi `start{rid}`, chủ trừ 1 vé, mỗi khách tự trừ 1 vé khi vào cảnh gương (hết vé đúng lúc này = rời đội, không xem).
+3. **Trong trận:** chủ ghi `snap` (≤ 1 lần/110ms, dạng delta `{q,b,'~'}`, bản đầy đủ `{q,f}` mỗi 2s hoặc khi mở lại phòng) và `ev` (theo lô 200ms). Khách áp snap sau `MIR_SNAPD=250ms`, dựng lại `ev` đúng giờ khách với `MIR_DELAY=400ms`.
+4. **Hết trận:** chủ ghi `end{thang,hoa,afk[],dmg[]}`, phòng tự đóng sau 8s. Thắng: khách (trừ AFK) tự chạy `thuong()` ở máy mình (không dựa sát thương, khóa theo phòng để không nhận hai lần). Khách về bảng Lập đội (ở lại đội).
+5. **Rớt mạng khách:** chủ đọc `thapPres` mỗi 30s; mất/quá cũ (>75s) 3 lần liên tiếp = AFK → thú vẫn đánh như bot, KHÔNG thưởng, hết trận chủ gửi `kick{afk:1}` và xóa ô.
+6. **Rớt mạng chủ (tab còn mở):** trận vẫn chạy ở máy chủ; nối lại mạng thì `phongNoiLai` dựng lại phòng cũ (đúng `rid`/`setup`), kiểm tra lại sau 4s. Khách thấy phòng mất → chờ 3×30s; quá hạn thì thoát cảnh gương, hoàn 1 vé.
+7. **Chủ đóng/ẩn tab:** CHƯA hỗ trợ (engine chạy trong tab chủ; vòng lặp tự dừng khi `document.hidden`). Hiện = như rớt mạng quá hạn (khách thoát, hoàn vé).
+
+### 10.5 Hằng số cần biết (chỉnh ở đâu)
+`RC` (118): `nhip 50, snapMs 100, keyMs 2000, evMs 200, giuSauEnd 8000`. `KS` (118): hệ số chống gian lận (`kHeSo 4, kCong 200, kRaDo 20, pctMax 500, mmMax 5000`). `MIR_DELAY 400, MIR_SNAPD 250` (index.html). Đo băng thông: `TTGDOI.room.stat()` hoặc `window.TTG_PHONG_DEBUG=1` (tự in 10s/lần). Ước tính mô phỏng: snap trung bình ~190 byte (~1,7 KB/s @9Hz), chưa đo ev thật.
+
+### 10.6 CHECKLIST TEST (2–5 thiết bị, mỗi máy 1 tài khoản/trình duyệt riêng; chủ gõ `window.TTG_PHONG_DEBUG=1` trước)
+**A. Lập đội**
+- [ ] Chủ mời khách → khách thấy lời mời → Đồng ý → vào ô, chủ thấy toast; khách thấy bảng đội y như chủ.
+- [ ] Khách hết vé bấm Đồng ý → bị từ chối, chủ nhận "X hết vé".
+- [ ] Khách chưa cho thú ra trận → báo "Cho thú ra trận trước khi vào đội".
+- [ ] Chủ Rời Nhóm/đuổi 1 khách → khách thoát đội; chủ "Thôi" → mọi khách thấy "Nhóm đã giải tán".
+- [ ] Mời bot + khách lẫn lộn, đủ 5 người; thêm người thứ 6 bị báo "đội đã đầy".
+- [ ] Người lạ (chưa được mời) gửi acc (giả lập) → bị `no 'chưa được mời'`.
+**B. Vé khi bắt đầu**
+- [ ] Đội đủ vé → bắt đầu, mỗi người trừ đúng 1 vé (chủ + từng khách).
+- [ ] Một khách dùng hết vé (cho vé về 0 ở máy khách rồi bấm) → chủ thấy "Người chơi X đã hết vé nên không thể bắt đầu trận đấu", bảng đội mở lại, không ai bị trừ vé.
+- [ ] Khách tắt mạng ngay lúc chủ bấm → "không phản hồi" sau 3s.
+**C. Trận (khách thấy y như chủ: hình, hiệu ứng, số, bảng sát thương)**
+- [ ] Đòn thường, miss, chí mạng, chữ nổi, gục ở mọi ô (0..4) và boss.
+- [ ] Boss Đế Giang: Tinh Hà Vẫn Lạc; boss Thời Gian: Thời Gian Tỉnh Lặng; boss Thái Cực: Thái Cực Đồ (cả `ts`/`td`).
+- [ ] Buff/debuff, khiên, Thủy/Hỏa Ấn, Mộc Tâm, Diệt Thế hiện đúng trên khách.
+- [ ] Thú chủ chết nhưng bot/khách còn sống → trận tiếp tục; tất cả chết → thua, cả hai bên thấy "Thua".
+- [ ] Boss chết → chủ và từng khách (không AFK) nhận thưởng RIÊNG (vận may độc lập), không nhận hai lần dù mở lại; bảng tổng kết + bảng sát thương hiện ở cả hai.
+- [ ] `TTGDOI.room.stat()`: ghi lại tongB_s (mục tiêu < ~5000 B/s mỗi khách) và độ trễ.
+**D. Rớt mạng / AFK**
+- [ ] Ngắt mạng 1 khách ~2 phút: chủ thấy "kiểm tra 1/3, 2/3" rồi "tính AFK"; trận vẫn chạy; hết trận khách bị đá, ô trống; khách đó không có thưởng.
+- [ ] Ngắt mạng khách 40–60s rồi bật lại: KHÔNG bị tính AFK (đếm về 0).
+- [ ] Ngắt mạng chủ 20–30s rồi bật: khách thấy "chờ kết nối lại", rồi xem tiếp (phòng dựng lại).
+- [ ] Ngắt mạng chủ > 90s: khách thoát gương, hoàn 1 vé, về sảnh.
+- [ ] Chủ đóng tab giữa trận: khách thoát sau ≤ 90s, hoàn vé (hành vi tạm, xem 10.4.7).
+**E. Chống gian lận**
+- [ ] Sửa `snapS` (console) cho `hp` ×50 → bị từ chối "chỉ số hp bất thường"; ×6 → vào được nhưng bị kẹp (console có `[thap-kiem] kẹp`).
+- [ ] Gắn sách `sach-fake` → vào được, sách bị bỏ.
+- [ ] Thú lv 9999 hoặc id lạ → bị từ chối.
+**F. Không hỏng trận thường**
+- [ ] Thám hiểm thường, Tháp 1 người (tầng 1–18), boss Thần 1 vs 1: hình, thưởng, vé như cũ; không có chữ/phòng đội nào hiện ra.
+
+### 10.7 Triển khai
+Thứ tự: (1) đẩy code `?v=51` + SW `v107`; (2) đợi máy khách tải bản mới (đóng/mở lại app); (3) dán `RTDB_RULES_V6.json` vào Firebase Console → Realtime Database → Rules. Dán V6 trước sẽ chặn thư `snap` của bản cũ.
+
+### 10.8 Giới hạn đã biết
+- Chủ đóng/ẩn tab không chạy tiếp được (cần server riêng: PartyKit/Cloudflare — Vercel không giữ kết nối dài, Cloud Functions của Firebase cần gói Blaze). Để sau.
+- Khách tự tính thưởng ở máy mình → người rành code vẫn tự thêm thưởng được (cần máy chủ mới chặn triệt để).
+- Khách ẩn tab >~75s bị coi là mất presence → có thể bị tính AFK dù còn mạng.
+- Trần chống gian lận `KS.kHeSo=4` có thể kẹp nhầm thú cấp thấp mặc đồ vùng cao; chỉnh ở `KS` nếu console báo `[thap-kiem] kẹp` với người chơi thật.
+- Độ trễ đo Bước 1 tối đa 347ms (đệm gương 400ms, biên mỏng); nếu lệch nhịp nâng `MIR_DELAY` lên 500–600ms.
+- Hiệu ứng `skFx` chỉ một khe, chồng nhau giống chủ (chấp nhận); cần cùng phiên bản code chủ/khách (khóa theo `?v=`).
+- Spark plan: 100 kết nối đồng thời, 10GB tải/tháng.

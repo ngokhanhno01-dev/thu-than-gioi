@@ -698,39 +698,6 @@ function moPhongDoi(){
     if(!c||c.length>RC.max.setup-500){if(S)o.b={player:gonThu(S.player),ps:S.ps,enemy:gonThu(S.enemy),es:S.es,mx:S.mx,mtCfg:S.mtCfg};o.slots=o.slots.map(function(x){var y=Object.assign({},x);y.model=gonThu(x.model);return y;});o.gon=1;}
     var rid=phongMo(o);if(rid)R.rid=rid;return rid;}catch(e){phongLoi(null,'mở phòng trận',e);return null;}}
 var ROOM={mo:phongMo,snap:phongGhiSnap,ev:phongPushEv,ket:phongKet,dong:phongDong,stat:phongStat,nghe:phongNghe,h0:phongH0,dangMo:function(){return !!(PH&&!PH.ket);}};
-/* TEST THỦ CÔNG Bước 1 (menu ẩn): 2 máy, 2 tài khoản khác nhau. Máy khách bấm "nghe" trước, máy chủ bấm "mở" sau. Xoá ở Bước 9. */
-var TESTP=null;
-function testPhongChu(){
-  if(!FBR){toast('Chưa nối Firebase (cần đăng nhập)',2600);return;}
-  if(R||PH){toast('Đang có trận / phòng khác',2000);return;}
-  var rid=phongMo({test:1,enemy:{ten:'Boss giả'},slots:['Chủ','Bot 1','Bot 2','Bot 3','Bot 4'],rong:[null,[]]});
-  if(!rid){toast('Không mở được phòng',2600);return;}
-  var n=0,soEv=0,iv=setInterval(function(){
-    if(!PH||PH.rid!==rid){clearInterval(iv);return;}
-    n++;phongGhiSnap({n:n,me:1000-n,en:5000-n*10,g:[n%101,0,0,0,0]});
-    if(n%5===0){soEv++;phongPushEv({k:'fx',so:soEv,t:Math.round(performance.now())});}
-    if(n>=150){clearInterval(iv);phongKet({thang:true,soSnap:n,soEv:soEv,dmg:[1,2,3,4,5]});toast('Chủ: đã gửi xong · '+n+' snap, '+soEv+' sự kiện',5000);}},110);
-  toast('Chủ: đã mở phòng test, đang gửi ~17 giây',3000);}
-function testPhongKhach(){
-  if(!FBR){toast('Chưa nối Firebase (cần đăng nhập)',2600);return;}
-  if(TESTP){TESTP();toast('Khách: đã dừng nghe',1800);return;}
-  var ids=Object.keys(PEERS).filter(function(k){return PEERS[k].fb;});
-  if(!ids.length){toast('Không thấy ai online (cần 2 tài khoản khác nhau)',3500);return;}
-  var offs=[],chon=null,sn=0,ds=[],tre=0,H0=0,het;
-  function dung(){clearTimeout(het);offs.forEach(function(o){if(o)o();});offs=[];TESTP=null;}
-  ids.forEach(function(id){offs.push(phongNghe(id,function(l,d){
-    if(chon&&chon!==id)return;
-    if(l==='setup'){if(!d.test)return;chon=id;H0=d.H0;sn=0;ds=[];console.log('[test-phong] setup',d);toast('Khách: nhận setup ✓',2000);return;}
-    if(chon!==id)return;
-    if(l!=='snap')console.log('[test-phong]',l,d);
-    if(l==='snap'){sn++;if(sn%20===0){console.log('[test-phong] snap',d);toast('Khách: snap #'+d.n+' · sự kiện '+ds.length,1500);}}
-    else if(l==='ev'){d.forEach(function(e){ds.push(e.so);tre=Math.max(tre,Math.round(performance.now()-(e.t+H0-phongH0())));});}
-    else if(l==='end'){var du=ds.length===d.soEv&&ds.every(function(x,i){return x===i+1;});
-      toast('Khách: XONG · snap '+sn+'/'+d.soSnap+' · sự kiện '+ds.length+'/'+d.soEv+(du?' đủ, đúng thứ tự':' THIẾU/SAI')+' · trễ tối đa '+tre+'ms',12000);}
-    else if(l==='mat'){toast('Khách: phòng đã đóng '+(d.daKet?'✓ (sau khi kết thúc)':'(đứt giữa chừng)'),4000);dung();}
-  }));});
-  TESTP=dung;het=setTimeout(function(){if(TESTP===dung){dung();toast('Khách: hết giờ nghe (90 giây)',2600);}},90000);
-  toast('Khách: đang chờ phòng test từ '+ids.length+' người online',3000);}
 /* ---------- TRẬN ĐỘI (Bước 3a: BỐ CỤC). index.html gọi TM()/TTGDOI khi trận Tháp có R.doi. Engine vẫn là 1 đánh 1: slot 1 (thú đang ra trận) đánh boss thật,
    4 bot chỉ đứng (luật đánh nhiều người ở 3b). Boss đứng giữa phía trên, 5 người một hàng dưới; thu nhỏ hết, HUD nhỏ trên đầu từng người.
    Thanh máu: boss đỏ, bạn xanh lá (mặc định), đồng đội cam-vàng. Chữ VS nhỏ ở giữa boss và hàng người. Chỉnh bố cục ở CFG.doiTran. ---------- */
@@ -980,7 +947,5 @@ root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ket
 
 /* 2 nút test: dev:true = KHÔNG lên thanh nút, vào menu ẩn (chạm chữ "Danh Vọng", xem 52-nut-vuong.js + 80-danh-vong.js) */
 if(root.TTGNV&&TTGNV.add){TTGNV.add({id:'thap-ve-test',dev:true,ten:'Tháp: +'+CFG.veTest+' vé',onTap:function(){addVe(CFG.veTest);toast('TEST: +'+CFG.veTest+' Vé Tháp (có '+veTong()+')',1800);}});
-  TTGNV.add({id:'thap-phong-chu',dev:true,ten:'Tháp: Test phòng (chủ mở)',onTap:testPhongChu});
-  TTGNV.add({id:'thap-phong-khach',dev:true,ten:'Tháp: Test phòng (khách nghe)',onTap:testPhongKhach});
   TTGNV.add({id:'thap-doi-test',dev:true,ten:'Tháp: Đội 5 người',onTap:function(){var b=doiTest();toast(b?'TEST đội: BẬT · '+D.slot.map(function(s){return s.ten;}).join(', '):'TEST đội: TẮT',2600);}});}
 })(typeof window!=='undefined'?window:globalThis);
