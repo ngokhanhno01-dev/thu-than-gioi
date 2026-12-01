@@ -728,8 +728,9 @@ function dBotStat(i,ps){   /* chỉ số THẬT của thú bot i (cùng công th
   try{if(T&&T.tinh){var x=T.tinh({id:m.id,lv:r.lv||1,tien:m.tien||1,bac:m.bac||'C',boss:false},{mod:[]});if(x&&x.hp>0&&x.tc>0)return(r.st=x);}}catch(e){}
   return ps?(r.st=Object.assign({},ps)):null;}
 var BOT_SACH=['sach-bang-son-ap-dinh','sach-suong-nuot','sach-con-bang-trien-si','sach-vu-xa-trien','sach-thien-loi-giang','sach-nguyet-thuc-nuot','sach-thuy-long-pha-nguyet','sach-viem-long-pha-nhat','sach-van-moc-hoi-xuan'];
-function dBotSach(i,he){var T=root.TTGCS,k,j;   /* bot chưa có kho sách: gán 1 sách kỹ năng cùng hệ với thú của nó (không có thì xoay vòng) để dùng kỹ năng như người chơi */
-  try{for(j=0;j<BOT_SACH.length;j++){k=T.sachKyNang(BOT_SACH[j]);if(k&&he&&k.he===he)return BOT_SACH[j];}}catch(e){}
+function dBotThat(i){var r=dSlots()[i];return !!(r&&(r.ban||r.loai==='ban'||r.tid));}   /* ô của NGƯỜI CHƠI THẬT (khách trong đội): không gán sách của bot, họ chỉ dùng sách của chính họ */
+function dBotSach(i,he){var T=root.TTGCS,k,j,hs=Array.isArray(he)?he:(he?[he]:[]);if(dBotThat(i))return null;   /* he = mảng hệ (heOf trả mảng): trước đây so k.he===he (chuỗi với mảng) luôn sai nên ô 1 luôn rơi về Băng Sơn Áp Đỉnh */   /* bot chưa có kho sách: gán 1 sách kỹ năng cùng hệ với thú của nó (không có thì xoay vòng) để dùng kỹ năng như người chơi */
+  try{for(j=0;j<BOT_SACH.length;j++){k=T.sachKyNang(BOT_SACH[j]);if(k&&k.he&&hs.indexOf(k.he)>=0)return BOT_SACH[j];}}catch(e){}
   return BOT_SACH[(i-1)%BOT_SACH.length];}
 function dBotPos(i,E){var G=dGeo(E),C=CFG.doiTran;return{x:Math.round(G.bx[i]+C.pl.petLech*G.sc.me),y:G.gy.me-E.lift,sc:G.sc.me};}
 /* ---------- BẢNG SÁT THƯƠNG (góc trên phải trận đội): tổng sát thương mỗi người đã gây lên boss; thưởng KHÔNG dựa vào bảng này (ai cũng như ai, theo vận may) ---------- */
@@ -767,7 +768,7 @@ function dBotHud(c,ts,E,TD){   /* HUD 4 đồng đội (tạm: máu đầy, bot 
     try{var sp0=root.THU_MOI&&THU_MOI.byId[m.id];
       var BB=E.B&&E.B[i],bs=BB&&BB.s;TTGHUD.draw(c,{x:pos.x,y:pos.y,w:pos.w,c1:pos.c1,c2:pos.c2,rank:(root.TTGBAO&&TTGBAO.RKC&&TTGBAO.RKC[m.bac])?m.bac:'C',name:(r.ten||'Bot')+' · '+((sp0&&sp0.ten)||''),hiem:(T&&T.doHiem?T.doHiem(m.id):null),bac:m.tien||1,lv:r.lv||1,he:E.heOf(m),hp:BB?BB.hp:hp,hpMax:BB?BB.max:hp,sh:BB?BB.shMe:0,shMax:BB?BB.shMax:0,td:bs?bs.td:((TD&&TD.me)||0),tdMax:(TD&&TD.max)||0,gauge:BB?Math.min(1,BB.g):0});}catch(e){}}}finally{if(K)K.equipped=ke;}}
 function dVs(E){var G=dGeo(E),C=CFG.doiTran,top=dHudPos(0,E).y;return{x0:G.bossX-C.vs.rong/2,x1:G.bossX+C.vs.rong/2,y:Math.round(Math.min(G.gy.en+C.vs.cao/2+4,top-C.vs.cao/2-2))};}   /* VS nằm ngay TRÊN hàng khung thông tin của 5 người (không đè khung người số 3), đè lên phần chân boss */
-root.TTGDOI={room:ROOM,on:function(){return !!((R&&R.doi)||MIR);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,setDmg:dSetDmg,drawDmg:dDmg,botStat:dBotStat,botPos:dBotPos,botSach:dBotSach,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
+root.TTGDOI={room:ROOM,on:function(){return !!((R&&R.doi)||MIR);},geo:dGeo,drawBe:dBe,drawChars:dChars,drawBots:dBots,hudPos:dHudPos,drawBotHud:dBotHud,setDmg:dSetDmg,drawDmg:dDmg,botStat:dBotStat,botPos:dBotPos,botSach:dBotSach,botThat:dBotThat,botModel:function(i){var r=dSlots()[i];return r&&r.model;},vsPos:dVs,CFG:CFG.doiTran};
 
 function xacNhan19(id){
   var b=thanList().filter(function(x){return String(x.id)===String(id);})[0];if(!b)return;
