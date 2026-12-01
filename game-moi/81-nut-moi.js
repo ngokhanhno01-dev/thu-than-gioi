@@ -30,3 +30,6 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 
 /* 119-chat-vui.js (01/12/2026): emoji hài cho chat chung + chat bóng bóng trong phòng Lập đội Tháp. Nạp SAU 118 (async=false giữ thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'119-chat-vui.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+
+/* 120-chat-tham-hiem.js (01/12/2026): chat bóng bóng trên đầu nhân vật khi đang Thám hiểm. Nạp SAU 119 (async=false giữ thứ tự). */
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'120-chat-tham-hiem.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
