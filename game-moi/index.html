@@ -763,6 +763,7 @@ function buildFrame(){
   c.strokeStyle='#c9a24a';c.lineWidth=Math.max(1,2*m);
   c.strokeRect(fx*m+m,m,fw*m-2*m,th*m-2*m);c.strokeRect(fx*m+m,pt*m+m,fw*m-2*m,BP*m-2*m);
  }}
+window.TTGSET_HD=function(on){HD=!!on;try{localStorage.setItem('ttg_moi_hd',HD?'1':'0');}catch(x){}try{resize();}catch(x){}};window.TTGSET_HDGET=function(){return HD;};/* móc cho bảng Cài đặt (91-cai-dat.js): Đồ họa Cao = HD bật, Thấp = HD tắt */
 function resize(){
  if(typing)return;
  DPR=window.devicePixelRatio||1;

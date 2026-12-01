@@ -313,3 +313,9 @@ Nút **Khung: HD 256 / 128** (cùng hàng với nút đổi bậc): bấm để 
 
 ## Hiệu ứng tiến hóa thú (28/11/2026)
 `110-hieu-ung-tien-hoa.js` (TTGTHFX): khi bấm Tiến Hóa, kết quả được tính trước rồi chiếu hiệu ứng toàn màn hình: hình thú hiện giữa màn hình, trắng dần, tia sáng "chíu chíu" hút vào kèm tiếng, lóe trắng, rồi hiện THÀNH CÔNG (thú bậc mới, tia vàng) hoặc THẤT BẠI (thú xám, mảnh vỡ tím). Chạm khi đang tích tụ = nhảy tới lúc lóe; chạm sau khi có kết quả = đóng. Toast kết quả hiện sau khi đóng. Thử không đổi dữ liệu: `TTGTHFX.test(true|false)` trong console (cần có thú ra trận). Chỉnh thời gian/âm thanh ở `TTGTHFX.CF`. Móc gọi nằm ở `doEvo` / `fx` trong `75-tien-hoa-thu.js`.
+
+## Cài đặt (02/12/2026) — `91-cai-dat.js` (TTGSET)
+- Icon `icon/cai-dat.webp` ở thanh nút (ô `['l',3,1]` trong `TTGNV.cfg.bo`, dưới Tái Sinh); chạm mở bảng `cai-dat/khung-cai-dat.webp` (1536x1024). Thanh trượt / ngôn ngữ / đồ họa ĐÃ XÓA khỏi ảnh, vẽ bằng DOM (tọa độ theo pixel ảnh ở hàm `pos(...)`). Nạp từ cuối `81-nut-moi.js`.
+- **Nhạc nền**: thanh -> `TTGNhac.setVol` (0 = tắt tiếng). **Âm thanh**: khóa `ttg_moi_sfx_vol`, mọi âm WebAudio đi qua 1 gain tổng (chèn vào `AudioNode.connect`); chưa có âm thanh nào khác trong game (lõi âm thanh còn ở `tools/am-thanh-cho-duyet`, khi nạp vào game hãy dùng `TTGSET.sfxVol()` hoặc cứ nối vào destination là tự ăn gain). **Ngôn ngữ**: khóa `ttg_moi_lang` (vi|en), mới chỉ có tiếng Việt, en chỉ lưu lựa chọn + sự kiện `ttg-set-lang`. **Đồ họa**: Cao = HD bật, Thấp = tắt (móc `window.TTGSET_HD` trong index.html, khóa `ttg_moi_hd`).
+- Khóa cài đặt đã thêm vào `GIU` của 65 (không bị xóa khi xóa trắng tài khoản). SW v113.
+- **CHƯA CHẠY THỬ trong game** (chỉ `node --check`). Việc kế: test trên máy, chỉnh tọa độ/cỡ nếu lệch; thêm bản dịch English nếu muốn.

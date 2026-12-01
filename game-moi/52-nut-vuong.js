@@ -27,6 +27,7 @@ var CFG={
     'balo':['l',0,0],'thu-than':['l',1,0],'trang-bi':['l',2,0],
     'do-giam':['l',0,1],'cuong-hoa':['l',1,1],'ren':['l',2,1],
     'tai-sinh':['l',3,0],
+    'cai-dat':['l',3,1],   /* icon Cài đặt (91-cai-dat.js) */
     'nhan-vat':['r',0,0],   /* icon Nhân Vật: ngoài cùng bên phải, cao 2 hàng (cỡ + offsetY ở 90-nhan-vat-bang.js). Số cột bên phải có thể LẺ (1.45 = chừa chỗ cho icon rộng 62) */
     'boss-the-gioi':['r',1.45,0],'thap-thi-luyen':['r',2.45,0],
     'cua-hang':['r',1.45,1],'diem-danh':['r',2.45,1],'nhiem-vu':['r',3.45,1]

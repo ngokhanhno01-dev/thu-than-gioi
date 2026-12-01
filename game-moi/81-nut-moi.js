@@ -36,3 +36,7 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 
 /* 121-chat-doi-vung.js (01/12/2026): chat kiểu sảnh (icon + khung) cho Đội và Vùng, đếm người trong đội/vùng, người chơi thấy nhau khi thám hiểm. Nạp SAU 120 (async=false giữ đúng thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'121-chat-doi-vung.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+
+
+/* 91-cai-dat.js (02/12/2026): icon + bảng Cài đặt (nhạc nền, âm thanh, ngôn ngữ, đồ họa). Nạp SAU 121 (async=false giữ đúng thứ tự). */
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'91-cai-dat.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
