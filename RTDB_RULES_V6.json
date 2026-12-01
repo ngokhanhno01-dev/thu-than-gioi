@@ -380,7 +380,7 @@
       ".validate": "newData.isNumber()"
      },
      "sl": {
-      ".validate": "newData.numChildren() <= 5"
+      ".validate": "!newData.hasChild('5')"
      },
      "$other": {
       ".validate": false
