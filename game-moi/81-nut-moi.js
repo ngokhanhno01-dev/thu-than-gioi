@@ -25,11 +25,14 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 /* 90-nhan-vat-bang.js (26/11/2026): bảng Nhân Vật + icon Nhân Vật ở thanh nút (ngoài cùng bên phải). Nạp SAU 88 (async=false giữ thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'90-nhan-vat-bang.js?v=5';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
-/* 118-thap-thi-luyen.js (29/11/2026): Tháp Thí Luyện (Bước 1: hạ tầng + luật leo). Nạp SAU 90 (async=false giữ thứ tự). */
+/* 118-thap-thi-luyen.js (29/11/2026): Tháp Thí Luyện (Bước 1: hạ tầng + luật leo). Nạp SAU 90 (async=false giữ đúng thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'118-thap-thi-luyen.js?v=52';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
-/* 119-chat-vui.js (01/12/2026): emoji hài cho chat chung + chat bóng bóng trong phòng Lập đội Tháp. Nạp SAU 118 (async=false giữ thứ tự). */
+/* 119-chat-vui.js (01/12/2026): emoji hài cho chat chung + chat bóng bóng trong phòng Lập đội Tháp. Nạp SAU 118 (async=false giữ đúng thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'119-chat-vui.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
-/* 120-chat-tham-hiem.js (01/12/2026): chat bóng bóng trên đầu nhân vật khi đang Thám hiểm. Nạp SAU 119 (async=false giữ thứ tự). */
+/* 120-chat-tham-hiem.js (01/12/2026): chat bóng bóng trên đầu nhân vật khi đang Thám hiểm. Nạp SAU 119 (async=false giữ đúng thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'120-chat-tham-hiem.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+
+/* 121-chat-doi-vung.js (01/12/2026): chat kiểu sảnh (icon + khung) cho Đội và Vùng, đếm người trong đội/vùng, người chơi thấy nhau khi thám hiểm. Nạp SAU 120 (async=false giữ đúng thứ tự). */
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'121-chat-doi-vung.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
