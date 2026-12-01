@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nghe thử âm thanh — Thú Thần Giới</title>
+<style>
+:root{--bg:#0b1020;--card:#151c33;--line:#2a3558;--tx:#e8ecff;--mu:#97a2cf;--ac:#e0b45a;--ok:#4cc38a;--bad:#ef6a6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 12px 96px}
+h1{font-size:19px;margin:4px 0 2px;color:var(--ac)}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.grp{margin:18px 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp h2{font-size:16px;margin:0;flex:1 1 100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.card.ok{border-color:var(--ok)}.card.fix{border-color:var(--bad)}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.id{font-weight:700;color:var(--ac);font-size:13px;letter-spacing:.3px}
+.lb{flex:1 1 140px}
+.du{color:var(--mu);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;background:#222c4d;color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.p{background:var(--ac);color:#1b1405;border-color:var(--ac);font-weight:600}
+button.on-ok{background:var(--ok);color:#04230f;border-color:var(--ok);font-weight:600}
+button.on-fix{background:var(--bad);color:#2b0505;border-color:var(--bad);font-weight:600}
+input[type=text]{flex:1 1 160px;min-width:0;font:inherit;background:#0e1428;color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px}
+.tl{position:relative;height:26px;margin-top:8px;background:#0e1428;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tl i{position:absolute;top:3px;bottom:3px;width:3px;background:var(--ac);border-radius:2px}
+.tl b{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0;opacity:0}
+.cues{color:var(--mu);font-size:12px;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0e1428ee;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar label{display:flex;gap:6px;align-items:center;flex:1 1 150px;color:var(--mu);font-size:13px}
+.bar input[type=range]{flex:1;min-width:80px}
+#msg{color:var(--mu);font-size:13px;margin:6px 0}
+</style>
+</head>
+<body>
+<h1>Nghe thử âm thanh — Thú Thần Giới</h1>
+<p class="sub">Bấm ▶ để nghe (lần chạm đầu tiên sẽ mở khóa âm thanh). Chọn OK hoặc Sửa cho từng tiếng, ghi chú nếu cần, rồi bấm "Sao chép kết quả" và dán lại cho Claude.</p>
+<div id="msg"></div>
+<div id="ds">Đang nạp...</div>
+<div class="bar">
+ <label>Âm lượng <input id="vol" type="range" min="0" max="1" step="0.05"></label>
+ <button id="stop">Dừng</button>
+ <button id="copy" class="p">Sao chép kết quả</button>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var MK='ttg-nghe-thu',marks={},timers=[],A;
+try{marks=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){}
+function saveM(){try{localStorage.setItem(MK,JSON.stringify(marks))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src+'?t='+Date.now();s.onload=ok;s.onerror=function(){no(new Error('Không nạp được '+src))};document.head.appendChild(s)})}
+function msg(t){$('#msg').textContent=t||''}
+
+var items=[];  /* {kind:'snd'|'seq', name, id, label, dur, group, cues} */
+function build(){
+ var L=A.list(),map={},order=[];
+ L.sounds.forEach(function(s){s.kind='snd';items.push(s)});
+ L.seqs.forEach(function(s){s.kind='seq';items.push(s)});
+ items.forEach(function(it){if(!map[it.group]){map[it.group]=[];order.push(it.group)}map[it.group].push(it)});
+ var h='';
+ order.forEach(function(g,gi){
+  h+='<div class="grp"><h2>'+esc(g)+'</h2><button class="p" data-act="gplay" data-g="'+gi+'">▶ Nghe cả nhóm</button><button data-act="gwav" data-g="'+gi+'">⬇ WAV cả nhóm</button></div>';
+  map[g].forEach(function(it){h+=card(it)});
+ });
+ $('#ds').innerHTML=h;
+ $('#ds').__groups=order.map(function(g){return map[g]});
+ Object.keys(marks).forEach(paint);
+}
+function card(it){
+ var m=marks[it.id]||{},tl='';
+ if(it.kind==='seq'){
+  tl='<div class="tl" data-tl="'+esc(it.id)+'">'+it.cues.map(function(c){return'<i style="left:'+(c.t/it.dur*100).toFixed(2)+'%"></i>'}).join('')+'<b></b></div>'+
+   '<div class="cues">'+it.cues.map(function(c){return c.t.toFixed(2)+'s '+esc(c.snd)}).join(' · ')+'</div>';
+ }
+ return '<div class="card'+(m.s==='ok'?' ok':m.s==='fix'?' fix':'')+'" data-id="'+esc(it.id)+'">'+
+  '<div class="top"><span class="id">'+esc(it.id)+'</span><span class="lb">'+esc(it.label)+'</span><span class="du">'+it.dur.toFixed(1)+'s</span></div>'+tl+
+  '<div class="row"><button class="p" data-act="play" data-n="'+esc(it.name)+'" data-k="'+it.kind+'">▶ Nghe</button>'+
+  (it.kind==='snd'?'<button data-act="x3" data-n="'+esc(it.name)+'">▶ ×3</button>':'')+
+  '<button data-act="wav" data-n="'+esc(it.name)+'">⬇ WAV</button>'+
+  '<button data-act="ok" class="'+(m.s==='ok'?'on-ok':'')+'">OK</button>'+
+  '<button data-act="fix" class="'+(m.s==='fix'?'on-fix':'')+'">Sửa</button></div>'+
+  '<div class="row"><input type="text" data-act="note" placeholder="Ghi chú (to quá, trầm hơn, ngắn lại...)" value="'+esc(m.n||'')+'"></div></div>';
+}
+function paint(id){
+ var el=document.querySelector('.card[data-id="'+id.replace(/"/g,'\\"')+'"]');if(!el)return;
+ var m=marks[id]||{};
+ el.classList.toggle('ok',m.s==='ok');el.classList.toggle('fix',m.s==='fix');
+ el.querySelector('[data-act="ok"]').className=m.s==='ok'?'on-ok':'';
+ el.querySelector('[data-act="fix"]').className=m.s==='fix'?'on-fix':'';
+}
+function find(name){for(var i=0;i<items.length;i++)if(items[i].name===name)return items[i]}
+function playItem(it){
+ if(it.kind==='seq'){A.playSeq(it.name);animate(it)}else A.play(it.name);
+}
+function animate(it){
+ var tl=document.querySelector('.tl[data-tl="'+it.id+'"]');if(!tl)return;
+ var ph=tl.querySelector('b'),t0=performance.now();
+ (function f(){var e=(performance.now()-t0)/1000;if(e>=it.dur){ph.style.opacity=0;return}
+  ph.style.opacity=1;ph.style.left=(e/it.dur*100)+'%';requestAnimationFrame(f)})();
+}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+function fname(s){return String(s).replace(/[^\w\-]+/g,'_')}
+
+$('#ds').addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;
+ var act=b.dataset.act,card=b.closest('.card'),id=card&&card.dataset.id;
+ A.unlock().then(function(ok){
+  if(!ok){msg('Trình duyệt chưa mở khóa âm thanh — bấm lại một lần nữa.');return}
+  msg('');
+  if(act==='play'){clearTimers();playItem(find(b.dataset.n))}
+  else if(act==='x3'){clearTimers();var it=find(b.dataset.n);[0,1,2].forEach(function(i){timers.push(setTimeout(function(){A.play(it.name)},i*(it.dur*1000*.6+120)))})}
+  else if(act==='wav'){var it2=find(b.dataset.n);msg('Đang tạo '+it2.id+'.wav ...');A.render(it2.name).then(function(buf){download(A.toWav(buf),fname(it2.id)+'.wav');msg('')}).catch(function(e){msg('Lỗi: '+e.message)})}
+  else if(act==='ok'||act==='fix'){var s=act;var m=marks[id]||{};m.s=(m.s===s)?'':s;marks[id]=m;saveM();paint(id)}
+  else if(act==='gplay'){clearTimers();var g=$('#ds').__groups[+b.dataset.g],t=0;g.forEach(function(it){timers.push(setTimeout(function(){playItem(it)},t));t+=it.dur*1000*.7+350})}
+  else if(act==='gwav'){var g2=$('#ds').__groups[+b.dataset.g];msg('Đang ghép WAV cả nhóm ...');
+   Promise.all(g2.map(function(it){return A.render(it.name)})).then(function(bufs){download(A.toWav(A.concat(bufs,.5)),'nhom_'+fname(g2[0].group)+'.wav');msg('')}).catch(function(e){msg('Lỗi: '+e.message)})}
+ });
+});
+$('#ds').addEventListener('input',function(ev){
+ var t=ev.target;if(t.dataset.act!=='note')return;
+ var id=t.closest('.card').dataset.id,m=marks[id]||{};m.n=t.value;marks[id]=m;saveM();
+});
+$('#stop').addEventListener('click',function(){clearTimers();if(A)A.stop()});
+$('#vol').addEventListener('input',function(e){if(A)A.setVolume('master',+e.target.value)});
+$('#copy').addEventListener('click',function(){
+ var ok=[],fix=[],none=0;
+ items.forEach(function(it){var m=marks[it.id]||{};
+  if(m.s==='ok')ok.push(it.id+(m.n?' ('+m.n+')':''));
+  else if(m.s==='fix')fix.push(it.id+' - '+(m.n||'cần sửa'));
+  else none++});
+ var txt='OK: '+(ok.join(', ')||'(chưa có)')+'\nSỬA: '+(fix.join(' | ')||'(chưa có)')+'\nCHƯA CHỌN: '+none+' tiếng';
+ function done(){msg('Đã sao chép. Dán lại cho Claude.')}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){fallback()});else fallback();
+ function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){msg(txt)}ta.remove()}
+});
+
+(async function boot(){
+ try{
+  var m=await (await fetch('am-thanh-cho-duyet/danh-sach.json',{cache:'no-store'})).json();
+  await loadScript('am-thanh-cho-duyet/'+m.loi);
+  for(var i=0;i<m.goi.length;i++)await loadScript('am-thanh-cho-duyet/'+m.goi[i]);
+  A=window.TTGAudio;$('#vol').value=A.settings().master;build();
+ }catch(e){$('#ds').textContent='Lỗi: '+e.message}
+})();
+})();
+</script>
+</body>
+</html>
