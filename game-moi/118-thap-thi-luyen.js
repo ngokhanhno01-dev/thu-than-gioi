@@ -419,6 +419,39 @@ try{window.addEventListener('ttg-acc-nick',function(){try{if(FBR&&TID)FBR.ref('t
     var L=[];if(!window.firebase)L.push('firebase-app-compat.js');if(!(window.firebase&&firebase.auth))L.push('firebase-auth-compat.js');if(!(window.firebase&&firebase.database))L.push('firebase-database-compat.js');
     (function n(i){if(i>=L.length)return chay();nap(V+L[i],function(){n(i+1);});})(0);}
   if(document.readyState==='complete')setTimeout(chuanBi,500);else window.addEventListener('load',function(){setTimeout(chuanBi,500);});})();
+var INVD={};   /* uid đã được chủ mời (giờ gửi): chỉ nhận 'acc' từ họ trong 3 phút, chặn người lạ tự nhét vào đội */
+/* BƯỚC 8 · CHỐNG GIAN LẬN MỨC VỪA (chủ kiểm tra dữ liệu thú của khách lúc vào đội). Chủ là nguồn sự thật: dữ liệu sai cấu trúc bị từ chối, chỉ số quá tay bị kẹp trần,
+   chỉ số vô lý (gấp KS.kRaDo lần) bị từ chối. Chỉ số 'f' (hp,tc,pt,td) tính lại từ model bằng TTGCS.tinh; trang bị cộng thêm nên chỉ kiểm CẬN TRÊN rộng. Chỉnh số ở KS. */
+var KS={maxLen:12000,tenMax:24,strMax:60,knMax:6,kHeSo:4,kCong:200,kRaDo:20,kRaCong:1000,pctMax:500,mmMax:5000,nKey:40};
+function ksStr(v,n){return typeof v==='string'?v.replace(/[<>"'`\u0000-\u001f]/g,'').slice(0,n):'';}
+function ksNum(v){return typeof v==='number'&&isFinite(v);}
+function kiemSnap(sn){   /* → {ok:true,snap} | {ok:false,why} */
+  var T=root.TTGCS,m,st,k,i,n=0;
+  try{if(!sn||typeof sn!=='object'||JSON.stringify(sn).length>KS.maxLen)return{ok:false,why:'sai định dạng'};}catch(e){return{ok:false,why:'sai định dạng'};}
+  m=sn.model;st=sn.st;if(!m||typeof m!=='object'||Array.isArray(m)||!st||typeof st!=='object'||Array.isArray(st))return{ok:false,why:'thiếu dữ liệu thú'};
+  var cap=(T&&T.CFG&&T.CFG.capMax)||270;
+  if(typeof m.id!=='string'||!m.id||m.id.length>40)return{ok:false,why:'thú không hợp lệ'};
+  var bk=!!(root.THU_MOI&&THU_MOI.byId&&THU_MOI.byId[m.id])||!!(T&&T.loai&&T.loai(m.id));
+  if(!bk&&((root.THU_MOI&&THU_MOI.byId)||(T&&T.loai)))return{ok:false,why:'thú không có trong game'};
+  var lv=Math.floor(+m.lv||0),tien=Math.floor(+m.tien||1);
+  if(!(lv>=1&&lv<=cap))return{ok:false,why:'cấp thú ngoài khoảng'};
+  if(!(tien>=1&&tien<=3))return{ok:false,why:'tiến hóa ngoài khoảng'};
+  if(T&&T.BAC&&m.bac!=null&&T.BAC.indexOf(m.bac)<0)return{ok:false,why:'bậc thú không hợp lệ'};
+  var mc;try{mc=JSON.parse(JSON.stringify(m));}catch(e){return{ok:false,why:'sai định dạng'};}
+  mc.lv=lv;mc.tien=tien;
+  if(mc.kn!=null){if(!Array.isArray(mc.kn)||mc.kn.length>KS.knMax)return{ok:false,why:'sách kỹ năng không hợp lệ'};
+    mc.kn=mc.kn.map(function(b){if(!b)return b;if(T&&T.sachKyNang&&!T.sachKyNang(b)){console.warn('[thap-kiem] bỏ sách lạ:',b);return null;}return b;});}   /* sách không có trong game (hoặc không phải sách) bị bỏ, không nhận kỹ năng lạ */
+  var base=null;try{var m2=JSON.parse(JSON.stringify(mc));delete m2.chiso;if(T&&T.tinh)base=T.tinh(m2,{mod:T.sachMod?T.sachMod(m2):[]});}catch(e){base=null;}   /* tính lại, bỏ chiso do khách tự khai */
+  var o={},kk=Object.keys(st);if(kk.length>KS.nKey)return{ok:false,why:'quá nhiều chỉ số'};
+  for(i=0;i<kk.length;i++){k=kk[i];var v=st[k];if(!/^\w{1,16}$/.test(k)||!ksNum(v))continue;if(v<0)v=0;
+    if(k==='hp'||k==='tc'||k==='pt'||k==='td'){var b0=base&&ksNum(base[k])?base[k]:0;
+      if(b0>0){if(v>b0*KS.kRaDo+KS.kRaCong)return{ok:false,why:'chỉ số '+k+' bất thường'};var lim=b0*KS.kHeSo+KS.kCong;if(v>lim){console.warn('[thap-kiem] kẹp '+k+': '+v+' -> '+Math.round(lim));v=lim;}}
+      else if(v>1e9)return{ok:false,why:'chỉ số '+k+' bất thường'};}
+    else if(k==='mm'){if(v>KS.mmMax)v=KS.mmMax;}
+    else if(v>KS.pctMax){console.warn('[thap-kiem] kẹp '+k+': '+v);v=KS.pctMax;}
+    o[k]=v;n++;}
+  if(!ksNum(o.hp)||o.hp<1)return{ok:false,why:'thiếu máu'};
+  return{ok:true,snap:{ten:ksStr(sn.ten,KS.tenMax)||'Người chơi',dh:ksStr(sn.dh,KS.strMax),nv:ksStr(sn.nv,KS.strMax),nvDef:ksStr(sn.nvDef,KS.strMax),model:mc,st:o,lv:lv}};}
 function tenMinh(){var t='';try{t=(root.TTGACC&&TTGACC.nick)||'';}catch(e){}if(t)return t;try{t=root.TTGNHANVAT&&TTGNHANVAT.ten&&TTGNHANVAT.ten();}catch(e){}return t||'Người chơi';}
 function snapMinh(){   /* gói thú ra trận + chỉ số THẬT của máy này (cùng công thức prepExplore) để gửi cho chủ nhóm */
   var p=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran(),T=root.TTGCS,ps,h;if(!p||!T||!T.tinh)return null;
@@ -439,7 +472,7 @@ function hoiMoi(hid,hten){css();hten=String(hten||'').replace(/\s#\w{1,6}$/,'');
   document.body.appendChild(INVO);
   INVO.addEventListener('click',function(ev){var a=ev.target.getAttribute&&ev.target.getAttribute('data-a');if(!a)return;var o=INVO;INVO=null;o.remove();
     if(a==='y'){if(veTong()<1){toast('Bạn đã hết Vé Tháp');gui({k:'no',to:hid,why:tenMinh()+' hết vé'});return;}var sn=snapMinh();if(!sn){toast('Cho thú ra trận trước khi vào đội');gui({k:'no',to:hid,why:'chưa cho thú ra trận'});return;}
-      GUEST={host:hid,ten:hten};thanhGuest();gui({k:'acc',to:hid,snap:sn});}
+      GUEST={host:hid,ten:hten};thanhGuest();gui({k:'acc',to:hid,snapS:JSON.stringify(sn)});}
     else gui({k:'no',to:hid,why:'từ chối'});});}
 function nhan(m){
   if(m.to&&m.to!==TID)return;
@@ -447,12 +480,15 @@ function nhan(m){
   else if(m.k==='here'){if(FBR)return;PEERS[m.from]={ten:m.ten,t:Date.now(),busy:!!m.busy};}
   else if(m.k==='inv'){if(dangBan()){gui({k:'no',to:m.from,why:'đang bận'});return;}hoiMoi(m.from,m.ten);}
   else if(m.k==='acc'){var i,j=-1;if(!LOBBY||R){gui({k:'no',to:m.from,why:'đội đã đóng'});return;}
+    if(!(INVD[m.from]&&Date.now()-INVD[m.from]<180000)){gui({k:'no',to:m.from,why:'chưa được mời'});return;}
     for(i=0;i<D.slot.length;i++){if(D.slot[i].tid===m.from){return;}if(j<0&&D.slot[i].loai==='trong')j=i;}
     if(j<0){gui({k:'no',to:m.from,why:'đội đã đầy'});return;}
-    D.slot[j]={loai:'ban',tid:m.from,ten:m.snap.ten,snap:m.snap};toast(m.snap.ten+' đã vào đội');lamMoiDoi();}
+    var raw=null;try{raw=typeof m.snapS==='string'?JSON.parse(m.snapS):m.snap;}catch(e){raw=null;}
+    var kq=kiemSnap(raw);if(!kq.ok){console.warn('[thap-kiem] từ chối',m.from,kq.why);gui({k:'no',to:m.from,why:'dữ liệu thú không hợp lệ ('+kq.why+')'});toast('Đã từ chối '+(ksStr(raw&&raw.ten,20)||'người chơi')+': dữ liệu thú không hợp lệ ('+kq.why+')',4500);return;}
+    D.slot[j]={loai:'ban',tid:m.from,ten:kq.snap.ten,snap:kq.snap};toast(kq.snap.ten+' đã vào đội');lamMoiDoi();}
   else if(m.k==='vq'){if(GUEST&&GUEST.host===m.from)gui({k:'vr',to:m.from,ok:veTong()>=1?1:0});}
   else if(m.k==='vr'){if(KV&&Object.prototype.hasOwnProperty.call(KV.need,m.from)){KV.need[m.from]=!!m.ok;KV.kiem();}}
-  else if(m.k==='no'){toast('Lời mời không thành: '+(m.why||''));}
+  else if(m.k==='no'){toast('Lời mời không thành: '+(m.why||''));if(GUEST&&GUEST.host===m.from&&!GUEST.doi&&!MIR){GUEST=null;thanhGuest();}}   /* chủ từ chối (đầy / dữ liệu không hợp lệ / chưa được mời): bỏ trạng thái 'đã vào đội' */
   else if(m.k==='leave'){var i2;for(i2=0;i2<D.slot.length;i2++)if(D.slot[i2].tid===m.from){D.slot[i2]={loai:'trong'};toast('Một thành viên đã rời đội');lamMoiDoi();}}
   else if(m.k==='team'){if(GUEST&&GUEST.host===m.from){GUEST.doi=m;if(!MIR&&!R&&!LOBBY)doiKhach();}}
   else if(m.k==='kick'||m.k==='disband'){if(GUEST&&GUEST.host===m.from){GUEST=null;dongDoiKhach();miroDong();thanhGuest();toast(m.k==='kick'?(m.afk?'Bạn bị tính AFK nên đã bị mời ra khỏi nhóm':'Bạn đã bị mời ra khỏi nhóm'):'Nhóm đã giải tán',m.afk?4000:undefined);}}
@@ -474,7 +510,7 @@ function bangMoi(b){   /* khung Mời: người chơi đang online (các tab kh�
     L.className='inv-l'+(n?' has':'');L.innerHTML=n?h:'Chưa có người chơi nào online';}
   function hoi(){if(!ov.isConnected)return;if(FBR)lamMoiPeers(function(){if(ov.isConnected)ve();});else{gui({k:'who'});ve();}setTimeout(hoi,FBR?3000:1500);}hoi();
   ov.addEventListener('click',function(ev){var t=ev.target,a=t.getAttribute&&t.getAttribute('data-a'),iv=t.getAttribute&&t.getAttribute('data-inv');
-    if(iv){gui({k:'inv',to:iv,ten:tenMinh()});toast('Đã gửi lời mời');return;}
+    if(iv){INVD[iv]=Date.now();gui({k:'inv',to:iv,ten:tenMinh()});toast('Đã gửi lời mời');return;}
     if(a==='bot'){if(moiBot(b)){ov.remove();lapDoi(b,true);}else ov.remove();return;}
     if(a==='x'||t===ov)ov.remove();});}
 function lapDoi(b,giu){   /* slot 1 = bạn (trưởng nhóm); các ô còn lại trống, "Mời" -> Mời bot; nút … trên bot -> Rời Nhóm */
