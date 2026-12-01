@@ -3,7 +3,7 @@
 name: Build APK
 on:
   push:
-    branches: [demo-thu-moi]
+    branches: [main]
     paths: ['app-android/**', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 permissions:
