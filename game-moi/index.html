@@ -5,7 +5,7 @@
 /* CHỈ CHƠI BẢN ĐÃ TẢI VỀ MÁY (PWA). Mở bằng trình duyệt thường -> tự chuyển về trang chủ để tải. */
 (function(){
   function mm(q){try{return matchMedia(q).matches}catch(e){return false}}
-  var app=mm('(display-mode: fullscreen)')||mm('(display-mode: standalone)')||mm('(display-mode: minimal-ui)')||mm('(display-mode: window-controls-overlay)')||navigator.standalone===true;
+  var app=mm('(display-mode: fullscreen)')||mm('(display-mode: standalone)')||mm('(display-mode: minimal-ui)')||mm('(display-mode: window-controls-overlay)')||navigator.standalone===true||/TTGApp\//.test(navigator.userAgent||'');/* TTGApp = app Android (Capacitor, app-android/) gắn vào User-Agent */
   window.TTG_APP=app;
   if(!app){
     window.TTG_BLOCK=true;
