@@ -50,10 +50,10 @@ function blip(f1,f2,dur,type,vol,delay){var a=ac();if(!a)return;try{var o=a.crea
 function noise(dur,vol,hp){var a=ac();if(!a)return;try{var n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),i;
  for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||0.12;s.connect(f);f.connect(g);g.connect(a.destination);s.start();}catch(e){}}
-function sndOk(){noise(0.5,0.14,1200);[523,659,784,1047,1319].forEach(function(f,i){blip(f,f*1.01,0.7,'triangle',0.06,i*0.09);});}
-function sndBad(){noise(0.4,0.12,300);blip(220,70,0.8,'sawtooth',0.07);blip(165,55,0.9,'square',0.04,0.05);}
+function sndOk(){if(root.TTGSFX&&TTGSFX.play('evo-ok'))return;noise(0.5,0.14,1200);[523,659,784,1047,1319].forEach(function(f,i){blip(f,f*1.01,0.7,'triangle',0.06,i*0.09);});}
+function sndBad(){if(root.TTGSFX&&TTGSFX.play('evo-bad'))return;noise(0.4,0.12,300);blip(220,70,0.8,'sawtooth',0.07);blip(165,55,0.9,'square',0.04,0.05);}
 /* ---------- chạy hiệu ứng ---------- */
-function play(o,done){
+function play(o,done){try{if(root.TTGSFX)TTGSFX.play('evo-charge');}catch(e){}
  if(!document||!document.body){if(done)done();return;}
  if(ST)stop();css();o=o||{};
  var ok=!!o.ok,el=document.createElement('div');el.className='thfx';

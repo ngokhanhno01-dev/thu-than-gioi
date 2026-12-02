@@ -39,4 +39,8 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 
 
 /* 91-cai-dat.js (02/12/2026): icon + bảng Cài đặt (nhạc nền, âm thanh, ngôn ngữ, đồ họa). Nạp SAU 121 (async=false giữ đúng thứ tự). */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'91-cai-dat.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'91-cai-dat.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();
+
+/* 122-am-thanh.js + 123-am-thanh-gan.js (02/12/2026): ÂM THANH SFX (lõi + thư viện tiếng tạo bằng code, rồi gắn vào game). Nạp SAU 91 (async=false giữ đúng thứ tự). */
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'122-am-thanh.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'123-am-thanh-gan.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();

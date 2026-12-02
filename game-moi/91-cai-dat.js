@@ -122,7 +122,7 @@
   function apply(k, v) {
     v = Math.round(v * 100) / 100;
     if (k === 'nhac') { if (window.TTGNhac) { TTGNhac.setVol(v); TTGNhac.setMute(v === 0); } setSl(sl[0], v); }
-    else { sfx = v; wr(KS, String(v)); applySfx(); setSl(sl[1], v); }
+    else { sfx = v; wr(KS, String(v)); applySfx(); setSl(sl[1], v); if (window.TTGSFX) TTGSFX.play('ui-tick'); }
   }
   function doiLang(d) {
     var i = 0; LANGS.forEach(function (l, j) { if (l.id === lang) i = j; });

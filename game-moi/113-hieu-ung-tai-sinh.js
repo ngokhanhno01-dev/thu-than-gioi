@@ -57,8 +57,8 @@ function blip(f1,f2,dur,type,vol,delay){var a=ac();if(!a)return;try{var o=a.crea
 function noise(dur,vol,hp){var a=ac();if(!a)return;try{var n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),i;
  for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||800;g.gain.value=vol||0.12;s.connect(f);f.connect(g);g.connect(a.destination);s.start();}catch(e){}}
-function sndOk(){noise(0.5,0.14,1200);[523,659,784,1047,1319,1568].forEach(function(f,i){blip(f,f*1.01,0.8,'triangle',0.06,i*0.08);});}
-function sndBad(){noise(0.7,0.2,200);blip(200,40,0.9,'sawtooth',0.09);blip(120,35,1.0,'square',0.05,0.05);}
+function sndOk(){if(root.TTGSFX&&TTGSFX.play('evo-ok',{rate:1.12}))return;noise(0.5,0.14,1200);[523,659,784,1047,1319,1568].forEach(function(f,i){blip(f,f*1.01,0.8,'triangle',0.06,i*0.08);});}
+function sndBad(){if(root.TTGSFX&&TTGSFX.play('evo-bad',{rate:.85}))return;noise(0.7,0.2,200);blip(200,40,0.9,'sawtooth',0.09);blip(120,35,1.0,'square',0.05,0.05);}
 /* ---------- vẽ quả trứng (toạ độ cục bộ, w/h = nửa rộng/nửa cao) ---------- */
 function eggPath(g,w,h){var i,a,x,y;g.beginPath();for(i=0;i<=48;i++){a=i/48*Math.PI*2;x=Math.sin(a)*w*(1-0.2*Math.cos(a));y=-Math.cos(a)*h;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.closePath();}
 /* o: {x,y,sc,rot,hue,crack(0..1),w,h,part(0 cả quả|1 nửa trên|2 nửa dưới),dx,dy,r2,al,speck,cracks} */
@@ -92,7 +92,7 @@ function drawEgg(g,o){
 function makeSpeck(){var a=[],i,r,t;for(i=0;i<13;i++){r=Math.sqrt(Math.random())*0.78;t=rnd(0,Math.PI*2);a.push({x:Math.cos(t)*r*0.8,y:Math.sin(t)*r,r:rnd(0.05,0.12),h:rnd(-60,60)});}return a;}
 function makeCracks(){var a=[],k,j,a0,ang,r,p;for(k=0;k<3;k++){a0=k*2.1+rnd(-0.5,0.5);p=[];for(j=0;j<7;j++){r=0.14+j*0.15;ang=a0+rnd(-0.35,0.35);p.push([Math.cos(ang)*r,Math.sin(ang)*r]);}a.push(p);}return a;}
 /* ---------- chạy hiệu ứng ---------- */
-function play(o,done){
+function play(o,done){try{if(root.TTGSFX)TTGSFX.play('evo-charge',{rate:.75});}catch(e){}
  if(!document||!document.body){if(done)done();return;}
  if(ST)stop();css();o=o||{};
  var ok=!!o.ok,mau=Math.max(1,Math.min(5,o.mau|0||1)),mono=mau<5,base=MAU[mau]==null?0:MAU[mau],sp=mono?0.1:1;senLoad();
