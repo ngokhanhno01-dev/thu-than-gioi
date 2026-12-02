@@ -46,4 +46,4 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'123-am-thanh-gan.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 124-diem-danh.js (02/12/2026): ĐIỂM DANH 7 NGÀY (khung + nhận thưởng + tự hiện khi vào sảnh). Nạp SAU 123 (async=false giữ đúng thứ tự). */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'124-diem-danh.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'124-diem-danh.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();
