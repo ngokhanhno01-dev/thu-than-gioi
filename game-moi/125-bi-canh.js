@@ -206,7 +206,7 @@ function css(){
 '.bcn.on{display:block}',
 '.bcn-st{position:absolute;left:50%;top:50%;width:min(90vw,calc(90vh*1.7769));aspect-ratio:1672/941;transform:translate(-50%,-50%);animation:bcn-in .18s ease-out}',
 '@keyframes bcn-in{from{opacity:0}to{opacity:1}}',
-'.bcn-bk{position:absolute;left:13.5%;top:25.4%;width:73%;height:52.8%;overflow:hidden;background:#0a1236 50% 0%/cover no-repeat}',
+'.bcn-bk{position:absolute;left:13.5%;top:21.5%;width:73%;height:56.8%;overflow:hidden;background:#0a1236 50% 0%/cover no-repeat}',
 '.bcn-bk:after{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(10,20,70,0) 45%,rgba(4,8,36,.6) 100%),rgba(8,16,60,.2)}',
 '.bcn-sil{position:absolute;left:17.9%;top:26.6%;width:64.2%;height:44.6%;z-index:3;display:flex;flex-direction:column;pointer-events:none}',
 '.bcn-r1{flex:none;height:51%;min-height:0;padding-top:3.2vh;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-end}',
@@ -353,27 +353,78 @@ function onStop(){
    kind[bậc] = % ra Lõi / Châu / Thần Ấn (bậc cao nghiêng về món hiếm); sl[bậc] = [ít nhất, nhiều nhất] số lượng món đó. */
 CFG.gacha={
   kind:{1:{loi:70,chau:30,an:0},2:{loi:50,chau:45,an:5},3:{loi:30,chau:55,an:15},4:{loi:15,chau:50,an:35},5:{loi:0,chau:40,an:60}},
-  sl:{1:[1,2],2:[1,2],3:[1,3],4:[2,3],5:[2,4]}
+  sl:{1:[1,2],2:[1,2],3:[1,3],4:[2,3],5:[2,4]},
+  /* MỖI RƯƠNG ra: nguyên liệu Tiến Hóa (trên) + Tinh Thạch + EXP (thú ra trận) + Đá Cường Hóa của vùng + Item chế trang bị (luôn có) + Đá Ngũ Sắc / Vé Bảo Hộ (theo %). TẠM, chỉnh sau. */
+  tt:{nhan:{1:1,2:1.5,3:2.5,4:4,5:6},base:100},   /* Tinh Thạch = TTGTIEN.tinhThach(boss vùng) x nhan[bậc] (base nếu thiếu 66) */
+  exp:{nhan:{1:1,2:1.5,3:2.5,4:4,5:6}},            /* EXP = TTGCS.expThuong(boss vùng, cấp thú ra trận) x nhan[bậc] */
+  daCH:{sl:{1:[1,1],2:[1,2],3:[1,2],4:[2,3],5:[2,4]}},
+  nguSac:{p:{1:10,2:20,3:35,4:55,5:80},sl:[1,2]},
+  veBH:{p:{1:5,2:12,3:22,4:35,5:50},sl:[1,1]},
+  che:{sl:{1:[1,1],2:[1,2],3:[1,2],4:[1,2],5:[1,3]},tinhHoa:{1:0,2:0,3:10,4:30,5:100}}   /* tinhHoa = % món chế là Tinh Hoa boss (còn lại nguyên liệu thường của vùng) */
 };
 var KIND_TEN={loi:'Lõi',chau:'Châu',an:'Thần Ấn'};
 function gachaMot(bac,z,r){
   var g=CFG.gacha,kd=g.kind[bac]||g.kind[1],sl=g.sl[bac]||g.sl[1],x=r()*100,s=0,k,pick='loi';
   for(k in kd){s+=kd[k];if(x<s){pick=k;break;}}
   return {bac:bac,kind:pick,id:'th-z'+z+'-'+pick,n:rInt(r,sl[0],sl[1])};}
+/* id đá cường hóa + nguyên liệu chế trang bị của vùng (vung = vị trí vùng) lấy từ 73-luat-trang-bi.js (TTGLT.rates); thiếu 73 => bỏ qua */
+function idTrangBi(vung,r){
+  var out={da:null,mat:[],boss:null},L=root.TTGLT;
+  if(!L||!L.rates)return out;
+  function ids(boss,slot){try{return L.rates({source:'main',vung:vung,boss:boss,bac:'C',lv:L.zbStart?L.zbStart(vung):1,record:{thuTuTrongVung:slot+1}},1).map(function(d){return d.id;});}catch(e){return [];}}
+  var b=ids(true,0),k,m;
+  b.forEach(function(id){if(/^da_ch/.test(id))out.da=id;else out.boss=id;});
+  for(k=0;k<5;k++){m=ids(false,k).filter(function(id){return !/^da_ch/.test(id);});if(m[0])out.mat.push(m[0]);}
+  return out;}
+function nhomTrangBi(bac,vung,r){
+  var g=CFG.gacha,it=[],tb=idTrangBi(vung,r),n,ch;
+  if(tb.da){n=rInt(r,g.daCH.sl[bac][0],g.daCH.sl[bac][1]);it.push({k:'da',id:tb.da,n:n});}
+  if(r()*100<(g.nguSac.p[bac]||0))it.push({k:'ns',id:'da_ngu_sac',n:rInt(r,g.nguSac.sl[0],g.nguSac.sl[1])});
+  if(r()*100<(g.veBH.p[bac]||0))it.push({k:'ve',id:'ve_bao_ho',n:rInt(r,g.veBH.sl[0],g.veBH.sl[1])});
+  n=rInt(r,g.che.sl[bac][0],g.che.sl[bac][1]);
+  ch=(tb.boss&&r()*100<(g.che.tinhHoa[bac]||0))?tb.boss:(tb.mat.length?tb.mat[Math.floor(r()*tb.mat.length)]:tb.boss);
+  if(ch)it.push({k:'che',id:ch,n:n});
+  return it;}
 /* MỘT CỬA DUY NHẤT tính + cấp thưởng. Sau này chuyển sang máy chủ chỉ cần thay hàm này.
-   kq = kết quả ketThuc ({lyDo, ruong, bac:[bậc từng rương nhặt], ...}); opts: {z:vùng, rng:()=>0..1, khongCap:true (chỉ tung, không cộng Balo; dùng test)}.
-   Mỗi người nhận ĐỦ N rương (N = số rương cả đội nhặt). Rời giữa chừng / rớt mạng (lyDo 'roi') = KHÔNG thưởng. Trả {list:[{bac,kind,id,n}], tong:{id:n}} */
+   kq = kết quả ketThuc ({lyDo, ruong, bac:[bậc từng rương nhặt], ...}); opts: {z:vùng của item Tiến Hóa, vung:vị trí vùng (đá/chế trang bị, EXP, Tinh Thạch), lv:cấp thú ra trận, rng, khongCap:true (chỉ tung, không cộng; dùng test)}.
+   Mỗi người nhận ĐỦ N rương (N = số rương cả đội nhặt). Rời giữa chừng / rớt mạng (lyDo 'roi') = KHÔNG thưởng.
+   Trả {list:[{bac,items:[{k,id,n}]}], tong:{khóa:n}}; khóa tổng: 'tt' (Tinh Thạch), 'exp' (EXP thú), còn lại = id vật phẩm Balo. */
 function chotThuong(kq,opts){
   kq=kq||{};opts=opts||{};
   var out={list:[],tong:{}};
   if(kq.lyDo==='roi')return out;
-  var r=opts.rng||Math.random,z=opts.z!=null?opts.z:0,L=(kq.bac||[]).slice(0,kq.ruong!=null?Math.max(kq.ruong,0):99999);
-  L.forEach(function(b){var o=gachaMot(+b||1,z,r);out.list.push(o);out.tong[o.id]=(out.tong[o.id]||0)+o.n;});
-  if(!opts.khongCap&&root.TTGBALO&&TTGBALO.add){for(var id in out.tong){try{TTGBALO.add(id,out.tong[id]);}catch(e){}}}
+  var r=opts.rng||Math.random,z=opts.z!=null?opts.z:0,vung=opts.vung!=null?opts.vung:z,lv=Math.max(1,opts.lv|0||1),g=CFG.gacha,
+      L=(kq.bac||[]).slice(0,kq.ruong!=null?Math.max(kq.ruong,0):99999),ttB=g.tt.base,xpB=0;
+  try{if(root.TTGTIEN&&TTGTIEN.tinhThach)ttB=TTGTIEN.tinhThach({loai:'boss',vung:vung,bac:'C'})||ttB;}catch(e){}
+  try{if(root.TTGCS&&TTGCS.expThuong)xpB=TTGCS.expThuong({capQuai:lv,capThu:lv,loai:'boss',vung:vung,bac:'C'})||0;}catch(e){}
+  function cong(k,n){out.tong[k]=(out.tong[k]||0)+n;}
+  L.forEach(function(b){
+    b=Math.max(1,Math.min(5,+b||1));
+    var th=gachaMot(b,z,r),it=[{k:'th',id:th.id,kind:th.kind,n:th.n}],t=Math.round(ttB*(g.tt.nhan[b]||1)),x=Math.round(xpB*(g.exp.nhan[b]||1));
+    if(t>0)it.push({k:'tt',id:'tt',n:t});
+    if(x>0)it.push({k:'exp',id:'exp',n:x});
+    nhomTrangBi(b,vung,r).forEach(function(o){it.push(o);});
+    it.forEach(function(o){cong(o.id,o.n);});
+    out.list.push({bac:b,items:it});});
+  if(!opts.khongCap){
+    for(var id in out.tong){
+      try{
+        if(id==='tt'){if(root.TTGTIEN)TTGTIEN.add('tt',out.tong[id]);}
+        else if(id==='exp'){if(root.TTGTHU&&TTGTHU.addExp)TTGTHU.addExp(out.tong[id]);}
+        else if(root.TTGBALO&&TTGBALO.add)TTGBALO.add(id,out.tong[id]);
+      }catch(e){}}}
   return out;}
 function catIt(id){try{return TTGBALO.CAT[id]||null;}catch(e){return null;}}
-function icItem(id){var c=catIt(id);if(c&&c.img)return '<img src="'+esc(c.img)+'" alt="">';return esc((c&&c.ic)||'💎');}
-function tenItem(o){var c=catIt(o.id);return (c&&c.ten)||(KIND_TEN[o.kind]||o.id);}
+function icItem(id){
+  if(id==='tt')return '<img src="'+D+'icon-tien/tt.webp?v=1" alt="">';
+  if(id==='exp')return '✨';
+  var c=catIt(id);if(c&&c.img)return '<img src="'+esc(c.img)+'" alt="">';return esc((c&&c.ic)||'💎');}
+function tenItem(id){
+  if(id==='tt')return 'Tinh Thạch';
+  if(id==='exp')return 'EXP thú ra trận';
+  var c=catIt(id);if(c&&c.ten)return c.ten;
+  var m=/^th-z\d+-(loi|chau|an)$/.exec(id);return m?KIND_TEN[m[1]]:id;}
+function fmtN(n){try{return TTGTIEN.fmt(n);}catch(e){return String(n);}}
 
 /* ===== MÀN MỞ RƯƠNG ===== */
 function cssMo(){
@@ -384,7 +435,7 @@ function cssMo(){
 '.bcm h2{margin:max(10px,env(safe-area-inset-top)) 0 2px;font-size:3.6vh;color:#ffd45c;text-shadow:0 2px 0 #000,0 0 10px rgba(255,200,60,.6)}',
 '.bcm .sb{font-size:2.3vh;color:#cdeeff;margin-bottom:1vh;text-align:center;padding:0 3vw}',
 '.bcm .gr{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1.4vh 2vw;padding:0 3vw;overflow:auto}',
-'.bcm .cl{position:relative;width:15vh;display:flex;flex-direction:column;align-items:center;cursor:pointer}',
+'.bcm .cl{position:relative;width:19vh;display:flex;flex-direction:column;align-items:center;cursor:pointer}',
 '.bcm .cl .ch{position:relative;width:12vh;height:12vh;display:flex;align-items:center;justify-content:center;font-size:7vh;transition:filter .3s}',
 '.bcm .cl .ch img{max-width:100%;max-height:100%;display:block;filter:drop-shadow(0 0 8px rgba(255,210,90,.55))}',
 '.bcm .cl .bb{font-size:1.9vh;color:#ffd45c;margin-top:.2vh}',
@@ -393,8 +444,9 @@ function cssMo(){
 '.bcm .cl.done .ch{opacity:.45;filter:grayscale(.5)}',
 '@keyframes bcm-sh{0%{transform:translate(-4px,0) rotate(-6deg)}25%{transform:translate(4px,-3px) rotate(6deg)}50%{transform:translate(-3px,2px) rotate(-5deg)}75%{transform:translate(4px,0) rotate(5deg)}100%{transform:translate(-4px,0) rotate(-6deg)}}',
 '@keyframes bcm-pop{0%{transform:scale(1)}30%{transform:scale(1.35);filter:brightness(2.2)}100%{transform:scale(1)}}',
-'.bcm .sl{min-height:7.4vh;margin-top:.4vh;display:flex;flex-direction:column;align-items:center;font-size:1.8vh;text-align:center;line-height:1.15}',
-'.bcm .sl .ic{width:5vh;height:5vh;display:flex;align-items:center;justify-content:center;font-size:3.6vh}',
+'.bcm .sl{min-height:8vh;margin-top:.4vh;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.3vh .5vh;font-size:1.7vh;text-align:center;line-height:1.1}',
+'.bcm .sl .ic{position:relative;width:4.4vh;height:4.4vh;display:flex;align-items:center;justify-content:center;font-size:3vh}',
+'.bcm .sl .ic i{position:absolute;right:-.2vh;bottom:-.5vh;font-style:normal;font-size:1.5vh;font-weight:bold;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}',
 '.bcm .sl .ic img{max-width:100%;max-height:100%}',
 '.bcm .sl b{color:#ffd45c}',
 '.bcm .fl{position:absolute;left:50%;top:50%;width:5vh;height:5vh;margin:-2.5vh 0 0 -2.5vh;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:3.6vh;animation:bcm-fly .85s cubic-bezier(.2,.7,.3,1) forwards}',
@@ -402,9 +454,9 @@ function cssMo(){
 '@keyframes bcm-fly{0%{transform:translate(0,0) scale(.2);opacity:0}15%{opacity:1}45%{transform:translate(calc(var(--dx)*.6),-9vh) scale(1.5)}100%{transform:translate(var(--dx),9.5vh) scale(1);opacity:1}}',
 '.bcm .sp{position:absolute;left:50%;top:50%;width:1vh;height:1vh;margin:-.5vh;border-radius:50%;background:radial-gradient(#fff,#ffd45c 60%,rgba(255,200,60,0));z-index:4;pointer-events:none;animation:bcm-sp .7s ease-out forwards}',
 '@keyframes bcm-sp{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}',
-'.bcm .tg{width:min(92vw,95vh);max-height:20vh;overflow:auto;margin:.6vh 0;padding:1vh 2vw;border:1px solid rgba(255,212,92,.5);border-radius:12px;background:rgba(8,16,40,.75);display:none;flex-wrap:wrap;justify-content:center;gap:1vh 2.4vw}',
+'.bcm .tg{width:min(92vw,95vh);max-height:24vh;overflow:auto;margin:.6vh 0;padding:1vh 2vw;border:1px solid rgba(255,212,92,.5);border-radius:12px;background:rgba(8,16,40,.75);display:none;flex-wrap:wrap;justify-content:center;gap:1vh 2.4vw}',
 '.bcm .tg.on{display:flex}',
-'.bcm .tg .it{display:flex;align-items:center;gap:.6vw;font-size:2.1vh}',
+'.bcm .tg .it{display:flex;align-items:center;gap:.6vw;font-size:2vh;min-width:22vh}',
 '.bcm .tg .it .ic{width:4.6vh;height:4.6vh;display:flex;align-items:center;justify-content:center;font-size:3.2vh}',
 '.bcm .tg .it .ic img{max-width:100%;max-height:100%}',
 '.bcm .bt{display:flex;gap:3vw;margin:.6vh 0 max(1.4vh,env(safe-area-inset-bottom))}',
@@ -424,29 +476,33 @@ function manMoRuong(rs,kq,ten,xong){
   el.innerHTML='<h2>'+esc(ten)+' · '+esc(lyDoChu(kq.lyDo))+'</h2>'+
     '<div class="sb">'+(n?'Cả đội nhặt '+n+' rương — mỗi người nhận đủ '+n+' rương. Chạm rương để mở!':'Chưa nhặt được rương nào.')+' · Quái '+(kq.quaiHa||0)+'/'+(kq.quaiTong||0)+(kq.boss?' · Đã hạ Boss':'')+'</div>'+
     '<div class="gr">'+gridH+'</div><div class="tg" id="bcm-tg"></div>'+
-    '<div class="bt"><button class="b2" id="bcm-all"'+(n?'':' disabled')+'>Mở hết</button><button id="bcm-ok">Xong</button></div>';
+    '<div class="bt"><button class="b2" id="bcm-all"'+(n?'':' disabled')+'>Mở hết</button><button id="bcm-ok" style="display:none">Xong</button></div>';
   (document.getElementById('ttg-root')||document.body).appendChild(el);
   mo_=el;
-  function tongKet(){
+  function tongKet(){   /* mở hết rồi mới hiện bảng tổng + nút Xong */
     if(hetCb)return;hetCb=true;
-    var tg=el.querySelector('#bcm-tg'),h='<div style="width:100%;text-align:center;color:#ffd45c;font-size:2.1vh">Tổng nhận được</div>',id,c;
-    for(id in rs.tong){c={id:id,kind:id.split('-').pop()};h+='<div class="it"><div class="ic">'+icItem(id)+'</div><span>'+esc(tenItem(c))+' <b>x'+rs.tong[id]+'</b></span></div>';}
+    var tg=el.querySelector('#bcm-tg'),h='<div style="width:100%;text-align:center;color:#ffd45c;font-size:2.1vh">Tổng nhận được</div>',id;
+    for(id in rs.tong)h+='<div class="it"><div class="ic">'+icItem(id)+'</div><span>'+esc(tenItem(id))+' <b>x'+fmtN(rs.tong[id])+'</b></span></div>';
     tg.innerHTML=h;tg.className='tg on';
-    el.querySelector('#bcm-all').disabled=true;}
+    el.querySelector('#bcm-all').style.display='none';
+    el.querySelector('#bcm-ok').style.display='';}
   function moMot(idx,cb){
     var cl=el.querySelector('.cl[data-i="'+idx+'"]');
     if(!cl||cl.getAttribute('data-m')){if(cb)cb();return;}
     cl.setAttribute('data-m','1');cl.className='cl sh';
-    var o=rs.list[idx],t=0,sp=setInterval(function(){chaTia(cl,2);},140);   /* vừa rung vừa bắn tia */
+    var o=rs.list[idx],sp=setInterval(function(){chaTia(cl,2);},140);   /* vừa rung vừa bắn tia */
     setTimeout(function(){
       clearInterval(sp);cl.className='cl op';chaTia(cl,10);
-      var f=document.createElement('div');f.className='fl';f.style.setProperty('--dx',((Math.random()*2-1)*5)+'vh');f.innerHTML=icItem(o.id);cl.appendChild(f);
+      var k,m=o.items.length,fl=[];
+      for(k=0;k<m;k++){(function(k){setTimeout(function(){
+        var f=document.createElement('div');f.className='fl';f.style.setProperty('--dx',((k-(m-1)/2)*2.6+(Math.random()-.5))+'vh');f.innerHTML=icItem(o.items[k].id);cl.appendChild(f);fl.push(f);},k*90);})(k);}
       setTimeout(function(){
-        try{f.parentNode.removeChild(f);}catch(e){}
+        fl.forEach(function(f){try{f.parentNode.removeChild(f);}catch(e){}});
         cl.className='cl done';
-        cl.querySelector('.sl').innerHTML='<div class="ic">'+icItem(o.id)+'</div><span>'+esc(tenItem(o))+'<br><b>x'+o.n+'</b></span>';
+        var h='';o.items.forEach(function(x){h+='<div class="ic" title="'+esc(tenItem(x.id))+'">'+icItem(x.id)+'<i>x'+fmtN(x.n)+'</i></div>';});
+        cl.querySelector('.sl').innerHTML=h;
         daMo++;if(daMo>=n)tongKet();
-        if(cb)cb();},800);},900);}
+        if(cb)cb();},800+m*90);},900);}
   function chaTia(cl,k){
     var j,d,a,r_;for(j=0;j<k;j++){d=document.createElement('div');d.className='sp';a=Math.random()*6.283;r_=5+Math.random()*7;
       d.style.setProperty('--sx',(Math.cos(a)*r_)+'vh');d.style.setProperty('--sy',(Math.sin(a)*r_-2)+'vh');cl.appendChild(d);
@@ -468,7 +524,9 @@ function ketThuc(kq){
   try{TTGMAP.close();}catch(e){}
   var rs=null;
   try{var zz=r0.z;if(zz==null){for(var q=0;q<CFG.bi.length;q++)if(CFG.bi[q].id===r0.bi)zz=q;}
-  rs=chotThuong(kq,{z:zz});}catch(e){rs=null;try{console.error('[Bí Cảnh] chotThuong lỗi',e);}catch(_){}}
+  var vg=0;for(var q2=0;q2<CFG.bi.length;q2++)if(CFG.bi[q2].id===r0.bi)vg=q2;
+  var lvT=1;try{lvT=TTGTHU.getRaTran().lv||1;}catch(e){}
+  rs=chotThuong(kq,{z:zz,vung:vg,lv:lvT});}catch(e){rs=null;try{console.error('[Bí Cảnh] chotThuong lỗi',e);}catch(_){}}
   root.TTGBICANH._cuoi={kq:kq,bi:r0.bi,seed:r0.seed,thuong:rs};
   if(kq.lyDo==='roi'||!rs){toast('Bí Cảnh · '+lyDoChu(kq.lyDo)+' · mất vé, không nhận thưởng',3000);return;}
   var b=bi(r0.bi);
