@@ -311,7 +311,8 @@ function popup(o){   /* o = {tit, html, nut:[{t, pri, cb}]} */
   el.addEventListener('click',function(ev){
     var b=ev.target.closest&&ev.target.closest('.tp-nb');
     if(b){var n=o.nut[+b.getAttribute('data-i')];if(!(n&&n.keep))dongPopup();if(n&&n.cb)n.cb();return;}
-    if(ev.target===el){var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
+    if(ev.target===el){if(o.khongDongNgoai)return;   /* bảng Lập đội: bấm ra ngoài KHÔNG đóng (trước đây gọi nút "Thôi" = giải tán đội) */
+      var l=o.nut[o.nut.length-1];dongPopup();if(l&&!l.pri&&l.cb)l.cb();}});
   return el;}
 function veTxt(){return 'Vé: <b>'+veTong()+'</b>'+(S.free>0?' (free hôm nay '+S.free+')':'');}
 /* ---------- BẢNG LẬP ĐỘI (30/11, Bước 2 làm lại): khung to, 5 ô lớn; mỗi ô = nhân vật + thú đứng cạnh nhau trên 1 bệ (như trong trận),
@@ -518,7 +519,7 @@ function lapDoi(b,giu){   /* slot 1 = bạn (trưởng nhóm); các ô còn lạ
   var h='<div class="dt-g">',n=0;
   D.slot.forEach(function(s,i){h+=theSlot(s,i);if(s.loai!=='trong')n++;});
   h+='</div><div class="dt-ft">Đội thách đấu <b>'+esc(b.ten)+'</b> · '+n+' người · tốn <b>1 vé</b> · '+veTxt()+'</div>';
-  var el=popup({tit:'Lập đội',cls:'dt',doi:true,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
+  var el=popup({tit:'Lập đội',cls:'dt',doi:true,khongDongNgoai:1,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
     nut:[{t:'Vào trận',pri:1,cb:function(){bat19(b.id);}},{t:'Mời',pri:1,keep:1,cb:function(){bangMoi(b);}},{t:'Thôi',cb:function(){giaiTan();D.bat=false;LOBBY=null;}}]});
   LOBBY=b;
   el.addEventListener('click',function(ev){var t=ev.target,m=t.closest&&t.closest('[data-mo]'),a=t.closest&&t.closest('[data-add]'),rl=t.closest&&t.closest('[data-rl]'),i;
@@ -542,7 +543,7 @@ function doiKhach(){   /* KHÁCH: bảng Lập đội chỉ xem, đồng bộ t�
   sl.forEach(function(x,i){x=x||{};var r={loai:x.loai||'trong',ten:x.ten||'',dh:x.dh||'',nv:x.nv||'',nvDef:x.nvDef||'',lv:x.lv|0,truong:!!x.truong,vacant:!!x.vacant,tid:x.tid||'',model:x.model||null,bg:''};
     if(r.model){try{r.bg=bgThuSrc(r.model.id);}catch(e){}}if(!r.vacant)n++;h+=theSlot(null,i,r,true);});
   h+='</div><div class="dt-ft">Đội thách đấu <b>'+esc(m.bten||'')+'</b> · '+n+' người · chờ chủ nhóm bắt đầu · '+veTxt()+'</div>';
-  var el=popup({tit:'Lập đội',cls:'dt',doi:true,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
+  var el=popup({tit:'Lập đội',cls:'dt',doi:true,khongDongNgoai:1,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,
     nut:[{t:'Rời nhóm',cb:function(){if(GUEST)gui({k:'leave',to:GUEST.host});GUEST=null;GP=null;thanhGuest();toast('Đã rời nhóm');}}]});
   GP=el;try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(r){if(r&&r.model&&r.model.bt)TTGBT.chuanBi(r.model);});}catch(e){}
   chayDoi(el,DV.slice());}
