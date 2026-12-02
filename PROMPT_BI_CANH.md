@@ -124,7 +124,7 @@
 | 4 | Tổng kết + gacha mở rương + thưởng | ✅ | (commit bước 4) — chotThuong(kq) một cửa; gacha CFG.gacha; màn mở rương rung + văng item; rời giữa chừng = không thưởng |
 | 5 | Lập đội + phòng chờ online | ✅ | (commit bước 5) — game-moi/126-bi-canh-doi.js (TTGBCDOI); luật bicanh + bicanhMsg trong RTDB_RULES_V9.json (CẦN DÁN LẠI); sau khi vào map mỗi máy chơi độc lập, chỉ chung bản đồ + đồng hồ (đồng bộ là bước 6) |
 | 6 | Đồng bộ quái/rương/cổng/mộ/người | ✅ | (commit bước 6) — game-moi/127-bi-canh-mang.js (TTGBCNET): mob/chest/gate bằng transaction, mộ+hồn ma qua mem/{uid}.al/gh/gx/gy, vị trí+chat đội dùng lại 121 với kênh 'bc-<seed>'; luật mob/chest/gate/mem trong RTDB_RULES_V9.json (CẦN DÁN LẠI); chưa dán thì tự chuyển chơi không đồng bộ. Test 2 máy bằng Firebase giả (Playwright), CHƯA thử Firebase thật. Còn lại cho bước 7: rớt mạng 3×10s, chủ đội mất mạng làm mất phòng |
-| 7 | Rớt mạng 3×10s + chống gian lận nhẹ | ⬜ | |
+| 7 | Rớt mạng 3×10s + chống gian lận nhẹ | ✅ | (commit bước 7) — 127: mem.dc + onDisconnect, báo 3 lần cách 10s rồi tự loại (125 net.rot → lyDo roi), đồng đội thấy "mất kết nối" rồi loại sau 30s + thả quái; luật V9: mem.dc, mob thả quái người rớt mạng, giới hạn thời gian t0..t0+dur+20s, chiếm quái cách ≥0,8s (CẦN DÁN LẠI). Chưa test với mạng thật. |
 | 8 | Hoàn thiện + thêm bí cảnh | ⬜ | |
 | 9 | Kiểm thử cuối | ⬜ | |
 

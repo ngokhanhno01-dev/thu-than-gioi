@@ -603,6 +603,9 @@
             "pf": {
               ".validate": "newData.isString() && newData.val().length <= 4000"
             },
+            "dc": {
+              ".validate": "newData.isNumber()"
+            },
             "$other": {
               ".validate": false
             }
@@ -610,8 +613,8 @@
         },
         "mob": {
           "$mid": {
-            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && (!data.exists() || data.child('s').val() !== 'dead')",
-            ".validate": "$mid.matches(/^(q[0-9]{1,3}|boss)$/) && newData.hasChildren(['s','t']) && newData.child('t').val() === now && (newData.child('s').val() !== 'fight' || newData.child('by').val() === auth.uid) && (newData.child('s').val() !== 'dead' || (data.child('s').val() === 'fight' && data.child('by').val() === auth.uid)) && (newData.child('s').val() !== 'free' || !data.exists() || data.child('by').val() === auth.uid)",
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && (!data.exists() || data.child('s').val() !== 'dead') && now <= root.child('bicanh').child($rid).child('meta').child('t0').val() + root.child('bicanh').child($rid).child('meta').child('dur').val() + 20000",
+            ".validate": "$mid.matches(/^(q[0-9]{1,3}|boss)$/) && newData.hasChildren(['s','t']) && newData.child('t').val() === now && (newData.child('s').val() !== 'fight' || newData.child('by').val() === auth.uid) && (newData.child('s').val() !== 'dead' || (data.child('s').val() === 'fight' && data.child('by').val() === auth.uid)) && (newData.child('s').val() !== 'free' || !data.exists() || data.child('by').val() === auth.uid || (data.child('s').val() === 'fight' && (!root.child('bicanh').child($rid).child('mem').child(data.child('by').val()).exists() || (root.child('bicanh').child($rid).child('mem').child(data.child('by').val()).child('dc').exists() && now - root.child('bicanh').child($rid).child('mem').child(data.child('by').val()).child('dc').val() >= 28000)))) && (newData.child('s').val() !== 'fight' || !data.exists() || data.child('by').val() === auth.uid || now - data.child('t').val() >= 800)",
             "s": {
               ".validate": "newData.val() === 'free' || newData.val() === 'fight' || newData.val() === 'dead'"
             },
@@ -628,7 +631,7 @@
         },
         "chest": {
           "$cid": {
-            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && !data.exists() && newData.exists()",
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && !data.exists() && newData.exists() && now <= root.child('bicanh').child($rid).child('meta').child('t0').val() + root.child('bicanh').child($rid).child('meta').child('dur').val() + 20000",
             ".validate": "$cid.matches(/^r[0-9]{1,3}$/) && newData.hasChildren(['by','q','t']) && newData.child('by').val() === auth.uid && newData.child('t').val() === now && newData.child('q').isString() && newData.child('q').val().matches(/^q[0-9]{1,3}$/) && root.child('bicanh').child($rid).child('mob').child(newData.child('q').val()).child('s').val() === 'dead'",
             "by": {
               ".validate": "newData.isString() && newData.val().length <= 40"
@@ -645,7 +648,7 @@
           }
         },
         "gate": {
-          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && !data.exists() && newData.exists() && root.child('bicanh').child($rid).child('mob').child('boss').child('s').val() === 'dead'",
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && root.child('bicanh').child($rid).child('meta').child('state').val() === 'run' && root.child('bicanh').child($rid).child('mem').child(auth.uid).exists() && !data.exists() && newData.exists() && root.child('bicanh').child($rid).child('mob').child('boss').child('s').val() === 'dead' && now <= root.child('bicanh').child($rid).child('meta').child('t0').val() + root.child('bicanh').child($rid).child('meta').child('dur').val() + 20000",
           ".validate": "newData.hasChildren(['by','t']) && newData.child('by').val() === auth.uid && newData.child('t').val() === now",
           "by": {
             ".validate": "newData.isString() && newData.val().length <= 40"
