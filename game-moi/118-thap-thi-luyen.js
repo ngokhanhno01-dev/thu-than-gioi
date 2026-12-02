@@ -943,7 +943,35 @@ function capNhat(){
 function open(){if(R){toast('Đang leo Tháp');return;}dongPopup();build();isOpen=true;if(!SEL.k)SEL.k=chonMacDinh();capNhat();root_.classList.add('on');if(E.unit)E.unit();}
 function dong(){isOpen=false;if(root_)root_.classList.remove('on');}
 
-root.TTGTHAP={roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,chiTiet:chiTietThuong,CFG:CFG,
+/* ---------- GIAO DIỆN LẬP ĐỘI DÙNG CHUNG (02/12/2026, cho Bí Cảnh 126-bi-canh-doi.js): vẽ ĐÚNG bảng 5 ô lớn của Tháp (khung, bệ, nhân vật + thú, danh hiệu, biệt danh, rune/sen/biến thể) từ danh sách ô cho sẵn.
+   Không đụng logic đội Tháp. slots[i] = {loai:'nguoi'(mình)|'ban'(người khác)|'trong', ten, dh, nv, nvDef, lv, truong, tid, model}. ---------- */
+function snapHienThi(x){   /* làm sạch hồ sơ hiển thị nhận từ người khác (chuỗi ngắn, mô hình thú chỉ giữ các khoá an toàn) */
+  var o={};try{x=x&&typeof x==='object'?x:{};}catch(e){x={};}
+  o.ten=ksStr(x.ten,KS.tenMax)||'Người chơi';o.dh=ksStr(x.dh,KS.strMax);o.nv=ksStr(x.nv,KS.strMax);o.nvDef=ksStr(x.nvDef,KS.strMax);o.lv=Math.max(0,Math.min(999,x.lv|0));
+  o.model=null;
+  if(x.model&&typeof x.model==='object'&&typeof x.model.id==='string'&&x.model.id.length<=40){
+    var m=gonThu(x.model);try{if(JSON.stringify(m).length<=3000)o.model=JSON.parse(JSON.stringify(m));}catch(e){o.model=null;}}
+  return o;}
+function hoSoMinhGon(){   /* hồ sơ hiển thị của máy này (gọn, gửi lên phòng): tên, danh hiệu, ảnh nhân vật, cấp, thú ra trận */
+  var h=hoSo({loai:'nguoi',ten:'Bạn'},0);
+  try{return JSON.parse(JSON.stringify({ten:tenMinh(),dh:h.dh||'',nv:h.nv||'',nvDef:h.nvDef||'',lv:h.lv|0,model:h.model?gonThu(h.model):null}));}catch(e){return {ten:tenMinh()};}}
+function doiUI(o){
+  css();DV=[];var sl=o.slots||[],h='<div class="dt-g">',n=0,i,r,x;
+  for(i=0;i<CFG.doi.soSlot;i++){x=sl[i];
+    if(!x||x.loai==='trong'){r={loai:'trong',vacant:true,ten:''};}
+    else{r={loai:x.loai==='nguoi'?'nguoi':'ban',ten:x.ten||'',dh:x.dh||'',nv:x.nv||'',nvDef:x.nvDef||'',lv:x.lv|0,truong:!!x.truong,vacant:false,tid:x.tid||'',model:x.model||null,bg:''};
+      if(r.model){try{r.bg=bgThuSrc(r.model.id);}catch(e){}}n++;}
+    h+=theSlot(null,i,r,r.vacant?!o.onAdd:(r.loai!=='ban'||!o.onKick));}   /* dấu + chỉ khi có onAdd; nút … (mời ra) chỉ trên ô người khác khi có onKick */
+  h+='</div><div class="dt-ft">'+(o.ft||'')+'</div>';
+  var el=popup({tit:o.tit||'Lập đội',cls:'dt',doi:true,khongDongNgoai:1,nd:CFG.doi.nd,nh:CFG.doi.nh,html:h,nut:o.nut||[]});
+  el.addEventListener('click',function(ev){var t=ev.target,m=t.closest&&t.closest('[data-mo]'),a=t.closest&&t.closest('[data-add]'),rl=t.closest&&t.closest('[data-rl]'),j;
+    if(rl){j=+rl.getAttribute('data-rl');if(o.onKick&&DV[j]&&DV[j].tid)o.onKick(DV[j].tid);return;}
+    if(m){j=+m.getAttribute('data-mo');var c=m.parentNode,old=c.querySelector('.dc-menu');if(old){old.remove();return;}
+      var mn=document.createElement('div');mn.className='dc-menu';mn.innerHTML='<button type="button" data-rl="'+j+'">Mời ra</button>';c.appendChild(mn);return;}
+    if(a&&o.onAdd)o.onAdd();});
+  try{if(root.TTGBT&&TTGBT.chuanBi)DV.forEach(function(q){if(q&&q.model&&q.model.bt)TTGBT.chuanBi(q.model);});}catch(e){}
+  chayDoi(el,DV.slice());return el;}
+root.TTGTHAP={doiUI:{ve:doiUI,hoSoMinh:hoSoMinhGon,sach:snapHienThi,dong:dongPopup,css:css},roiVe:roiVe,leo:bat,leoThan:bat19,open:open,close:dong,ketTran:ketTran,dangLeo:dangLeo,ve:function(){return veTong();},addVe:addVe,tang:tang,danhSach:danhSach,chiTiet:chiTietThuong,CFG:CFG,
   doi:{bat:doiBat,tat:doiTat,test:doiTest,dangBat:function(){return D.bat;},slot:function(){return D.slot.slice();}},
   run:function(){return R?{k:R.k,i:R.i,thang:R.thang}:null;},mo:function(){return S.mo;}};
 

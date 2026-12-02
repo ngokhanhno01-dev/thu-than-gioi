@@ -600,6 +600,9 @@
             "t": {
               ".validate": "newData.isNumber()"
             },
+            "pf": {
+              ".validate": "newData.isString() && newData.val().length <= 4000"
+            },
             "$other": {
               ".validate": false
             }

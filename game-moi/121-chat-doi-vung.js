@@ -369,11 +369,23 @@
     if (d > 4) { pt.ph += dt * 14; pt.z = Math.abs(Math.sin(pt.ph)) * 8; pt.face = (tx - pt.x) < -0.5 ? -1 : ((tx - pt.x) > 0.5 ? 1 : pt.face); } else { pt.z *= 0.8; }
     try { url = (root.TTGTHU && TTGTHU.anh) ? TTGTHU.anh(rt) : ''; } catch (e) { url = ''; }
     if (!url) return; im = img(url);
+    var sc = pk / 128, t = performance.now(), rk = rt.bac || 'C', tl = Math.max(1, Math.min(3, (rt.tien | 0) || 1)), ax = 1.3;
+    try { if (!(root.TTGBAO && TTGBAO.RKC && TTGBAO.RKC[rk])) rk = 'C'; } catch (e) { rk = 'C'; }
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(pt.x, pt.y, pk * .28 * (1 - pt.z * .02), pk * .08, 0, 0, 6.2832); c.fill(); c.restore();
+    /* AURA giống thú của mình (drawPet ở 89): vòng rune bậc + sen Tái Sinh (lớp sau), ảnh thú + lấp lánh Prismatic + huy hiệu biến thể, rồi lớp trước */
+    try {
+      if (root.TTGRUNE) { c.save(); c.translate(pt.x, pt.y); c.scale(sc, sc); TTGRUNE.ring(c, rk, 0, 0, t, 'sau'); c.restore(); }
+      if (root.TTGSEN) TTGSEN.draw(c, rt.taiSinh | 0, pt.x, pt.y - pt.z * .7, t, pk * ax, 'sau');
+    } catch (e1) { try { c.restore(); } catch (e2) {} }
     if (im) {
       c.save(); c.translate(pt.x, pt.y - pt.z); c.scale(-pt.face, 1); c.drawImage(im, -pk / 2, -pk + 4, pk, pk); c.restore();   /* huongGoc = -1 như thú của mình */
-      try { if (root.TTGBT && TTGBT.la(rt, 'prismatic') && TTGBT.lapLanh) TTGBT.lapLanh(c, pt.x, pt.y - pt.z + 4, pk, rt.id, rt.tien); } catch (e) {}
+      try { if (root.TTGBT && TTGBT.la(rt, 'prismatic') && TTGBT.lapLanh) TTGBT.lapLanh(c, pt.x, pt.y - pt.z + 4, pk, rt.id, tl); } catch (e) {}
+      try { if (root.TTGBT && rt.bt && TTGBT.veHuyHieuDau) TTGBT.veHuyHieuDau(c, rt, pt.x, pt.y - pt.z + 4, pk, rt.id, tl); } catch (e) {}
     }
+    try {
+      if (root.TTGRUNE) { c.save(); c.translate(pt.x, pt.y); c.scale(sc, sc); TTGRUNE.ring(c, rk, 0, 0, t, 'truoc'); c.restore(); }
+      if (root.TTGSEN) TTGSEN.draw(c, rt.taiSinh | 0, pt.x, pt.y - pt.z * .7, t, pk * ax, 'truoc');
+    } catch (e3) { try { c.restore(); } catch (e4) {} }
   }
   function veMot(c, o, k, now, dt) {
     var a = Math.min(1, dt * 10), mv, st, fi, hf, hy, used, dhImg = null, dh, top, di;

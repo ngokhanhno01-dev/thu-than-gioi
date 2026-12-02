@@ -1499,7 +1499,18 @@ function drawBoss(s){
   c.restore();}
 
 /* icon 2 kiếm chéo (gốc toạ độ = chân boss) */
+/* ICON "ĐANG GIAO CHIẾN" = ảnh 2 thanh kiếm người dùng vẽ (game-moi/bi-canh/kiem.webp, 4 khung ngang: chờ / nổ / tia lửa / chờ). Chưa nạp xong thì vẽ bản canvas cũ (drawKiemCu). */
+var KIEM={src:'game-moi/bi-canh/kiem.webp?v=1',n:4,fps:5,img:null,ok:false};
 function drawKiem(c,r,t){
+  var K=KIEM,fw,fh,w,h,fi;
+  if(!K.img){K.img=new Image();K.img.onload=function(){K.ok=true;};K.img.onerror=function(){K.bad=true;};K.img.src=K.src;}
+  if(!K.ok){drawKiemCu(c,r,t);return;}
+  fw=K.img.naturalWidth/K.n;fh=K.img.naturalHeight;fi=Math.floor(t*K.fps)%K.n;
+  w=r*2.5;h=w*fh/fw;
+  c.save();c.imageSmoothingEnabled=true;
+  c.drawImage(K.img,fi*fw,0,fw,fh,-w/2,-r*0.95-h/2,w,h);
+  c.restore();}
+function drawKiemCu(c,r,t){
   var k=r*1.15,sg,pul=0.5+0.5*Math.sin(t*5);
   c.save();c.translate(0,-r*0.95);
   c.fillStyle='rgba(255,70,70,'+(0.18+0.12*pul)+')';c.beginPath();c.arc(0,0,k*(1.0+0.08*pul),0,6.2832);c.fill();
