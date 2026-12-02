@@ -118,7 +118,7 @@
 | Bước | Nội dung | Trạng thái | Commit |
 |---|---|---|---|
 | 0 | Khảo sát + thiết kế kỹ thuật | ⬜ | |
-| 1 | Khung dữ liệu + nút + bảng vào cửa | ⬜ | |
+| 1 | Khung dữ liệu + nút + bảng vào cửa | ✅ | commit "Bí Cảnh: Bước 1" (125-bi-canh.js v1, sw v123) |
 | 2 | Bản đồ 1 người: quái/rương/boss/cổng/đồng hồ | ⬜ | |
 | 3 | Mộ + hồn ma + cả đội chết | ⬜ | |
 | 4 | Tổng kết + gacha mở rương + thưởng | ⬜ | |
