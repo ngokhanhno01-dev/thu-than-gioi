@@ -121,7 +121,7 @@
 | 1 | Khung dữ liệu + nút + bảng vào cửa | ✅ | 58ba…/5be761b (v1–v5) |
 | 2 | Bản đồ 1 người: quái/rương/boss/cổng/đồng hồ | ✅ | (commit bước 2) — nút «Đơn đấu» chạy được offline; Quay lại giữa chừng = mất vé, không thưởng |
 | 3 | Mộ + hồn ma + cả đội chết | ✅ | (commit bước 3) — mộ/hồn ma dùng ảnh người dùng; hiện cho đồng đội qua TTGMAP.bicanhMo/bicanhThanhVien (nối Firebase ở bước 6); chat hồn ma ở bước 6 |
-| 4 | Tổng kết + gacha mở rương + thưởng | ⬜ | |
+| 4 | Tổng kết + gacha mở rương + thưởng | ✅ | (commit bước 4) — chotThuong(kq) một cửa; gacha CFG.gacha; màn mở rương rung + văng item; rời giữa chừng = không thưởng |
 | 5 | Lập đội + phòng chờ online | ⬜ | |
 | 6 | Đồng bộ quái/rương/cổng/mộ/người | ⬜ | |
 | 7 | Rớt mạng 3×10s + chống gian lận nhẹ | ⬜ | |
