@@ -1096,7 +1096,7 @@ function buildBC(s,hb){
     boss:{s:'free',by:null},gate:{open:false},nhat:0,nhatBac:[],fx:[],hudT:-1000,hud:null,mem:{me:{alive:true,ghost:false}},graves:{},endAt:null};
   (m.quai||[]).forEach(function(q){var o={id:q.id,x:q.x,y:q.y,khu:q.khu,mob:q.mob,hiem:q.hiem,canh:q.canh,s:'free',by:null,ph:Math.random()*6.283,rec:bcQuaiRec(q.mob)};bc.mob[q.id]=o;bc.mobList.push(o);});
   (m.ruong||[]).forEach(function(r){var o={id:r.id,bac:r.bac,x:r.x,y:r.y,canh:r.canh,got:false,ph:Math.random()*6.283};bc.chest[r.id]=o;bc.chestList.push(o);});
-  bc.hud=el('div','position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));pointer-events:none;background:rgba(8,16,28,.78);border:1px solid rgba(255,212,92,.45);border-radius:12px;padding:6px 11px;color:#fff;font:bold 13px/1.45 sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap');
+  bc.hud=el('div','position:absolute;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));text-align:center;pointer-events:none;background:rgba(8,16,28,.78);border:1px solid rgba(255,212,92,.45);border-radius:12px;padding:6px 11px;color:#fff;font:bold 13px/1.45 sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap');
   s.root.appendChild(bc.hud);
   return bc;}
 function bcMoCong(bc){bc.gate.open=(bc.boss.s==='dead');}
@@ -1105,9 +1105,10 @@ function bcChestOpen(bc,c){var g=bc.mob[c.canh];return !g||g.s==='dead';}   /* r
 function bcHud(s){
   var bc=s.bc,ms=Math.max(0,bc.tEnd-bc.now()),hot=ms<60000&&Math.floor(ms/500)%2===0;
   if(s.clock-bc.hudT<250)return;bc.hudT=s.clock;
-  bc.hud.textContent='⏱ '+dinhDangDem(ms)+'   🎁 '+bc.nhat+'/'+bc.chestList.length+'   ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'\n'+
+  var ic=bc.hb.anh&&bc.hb.anh.ruong&&bc.hb.anh.ruong[1];
+  bc.hud.innerHTML='⏱ '+dinhDangDem(ms)+' &nbsp; '+(ic?'<img src="'+ic+'" style="height:1.5em;vertical-align:middle;margin:-3px 2px 0 0">':'🎁')+bc.nhat+'/'+bc.chestList.length+' &nbsp; ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'<br>'+
     (bc.ghost?'👻 Bạn đã gục — chỉ đi xem, không đánh được':(bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ'));
-  bc.hud.style.whiteSpace='pre';bc.hud.style.color=hot?'#ff8a7a':'#fff';}
+  bc.hud.style.whiteSpace='nowrap';bc.hud.style.color=hot?'#ff8a7a':'#fff';}
 function endBC(s,lyDo){
   var bc=s.bc;if(!bc||bc.ended)return;
   bc.ended=true;s.keys={};joyReset(s);s.coolUntil=Infinity;
