@@ -200,7 +200,7 @@ function css(){
   if(document.getElementById('bcn-css'))return;
   var st=document.createElement('style');st.id='bcn-css';
   st.textContent=[
-'.bcn{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:none;background:#02030f;font-family:\"Noto Serif\",\"Palatino Linotype\",Georgia,\"Times New Roman\",serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}',
+'.bcn{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:none;background:transparent;font-family:\"Noto Serif\",\"Palatino Linotype\",Georgia,\"Times New Roman\",serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}',
 '.bcn.on{display:block}',
 '.bcn-st{position:absolute;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);top:0;bottom:env(safe-area-inset-bottom,0px);animation:bcn-in .18s ease-out}',
 '@keyframes bcn-in{from{opacity:0}to{opacity:1}}',
