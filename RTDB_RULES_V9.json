@@ -506,6 +506,97 @@
           }
         }
       }
+    },
+    "bicanhMsg": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$mid": {
+          ".write": "auth != null && ((newData.exists() && newData.child('from').val() === auth.uid) || (!newData.exists() && auth.uid === $to))",
+          ".validate": "newData.hasChildren(['from','k','to']) && newData.child('from').val() === auth.uid && newData.child('to').val() === $to",
+          "from": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "to": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "ten": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "rid": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "bid": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "bten": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bicanh": {
+      "$rid": {
+        ".validate": "$rid.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $rid && !root.child('banned').child(auth.uid).exists()",
+        "meta": {
+          ".validate": "newData.hasChildren(['host','bi','state'])",
+          "host": {
+            ".validate": "newData.val() === $rid"
+          },
+          "bi": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{3,24}$/)"
+          },
+          "state": {
+            ".validate": "newData.val() === 'lobby' || newData.val() === 'run' || newData.val() === 'end'"
+          },
+          "seed": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "t0": {
+            ".validate": "newData.isNumber()"
+          },
+          "dur": {
+            ".validate": "newData.isNumber() && newData.val() >= 1000 && newData.val() <= 3600000"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "mem": {
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((auth.uid === $uid && (!newData.exists() || data.exists() || (root.child('bicanh').child($rid).child('meta').child('state').val() === 'lobby' && root.child('bicanh').child($rid).child('mem').numChildren() < 5))) || (auth.uid === $rid && !newData.exists()))",
+            ".validate": "newData.hasChildren(['n','t'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+            },
+            "ve": {
+              ".validate": "newData.isBoolean()"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

@@ -252,7 +252,7 @@ function dung(){
   hs('#bcn-arr',function(){chuyen(1);});
   hs('#bcn-x',dong);
   hs('#bcn-solo',function(){batDau(cur&&cur.id);});   /* bước 2: chơi 1 người, offline */
-  hs('#bcn-doi',function(){toast('Lập đội Bí Cảnh: sắp có',2200);});    /* bước 5 */
+  hs('#bcn-doi',function(){if(root.TTGBCDOI)TTGBCDOI.open((cur&&cur.id)||'tuyet-nguyen');else toast('Lập đội Bí Cảnh: chưa nạp',2200);});    /* bước 5 */
   document.addEventListener('keydown',function(e){if(!isO)return;if(e.key==='Escape')dong();else if(e.key==='ArrowLeft')chuyen(-1);else if(e.key==='ArrowRight')chuyen(1);});
 }
 function ve_cap(){
@@ -299,7 +299,8 @@ var run=null;
 function gioMay(){var o=0;try{if(root.TTGNET&&TTGNET.offset){o=+TTGNET.offset()||0;}}catch(e){}return Date.now()+o;}   /* giờ máy chủ nếu có TTGNET, không thì giờ máy */
 function zCuaVung(slug){var Z=root.THU_MOI&&root.THU_MOI.zones,i;if(Z)for(i=0;i<Z.length;i++)if(Z[i].slug===slug)return Z[i].z;return null;}
 function lyDoChu(l){return l==='het-gio'?'Hết giờ':l==='cong'?'Đã vào cổng':l==='chet-het'?'Cả đội gục':l==='roi'?'Đã rời':String(l||'');}
-function batDau(biId){
+function batDau(biId,po){   /* po (tùy chọn, bước 5 - vào theo đội): {seed, t0 (giờ máy chủ bắt đầu chung), now (hàm giờ máy chủ), room (id phòng)} */
+  po=po||{};
   var b=bi(biId||(cur&&cur.id)||'tuyet-nguyen'),seed,walk=null,map,ok;
   if(!b){toast('Chưa có bí cảnh này');return false;}
   if(run){toast('Đang trong Bí Cảnh');return false;}
@@ -308,14 +309,14 @@ function batDau(biId){
   if(root.TTGTHAP&&TTGTHAP.dangLeo&&TTGTHAP.dangLeo()){toast('Đang leo Tháp');return false;}
   if(veTong()<=0){toast('Hết vé Bí Cảnh',2200);return false;}
   if(!(root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran())){toast('Cho thú ra trận ở sảnh trước',2400);return false;}
-  seed=gioMay().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36);
+  seed=po.seed||(gioMay().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36));
   try{walk=TTGMAP.walkFn(b.slug);}catch(e){walk=null;}
   map=dungBanDo(seed,b.id,walk?{walk:walk}:null);
   if(!map||!map.quai.length){toast('Không dựng được bản đồ Bí Cảnh');return false;}
-  run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null};
+  run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null,room:po.room||null};
   ok=false;
   try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,
-    bicanh:{map:map,dur:CFG.thoiGianMs,now:gioMay,anh:{ruong:CFG.anh.ruong,hon:CFG.anh.hon,mo1:CFG.anh.mo1,mo2:CFG.anh.mo2},onEnd:ketThuc,
+    bicanh:{map:map,dur:CFG.thoiGianMs,now:po.now||gioMay,t0:po.t0,anh:{ruong:CFG.anh.ruong,hon:CFG.anh.hon,mo1:CFG.anh.mo1,mo2:CFG.anh.mo2},onEnd:ketThuc,
       onNhat:function(c){toast('Nhặt rương bậc '+c.bac,1400);},
       onChet:function(o){toast(o.song>0?'Bạn đã gục! Thành hồn ma, đi theo xem đồng đội':'Bạn đã gục!',2400);}}});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
   if(!ok){run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}
@@ -522,6 +523,7 @@ function ketThuc(kq){
   if(!run)return;
   var r0=run;run=null;
   try{TTGMAP.close();}catch(e){}
+  if(r0.room&&root.TTGBCDOI){try{TTGBCDOI.roi(r0.room);}catch(e){}}   /* rời / giải tán phòng đội (bước 5) */
   var rs=null;
   try{var zz=r0.z;if(zz==null){for(var q=0;q<CFG.bi.length;q++)if(CFG.bi[q].id===r0.bi)zz=q;}
   var vg=0;for(var q2=0;q2<CFG.bi.length;q2++)if(CFG.bi[q2].id===r0.bi)vg=q2;

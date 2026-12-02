@@ -122,7 +122,7 @@
 | 2 | Bản đồ 1 người: quái/rương/boss/cổng/đồng hồ | ✅ | (commit bước 2) — nút «Đơn đấu» chạy được offline; Quay lại giữa chừng = mất vé, không thưởng |
 | 3 | Mộ + hồn ma + cả đội chết | ✅ | (commit bước 3) — mộ/hồn ma dùng ảnh người dùng; hiện cho đồng đội qua TTGMAP.bicanhMo/bicanhThanhVien (nối Firebase ở bước 6); chat hồn ma ở bước 6 |
 | 4 | Tổng kết + gacha mở rương + thưởng | ✅ | (commit bước 4) — chotThuong(kq) một cửa; gacha CFG.gacha; màn mở rương rung + văng item; rời giữa chừng = không thưởng |
-| 5 | Lập đội + phòng chờ online | ⬜ | |
+| 5 | Lập đội + phòng chờ online | ✅ | (commit bước 5) — game-moi/126-bi-canh-doi.js (TTGBCDOI); luật bicanh + bicanhMsg trong RTDB_RULES_V9.json (CẦN DÁN LẠI); sau khi vào map mỗi máy chơi độc lập, chỉ chung bản đồ + đồng hồ (đồng bộ là bước 6) |
 | 6 | Đồng bộ quái/rương/cổng/mộ/người | ⬜ | |
 | 7 | Rớt mạng 3×10s + chống gian lận nhẹ | ⬜ | |
 | 8 | Hoàn thiện + thêm bí cảnh | ⬜ | |

@@ -1074,7 +1074,7 @@ function fireTouch(s,ev){
 
 /* ---------- BÍ CẢNH (125-bi-canh.js): CHẾ ĐỘ QUÁI CỐ ĐỊNH ----------
    Bật bằng open({vung, bicanh:{map,dur,now,anh,onEnd,...}, onTouch, onStop}). Không truyền bicanh => KHÔNG chạy đoạn nào dưới đây (Thám hiểm thường y nguyên).
-   bicanh.map = kết quả TTGBICANH.dungBanDo (quai[], ruong[], boss, cong). bicanh.now() = giờ (mặc định Date.now; sau này giờ máy chủ). bicanh.dur = thời gian (ms).
+   bicanh.map = kết quả TTGBICANH.dungBanDo (quai[], ruong[], boss, cong). bicanh.now() = giờ (mặc định Date.now; sau này giờ máy chủ). bicanh.t0 (tùy chọn) = giờ bắt đầu chung của cả đội: hết giờ = t0+dur. bicanh.dur = thời gian (ms).
    bicanh.anh = {ruong:{1..5:url}}. bicanh.onEnd(kq) gọi ĐÚNG 1 lần khi kết thúc: kq={lyDo:'het-gio'|'cong', ruong, tong, bac:[...], quaiHa, quaiTong, boss, conLai}.
    Chạm quái/boss: fireTouch {loai:'bicanh-quai'|'bicanh-boss', id, mob, hiem, khu}; quái chuyển 'fight' (hiện 2 kiếm, không chạm lại được) tới khi host gọi resume({bicanh:{id,kq:'thang'|'thua'|'huy',boss?}}):
      thang => quái chết (biến mất vĩnh viễn; boss chết => cổng mở) | thua / huy => quái về 'free'.
@@ -1092,7 +1092,7 @@ function bcAnh(url){
   o=BC_IMG[url];if(!o){o=BC_IMG[url]={img:new Image(),bad:false};o.img.onerror=function(){o.bad=true;};o.img.src=url;}
   return(!o.bad&&o.img.complete&&o.img.naturalWidth)?o.img:null;}
 function buildBC(s,hb){
-  var m=hb.map,now=hb.now||Date.now,bc={hb:hb,m:m,now:now,tEnd:now()+(hb.dur||600000),ended:false,ghost:false,mob:{},mobList:[],chest:{},chestList:[],
+  var m=hb.map,now=hb.now||Date.now,bc={hb:hb,m:m,now:now,tEnd:(hb.t0!=null?+hb.t0:now())+(hb.dur||600000),ended:false,ghost:false,mob:{},mobList:[],chest:{},chestList:[],
     boss:{s:'free',by:null},gate:{open:false},nhat:0,nhatBac:[],fx:[],hudT:-1000,hud:null,mem:{me:{alive:true,ghost:false}},graves:{},endAt:null};
   (m.quai||[]).forEach(function(q){var o={id:q.id,x:q.x,y:q.y,khu:q.khu,mob:q.mob,hiem:q.hiem,canh:q.canh,s:'free',by:null,ph:Math.random()*6.283,rec:bcQuaiRec(q.mob)};bc.mob[q.id]=o;bc.mobList.push(o);});
   (m.ruong||[]).forEach(function(r){var o={id:r.id,bac:r.bac,x:r.x,y:r.y,canh:r.canh,got:false,ph:Math.random()*6.283};bc.chest[r.id]=o;bc.chestList.push(o);});
