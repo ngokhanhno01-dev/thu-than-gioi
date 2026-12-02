@@ -215,7 +215,7 @@
   function hookMap() {
     var M = root.TTGMAP; if (!M) return false; if (M.__cdv) return true;
     var o = M.open;
-    M.open = function (h) { SLUG = (h && h.vung) || 'tuyet-nguyen'; return o.apply(this, arguments); };
+    M.open = function (h) { SLUG = (h && h.bicanh && h.bicanh.kenh) || (h && h.vung) || 'tuyet-nguyen'; return o.apply(this, arguments); };   /* Bí Cảnh (127): kênh riêng của phòng đội 'bc-<seed>' => chỉ thấy / chat với đồng đội, không lẫn người Thám hiểm cùng vùng */
     M.__cdv = 1; return true;
   }
   function vungNguoi() { var n = 0, u, now = Date.now() + OFF; for (u in OTH) if (now - OTH[u].t <= STALE) n++; return n; }
@@ -254,7 +254,7 @@
     var v = s.val(), u = s.key, x, y, o;
     if (u === ME || !v || typeof v !== 'object') return;
     x = +v.x; y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 30000 || Math.abs(y) > 30000) return;
-    o = OTH[u]; if (!o) o = OTH[u] = { x: x, y: y, walk: 0, bub: null };
+    o = OTH[u]; if (!o) o = OTH[u] = { x: x, y: y, walk: 0, bub: null }; o.u = u;
     o.tx = x; o.ty = y; o.n = String(v.n || 'Người chơi').slice(0, 20); o.f = v.f === -1 ? -1 : 1;
     o.d = (v.d === 'truoc' || v.d === 'sau') ? v.d : 'phai'; o.m = v.m ? 1 : 0; o.g = v.g === 'nam' ? 'nam' : 'nu'; o.s = skinOk(v.s);
     o.h = DH_OK.test(String(v.h || '')) ? v.h : ''; o.t = +v.t || (Date.now() + OFF);
@@ -380,13 +380,18 @@
     o.x += (o.tx - o.x) * a; o.y += (o.ty - o.y) * a;
     mv = o.m || Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 2;
     if (mv) o.walk = (o.walk || 0) + dt * 12; else o.walk = 0;
+    var hon = false; try { hon = !!(root.TTGMAP && TTGMAP.bicanhLaHon && TTGMAP.bicanhLaHon(o.u)); } catch (e) {}   /* Bí Cảnh: đồng đội đã gục = hồn ma (không vẽ người + thú) */
+    var src = anhDi(o.g, o.s, o.d);
+    if (hon) { st = null; try { TTGMAP.bicanhVeHon(c, o.x, o.y, o.d, o.f); } catch (e) { try { c.restore(); } catch (e2) {} } }
+    else {
     try { vePetKhac(c, o, k, dt, mv); } catch (e) { try { c.restore(); } catch (e2) {} }
-    var src = anhDi(o.g, o.s, o.d); st = img(src);
+    st = img(src);
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(o.x, o.y, k * .3, k * .1, 0, 0, 6.2832); c.fill(); c.restore();
     c.save(); c.translate(o.x, o.y); c.scale((o.d === 'truoc' || o.d === 'sau') ? 1 : o.f, 1);
     if (st) { fi = mv ? Math.floor(o.walk / 1.5) % 4 : 1; c.drawImage(st, fi * 512, 0, 512, 512, -k / 2, -k, k, k); }
     else if (imgBad(src)) { var fb = img(anhMap(o.g, o.s)); if (fb) c.drawImage(fb, -k / 2, -k, k, k); }
     c.restore();
+    }
     hf = st ? (o.d === 'truoc' ? .051 : (o.d === 'sau' ? .115 : .133)) : .051; hy = o.y - k + hf * k;
     used = nameTag(c, o.x, hy, k * .15, o.n); top = hy - used;
     if (o.h) {

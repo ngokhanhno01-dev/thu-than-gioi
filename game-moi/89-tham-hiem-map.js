@@ -1096,27 +1096,55 @@ function buildBC(s,hb){
     boss:{s:'free',by:null},gate:{open:false},nhat:0,nhatBac:[],fx:[],hudT:-1000,hud:null,mem:{me:{alive:true,ghost:false}},graves:{},endAt:null};
   (m.quai||[]).forEach(function(q){var o={id:q.id,x:q.x,y:q.y,khu:q.khu,mob:q.mob,hiem:q.hiem,canh:q.canh,s:'free',by:null,ph:Math.random()*6.283,rec:bcQuaiRec(q.mob)};bc.mob[q.id]=o;bc.mobList.push(o);});
   (m.ruong||[]).forEach(function(r){var o={id:r.id,bac:r.bac,x:r.x,y:r.y,canh:r.canh,got:false,ph:Math.random()*6.283};bc.chest[r.id]=o;bc.chestList.push(o);});
+  if(hb.thanhVien)hb.thanhVien.forEach(function(u){if(u&&u!==hb.me)bc.mem[u]={alive:true,ghost:false};});   /* BƯỚC 6: đồng đội (uid) ngay từ đầu để 'cả đội gục' tính đúng */
   bc.hud=el('div','position:absolute;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));text-align:center;pointer-events:none;background:rgba(8,16,28,.78);border:1px solid rgba(255,212,92,.45);border-radius:12px;padding:6px 11px;color:#fff;font:bold 13px/1.45 sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap');
   s.root.appendChild(bc.hud);
   return bc;}
 function bcMoCong(bc){bc.gate.open=(bc.boss.s==='dead');}
+function bcDemRuong(bc){var n=0;bc.chestList.forEach(function(o){if(o.got)n++;});return n;}   /* BƯỚC 6: số rương CẢ ĐỘI nhặt (ai nhặt cũng tính) */
+function bcBacRuong(bc){var a=[];bc.chestList.forEach(function(o){if(o.got)a.push(o.bac);});return a;}
 function bcDemHa(bc){var n=0;bc.mobList.forEach(function(o){if(o.s==='dead')n++;});return n;}
 function bcChestOpen(bc,c){var g=bc.mob[c.canh];return !g||g.s==='dead';}   /* rương mở khi quái canh đã chết */
 function bcHud(s){
   var bc=s.bc,ms=Math.max(0,bc.tEnd-bc.now()),hot=ms<60000&&Math.floor(ms/500)%2===0;
   if(s.clock-bc.hudT<250)return;bc.hudT=s.clock;
   var ic=bc.hb.anh&&bc.hb.anh.ruong&&bc.hb.anh.ruong[1];
-  bc.hud.innerHTML='⏱ '+dinhDangDem(ms)+' &nbsp; '+(ic?'<img src="'+ic+'" style="height:1.5em;vertical-align:middle;margin:-3px 2px 0 0">':'🎁')+bc.nhat+'/'+bc.chestList.length+' &nbsp; ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'<br>'+
+  bc.hud.innerHTML='⏱ '+dinhDangDem(ms)+' &nbsp; '+(ic?'<img src="'+ic+'" style="height:1.5em;vertical-align:middle;margin:-3px 2px 0 0">':'🎁')+bcDemRuong(bc)+'/'+bc.chestList.length+' &nbsp; ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'<br>'+
     (bc.ghost?'👻 Bạn đã gục — chỉ đi xem, không đánh được':(bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ'));
   bc.hud.style.whiteSpace='nowrap';bc.hud.style.color=hot?'#ff8a7a':'#fff';}
 function endBC(s,lyDo){
   var bc=s.bc;if(!bc||bc.ended)return;
   bc.ended=true;s.keys={};joyReset(s);s.coolUntil=Infinity;
-  var kq={lyDo:lyDo,ruong:bc.nhat,tong:bc.chestList.length,bac:bc.nhatBac.slice(),quaiHa:bcDemHa(bc),quaiTong:bc.mobList.length,boss:bc.boss.s==='dead',conLai:Math.max(0,bc.tEnd-bc.now()),song:!!(bc.mem.me&&bc.mem.me.alive)};
+  var kq={lyDo:lyDo,ruong:bcDemRuong(bc),tong:bc.chestList.length,bac:bcBacRuong(bc),quaiHa:bcDemHa(bc),quaiTong:bc.mobList.length,boss:bc.boss.s==='dead',conLai:Math.max(0,bc.tEnd-bc.now()),song:!!(bc.mem.me&&bc.mem.me.alive)};
   if(bc.hb&&typeof bc.hb.onEnd==='function'){try{bc.hb.onEnd(kq);}catch(e){try{console.error('[TTGMAP] bicanh.onEnd lỗi',e);}catch(_){}}}}
 /* một lần chạm quái/boss: chiếm (free->fight) rồi báo host. Bước 6: chiếm qua Firebase transaction, thua transaction thì không gọi fireTouch. */
-function bcChiem(s,o,ev){o.s='fight';o.by='me';fireTouch(s,ev);}
+function bcChiem(s,o,ev){
+  var bc=s.bc,hb=bc.hb;
+  if(typeof hb.chiem==='function'){   /* BƯỚC 6 (online): chiếm qua transaction free->fight; thua transaction = quái đang có người khác đánh */
+    o.s='claim';bc.claiming=true;
+    hb.chiem(o.id,function(ok,loi){
+      bc.claiming=false;
+      if(S!==s||s.bc!==bc)return;
+      if(ok){
+        if(bc.ended){try{if(typeof hb.onMob==='function')hb.onMob(o.id,'free');}catch(e){}o.s='free';return;}   /* hết giờ trong lúc chờ: trả quái */
+        o.s='fight';o.by='me';fireTouch(s,ev);}
+      else if(loi){o.s='free';o.nghiTo=s.clock+2000;}   /* lỗi mạng: thử lại sau 2 giây */
+      else if(o.s==='claim'){o.s='fight';o.by='other';}});   /* người khác nhanh tay hơn (trạng thái thật sẽ tới từ mạng) */
+    return;}
+  o.s='fight';o.by='me';fireTouch(s,ev);}
 function bcNhat(s,c){
+  var bc=s.bc,hb=bc.hb;
+  if(typeof hb.nhat==='function'){   /* BƯỚC 6 (online): nhặt qua transaction, mỗi rương chỉ một người nhặt */
+    if(c.pending)return;c.pending=true;
+    hb.nhat(c.id,c.canh,function(ok,loi){
+      c.pending=false;
+      if(S!==s||s.bc!==bc)return;
+      if(ok)bcNhatXong(s,c);
+      else if(loi)c.nghiTo=s.clock+2000;
+      else{c.got=true;bc.hudT=-1000;}});   /* đồng đội nhặt trước */
+    return;}
+  bcNhatXong(s,c);}
+function bcNhatXong(s,c){
   var bc=s.bc;c.got=true;bc.nhat++;bc.nhatBac.push(c.bac);
   bc.fx.push({t:s.clock,x:c.x,y:c.y-30,txt:'+1 Rương bậc '+c.bac,col:BC.mauBac[c.bac]||'#ffd45c'});
   s.bossT=-1;bc.hudT=-1000;
@@ -1129,11 +1157,12 @@ function updateBC(s){
   if(bc.endAt!=null&&s.clock>=bc.endAt){endBC(s,'chet-het');return;}   /* cả đội đã gục: chờ mộ trồi lên xong rồi kết thúc */
   if(s.clock<s.coolUntil||s.dbg||bc.ghost)return;
   /* rương (đã mở khóa) */
-  for(i=0;i<bc.chestList.length;i++){o=bc.chestList[i];if(o.got||!bcChestOpen(bc,o))continue;
+  for(i=0;i<bc.chestList.length;i++){o=bc.chestList[i];if(o.got||o.pending||(o.nghiTo&&s.clock<o.nghiTo)||!bcChestOpen(bc,o))continue;
     dx=p.x-o.x;dy=p.y-o.y;if(dx*dx+dy*dy<=BC.banKinhRuong*BC.banKinhRuong){bcNhat(s,o);}}
+  if(bc.claiming)return;   /* đang chờ kết quả chiếm quái (online) */
   /* quái thường */
   r=BC.banKinhQuai;
-  for(i=0;i<bc.mobList.length;i++){o=bc.mobList[i];if(o.s!=='free')continue;
+  for(i=0;i<bc.mobList.length;i++){o=bc.mobList[i];if(o.s!=='free'||(o.nghiTo&&s.clock<o.nghiTo))continue;
     dx=p.x-o.x;dy=p.y-o.y;
     if(dx*dx+dy*dy<=r*r){bcChiem(s,o,{loai:'bicanh-quai',id:o.id,mob:o.mob,hiem:o.hiem,khu:o.khu});return;}}
   /* boss */
@@ -1141,12 +1170,13 @@ function updateBC(s){
     if(dx*dx+dy*dy<=b.banKinhCham*b.banKinhCham){bcChiem(s,bc.boss,{loai:'bicanh-boss',id:'boss',bossId:bc.m.boss&&bc.m.boss.id!=null?bc.m.boss.id:undefined,khu:4});return;}}
   /* cổng sau boss */
   g=bc.m.cong;
-  if(bc.gate.open&&g){dx=p.x-g.x;dy=p.y-g.y;if(dx*dx+dy*dy<=g.r*g.r){endBC(s,'cong');return;}}}
+  if(bc.gate.open&&g){dx=p.x-g.x;dy=p.y-g.y;if(dx*dx+dy*dy<=g.r*g.r){if(typeof bc.hb.cong==='function'){try{bc.hb.cong();}catch(e){}}endBC(s,'cong');return;}}}   /* online: ghi gate để cả đội cùng kết thúc */
 function bcResume(s,k){
   var bc=s.bc,o;if(!bc||!k)return;
   if(k.boss||k.id==='boss'){bc.boss.s=(k.kq==='thang')?'dead':'free';bc.boss.by=null;}
   else{o=bc.mob[k.id];if(o){o.s=(k.kq==='thang')?'dead':'free';o.by=null;}}   /* quái vừa hạ người chơi trở lại như mới (free, không giữ máu) */
   bcMoCong(bc);bc.hudT=-1000;
+  if(bc.hb&&typeof bc.hb.onMob==='function'){try{bc.hb.onMob((k.boss||k.id==='boss')?'boss':k.id,k.kq==='thang'?'dead':'free');}catch(e){}}   /* BƯỚC 6: ghi kết quả trận lên mạng */
   if(k.kq==='thua')bcChet(s);}   /* thua / hòa = gục: mộ trồi lên + thành hồn ma */
 /* ----- CHẾT: mộ + hồn ma -----
    bc.mem[uid] = {alive,ghost}; 'me' = máy này. Số người còn sống = 0 => sau 2,4 giây (mộ trồi lên xong) kết thúc 'chet-het' (vẫn nhận số rương đã nhặt).
@@ -1165,17 +1195,45 @@ function bcChet(s){
   bcKiemTraHet(s);}
 function bicanhThanhVien(uid,info){var s=S,bc=s&&s.bc;if(!bc||uid==null)return false;var m=bc.mem[uid]||(bc.mem[uid]={alive:true,ghost:false});if(info){if(info.alive!=null)m.alive=!!info.alive;if(info.ghost!=null)m.ghost=!!info.ghost;}bcKiemTraHet(s);return true;}
 function bicanhMo(uid,x,y,ten){var s=S;if(!s||!s.bc)return false;bcMoMoi(s,uid,x,y,ten);return true;}
+/* ----- BƯỚC 6: ĐỒNG BỘ TRẠNG THÁI CHUNG (125/127 gọi) -----
+   bicanhSet({mob:{id|'boss':{s:'free'|'fight'|'dead',by:'me'|uid}}, chest:{id:{by}}, gate:1}): áp trạng thái từ mạng. Quái/rương người khác hạ/nhặt => biến mất ở máy này.
+   Trạng thái của chính mình (đang chiếm 'claim' / đang đánh by='me') được ưu tiên, không bị tin mạng ghi đè. */
+function bicanhSet(o){
+  var s=S,bc=s&&s.bc,k,v,t,c;
+  if(!bc||!o)return false;
+  if(o.mob)for(k in o.mob){
+    v=o.mob[k];t=(k==='boss')?bc.boss:bc.mob[k];if(!t||!v)continue;
+    if(t.s==='dead')continue;
+    if(v.s==='dead'){t.s='dead';t.by=v.by;}
+    else if(v.s==='fight'){if(v.by!=='me'&&t.by!=='me'){t.s='fight';t.by=v.by;}}
+    else if(t.s==='fight'&&t.by!=='me'){t.s='free';t.by=null;}}
+  if(o.chest)for(k in o.chest){
+    c=bc.chest[k];v=o.chest[k];
+    if(c&&v&&!c.got){c.got=true;c.by=v.by;
+      if(v.by!=='me')bc.fx.push({t:s.clock,x:c.x,y:c.y-30,txt:'Đồng đội nhặt rương bậc '+c.bac,col:BC.mauBac[c.bac]||'#ffd45c'});}}
+  bcMoCong(bc);bc.hudT=-1000;
+  if(o.gate&&!bc.ended)endBC(s,'cong');
+  return true;}
+/* số liệu mới nhất cả đội (để tổng kết sau khi chờ mạng chốt) */
+function bicanhKq(){var s=S,bc=s&&s.bc;if(!bc)return null;return {ruong:bcDemRuong(bc),tong:bc.chestList.length,bac:bcBacRuong(bc),quaiHa:bcDemHa(bc),quaiTong:bc.mobList.length,boss:bc.boss.s==='dead'};}
+function bicanhLaHon(uid){var s=S,bc=s&&s.bc,m=bc&&bc.mem[uid];return !!(m&&m.ghost);}
+function bicanhVeHon(c,x,y,dir,face){var s=S;if(!s||!s.bc)return false;bcGhostAt(s,x,y,dir,face);return true;}
 function bcSheet(a){return a&&a.src?{im:bcAnh(a.src),cot:a.cot||1,hang:a.hang||1}:null;}
-function bcDrawGhost(s){
-  var p=s.p,c=s.ctx,k=CFG.nhanVat.kich,sh=bcSheet(s.bc.hb.anh&&s.bc.hb.anh.hon),t=s.clock/1000,hang,fi,cw,ch,h,w,fl=Math.sin(t*3)*4;
-  ellipse(c,p.x,p.y,k*0.2,k*0.07,'rgba(0,0,0,.22)');
+function bcGhostAt(s,x,y,dir,face){
+  var c=s.ctx,k=CFG.nhanVat.kich,sh=bcSheet(s.bc.hb.anh&&s.bc.hb.anh.hon),t=s.clock/1000,hang,fi,cw,ch,h,w,fl=Math.sin(t*3)*4;
+  ellipse(c,x,y,k*0.2,k*0.07,'rgba(0,0,0,.22)');
   c.save();c.globalAlpha=0.85;
   if(sh&&sh.im){
-    hang=(p.dir==='truoc')?0:(p.dir==='sau'?3:(p.face===-1?1:2));fi=Math.floor(s.clock/180)%sh.cot;
+    hang=(dir==='truoc')?0:(dir==='sau'?3:(face===-1?1:2));fi=Math.floor(s.clock/180)%sh.cot;
     cw=sh.im.naturalWidth/sh.cot;ch=sh.im.naturalHeight/sh.hang;h=k*0.78;w=h*cw/ch;
-    c.drawImage(sh.im,fi*cw,Math.min(hang,sh.hang-1)*ch,cw,ch,p.x-w/2,p.y-h-k*0.12+fl,w,h);}
-  else{c.fillStyle='#e8f3ff';c.strokeStyle='#1a2a6a';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y-k*0.45+fl,k*0.26,0,6.2832);c.fill();c.stroke();}
+    c.drawImage(sh.im,fi*cw,Math.min(hang,sh.hang-1)*ch,cw,ch,x-w/2,y-h-k*0.12+fl,w,h);}
+  else{c.fillStyle='#e8f3ff';c.strokeStyle='#1a2a6a';c.lineWidth=2;c.beginPath();c.arc(x,y-k*0.45+fl,k*0.26,0,6.2832);c.fill();c.stroke();}
   c.restore();}
+function bcDrawGhost(s){
+  var p=s.p,c=s.ctx,k=CFG.nhanVat.kich;
+  bcGhostAt(s,p.x,p.y,p.dir,p.face);
+  /* biệt danh + móc 121 (ghi vị trí hồn ma cho đồng đội thấy): giống drawPlayer */
+  try{if(window.TTGDHDAU){var hy=p.y-k+.133*k,used=TTGDHDAU.ten?TTGDHDAU.ten(c,p.x,hy,k*.15,2):0;TTGDHDAU.draw(c,p.x,hy,k*1.35,used+1);}}catch(eT){}}
 function bcDrawGrave(s,g){
   var bc=s.bc,c=s.ctx,a=bc.hb.anh||{},m1=bcSheet(a.mo1),m2=bcSheet(a.mo2),el=(s.clock-g.t0)/1000,intro=m1?m1.cot*0.3:0,sh,fi,cw,ch,w=92,h;
   if(m1&&m1.im&&m2&&m2.im){
@@ -1709,6 +1767,6 @@ try{var _w=checkCfg();if(_w.length)console.warn('[TTGMAP] cấu hình có vấn 
 
 root.TTGMAP={CFG:CFG,HIEM:HIEM,HIEM_KEYS:HIEM_KEYS,VUNG:VUNG,vung:vung,khuTai:khuTai,tungHiem:tungHiem,soDiemCan:soDiemCan,
   bossReadyAt:bossReadyAt,bossConLai:bossConLai,bossDanhXong:bossDanhXong,dinhDangDem:dinhDangDem,checkCfg:checkCfg,tungDich:tungDich,
-  findBoss:findBoss,walkFn:walkFn,bicanhThanhVien:bicanhThanhVien,bicanhMo:bicanhMo,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
+  findBoss:findBoss,walkFn:walkFn,bicanhThanhVien:bicanhThanhVien,bicanhMo:bicanhMo,bicanhSet:bicanhSet,bicanhKq:bicanhKq,bicanhLaHon:bicanhLaHon,bicanhVeHon:bicanhVeHon,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
   open:open,pause:pause,resume:resume,close:close,active:active,debug:debug,_state:function(){return S;}};   /* _state: CHỈ để test (Playwright) */
 })(typeof window!=='undefined'?window:globalThis);

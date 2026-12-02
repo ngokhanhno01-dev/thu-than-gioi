@@ -4,7 +4,7 @@
      -> khách bấm Nhận -> ghi mem/{uid mình} -> chủ bấm "Bắt đầu" (ai cũng phải còn vé) -> ghi meta {state:'run', seed, t0 = giờ máy chủ + 4 giây, dur}
      -> MỌI máy đếm ngược tới t0 rồi gọi TTGBICANH.batDau(bi,{seed,t0,now,room}) => cùng bản đồ (dựng từ seed), cùng đồng hồ (hết giờ = t0+dur theo giờ máy chủ). Mỗi người tự trừ 1 vé của mình.
    FIREBASE (luật trong RTDB_RULES_V9.json, nhánh bicanh + bicanhMsg): CHƯA dán luật mới thì chỉ mất tính năng đội online (console.warn rõ ràng), "Đơn đấu" 1 người vẫn chạy bình thường.
-   Bước 6 sẽ thêm đồng bộ quái/rương/cổng/người; bước 7 thêm rớt mạng 3x10s. Hiện tại sau khi vào map mỗi máy chơi độc lập, chỉ chung bản đồ + đồng hồ. */
+   Bước 6 (127-bi-canh-mang.js, xong) đồng bộ quái/rương/cổng/mộ/người; bước 7 sẽ thêm rớt mạng 3x10s. */
 (function(root){
 'use strict';
 if(root.TTGBCDOI)return;
@@ -104,10 +104,11 @@ function don(){
 /* rời đội / giải tán (chủ xóa cả phòng, khách xóa phần mình) */
 function roi(room){
   if(room&&room!==ROOM)return;
-  var r=RREF,h=HOST;
+  var r=RREF,h=HOST,st=STARTED;
   try{
     if(r){
-      if(h){r.remove().then(function(){try{r.onDisconnect().cancel();}catch(e){}}).catch(function(){});}
+      if(h){   /* đang chơi: chờ 8 giây mới xóa phòng để máy chậm còn nhận kết thúc / chốt rương (bước 6) */
+        setTimeout(function(){r.remove().then(function(){try{r.onDisconnect().cancel();}catch(e){}}).catch(function(){});},st?8000:0);}
       else{r.child('mem/'+ME).remove().then(function(){try{r.child('mem/'+ME).onDisconnect().cancel();}catch(e){}}).catch(function(){});}}
   }catch(e){}
   don();}
@@ -135,8 +136,9 @@ function batDauChung(){   /* chạy trên MỌI máy khi meta.state === 'run' */
     clearInterval(CDOWN);CDOWN=0;try{d.parentNode.removeChild(d);}catch(e){}CDEL=null;
     var ok=false,m=META;
     try{TTGBICANH.close();}catch(e){}
-    try{ok=!!TTGBICANH.batDau(m.bi,{seed:m.seed,t0:m.t0,now:gio,room:ROOM});}catch(e){console.warn('[Đội Bí Cảnh] vào map lỗi',e);}
+    try{ok=!!TTGBICANH.batDau(m.bi,{seed:m.seed,t0:m.t0,now:gio,room:ROOM,mem:Object.keys(MEM)});}catch(e){console.warn('[Đội Bí Cảnh] vào map lỗi',e);}
     if(!ok){toast('Không vào được Bí Cảnh cùng đội');roi(ROOM);}
+    else{try{if(RREF&&RCB)RREF.off('value',RCB);}catch(e){}}   /* bước 6: đã vào map thì 127 tự nghe mob/chest/gate/mem, bỏ nghe cả phòng cho nhẹ */
   }
   tick();if(STARTED&&!CDEL)return;CDOWN=setInterval(tick,150);
 }

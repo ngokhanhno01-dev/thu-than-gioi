@@ -1,4 +1,4 @@
-/* 125-bi-canh.js - BÍ CẢNH (phó bản tổ đội) - BƯỚC 1 (khung dữ liệu + vé + sinh bản đồ từ seed + bảng vào cửa) + BƯỚC 2 (chơi 1 người offline: batDau/ketTran/ketThuc) (02/12/2026).
+/* 125-bi-canh.js - BÍ CẢNH (phó bản tổ đội) - BƯỚC 1 (khung dữ liệu + vé + sinh bản đồ từ seed + bảng vào cửa) + BƯỚC 2 (chơi 1 người offline: batDau/ketTran/ketThuc) + BƯỚC 6 (vào theo đội: đồng bộ qua 127-bi-canh-mang.js) (02/12/2026).
    Kế hoạch đầy đủ: PROMPT_BI_CANH.md ở gốc repo. Bước 2: nút 'Đơn đấu' trong bảng -> batDau(): trừ 1 vé, dựng bản đồ từ seed, mở TTGMAP chế độ Bí Cảnh (89-tham-hiem-map.js, tham số host.bicanh). Trận 1 vs 1 qua TTGTHAMHIEM.prep/battle với opts.bicanh (61) -> index.html xong(kq) gọi TTGBICANH.ketTran -> TTGMAP.resume({bicanh}). Hết giờ / qua cổng -> ketThuc(kq) (hiện CHỈ báo số rương; chia thưởng + gacha là bước 4).
    ẢNH: game-moi/bi-canh/ve-bi-canh.webp (icon vé, nền trong suốt). Mộ / hồn ma / rương: để đường dẫn trong CFG.anh, thiếu ảnh thì bước sau dùng hình tạm.
    GIAO DIỆN: khung rồng full màn hình (khung-bi-canh.webp, 1672x941) phủ lên ảnh bản đồ vùng; boss to hàng trên + 5 quái hàng dưới (bóng dấu "?" kiểu Đồ Giám, mỗi con một ô riêng, không chồng nhau).
@@ -313,13 +313,20 @@ function batDau(biId,po){   /* po (tùy chọn, bước 5 - vào theo đội): {
   try{walk=TTGMAP.walkFn(b.slug);}catch(e){walk=null;}
   map=dungBanDo(seed,b.id,walk?{walk:walk}:null);
   if(!map||!map.quai.length){toast('Không dựng được bản đồ Bí Cảnh');return false;}
-  run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null,room:po.room||null};
-  ok=false;
-  try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,
-    bicanh:{map:map,dur:CFG.thoiGianMs,now:po.now||gioMay,t0:po.t0,anh:{ruong:CFG.anh.ruong,hon:CFG.anh.hon,mo1:CFG.anh.mo1,mo2:CFG.anh.mo2},onEnd:ketThuc,
+  var net=null;   /* BƯỚC 6: vào theo đội => bộ đồng bộ mạng (127-bi-canh-mang.js); thiếu / chưa đăng nhập => chơi không đồng bộ */
+  if(po.room&&root.TTGBCNET){try{net=TTGBCNET.bat(po.room,{seed:seed,mem:po.mem||[]});}catch(e){net=null;try{console.warn('[Bí Cảnh] không bật được đồng bộ mạng',e);}catch(_){}}}
+  run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null,room:po.room||null,net:net};
+  var bo={map:map,dur:CFG.thoiGianMs,now:po.now||gioMay,t0:po.t0,anh:{ruong:CFG.anh.ruong,hon:CFG.anh.hon,mo1:CFG.anh.mo1,mo2:CFG.anh.mo2},onEnd:ketThuc,
       onNhat:function(c){toast('Nhặt rương bậc '+c.bac,1400);},
-      onChet:function(o){toast(o.song>0?'Bạn đã gục! Thành hồn ma, đi theo xem đồng đội':'Bạn đã gục!',2400);}}});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
-  if(!ok){run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}
+      onChet:function(o){toast(o.song>0?'Bạn đã gục! Thành hồn ma, đi theo xem đồng đội':'Bạn đã gục!',2400);}};
+  if(net){
+    bo.kenh=net.kenh;bo.me=net.me;bo.thanhVien=net.thanhVien;bo.chiem=net.chiem;bo.nhat=net.nhat;bo.onMob=net.onMob;bo.cong=net.cong;
+    var chet0=bo.onChet;bo.onChet=function(o){chet0(o);net.onChet(o);};
+    bo.onEnd=function(kq){net.ketThuc(kq,ketThuc);};}   /* chờ mạng chốt số rương cả đội rồi mới chia thưởng */
+  ok=false;
+  try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,bicanh:bo});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
+  if(!ok){if(net){try{net.dung();}catch(_){}}run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}
+  if(net){try{net.gan();}catch(e){try{console.warn('[Bí Cảnh] gan mạng lỗi',e);}catch(_){}}}
   truVe();dong();   /* trừ vé lúc vào (thắng thua đều mất vé) */
   toast('Vào Bí Cảnh '+b.ten+' · còn '+veTong()+' vé',2200);
   return true;}
@@ -522,6 +529,7 @@ function ketThuc(kq){
   kq=kq||{};
   if(!run)return;
   var r0=run;run=null;
+  if(r0.net){try{r0.net.dung();}catch(e){}}
   try{TTGMAP.close();}catch(e){}
   if(r0.room&&root.TTGBCDOI){try{TTGBCDOI.roi(r0.room);}catch(e){}}   /* rời / giải tán phòng đội (bước 5) */
   var rs=null;
