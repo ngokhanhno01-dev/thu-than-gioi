@@ -323,7 +323,7 @@ function batDau(biId,po){   /* po (tùy chọn, bước 5 - vào theo đội): {
     bo.kenh=net.kenh;bo.me=net.me;bo.thanhVien=net.thanhVien;bo.chiem=net.chiem;bo.nhat=net.nhat;bo.onMob=net.onMob;bo.cong=net.cong;
     var chet0=bo.onChet;bo.onChet=function(o){chet0(o);net.onChet(o);};
     bo.onEnd=function(kq){net.ketThuc(kq,ketThuc);};}
-    net.rot=function(){if(!run||!run.net||run.net!==net)return;ketThuc({lyDo:'roi',rot:true,ruong:0,tong:map.ruong.length,bac:[],quaiHa:0,quaiTong:map.quai.length,boss:false,conLai:0});};   /* BƯỚC 7: rớt mạng quá 30 giây = như rời: mất vé, không thưởng */   /* chờ mạng chốt số rương cả đội rồi mới chia thưởng */
+  if(net)net.rot=function(){if(!run||!run.net||run.net!==net)return;ketThuc({lyDo:'roi',rot:true,ruong:0,tong:map.ruong.length,bac:[],quaiHa:0,quaiTong:map.quai.length,boss:false,conLai:0});};   /* BƯỚC 7: rớt mạng quá 30 giây = như rời: mất vé, không thưởng */   /* chờ mạng chốt số rương cả đội rồi mới chia thưởng */
   ok=false;
   try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,bicanh:bo});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
   if(!ok){if(net){try{net.dung();}catch(_){}}run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}

@@ -14,7 +14,7 @@
 (function (root) {
   'use strict';
   if (root.TTGCHATDV) return;
-  var MAXLEN = 80, CD_VUNG = 3000, TG = 5000, STALE = 30000, HB = 8000, PUB_GAP = 380, MAX_OTH = 40;
+  var MAXLEN = 80, CD_VUNG = 3000, TG = 5000, STALE = 30000, HB = 8000, PUB_GAP = 280, MAX_OTH = 40, DELAY = 480;   /* 02/12: gửi ~3-4 lần/giây (vòng 100ms, luật Firebase cần cách >=150ms) + người khác được vẽ TRỄ DELAY ms theo dòng thời gian máy chủ, nội suy tuyến tính giữa 2 mẫu vị trí => mượt, không giật */
   var DH_OK = /^(admin|vip[1-7]|top[1-3])$/;
 
   function $(id) { return document.getElementById(id); }
@@ -254,8 +254,9 @@
     var v = s.val(), u = s.key, x, y, o;
     if (u === ME || !v || typeof v !== 'object') return;
     x = +v.x; y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 30000 || Math.abs(y) > 30000) return;
-    o = OTH[u]; if (!o) o = OTH[u] = { x: x, y: y, walk: 0, bub: null }; o.u = u;
-    o.tx = x; o.ty = y; o.n = String(v.n || 'Người chơi').slice(0, 20); o.f = v.f === -1 ? -1 : 1;
+    o = OTH[u]; if (!o) o = OTH[u] = { x: x, y: y, walk: 0, bub: null, buf: [] }; o.u = u;
+    o.tx = x; o.ty = y;
+    (function () { var tt = +v.t, B = o.buf || (o.buf = []), l = B[B.length - 1]; if (!isFinite(tt) || tt <= 0) tt = Date.now() + OFF; if (l && tt <= l.t) return; B.push({ t: tt, x: x, y: y, f: v.f === -1 ? -1 : 1, d: (v.d === 'truoc' || v.d === 'sau') ? v.d : 'phai', m: v.m ? 1 : 0 }); if (B.length > 8) B.shift(); })(); o.n = String(v.n || 'Người chơi').slice(0, 20); o.f = v.f === -1 ? -1 : 1;
     o.d = (v.d === 'truoc' || v.d === 'sau') ? v.d : 'phai'; o.m = v.m ? 1 : 0; o.g = v.g === 'nam' ? 'nam' : 'nu'; o.s = skinOk(v.s);
     o.h = DH_OK.test(String(v.h || '')) ? v.h : ''; o.t = +v.t || (Date.now() + OFF);
     o.pr = parsePet(v.p);   /* thú đang ra trận của người đó (25/12: trước đây chỉ thấy người, không thấy thú) */
@@ -296,7 +297,8 @@
     if (h) d.h = h;
     var ps = petStr(); if (ps && !(R.noPet && Date.now() < R.noPet)) d.p = ps;
     R.pubT = now; R.last = { x: ST.x, y: ST.y, m: ST.moving, d: ST.dir, f: ST.face, p: ps };
-    R.pref.child(ME).set(d).catch(function (e) {
+    R.pref.child(ME).set(d).then(function () { R.okP = d.p || ''; }).catch(function (e) {
+      if (d.p && permErr(e) && d.p === R.okP) return;   /* chuỗi thú này đã từng được nhận => lỗi chỉ do ghi dồn <150ms, đừng bỏ thú */
       if ((h || d.p) && permErr(e)) {   /* luật cũ chưa có 'both' / bm dài / p / h, hoặc ghi dồn <150ms: thử lần lượt (bm=0) -> (both thành prismatic) -> bỏ p tạm 60 giây (không bỏ vĩnh viễn) */
         var cand = [], pa, bb, i0 = 0;
         if (d.p) { pa = d.p.split('|'); if (pa[3] !== '0') { bb = pa.slice(); bb[3] = '0'; cand.push(bb.join('|')); } if (pa[2] === 'both') { bb = pa.slice(); bb[2] = 'prismatic'; bb[3] = '0'; cand.push(bb.join('|')); } }
@@ -394,10 +396,30 @@
       if (root.TTGSEN) TTGSEN.draw(c, rt.taiSinh | 0, pt.x, pt.y - pt.z * .7, t, pk * ax, 'truoc');
     } catch (e3) { try { c.restore(); } catch (e4) {} }
   }
+  /* nội suy vị trí người khác: vẽ ở vị trí họ đã đứng cách đây DELAY ms (theo giờ máy chủ), tuyến tính giữa 2 mẫu kề nhau; quá mẫu cuối thì đoán tiếp tối đa 300ms theo vận tốc nếu mẫu cuối đang đi; rồi làm mượt nhẹ */
+  function noiSuy(o, dt) {
+    var B = o.buf, n = B ? B.length : 0, rt, a, b, i, kk, tx, ty, l, pv, dd, ex, s, px = o.x, py = o.y;
+    if (!n) { s = Math.min(1, dt * 10); o.x += (o.tx - o.x) * s; o.y += (o.ty - o.y) * s; o.mv = Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 2; return; }
+    rt = Date.now() + OFF - DELAY;
+    if (rt <= B[0].t) { a = B[0]; tx = a.x; ty = a.y; }
+    else if (rt >= B[n - 1].t) {
+      l = B[n - 1]; a = l; tx = l.x; ty = l.y;
+      if (n > 1 && l.m) { pv = B[n - 2]; dd = l.t - pv.t; if (dd > 20 && dd < 1500) { ex = Math.min(rt - l.t, 300); tx += (l.x - pv.x) / dd * ex; ty += (l.y - pv.y) / dd * ex; } }
+    } else {
+      for (i = n - 1; i > 0; i--) if (B[i - 1].t <= rt) break;
+      a = B[i - 1]; b = B[i]; kk = (rt - a.t) / Math.max(1, b.t - a.t);
+      if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 450) { tx = kk < .5 ? a.x : b.x; ty = kk < .5 ? a.y : b.y; }   /* dịch chuyển xa (vào trận / hồi sinh): không trượt qua cả bản đồ */
+      else { tx = a.x + (b.x - a.x) * kk; ty = a.y + (b.y - a.y) * kk; }
+    }
+    if (Math.abs(tx - o.x) + Math.abs(ty - o.y) > 450) { o.x = tx; o.y = ty; }
+    else { s = Math.min(1, dt * 22); o.x += (tx - o.x) * s; o.y += (ty - o.y) * s; }
+    if (a) { o.f = a.f; o.d = a.d; }
+    o.mv = Math.hypot(o.x - px, o.y - py) > dt * 6;
+  }
   function veMot(c, o, k, now, dt) {
-    var a = Math.min(1, dt * 10), mv, st, fi, hf, hy, used, dhImg = null, dh, top, di;
-    o.x += (o.tx - o.x) * a; o.y += (o.ty - o.y) * a;
-    mv = o.m || Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 2;
+    var mv, st, fi, hf, hy, used, dhImg = null, dh, top, di;
+    noiSuy(o, dt);
+    mv = !!o.mv;
     if (mv) o.walk = (o.walk || 0) + dt * 12; else o.walk = 0;
     var hon = false; try { hon = !!(root.TTGMAP && TTGMAP.bicanhLaHon && TTGMAP.bicanhLaHon(o.u)); } catch (e) {}   /* Bí Cảnh: đồng đội đã gục = hồn ma (không vẽ người + thú) */
     var src = anhDi(o.g, o.s, o.d);
@@ -468,11 +490,11 @@
     vungOk = expOn() && !!SLUG && khoiFB();
     if (R.on && (!vungOk || R.slug !== SLUG)) vungRoi();
     if (!R.on && vungOk) vungVao();
-    if (R.on) vungPub();
   }
   setInterval(function () { try { hookMap(); hookDraw(); } catch (e) {} }, 700);
   setInterval(function () { try { khoiFB(); } catch (e) {} }, 1500);   /* nghe hộp thư sớm để khách kịp nhận tin 'team' của chủ (lấy tên người nói) */
   setInterval(function () { try { tick(); } catch (e) { console.warn('[chat-doi-vung]', e); } }, 250);
+  setInterval(function () { try { if (R.on) vungPub(); } catch (e) {} }, 100);   /* vòng gửi vị trí riêng (trước đây chung vòng 250ms nên thực tế chỉ ~2 lần/giây => giật) */
   css();
 
   root.TTGCHATDV = { mode: function () { return MODE; }, mo: toggle, gui: guiChat, nguoiVung: function () { return vungNguoi(); } };
