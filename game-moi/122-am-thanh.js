@@ -292,3 +292,95 @@
   ev(n) { try { const f = ROUTE[n]; if (f) f(); } catch (e) {} }
  };
 })();
+
+/* ===================== TIẾNG KỸ NĂNG (theo HỆ + riêng từng chiêu boss) ===================== */
+(() => {
+ 'use strict';
+ const A = window.TTGAudio;
+ if (!A || !window.TTGSFX || window.TTGSFX.__sk) return;
+ window.TTGSFX.__sk = 1;
+ const H = A.H, T = H.tone, N = H.noise, B = H.bell;
+ const def = (n, fn, m) => A.define(n, fn, m);
+ const GK = 'Kỹ năng';
+ const bellp = [[1, 1, 1], [2.4, .4, .5]];
+ /* Mỗi họ tiếng có 2 phần: skw-<họ> = dồn lực (~.75s, chạy lúc bắt đầu chiêu), skh-<họ> = va chạm + dư âm (chạy lúc TRÚNG, ~.77s sau). */
+ const FAM = {
+  ice:   { n: ['highpass', 1500, 6000, 1, .1], t: ['sine', 500, 2400, .1], k: 100, kv: .5, b: ['highpass', 2500, 9000, .35, .3], bells: [2093, 2794, 3520], cr: [6, .45, 'highpass', 4000, 9000, .1], tl: ['highpass', 6000, 2500, 1, .07] },
+  mist:  { n: ['bandpass', 300, 1800, .7, .13], t: ['triangle', 220, 660, .06], k: 70, kv: .3, b: ['lowpass', 1800, 300, .6, .2], bells: [659, 988], tl: ['bandpass', 900, 300, 1.2, .08] },
+  moon:  { n: ['bandpass', 800, 5000, 1, .06], t: ['sine', 440, 1760, .1], k: 80, kv: .25, bells: [1175, 1568, 1976, 2349], bd: 1.2, bv: .1, tl: ['highpass', 5000, 3000, 1, .03] },
+  nature:{ n: ['bandpass', 400, 1400, 2, .1], t: ['triangle', 180, 520, .08], k: 220, kv: .35, b: ['bandpass', 1200, 500, .3, .2], bells: [523, 659, 784], bv: .07, cr: [8, .5, 'bandpass', 1500, 4000, .06], tl: ['bandpass', 1000, 500, 1, .05] },
+  water: { n: ['lowpass', 300, 2500, 1, .12], t: ['sine', 300, 900, .08], drops: 7, k: 90, kv: .4, b: ['lowpass', 2500, 200, .6, .3], bells: [1047, 1568], bv: .06, tl: ['lowpass', 1500, 200, 1.1, .1] },
+  wind:  { n: ['bandpass', 300, 3500, .9, .18], t: ['sine', 200, 700, .04], k: 60, kv: .2, b: ['bandpass', 3500, 600, .5, .25], tl: ['bandpass', 1200, 400, 1.2, .1] },
+  thunder:{ n: ['highpass', 2000, 6000, 1, .05], t: ['sawtooth', 100, 400, .05], zap: 10, k: 60, kv: .6, b: ['highpass', 800, 6000, .25, .4], rumble: .35, cr: [8, .5, 'highpass', 3000, 9000, .12], tl: ['lowpass', 500, 60, 1.2, .2] },
+  dark:  { n: ['lowpass', 500, 150, 1, .14], t: ['sawtooth', 90, 60, .1], t2: ['triangle', 300, 120, .05], k: 50, kv: .55, b: ['lowpass', 900, 80, .9, .3], bells: [233, 277], bd: 1.4, bv: .08, tl: ['lowpass', 400, 60, 1.3, .15] },
+  fire:  { n: ['bandpass', 200, 900, 1, .15], t: ['sawtooth', 90, 260, .05], zap: 8, k: 70, kv: .6, b: ['lowpass', 2500, 200, .8, .4], cr: [10, .8, 'highpass', 2500, 6500, .12], tl: ['lowpass', 700, 200, 1.2, .12] },
+  earth: { n: ['lowpass', 400, 400, 1, .15], t: ['sine', 60, 90, .2], k: 55, kv: .7, b: ['lowpass', 1200, 100, .5, .45], cr: [6, .5, 'bandpass', 800, 2000, .18], tl: ['lowpass', 300, 60, 1.2, .15] },
+  poison:{ n: ['bandpass', 600, 1500, 1.5, .1], t: ['triangle', 150, 400, .05], drops: 8, k: 90, kv: .3, b: ['bandpass', 2000, 800, .7, .2], tl: ['highpass', 3000, 1500, 1, .07] },
+  metal: { n: ['highpass', 3000, 8000, 1, .12], t: ['sawtooth', 800, 3000, .06], k: 130, kv: .35, b: ['highpass', 3000, 3000, .1, .3], bells: [880, 1210, 2150], bd: .9, bv: .15, tl: ['highpass', 5000, 3000, .8, .05] },
+  space: { n: ['bandpass', 400, 4000, 1.5, .08], t: ['sine', 200, 1800, .1], t2: ['sine', 400, 3600, .05], k: 70, kv: .4, b: ['bandpass', 4000, 200, 1, .3], bells: [440, 466], bd: 1.2, bv: .1, tl: ['bandpass', 800, 300, 1, .06] },
+  holy:  { n: ['highpass', 2500, 6000, 1, .05], t: ['triangle', 392, 1568, .1], k: 80, kv: .35, bells: [523, 659, 784, 1047], bd: 1.3, bv: .1, tl: ['highpass', 5000, 3000, 1, .03] }
+ };
+ Object.keys(FAM).forEach(k => {
+  const P = FAM[k];
+  def('skw-' + k, (c, o, t, x) => {
+   const n = P.n; N(c, o, t, { dur: .75, type: n[0], f: n[1] * x.rate, f2: n[2] * x.rate, Q: n[3], vol: n[4], a: .3 });
+   const q = P.t; T(c, o, t, { f: q[1] * x.rate, f2: q[2] * x.rate, ft: .75, dur: .78, type: q[0], vol: q[3], a: .3 });
+   if (P.t2) T(c, o, t, { f: P.t2[1] * x.rate, f2: P.t2[2] * x.rate, ft: .75, dur: .78, type: P.t2[0], vol: P.t2[3], a: .3 });
+   for (let i = 0; i < (P.drops || 0); i++) { const f = (500 + x.r() * 900) * x.rate; T(c, o, t + x.r() * .6, { f, f2: f * 1.8, ft: .07, dur: .09, type: 'sine', vol: .06, a: .003 }); }
+   for (let i = 0; i < (P.zap || 0); i++) N(c, o, t + .15 + x.r() * .55, { dur: .04, type: 'highpass', f: 3000 + x.r() * 5000, vol: .05 + i * .01, a: .001 });
+  }, { group: GK, label: 'Dồn lực — ' + k, dur: .85, cd: .3, pri: 2, vary: .04 });
+  def('skh-' + k, (c, o, t, x) => {
+   T(c, o, t, { f: P.k * x.rate, f2: P.k * .4 * x.rate, ft: .25, dur: .4, type: 'sine', vol: P.kv, a: .002 });
+   if (P.b) N(c, o, t, { dur: P.b[3], type: P.b[0], f: P.b[1], f2: P.b[2], vol: P.b[4], a: .002 });
+   (P.bells || []).forEach((f, i) => B(c, o, t + .02 + i * .05, f * x.rate, bellp, P.bd || .8, P.bv || .09));
+   if (P.cr) for (let i = 0; i < P.cr[0]; i++) N(c, o, t + x.r() * P.cr[1], { dur: .03 + x.r() * .03, type: P.cr[2], f: P.cr[3] + x.r() * (P.cr[4] - P.cr[3]), vol: P.cr[5], a: .001 });
+   if (P.rumble) N(c, o, t, { dur: 1.2, type: 'lowpass', f: 400, f2: 60, vol: P.rumble, a: .01 });
+   const l = P.tl; N(c, o, t + .05, { dur: l[3], type: l[0], f: l[1], f2: l[2], vol: l[4], a: .05 });
+  }, { group: GK, label: 'Va chạm — ' + k, dur: 1.6, cd: .3, pri: 2, vary: .04 });
+ });
+
+ def('sk-intro', (c, o, t, x) => {   /* hiện tên chiêu (dừng trận ~0.9s) */
+  T(c, o, t, { f: 110 * x.rate, f2: 220 * x.rate, ft: .8, dur: .9, type: 'sine', vol: .2, a: .3 });
+  N(c, o, t, { dur: .8, type: 'bandpass', f: 400, f2: 3000, Q: 1, vol: .08, a: .4 });
+  B(c, o, t + .5, 660 * x.rate, [[1, 1, 1], [2.76, .5, .6], [5.4, .25, .4]], 1.1, .18);
+ }, { group: GK, label: 'Hiện tên chiêu', dur: 1.7, cd: .5, pri: 2, vary: .03 });
+ def('sk-self', (c, o, t, x) => {   /* chiêu tự hồi / tự buff */
+  T(c, o, t, { f: 300 * x.rate, f2: 900 * x.rate, ft: .6, dur: .7, type: 'triangle', vol: .1, a: .25 });
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => B(c, o, t + .5 + i * .08, f * x.rate, [[1, 1, 1], [2, .25, .6]], .7, .08));
+ }, { group: GK, label: 'Chiêu tự hồi / buff', dur: 1.8, cd: .4, pri: 2 });
+ def('sk-heavy', (c, o, t, x) => {   /* lớp nặng thêm cho chiêu đè (Băng Sơn Áp Đỉnh) */
+  T(c, o, t, { f: 55 * x.rate, f2: 28 * x.rate, ft: .5, dur: .8, type: 'sine', vol: .6, a: .003 });
+  N(c, o, t, { dur: 1.1, type: 'lowpass', f: 600, f2: 50, vol: .35, a: .005 });
+  for (let i = 0; i < 5; i++) N(c, o, t + .05 + x.r() * .4, { dur: .05, type: 'bandpass', f: 600 + x.r() * 1400, vol: .2, a: .001 });
+ }, { group: GK, label: 'Lớp nặng (đè / nện)', dur: 1.2, cd: .4, pri: 2 });
+ def('sk-roar', (c, o, t, x) => {   /* tiếng rồng gầm (Viêm Long) */
+  T(c, o, t, { f: 130 * x.rate, f2: 70 * x.rate, ft: .8, dur: .9, type: 'sawtooth', vol: .16, a: .06 });
+  T(c, o, t, { f: 131 * x.rate, f2: 72 * x.rate, ft: .8, dur: .9, type: 'square', vol: .05, a: .06, det: 12 });
+  N(c, o, t, { dur: .9, type: 'bandpass', f: 500, f2: 250, Q: 1.2, vol: .18, a: .06 });
+ }, { group: GK, label: 'Rồng gầm', dur: 1, cd: .5, pri: 2 });
+
+ /* ---------- 3 cảnh dài ---------- */
+ def('sk-taicuc', (c, o, t, x) => {   /* Thái Cực Đồ: chiêng sâu + chuông âm dương, ~2.3s, trúng ở 1.5s */
+  B(c, o, t, 196 * x.rate, [[1, 1, 1], [2.02, .6, .8], [3.01, .4, .6], [4.7, .25, .4]], 2.2, .22);
+  T(c, o, t, { f: 98, f2: 90, ft: 2, dur: 2.2, type: 'sine', vol: .2, a: .05 });
+  [1.5].forEach(d => { B(c, o, t + d, 523.25 * x.rate, bellp, 1, .12); B(c, o, t + d + .09, 392 * x.rate, bellp, 1, .12); });
+ }, { group: GK, label: 'Thái Cực Đồ (boss Thần)', dur: 2.4, cd: 1, pri: 2, vary: .01 });
+ def('sk-thoigian', (c, o, t, x) => {   /* Thời Gian Tỉnh Lặng: tua ngược + tích tắc dồn dập + thịch, trúng ở 1.5s */
+  N(c, o, t, { dur: 1.3, type: 'bandpass', f: 4000, f2: 300, Q: 2, vol: .12, a: .1 });
+  T(c, o, t, { f: 1800, f2: 200, ft: 1.3, dur: 1.4, type: 'sine', vol: .08, a: .1 });
+  for (let i = 0; i < 10; i++) T(c, o, t + .1 + i * (.13 - i * .006), { f: 1400 + (i % 2) * 300, dur: .03, type: 'square', vol: .06 + i * .006, a: .001 });
+  T(c, o, t + 1.5, { f: 70, f2: 35, ft: .5, dur: .8, type: 'sine', vol: .55, a: .003 });
+  B(c, o, t + 1.5, 392 * x.rate, [[1, 1, 1], [1.5, .7, .8], [2.01, .4, .5]], 1.2, .14);
+ }, { group: GK, label: 'Thời Gian Tỉnh Lặng (boss Thần)', dur: 2.5, cd: 1, pri: 2, vary: .01 });
+ def('sk-tinhha', (c, o, t, x) => {   /* Tinh Hà Vẫn Lạc: cảnh ~11.8s, trúng ở 9.9s */
+  T(c, o, t, { f: 55, f2: 110, ft: 9.5, dur: 9.9, type: 'sine', vol: .2, a: 2.5 });
+  T(c, o, t, { f: 110, f2: 220, ft: 9.5, dur: 9.9, type: 'sawtooth', vol: .035, a: 3 });
+  N(c, o, t, { dur: 9.7, type: 'bandpass', f: 200, f2: 3000, Q: 1, vol: .06, a: 3 });
+  for (let i = 0; i < 24; i++) T(c, o, t + 1 + i * .36 + x.r() * .2, { f: 1800 + x.r() * 3200, dur: .3, type: 'sine', vol: .03 + i * .002, a: .005 });
+  [2.2, 3.6, 4.8, 5.9, 6.8, 7.6, 8.3, 8.9, 9.3, 9.6].forEach((d, i) => { N(c, o, t + d, { dur: .55, type: 'bandpass', f: 3500, f2: 400, Q: 1.2, vol: .08 + i * .012, a: .1 }); T(c, o, t + d + .4, { f: 90, f2: 50, ft: .2, dur: .3, type: 'sine', vol: .1 + i * .02, a: .002 }); });
+  const h = 9.9;
+  T(c, o, t + h, { f: 45, f2: 24, ft: .8, dur: 1.5, type: 'sine', vol: .7, a: .003 });
+  N(c, o, t + h, { dur: 1.9, type: 'lowpass', f: 2500, f2: 60, vol: .4, a: .005 });
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => B(c, o, t + h + .05 + i * .06, f * x.rate, bellp, 1.6, .1));
+ }, { group: GK, label: 'Tinh Hà Vẫn Lạc (boss Thần, 11.8s)', dur: 12, cd: 3, pri: 2, vary: .01 });
+})();

@@ -5,6 +5,8 @@
    3) Thông báo: TTGTBAO.toast -> 'ui-toast' (câu có chữ hết/không/chưa/lỗi/thiếu/sắp ra mắt -> 'ui-deny'), TTGTBAO.confirm -> 'ui-confirm'.
    4) Trận: TTGSFX.fx(st.fx,ts) do index.html gọi mỗi khung -> đọc chữ nổi (Chí mạng!, Né!, Choáng!, -sát thương, +hồi máu, Khiên, Thiêu đốt, buff...) để phát tiếng đúng lúc;
       TTGSFX.msg(st.msg,st) -> THẮNG/THUA/HÒA; bọc TTGCombatFX.drawAttack -> tiếng ra đòn (cận chiến / đánh xa); TTGDEM.start -> đếm ngược 3·2·1·CHIẾN.
+   4b) Kỹ năng: TTGSFX.sk(st) do index.html gọi mỗi khung -> st.skIn (hiện tên chiêu) = 'sk-intro'; st.skFx (ra chiêu) = dồn lực + va chạm theo HỆ (skw-/skh-<họ>) hoặc tiếng riêng từng chiêu boss;
+      chiêu có sẵn trong text đòn (Dung Nham, Lôi Phạt, Phong Nhận, Nguyệt Ảnh, Xích Diệm) phát trong bọc drawAttack.
    5) Bắt thú: 62-bat-thu.js gọi TTGSFX.ev('bat:<giai đoạn>') mỗi khi đổi giai đoạn (ném, trúng, bật, mở, hút, rơi, lắc, được/hụt).
    6) Thưởng/Boss: TTGDROP.show -> 'loot', TTGTRUNG.mo -> 'egg-open', TTGBAOBTG.show -> 'boss-warn'.
    Tiến hóa / tái sinh: 110/113 gọi 'evo-charge' / 'evo-ok' / 'evo-bad' trực tiếp. Muốn tắt một nhóm: xóa khối tương ứng ở đây. */
@@ -88,6 +90,32 @@
     lastMsg = m;
     if (m === 'Thắng!') seq('win'); else if (m === 'Thua') seq('lose'); else if (m === 'Hòa') seq('draw');
   };
+
+  /* 4b) kỹ năng: hệ -> họ tiếng; chiêu boss có cấu hình riêng */
+  var HE = { tuyet: 'ice', bang: 'ice', suong: 'mist', van: 'mist', nguyet: 'moon', tinh: 'moon', huyen: 'moon', ngoc: 'moon', thien: 'moon', lam: 'nature', moc: 'nature', hoavien: 'nature', thuy: 'water', phong: 'wind', loi: 'thunder', am: 'dark', vocuc: 'dark', hoa: 'fire', tho: 'earth', doc: 'poison', kim: 'metal', khonggian: 'space', thoigian: 'space', duong: 'holy', thandien: 'holy' };
+  var SPEC = {
+    'bang-son-ap-dinh': { w: 'ice', h: 'ice', x: 'sk-heavy' }, 'con-bang-trien-si': { w: 'ice', h: 'ice' },
+    'nguyet-thuc-nuot': { w: 'dark', h: 'moon' }, 'suong-nuot': { w: 'mist', h: 'mist' }, 'thien-loi-giang': { w: 'thunder', h: 'thunder' },
+    'vu-xa-trien': { w: 'mist', h: 'water' }, 'thuy-long-pha-nguyet': { w: 'water', h: 'water', x: 'skh-moon' },
+    'viem-long-pha-nhat': { w: 'fire', h: 'fire', x: 'sk-roar' }, 'van-moc-hoi-xuan': { self: 1, w: 'nature', h: 'nature' }
+  };
+  var LONG = { 'tinh-ha-van-lac': 'sk-tinhha', 'thoi-gian-tinh-lang': 'sk-thoigian', 'thai-cuc-do': 'sk-taicuc' };
+  var lastHe = null;
+  S.sk = function (st) {
+    if (!st) return;
+    var i = st.skIn;
+    if (i && !i.__sfx) { i.__sfx = 1; lastHe = i.he; play('sk-intro', { pan: i.by === 'me' ? -.3 : .3 }); }
+    var f = st.skFx;
+    if (!f || f.__sfx) return;
+    f.__sfx = 1;
+    var pan = f.by === 'me' ? -.3 : .3, sp = SPEC[f.id] || {};
+    if (LONG[f.id]) { play(LONG[f.id]); return; }
+    if (f.self || sp.self) { play('sk-self', { pan: pan }); return; }
+    var fam = HE[lastHe] || 'moon', hit = (f.tm && f.tm.hit ? f.tm.hit : 765) / 1000;
+    play('skw-' + (sp.w || fam), { pan: pan });
+    play('skh-' + (sp.h || fam), { delay: hit, pan: -pan });
+    if (sp.x) play(sp.x, { delay: sp.x === 'sk-roar' ? 0 : hit, pan: -pan });
+  };
   wrap('TTGDEM', 'start', function () { seq('dem-nguoc'); });
   (function bocDon() {   /* bọc drawAttack NGOÀI CÙNG (sau 57-fx-ky-nang-boss.js): vẽ mỗi khung nên chỉ phát ở đầu đòn + có hồi */
     var tries = 0, last = 0;
@@ -97,12 +125,17 @@
         if (A.drawAttack.__sfx) return;
         var og = A.drawAttack, w = function (g, T, St) {
           try {
-            if (St && St.u != null && St.u < .3) {
+            if (St && !St.kyNang && St.u != null && St.u < .3) {   /* kyNang: đòn của kỹ năng -> tiếng do S.sk lo */
               var now = performance.now();
               if (now - last > 350 && !/Thiêu đốt -/.test(St.text || '')) {
                 last = now;
-                var z = A.getZone ? A.getZone(St.s) : null;
-                play(z && z.mode === 'ranged' ? 'atk-cast' : 'atk-swing');
+                var tx = St.text || '', ev = null;
+                if (/Dung Nham Phun Trào|Xích Diệm vùng/.test(tx)) ev = 'skh-fire';
+                else if (/Lôi Phạt giáng|Lôi Kích\s*-/.test(tx)) ev = 'skh-thunder';
+                else if (/Phong Nhận/.test(tx)) ev = 'skh-wind';
+                else if (/Nguyệt Ảnh/.test(tx)) ev = 'skh-moon';
+                if (ev) play(ev);
+                else { var z = A.getZone ? A.getZone(St.s) : null; play(z && z.mode === 'ranged' ? 'atk-cast' : 'atk-swing'); }
               }
             }
           } catch (e) {}
