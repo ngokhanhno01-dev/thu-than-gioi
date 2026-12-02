@@ -156,6 +156,12 @@ function kick(uid){if(HOST&&RREF&&uid!==ME)RREF.child('mem/'+uid).remove().catch
 
 /* ---------- giao diện: dùng CHUNG bảng Lập đội của Tháp (118: TTGTHAP.doiUI) - khung to, 5 ô, nhân vật + thú trên bệ, danh hiệu, biệt danh ---------- */
 var INV=null;
+function xacNhan(msg,ok){   /* giải tán / rời đội luôn hỏi lại, tránh bấm nhầm */
+  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm(msg,[{t:'Đồng ý',cb:ok},{t:'Hủy'}]);else ok();}
+/* bảng đội đang là bảng chính: nếu bị đóng bởi bất cứ thứ gì khác (chạm ngoài, phím Esc...) mà vẫn còn trong đội thì tự mở lại, KHÔNG tự giải tán */
+setInterval(function(){
+  if(!ROOM||STARTED||!UI())return;
+  if(!document.querySelector('.tp-pp .dt-g'))render();},700);
 function hien(){
   if(ROOM&&RREF){var o={ve:veOK()},p=pfStr();if(p)o.pf=p;try{RREF.child('mem/'+ME).update(o).catch(function(){});}catch(e){}}
   render();}
@@ -181,8 +187,8 @@ function render(){
   if(HOST){
     nut.push({t:'Bắt đầu',pri:1,keep:1,cb:batDauDoi});
     nut.push({t:'Mời',pri:1,keep:1,cb:function(){bangMoi();}});
-    nut.push({t:'Giải tán',keep:1,cb:function(){roi(ROOM);}});
-  }else nut.push({t:'Rời đội',keep:1,cb:function(){roi(ROOM);}});
+    nut.push({t:'Giải tán',keep:1,cb:function(){xacNhan('Giải tán đội?',function(){roi(ROOM);});}});
+  }else nut.push({t:'Rời đội',keep:1,cb:function(){xacNhan('Rời khỏi đội?',function(){roi(ROOM);});}});
   u.ve({tit:'Lập đội',slots:sl,ft:ft,nut:nut,onAdd:HOST&&sl.length<CFGD.toiDa?bangMoi:null,onKick:HOST?kick:null});}
 /* khung Mời: người đang online (thapPres), giao diện cùng kiểu khung Mời của Tháp; làm mới mỗi 3 giây khi đang mở */
 function bangMoi(){
@@ -203,7 +209,7 @@ function bangMoi(){
   ov.addEventListener('click',function(ev){
     var t=ev.target,a=t.getAttribute&&t.getAttribute('data-a'),id=t.getAttribute&&t.getAttribute('data-inv');
     if(id){da[id]=1;moi(id);ve();return;}
-    if(a==='x'||t===ov){clearInterval(iv);dongMoi();}});}
+    if(a==='x'){clearInterval(iv);dongMoi();}});}
 function taiPeers2(cb){
   if(!DB){cb();return;}PEERLOAD=true;
   DB.ref('thapPres').once('value').then(function(sn){
