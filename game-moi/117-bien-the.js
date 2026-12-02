@@ -111,7 +111,7 @@ function caiTungThu(){   /* bọc TTGTHAMHIEM.createEncounter: tung bt cho thú 
   var g=H.createEncounter,w=function(player,rng,opts){
     var e=g.call(H,player,rng,opts);
     try{
-      if(e&&e.source==='demo'&&!e.than&&!e.bt&&!e.thap){/* [Tháp] địch Tháp không tung biến thể (tránh đốt Pity) */
+      if(e&&e.source==='demo'&&!e.than&&!e.bt&&!e.thap&&!e.bicanh){/* [Tháp] địch Tháp không tung biến thể (tránh đốt Pity) */
         var r=tungBt(e.id,typeof rng==='function'?rng:Math.random);
         if(r.bt){e.bt=r.bt;e.bm=r.bm;if(isS(r.bt)&&e.stats)apChiSo(e.stats,r.bt);}
       }
@@ -373,7 +373,7 @@ function nhipNen(){   /* mỗi CFG nhịp: thú đang ra trận luôn sẵn ản
     var t=root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran();
     if(t){var k=t.uid+'|'+(t.bt||'')+'|'+(t.bm||0)+'|'+t.id;if(k!==cuaToi&&chuanBi(t))cuaToi=k;}
     var e=root.TTGTRAN&&root.TTGTRAN();
-    if(e&&e.source==='demo'&&!e.than){chuanBi(e);if(e.thap)hudAn();/* [Tháp] trong Tháp không hiện đếm Shiny/Prismatic */else hudHien(e);}else hudAn();
+    if(e&&e.source==='demo'&&!e.than){chuanBi(e);if(e.thap||e.bicanh)hudAn();/* [Tháp] trong Tháp không hiện đếm Shiny/Prismatic */else hudHien(e);}else hudAn();
   }catch(x){}
 }
 

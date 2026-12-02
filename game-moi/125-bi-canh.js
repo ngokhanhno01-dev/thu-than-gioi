@@ -1,10 +1,10 @@
-/* 125-bi-canh.js - BÍ CẢNH (phó bản tổ đội) - BƯỚC 1: khung dữ liệu + vé + hàm sinh bản đồ từ seed + bảng vào cửa (02/12/2026).
-   Kế hoạch đầy đủ: PROMPT_BI_CANH.md ở gốc repo. File này CHƯA có chơi thật (bước 2 trở đi).
+/* 125-bi-canh.js - BÍ CẢNH (phó bản tổ đội) - BƯỚC 1 (khung dữ liệu + vé + sinh bản đồ từ seed + bảng vào cửa) + BƯỚC 2 (chơi 1 người offline: batDau/ketTran/ketThuc) (02/12/2026).
+   Kế hoạch đầy đủ: PROMPT_BI_CANH.md ở gốc repo. Bước 2: nút 'Đơn đấu' trong bảng -> batDau(): trừ 1 vé, dựng bản đồ từ seed, mở TTGMAP chế độ Bí Cảnh (89-tham-hiem-map.js, tham số host.bicanh). Trận 1 vs 1 qua TTGTHAMHIEM.prep/battle với opts.bicanh (61) -> index.html xong(kq) gọi TTGBICANH.ketTran -> TTGMAP.resume({bicanh}). Hết giờ / qua cổng -> ketThuc(kq) (hiện CHỈ báo số rương; chia thưởng + gacha là bước 4).
    ẢNH: game-moi/bi-canh/ve-bi-canh.webp (icon vé, nền trong suốt). Mộ / hồn ma / rương: để đường dẫn trong CFG.anh, thiếu ảnh thì bước sau dùng hình tạm.
    GIAO DIỆN: khung rồng full màn hình (khung-bi-canh.webp, 1672x941) phủ lên ảnh bản đồ vùng; boss to hàng trên + 5 quái hàng dưới (bóng dấu "?" kiểu Đồ Giám, mỗi con một ô riêng, không chồng nhau).
    VÉ: khóa riêng ttg_moi_bicanh_v1 = {ve: vé rơi, free: vé miễn phí còn lại hôm nay, ngay: 'Y-M-D' lần làm mới cuối}. Giống Tháp: tốn vé miễn phí trước; 0h (giờ máy) làm mới về CFG.veNgay.
    SEED: dungBanDo(seed, biId, opts) là HÀM THUẦN: cùng seed => cùng kết quả (mọi máy trong đội dựng cùng một bản đồ từ một seed).
-   API: window.TTGBICANH = { open, close, isOpen, ve, veMienPhi, addVe, truVe, dungBanDo, CFG }.
+   API: window.TTGBICANH = { open, close, isOpen, ve, veMienPhi, addVe, truVe, dungBanDo, batDau, ketTran, ketThuc, dangChay, CFG }.
    Mọi thông số TẠM nằm trong CFG, người dùng sẽ chỉnh sau. */
 (function(root){
 'use strict';
@@ -26,7 +26,7 @@ var CFG={
     khung:D+'bi-canh/khung-bi-canh.webp'+V,   /* khung full màn hình (1672x941, nền trong suốt) */
     mo:'',                          /* ảnh ngôi mộ (người dùng tự vẽ) - bước 3 */
     hon:'',                         /* ảnh hồn ma (người dùng tự vẽ) - bước 3 */
-    ruong:{1:'',2:'',3:'',4:'',5:''}/* bước 2 sẽ cắt từ khung-nhiem-vu.webp -> game-moi/bi-canh/ruong-N.webp */
+    ruong:{1:D+'bi-canh/ruong-1.webp'+V,2:D+'bi-canh/ruong-2.webp'+V,3:D+'bi-canh/ruong-3.webp'+V,4:D+'bi-canh/ruong-4.webp'+V,5:D+'bi-canh/ruong-5.webp'+V}/* cắt từ khung-nhiem-vu.webp (bậc 1-3: nâu/xanh/tím); bậc 4-5 là rương tím ĐỔI MÀU (đỏ / lục ngọc) vì chỉ có 3 kiểu rương sạch nền - muốn khác thì thay file */
   },
   /* 9 BÍ CẢNH = 9 vùng Thám hiểm, theo thứ tự cấp vùng (Tuyết Nguyên -> Thanh Lâm). Bản đồ/khu/điểm/boss lấy từ VUNG[slug] (89-tham-hiem-map.js), quái + boss từ 102-quai-vung.js.
      cong = cổng sau boss (ô đi được, nối với điểm xuất phát; Lôi Vực boss sát mép trên nên cổng nằm sau lưng boss).
@@ -249,7 +249,7 @@ function dung(){
   hs('#bcn-al',function(){chuyen(-1);});
   hs('#bcn-arr',function(){chuyen(1);});
   hs('#bcn-x',dong);
-  hs('#bcn-solo',function(){toast('Đơn đấu Bí Cảnh: sắp có',2200);});   /* bước 2 */
+  hs('#bcn-solo',function(){batDau(cur&&cur.id);});   /* bước 2: chơi 1 người, offline */
   hs('#bcn-doi',function(){toast('Lập đội Bí Cảnh: sắp có',2200);});    /* bước 5 */
   document.addEventListener('keydown',function(e){if(!isO)return;if(e.key==='Escape')dong();else if(e.key==='ArrowLeft')chuyen(-1);else if(e.key==='ArrowRight')chuyen(1);});
 }
@@ -291,7 +291,71 @@ function mo(biId){
 function chuyen(d){if(!isO)return;var n=CFG.bi.length;idx=(idx+d+n)%n;mo();}
 function dong(){isO=false;clearTimeout(retryT);if(root_)root_.classList.remove('on');}
 
+/* ===== BƯỚC 2: CHƠI 1 NGƯỜI (OFFLINE) =====
+   run = phiên đang chơi {bi,seed,z,map,cur:{id,boss}|null}. Một lúc chỉ 1 phiên. Bản đồ + quái + rương dựng từ seed (dungBanDo) nên bước 5-6 mọi máy trong đội dựng giống nhau. */
+var run=null;
+function gioMay(){var o=0;try{if(root.TTGNET&&TTGNET.offset){o=+TTGNET.offset()||0;}}catch(e){}return Date.now()+o;}   /* giờ máy chủ nếu có TTGNET, không thì giờ máy */
+function zCuaVung(slug){var Z=root.THU_MOI&&root.THU_MOI.zones,i;if(Z)for(i=0;i<Z.length;i++)if(Z[i].slug===slug)return Z[i].z;return null;}
+function lyDoChu(l){return l==='het-gio'?'Hết giờ':l==='cong'?'Đã vào cổng':l==='chet-het'?'Cả đội gục':l==='roi'?'Đã rời':String(l||'');}
+function batDau(biId){
+  var b=bi(biId||(cur&&cur.id)||'tuyet-nguyen'),seed,walk=null,map,ok;
+  if(!b){toast('Chưa có bí cảnh này');return false;}
+  if(run){toast('Đang trong Bí Cảnh');return false;}
+  if(!root.TTGMAP||!TTGMAP.open||!TTGMAP.walkFn){toast('Chưa nạp bản đồ Thám hiểm');return false;}
+  if(root.TTGTX&&TTGTX.active&&TTGTX.active()){toast('Dừng Thám hiểm trước khi vào Bí Cảnh');return false;}
+  if(root.TTGTHAP&&TTGTHAP.dangLeo&&TTGTHAP.dangLeo()){toast('Đang leo Tháp');return false;}
+  if(veTong()<=0){toast('Hết vé Bí Cảnh',2200);return false;}
+  if(!(root.TTGTHU&&TTGTHU.getRaTran&&TTGTHU.getRaTran())){toast('Cho thú ra trận ở sảnh trước',2400);return false;}
+  seed=gioMay().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36);
+  try{walk=TTGMAP.walkFn(b.slug);}catch(e){walk=null;}
+  map=dungBanDo(seed,b.id,walk?{walk:walk}:null);
+  if(!map||!map.quai.length){toast('Không dựng được bản đồ Bí Cảnh');return false;}
+  run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null};
+  ok=false;
+  try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,
+    bicanh:{map:map,dur:CFG.thoiGianMs,now:gioMay,anh:{ruong:CFG.anh.ruong},onEnd:ketThuc,
+      onNhat:function(c){toast('Nhặt rương bậc '+c.bac,1400);}}});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
+  if(!ok){run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}
+  truVe();dong();   /* trừ vé lúc vào (thắng thua đều mất vé) */
+  toast('Vào Bí Cảnh '+b.ten+' · còn '+veTong()+' vé',2200);
+  return true;}
+/* chạm quái / boss trên bản đồ -> dựng địch (ép vùng bí cảnh, cờ bicanh) rồi vào trận 1 vs 1 */
+function onTouch(ev){
+  var boss,evx,pre=null,ok=false,H=root.TTGTHAMHIEM;
+  if(!run||!ev)return;
+  boss=(ev.loai==='bicanh-boss');
+  try{TTGMAP.pause();}catch(e){}
+  evx=boss?{loai:'boss',bossId:ev.bossId,khu:4}:{loai:'diem',chon:{source:'main',id:ev.mob,boss:false},hiem:ev.hiem,khu:ev.khu};
+  try{pre=TTGMAP.tungDich(evx,{bicanh:{id:ev.id,z:run.z}});}catch(e){pre=null;}
+  if(pre&&pre.enemy&&pre.enemy.bicanh&&H&&H.battle){
+    run.cur={id:ev.id,boss:boss,ten:pre.enemy.ten};
+    try{ok=(H.battle(pre)===true);}catch(e){ok=false;}}
+  if(!ok){run.cur=null;try{TTGMAP.resume({bicanh:{id:ev.id,kq:'huy',boss:boss}});}catch(e){}}}   /* không vào được trận (thiếu thú ra trận, lỗi dựng địch): quái về tự do, không phạt */
+/* index.html xong(kq) gọi khi trận Bí Cảnh kết thúc. thoat() = trả cảnh về sảnh. Thắng => quái chết; thua / hòa => quái về tự do (bước 3: người thua thành mộ + hồn ma). */
+function ketTran(thang,hoa,enemy,eb,thoat){
+  var c=run&&run.cur;
+  try{if(typeof thoat==='function')thoat();}catch(e){}
+  if(!run||!c){return;}
+  run.cur=null;
+  toast(thang?('Hạ '+(c.ten||'quái')+'!'):'Thua trận…',1600);
+  try{TTGMAP.resume({bicanh:{id:c.id,kq:thang?'thang':'thua',boss:c.boss}});}catch(e){try{console.error('[Bí Cảnh] resume lỗi',e);}catch(_){}}}
+/* nút Quay lại trên bản đồ: rời giữa chừng = mất vé, không thưởng (giống rớt mạng, bước 7) */
+function onStop(){
+  var r0=run;if(!r0)return;
+  function di(){if(run!==r0)return;ketThuc({lyDo:'roi',ruong:0,tong:r0.map.ruong.length,bac:[],quaiHa:0,quaiTong:r0.map.quai.length,boss:false,conLai:0});}
+  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm('Rời Bí Cảnh?<br><small>Mất vé và không nhận thưởng</small>',[{t:'Rời',cls:'d',cb:di},{t:'Ở lại',cb:function(){}}]);
+  else di();}
+/* KẾT THÚC (hết giờ / qua cổng / rời). BƯỚC 2: chỉ báo số rương. Bước 4 thay phần này bằng chotThuong(kq) + màn mở rương. */
+function ketThuc(kq){
+  kq=kq||{};
+  if(!run)return;
+  var r0=run;run=null;
+  try{TTGMAP.close();}catch(e){}
+  root.TTGBICANH._cuoi={kq:kq,bi:r0.bi,seed:r0.seed};
+  toast('Bí Cảnh · '+lyDoChu(kq.lyDo)+' · rương '+(kq.ruong||0)+'/'+(kq.tong||0)+' · quái '+(kq.quaiHa||0)+'/'+(kq.quaiTong||0)+(kq.boss?' · đã hạ Boss':''),4200);}
+
 root.TTGBICANH={open:mo,close:dong,isOpen:function(){return isO;},ve:veTong,veMienPhi:veMienPhi,addVe:addVe,truVe:truVe,dungBanDo:dungBanDo,CFG:CFG,
+  batDau:batDau,ketTran:ketTran,ketThuc:ketThuc,dangChay:function(){return !!run;},
   _t:{rngSeed:rngSeed,hashSeed:hashSeed}};
 
 /* nút test ẩn (menu ẩn "Danh Vọng", như Tháp) */
