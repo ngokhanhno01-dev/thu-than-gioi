@@ -514,8 +514,12 @@ function bangMoi(b){   /* khung Mời: người chơi đang online (các tab kh�
     if(iv){INVD[iv]=Date.now();gui({k:'inv',to:iv,ten:tenMinh()});toast('Đã gửi lời mời');return;}
     if(a==='bot'){if(moiBot(b)){ov.remove();lapDoi(b,true);}else ov.remove();return;}
     if(a==='x'||t===ov)ov.remove();});}
+function moiToDoi(){   /* TỔ ĐỘI (128-to-doi.js): chủ đội bấm Lập đội => tự gửi lời mời cho cả đội hiện tại, thành viên chỉ bấm Đồng ý */
+  var a=[];try{a=(root.TTGTODOI&&TTGTODOI.coDoi()&&TTGTODOI.laChu()&&TTGTODOI.thanhVienKhac())||[];}catch(e){}
+  a.forEach(function(u){INVD[u]=Date.now();gui({k:'inv',to:u,ten:tenMinh()});});
+  if(a.length)toast('Đã mời '+a.length+' đồng đội trong tổ đội');}
 function lapDoi(b,giu){   /* slot 1 = bạn (trưởng nhóm); các ô còn lại trống, "Mời" -> Mời bot; nút … trên bot -> Rời Nhóm */
-  if(!giu){D.bat=true;dungDoi();BOTN=0;}DV=[];
+  if(!giu){D.bat=true;dungDoi();BOTN=0;try{moiToDoi();}catch(e){console.warn('[thap-doi] mời tổ đội:',e);}}DV=[];
   var h='<div class="dt-g">',n=0;
   D.slot.forEach(function(s,i){h+=theSlot(s,i);if(s.loai!=='trong')n++;});
   h+='</div><div class="dt-ft">Đội thách đấu <b>'+esc(b.ten)+'</b> · '+n+' người · tốn <b>1 vé</b> · '+veTxt()+'</div>';

@@ -664,6 +664,88 @@
           ".validate": false
         }
       }
+    },
+    "todoi": {
+      "$rid": {
+        ".validate": "$rid.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $rid && !root.child('banned').child(auth.uid).exists()",
+        "meta": {
+          ".validate": "newData.hasChildren(['host','t'])",
+          "host": {
+            ".validate": "newData.val() === $rid"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "mem": {
+          "$uid": {
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((auth.uid === $uid && (!newData.exists() || data.exists() || root.child('todoi').child($rid).child('inv').child(auth.uid).exists())) || (auth.uid === $rid && !newData.exists()))",
+            ".validate": "newData.hasChildren(['n','t'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "pf": {
+              ".validate": "newData.isString() && newData.val().length <= 4000"
+            },
+            "off": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "inv": {
+          "$uid": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      }
+    },
+    "todoiU": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+      }
+    },
+    "todoiMsg": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$mid": {
+          ".write": "auth != null && ((newData.exists() && newData.child('from').val() === auth.uid) || (!newData.exists() && auth.uid === $to))",
+          ".validate": "newData.hasChildren(['from','k','to']) && newData.child('from').val() === auth.uid && newData.child('to').val() === $to",
+          "from": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "to": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "ten": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "rid": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

@@ -67,14 +67,19 @@ function mo(biId){
   if(!root.TTGBICANH){toast('Chưa nạp Bí Cảnh');return;}
   if(TTGBICANH.dangChay()){toast('Đang trong Bí Cảnh');return;}
   if(ROOM){hien();return;}
+  try{if(root.TTGTODOI&&TTGTODOI.coDoi()&&!TTGTODOI.laChu()){toast('Bạn đang trong tổ đội: chờ chủ đội bấm Lập đội, bạn sẽ nhận lời mời',3400);return;}}catch(e){}   /* tổ đội (128): chỉ chủ đội mở phòng */
   if(!fb()){toast('Cần đăng nhập tài khoản (online) để lập đội',2600);return;}
   if(!veOK()){toast('Hết vé Bí Cảnh',2200);return;}
   BI=biId||'tuyet-nguyen';STARTED=false;
   var rid=ME,o={meta:{host:ME,bi:BI,state:'lobby',t:SV()},mem:{}};o.mem[ME]=mem();
   RREF=DB.ref('bicanh/'+rid);
   try{RREF.onDisconnect().remove();}catch(e){}
-  RREF.set(o).then(function(){ROOM=rid;HOST=true;nghe();hien();}).catch(function(e){RREF=null;loi('mở phòng đội',e);});
+  RREF.set(o).then(function(){ROOM=rid;HOST=true;nghe();hien();moiToDoi();}).catch(function(e){RREF=null;loi('mở phòng đội',e);});
 }
+function moiToDoi(){   /* tổ đội (128): chủ đội mở phòng => tự mời cả đội hiện tại (thành viên chỉ bấm Nhận) */
+  var a=[];try{a=(root.TTGTODOI&&TTGTODOI.coDoi()&&TTGTODOI.laChu()&&TTGTODOI.thanhVienKhac())||[];}catch(e){}
+  a.forEach(function(u){try{DB.ref('bicanhMsg/'+u).push({from:ME,to:u,k:'moi',ts:SV(),ten:myName(),rid:ROOM,bid:BI,bten:biTen(BI)}).catch(function(){});}catch(e){}});
+  if(a.length)toast('Đã mời '+a.length+' đồng đội trong tổ đội',2200);}
 function vao(rid){
   if(ROOM){toast('Bạn đang trong một đội');return;}
   if(!root.TTGBICANH||TTGBICANH.dangChay()){return;}
