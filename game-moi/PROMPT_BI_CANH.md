@@ -118,7 +118,7 @@
 | Bước | Nội dung | Trạng thái | Commit |
 |---|---|---|---|
 | 0 | Khảo sát + thiết kế kỹ thuật | ⬜ | |
-| 1 | Khung dữ liệu + nút + bảng vào cửa | ✅ | commit "Bí Cảnh: Bước 1" (125-bi-canh.js v2, sw v124) |
+| 1 | Khung dữ liệu + nút + bảng vào cửa | ✅ | commit "Bí Cảnh: Bước 1" (125-bi-canh.js v3, sw v125) |
 | 2 | Bản đồ 1 người: quái/rương/boss/cổng/đồng hồ | ⬜ | |
 | 3 | Mộ + hồn ma + cả đội chết | ⬜ | |
 | 4 | Tổng kết + gacha mở rương + thưởng | ⬜ | |
@@ -127,6 +127,13 @@
 | 7 | Rớt mạng 3×10s + chống gian lận nhẹ | ⬜ | |
 | 8 | Hoàn thiện + thêm bí cảnh | ⬜ | |
 | 9 | Kiểm thử cuối | ⬜ | |
+
+## F2. QUYẾT ĐỊNH BỔ SUNG SAU BƯỚC 1 (người dùng chốt, các bước sau PHẢI theo)
+
+- **Quái + boss của Bí Cảnh lấy từ `102-quai-vung.js`** (`TTG_QUAI_MAIN.zones[slug].quai`: mỗi vùng 5 quái thường + 1 boss, ảnh `game-moi/quai/<imageFile>`), KHÔNG dùng thú (`THU_MOI`) và KHÔNG dùng `findBoss`. `dungBanDo` gắn `mob` (id quái trong 102) cho từng quái: khu k lấy quái thứ k hoặc k+1 của vùng. Trường `hiem` (độ hiếm thú) còn trong kết quả nhưng KHÔNG có nghĩa với quái: bước 2 bỏ hoặc không dùng.
+- **Có đủ 9 Bí Cảnh = 9 vùng Thám hiểm**, thứ tự: Tuyết Nguyên, Sương Cốc, Vân Đảo, Phong Nguyên, Lôi Vực, Nguyệt Cung, Thủy Nguyệt Cảnh, Xích Hỏa Địa, Thanh Lâm (`CFG.bi`). Mỗi bí cảnh có `cong` (cổng sau boss, đã kiểm tra ô đi được và nối với xuất phát) và `hien` (bóng ở bảng vào cửa).
+- **`dungBanDo(seed, biId, {walk})`**: bước 2 PHẢI truyền `walk(x,y)` = "ô đi được VÀ nối với điểm xuất phát" (mask `VUNG[slug].maskData`). Có `walk` thì điểm rung nằm ô chặn được dịch về ô đi được gần nhất (Xích Hỏa Địa và Thanh Lâm có 11/26 điểm rung gốc nằm ô chặn, đây là lỗi mask có sẵn từ Thám hiểm, chưa sửa). Không truyền `walk` thì quái có thể đứng chỗ không tới được.
+- Lôi Vực: boss sát mép trên vùng đi được nên cổng nằm ngay sau lưng boss.
 
 ## G. VIỆC NGƯỜI DÙNG CẦN LÀM (nhắc đúng lúc)
 

@@ -19,23 +19,54 @@ var CFG={
   tiLeKhuQuai:[0.30,0.30,0.25,0.15],/* tỉ lệ quái tự do theo khu 1..4 */
   ruong:{1:3,2:3,3:2,4:1,5:1},      /* TẠM: số rương theo bậc (tổng 10) */
   ruongKhu:{1:1,2:2,3:3,4:4,5:4},   /* bậc rương -> khu đặt (bậc thấp ở khu đầu, bậc cao gần boss) */
-  banKinhCanh:46,                   /* quái canh đứng cách rương chừng này (đơn vị map 1536x1024) */
+  banKinhCanh:46,
+  snapToiDa:80,                     /* dịch điểm rung nằm ô chặn về ô đi được gần nhất, tối đa chừng này (đơn vị map) */                   /* quái canh đứng cách rương chừng này (đơn vị map 1536x1024) */
   anh:{
     ve:D+'bi-canh/ve-bi-canh.webp'+V,
     mo:'',                          /* ảnh ngôi mộ (người dùng tự vẽ) - bước 3 */
     hon:'',                         /* ảnh hồn ma (người dùng tự vẽ) - bước 3 */
     ruong:{1:'',2:'',3:'',4:'',5:''}/* bước 2 sẽ cắt từ khung-nhiem-vu.webp -> game-moi/bi-canh/ruong-N.webp */
   },
+  /* 9 BÍ CẢNH = 9 vùng Thám hiểm, theo thứ tự cấp vùng (Tuyết Nguyên -> Thanh Lâm). Bản đồ/khu/điểm/boss lấy từ VUNG[slug] (89-tham-hiem-map.js), quái + boss từ 102-quai-vung.js.
+     cong = cổng sau boss (ô đi được, nối với điểm xuất phát; Lôi Vực boss sát mép trên nên cổng nằm sau lưng boss).
+     hien = vị trí bóng 5 quái + boss ở bảng vào cửa (x,y chân bóng theo đơn vị map 1536x1024, w = % bề rộng bản đồ); 5 quái xếp từ dưới lên trên theo thứ tự quái 1..5 trong vùng. Chỉnh tay được. */
   bi:[
     {id:'tuyet-nguyen',slug:'tuyet-nguyen',ten:'Tuyết Nguyên',
      anh:D+'map-tham-hiem-tuyet-nguyen.webp?v=2',rong:1536,cao:1024,
-     cong:{x:780,y:132,r:30},       /* cổng Hang Băng sau boss (phía trên cùng, ô đi được theo mask) */
-     /* BÓNG trên bản đồ ở bảng vào cửa: 5 quái thường + 1 boss của vùng, lấy từ 102-quai-vung.js (TTG_QUAI_MAIN, ảnh game-moi/quai/<imageFile>) theo đúng thứ tự trong vùng.
-        x,y theo đơn vị map 1536x1024 (chân bóng), w = bề rộng theo % bản đồ */
-     hien:{
-       quai:[{x:560,y:890,w:9},{x:1010,y:810,w:9},{x:450,y:650,w:9},{x:990,y:500,w:9},{x:560,y:400,w:9}],
-       boss:{x:780,y:320,w:14}
-     }}
+     cong:{x:780,y:140,r:30},
+     hien:{quai:[{x:578,y:1001,w:9},{x:1228,y:978,w:9},{x:210,y:816,w:9},{x:868,y:652,w:9},{x:1096,y:384,w:9}],boss:{x:780,y:308,w:14}}},
+    {id:'suong-coc',slug:'suong-coc',ten:'Sương Cốc',
+     anh:D+'map-tham-hiem-suong-coc.webp?v=3',rong:1536,cao:1024,
+     cong:{x:836,y:122,r:30},
+     hien:{quai:[{x:948,y:920,w:9},{x:500,y:820,w:9},{x:1048,y:595,w:9},{x:635,y:590,w:9},{x:725,y:362,w:9}],boss:{x:835,y:300,w:14}}},
+    {id:'van-dao',slug:'van-dao',ten:'Vân Đảo',
+     anh:D+'map-tham-hiem-van-dao.webp?v=3',rong:1536,cao:1024,
+     cong:{x:796,y:142,r:30},
+     hien:{quai:[{x:1150,y:925,w:9},{x:600,y:905,w:9},{x:138,y:852,w:9},{x:950,y:545,w:9},{x:330,y:428,w:9}],boss:{x:800,y:310,w:14}}},
+    {id:'phong-nguyen',slug:'phong-nguyen',ten:'Phong Nguyên',
+     anh:D+'map-tham-hiem-phong-nguyen.webp?v=3',rong:1536,cao:1024,
+     cong:{x:772,y:122,r:30},
+     hien:{quai:[{x:500,y:965,w:9},{x:1240,y:800,w:9},{x:700,y:515,w:9},{x:230,y:395,w:9},{x:1105,y:335,w:9}],boss:{x:770,y:290,w:14}}},
+    {id:'loi-vuc',slug:'loi-vuc',ten:'Lôi Vực',
+     anh:D+'map-tham-hiem-loi-vuc.webp?v=3',rong:1536,cao:1024,
+     cong:{x:780,y:132,r:30},
+     hien:{quai:[{x:620,y:916,w:9},{x:1156,y:724,w:9},{x:676,y:620,w:9},{x:1100,y:436,w:9},{x:356,y:380,w:9}],boss:{x:777,y:290,w:14}}},
+    {id:'nguyet-cung',slug:'nguyet-cung',ten:'Nguyệt Cung',
+     anh:D+'map-tham-hiem-nguyet-cung.webp?v=3',rong:1536,cao:1024,
+     cong:{x:868,y:186,r:30},
+     hien:{quai:[{x:476,y:972,w:9},{x:980,y:956,w:9},{x:699,y:675,w:9},{x:1196,y:651,w:9},{x:476,y:435,w:9}],boss:{x:868,y:340,w:14}}},
+    {id:'thuy-nguyet-canh',slug:'thuy-nguyet-canh',ten:'Thủy Nguyệt Cảnh',
+     anh:D+'map-tham-hiem-thuy-nguyet-canh.webp?v=3',rong:1536,cao:1024,
+     cong:{x:796,y:130,r:30},
+     hien:{quai:[{x:684,y:996,w:9},{x:868,y:740,w:9},{x:636,y:716,w:9},{x:668,y:548,w:9},{x:540,y:340,w:9}],boss:{x:800,y:298,w:14}}},
+    {id:'xich-hoa-dia',slug:'xich-hoa-dia',ten:'Xích Hỏa Địa',
+     anh:D+'map-tham-hiem-xich-hoa-dia.webp?v=3',rong:1536,cao:1024,
+     cong:{x:788,y:122,r:30},
+     hien:{quai:[{x:236,y:908,w:9},{x:1076,y:900,w:9},{x:1388,y:764,w:9},{x:404,y:484,w:9},{x:1300,y:372,w:9}],boss:{x:790,y:292,w:14}}},
+    {id:'thanh-lam',slug:'thanh-lam',ten:'Thanh Lâm',
+     anh:D+'map-tham-hiem-thanh-lam.webp?v=3',rong:1536,cao:1024,
+     cong:{x:772,y:112,r:30},
+     hien:{quai:[{x:396,y:940,w:9},{x:1116,y:932,w:9},{x:1068,y:692,w:9},{x:436,y:532,w:9},{x:1132,y:380,w:9}],boss:{x:789,y:280,w:14}}}
   ]
 };
 /* quái của vùng từ 102-quai-vung.js: {thuong:[5 quái], boss} (opts.quai thay thế để test Node) */
@@ -71,7 +102,17 @@ function dungBanDo(seed,biId,opts){
   /* quái nào đứng ở khu nào: khu k lấy ngẫu nhiên trong quái thứ k và k+1 của vùng (quái yếu ở khu đầu, mạnh dần) */
   function chonMob(khu){var L=qv.thuong;if(!L.length)return null;var a=Math.min(khu-1,L.length-1),b2=Math.min(khu,L.length-1);return L[r()<0.5?a:b2].id;}
   function diemKhu(id){return xaoTron(v.diem[id]||[],r);}
-  var pool={};v.khu.forEach(function(kh){pool[kh.id]=diemKhu(kh.id);});
+  /* có walk: dịch điểm nằm ô chặn về ô đi được gần nhất (quái phải với tới được), bỏ điểm không dịch được / trùng chỗ. Muốn chắc chắn tới được từ điểm xuất phát thì truyền walk = "đi được VÀ nối với xuất phát". */
+  function snap(p){
+    var rad,j2,a2,x2,y2;
+    if(walk(Math.round(p.x),Math.round(p.y)))return {id:p.id,x:p.x,y:p.y};
+    for(rad=8;rad<=CFG.snapToiDa;rad+=8)for(j2=0;j2<16;j2++){a2=j2*Math.PI/8;x2=Math.round(p.x+Math.cos(a2)*rad);y2=Math.round(p.y+Math.sin(a2)*rad);if(walk(x2,y2))return {id:p.id,x:x2,y:y2};}
+    return null;}
+  var pool={},daCo={};
+  v.khu.forEach(function(kh){
+    var L=diemKhu(kh.id);
+    if(opts.walk)L=L.map(snap).filter(function(p){if(!p)return false;var k=p.x+','+p.y;if(daCo[k])return false;daCo[k]=1;return true;});
+    pool[kh.id]=L;});
   function layDiem(khu){return pool[khu].shift()||null;}
   /* 1) rương theo bậc, mỗi rương chiếm 1 điểm của khu và có 1 quái canh bên cạnh */
   var tong=rInt(r,CFG.soQuai[0],CFG.soQuai[1]),bac,n,p,ang0,ok,x,y,a,q;
@@ -81,7 +122,7 @@ function dungBanDo(seed,biId,opts){
       p=layDiem(k);if(!p)continue;
       rn++;qn++;
       ang0=r()*Math.PI*2;x=p.x;y=p.y;ok=false;
-      for(j=0;j<8;j++){a=ang0+j*Math.PI/4;x=p.x+Math.cos(a)*CFG.banKinhCanh;y=p.y+Math.sin(a)*CFG.banKinhCanh*0.8;if(walk(x,y)){ok=true;break;}}
+      for(j=0;j<8;j++){a=ang0+j*Math.PI/4;x=Math.round(p.x+Math.cos(a)*CFG.banKinhCanh);y=Math.round(p.y+Math.sin(a)*CFG.banKinhCanh*0.8);if(walk(x,y)){ok=true;break;}}
       if(!ok){x=p.x;y=p.y;}
       x=Math.round(Math.max(10,Math.min(v.rong-10,x)));y=Math.round(Math.max(10,Math.min(v.cao-10,y)));
       ruong.push({id:'r'+rn,bac:bac,khu:k,x:p.x,y:p.y,canh:'q'+qn});
@@ -151,7 +192,7 @@ function bongTam(){
 }
 
 /* ===== GIAO DIỆN BẢNG VÀO CỬA ===== */
-var root_=null,E={},isO=false,cur=null,retryT=0;
+var root_=null,E={},isO=false,cur=null,retryT=0,idx=0;
 function css(){
   if(document.getElementById('bcn-css'))return;
   var st=document.createElement('style');st.id='bcn-css';
@@ -182,6 +223,8 @@ function css(){
 '.bcn-bt{border:3px solid #2a1604;border-radius:12px;padding:8px 22px;font:900 clamp(14px,2.6vh,20px)/1 "Noto Serif",serif;color:#fff;cursor:pointer;background:linear-gradient(#4aa6ff,#1f58c9);text-shadow:0 2px 0 #0a1646;box-shadow:0 0 0 2px #f7d66a,0 4px 8px rgba(0,0,0,.5)}',
 '.bcn-bt:active{transform:translateY(2px)}',
 '.bcn-if{min-width:0}',
+'.bcn-ar{position:absolute;top:50%;z-index:5;width:clamp(30px,5.4vh,46px);height:clamp(40px,8vh,62px);margin-top:-8px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:3px solid #2a1604;background:linear-gradient(#2c5fc8,#14327a);color:#fff;font:900 clamp(22px,4.6vh,38px)/1 sans-serif;cursor:pointer;box-shadow:0 0 0 2px #f7d66a,0 3px 8px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}',
+'.bcn-ar.l{left:24px}.bcn-ar.r{right:24px}.bcn-ar:active{transform:scale(.94)}',
 '@media (max-height:480px),(max-width:620px){.bcn-fr{--mw:min(92vw,calc((96vh - 128px)*1.5));padding:10px 12px 8px}.bcn-if,.bcn-ve s{display:none}.bcn-tit{margin-top:-24px;padding:3px 26px 4px}.bcn-bar{justify-content:space-between;margin-top:6px}.bcn-bt{padding:6px 18px}}'
   ].join('\n');
   document.head.appendChild(st);
@@ -190,16 +233,18 @@ function dung(){
   if(root_)return;css();
   root_=document.createElement('div');root_.className='bcn';root_.id='bcn-root';
   root_.innerHTML='<div class="bcn-fr"><div class="bcn-x" id="bcn-x">×</div>'+
-    '<div class="bcn-tit"><b>Bí Cảnh</b><i id="bcn-ten"></i></div>'+
+    '<div class="bcn-tit"><b>Bí Cảnh</b><i id="bcn-ten"></i></div><div class="bcn-ar l" id="bcn-al">‹</div><div class="bcn-ar r" id="bcn-arr">›</div>'+
     '<div class="bcn-map" id="bcn-map"></div>'+
     '<div class="bcn-bar"><div class="bcn-ve"><img id="bcn-vei" alt="" draggable="false"><div><b id="bcn-ven">× 0</b><s id="bcn-ves"></s></div></div>'+
     '<div class="bcn-if" id="bcn-if"></div><button class="bcn-bt" id="bcn-doi" type="button">Lập đội</button></div></div>';
   (document.getElementById('ttg-root')||document.body).appendChild(root_);
   E.fr=root_.querySelector('.bcn-fr');E.map=root_.querySelector('#bcn-map');E.ten=root_.querySelector('#bcn-ten');E.vei=root_.querySelector('#bcn-vei');E.ven=root_.querySelector('#bcn-ven');E.ves=root_.querySelector('#bcn-ves');E.if_=root_.querySelector('#bcn-if');
   root_.addEventListener('click',function(e){if(e.target===root_)dong();});
+  root_.querySelector('#bcn-al').addEventListener('click',function(e){e.stopPropagation();chuyen(-1);});
+  root_.querySelector('#bcn-arr').addEventListener('click',function(e){e.stopPropagation();chuyen(1);});
   root_.querySelector('#bcn-x').addEventListener('click',function(e){e.stopPropagation();dong();});
   root_.querySelector('#bcn-doi').addEventListener('click',function(e){e.stopPropagation();toast('Lập đội Bí Cảnh: sắp có',2200);});   /* bước 5 */
-  document.addEventListener('keydown',function(e){if(isO&&e.key==='Escape')dong();});
+  document.addEventListener('keydown',function(e){if(!isO)return;if(e.key==='Escape')dong();else if(e.key==='ArrowLeft')chuyen(-1);else if(e.key==='ArrowRight')chuyen(1);});
   E.vei.src=CFG.anh.ve;
 }
 function ve_cap(){
@@ -222,17 +267,20 @@ function veBong(){
   if(dangCho&&isO)retryT=setTimeout(function(){if(isO)veBong();},800);   /* ảnh chưa nạp xong: giữ bóng tạm rồi vẽ lại */
 }
 function mo(biId){
-  dung();cur=bi(biId||CFG.bi[0].id);if(!cur)return;
+  dung();
+  if(biId){for(var z=0;z<CFG.bi.length;z++)if(CFG.bi[z].id===biId)idx=z;}
+  cur=CFG.bi[idx];if(!cur)return;
   E.ten.textContent=cur.ten;
   E.map.style.backgroundImage='url("'+cur.anh+'")';
-  var html='',h=cur.hien,idx=0;
-  h.quai.forEach(function(q){html+='<div class="bcn-sh" data-b="'+(idx++)+'" style="left:'+(q.x/cur.rong*100).toFixed(2)+'%;top:'+(q.y/cur.cao*100).toFixed(2)+'%;width:'+q.w+'%"><canvas width="1" height="1"></canvas></div>';});
-  html+='<div class="bcn-sh bs" data-b="'+(idx++)+'" style="left:'+(h.boss.x/cur.rong*100).toFixed(2)+'%;top:'+(h.boss.y/cur.cao*100).toFixed(2)+'%;width:'+h.boss.w+'%"><em>BOSS</em><canvas width="1" height="1"></canvas></div>';
+  var html='',h=cur.hien,n=0;
+  h.quai.forEach(function(q){html+='<div class="bcn-sh" data-b="'+(n++)+'" style="left:'+(q.x/cur.rong*100).toFixed(2)+'%;top:'+(q.y/cur.cao*100).toFixed(2)+'%;width:'+q.w+'%"><canvas width="1" height="1"></canvas></div>';});
+  html+='<div class="bcn-sh bs" data-b="'+(n++)+'" style="left:'+(h.boss.x/cur.rong*100).toFixed(2)+'%;top:'+(h.boss.y/cur.cao*100).toFixed(2)+'%;width:'+h.boss.w+'%"><em>BOSS</em><canvas width="1" height="1"></canvas></div>';
   E.map.innerHTML=html;
-  E.if_.innerHTML='Đội '+CFG.doiToiThieu+'–'+CFG.doiToiDa+' người · '+Math.round(CFG.thoiGianMs/60000)+' phút<br>Hạ boss, vào cổng để hoàn thành';
+  E.if_.innerHTML='Vùng '+(idx+1)+'/'+CFG.bi.length+' · Đội '+CFG.doiToiThieu+'–'+CFG.doiToiDa+' người · '+Math.round(CFG.thoiGianMs/60000)+' phút<br>Hạ boss, vào cổng để hoàn thành';
   isO=true;ve_cap();veBong();   /* isO phải bật TRƯỚC veBong để vòng thử lại (chờ ảnh thú nạp xong) chạy */
   root_.classList.add('on');
 }
+function chuyen(d){if(!isO)return;var n=CFG.bi.length;idx=(idx+d+n)%n;mo();}
 function dong(){isO=false;clearTimeout(retryT);if(root_)root_.classList.remove('on');}
 
 root.TTGBICANH={open:mo,close:dong,isOpen:function(){return isO;},ve:veTong,veMienPhi:veMienPhi,addVe:addVe,truVe:truVe,dungBanDo:dungBanDo,CFG:CFG,
