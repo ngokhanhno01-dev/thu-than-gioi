@@ -235,6 +235,21 @@
   }
   function imgBad(src) { return !!(IMG[src] && IMG[src].bad); }
 
+  /* thú đi theo: p = 'id|tien|bt|bm|bac|taiSinh' (chuỗi ngắn, luật RTDB_RULES_V9.json cho phép trường p) */
+  function petStr() {
+    try {
+      var t = root.TTGTHU && TTGTHU.getRaTran && TTGTHU.getRaTran(); if (!t || !t.id || /[|]/.test(String(t.id))) return '';
+      return [t.id, (t.tien | 0) || 1, t.bt || '', t.bm | 0, t.bac || 'C', t.taiSinh | 0].join('|').slice(0, 90);
+    } catch (e) { return ''; }
+  }
+  function parsePet(str) {
+    if (typeof str !== 'string' || !str || str.length > 90) return null;
+    var a = str.split('|'); if (a.length < 6 || !/^[a-z0-9_-]{1,40}$/i.test(a[0])) return null;
+    var tb = a[2] === 'shiny' || a[2] === 'prismatic' ? a[2] : '', bac = /^[A-Z]{1,3}$/.test(a[4]) ? a[4] : 'C';
+    var r = { id: a[0], uid: 'p_' + a[0], tien: Math.max(1, Math.min(3, +a[1] || 1)), bt: tb, bm: Math.max(0, Math.min(9, +a[3] || 0)), bac: bac, taiSinh: Math.max(0, Math.min(9, +a[5] || 0)) };
+    try { if (root.TTGBT && TTGBT.chuanBi) TTGBT.chuanBi(r); } catch (e) {}
+    return r;
+  }
   function upsert(s) {
     var v = s.val(), u = s.key, x, y, o;
     if (u === ME || !v || typeof v !== 'object') return;
@@ -243,6 +258,7 @@
     o.tx = x; o.ty = y; o.n = String(v.n || 'Người chơi').slice(0, 20); o.f = v.f === -1 ? -1 : 1;
     o.d = (v.d === 'truoc' || v.d === 'sau') ? v.d : 'phai'; o.m = v.m ? 1 : 0; o.g = v.g === 'nam' ? 'nam' : 'nu'; o.s = skinOk(v.s);
     o.h = DH_OK.test(String(v.h || '')) ? v.h : ''; o.t = +v.t || (Date.now() + OFF);
+    o.pr = parsePet(v.p);   /* thú đang ra trận của người đó (25/12: trước đây chỉ thấy người, không thấy thú) */
   }
   function vungVao() {
     var slug = SLUG; R.on = true; R.slug = slug; R.pubT = 0; R.last = null; R.seen = {}; R.bad = false; OTH = {};
@@ -272,15 +288,16 @@
   }
   function vungPub() {   /* ghi vị trí của mình: ~3 lần/giây khi di chuyển, 8 giây/lần khi đứng yên */
     if (!ST || performance.now() - ST.t > 700 || !R.pref || R.bad) return;
-    var now = Date.now(), L = R.last, moved = !L || Math.abs(ST.x - L.x) > 3 || Math.abs(ST.y - L.y) > 3 || ST.moving !== L.m || ST.dir !== L.d || ST.face !== L.f;
+    var now = Date.now(), L = R.last, moved = !L || Math.abs(ST.x - L.x) > 3 || Math.abs(ST.y - L.y) > 3 || ST.moving !== L.m || ST.dir !== L.d || ST.face !== L.f || petStr() !== (L.p || '');
     if (!((moved && now - R.pubT >= PUB_GAP) || now - R.pubT >= HB)) return;
     var g = 'nu', s = 'mac-dinh', h = dhMac(), d;
     try { var nv = TTGNHANVAT.get(); if (nv) { g = nv.gioi === 'nam' ? 'nam' : 'nu'; s = (nv.skin && TTGNHANVAT.daMo(g, nv.skin)) ? nv.skin : 'mac-dinh'; } } catch (e) {}
     d = { n: myName(), x: Math.round(ST.x), y: Math.round(ST.y), f: ST.face, d: ST.dir, m: ST.moving ? 1 : 0, g: g, s: s, t: SVR() };
     if (h) d.h = h;
-    R.pubT = now; R.last = { x: ST.x, y: ST.y, m: ST.moving, d: ST.dir, f: ST.face };
+    var ps = petStr(); if (ps && !R.noPet) d.p = ps;
+    R.pubT = now; R.last = { x: ST.x, y: ST.y, m: ST.moving, d: ST.dir, f: ST.face, p: ps };
     R.pref.child(ME).set(d).catch(function (e) {
-      if (h && permErr(e)) { delete d.h; R.pref.child(ME).set(d).catch(function () {}); return; }
+      if ((h || d.p) && permErr(e)) { if (d.p) R.noPet = true; delete d.p; delete d.h; R.pref.child(ME).set(d).catch(function () {}); return; }   /* luật cũ (V8) chưa có trường p/h: bỏ đi ghi lại để vẫn thấy nhau */
       if (!R.bad) { R.bad = true; console.warn('[chat-doi-vung] vùng: không ghi được mapPres (chưa cập nhật RTDB_RULES_V8.json?)', e && e.message); }
     });
   }
@@ -342,11 +359,28 @@
     c.beginPath(); c.moveTo(cx - fs * .4, bottomY - 7.5); c.lineTo(cx + fs * .4, bottomY - 7.5); c.lineTo(cx, bottomY - 1); c.closePath(); c.fillStyle = 'rgba(240,250,255,.97)'; c.fill();
     c.restore();
   }
+  function vePetKhac(c, o, k, dt, mv) {   /* thú đi lẽo đẽo sau người chơi khác (đơn giản hơn thú của mình ở 89: không rune/aura nếu thiếu) */
+    var rt = o.pr; if (!rt) { o.pet = null; return; }
+    var pk = 64, url = '', im, pt = o.pet, tx, ty, d, a;
+    try { pk = TTGMAP.CFG.thuTheo.kich || 64; } catch (e) {}
+    if (!pt) pt = o.pet = { x: o.x - o.f * 30, y: o.y, z: 0, ph: 0, face: o.f };
+    tx = o.x - o.f * 34; ty = o.y + 2; d = Math.hypot(tx - pt.x, ty - pt.y);
+    a = Math.min(1, dt * (d > 70 ? 9 : 5)); pt.x += (tx - pt.x) * a; pt.y += (ty - pt.y) * a;
+    if (d > 4) { pt.ph += dt * 14; pt.z = Math.abs(Math.sin(pt.ph)) * 8; pt.face = (tx - pt.x) < -0.5 ? -1 : ((tx - pt.x) > 0.5 ? 1 : pt.face); } else { pt.z *= 0.8; }
+    try { url = (root.TTGTHU && TTGTHU.anh) ? TTGTHU.anh(rt) : ''; } catch (e) { url = ''; }
+    if (!url) return; im = img(url);
+    c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(pt.x, pt.y, pk * .28 * (1 - pt.z * .02), pk * .08, 0, 0, 6.2832); c.fill(); c.restore();
+    if (im) {
+      c.save(); c.translate(pt.x, pt.y - pt.z); c.scale(-pt.face, 1); c.drawImage(im, -pk / 2, -pk + 4, pk, pk); c.restore();   /* huongGoc = -1 như thú của mình */
+      try { if (root.TTGBT && TTGBT.la(rt, 'prismatic') && TTGBT.lapLanh) TTGBT.lapLanh(c, pt.x, pt.y - pt.z + 4, pk, rt.id, rt.tien); } catch (e) {}
+    }
+  }
   function veMot(c, o, k, now, dt) {
     var a = Math.min(1, dt * 10), mv, st, fi, hf, hy, used, dhImg = null, dh, top, di;
     o.x += (o.tx - o.x) * a; o.y += (o.ty - o.y) * a;
     mv = o.m || Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 2;
     if (mv) o.walk = (o.walk || 0) + dt * 12; else o.walk = 0;
+    try { vePetKhac(c, o, k, dt, mv); } catch (e) { try { c.restore(); } catch (e2) {} }
     var src = anhDi(o.g, o.s, o.d); st = img(src);
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(o.x, o.y, k * .3, k * .1, 0, 0, 6.2832); c.fill(); c.restore();
     c.save(); c.translate(o.x, o.y); c.scale((o.d === 'truoc' || o.d === 'sau') ? 1 : o.f, 1);
