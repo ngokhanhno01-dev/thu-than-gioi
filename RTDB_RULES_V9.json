@@ -577,7 +577,7 @@
         },
         "mem": {
           "$uid": {
-            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((auth.uid === $uid && (!newData.exists() || data.exists() || (root.child('bicanh').child($rid).child('meta').child('state').val() === 'lobby' && root.child('bicanh').child($rid).child('mem').numChildren() < 5))) || (auth.uid === $rid && !newData.exists()))",
+            ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((auth.uid === $uid && (!newData.exists() || data.exists() || root.child('bicanh').child($rid).child('meta').child('state').val() === 'lobby')) || (auth.uid === $rid && !newData.exists()))",
             ".validate": "newData.hasChildren(['n','t'])",
             "n": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
