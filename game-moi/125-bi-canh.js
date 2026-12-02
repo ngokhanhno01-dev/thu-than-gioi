@@ -354,10 +354,10 @@ function onStop(){
 CFG.gacha={
   kind:{1:{loi:70,chau:30,an:0},2:{loi:50,chau:45,an:5},3:{loi:30,chau:55,an:15},4:{loi:15,chau:50,an:35},5:{loi:0,chau:40,an:60}},
   sl:{1:[1,2],2:[1,2],3:[1,3],4:[2,3],5:[2,4]},
-  /* MỖI RƯƠNG ra: nguyên liệu Tiến Hóa (trên) + Tinh Thạch + EXP (thú ra trận) + Đá Cường Hóa của vùng + Item chế trang bị (luôn có) + Đá Ngũ Sắc / Vé Bảo Hộ (theo %). TẠM, chỉnh sau. */
+  /* MỖI RƯƠNG ra: nguyên liệu Tiến Hóa (trên) + Tinh Thạch + EXP (thú ra trận) + Đá Cường Hóa của vùng (theo % daCH.p) + Item chế trang bị (luôn có) + Đá Ngũ Sắc / Vé Bảo Hộ (theo %). TẠM, chỉnh sau. */
   tt:{nhan:{1:1,2:1.5,3:2.5,4:4,5:6},base:100},   /* Tinh Thạch = TTGTIEN.tinhThach(boss vùng) x nhan[bậc] (base nếu thiếu 66) */
   exp:{nhan:{1:1,2:1.5,3:2.5,4:4,5:6}},            /* EXP = TTGCS.expThuong(boss vùng, cấp thú ra trận) x nhan[bậc] */
-  daCH:{sl:{1:[1,1],2:[1,2],3:[1,2],4:[2,3],5:[2,4]}},
+  daCH:{p:{1:35,2:50,3:65,4:80,5:95},sl:{1:[1,1],2:[1,2],3:[1,2],4:[2,3],5:[2,4]}},   /* p = % rương ra đá cường hóa (TẠM) */
   nguSac:{p:{1:10,2:20,3:35,4:55,5:80},sl:[1,2]},
   veBH:{p:{1:5,2:12,3:22,4:35,5:50},sl:[1,1]},
   che:{sl:{1:[1,1],2:[1,2],3:[1,2],4:[1,2],5:[1,3]},tinhHoa:{1:0,2:0,3:10,4:30,5:100}}   /* tinhHoa = % món chế là Tinh Hoa boss (còn lại nguyên liệu thường của vùng) */
@@ -378,7 +378,7 @@ function idTrangBi(vung,r){
   return out;}
 function nhomTrangBi(bac,vung,r){
   var g=CFG.gacha,it=[],tb=idTrangBi(vung,r),n,ch;
-  if(tb.da){n=rInt(r,g.daCH.sl[bac][0],g.daCH.sl[bac][1]);it.push({k:'da',id:tb.da,n:n});}
+  if(tb.da&&r()*100<(g.daCH.p[bac]||0)){n=rInt(r,g.daCH.sl[bac][0],g.daCH.sl[bac][1]);it.push({k:'da',id:tb.da,n:n});}
   if(r()*100<(g.nguSac.p[bac]||0))it.push({k:'ns',id:'da_ngu_sac',n:rInt(r,g.nguSac.sl[0],g.nguSac.sl[1])});
   if(r()*100<(g.veBH.p[bac]||0))it.push({k:'ve',id:'ve_bao_ho',n:rInt(r,g.veBH.sl[0],g.veBH.sl[1])});
   n=rInt(r,g.che.sl[bac][0],g.che.sl[bac][1]);
