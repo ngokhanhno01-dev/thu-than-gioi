@@ -4,8 +4,8 @@
          Bỏ lỡ 1 ngày KHÔNG mất chuỗi (CFG.resetKhiBoNgay=false). Muốn "đứt chuỗi thì về Ngày 1" thì đặt CFG.resetKhiBoNgay=true.
    VIỀN Ô (theo mẫu 2 ô người dùng vẽ): VIỀN XANH LÁ = đã nhận | VIỀN XANH LAM SÁNG nhấp nháy = hôm nay, bấm Nhận được | ô còn lại giữ viền vàng.
    TỰ HIỆN: khi người chơi vào tới sảnh (hết màn chờ, đăng nhập, chọn thú đầu, chọn nhân vật) mà hôm nay CHƯA nhận thì khung tự hiện 1 lần mỗi lần mở game (CFG.tuHien).
-   PHẦN THƯỞNG: sửa bảng CFG.thuong (7 phần tử, ngày 1..7). Loại: {t:'tt',n} Tinh Thạch | {t:'chau',cap,n} Ngự Thú Châu bậc cap | {t:'hop',n} Hộp Ngự Thú Ngẫu Nhiên | {t:'ruong',n} Rương Ngự Thú Tự Chọn | {t:'it',id,n} vật phẩm Balo theo id.
-   LƯU: localStorage khóa ttg_moi_diemdanh_v1 = {n: số ngày đã nhận trong vòng, d: số thứ tự ngày (giờ máy) của lần nhận cuối}. Khóa ttg_moi_* tự đồng bộ đám mây (86b-luu-dam-may.js).
+   PHẦN THƯỞNG: XOAY 4 TUẦN. CFG.tuan = 4 bộ, mỗi bộ 7 phần tử (ngày 1..7). "Tuần" = 1 vòng 7 ngày của từng người chơi (nhận xong Ngày 7, sang ngày mới là sang bộ kế; hết bộ 4 quay lại bộ 1). Loại: {t:'tt',n} Tinh Thạch | {t:'chau',cap,n} Ngự Thú Châu bậc cap | {t:'hop',n} Hộp Ngự Thú Ngẫu Nhiên | {t:'ruong',n} Rương Ngự Thú Tự Chọn | {t:'it',id,n} vật phẩm Balo theo id.
+   LƯU: localStorage khóa ttg_moi_diemdanh_v1 = {n: số ngày đã nhận trong vòng, d: số thứ tự ngày (giờ máy) của lần nhận cuối, w: số vòng đã hoàn thành (bộ quà = w % 4)}. Khóa ttg_moi_* tự đồng bộ đám mây (86b-luu-dam-may.js).
    Chống chỉnh giờ lùi: nếu ngày máy < ngày nhận cuối thì coi như hôm nay đã nhận.
    API: TTGDIEMDANH.open() | .close() | .isOpen() | .can() (hôm nay còn nhận được không) | .state() | .reset() (thử) | .CFG
    Đóng: nút X, chạm ngoài khung, Esc. */
@@ -16,14 +16,11 @@ var CFG={
   key:'ttg_moi_diemdanh_v1',
   tuHien:true,              /* tự hiện khung khi vừa vào sảnh (chỉ khi hôm nay chưa nhận) */
   resetKhiBoNgay:false,     /* true = bỏ lỡ 1 ngày thì quay về Ngày 1 */
-  thuong:[
-    {t:'tt',n:500},          /* Ngày 1 */
-    {t:'chau',cap:1,n:5},    /* Ngày 2 */
-    {t:'tt',n:800},          /* Ngày 3 */
-    {t:'chau',cap:2,n:3},    /* Ngày 4 */
-    {t:'tt',n:1200},         /* Ngày 5 */
-    {t:'chau',cap:3,n:2},    /* Ngày 6 */
-    {t:'hop',n:1}            /* Ngày 7: 1 Hộp Ngự Thú Ngẫu Nhiên */
+  tuan:[
+    [{t:'tt',n:500},{t:'chau',cap:1,n:5},{t:'tt',n:800},{t:'chau',cap:2,n:3},{t:'tt',n:1200},{t:'chau',cap:3,n:2},{t:'hop',n:1}],     /* Tuần 1: Ngày 7 = 1 Hộp Ngự Thú Ngẫu Nhiên */
+    [{t:'tt',n:600},{t:'chau',cap:1,n:8},{t:'tt',n:1000},{t:'chau',cap:2,n:4},{t:'tt',n:1500},{t:'chau',cap:3,n:3},{t:'ruong',n:1}],   /* Tuần 2: Ngày 7 = 1 Rương Ngự Thú Tự Chọn */
+    [{t:'tt',n:700},{t:'chau',cap:2,n:3},{t:'tt',n:1200},{t:'chau',cap:3,n:2},{t:'tt',n:1800},{t:'chau',cap:4,n:1},{t:'hop',n:2}],     /* Tuần 3: Ngày 7 = 2 Hộp Ngự Thú Ngẫu Nhiên */
+    [{t:'tt',n:800},{t:'chau',cap:2,n:4},{t:'tt',n:1500},{t:'chau',cap:3,n:3},{t:'tt',n:2200},{t:'chau',cap:4,n:2},{t:'ruong',n:2}]    /* Tuần 4: Ngày 7 = 2 Rương Ngự Thú Tự Chọn */
   ]
 };
 /* ===== TOẠ ĐỘ (px của ảnh khung 1416x989) =====
@@ -45,20 +42,20 @@ var STATE=null,loaded=false,isOpen=false,rootEl,fr,E={},autoDone=false;
 /* ===== NGÀY + LƯU ===== */
 function dayNum(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);}
 function ld(){
-  if(loaded)return;loaded=true;STATE={n:0,d:-1e9};
+  if(loaded)return;loaded=true;STATE={n:0,d:-1e9,w:0};
   try{var j=JSON.parse(localStorage.getItem(CFG.key)||'null');
-    if(j&&typeof j==='object'){STATE.n=Math.max(0,Math.min(7,Math.floor(+j.n)||0));STATE.d=isFinite(+j.d)?Math.floor(+j.d):-1e9;}
+    if(j&&typeof j==='object'){STATE.n=Math.max(0,Math.min(7,Math.floor(+j.n)||0));STATE.d=isFinite(+j.d)?Math.floor(+j.d):-1e9;STATE.w=Math.max(0,Math.floor(+j.w)||0);}
   }catch(e){}
 }
 function save(){try{localStorage.setItem(CFG.key,JSON.stringify(STATE));}catch(e){}}
 /* Trả {n: số ô đã nhận trong vòng hiện tại (0..7), can: hôm nay nhận được không, next: ô sẽ nhận (0..6)} */
 function view(){
-  ld();var t=dayNum(),can=t>STATE.d,n=STATE.n;
+  ld();var t=dayNum(),can=t>STATE.d,n=STATE.n,w=STATE.w;
   if(can){
-    if(n>=7)n=0;                                        /* đủ 7 ngày: sang ngày mới bắt đầu vòng mới */
-    else if(CFG.resetKhiBoNgay&&STATE.d>-1e8&&t-STATE.d>1)n=0;   /* bỏ lỡ ngày: đứt chuỗi */
+    if(n>=7){n=0;w++;}                                   /* đủ 7 ngày: sang ngày mới bắt đầu vòng mới, đổi sang bộ quà kế */
+    else if(CFG.resetKhiBoNgay&&STATE.d>-1e8&&t-STATE.d>1)n=0;   /* bỏ lỡ ngày: đứt chuỗi (giữ nguyên bộ quà) */
   }
-  return {n:n,can:can,next:n};
+  return {n:n,can:can,next:n,w:w,bang:CFG.tuan[w%CFG.tuan.length]};
 }
 
 /* ===== PHẦN THƯỞNG ===== */
@@ -174,8 +171,8 @@ function build(){
   E.btn.addEventListener('click',function(ev){ev.stopPropagation();nhan();});
   fr.addEventListener('click',function(ev){
     var c=ev.target.closest?ev.target.closest('.ddn-c'):null;if(!c)return;
-    var i=+c.getAttribute('data-i'),r=CFG.thuong[i];if(!r)return;
-    var v=view(),tt=i<v.n?' (đã nhận)':(i===v.n&&v.can?' (hôm nay nhận được)':'');
+    var v=view(),i=+c.getAttribute('data-i'),r=v.bang[i];if(!r)return;
+    var tt=i<v.n?' (đã nhận)':(i===v.n&&v.can?' (hôm nay nhận được)':'');
     toast('Ngày '+(i+1)+': '+r.n+' '+tenTh(r)+tt,2200);
   });
   document.addEventListener('keydown',function(ev){if(isOpen&&(ev.key==='Escape'||ev.key==='Esc'))close();});
@@ -186,7 +183,7 @@ function build(){
 function render(){
   if(!rootEl)return;
   var v=view();
-  CFG.thuong.forEach(function(r,i){
+  v.bang.forEach(function(r,i){
     var da=i<v.n,hn=v.can&&i===v.n;
     E.o[i].className='ddn-o'+(da?' da':(hn?' hn':''));
     E.l[i].className='ddn-l'+(da?' cl':(hn?' hn':''));
@@ -203,12 +200,12 @@ function render(){
 function nhan(){
   var v=view();
   if(!v.can){toast('Hôm nay bạn đã điểm danh rồi, mai quay lại nhé!',2400);return;}
-  var i=v.next,r=CFG.thuong[i];if(!r)return;
-  STATE.n=i+1;STATE.d=dayNum();save();
+  var i=v.next,r=v.bang[i];if(!r)return;
+  STATE.n=i+1;STATE.d=dayNum();STATE.w=v.w;save();
   give(r);
   render();
   var txt='Ngày <b>'+(i+1)+'</b>: nhận <b>'+esc(r.n+' '+tenTh(r))+'</b>'+(i===6?'<br><small>Đủ 7 ngày! Mai bắt đầu vòng mới.</small>':'<br><small>Mai quay lại nhận Ngày '+(i+2)+' nhé.</small>');
-  if(root.TTGBAO&&TTGBAO.info)TTGBAO.info({icon:icHtml(r),title:'Điểm danh!',tc:'y',sub:'Ngày '+(i+1)+'/7',text:txt,modal:true},[{t:'Đóng'}]);
+  if(root.TTGBAO&&TTGBAO.info)TTGBAO.info({icon:icHtml(r),title:'Điểm danh!',tc:'y',sub:'Tuần '+(v.w%CFG.tuan.length+1)+' · Ngày '+(i+1)+'/7',text:txt,modal:true},[{t:'Đóng'}]);
   else toast('Nhận '+r.n+' '+tenTh(r),2600);
 }
 
@@ -240,5 +237,5 @@ function sanhSan(){
   },500);
 })();
 
-root.TTGDIEMDANH={CFG:CFG,open:open,close:close,isOpen:function(){return isOpen;},can:function(){return view().can;},state:function(){var v=view();return {daNhan:v.n,homNayNhanDuoc:v.can,ngayTiep:v.n+1};},reset:function(){STATE={n:0,d:-1e9};loaded=true;save();if(isOpen)render();}};
+root.TTGDIEMDANH={CFG:CFG,open:open,close:close,isOpen:function(){return isOpen;},can:function(){return view().can;},state:function(){var v=view();return {daNhan:v.n,homNayNhanDuoc:v.can,ngayTiep:v.n+1,bo:v.w%CFG.tuan.length+1};},reset:function(){STATE={n:0,d:-1e9,w:0};loaded=true;save();if(isOpen)render();}};
 })(typeof window!=='undefined'?window:globalThis);
