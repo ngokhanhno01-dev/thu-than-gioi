@@ -56,4 +56,4 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'127-bi-canh-mang.js?v=5';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 128-to-doi.js (02/12/2026): TỔ ĐỘI lâu dài (icon Đội cạnh icon chat, bảng đội, 5 thanh tên trên map, tự mời cả đội khi Lập đội ở Bí Cảnh / Tháp). Nạp SAU 127 (async=false giữ đúng thứ tự). */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'128-to-doi.js?v=3';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'128-to-doi.js?v=4';s.async=false;document.head.appendChild(s);}catch(e){}})();

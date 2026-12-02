@@ -13,7 +13,7 @@ if(root.TTGTODOI)return;
 var CFGT={toiDa:5,thuCuMs:90000,peerToiDa:30,
   dir:'game-moi/to-doi/',
   nutTl:1,                    /* cỡ icon Đội so với nút Tài khoản (var(--sz)); Cài đặt là 0.78 */
-  barW:168,barTop:56,barGap:3  /* thanh tên trên map: rộng tối đa (px), cách đỉnh (px, = dưới icon chat 50px), khoảng cách giữa các thanh */
+  barW:118,barTop:54,barGap:0  /* thanh tên trên map: rộng tối đa (px), cách đỉnh (px, = dưới icon chat 50px), khoảng cách giữa các thanh */
 };
 var ME=null,DB=null,OFF=0,MR=null,RID=null,HOST=false,META=null,MEM={},RREF=null,RCB=null,CONN=null,PEERS=null,PEERLOAD=false,INV=null,MYEL=null,CSSOK=false;
 
@@ -214,12 +214,12 @@ function css(){
     '#td-bars{position:fixed;z-index:94;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + '+CFGT.barTop+'px);display:none;width:min(40vw,'+CFGT.barW+'px);pointer-events:none}'+
     '#td-bars.on{display:block}'+
     '.td-th{position:relative;width:100%;aspect-ratio:461/72;margin:0 0 '+CFGT.barGap+'px;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;container-type:inline-size}'+
-    '.td-th .tn{position:absolute;left:23%;right:7%;top:0;bottom:0;display:flex;align-items:center;gap:2cqw;font:normal 11cqw/1 "VT323",monospace;color:#fff;text-shadow:0 1px 0 #000;white-space:nowrap}'+
+    '.td-th .tn{position:absolute;left:23%;right:7%;top:0;bottom:0;display:flex;align-items:center;gap:1.5cqw;font:normal 8.6cqw/1 "VT323",monospace;color:#fff;text-shadow:0 1px 0 #000;white-space:nowrap}'+
     '.td-th .tn span{overflow:hidden;text-overflow:ellipsis;min-width:0}'+
-    '.td-th .tn img{height:70%;width:auto;image-rendering:pixelated;flex:none}'+
-    '.td-th.tr .tn{color:#8e93a3;text-shadow:none}.td-th.tr .tn:after{content:"+";margin-left:auto;font-size:14cqw;color:#cfd3df}'+
+    '.td-th .tn img{height:58%;width:auto;image-rendering:pixelated;flex:none}'+
+    '.td-th.tr .tn{color:#8e93a3;text-shadow:none}.td-th.tr .tn:after{content:"+";margin-left:auto;font-size:10cqw;color:#cfd3df}'+
     '.td-th.of .tn{opacity:.5}'+
-    '.td-th .st{margin-left:auto;flex:none;font:normal 10cqw/1 "VT323",monospace;color:#ffb36b;text-shadow:0 1px 0 #000}'+
+    '.td-th .st{margin-left:auto;flex:none;font:normal 8cqw/1 "VT323",monospace;color:#ffb36b;text-shadow:0 1px 0 #000}'+
     '.td-th.dc .tn span{opacity:.6}.td-th.dc .st{color:#ffb36b}'+
     '.td-th.guc .tn span{color:#b9c9ff;opacity:.85}.td-th.guc .st{color:#b9c9ff}'+
     '.td-th.loai .tn span{text-decoration:line-through;opacity:.45}.td-th.loai .st{color:#ff7a7a}'+
