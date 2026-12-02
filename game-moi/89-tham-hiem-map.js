@@ -1105,12 +1105,16 @@ function bcDemRuong(bc){var n=0;bc.chestList.forEach(function(o){if(o.got)n++;})
 function bcBacRuong(bc){var a=[];bc.chestList.forEach(function(o){if(o.got)a.push(o.bac);});return a;}
 function bcDemHa(bc){var n=0;bc.mobList.forEach(function(o){if(o.s==='dead')n++;});return n;}
 function bcChestOpen(bc,c){var g=bc.mob[c.canh];return !g||g.s==='dead';}   /* rương mở khi quái canh đã chết */
+function bcSyncTag(bc){   /* chỉ báo đồng bộ đội: xanh = đang đồng bộ, đỏ = chơi riêng (kèm lý do) — để biết ngay máy nào bị lệch */
+  var h=bc.hb,on,ly;if(!h||typeof h.dongBo!=='function')return '';
+  try{on=h.dongBo();ly=on?'':(typeof h.lyDo==='function'?h.lyDo():'');}catch(e){return '';}
+  return on?' &nbsp;<span style="color:#6dff8a">● đội</span>':' &nbsp;<span style="color:#ff7a7a">● mất đồng bộ'+(ly?': '+String(ly).replace(/[<>&]/g,''):'')+'</span>';}
 function bcHud(s){
   var bc=s.bc,ms=Math.max(0,bc.tEnd-bc.now()),hot=ms<60000&&Math.floor(ms/500)%2===0;
   if(s.clock-bc.hudT<250)return;bc.hudT=s.clock;
   var ic=bc.hb.anh&&bc.hb.anh.ruong&&bc.hb.anh.ruong[1];
   bc.hud.innerHTML='⏱ '+dinhDangDem(ms)+' &nbsp; '+(ic?'<img src="'+ic+'" style="height:1.5em;vertical-align:middle;margin:-3px 2px 0 0">':'🎁')+bcDemRuong(bc)+'/'+bc.chestList.length+' &nbsp; ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'<br>'+
-    (bc.ghost?'👻 Bạn đã gục — chỉ đi xem, không đánh được':(bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ'));
+    (bc.ghost?'👻 Bạn đã gục — chỉ đi xem, không đánh được':(bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ'))+bcSyncTag(bc);
   bc.hud.style.whiteSpace='nowrap';bc.hud.style.color=hot?'#ff8a7a':'#fff';}
 function endBC(s,lyDo){
   var bc=s.bc;if(!bc||bc.ended)return;
@@ -1778,6 +1782,6 @@ try{var _w=checkCfg();if(_w.length)console.warn('[TTGMAP] cấu hình có vấn 
 
 root.TTGMAP={CFG:CFG,HIEM:HIEM,HIEM_KEYS:HIEM_KEYS,VUNG:VUNG,vung:vung,khuTai:khuTai,tungHiem:tungHiem,soDiemCan:soDiemCan,
   bossReadyAt:bossReadyAt,bossConLai:bossConLai,bossDanhXong:bossDanhXong,dinhDangDem:dinhDangDem,checkCfg:checkCfg,tungDich:tungDich,
-  findBoss:findBoss,walkFn:walkFn,bicanhThanhVien:bicanhThanhVien,bicanhMo:bicanhMo,bicanhSet:bicanhSet,bicanhKq:bicanhKq,bicanhLaHon:bicanhLaHon,bicanhVeHon:bicanhVeHon,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
+  findBoss:findBoss,walkFn:walkFn,bicanhThanhVien:bicanhThanhVien,bicanhMo:bicanhMo,bicanhSet:bicanhSet,bicanhKq:bicanhKq,bicanhLaHon:bicanhLaHon,bicanhDangTran:function(){return !!(S&&S.bc&&S.paused);},bicanhVeHon:bicanhVeHon,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
   open:open,pause:pause,resume:resume,close:close,active:active,debug:debug,_state:function(){return S;}};   /* _state: CHỈ để test (Playwright) */
 })(typeof window!=='undefined'?window:globalThis);

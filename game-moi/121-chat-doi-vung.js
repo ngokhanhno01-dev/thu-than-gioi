@@ -24,6 +24,7 @@
   function stkFind(txt) { var L = stkList(), i; for (i = 0; i < L.length; i++) if (L[i][0] + ' ' + L[i][1] === txt) return L[i]; return null; }
   function laKao(e) { return e.length > 3; }
   function chuanTin(t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAXLEN); }
+  function bcTran() { try { return !!(root.TTGMAP && TTGMAP.bicanhDangTran && TTGMAP.bicanhDangTran()); } catch (e) { return false; } }
   function expOn() { try { return !!(root.TTGMAP && TTGMAP.active && TTGMAP.active()); } catch (e) { return false; } }
   function myName() { try { return String((root.TTGACC && TTGACC.nick) || (root.TTGNHANVAT && TTGNHANVAT.ten && TTGNHANVAT.ten()) || 'Người chơi').slice(0, 20); } catch (e) { return 'Người chơi'; } }
   function dhMac() { try { var tb = root.TTGTB, a = tb && tb.dangMac ? tb.dangMac() : [], i; for (i = 0; i < a.length; i++) if (a[i] && a[i].dh && DH_OK.test(a[i].dh)) return a[i].dh; } catch (e) {} return ''; }
@@ -487,7 +488,7 @@
     setMode(m);
     if (!m && !MODE && !R.on) return;
     if (m && FAB) dem();
-    vungOk = expOn() && !!SLUG && khoiFB();
+    vungOk = (expOn() || bcTran()) && !!SLUG && khoiFB();   /* Bí Cảnh: đang vào trận 1v1 thì GIỮ chỗ đứng cho đồng đội thấy (trước đây biến mất ngay rồi hiện lại) */
     if (R.on && (!vungOk || R.slug !== SLUG)) vungRoi();
     if (!R.on && vungOk) vungVao();
   }

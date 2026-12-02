@@ -35,7 +35,7 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'120-chat-tham-hiem.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 121-chat-doi-vung.js (01/12/2026): chat kiểu sảnh (icon + khung) cho Đội và Vùng, đếm người trong đội/vùng, người chơi thấy nhau khi thám hiểm. Nạp SAU 120 (async=false giữ đúng thứ tự). */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'121-chat-doi-vung.js?v=6';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'121-chat-doi-vung.js?v=7';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 
 /* 91-cai-dat.js (02/12/2026): icon + bảng Cài đặt (nhạc nền, âm thanh, ngôn ngữ, đồ họa). Nạp SAU 121 (async=false giữ đúng thứ tự). */
@@ -53,7 +53,7 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 /* 126-bi-canh-doi.js (02/12/2026): BÍ CẢNH - bước 5: lập đội online 1-5 người + phòng chờ + bắt đầu cùng nhau. Nạp SAU 125. */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'126-bi-canh-doi.js?v=5';s.async=false;document.head.appendChild(s);}catch(e){}})();
 /* 127-bi-canh-mang.js (02/12/2026): BÍ CẢNH - bước 6: đồng bộ quái/rương/cổng/mộ/người cả đội qua Firebase. Nạp SAU 126. */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'127-bi-canh-mang.js?v=3';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'127-bi-canh-mang.js?v=4';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 128-to-doi.js (02/12/2026): TỔ ĐỘI lâu dài (icon Đội cạnh icon chat, bảng đội, 5 thanh tên trên map, tự mời cả đội khi Lập đội ở Bí Cảnh / Tháp). Nạp SAU 127 (async=false giữ đúng thứ tự). */
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'128-to-doi.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();

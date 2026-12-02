@@ -28,14 +28,14 @@ function bat(room,opt){
   }catch(e){return null;}
   var ME=u.uid,DB=firebase.database(),base=DB.ref('bicanh/'+room),mobR=base.child('mob'),chestR=base.child('chest'),gateR=base.child('gate'),memR=base.child('mem'),metaR=base.child('meta'),
       OFF=0,on=true,gan_=false,dungRoi=false,ended=false,NICK={},NHIP={},offL=null,H,
-      DCT={},DCS={},DCA={},OUT={},MOBBY={},MEMS={},DEAD=null,DEADN=0,DEADT=0,ONL=false,LASTCH=0,OFFL=null,CONN=null,CONNF=null,CHK=0,VIS=null;
+      DCT={},DCS={},DCA={},OUT={},MOBBY={},MEMS={},DEAD=null,DEADN=0,DEADT=0,ONL=false,LASTCH=0,OFFL=null,CONN=null,CONNF=null,CHK=0,VIS=null,REASON='';
   try{DB.ref('.info/serverTimeOffset').on('value',function(s){OFF=+s.val()||0;});}catch(e){}
   function gio(){return Date.now()+OFF;}
   function SV(){return firebase.database.ServerValue.TIMESTAMP;}
   function by(x){return x===ME?'me':x;}
   function map(){return root.TTGMAP;}
   function huy(e){   /* mất đồng bộ (luật Firebase chưa dán / phòng mất): chơi tiếp, chỉ mình mình */
-    if(!on)return;on=false;
+    if(!on)return;on=false;REASON=laQuyen(e)?'luật Firebase từ chối (PERMISSION_DENIED)':(e&&(e.code||e.message))||'phòng đội mất';
     warn('TẮT đồng bộ đội'+(laQuyen(e)?' (chưa dán luật mới RTDB_RULES_V9.json nên chưa đồng bộ được)':''),e);
     toast(laQuyen(e)?'Chưa dán luật Firebase mới: Bí Cảnh chạy không đồng bộ đội':'Mất đồng bộ đội, chơi tiếp một mình',3600);}
 
@@ -101,7 +101,11 @@ function bat(room,opt){
       try{map().bicanhThanhVien(uid,{alive:false,ghost:!!v.gh});}catch(e){}
       if(v.gh&&isFinite(+v.gx)&&isFinite(+v.gy)){try{map().bicanhMo(uid,+v.gx,+v.gy,NICK[uid]);}catch(e){}}}}
   function onMemGone(sn){
-    var uid=sn.key;if(uid===ME||dungRoi||!map())return;
+    var uid=sn.key;
+    if(uid===ME&&!dungRoi&&!ended&&on){   /* 02/12: mình bị xóa khỏi phòng (vd. mạng đứt lúc máy đang tải bản đồ nặng, hoặc bị loại): ghi vào phòng sẽ bị luật Firebase từ chối => báo rõ + HUD đỏ thay vì chơi một mình mà không biết */
+      on=false;REASON='bạn không còn trong phòng đội';warn('mem của mình bị xóa khỏi phòng',null);
+      toast('Bạn không còn trong phòng đội (có thể do mất kết nối): trạng thái không được đồng bộ cho đồng đội',5200);return;}
+    if(uid===ME||dungRoi||!map())return;
     delete DCT[uid];
     if(!ended&&!OUT[uid])toast((NICK[uid]||'Đồng đội')+' đã rời đội',2000);
     try{map().bicanhThanhVien(uid,{alive:false,ghost:false});}catch(e){}}
@@ -175,7 +179,8 @@ function bat(room,opt){
       dung();cb(kq);},wait);}
 
   H={kenh:'bc-'+sach(opt.seed||room),me:ME,thanhVien:(opt.mem||[]).slice(),chiem:chiem,nhat:nhat,onMob:onMob,cong:cong,onChet:onChet,
-     gan:gan,dung:dung,rot:null,ketThuc:ketThuc,dongBo:function(){return on;}};
+     gan:gan,dung:dung,rot:null,ketThuc:ketThuc,dongBo:function(){return on;},lyDo:function(){return REASON;}};
+  dangKyDc();   /* 02/12: đăng ký 'mất mạng = ghi dc' (và hủy lệnh XÓA thành viên của phòng chờ) NGAY khi vào map, không đợi map tải xong: máy yếu tải bản đồ nặng có thể đứt mạng vài giây, trước đây lúc đó máy chủ XÓA luôn thành viên khỏi phòng */
   return H;
 }
 root.TTGBCNET={bat:bat,CFG:CFGN};
