@@ -218,7 +218,12 @@ function css(){
     '.td-th .tn span{overflow:hidden;text-overflow:ellipsis;min-width:0}'+
     '.td-th .tn img{height:70%;width:auto;image-rendering:pixelated;flex:none}'+
     '.td-th.tr .tn{color:#8e93a3;text-shadow:none}.td-th.tr .tn:after{content:"+";margin-left:auto;font-size:14cqw;color:#cfd3df}'+
-    '.td-th.of .tn{opacity:.5}';
+    '.td-th.of .tn{opacity:.5}'+
+    '.td-th .st{margin-left:auto;flex:none;font:normal 10cqw/1 "VT323",monospace;color:#ffb36b;text-shadow:0 1px 0 #000}'+
+    '.td-th.dc .tn span{opacity:.6}.td-th.dc .st{color:#ffb36b}'+
+    '.td-th.guc .tn span{color:#b9c9ff;opacity:.85}.td-th.guc .st{color:#b9c9ff}'+
+    '.td-th.loai .tn span{text-decoration:line-through;opacity:.45}.td-th.loai .st{color:#ff7a7a}'+
+    '.td-th.mat .st{color:#ff7a7a}';
   document.head.appendChild(s);
   try{['icon-doi','vuong-mien','thanh-1','thanh-2','thanh-3','thanh-4','thanh-5'].forEach(function(n){new Image().src=D+n+'.webp?v=1';});}catch(e){}}
 function mkFab(){
@@ -236,6 +241,11 @@ function mkFab(){
 /* 5 thanh số + tên dưới icon chat trên map Thám hiểm / Bí Cảnh */
 function mapOn(){try{return !!(root.TTGMAP&&TTGMAP.active&&TTGMAP.active());}catch(e){return false;}}
 var BKEY='';
+function ttBC(u){try{return root.TTGBCNET&&TTGBCNET.tt?TTGBCNET.tt(u):null;}catch(e){return null;}}
+function stBC(t){   /* chữ nhỏ cuối thanh: số giây còn lại (màu cam, tên mờ) khi mất kết nối | 👻 gục | ✖ bị loại / rời | ⚠ máy mình không đồng bộ */
+  if(!t||t.s==='ok')return '';
+  var x=t.s==='dc'?(t.g!=null?t.g+'s':'…'):(t.s==='guc'?'👻':(t.s==='loai'?'✖':'⚠'));
+  return '<b class="st">'+x+'</b>';}
 function veThanh(){
   var b=$('td-bars'),f=$('td-fab'),us,i,h='',m,k,n=0,show,key;
   if(f){f.classList.toggle('co',!!RID);var c=f.querySelector('i');if(c)c.textContent=String(Object.keys(MEM).length);}
@@ -244,11 +254,13 @@ function veThanh(){
   b.classList.toggle('on',show);
   if(!show){BKEY='';return;}
   us=Object.keys(MEM).sort(function(a,c){if(a===RID)return -1;if(c===RID)return 1;return (MEM[a].t||0)-(MEM[c].t||0);}).slice(0,CFGT.toiDa);
-  key=us.map(function(u){return u+':'+(MEM[u].n||'')+':'+(MEM[u].off?1:0);}).join('|')+'|'+RID;
+  var TT={};us.forEach(function(u){TT[u]=ttBC(u);});   /* trạng thái Bí Cảnh (127): còn / mất kết nối (đếm ngược) / gục / bị loại */
+  key=us.map(function(u){var t=TT[u];return u+':'+(MEM[u].n||'')+':'+(MEM[u].off?1:0)+':'+(t?t.s+(t.g!=null?t.g:''):'');}).join('|')+'|'+RID;
   if(key===BKEY)return;BKEY=key;
   for(i=0;i<CFGT.toiDa;i++){
     k=us[i];m=k?MEM[k]:null;
-    if(m)h+='<div class="td-th'+(m.off?' of':'')+'" style="background-image:url('+CFGT.dir+'thanh-'+(i+1)+'.webp?v=1)"><div class="tn"><span>'+esc(String(m.n||'Người chơi').slice(0,16))+'</span>'+(k===RID?'<img src="'+CFGT.dir+'vuong-mien.webp?v=1" alt="">':'')+'</div></div>';
+    if(m){var t=TT[k],cls=(t&&t.s!=='ok'?' '+t.s:''),st=stBC(t);
+      h+='<div class="td-th'+(m.off?' of':'')+cls+'" style="background-image:url('+CFGT.dir+'thanh-'+(i+1)+'.webp?v=1)"><div class="tn"><span>'+esc(String(m.n||'Người chơi').slice(0,16))+'</span>'+(k===RID?'<img src="'+CFGT.dir+'vuong-mien.webp?v=1" alt="">':'')+st+'</div></div>';}
     else h+='<div class="td-th tr" style="background-image:url('+CFGT.dir+'thanh-'+(i+1)+'.webp?v=1)"><div class="tn"><span>Trống</span></div></div>';}
   b.innerHTML=h;}
 function capNhat(){

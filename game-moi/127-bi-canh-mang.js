@@ -12,6 +12,7 @@
 (function(root){
 'use strict';
 if(root.TTGBCNET)return;
+var CUR=null;   /* hàm trạng thái của phòng đang chạy (128-to-doi.js đọc để vẽ trên thanh tên Tổ đội) */
 var CFGN={thuCuMs:90000,nhipMs:25000,chotMs:1500,chiemGapMs:1500,rotLanMs:10000,rotLan:3,rotLoaiMs:30000};   /* rớt mạng: báo lần 1 ngay, nhắc mỗi 10 giây, đủ 3 lần (30 giây) mà chưa có mạng => bị loại */
 function toast(t,ms){if(root.TTGTBAO&&TTGTBAO.toast)TTGTBAO.toast(t,ms||2200);else console.log('[Bí Cảnh mạng]',t);}
 function warn(m,e){try{console.warn('[Bí Cảnh mạng] '+m,e&&(e.code||e.message)||e||'');}catch(_){}}
@@ -28,7 +29,7 @@ function bat(room,opt){
   }catch(e){return null;}
   var ME=u.uid,DB=firebase.database(),base=DB.ref('bicanh/'+room),mobR=base.child('mob'),chestR=base.child('chest'),gateR=base.child('gate'),memR=base.child('mem'),metaR=base.child('meta'),
       OFF=0,on=true,gan_=false,dungRoi=false,ended=false,NICK={},NHIP={},offL=null,H,
-      DCT={},DCS={},DCA={},OUT={},MOBBY={},MEMS={},DEAD=null,DEADN=0,DEADT=0,ONL=false,LASTCH=0,OFFL=null,CONN=null,CONNF=null,CHK=0,VIS=null,REASON='';
+      DCT={},DCS={},DCA={},OUT={},LEFT={},MOBBY={},MEMS={},DEAD=null,DEADN=0,DEADT=0,ONL=false,LASTCH=0,OFFL=null,CONN=null,CONNF=null,CHK=0,VIS=null,REASON='';
   try{DB.ref('.info/serverTimeOffset').on('value',function(s){OFF=+s.val()||0;});}catch(e){}
   function gio(){return Date.now()+OFF;}
   function SV(){return firebase.database.ServerValue.TIMESTAMP;}
@@ -95,7 +96,7 @@ function bat(room,opt){
     if(uid!==ME&&!OUT[uid]){   /* BƯỚC 7: đồng đội mất / có lại kết nối (mem.dc = giờ máy chủ lúc mạng đứt) */
       if(v.dc&&isFinite(+v.dc)){if(!DCT[uid]){DCT[uid]=+v.dc;DCS[uid]=Date.now();DCA[uid]=0;}}   /* chỉ báo sau 5 giây vẫn còn cờ (kiemDc), tránh nháy báo giả */
       else if(DCT[uid]){var daBao=DCA[uid];delete DCT[uid];delete DCS[uid];delete DCA[uid];if(daBao)toast(NICK[uid]+' đã kết nối lại',1800);}}
-    if(uid!==ME)MEMS[uid]=v;
+    if(uid!==ME){MEMS[uid]=v;delete LEFT[uid];}
     if(uid===ME||!map())return;
     if(v.al===false){
       try{map().bicanhThanhVien(uid,{alive:false,ghost:!!v.gh});}catch(e){}
@@ -106,7 +107,7 @@ function bat(room,opt){
       on=false;REASON='bạn không còn trong phòng đội';warn('mem của mình bị xóa khỏi phòng',null);
       toast('Bạn không còn trong phòng đội (có thể do mất kết nối): trạng thái không được đồng bộ cho đồng đội',5200);return;}
     if(uid===ME||dungRoi||!map())return;
-    delete DCT[uid];
+    delete DCT[uid];LEFT[uid]=1;
     if(!ended&&!OUT[uid])toast((NICK[uid]||'Đồng đội')+' đã rời đội',2000);
     try{map().bicanhThanhVien(uid,{alive:false,ghost:false});}catch(e){}}
   function onMeta(sn){if(!sn.exists()&&on&&!dungRoi){huy(null);toast('Phòng đội đã mất (chủ đội mất kết nối). Chơi tiếp một mình',3600);}}
@@ -168,7 +169,7 @@ function bat(room,opt){
     var id;for(id in NHIP)clearInterval(NHIP[id]);NHIP={};
     clearInterval(CHK);CHK=0;try{if(VIS)document.removeEventListener('visibilitychange',VIS);}catch(e){}if(OFFL){clearInterval(OFFL.iv);OFFL=null;}try{if(CONN&&CONNF)CONN.off('value',CONNF);}catch(e){}
     try{mobR.off();chestR.off();gateR.off();memR.off();metaR.off();}catch(e){}
-    on=false;}
+    on=false;if(CUR===tt)CUR=null;}
   /* map báo đã kết thúc => chờ mạng chốt rồi lấy số liệu cả đội mới nhất, chủ đội đánh dấu phòng 'end', rồi gọi cb(kq) */
   function ketThuc(kq,cb){
     var wait=on?CFGN.chotMs:0;ended=true;
@@ -178,10 +179,22 @@ function bat(room,opt){
       if(on&&ME===room){try{metaR.update({state:'end'}).catch(function(){});}catch(e){}}
       dung();cb(kq);},wait);}
 
+  function tt(uid){   /* trạng thái thành viên: {s:'ok'|'dc'|'guc'|'loai'|'mat', g:giây còn lại (dc)}  — 'mat' chỉ dùng cho CHÍNH MÌNH khi không đồng bộ được */
+    var el,m;
+    if(uid===ME){
+      if(OFFL){el=Date.now()-OFFL.t;return {s:'dc',g:Math.max(0,Math.ceil((CFGN.rotLoaiMs-el)/1000))};}
+      if(DEAD)return {s:'guc'};
+      if(!on)return {s:'mat'};
+      return {s:'ok'};}
+    if(OUT[uid]||LEFT[uid])return {s:'loai'};
+    if(DCT[uid]&&DCA[uid]){return {s:'dc',g:Math.max(0,Math.ceil((CFGN.rotLoaiMs-(gio()-DCT[uid]))/1000))};}
+    m=MEMS[uid];if(m&&m.al===false)return {s:'guc'};
+    return {s:'ok'};}
+  CUR=tt;
   H={kenh:'bc-'+sach(opt.seed||room),me:ME,thanhVien:(opt.mem||[]).slice(),chiem:chiem,nhat:nhat,onMob:onMob,cong:cong,onChet:onChet,
      gan:gan,dung:dung,rot:null,ketThuc:ketThuc,dongBo:function(){return on;},lyDo:function(){return REASON;}};
   dangKyDc();   /* 02/12: đăng ký 'mất mạng = ghi dc' (và hủy lệnh XÓA thành viên của phòng chờ) NGAY khi vào map, không đợi map tải xong: máy yếu tải bản đồ nặng có thể đứt mạng vài giây, trước đây lúc đó máy chủ XÓA luôn thành viên khỏi phòng */
   return H;
 }
-root.TTGBCNET={bat:bat,CFG:CFGN};
+root.TTGBCNET={bat:bat,CFG:CFGN,tt:function(uid){try{return CUR?CUR(uid):null;}catch(e){return null;}}};
 })(typeof window!=='undefined'?window:globalThis);
