@@ -1,18 +1,18 @@
 /* 128-to-doi.js - TỔ ĐỘI (02/12/2026). Module TTGTODOI. Đội LÂU DÀI, lập một lần dùng cho cả Bí Cảnh lẫn Tháp.
-   LUỒNG: icon "Đội" (cạnh icon chat ở sảnh) -> chưa có đội: hỏi "Bạn có muốn lập đội?" [Lập đội | Đóng] -> mở bảng Lập đội (dùng chung khung 5 ô của Tháp: TTGTHAP.doiUI)
+   LUỒNG: icon "Đội" (cùng hàng với Cài đặt: trong #ttg-luu-bar cạnh vòng EXP, ngay bên trái nút Cài đặt) -> chưa có đội: hỏi "Bạn có muốn lập đội?" [Lập đội | Đóng] -> mở bảng Lập đội (dùng chung khung 5 ô của Tháp: TTGTHAP.doiUI)
           -> chủ đội bấm Mời (người đang online) -> khách bấm Nhận. Đã có đội: bấm icon mở thẳng bảng đội (Mời / Giải tán hoặc Rời đội / Đóng).
    DÙNG LẠI Ở BÍ CẢNH + THÁP: chủ đội bấm "Lập đội" trong Bí Cảnh (126-bi-canh-doi.js) hoặc Tháp (118-thap-thi-luyen.js, thách đấu Thần) => TỰ MỜI cả đội hiện tại (TTGTODOI.thanhVienKhac()),
           thành viên chỉ bấm Nhận / Đồng ý. Thành viên (không phải chủ) bấm Lập đội trong Bí Cảnh => báo chờ chủ đội mời.
    BẢN ĐỒ: trên map Thám hiểm và map Bí Cảnh (TTGMAP.active()) hiện 5 thanh "số + tên" ngay DƯỚI icon chat (góc trên trái); chủ đội có vương miện; ô trống ghi "Trống".
    FIREBASE (luật trong RTDB_RULES_V9.json: todoi, todoiU, todoiMsg): todoi/{uid chủ} = {meta:{host,t}, mem/{uid}:{n,t,pf,off}, inv/{uid}:t}; todoiU/{uid} = id đội của mình (tự vào lại đội sau khi tải lại game);
           todoiMsg/{uid khách} = thư mời. mem/{uid}.off = giờ máy chủ lúc mạng đứt (onDisconnect, KHÔNG xóa thành viên: đội vẫn còn khi rớt mạng, ô hiện mờ). Chưa dán luật mới thì chỉ mất tính năng đội (console.warn rõ ràng).
-   Ảnh: game-moi/to-doi/ (icon-doi, thanh-1..5 = nền thanh đã xóa chữ, vuong-mien). Chỉnh vị trí/kích cỡ ở CFGT. */
+   Ảnh: game-moi/to-doi/ (icon-doi, thanh-1..5 = nền thanh đã xóa chữ, vuong-mien). Chỉnh cỡ icon / thanh tên ở CFGT. */
 (function(root){
 'use strict';
 if(root.TTGTODOI)return;
 var CFGT={toiDa:5,thuCuMs:90000,peerToiDa:30,
   dir:'game-moi/to-doi/',
-  iconDx:0,iconDy:-8,         /* icon Đội so với icon chat ở sảnh: nằm NGAY TRÊN (dy = khoảng cách px, âm = lên trên) */
+  nutTl:1,                    /* cỡ icon Đội so với nút Tài khoản (var(--sz)); Cài đặt là 0.78 */
   barW:168,barTop:56,barGap:3  /* thanh tên trên map: rộng tối đa (px), cách đỉnh (px, = dưới icon chat 50px), khoảng cách giữa các thanh */
 };
 var ME=null,DB=null,OFF=0,MR=null,RID=null,HOST=false,META=null,MEM={},RREF=null,RCB=null,CONN=null,PEERS=null,PEERLOAD=false,INV=null,MYEL=null,CSSOK=false;
@@ -209,9 +209,8 @@ function css(){
   if(CSSOK)return;CSSOK=true;
   var s=document.createElement('style'),D=CFGT.dir;
   s.textContent=
-    '#td-fab{position:fixed;left:0;top:0;z-index:6;display:none;box-sizing:border-box;margin:0;padding:0;border:0;background:url('+D+'icon-doi.webp?v=1) center/contain no-repeat;filter:drop-shadow(0 2px 0 rgba(4,10,14,.9));cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'+
-    '#td-fab.on{display:block}#td-fab:active{transform:scale(.92)}'+
-    '#td-fab i{display:none;position:absolute;right:-2px;bottom:-2px;min-width:18px;padding:0 4px;font:normal 15px/16px "VT323",monospace;font-style:normal;text-align:center;color:#72e4b0;background:#071116;border:1px solid #397858;border-radius:8px}#td-fab.co i{display:block}'+
+    '#ttg-luu-bar #td-fab{position:relative;width:calc(var(--sz,36px)*'+CFGT.nutTl+');height:calc(var(--sz,36px)*'+CFGT.nutTl+');background:url('+D+'icon-doi.webp?v=1) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}'+
+    '#td-fab i{display:none;position:absolute;right:-3px;bottom:-3px;min-width:16px;padding:0 3px;font:normal 15px/16px "VT323",monospace;font-style:normal;text-align:center;color:#72e4b0;background:#071116;border:1px solid #397858;border-radius:8px;pointer-events:none}#td-fab.co i{display:block}'+
     '#td-bars{position:fixed;z-index:94;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + '+CFGT.barTop+'px);display:none;width:min(40vw,'+CFGT.barW+'px);pointer-events:none}'+
     '#td-bars.on{display:block}'+
     '.td-th{position:relative;width:100%;aspect-ratio:461/72;margin:0 0 '+CFGT.barGap+'px;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;container-type:inline-size}'+
@@ -224,22 +223,16 @@ function css(){
   try{['icon-doi','vuong-mien','thanh-1','thanh-2','thanh-3','thanh-4','thanh-5'].forEach(function(n){new Image().src=D+n+'.webp?v=1';});}catch(e){}}
 function mkFab(){
   css();
-  if($('td-fab'))return;
-  var f=document.createElement('button');f.type='button';f.id='td-fab';f.title='Tổ đội';f.innerHTML='<i>0</i>';
-  f.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();bam();});
-  document.body.appendChild(f);
-  var b=document.createElement('div');b.id='td-bars';document.body.appendChild(b);}
-/* icon Đội đi theo icon chat của sảnh (#ol-fab): hiện khi icon chat hiện, nằm ngay trên nó (CFGT.iconDx/iconDy) */
-function viTri(){
-  var f=$('td-fab'),o=$('ol-fab'),show=false,r,sz,top;
-  if(!f)return;
-  if(o){var cs=getComputedStyle(o);show=cs.display!=='none'&&cs.visibility!=='hidden';}
-  f.classList.toggle('on',show);
-  if(!show)return;
-  r=o.getBoundingClientRect();sz=Math.round(r.width)||48;
-  f.style.width=sz+'px';f.style.height=sz+'px';
-  top=Math.round(r.top-sz+CFGT.iconDy);if(top<4)top=Math.round(r.bottom-CFGT.iconDy);
-  f.style.left=Math.round(r.left+CFGT.iconDx)+'px';f.style.top=top+'px';}
+  if(!$('td-bars')){var b=document.createElement('div');b.id='td-bars';document.body.appendChild(b);}
+  /* icon Đội: nút .ib trong #ttg-luu-bar (86b-luu-dam-may.js, row-reverse). Đợi nút Cài đặt (91) gắn xong rồi mới thêm => nằm NGAY BÊN TRÁI Cài đặt, cùng hàng. Thanh này tự ẩn khi vào trận / map. */
+  var n=0,iv=setInterval(function(){
+    var bar=$('ttg-luu-bar');n++;
+    if($('td-fab')){clearInterval(iv);return;}
+    if(bar&&($('ttg-cd-btn')||n>20)){
+      var f=document.createElement('button');f.type='button';f.id='td-fab';f.className='ib';f.title='Tổ đội';f.setAttribute('aria-label','Tổ đội');f.innerHTML='<i>0</i>';
+      f.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();bam();});
+      bar.appendChild(f);clearInterval(iv);veThanh();}
+    else if(n>600)clearInterval(iv);},500);}
 /* 5 thanh số + tên dưới icon chat trên map Thám hiểm / Bí Cảnh */
 function mapOn(){try{return !!(root.TTGMAP&&TTGMAP.active&&TTGMAP.active());}catch(e){return false;}}
 var BKEY='';
@@ -261,7 +254,7 @@ function veThanh(){
 function capNhat(){
   veThanh();
   if(MYEL&&MYEL.isConnected&&RID)render();else if(MYEL&&!MYEL.isConnected)MYEL=null;}
-setInterval(function(){try{viTri();veThanh();}catch(e){}},400);
+setInterval(function(){try{veThanh();}catch(e){}},400);
 try{window.addEventListener('ttg-acc-nick',function(){try{if(RREF&&ME)RREF.child('mem/'+ME).update({n:myName()}).catch(noop);}catch(e){}});}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mkFab);else mkFab();
 
