@@ -239,14 +239,14 @@
   function petStr() {
     try {
       var t = root.TTGTHU && TTGTHU.getRaTran && TTGTHU.getRaTran(); if (!t || !t.id || /[|]/.test(String(t.id))) return '';
-      return [t.id, (t.tien | 0) || 1, t.bt || '', t.bm | 0, t.bac || 'C', t.taiSinh | 0].join('|').slice(0, 90);
+      return [t.id, (t.tien | 0) || 1, t.bt || '', t.bm >>> 0, t.bac || 'C', t.taiSinh | 0].join('|').slice(0, 90);
     } catch (e) { return ''; }
   }
   function parsePet(str) {
     if (typeof str !== 'string' || !str || str.length > 90) return null;
     var a = str.split('|'); if (a.length < 6 || !/^[a-z0-9_-]{1,40}$/i.test(a[0])) return null;
     var tb = a[2] === 'shiny' || a[2] === 'prismatic' || a[2] === 'both' ? a[2] : '', bac = /^[A-Z]{1,3}$/.test(a[4]) ? a[4] : 'C';
-    var r = { id: a[0], uid: 'p_' + a[0], tien: Math.max(1, Math.min(3, +a[1] || 1)), bt: tb, bm: Math.max(0, Math.min(9, +a[3] || 0)), bac: bac, taiSinh: Math.max(0, Math.min(9, +a[5] || 0)) };
+    var r = { id: a[0], uid: 'p_' + a[0], tien: Math.max(1, Math.min(3, +a[1] || 1)), bt: tb, bm: Math.max(0, Math.min(4294967295, +a[3] || 0)), bac: bac, taiSinh: Math.max(0, Math.min(9, +a[5] || 0)) };
     try { if (root.TTGBT && TTGBT.chuanBi) TTGBT.chuanBi(r); } catch (e) {}
     return r;
   }
@@ -297,9 +297,14 @@
     var ps = petStr(); if (ps && !(R.noPet && Date.now() < R.noPet)) d.p = ps;
     R.pubT = now; R.last = { x: ST.x, y: ST.y, m: ST.moving, d: ST.dir, f: ST.face, p: ps };
     R.pref.child(ME).set(d).catch(function (e) {
-      if ((h || d.p) && permErr(e)) {   /* luật cũ chưa có 'both' / p / h, hoặc ghi dồn quá 150ms: thử lại hạ 'both' -> 'prismatic' trước, rồi mới bỏ p (chỉ tạm 60 giây, không bỏ vĩnh viễn như trước) */
-        if (d.p && d.p.indexOf('|both|') > 0) { d.p = d.p.replace('|both|', '|prismatic|'); R.pref.child(ME).set(d).catch(function () { R.noPet = Date.now() + 60000; delete d.p; R.pref.child(ME).set(d).catch(function () {}); }); return; }
-        if (d.p) R.noPet = Date.now() + 60000; delete d.p; delete d.h; R.pref.child(ME).set(d).catch(function () {}); return; }   /* luật cũ (V8) chưa có trường p/h: bỏ đi ghi lại để vẫn thấy nhau */
+      if ((h || d.p) && permErr(e)) {   /* luật cũ chưa có 'both' / bm dài / p / h, hoặc ghi dồn <150ms: thử lần lượt (bm=0) -> (both thành prismatic) -> bỏ p tạm 60 giây (không bỏ vĩnh viễn) */
+        var cand = [], pa, bb, i0 = 0;
+        if (d.p) { pa = d.p.split('|'); if (pa[3] !== '0') { bb = pa.slice(); bb[3] = '0'; cand.push(bb.join('|')); } if (pa[2] === 'both') { bb = pa.slice(); bb[2] = 'prismatic'; bb[3] = '0'; cand.push(bb.join('|')); } }
+        (function thu() {
+          if (i0 < cand.length) { d.p = cand[i0++]; R.pref.child(ME).set(d).catch(thu); return; }
+          if (d.p) R.noPet = Date.now() + 60000; delete d.p; delete d.h; R.pref.child(ME).set(d).catch(function () {});
+        })();
+        return; }
       if (!R.bad) { R.bad = true; console.warn('[chat-doi-vung] vùng: không ghi được mapPres (chưa cập nhật RTDB_RULES_V8.json?)', e && e.message); }
     });
   }
