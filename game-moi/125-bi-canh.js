@@ -24,8 +24,10 @@ var CFG={
   anh:{
     ve:D+'bi-canh/ve-bi-canh.webp'+V,
     khung:D+'bi-canh/khung-bi-canh.webp'+V,   /* khung full màn hình (1672x941, nền trong suốt) */
-    mo:'',                          /* ảnh ngôi mộ (người dùng tự vẽ) - bước 3 */
-    hon:'',                         /* ảnh hồn ma (người dùng tự vẽ) - bước 3 */
+    /* bước 3: sprite sheet nền trong suốt (cắt từ ảnh người dùng vẽ). cot/hang = số khung. hon: 3 khung x 4 hàng (hàng 0 nhìn thẳng, 1 trái, 2 phải, 3 quay lưng). mo1: mộ trồi lên (4 khung), mo2: mộ + hồn ma lặp (4 khung). Thiếu ảnh thì map vẽ hình tạm. */
+    hon:{src:D+'bi-canh/hon-ma.webp'+V,cot:3,hang:4},
+    mo1:{src:D+'bi-canh/mo-1.webp'+V,cot:4,hang:1},
+    mo2:{src:D+'bi-canh/mo-2.webp'+V,cot:4,hang:1},
     ruong:{1:D+'bi-canh/ruong-1.webp'+V,2:D+'bi-canh/ruong-2.webp'+V,3:D+'bi-canh/ruong-3.webp'+V,4:D+'bi-canh/ruong-4.webp'+V,5:D+'bi-canh/ruong-5.webp'+V}/* cắt từ khung-nhiem-vu.webp (bậc 1-3: nâu/xanh/tím); bậc 4-5 là rương tím ĐỔI MÀU (đỏ / lục ngọc) vì chỉ có 3 kiểu rương sạch nền - muốn khác thì thay file */
   },
   /* 9 BÍ CẢNH = 9 vùng Thám hiểm, theo thứ tự cấp vùng (Tuyết Nguyên -> Thanh Lâm). Bản đồ/khu/điểm/boss lấy từ VUNG[slug] (89-tham-hiem-map.js), quái + boss từ 102-quai-vung.js.
@@ -313,8 +315,9 @@ function batDau(biId){
   run={bi:b.id,slug:b.slug,seed:seed,z:zCuaVung(b.slug),map:map,cur:null};
   ok=false;
   try{ok=!!TTGMAP.open({vung:b.slug,onTouch:onTouch,onStop:onStop,
-    bicanh:{map:map,dur:CFG.thoiGianMs,now:gioMay,anh:{ruong:CFG.anh.ruong},onEnd:ketThuc,
-      onNhat:function(c){toast('Nhặt rương bậc '+c.bac,1400);}}});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
+    bicanh:{map:map,dur:CFG.thoiGianMs,now:gioMay,anh:{ruong:CFG.anh.ruong,hon:CFG.anh.hon,mo1:CFG.anh.mo1,mo2:CFG.anh.mo2},onEnd:ketThuc,
+      onNhat:function(c){toast('Nhặt rương bậc '+c.bac,1400);},
+      onChet:function(o){toast(o.song>0?'Bạn đã gục! Thành hồn ma, đi theo xem đồng đội':'Bạn đã gục!',2400);}}});}catch(e){ok=false;try{console.error('[Bí Cảnh] mở bản đồ lỗi',e);}catch(_){}}
   if(!ok){run=null;toast('Không mở được bản đồ Bí Cảnh');return false;}
   truVe();dong();   /* trừ vé lúc vào (thắng thua đều mất vé) */
   toast('Vào Bí Cảnh '+b.ten+' · còn '+veTong()+' vé',2200);
@@ -337,7 +340,7 @@ function ketTran(thang,hoa,enemy,eb,thoat){
   try{if(typeof thoat==='function')thoat();}catch(e){}
   if(!run||!c){return;}
   run.cur=null;
-  toast(thang?('Hạ '+(c.ten||'quái')+'!'):'Thua trận…',1600);
+  if(thang)toast('Hạ '+(c.ten||'quái')+'!',1600);   /* thua: bản đồ tự báo "Bạn đã gục" (onChet) */
   try{TTGMAP.resume({bicanh:{id:c.id,kq:thang?'thang':'thua',boss:c.boss}});}catch(e){try{console.error('[Bí Cảnh] resume lỗi',e);}catch(_){}}}
 /* nút Quay lại trên bản đồ: rời giữa chừng = mất vé, không thưởng (giống rớt mạng, bước 7) */
 function onStop(){

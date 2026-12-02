@@ -1093,7 +1093,7 @@ function bcAnh(url){
   return(!o.bad&&o.img.complete&&o.img.naturalWidth)?o.img:null;}
 function buildBC(s,hb){
   var m=hb.map,now=hb.now||Date.now,bc={hb:hb,m:m,now:now,tEnd:now()+(hb.dur||600000),ended:false,ghost:false,mob:{},mobList:[],chest:{},chestList:[],
-    boss:{s:'free',by:null},gate:{open:false},nhat:0,nhatBac:[],fx:[],hudT:-1000,hud:null};
+    boss:{s:'free',by:null},gate:{open:false},nhat:0,nhatBac:[],fx:[],hudT:-1000,hud:null,mem:{me:{alive:true,ghost:false}},graves:{},endAt:null};
   (m.quai||[]).forEach(function(q){var o={id:q.id,x:q.x,y:q.y,khu:q.khu,mob:q.mob,hiem:q.hiem,canh:q.canh,s:'free',by:null,ph:Math.random()*6.283,rec:bcQuaiRec(q.mob)};bc.mob[q.id]=o;bc.mobList.push(o);});
   (m.ruong||[]).forEach(function(r){var o={id:r.id,bac:r.bac,x:r.x,y:r.y,canh:r.canh,got:false,ph:Math.random()*6.283};bc.chest[r.id]=o;bc.chestList.push(o);});
   bc.hud=el('div','position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));pointer-events:none;background:rgba(8,16,28,.78);border:1px solid rgba(255,212,92,.45);border-radius:12px;padding:6px 11px;color:#fff;font:bold 13px/1.45 sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap');
@@ -1106,12 +1106,12 @@ function bcHud(s){
   var bc=s.bc,ms=Math.max(0,bc.tEnd-bc.now()),hot=ms<60000&&Math.floor(ms/500)%2===0;
   if(s.clock-bc.hudT<250)return;bc.hudT=s.clock;
   bc.hud.textContent='⏱ '+dinhDangDem(ms)+'   🎁 '+bc.nhat+'/'+bc.chestList.length+'   ⚔ '+bcDemHa(bc)+'/'+bc.mobList.length+'\n'+
-    (bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ');
+    (bc.ghost?'👻 Bạn đã gục — chỉ đi xem, không đánh được':(bc.boss.s==='dead'?'🌀 Cổng đã mở — tiến vào!':'👹 Boss chưa hạ'));
   bc.hud.style.whiteSpace='pre';bc.hud.style.color=hot?'#ff8a7a':'#fff';}
 function endBC(s,lyDo){
   var bc=s.bc;if(!bc||bc.ended)return;
   bc.ended=true;s.keys={};joyReset(s);s.coolUntil=Infinity;
-  var kq={lyDo:lyDo,ruong:bc.nhat,tong:bc.chestList.length,bac:bc.nhatBac.slice(),quaiHa:bcDemHa(bc),quaiTong:bc.mobList.length,boss:bc.boss.s==='dead',conLai:Math.max(0,bc.tEnd-bc.now())};
+  var kq={lyDo:lyDo,ruong:bc.nhat,tong:bc.chestList.length,bac:bc.nhatBac.slice(),quaiHa:bcDemHa(bc),quaiTong:bc.mobList.length,boss:bc.boss.s==='dead',conLai:Math.max(0,bc.tEnd-bc.now()),song:!!(bc.mem.me&&bc.mem.me.alive)};
   if(bc.hb&&typeof bc.hb.onEnd==='function'){try{bc.hb.onEnd(kq);}catch(e){try{console.error('[TTGMAP] bicanh.onEnd lỗi',e);}catch(_){}}}}
 /* một lần chạm quái/boss: chiếm (free->fight) rồi báo host. Bước 6: chiếm qua Firebase transaction, thua transaction thì không gọi fireTouch. */
 function bcChiem(s,o,ev){o.s='fight';o.by='me';fireTouch(s,ev);}
@@ -1125,6 +1125,7 @@ function updateBC(s){
   if(bc.ended)return;
   bcHud(s);
   if(bc.now()>=bc.tEnd){endBC(s,'het-gio');return;}
+  if(bc.endAt!=null&&s.clock>=bc.endAt){endBC(s,'chet-het');return;}   /* cả đội đã gục: chờ mộ trồi lên xong rồi kết thúc */
   if(s.clock<s.coolUntil||s.dbg||bc.ghost)return;
   /* rương (đã mở khóa) */
   for(i=0;i<bc.chestList.length;i++){o=bc.chestList[i];if(o.got||!bcChestOpen(bc,o))continue;
@@ -1143,8 +1144,50 @@ function updateBC(s){
 function bcResume(s,k){
   var bc=s.bc,o;if(!bc||!k)return;
   if(k.boss||k.id==='boss'){bc.boss.s=(k.kq==='thang')?'dead':'free';bc.boss.by=null;}
-  else{o=bc.mob[k.id];if(o){o.s=(k.kq==='thang')?'dead':'free';o.by=null;}}
-  bcMoCong(bc);bc.hudT=-1000;}
+  else{o=bc.mob[k.id];if(o){o.s=(k.kq==='thang')?'dead':'free';o.by=null;}}   /* quái vừa hạ người chơi trở lại như mới (free, không giữ máu) */
+  bcMoCong(bc);bc.hudT=-1000;
+  if(k.kq==='thua')bcChet(s);}   /* thua / hòa = gục: mộ trồi lên + thành hồn ma */
+/* ----- CHẾT: mộ + hồn ma -----
+   bc.mem[uid] = {alive,ghost}; 'me' = máy này. Số người còn sống = 0 => sau 2,4 giây (mộ trồi lên xong) kết thúc 'chet-het' (vẫn nhận số rương đã nhặt).
+   Bước 6 (đồng bộ): người khác gục => host gọi TTGMAP.bicanhThanhVien(uid,{alive:false,ghost:true}) + TTGMAP.bicanhMo(uid,x,y,nick) để MỌI máy thấy mộ; máy này gục => hb.onChet({x,y,song}) để ghi Firebase. */
+function bcSong(bc){var n=0,k;for(k in bc.mem)if(bc.mem[k]&&bc.mem[k].alive)n++;return n;}
+function bcKiemTraHet(s){var bc=s.bc;if(bc&&!bc.ended&&bc.endAt==null&&bcSong(bc)===0)bc.endAt=s.clock+2400;}
+function bcNick(){var n='';try{n=root.TTGACC&&(typeof TTGACC.nick==='function'?TTGACC.nick():TTGACC.nick)||'';}catch(e){}return n||'Bạn';}
+function bcMoMoi(s,uid,x,y,ten){var bc=s.bc;if(!bc||bc.graves[uid])return;bc.graves[uid]={uid:uid,x:x,y:y,t0:s.clock,ten:ten||'?'};}
+function bcChet(s){
+  var bc=s.bc,me;if(!bc||bc.ended)return;
+  me=bc.mem.me;if(!me||!me.alive)return;
+  me.alive=false;me.ghost=true;bc.ghost=true;
+  bcMoMoi(s,'me',s.p.x,s.p.y,bcNick());
+  bc.hudT=-1000;
+  if(bc.hb&&typeof bc.hb.onChet==='function'){try{bc.hb.onChet({x:s.p.x,y:s.p.y,song:bcSong(bc)});}catch(e){}}
+  bcKiemTraHet(s);}
+function bicanhThanhVien(uid,info){var s=S,bc=s&&s.bc;if(!bc||uid==null)return false;var m=bc.mem[uid]||(bc.mem[uid]={alive:true,ghost:false});if(info){if(info.alive!=null)m.alive=!!info.alive;if(info.ghost!=null)m.ghost=!!info.ghost;}bcKiemTraHet(s);return true;}
+function bicanhMo(uid,x,y,ten){var s=S;if(!s||!s.bc)return false;bcMoMoi(s,uid,x,y,ten);return true;}
+function bcSheet(a){return a&&a.src?{im:bcAnh(a.src),cot:a.cot||1,hang:a.hang||1}:null;}
+function bcDrawGhost(s){
+  var p=s.p,c=s.ctx,k=CFG.nhanVat.kich,sh=bcSheet(s.bc.hb.anh&&s.bc.hb.anh.hon),t=s.clock/1000,hang,fi,cw,ch,h,w,fl=Math.sin(t*3)*4;
+  ellipse(c,p.x,p.y,k*0.2,k*0.07,'rgba(0,0,0,.22)');
+  c.save();c.globalAlpha=0.85;
+  if(sh&&sh.im){
+    hang=(p.dir==='truoc')?0:(p.dir==='sau'?3:(p.face===-1?1:2));fi=Math.floor(s.clock/180)%sh.cot;
+    cw=sh.im.naturalWidth/sh.cot;ch=sh.im.naturalHeight/sh.hang;h=k*0.78;w=h*cw/ch;
+    c.drawImage(sh.im,fi*cw,Math.min(hang,sh.hang-1)*ch,cw,ch,p.x-w/2,p.y-h-k*0.12+fl,w,h);}
+  else{c.fillStyle='#e8f3ff';c.strokeStyle='#1a2a6a';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y-k*0.45+fl,k*0.26,0,6.2832);c.fill();c.stroke();}
+  c.restore();}
+function bcDrawGrave(s,g){
+  var bc=s.bc,c=s.ctx,a=bc.hb.anh||{},m1=bcSheet(a.mo1),m2=bcSheet(a.mo2),el=(s.clock-g.t0)/1000,intro=m1?m1.cot*0.3:0,sh,fi,cw,ch,w=92,h;
+  if(m1&&m1.im&&m2&&m2.im){
+    sh=el<intro?m1:m2;fi=el<intro?Math.min(sh.cot-1,Math.floor(el/0.3)):Math.floor((el-intro)/0.28)%sh.cot;
+    cw=sh.im.naturalWidth/sh.cot;ch=sh.im.naturalHeight/sh.hang;h=w*ch/cw;
+    c.save();
+    if(el<0.35){var u=el/0.35;c.globalAlpha=u;c.translate(g.x,g.y);c.scale(1,0.5+0.5*u);c.translate(-g.x,-g.y);}   /* trồi lên */
+    c.drawImage(sh.im,fi*cw,0,cw,ch,g.x-w*0.42,g.y-h+4,w,h);c.restore();
+    txt(c,'Mộ của '+g.ten,g.x,g.y-h-4,11,'#e8f3ff');}
+  else{
+    ellipse(c,g.x,g.y,26,8,'rgba(0,0,0,.3)');c.fillStyle='#9aa3b5';c.strokeStyle='#2a3350';c.lineWidth=2;
+    c.beginPath();c.moveTo(g.x-18,g.y);c.lineTo(g.x-18,g.y-34);c.arc(g.x,g.y-34,18,Math.PI,0);c.lineTo(g.x+18,g.y);c.closePath();c.fill();c.stroke();
+    txt(c,'RIP',g.x,g.y-26,11,'#2a3350');txt(c,'Mộ của '+g.ten,g.x,g.y-62,11,'#e8f3ff');}}
 function bcDrawGate(s){
   var bc=s.bc,g=bc.m.cong,c=s.ctx,t=s.clock/1000,open=bc.gate.open,r=g.r,i,a,col=open?'255,214,92':'130,150,180',gr;
   c.save();c.translate(g.x,g.y);
@@ -1194,6 +1237,7 @@ function bcEnts(s,ents){
   bc.chestList.forEach(function(o){if(!o.got)ents.push({y:o.y,f:function(st){bcDrawChest(st,o);}});});
   bc.mobList.forEach(function(o){if(o.s!=='dead')ents.push({y:o.y,f:function(st){bcDrawMob(st,o);}});});
   if(b&&bc.boss.s!=='dead')ents.push({y:b.y,f:bcDrawBoss});
+  Object.keys(bc.graves).forEach(function(k){var g=bc.graves[k];ents.push({y:g.y,f:function(st){bcDrawGrave(st,g);}});});
   ents.push({y:1e9,f:bcDrawFx});}
 
 /* ---------- VẼ ---------- */
@@ -1460,6 +1504,7 @@ function stripFor(s){
   if(!e){e=s.strips[src]={img:new Image(),ok:false,bad:false};e.img.onload=function(){e.ok=true;};e.img.onerror=function(){e.bad=true;};e.img.src=src;}
   return(e.ok&&!e.bad)?e.img:null;}
 function drawPlayer(s){
+  if(s.bc&&s.bc.ghost){bcDrawGhost(s);return;}   /* Bí Cảnh: đã gục => hồn ma */
   var p=s.p,c=s.ctx,k=CFG.nhanVat.kich,st=stripFor(s),bob=(!st&&p.moving)?Math.abs(Math.sin(p.walk))*CFG.nhanVat.nhun:0;   /* khung đi bộ đã có nhún sẵn */
   ellipse(c,p.x,p.y,k*0.3*(1-bob*0.03),k*0.1,'rgba(0,0,0,.3)');
   c.save();c.translate(p.x,p.y-bob);c.scale((p.dir==='truoc'||p.dir==='sau')?1:p.face,1);
@@ -1549,7 +1594,7 @@ function draw(s){
     if(v.boss)ents.push({y:v.boss.y,f:drawBoss});
     if(s.than)ents.push({y:s.than.y,f:drawThan});}
   ents.push({y:s.p.y,f:drawPlayer});
-  if(s.pet)ents.push({y:s.pet.y,f:drawPet});
+  if(s.pet&&!(s.bc&&s.bc.ghost))ents.push({y:s.pet.y,f:drawPet});
   ents.sort(function(a,b){return a.y-b.y;});
   for(i=0;i<ents.length;i++)ents[i].f(s);}
 
@@ -1663,6 +1708,6 @@ try{var _w=checkCfg();if(_w.length)console.warn('[TTGMAP] cấu hình có vấn 
 
 root.TTGMAP={CFG:CFG,HIEM:HIEM,HIEM_KEYS:HIEM_KEYS,VUNG:VUNG,vung:vung,khuTai:khuTai,tungHiem:tungHiem,soDiemCan:soDiemCan,
   bossReadyAt:bossReadyAt,bossConLai:bossConLai,bossDanhXong:bossDanhXong,dinhDangDem:dinhDangDem,checkCfg:checkCfg,tungDich:tungDich,
-  findBoss:findBoss,walkFn:walkFn,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
+  findBoss:findBoss,walkFn:walkFn,bicanhThanhVien:bicanhThanhVien,bicanhMo:bicanhMo,maskEnc:maskEnc,maskDec:maskDec,copyMask:copyMask,
   open:open,pause:pause,resume:resume,close:close,active:active,debug:debug,_state:function(){return S;}};   /* _state: CHỈ để test (Playwright) */
 })(typeof window!=='undefined'?window:globalThis);
