@@ -30,13 +30,23 @@ var CFG={
     {id:'tuyet-nguyen',slug:'tuyet-nguyen',ten:'Tuyết Nguyên',
      anh:D+'map-tham-hiem-tuyet-nguyen.webp?v=2',rong:1536,cao:1024,
      cong:{x:780,y:132,r:30},       /* cổng Hang Băng sau boss (phía trên cùng, ô đi được theo mask) */
-     /* BÓNG trên bản đồ ở bảng vào cửa: 5 quái + 1 boss (id thú trong THU_MOI.zones). x,y theo đơn vị map 1536x1024, w = bề rộng theo % bản đồ */
+     /* BÓNG trên bản đồ ở bảng vào cửa: 5 quái thường + 1 boss của vùng, lấy từ 102-quai-vung.js (TTG_QUAI_MAIN, ảnh game-moi/quai/<imageFile>) theo đúng thứ tự trong vùng.
+        x,y theo đơn vị map 1536x1024 (chân bóng), w = bề rộng theo % bản đồ */
      hien:{
-       quai:[{id:'1a',x:560,y:890,w:9},{id:'1c',x:1010,y:810,w:9},{id:'1e',x:450,y:650,w:9},{id:'1g',x:990,y:500,w:9},{id:'1i',x:560,y:400,w:9}],
-       boss:{id:'1j',x:780,y:320,w:14}
+       quai:[{x:560,y:890,w:9},{x:1010,y:810,w:9},{x:450,y:650,w:9},{x:990,y:500,w:9},{x:560,y:400,w:9}],
+       boss:{x:780,y:320,w:14}
      }}
   ]
 };
+/* quái của vùng từ 102-quai-vung.js: {thuong:[5 quái], boss} (opts.quai thay thế để test Node) */
+function quaiVung(slug,tay){
+  var Q=tay||root.TTG_QUAI_MAIN,z=null,i,r={thuong:[],boss:null};
+  if(!Q||!Q.zones)return r;
+  for(i=0;i<Q.zones.length;i++)if(Q.zones[i].slug===slug){z=Q.zones[i];break;}
+  if(!z)return r;
+  z.quai.forEach(function(m){if(m.boss){if(!r.boss)r.boss=m;}else r.thuong.push(m);});
+  return r;
+}
 function bi(id){for(var i=0;i<CFG.bi.length;i++)if(CFG.bi[i].id===id)return CFG.bi[i];return null;}
 
 /* ===== RNG CÓ SEED ===== */
@@ -48,16 +58,18 @@ var HIEM=['thuong','hiem','suthi','huyenthoai'];
 function lanHiem(ti,r){var x=r()*100,i,s=0;for(i=0;i<HIEM.length;i++){s+=+ti[HIEM[i]]||0;if(x<s)return HIEM[i];}return HIEM[0];}
 
 /* ===== SINH BẢN ĐỒ TỪ SEED (hàm thuần, không vẽ) =====
-   opts.vung: dữ liệu vùng thay cho TTGMAP.VUNG[slug] (để test Node) | opts.walk(x,y): true nếu đi được (chọn chỗ quái canh) | opts.boss: {id,ten} thay findBoss.
-   Trả: {seed,bi,quai:[{id,khu,x,y,hiem,canh}],ruong:[{id,bac,khu,x,y,canh}],boss:{id,x,y,thu},cong:{x,y,r}}
+   opts.vung: dữ liệu vùng thay cho TTGMAP.VUNG[slug] (để test Node) | opts.walk(x,y): true nếu đi được (chọn chỗ quái canh) | opts.quai: dữ liệu {zones:[...]} thay TTG_QUAI_MAIN (test Node). Quái + boss lấy từ 102-quai-vung.js.
+   Trả: {seed,bi,quai:[{id,khu,x,y,mob,hiem,canh}]  (mob = id quái trong 102),ruong:[{id,bac,khu,x,y,canh}],boss:{id,x,y,thu},cong:{x,y,r}}
    quai.canh = id rương mà quái đó canh (null nếu quái tự do). ruong.canh = id quái canh nó. */
 function dungBanDo(seed,biId,opts){
   opts=opts||{};
   var b=bi(biId||'tuyet-nguyen');if(!b)return null;
   var v=opts.vung||(root.TTGMAP&&TTGMAP.VUNG&&TTGMAP.VUNG[b.slug]);if(!v)return null;
-  var r=rngSeed(seed+'|'+b.id),walk=opts.walk||function(){return true;};
+  var r=rngSeed(seed+'|'+b.id),walk=opts.walk||function(){return true;},qv=quaiVung(b.slug,opts.quai);
   var khuInfo={},k,i,j,quai=[],ruong=[],qn=0,rn=0,dung={};
   v.khu.forEach(function(kh){khuInfo[kh.id]=kh;});
+  /* quái nào đứng ở khu nào: khu k lấy ngẫu nhiên trong quái thứ k và k+1 của vùng (quái yếu ở khu đầu, mạnh dần) */
+  function chonMob(khu){var L=qv.thuong;if(!L.length)return null;var a=Math.min(khu-1,L.length-1),b2=Math.min(khu,L.length-1);return L[r()<0.5?a:b2].id;}
   function diemKhu(id){return xaoTron(v.diem[id]||[],r);}
   var pool={};v.khu.forEach(function(kh){pool[kh.id]=diemKhu(kh.id);});
   function layDiem(khu){return pool[khu].shift()||null;}
@@ -73,7 +85,7 @@ function dungBanDo(seed,biId,opts){
       if(!ok){x=p.x;y=p.y;}
       x=Math.round(Math.max(10,Math.min(v.rong-10,x)));y=Math.round(Math.max(10,Math.min(v.cao-10,y)));
       ruong.push({id:'r'+rn,bac:bac,khu:k,x:p.x,y:p.y,canh:'q'+qn});
-      quai.push({id:'q'+qn,khu:k,x:x,y:y,hiem:lanHiem(khuInfo[k].ti,r),canh:'r'+rn});
+      quai.push({id:'q'+qn,khu:k,x:x,y:y,mob:chonMob(k),hiem:lanHiem(khuInfo[k].ti,r),canh:'r'+rn});
     }}
   /* 2) quái tự do: chia 4 khu theo tỉ lệ, đặt ở các điểm còn lại */
   var tu=Math.max(0,tong-quai.length),dem=[],tl=CFG.tiLeKhuQuai,s=0,kid;
@@ -81,12 +93,12 @@ function dungBanDo(seed,biId,opts){
   for(i=0;s<tu&&i<1000;i++){var t=i%dem.length;dem[t]++;s++;}
   v.khu.forEach(function(kh,idx){
     var c=dem[idx],m;
-    for(m=0;m<c;m++){p=layDiem(kh.id);if(!p)break;qn++;quai.push({id:'q'+qn,khu:kh.id,x:p.x,y:p.y,hiem:lanHiem(kh.ti,r),canh:null});}
+    for(m=0;m<c;m++){p=layDiem(kh.id);if(!p)break;qn++;quai.push({id:'q'+qn,khu:kh.id,x:p.x,y:p.y,mob:chonMob(kh.id),hiem:lanHiem(kh.ti,r),canh:null});}
   });
   /* 3) boss + cổng */
-  var bo=opts.boss||(root.TTGMAP&&TTGMAP.findBoss&&TTGMAP.findBoss(b.slug))||null;
+  var bo=qv.boss;
   return {seed:String(seed),bi:b.id,quai:quai,ruong:ruong,
-    boss:{id:bo&&bo.id!=null?bo.id:null,ten:bo&&bo.ten||v.boss.ten,x:v.boss.x,y:v.boss.y,khu:v.khu[v.khu.length-1].id},
+    boss:{id:bo?bo.id:null,ten:bo?bo.ten:v.boss.ten,x:v.boss.x,y:v.boss.y,khu:v.khu[v.khu.length-1].id},
     cong:{x:b.cong.x,y:b.cong.y,r:b.cong.r}};
 }
 
@@ -108,16 +120,18 @@ function truVe(){nap();lamMoi();if(veTong()<=0)return false;if(S.free>0)S.free--
 /* ===== TIỆN ÍCH GIAO DIỆN ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function toast(t,ms){if(root.TTGTBAO&&TTGTBAO.toast)TTGTBAO.toast(t,ms||2200);else console.log('[Bí Cảnh]',t);}
-var CROP={};
-/* bóng thú: vẽ thú bằng THU_MOI.draw, cắt sát viền, tô màu tối + dấu ? (như Đồ Giám). Trả canvas hoặc null nếu ảnh chưa nạp xong */
-function bongThu(id){
-  if(CROP[id])return CROP[id];
-  if(!root.THU_MOI||!THU_MOI.draw)return null;
-  var t=document.createElement('canvas');t.width=t.height=192;var g=t.getContext('2d'),ok=false;
-  try{ok=THU_MOI.draw(g,id,1,96,192,192,false,null);}catch(e){ok=false;}
-  if(!ok)return null;
-  var d=g.getImageData(0,0,192,192).data,x0=192,y0=192,x1=-1,y1=-1,x,y;
-  for(y=0;y<192;y++)for(x=0;x<192;x++)if(d[(y*192+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+var CROP={},IMG={};
+/* bóng quái: nạp ảnh game-moi/quai/<imageFile>, cắt sát viền, tô màu tối + dấu ? (như Đồ Giám). Trả canvas hoặc null nếu ảnh chưa nạp xong (nạp xong sẽ vẽ lại) */
+function bongThu(m){
+  if(!m||!m.imageFile)return null;
+  var k=m.imageFile;if(CROP[k])return CROP[k];
+  var im=IMG[k];
+  if(!im){im=IMG[k]=new Image();im.onload=function(){if(isO)veBong();};im.onerror=function(){im._loi=1;};im.src=D+'quai/'+k;}
+  if(!(im.complete&&im.naturalWidth))return null;
+  var W=im.naturalWidth,H=im.naturalHeight,t=document.createElement('canvas');t.width=W;t.height=H;var g=t.getContext('2d');
+  g.drawImage(im,0,0);
+  var d=g.getImageData(0,0,W,H).data,x0=W,y0=H,x1=-1,y1=-1,x,y;
+  for(y=0;y<H;y++)for(x=0;x<W;x++)if(d[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<0)return null;
   var w=x1-x0+1,h=y1-y0+1,c=document.createElement('canvas');c.width=w;c.height=h;var g2=c.getContext('2d');
   g2.drawImage(t,x0,y0,w,h,0,0,w,h);g2.globalCompositeOperation='source-in';g2.fillStyle='#050b2c';g2.fillRect(0,0,w,h);
@@ -125,7 +139,7 @@ function bongThu(id){
   var px=Math.max(16,Math.round(Math.min(w,h)*.55));
   g2.font='bold '+px+'px "Noto Serif",Georgia,serif';g2.textAlign='center';g2.textBaseline='middle';g2.lineJoin='round';g2.lineWidth=Math.max(3,px*.14);
   g2.strokeStyle='rgba(4,10,50,.9)';g2.strokeText('?',w/2,h*.55);g2.fillStyle='rgba(170,200,255,.95)';g2.fillText('?',w/2,h*.55);
-  return CROP[id]=c;
+  return CROP[k]=c;
 }
 /* bóng tạm (chưa nạp được ảnh thú): hình bầu dục tối + ? */
 function bongTam(){
@@ -194,17 +208,18 @@ function ve_cap(){
 }
 function veBong(){
   if(!cur||!E.map)return;
-  var h=cur.hien,all=h.quai.map(function(q){return {q:q,boss:false};}).concat([{q:h.boss,boss:true}]);
-  var dangCho=0;
+  var h=cur.hien,qv=quaiVung(cur.slug),dangCho=0,i,
+      all=h.quai.map(function(q,j){return {m:qv.thuong[j]||null};}).concat([{m:qv.boss}]);
   all.forEach(function(o,idx){
     var el=E.map.querySelector('[data-b="'+idx+'"]');
     if(!el)return;
-    var cv=el.querySelector('canvas'),b=bongThu(o.q.id);
-    if(b){cv.width=b.width;cv.height=b.height;cv.getContext('2d').clearRect(0,0,b.width,b.height);cv.getContext('2d').drawImage(b,0,0);el.setAttribute('data-ok','1');}
-    else{var t=bongTam();cv.width=t.width;cv.height=t.height;cv.getContext('2d').clearRect(0,0,t.width,t.height);cv.getContext('2d').drawImage(t,0,0);dangCho++;}
+    var cv=el.querySelector('canvas'),b=bongThu(o.m),src=b||bongTam(),g=cv.getContext('2d');
+    if(!b&&!(o.m&&IMG[o.m.imageFile]&&IMG[o.m.imageFile]._loi))dangCho++;
+    cv.width=src.width;cv.height=src.height;g.clearRect(0,0,src.width,src.height);g.drawImage(src,0,0);
+    if(b)el.setAttribute('data-ok','1');
   });
   clearTimeout(retryT);
-  if(dangCho&&isO)retryT=setTimeout(function(){if(isO)veBong();},600);   /* ảnh thú nạp xong sẽ thay bóng tạm bằng bóng thật (tối đa vài lần nhờ isO) */
+  if(dangCho&&isO)retryT=setTimeout(function(){if(isO)veBong();},800);   /* ảnh chưa nạp xong: giữ bóng tạm rồi vẽ lại */
 }
 function mo(biId){
   dung();cur=bi(biId||CFG.bi[0].id);if(!cur)return;

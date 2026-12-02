@@ -49,4 +49,4 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'124-diem-danh.js?v=3';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 125-bi-canh.js (02/12/2026): BÍ CẢNH (phó bản tổ đội) - bước 1: khung dữ liệu + vé + bảng vào cửa. Nạp SAU 124 (async=false giữ đúng thứ tự). */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'125-bi-canh.js?v=1';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'125-bi-canh.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();
