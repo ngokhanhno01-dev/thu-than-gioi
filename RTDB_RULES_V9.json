@@ -471,7 +471,7 @@
             ".validate": "newData.isNumber()"
           },
           "p": {
-            ".validate": "newData.isString() && newData.val().length <= 90 && newData.val().matches(/^[A-Za-z0-9_-]{1,40}[|][1-3][|](shiny|prismatic)?[|][0-9][|][A-Z]{1,3}[|][0-9]$/)"
+            ".validate": "newData.isString() && newData.val().length <= 90 && newData.val().matches(/^[A-Za-z0-9_-]{1,40}[|][1-3][|](shiny|prismatic|both)?[|][0-9][|][A-Z]{1,3}[|][0-9]$/)"
           },
           "$other": {
             ".validate": false
