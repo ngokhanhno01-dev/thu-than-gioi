@@ -6,7 +6,7 @@
    - Ngôn ngữ: mũi tên đổi (khóa ttg_moi_lang: vi|en). Hiện CHỈ có tiếng Việt; English lưu lựa chọn nhưng chữ game chưa dịch.
    - Đồ họa: Cao = chế độ HD (như nút test "Khung HD"), Thấp = tắt HD (nhẹ máy). Gọi window.TTGSET_HD trong index.html.
    API: TTGSET.open() | close() | sfxVol() | lang() | hd()
-   Vị trí nút: TTGNV.cfg.bo['cai-dat'] trong 52-nut-vuong.js. CHƯA CHẠY THỬ trong game (chỉ kiểm cú pháp). */
+   Vị trí nút: thanh nhỏ #ttg-luu-bar cạnh vòng EXP (cạnh nút Tài khoản, 86b-luu-dam-may.js); cỡ = NUT_TL. CHƯA CHẠY THỬ trong game (chỉ kiểm cú pháp). */
 (function () {
   'use strict';
   if (window.TTGSET) return;
@@ -148,6 +148,21 @@
 
   window.TTGSET = { open: open, close: close, sfxVol: function () { return sfx; }, lang: function () { return lang; }, hd: hd };
 
-  /* ---------- icon ở thanh nút ---------- */
-  try { if (window.TTGNV && TTGNV.add) TTGNV.add({ id: 'cai-dat', ten: 'Cài đặt', image: D + 'icon/cai-dat.webp?v=1', onTap: open }); } catch (e) {}
+  /* ---------- icon Cài đặt: nằm trong #ttg-luu-bar (86b-luu-dam-may.js), ngay BÊN TRÁI nút Tài khoản cạnh vòng EXP; nhỏ hơn nút Tài khoản ---------- */
+  var NUT_TL = 0.78;   /* cỡ nút so với nút Tài khoản (var(--sz)); muốn nhỏ/to hơn thì sửa số này */
+  function ganNut() {
+    var bar = document.getElementById('ttg-luu-bar');
+    if (!bar) return false;
+    if (document.getElementById('ttg-cd-btn')) return true;
+    if (!document.getElementById('ttg-cd-css')) {
+      var st = document.createElement('style'); st.id = 'ttg-cd-css';
+      st.textContent = '#ttg-luu-bar #ttg-cd-btn{width:calc(var(--sz,36px)*' + NUT_TL + ');height:calc(var(--sz,36px)*' + NUT_TL + ')}';
+      document.head.appendChild(st);
+    }
+    var b = document.createElement('button'); b.id = 'ttg-cd-btn'; b.className = 'ib'; b.type = 'button'; b.title = 'Cài đặt'; b.setAttribute('aria-label', 'Cài đặt');
+    b.innerHTML = '<img alt="Cài đặt" src="' + D + 'icon/cai-dat.webp?v=1">';
+    b.onclick = open; bar.appendChild(b);   /* row-reverse: nút thêm sau nằm tiếp về bên trái nút Tài khoản */
+    return true;
+  }
+  try { var tries = 0, iv = setInterval(function () { if (ganNut() || ++tries > 600) clearInterval(iv); }, 500); ganNut(); } catch (e) {}
 })();
