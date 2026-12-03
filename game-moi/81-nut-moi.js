@@ -59,4 +59,4 @@ FN.forEach(function(f){var o={id:f[0],ten:f[1],onTap:soon(f[1])};if(f[0]==='cua-
 (function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'128-to-doi.js?v=5';s.async=false;document.head.appendChild(s);}catch(e){}})();
 
 /* 129-ban-be.js (03/12/2026): BẠN BÈ (icon cạnh icon Đội, bảng 3 tab: Danh sách / Kết bạn / Lời mời; mời bạn vào Tổ đội). Nạp SAU 128. */
-(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'129-ban-be.js?v=2';s.async=false;document.head.appendChild(s);}catch(e){}})();
+(function(){try{var cs=document.currentScript,s=document.createElement('script');s.src=(cs&&cs.src?cs.src.replace(/[^\/?#]*([?#].*)?$/,''):'game-moi/')+'129-ban-be.js?v=3';s.async=false;document.head.appendChild(s);}catch(e){}})();

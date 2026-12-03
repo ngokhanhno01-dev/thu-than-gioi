@@ -3,16 +3,18 @@
      Ảnh: game-moi/ban-be/ (khung, tab-sang, tab-toi, hang, btn-chat, btn-moi, btn-xoa, nut-dong, icon). Chữ "BẠN BÈ" + mọi chữ viết bằng code. Toạ độ tính theo ảnh khung 1075x870 (SLOT/hằng số bên dưới).
    LUẬT: tối đa CFGB.toiDa bạn (50). Kết bạn = gửi lời mời, bên kia bấm Nhận mới thành bạn (2 chiều). Xóa bạn xóa cả 2 phía. Chấm xanh = đang online (presence/{uid} có sẵn của 86c-online-chat.js), xám = Offline.
    TÌM NGƯỜI: gõ ID (6-9 chữ số) hoặc biệt danh chính xác. ID số ngắn do game tự cấp lần đầu vào game (friendId/{id} -> {u,n,av}; friendIdOf/{uid} -> id). Tìm biệt danh dùng Firestore nicks/{nickKey} có sẵn.
-   NÚT TRÊN HÀNG BẠN: chat (bản sau: chat riêng) | Mời (chỉ khi bạn đang online: mời vào Tổ đội qua TTGTODOI.moiBan) | thùng rác (xóa bạn).
+   NÚT TRÊN HÀNG BẠN: chat (chat riêng, xem CHAT bên dưới) | Mời (chỉ khi bạn đang online: mời vào Tổ đội qua TTGTODOI.moiBan) | thùng rác (xóa bạn).
    FIREBASE (luật trong RTDB_RULES_V9.json: friends, friendReq, friendId, friendIdOf): friends/{uid}/{fuid}={n,av,t} | friendReq/{đến}/{từ}={n,av,t} | friendId/{id}={u,n,av,t} | friendIdOf/{uid}=id.
      Nhận lời mời = 1 lệnh update nguyên tử: friends/{mình}/{từ}, friends/{từ}/{mình}, xóa friendReq/{mình}/{từ}. Chưa dán luật mới thì chỉ mất tính năng bạn bè (console.warn + thông báo rõ).
+   CHAT RIÊNG (bước 2): hộp thư friendMsg/{người nhận}/{mid} = {from,n,x(chữ <=120),ts}; chỉ gửi được cho người đang là bạn (luật kiểm friends/{nhận}/{mình}). Người nhận nghe hộp thư của mình, lưu vào máy
+     (localStorage ttg_bbchat_v1_{uid}, tối đa 30 tin/bạn, KHÔNG đồng bộ đám mây) rồi XÓA khỏi hộp thư => bạn offline vẫn nhận được khi online lại. Tin chưa đọc: số đỏ trên nút chat + trên icon Bạn bè + thông báo nổi.
    Ảnh đại diện = đầu nhân vật cắt từ ảnh chọn nhân vật (av = "giới|skin"). API: TTGBANBE.open() | .close() | .soLoiMoi() | .danhSach() | .CFG */
 (function(root){
 'use strict';
 if(root.TTGBANBE)return;
 var CFGB={dir:'game-moi/ban-be/',toiDa:50,nutTl:1,thuMuc:'game-moi/nhan-vat/'};
 var FW=1075,FH=870;                 /* kích thước ảnh khung */
-var ME=null,DB=null,OFF=0,FR={},REQ={},PRES={},PL={},FRL=false,REQL=false,MYID='',TAB=0,RES=null,RESMSG='',CSSOK=false,ov=null,fr=null,E={},open_=false,LISTEN=null,CLAIMING=false;
+var ME=null,DB=null,OFF=0,FR={},REQ={},PRES={},PL={},FRL=false,REQL=false,MYID='',TAB=0,RES=null,RESMSG='',CSSOK=false,ov=null,fr=null,E={},open_=false,LISTEN=null,CLAIMING=false,CH={},UN={},CHW=null,MSGR=null,MSGC=null,LASTT={},CHLOAD=false;
 
 function $(i){return document.getElementById(i);}
 function noop(){}
@@ -50,12 +52,14 @@ function fb(){
 setInterval(function(){fb();},4000);
 function don(){
   try{if(LISTEN){LISTEN.f.off('value',LISTEN.fc);LISTEN.r.off('value',LISTEN.rc);}}catch(e){}
+  try{if(MSGR&&MSGC)MSGR.off('child_added',MSGC);}catch(e){}MSGR=null;MSGC=null;
   LISTEN=null;Object.keys(PL).forEach(function(u){try{PL[u].off();}catch(e){}});PL={};
-  FR={};REQ={};PRES={};FRL=false;REQL=false;MYID='';ME=null;DB=null;ve();huy_();}
+  FR={};REQ={};PRES={};FRL=false;REQL=false;MYID='';CH={};UN={};CHW=null;CHLOAD=false;ME=null;DB=null;ve();huy_();}
 function nghe(){
   var f=DB.ref('friends/'+ME),r=DB.ref('friendReq/'+ME);
   var fc=function(sn){onFr(sn.val()||{});},rc=function(sn){onReq(sn.val()||{});},er=function(e){console.warn('[Bạn bè] không nghe được (luật RTDB chưa dán?):',e&&e.message);};
-  f.on('value',fc,er);r.on('value',rc,er);LISTEN={f:f,r:r,fc:fc,rc:rc};}
+  f.on('value',fc,er);r.on('value',rc,er);LISTEN={f:f,r:r,fc:fc,rc:rc};
+  chLoad();MSGR=DB.ref('friendMsg/'+ME);MSGC=onMsg;MSGR.on('child_added',onMsg,er);}
 function onFr(v){
   var u,moi=[];
   if(FRL)for(u in v)if(!FR[u])moi.push(v[u]&&v[u].n||'Người chơi');
@@ -110,11 +114,48 @@ function xoaBan(f){
 function moiDoi(f){
   if(!PRES[f]){toast('Bạn này đang offline',1800);return;}
   if(root.TTGTODOI&&TTGTODOI.moiBan)TTGTODOI.moiBan(f);else toast('Tổ đội chưa sẵn sàng',1800);}
-function chat(f){toast('Chat riêng với bạn bè sẽ có ở bản sau',2200);}
 function sao(){
   if(!MYID)return;
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(MYID).then(function(){toast('Đã sao chép ID '+MYID,1600);}).catch(function(){toast('ID của bạn: '+MYID,2600);});return;}}catch(e){}
   toast('ID của bạn: '+MYID,2600);}
+
+/* ---------- chat riêng ---------- */
+var CHKEY='ttg_bbchat_v1',CHMAX=30,CHDAY=7*864e5;
+function chLoad(){if(CHLOAD)return;CHLOAD=true;try{var o=JSON.parse(localStorage.getItem(CHKEY+'_'+ME)||'null');if(o&&typeof o==='object'){CH=o.h&&typeof o.h==='object'?o.h:{};UN=o.u&&typeof o.u==='object'?o.u:{};}}catch(e){CH={};UN={};}}
+function chSave(){try{localStorage.setItem(CHKEY+'_'+ME,JSON.stringify({h:CH,u:UN}));}catch(e){}}
+function chAdd(f,m,x,ts){var a=CH[f]||(CH[f]=[]);a.push({m:m,x:x,ts:ts});while(a.length>CHMAX)a.shift();}
+function onMsg(sn){
+  var v=sn.val(),f;try{sn.ref.remove().catch(noop);}catch(e){}
+  if(!v||typeof v.from!=='string'||typeof v.x!=='string')return;
+  f=v.from;
+  if(!FRL){setTimeout(function(){xuLyMsg(v);},700);return;}   /* chưa biết danh sách bạn: đợi chút (tin đã bị xóa khỏi hộp thư nên giữ lại trong bộ nhớ) */
+  xuLyMsg(v);}
+function xuLyMsg(v){
+  var f=v.from;
+  if(!FR[f])return;                                           /* không còn là bạn: bỏ */
+  var ts=+v.ts||Date.now();if(Date.now()-ts>CHDAY)return;
+  chAdd(f,0,String(v.x).slice(0,120),ts);
+  if(open_&&CHW===f){UN[f]=0;}
+  else{UN[f]=(UN[f]||0)+1;var nw=Date.now();if(!LASTT[f]||nw-LASTT[f]>8000){LASTT[f]=nw;toast((FR[f].n||'Bạn')+': '+String(v.x).slice(0,40),2600);}}
+  chSave();ve();}
+function guiChat(f,text){
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,120);
+  if(!text)return false;
+  if(!fb()||!FR[f])return false;
+  var nw=Date.now();if(LASTT._s&&nw-LASTT._s<700){toast('Gửi chậm lại một chút nhé',1200);return false;}LASTT._s=nw;
+  DB.ref('friendMsg/'+f).push({from:ME,n:myName(),x:text,ts:SV()}).catch(function(e){loi('gửi tin nhắn',e);});
+  chAdd(f,1,text,Date.now()+OFF);chSave();ve();return true;}
+function soChuaDoc(){var n=0,k;for(k in UN)if(FR[k])n+=(+UN[k]||0);return n;}
+function chat(f){
+  if(!FR[f])return;CHW=f;UN[f]=0;chSave();
+  E.ls.scrollTop=0;ve();setTimeout(function(){try{E.chin.focus();}catch(e){}},50);}
+function thoatChat(){CHW=null;try{E.chin.value='';}catch(e){}setTab(0);}
+function chatHtml(f){
+  var a=CH[f]||[],h='',i,m,t,d;
+  if(!a.length)return '<div class="bb-empty" style="padding-top:calc(var(--u)*70)">Chưa có tin nhắn.<br>Hãy gửi lời chào đầu tiên! 👋</div>';
+  for(i=0;i<a.length;i++){m=a[i];d=new Date(m.ts);t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    h+='<div class="bb-bb '+(m.m?'me':'ot')+'"><div><span>'+esc(m.x)+'</span><small>'+t+'</small></div></div>';}
+  return h;}
 
 /* ---------- tìm người ---------- */
 function tim(){
@@ -181,6 +222,11 @@ function css(){
   '.bb-ic{position:relative;width:'+px(86)+';height:'+px(74)+';padding:0;border:0;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;cursor:pointer;image-rendering:pixelated}.bb-ic:active{filter:brightness(1.25);transform:scale('+'.94)}'+
   '.bb-ic.chat{background-image:url('+D+'btn-chat.webp?v=1)}.bb-ic.moi{background-image:url('+D+'btn-moi.webp?v=1)}.bb-ic.xoa{background-image:url('+D+'btn-xoa.webp?v=1)}'+
   '.bb-ic.moi span{position:absolute;left:0;right:0;bottom:'+px(2)+';text-align:center;font-weight:900;font-size:'+px(20)+';color:#fff;text-shadow:0 0 '+px(3)+' #5a2d00,0 '+px(2)+' 0 #5a2d00}'+
+  '.bb-bb{display:flex;margin:0 0 '+px(8)+';padding:0 '+px(8)+'}.bb-bb.me{justify-content:flex-end}.bb-bb>div{max-width:78%;padding:'+px(8)+' '+px(14)+';border-radius:'+px(14)+';font-size:'+px(26)+';font-weight:600;line-height:1.25;word-break:break-word;color:#fff}'+
+  '.bb-bb.ot>div{background:#0f2160;border:'+px(3)+' solid #2f56b8}.bb-bb.me>div{background:#8a5a0e;border:'+px(3)+' solid #f2c230;color:#fff7dc}'+
+  '.bb-bb small{display:block;font-size:'+px(16)+';font-weight:600;opacity:.65;text-align:right;margin-top:'+px(2)+'}'+
+  '.bb-hd{display:flex;align-items:center;gap:'+px(12)+';padding:0 '+px(10)+';background:#050c33;border:'+px(4)+' solid #f2c230;border-radius:'+px(12)+';color:#fff;font-weight:800;font-size:'+px(30)+'}.bb-hd .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bb-hd .bb-dot{position:static;flex:none}'+
+  '.bb-ic .un{position:absolute;right:'+px(-4)+';top:'+px(-6)+';min-width:'+px(26)+';height:'+px(26)+';padding:0 '+px(6)+';border-radius:'+px(13)+';background:#e0282e;border:'+px(3)+' solid #fff;color:#fff;font-size:'+px(17)+';line-height:'+px(20)+';text-align:center;box-sizing:border-box;font-weight:800}'+
   '.bb-empty{padding:'+px(26)+' '+px(20)+';text-align:center;color:#8fa0d8;font-size:'+px(26)+';font-weight:600;line-height:1.35}'+
   '.bb-ft{display:flex;align-items:center;justify-content:space-between;gap:'+px(10)+';color:#9fb0e6;font-size:'+px(21)+';font-weight:700;padding:0 '+px(4)+';white-space:nowrap}'+
   '.bb-ft span{display:flex;align-items:center;white-space:nowrap;gap:'+px(5)+'}.bb-ft b{color:#ffd75a;letter-spacing:'+px(1)+'}.bb-ft button{height:'+px(36)+';font-size:'+px(19)+';min-width:'+px(92)+';padding:0 '+px(8)+';margin-left:'+px(6)+'}';
@@ -205,8 +251,16 @@ function build(){
   E.go=mk('button','bb-btn',752,340,194,54);E.go.type='button';E.go.textContent='Tìm';
   E.ls=mk('div','bb-ls',135,404,812,298);
   E.ft=mk('div','bb-ft',262,708,560,40);
+  E.chhd=mk('div','bb-hd',135,266,812,62);E.chhd.style.display='none';
+  E.chls=mk('div','bb-ls',135,336,812,302);E.chls.style.display='none';
+  E.chinw=mk('div','bb-in',135,646,606,54);E.chinw.style.display='none';E.chinw.innerHTML='<input type="text" maxlength="120" placeholder="Nhập tin nhắn…" autocomplete="off" spellcheck="false">';E.chin=E.chinw.querySelector('input');
+  E.chgo=mk('button','bb-btn',752,646,194,54);E.chgo.type='button';E.chgo.textContent='Gửi';E.chgo.style.display='none';
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){if(ev.target===ov)close();});
+  E.chhd.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-a="back"]'))thoatChat();});
+  var send=function(){if(CHW&&guiChat(CHW,E.chin.value)){E.chin.value='';}};
+  E.chgo.addEventListener('click',function(){send();});
+  E.chin.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();send();}});
   E.x.addEventListener('click',function(ev){ev.stopPropagation();close();});
   E.tab.forEach(function(d){d.addEventListener('click',function(){setTab(+d.getAttribute('data-tab'));});});
   E.go.addEventListener('click',tim);
@@ -233,9 +287,25 @@ function setTab(i){
 function avHtml(av){return av!==undefined?'<div class="bb-av" style="background-image:url('+esc(avUrl(av))+')"></div>':'<div class="bb-av q">?</div>';}
 function rowHtml(inner,cls){return '<div class="bb-row'+(cls?' '+cls:'')+'">'+inner+'</div>';}
 function ve(){   /* vẽ lại (an toàn khi bảng chưa mở: chỉ cập nhật chấm đỏ ở icon) */
-  var n=soLoiMoi(),f=$('bb-fab');
+  var n=soLoiMoi()+soChuaDoc(),f=$('bb-fab');
   if(f){f.classList.toggle('co',n>0);var c=f.querySelector('i');if(c)c.textContent=String(n>9?'9+':n);}
   if(!ov||!open_)return;
+  n=soLoiMoi();
+  if(CHW&&!FR[CHW])CHW=null;   /* bạn đã bị xóa khi đang chat */
+  var inChat=!!CHW;
+  E.tab.forEach(function(d){d.style.display=inChat?'none':'';});
+  E.in.style.display=E.go.style.display=inChat?'none':(TAB===2?'none':'flex');
+  E.ls.style.display=inChat?'none':'';
+  E.chhd.style.display=inChat?'flex':'none';E.chls.style.display=inChat?'block':'none';E.chinw.style.display=inChat?'flex':'none';E.chgo.style.display=inChat?'flex':'none';
+  if(inChat){
+    var p=FR[CHW],on=!!PRES[CHW];
+    var hh='<button type="button" class="bb-btn sm" data-a="back">‹ Quay lại</button><div class="bb-dot'+(on?'':' off')+'"></div><div class="nm">'+esc(String(p.n||'Bạn').slice(0,20))+(on?'':' <small style="font-weight:600;font-size:calc(var(--u)*21);color:#8fa0d8">Offline</small>')+'</div>';
+    if(E.chhd._h!==hh){E.chhd.innerHTML=hh;E.chhd._h=hh;}
+    var bh=chatHtml(CHW);if(E.chls._h!==bh){var near=E.chls._h===undefined||E.chls.scrollHeight-E.chls.scrollTop-E.chls.clientHeight<80;E.chls.innerHTML=bh;E.chls._h=bh;if(near)E.chls.scrollTop=E.chls.scrollHeight;}
+    if(UN[CHW]){UN[CHW]=0;chSave();}
+    var on2=Object.keys(FR).filter(function(u){return PRES[u];}).length,ft2='<span>Bạn bè <b>'+soBan()+'/'+CFGB.toiDa+'</b> · online <b>'+on2+'</b></span>';
+    if(E.ft._h!==ft2){E.ft.innerHTML=ft2;E.ft._h=ft2;}
+    return;}
   E.tab.forEach(function(d,i){d.classList.toggle('on',i===TAB);});
   E.tab[2].b.textContent=n>9?'9+':String(n);E.tab[2].b.classList.toggle('on',n>0);
   var h='',us,q;
@@ -245,7 +315,9 @@ function ve(){   /* vẽ lại (an toàn khi bảng chưa mở: chỉ cập nh�
     if(!us.length)h='<div class="bb-empty">'+(soBan()?'Không có bạn nào khớp':'Bạn chưa có bạn bè.<br>Qua tab <b>Kết bạn</b> để tìm người chơi bằng ID hoặc biệt danh.')+'</div>';
     us.forEach(function(u){
       var p=FR[u],on=!!PRES[u],a='';
-      a=on?'<button type="button" class="bb-ic chat" data-a="chat" data-u="'+esc(u)+'" aria-label="Chat"></button><button type="button" class="bb-ic moi" data-a="moi" data-u="'+esc(u)+'" aria-label="Mời vào tổ đội"><span>Mời</span></button>':'';
+      var un=+UN[u]||0;
+      a=(on||un)?'<button type="button" class="bb-ic chat" data-a="chat" data-u="'+esc(u)+'" aria-label="Chat">'+(un?'<b class="un">'+(un>9?'9+':un)+'</b>':'')+'</button>':'';
+      a+=on?'<button type="button" class="bb-ic moi" data-a="moi" data-u="'+esc(u)+'" aria-label="Mời vào tổ đội"><span>Mời</span></button>':'';
       a+='<button type="button" class="bb-ic xoa" data-a="xoa" data-u="'+esc(u)+'" aria-label="Xóa bạn"></button>';
       h+=rowHtml(avHtml(p.av||'')+'<div class="bb-dot'+(on?'':' off')+'"></div><div class="bb-nm"><span>'+esc(String(p.n||'Người chơi').slice(0,20))+'</span>'+(on?'':'<small>Offline</small>')+'</div><div class="bb-acts">'+a+'</div>',on?'':'off');});
   }else if(TAB===1){
@@ -272,7 +344,7 @@ function mo(){
   build();fb();
   open_=true;ov.classList.add('on');unit();requestAnimationFrame(unit);
   setTab(TAB===2&&!soLoiMoi()?0:TAB);}
-function close(){if(!ov)return;ov.classList.remove('on');open_=false;try{E.inp.blur();}catch(e){}}
+function close(){if(!ov)return;ov.classList.remove('on');open_=false;CHW=null;try{E.inp.blur();}catch(e){}}
 
 /* ---------- icon trong thanh nút (cạnh icon Đội) ---------- */
 function mkFab(){

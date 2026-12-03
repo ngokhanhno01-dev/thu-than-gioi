@@ -817,6 +817,30 @@
         ".write": "auth != null && auth.uid === $uid && !data.exists() && !root.child('banned').child(auth.uid).exists()",
         ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6,9}$/)"
       }
+    },
+    "friendMsg": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$mid": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((newData.exists() && newData.child('from').val() === auth.uid && root.child('friends').child($to).child(auth.uid).exists()) || (!newData.exists() && auth.uid === $to))",
+          ".validate": "newData.hasChildren(['from','x','ts'])",
+          "from": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "x": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "ts": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
