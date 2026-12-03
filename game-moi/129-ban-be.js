@@ -178,12 +178,12 @@ function css(){
   '.bb-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bb-nm small{font-weight:600;font-size:'+px(21)+';color:#8fa0d8;text-shadow:none}'+
   '.bb-row.off .bb-nm span:first-child{color:#aab4d8}'+
   '.bb-acts{right:'+px(4)+';top:0;bottom:0;display:flex;align-items:center;gap:'+px(8)+'}'+
-  '.bb-ic{position:relative;width:'+px(86)+';height:'+px(74)+';padding:0;border:0;background-size:100% 100%;background-repeat:no-repeat;cursor:pointer;image-rendering:pixelated}.bb-ic:active{filter:brightness(1.25);transform:scale('+'.94)}'+
+  '.bb-ic{position:relative;width:'+px(86)+';height:'+px(74)+';padding:0;border:0;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;cursor:pointer;image-rendering:pixelated}.bb-ic:active{filter:brightness(1.25);transform:scale('+'.94)}'+
   '.bb-ic.chat{background-image:url('+D+'btn-chat.webp?v=1)}.bb-ic.moi{background-image:url('+D+'btn-moi.webp?v=1)}.bb-ic.xoa{background-image:url('+D+'btn-xoa.webp?v=1)}'+
   '.bb-ic.moi span{position:absolute;left:0;right:0;bottom:'+px(2)+';text-align:center;font-weight:900;font-size:'+px(20)+';color:#fff;text-shadow:0 0 '+px(3)+' #5a2d00,0 '+px(2)+' 0 #5a2d00}'+
   '.bb-empty{padding:'+px(26)+' '+px(20)+';text-align:center;color:#8fa0d8;font-size:'+px(26)+';font-weight:600;line-height:1.35}'+
-  '.bb-ft{display:flex;align-items:center;justify-content:space-between;gap:'+px(10)+';color:#9fb0e6;font-size:'+px(23)+';font-weight:700;padding:0 '+px(6)+'}'+
-  '.bb-ft b{color:#ffd75a;letter-spacing:'+px(1)+'}.bb-ft button{height:'+px(40)+';font-size:'+px(20)+';min-width:'+px(96)+'}';
+  '.bb-ft{display:flex;align-items:center;justify-content:space-between;gap:'+px(10)+';color:#9fb0e6;font-size:'+px(21)+';font-weight:700;padding:0 '+px(4)+';white-space:nowrap}'+
+  '.bb-ft span{display:flex;align-items:center;white-space:nowrap;gap:'+px(5)+'}.bb-ft b{color:#ffd75a;letter-spacing:'+px(1)+'}.bb-ft button{height:'+px(36)+';font-size:'+px(19)+';min-width:'+px(92)+';padding:0 '+px(8)+';margin-left:'+px(6)+'}';
   document.head.appendChild(s);
   try{['khung','tab-sang','tab-toi','hang','btn-chat','btn-moi','btn-xoa','nut-dong','icon'].forEach(function(n){new Image().src=D+n+'.webp?v=1';});}catch(e){}}
 
@@ -203,8 +203,8 @@ function build(){
   E.in=mk('div','bb-in',135,340,606,54);E.in.innerHTML='<span>🔍</span><input type="text" maxlength="24" placeholder="Nhập tên hoặc ID..." autocomplete="off" autocapitalize="off" spellcheck="false">';
   E.inp=E.in.querySelector('input');
   E.go=mk('button','bb-btn',752,340,194,54);E.go.type='button';E.go.textContent='Tìm';
-  E.ls=mk('div','bb-ls',135,404,812,304);
-  E.ft=mk('div','bb-ft',135,712,812,40);
+  E.ls=mk('div','bb-ls',135,404,812,298);
+  E.ft=mk('div','bb-ft',262,708,560,40);
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){if(ev.target===ov)close();});
   E.x.addEventListener('click',function(ev){ev.stopPropagation();close();});
@@ -262,7 +262,7 @@ function ve(){   /* vẽ lại (an toàn khi bảng chưa mở: chỉ cập nh�
   }
   if(E.ls._h!==h){var st=E.ls.scrollTop;E.ls.innerHTML=h;E.ls._h=h;E.ls.scrollTop=st;}
   var on=Object.keys(FR).filter(function(u){return PRES[u];}).length;
-  var ft='<span>Bạn bè <b>'+soBan()+'/'+CFGB.toiDa+'</b> · online <b>'+on+'</b></span>'+(MYID?'<span>ID của bạn: <b>'+esc(MYID)+'</b> <button type="button" class="bb-btn" data-a="sao">Sao chép</button></span>':'');
+  var ft='<span>Bạn bè <b>'+soBan()+'/'+CFGB.toiDa+'</b> · online <b>'+on+'</b></span>'+(MYID?'<span>ID: <b>'+esc(MYID)+'</b><button type="button" class="bb-btn" data-a="sao">Sao chép</button></span>':'');
   if(E.ft._h!==ft){E.ft.innerHTML=ft;E.ft._h=ft;}
 }
 function huy_(){if(ov&&open_)ve();}
