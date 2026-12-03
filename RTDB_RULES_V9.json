@@ -746,6 +746,77 @@
           }
         }
       }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && (auth.uid === $uid || (auth.uid === $f && (!newData.exists() || root.child('friendReq').child($f).child($uid).exists())))",
+          ".validate": "newData.hasChildren(['n','t']) && $f.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "av": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "friendReq": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && ((newData.exists() && auth.uid === $from && $from !== $to) || (!newData.exists() && (auth.uid === $from || auth.uid === $to)))",
+          ".validate": "newData.hasChildren(['n','t']) && $from.matches(/^[A-Za-z0-9_-]{1,40}$/)",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "av": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "friendId": {
+      "$sid": {
+        ".read": "auth != null",
+        ".validate": "$sid.matches(/^[0-9]{6,9}$/) && newData.hasChildren(['u','n'])",
+        ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && newData.child('u').val() === auth.uid && (data.exists() ? data.child('u').val() === auth.uid : !root.child('friendIdOf').child(auth.uid).exists())",
+        "u": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "av": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "friendIdOf": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6,9}$/)"
+      }
     }
   }
 }

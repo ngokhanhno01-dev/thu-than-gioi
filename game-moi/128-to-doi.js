@@ -81,13 +81,13 @@ function pfStr(){   /* hồ sơ hiển thị của mình (danh hiệu, nhân v�
   var u=UI(),o,j;if(!u)return '';
   try{o=u.hoSoMinh();j=JSON.stringify(o);if(j.length>3800){o.model=null;j=JSON.stringify(o);}return j.length<=3800?j:'';}catch(e){return '';}}
 function memMinh(){var o={n:myName(),t:SV()},p=pfStr();if(p)o.pf=p;return o;}
-function tao(){
-  if(RID){hien();return;}
+function tao(silent){
+  if(RID){if(!silent)hien();return;}
   if(!fb()){toast('Cần đăng nhập tài khoản (online) để lập đội',2800);return;}
   var rid=ME,o={meta:{host:ME,t:SV()},mem:{}},r=DB.ref('todoi/'+rid);
   o.mem[ME]=memMinh();
   r.set(o).then(function(){return DB.ref('todoiU/'+ME).set(rid);})
-   .then(function(){gan(rid);hien();})
+   .then(function(){gan(rid);if(!silent)hien();})
    .catch(function(e){try{r.remove().catch(noop);}catch(x){}loi('lập đội',e);});
 }
 function vao(rid){
@@ -201,9 +201,12 @@ function taiPeers(cb){
   }).catch(function(e){PEERLOAD=false;PEERS=[];loi('đọc danh sách người online',e);cb();});}
 
 /* ---------- icon Đội ở sảnh + hộp hỏi lập đội ---------- */
+function moiBan(uid){   /* Bạn bè (129) bấm Mời: chưa có đội thì lập đội (không bật bảng đội) rồi mời; có đội thì chỉ chủ đội mời được */
+  if(RID){if(!HOST){toast('Chỉ chủ đội mới mời được',2200);return;}moi(uid);return;}
+  tao(true);var n=0,iv=setInterval(function(){n++;if(RID){clearInterval(iv);if(HOST)moi(uid);}else if(n>20)clearInterval(iv);},250);}
 function bam(){
   if(RID){hien();return;}
-  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm('Bạn có muốn lập đội?',[{t:'Lập đội',cb:tao},{t:'Đóng'}]);
+  if(root.TTGTBAO&&TTGTBAO.confirm)TTGTBAO.confirm('Bạn có muốn lập đội?',[{t:'Lập đội',cb:function(){tao();}},{t:'Đóng'}]);
   else tao();}
 function css(){
   if(CSSOK)return;CSSOK=true;
@@ -270,7 +273,7 @@ setInterval(function(){try{veThanh();}catch(e){}},400);
 try{window.addEventListener('ttg-acc-nick',function(){try{if(RREF&&ME)RREF.child('mem/'+ME).update({n:myName()}).catch(noop);}catch(e){}});}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mkFab);else mkFab();
 
-root.TTGTODOI={open:bam,tao:tao,hien:hien,roi:roi,coDoi:function(){return !!RID;},laChu:function(){return HOST;},thanhVienKhac:thanhVienKhac,
+root.TTGTODOI={open:bam,tao:tao,moiBan:moiBan,hien:hien,roi:roi,coDoi:function(){return !!RID;},laChu:function(){return HOST;},thanhVienKhac:thanhVienKhac,
   danhSach:function(){return Object.keys(MEM).map(function(u){return {uid:u,ten:MEM[u].n,chu:u===RID,off:!!MEM[u].off};});},
   CFG:CFGT,_t:{vao:vao,moi:moi,mem:function(){return MEM;},fb:fb}};
 })(typeof window!=='undefined'?window:globalThis);
