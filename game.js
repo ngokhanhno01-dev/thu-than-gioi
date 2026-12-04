@@ -5,13 +5,19 @@
   const WORLD = 2000, TILE = 64;
   const SPEED = 220, PLAYER_R = 18;
   const ROLL_TIME = 0.3, ROLL_SPEED = 600, ROLL_CD = 2;
-  const ATTACK_CD = 0.4, ATTACK_VISUAL = 0.18;
+  const ATTACK_CD = 0.4, ATTACK_VISUAL = 0.3; // 3 frame đấm x 0.1s
   const JOY_R = 60;
   const TILE_SRC = ['./assets/nen-dong-co.png', './assets/nen_dong_co.png'];
+  const SPRITE_H = 96;          // chiều cao vẽ nhân vật trên màn hình
+  const SPLIT = 0.55;           // cắt thân/chân tại 55% chiều cao
+  const OVERLAP = 2;            // chồng mép 2px chống hở bụng
+  const BOB_AMP = 1.5;          // biên độ nhấp nhô (px)
+  const KEY_RGB = [255, 0, 255];
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1;
+  let T = 0; // đồng hồ game (giây)
 
   // ===== Màn hình (luôn ngang, khớp CSS xoay canvas khi cầm dọc) =====
   const isPortrait = () => innerHeight > innerWidth;
@@ -48,18 +54,81 @@
     img.src = TILE_SRC[i];
   })();
 
+  // ===== Sprite: load + xóa nền #FF00FF =====
+  function stripKey(img) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height);
+      const px = d.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const dr = px[i] - KEY_RGB[0], dg = px[i + 1] - KEY_RGB[1], db = px[i + 2] - KEY_RGB[2];
+        if (dr * dr + dg * dg + db * db < 60 * 60) px[i + 3] = 0;                 // nền hồng
+        else if (px[i] > 170 && px[i + 2] > 170 && px[i + 1] < 110) px[i + 3] = 0; // viền hồng răng cưa
+      }
+      g.putImageData(d, 0, 0);
+      return c;
+    } catch (err) {
+      return img; // bị chặn đọc pixel (file://) -> dùng ảnh gốc
+    }
+  }
+  function loadSheet(src, cols, rows) {
+    const s = { img: null, cols, rows, cw: 0, ch: 0 };
+    const im = new Image();
+    im.onload = () => {
+      s.img = stripKey(im);
+      s.cw = im.width / cols; s.ch = im.height / rows;
+    };
+    im.src = src;
+    return s;
+  }
+  const SHEETS = {
+    front: loadSheet('./assets/nhan_vat_nam_truoc.png', 4, 5),
+    side: loadSheet('./assets/nhan_vat_nam_ngang.png', 4, 5),
+    back: loadSheet('./assets/nhan_vat_nam_sau.png', 4, 5)
+  };
+  const dustSheet = loadSheet('./assets/bui_chay.png', 4, 1);
+  // Hàng: 0 đứng(2f) 1 chạy(4f) 2 lăn(4f) 3 đánh(3f) 4 trúng đòn(1f)
+  const ROW = { idle: 0, run: 1, roll: 2, attack: 3, hit: 4 };
+
   // ===== Người chơi & camera =====
   const player = {
     x: WORLD / 2, y: WORLD / 2,
     fx: 0, fy: 1,               // hướng đang nhìn
     rolling: false, rollT: 0, rx: 0, ry: 0,
-    rollCd: 0, attackCd: 0, attackT: 0
+    rollCd: 0, attackCd: 0, attackT: 0,
+    dustT: 0, moving: false
   };
   const cam = { x: 0, y: 0 };
   function camTarget() {
     const tx = WORLD <= W ? (WORLD - W) / 2 : Math.min(Math.max(player.x - W / 2, 0), WORLD - W);
     const ty = WORLD <= H ? (WORLD - H) / 2 : Math.min(Math.max(player.y - H / 2, 0), WORLD - H);
     return { tx, ty };
+  }
+
+  // ===== Hạt bụi =====
+  const dust = [];
+  function spawnDust(x, y, size, life, vx, vy) {
+    dust.push({ x, y, size, life, age: 0, vx: vx || 0, vy: vy || 0 });
+  }
+  function updateDust(dt) {
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i];
+      d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.age >= d.life) dust.splice(i, 1);
+    }
+  }
+  function drawDust() {
+    if (!dustSheet.img) return;
+    for (const d of dust) {
+      const f = Math.min(3, Math.floor(d.age / d.life * 4));
+      ctx.globalAlpha = 0.85 * (1 - d.age / d.life * 0.6);
+      ctx.drawImage(dustSheet.img, f * dustSheet.cw, 0, dustSheet.cw, dustSheet.ch,
+        d.x - d.size / 2, d.y - d.size * 0.7, d.size, d.size * dustSheet.ch / dustSheet.cw);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // ===== Nút bấm góc dưới phải =====
@@ -139,14 +208,31 @@
     player.rolling = true;
     player.rollT = ROLL_TIME;
     player.rollCd = ROLL_CD;
+    player.attackT = 0;
+
+    // 2-3 cụm bụi sau lưng khi bắt đầu lăn
+    const n = 2 + (Math.random() < 0.5 ? 1 : 0);
+    const fy = player.y + PLAYER_R;
+    for (let i = 0; i < n; i++) {
+      const back = 10 + i * 22;
+      const side = (Math.random() - 0.5) * 14;
+      spawnDust(
+        player.x - player.rx * back - player.ry * side,
+        fy - player.ry * back + player.rx * side,
+        44 + Math.random() * 16, 0.45 + i * 0.08,
+        -player.rx * 25, -player.ry * 25 - 8
+      );
+    }
   }
 
   // ===== Cập nhật =====
   function update(dt) {
+    T += dt;
     const p = player;
     p.rollCd = Math.max(0, p.rollCd - dt);
     p.attackCd = Math.max(0, p.attackCd - dt);
     p.attackT = Math.max(0, p.attackT - dt);
+    p.moving = false;
 
     if (p.rolling) {
       p.x += p.rx * ROLL_SPEED * dt;
@@ -158,11 +244,25 @@
       if (v.m > 0.05) {
         p.x += v.x * SPEED * dt;
         p.y += v.y * SPEED * dt;
-        p.fx = v.x / v.m; p.fy = v.y / v.m;
+        if (p.attackT <= 0) { p.fx = v.x / v.m; p.fy = v.y / v.m; }
+        p.moving = true;
+        // bụi dưới chân khi chạy
+        p.dustT -= dt;
+        if (p.dustT <= 0) {
+          p.dustT = 0.13;
+          spawnDust(
+            p.x - p.fx * 8 + (Math.random() - 0.5) * 10,
+            p.y + PLAYER_R + (Math.random() - 0.5) * 4,
+            22 + Math.random() * 10, 0.35,
+            -p.fx * 12, -6
+          );
+        }
       }
     }
     p.x = Math.min(Math.max(p.x, PLAYER_R), WORLD - PLAYER_R);
     p.y = Math.min(Math.max(p.y, PLAYER_R), WORLD - PLAYER_R);
+
+    updateDust(dt);
 
     const { tx, ty } = camTarget();
     const k = 1 - Math.exp(-8 * dt);
@@ -189,29 +289,85 @@
         }
       }
     }
+    drawDust();
     drawPlayer();
+    ctx.restore();
+  }
+
+  // Vẽ thực thể "thở": chân cố định, thân trên (trên 55% chiều cao) nhấp nhô theo sin.
+  // amp = 0 -> vẽ nguyên khung bình thường.
+  function drawBreathingEntity(img, sx, sy, sw, sh, dx, dy, dw, dh, time, flip, amp) {
+    ctx.save();
+    if (flip) { ctx.translate(dx + dw / 2, 0); ctx.scale(-1, 1); dx = -dw / 2; }
+    if (!amp) {
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.restore();
+      return;
+    }
+    const bob = (Math.sin(time * 2.6) * 0.5 + 0.5) * amp;     // 0..amp, đẩy thân lên
+    const topSrcH = sh * SPLIT, topDstH = dh * SPLIT;
+    const ovSrc = OVERLAP * sh / dh;                           // 2px quy ra pixel nguồn
+    // thân trên: kéo dài thêm 2px xuống dưới để chồng lên phần chân
+    ctx.drawImage(img, sx, sy, sw, topSrcH + ovSrc, dx, dy - bob, dw, topDstH + OVERLAP);
+    // phần chân dưới: cố định
+    ctx.drawImage(img, sx, sy + topSrcH, sw, sh - topSrcH, dx, dy + topDstH, dw, dh - topDstH);
     ctx.restore();
   }
 
   function drawPlayer() {
     const p = player;
+    const footY = p.y + PLAYER_R;
+
+    // bóng
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + PLAYER_R * 0.8, PLAYER_R, PLAYER_R * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x, footY - 2, PLAYER_R, PLAYER_R * 0.45, 0, 0, Math.PI * 2); ctx.fill();
 
-    ctx.globalAlpha = p.rolling ? 0.7 : 1;
-    ctx.fillStyle = p.rolling ? '#7a5a40' : '#5b4331';
-    ctx.strokeStyle = '#2e2018'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.globalAlpha = 1;
+    // chọn hướng: trước / sau / ngang (lật ngang cho trái)
+    let sheet, flip = false;
+    if (Math.abs(p.fy) > Math.abs(p.fx)) sheet = p.fy > 0 ? SHEETS.front : SHEETS.back;
+    else { sheet = SHEETS.side; flip = p.fx < 0; }
 
-    ctx.fillStyle = '#e2c9a0'; // chấm chỉ hướng
-    ctx.beginPath(); ctx.arc(p.x + p.fx * PLAYER_R * 0.6, p.y + p.fy * PLAYER_R * 0.6, 4, 0, Math.PI * 2); ctx.fill();
+    if (!sheet.img) { // chưa load xong -> vòng tròn tạm
+      ctx.fillStyle = '#5b4331';
+      ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER_R, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // chọn hoạt ảnh
+      let row, frame, amp = 0;
+      if (p.rolling) {
+        row = ROW.roll; frame = Math.min(3, Math.floor((1 - p.rollT / ROLL_TIME) * 4));
+      } else if (p.attackT > 0) {
+        row = ROW.attack; frame = Math.min(2, Math.floor((1 - p.attackT / ATTACK_VISUAL) * 3));
+      } else if (p.moving) {
+        row = ROW.run; frame = Math.floor(T * 10) % 4;
+      } else {
+        row = ROW.idle; frame = Math.floor(T * 2.5) % 2; amp = BOB_AMP;
+      }
+      const dh = SPRITE_H, dw = SPRITE_H * sheet.cw / sheet.ch;
+      ctx.globalAlpha = p.rolling ? 0.85 : 1;
+      drawBreathingEntity(sheet.img,
+        frame * sheet.cw, row * sheet.ch, sheet.cw, sheet.ch,
+        Math.round(p.x - dw / 2), Math.round(footY - dh), dw, dh,
+        T, flip, amp);
+      ctx.globalAlpha = 1;
+    }
 
-    if (p.attackT > 0) { // hiệu ứng đánh tạm
+    // vệt chém mờ vẽ bằng code, phía trước mặt
+    if (p.attackT > 0) {
+      const prog = 1 - p.attackT / ATTACK_VISUAL;           // 0..1
       const a = Math.atan2(p.fy, p.fx);
-      ctx.strokeStyle = 'rgba(255,235,190,' + (p.attackT / ATTACK_VISUAL) + ')';
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER_R + 22, a - 0.9, a + 0.9); ctx.stroke();
+      const cx = p.x + p.fx * 14, cy = p.y - SPRITE_H * 0.35 + p.fy * 8;
+      const sweep = -0.9 + prog * 1.8;                      // quét theo nhịp đấm
+      const alpha = Math.sin(Math.min(1, prog) * Math.PI) * 0.6;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = 'rgba(255,240,205,' + (alpha * (1 - i * 0.3)) + ')';
+        ctx.lineWidth = 8 - i * 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, PLAYER_R + 26 + i * 5, a + sweep - 0.55, a + sweep + 0.15);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
