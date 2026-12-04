@@ -24,7 +24,7 @@
 **Lịch (giờ Việt Nam UTC+7), dùng lại cách của `103-boss-than-the-gioi.js`:**
 - 12 lượt/ngày, dồn vào **07:00–23:00**, cách nhau ~80 phút; giờ chính xác trong từng khung lấy từ HẠT GIỐNG (ngày VN + số lượt) để mọi máy thấy cùng lịch, không cần server.
 - Mỗi lượt boss có mặt **20 phút** (`CFG.phutCoMat`).
-- Ngày bắt đầu / kết thúc: `CFG.batDau`, `CFG.ketThuc` (định dạng `YYYY-MM-DD`). **[NGƯỜI DÙNG CHƯA CHỐT — hỏi trước khi bước 1; để tạm 2026-12-20 → 2026-12-31]**. Ngoài khoảng đó boss ẩn; nút Giáng Sinh vẫn mở thêm `CFG.ngayDoiThem` (mặc định 3) ngày để đổi nốt.
+- Ngày bắt đầu / kết thúc: `CFG.batDau = '2026-12-07'`, `CFG.ketThuc = '2026-12-25'` (**ĐÃ CHỐT**: bắt đầu 07/12/2026, kết thúc hết ngày 25/12/2026 = 0h ngày 26/12; `ketThuc` tính TRỌN ngày). Ngoài khoảng đó boss ẩn; nút Giáng Sinh vẫn mở thêm `CFG.ngayDoiThem` (mặc định 3) ngày để đổi nốt. Làm trên nhánh `demo-thu-moi`, tới ngày người dùng tự merge vào `main`.
 - Khi đến giờ: thông báo nổi (toast) cho người đang online "Ông Già Noel xuất hiện ở Tuyết Nguyên!".
 
 **Boss 1 HP:**
@@ -101,7 +101,7 @@
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| 0 | Xử lý ảnh + chốt thông số | ⬜ |
+| 0 | Xử lý ảnh + chốt thông số | ✅ (ảnh đã tách nền, ngày đã chốt; số ngày ghi vào `CFG` ở bước 1) |
 | 1 | Lõi sự kiện: lịch + boss + Bông Tuyết | ⬜ |
 | 2 | Nút Giáng Sinh + bảng + điểm danh | ⬜ |
 | 3 | 2 skin + danh hiệu + khung UI | ⬜ |
@@ -115,3 +115,10 @@
 - Gửi lại 10 ảnh gốc nếu phiên làm việc mới chưa có (boss, thú 3 dạng, sách, VFX, nút sự kiện, bông tuyết, khung bảng, bộ khung nút, danh hiệu, khung UI chiến đấu) và upload vào repo nếu Claude không đẩy được ảnh.
 - Sau bước 3 (và mọi lần sửa luật): **dán lại toàn bộ `RTDB_RULES_V9.json` vào Firebase Console → Realtime Database → Rules → Publish**.
 - Thử trong game thật và báo lỗi/cỡ ảnh lệch (Claude không chạy được game).
+
+## H. GHI CHÚ SAU BƯỚC 0
+
+- Script: `tools/xu-ly-anh-noel.py --nguon <thư mục ảnh gốc>` (cần pillow, numpy, scipy). Ảnh gốc KHÔNG commit.
+- Ảnh kết quả ở `game-moi/su-kien-noel/`: `boss-noel`, `thu-tuan-loc-1..3` (3 giai đoạn), `sach-gsvv`, `icon-lanh` (icon debuff Lạnh), `bong-tuyet`, `nut-su-kien`, `vfx-1..6` (512x512), `khung-bang` (có nút X, ô tiêu đề), `bo-nut-1..8-*` (**8 mảnh**, không phải 7).
+- Danh hiệu: `game-moi/danh-hieu/img-title-giang-sinh.webp` (720x238). Khung UI chiến đấu: `game-moi/khung/khung-chien-dau-noel.webp` (1400x614, đã cắt sát viền; bước 3 phải đo lại tọa độ `G`).
+- Cache SW đã lên `ttg-moi-v159`.
