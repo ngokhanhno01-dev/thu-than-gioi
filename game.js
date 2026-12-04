@@ -4,7 +4,7 @@
   // ===== Cấu hình =====
   const WORLD = 2000, TILE = 64;
   const SPEED = 220, PLAYER_R = 18;
-  const ROLL_TIME = 0.3, ROLL_SPEED = 600, ROLL_CD = 1;
+  const ROLL_TIME = 0.3, ROLL_SPEED = 600, ROLL_CD = 2;
   const ATTACK_CD = 0.4, ATTACK_VISUAL = 0.18;
   const JOY_R = 60;
   const TILE_SRC = ['./assets/nen-dong-co.png', './assets/nen_dong_co.png'];
