@@ -1,5 +1,5 @@
 # Tự build app Android (APK) của Thú Thần Giới. Chạy khi sửa thư mục app-android/ hoặc bấm tay: Actions -> "Build APK" -> Run workflow.
-# Kết quả: file ttg.apk ở mục Releases (thẻ apk-moi, luôn là bản mới nhất) và ở "Artifacts" của lần chạy.
+# Kết quả: file ThuThanGioi_v1.0.apk ở mục Releases (thẻ apk-moi, luôn là bản mới nhất) và ở "Artifacts" của lần chạy.
 name: Build APK
 on:
   push:
@@ -30,11 +30,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Đổi tên file
-        run: cp app-android/android/app/build/outputs/apk/debug/app-debug.apk ttg.apk
+        run: cp app-android/android/app/build/outputs/apk/debug/app-debug.apk ThuThanGioi_v1.0.apk
       - uses: actions/upload-artifact@v4
-        with: { name: ttg-apk, path: ttg.apk }
+        with: { name: ttg-apk, path: ThuThanGioi_v1.0.apk }
       - name: Đăng lên Releases (thẻ apk-moi)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release view apk-moi >/dev/null 2>&1 || gh release create apk-moi --title "Thú Thần Giới (Android)" --notes "Bản app Android mới nhất. Tải ttg.apk, cài, mở." --prerelease
-          gh release upload apk-moi ttg.apk --clobber
+          gh release view apk-moi >/dev/null 2>&1 || gh release create apk-moi --title "Thú Thần Giới (Android)" --notes "Bản app Android mới nhất. Tải ThuThanGioi_v1.0.apk, cài, mở." --prerelease
+          gh release upload apk-moi ThuThanGioi_v1.0.apk --clobber
+          gh release delete-asset apk-moi ttg.apk --yes >/dev/null 2>&1 || true
