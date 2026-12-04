@@ -17,6 +17,7 @@ TTGNV.add({id:'tham-hiem',ten:'Thám hiểm',image:'game-moi/icon/tham-hiem.webp
 /* Nạp item Khung UI (79-khung-ui.js). */
 (function(){var s=document.createElement('script');s.src='game-moi/79-khung-ui.js?v=1';document.head.appendChild(s);})();
 /* Nạp Danh Vọng + nút chọn vùng (80-danh-vong.js). */
-(function(){var s=document.createElement('script');s.src='game-moi/80-danh-vong.js?v=10';document.head.appendChild(s);})();
-/* BẢN TEST CHO NGƯỜI CHƠI (04/12/2026): ẨN vùng chạm ẩn ở chữ "Danh Vọng" (menu thử, 80-danh-vong.js) và nút "Mời bot" ở bảng Mời của Tháp Thí Luyện (118-thap-thi-luyen.js). Muốn dùng lại để test: thêm ?dev=1 vào link. Khi ra bản thật có thể xóa đoạn này. */
+(function(){try{if(!/[?&]dev=1(&|$)/.test(location.search)&&/[?&]dv=/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/([?&])dv=[^&]*&?/g,'$1').replace(/[?&]$/,'')+location.hash);}catch(e){}   /* bản test: xóa ?dv=... khỏi link TRƯỚC khi 80-danh-vong.js đọc => khóa mẹo cộng Danh Vọng; có ?dev=1 thì giữ */
+var s=document.createElement('script');s.src='game-moi/80-danh-vong.js?v=10';document.head.appendChild(s);})();
+/* BẢN TEST CHO NGƯỜI CHƠI (04/12/2026): ẨN vùng chạm ẩn ở chữ "Danh Vọng" (menu thử, 80-danh-vong.js) và nút "Mời bot" ở bảng Mời của Tháp Thí Luyện (118-thap-thi-luyen.js). Muốn dùng lại để test: thêm ?dev=1 vào link (cũng mở lại ?dv=30). Khi ra bản thật có thể xóa đoạn này. */
 (function(){try{if(/[?&]dev=1(&|$)/.test(location.search))return;var s=document.createElement('style');s.textContent='#dv-hot{display:none!important;pointer-events:none!important}#dv-dev{display:none!important}.inv-bt[data-a="bot"]{display:none!important}';document.head.appendChild(s);}catch(e){}})();
