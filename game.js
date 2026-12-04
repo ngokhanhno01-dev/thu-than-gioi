@@ -15,7 +15,7 @@
   const SPRITE_H = 50;          // chiều cao ô sprite khi vẽ (nhỏ hơn trước để dễ đánh/né quái)
   const FEET_FRAC = 0.905;      // dự phòng khi không đo được chân từng khung
   const FOOT_OFF = 17;          // khoảng cách từ tâm va chạm xuống mặt đất
-  const CHEST_FRAC = 0.38;      // đường cắt ngực = 38% chiều cao nhân vật tính từ đỉnh đầu
+  const CHEST_FRAC = 0.5;       // đường cắt = 50% chiều cao nhân vật tính từ đỉnh đầu (dưới cằm, ngang ngực, KHÔNG cắt đầu)
   const OVERLAP = 2;            // chồng mép 2px chống hở bụng
   const BOB_AMP = 2.5;          // thân trên nhấp nhô lên xuống (px)
   const KEY_RGB = [255, 0, 255];
@@ -393,9 +393,9 @@
     const bob = Math.round((Math.sin(time * 3) * 0.5 + 0.5) * amp); // 0..amp, đẩy thân lên
     const ext = OVERLAP + Math.ceil(amp);                       // phần kéo dài xuống để không bao giờ hở
     const extSrc = ext / k;
-    // thân trên (vẽ trước): nhích lên bob px, kéo dài xuống ext px
+    // thân trên (vẽ trước): chỉ nhích LÊN XUỐNG bob px (không lệch trái/phải), kéo dài xuống ext px
     ctx.drawImage(img, sx, sy, sw, topSrcH + extSrc, dx, dy - bob, dw, topDstH + ext);
-    // phần dưới (vẽ sau, đè lên mép): cố định
+    // phần dưới (vẽ sau, đè lên mép): đứng im hoàn toàn
     ctx.drawImage(img, sx, sy + topSrcH, sw, sh - topSrcH, dx, dy + topDstH, dw, dh - topDstH);
     ctx.restore();
   }
@@ -427,7 +427,9 @@
       } else if (p.moving) {
         row = ROW.run; frame = Math.floor(T * 10) % 4;
       } else {
-        row = ROW.idle; frame = Math.floor(T * 2.5) % 2; amp = BOB_AMP;
+        // đứng yên: GIỮ ĐÚNG 1 khung (không đổi khung -> không lắc trái/phải),
+        // chỉ phần ngực trở lên nhấp nhô lên xuống để thở
+        row = ROW.idle; frame = 0; amp = BOB_AMP;
       }
       const dh = SPRITE_H, dw = SPRITE_H * sheet.cw / sheet.ch;
       const k = dh / sheet.ch;
@@ -435,8 +437,8 @@
       // neo gót chân THẬT của khung hiện tại xuống đất (chân luôn chạm đất khi chạy)
       const b = sheet.bounds && sheet.bounds[row] && sheet.bounds[row][frame];
       const feetY = b ? b.bottom * k : dh * FEET_FRAC;
-      // đường cắt ngực theo chiều cao thật của nhân vật trong khung
-      const splitSrc = b ? b.top + (b.bottom - b.top) * CHEST_FRAC : sheet.ch * 0.43;
+      // đường cắt theo chiều cao thật của nhân vật trong khung (dưới đầu, ngang ngực)
+      const splitSrc = b ? b.top + (b.bottom - b.top) * CHEST_FRAC : sheet.ch * 0.5;
 
       ctx.globalAlpha = p.rolling ? 0.85 : 1;
       drawBreathingEntity(sheet.img,
