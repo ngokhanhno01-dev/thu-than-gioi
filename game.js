@@ -13,12 +13,12 @@
   const GRASS_SAT = 0.62;       // hạ độ tươi (1 = giữ nguyên)
   const GRASS_LIGHT = 0.9;      // hạ nhẹ độ sáng cho trầm hơn
   const CHAR_SCALE = 1.6;       // hệ số phóng to nhân vật (kèm bóng, vệt chém)
-  const FOOT_OFF = 17;          // khoảng cách từ tâm di chuyển xuống mặt đất
+  const SPRITE_H = 50 * CHAR_SCALE; // chiều cao ô sprite khi vẽ
+  const FEET_FRAC = 0.905;      // dự phòng khi không đo được chân từng khung
+  const FOOT_OFF = 17;          // khoảng cách từ tâm va chạm xuống mặt đất
+  const BREATH_X = 0.03;        // thở: bè ngang tối đa 3%
+  const BREATH_Y = 0.04;        // thở: lún dọc tối đa 4%
   const HIT_R = 12;             // bán kính hitbox trúng đòn, đặt ở bàn chân
-  const PART_SCALE = 0.083;     // px ảnh bộ phận -> px game (nhân vật cao ~68px)
-  const PART_RES = 0.3;         // thu nhỏ sẵn mảnh ghép còn 30% ảnh gốc cho mịn
-  const PARTS_SRC = ['./assets/nhan_vat_nam_parts.png', './assets/nhan-vat-nam-parts.png'];
-  const RUN_RATE = 14;          // tốc độ vòng bước chân (rad/s)
   const KEY_RGB = [255, 0, 255];
 
   const canvas = document.getElementById('gameCanvas');
@@ -134,121 +134,63 @@
     }
   }
 
+  // Đo đỉnh đầu + gót chân thật của TỪNG khung (sau khi xóa nền) để neo chân chạm đất.
+  // Trả về bounds[row][col] = {top, bottom} (px nguồn) hoặc null.
+  function measureBounds(c, cols, rows, cw, ch) {
+    try {
+      const g = c.getContext('2d', { willReadFrequently: true });
+      const data = g.getImageData(0, 0, c.width, c.height).data;
+      const out = [];
+      for (let r = 0; r < rows; r++) {
+        const rowArr = [];
+        for (let k = 0; k < cols; k++) {
+          const x0 = Math.floor(k * cw), x1 = Math.floor((k + 1) * cw);
+          const y0 = Math.floor(r * ch), y1 = Math.floor((r + 1) * ch);
+          let top = -1, bottom = -1;
+          for (let y = y0; y < y1 && top < 0; y++) {
+            for (let x = x0; x < x1; x++) {
+              if (data[(y * c.width + x) * 4 + 3] > 40) { top = y - y0; break; }
+            }
+          }
+          for (let y = y1 - 1; y >= y0 && bottom < 0; y--) {
+            for (let x = x0; x < x1; x++) {
+              if (data[(y * c.width + x) * 4 + 3] > 40) { bottom = y - y0; break; }
+            }
+          }
+          rowArr.push(top >= 0 && bottom > top ? { top, bottom: bottom + 1 } : null);
+        }
+        out.push(rowArr);
+      }
+      return out;
+    } catch (err) {
+      return null;
+    }
+  }
+
   function loadSheet(srcs, cols, rows) {
-    const s = { img: null, cols, rows, cw: 0, ch: 0 };
+    const s = { img: null, cols, rows, cw: 0, ch: 0, bounds: null };
     (function tryLoad(i) {
       if (i >= srcs.length) { console.warn('Không load được sprite:', srcs.join(' | ')); return; }
       const im = new Image();
       im.onload = () => {
         s.cw = im.width / cols; s.ch = im.height / rows;
-        s.img = stripKey(im);
+        const stripped = stripKey(im);
+        s.bounds = measureBounds(stripped, cols, rows, s.cw, s.ch);
+        s.img = stripped;
       };
       im.onerror = () => tryLoad(i + 1);
       im.src = srcs[i];
     })(0);
     return s;
   }
+  const SHEETS = {
+    front: loadSheet(['./assets/nhan-vat-nam-truoc.png', './assets/nhan_vat_nam_truoc.png'], 4, 5),
+    side: loadSheet(['./assets/nhan-vat-nam-ngang.png', './assets/nhan_vat_nam_ngang.png'], 4, 5),
+    back: loadSheet(['./assets/nhan-vat-nam-sau.png', './assets/nhan_vat_nam_sau.png'], 4, 5)
+  };
   const dustSheet = loadSheet(['./assets/bui-chay.png', './assets/bui_chay.png'], 4, 1);
-
-  // ===== Nhân vật ghép mảnh: xóa nền hồng + tự tìm vùng bao 6 mảnh =====
-  function extractParts(img) {
-    const W0 = img.width, H0 = img.height;
-    const c = document.createElement('canvas');
-    c.width = W0; c.height = H0;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0);
-    const px = g.getImageData(0, 0, W0, H0).data;
-
-    // 1) xóa nền #FF00FF (có sai số) + khử ám hồng ở viền
-    for (let i = 0; i < px.length; i += 4) {
-      const r = px[i], gr = px[i + 1], b = px[i + 2];
-      const spill = Math.min(r, b) - gr; // da, tóc, vải đều có spill thấp
-      const dr = r - KEY_RGB[0], dg = gr - KEY_RGB[1], db = b - KEY_RGB[2];
-      if (dr * dr + dg * dg + db * db < 90 * 90 || spill > 90) px[i + 3] = 0;
-      else if (spill > 20) { px[i] = r - spill; px[i + 2] = b - spill; }
-    }
-
-    // 2) gom các vùng pixel liền nhau
-    const label = new Int32Array(W0 * H0);
-    const stack = new Int32Array(W0 * H0);
-    const blobs = [];
-    const solid = j => px[j * 4 + 3] > 40;
-    for (let start = 0; start < label.length; start++) {
-      if (label[start] || !solid(start)) continue;
-      const b = { id: blobs.length + 1, n: 0, x0: W0, y0: H0, x1: 0, y1: 0 };
-      let top = 0;
-      stack[top++] = start; label[start] = b.id;
-      while (top) {
-        const j = stack[--top], x = j % W0, y = (j / W0) | 0;
-        b.n++;
-        if (x < b.x0) b.x0 = x;
-        if (x > b.x1) b.x1 = x;
-        if (y < b.y0) b.y0 = y;
-        if (y > b.y1) b.y1 = y;
-        for (let oy = -1; oy <= 1; oy++) {
-          for (let ox = -1; ox <= 1; ox++) {
-            const nx = x + ox, ny = y + oy;
-            if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0) continue;
-            const k = ny * W0 + nx;
-            if (!label[k] && solid(k)) { label[k] = b.id; stack[top++] = k; }
-          }
-        }
-      }
-      blobs.push(b);
-    }
-
-    // 3) 6 vùng lớn nhất = 6 mảnh; phân loại theo vị trí
-    const big = blobs.sort((a, b) => b.n - a.n).slice(0, 6);
-    if (big.length < 6) return null;
-    big.sort((a, b) => (a.x0 + a.x1) - (b.x0 + b.x1));
-    const small = big.slice(4).sort((a, b) => a.y0 - b.y0);       // 2 mảnh bên phải: tay, chân
-    const main = big.slice(0, 4).sort((a, b) => a.y0 - b.y0);
-    const byX = list => list.sort((a, b) => a.x0 - b.x0);
-    const heads = byX(main.slice(0, 2)), torsos = byX(main.slice(2));
-
-    function cutOut(b) {
-      const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
-      let cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const cg = cv.getContext('2d');
-      const d = cg.createImageData(w, h);
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const j = (b.y0 + y) * W0 + b.x0 + x;
-          if (label[j] === b.id) d.data.set(px.subarray(j * 4, j * 4 + 4), (y * w + x) * 4);
-        }
-      }
-      cg.putImageData(d, 0, 0);
-      // thu nhỏ từng nấc 1/2 để không bị răng cưa
-      const tw = Math.max(1, Math.round(w * PART_RES));
-      while (cv.width > tw) {
-        const nw = Math.max(tw, Math.round(cv.width / 2));
-        const next = document.createElement('canvas');
-        next.width = nw; next.height = Math.max(1, Math.round(h * nw / w));
-        const ng = next.getContext('2d');
-        ng.imageSmoothingQuality = 'high';
-        ng.drawImage(cv, 0, 0, next.width, next.height);
-        cv = next;
-      }
-      return { img: cv, w, h }; // w, h tính theo px ảnh gốc
-    }
-    return {
-      headF: cutOut(heads[0]), headB: cutOut(heads[1]),
-      torsoF: cutOut(torsos[0]), torsoB: cutOut(torsos[1]),
-      hand: cutOut(small[0]), foot: cutOut(small[1])
-    };
-  }
-
-  let parts = null;
-  (function loadParts(i = 0) {
-    if (i >= PARTS_SRC.length) { console.warn('Không load được ảnh bộ phận nhân vật'); return; }
-    const im = new Image();
-    im.onload = () => {
-      try { parts = extractParts(im); } catch (err) { console.warn('Không tách được mảnh:', err); }
-    };
-    im.onerror = () => loadParts(i + 1);
-    im.src = PARTS_SRC[i];
-  })();
+  // Hàng: 0 đứng(2f) 1 chạy(4f) 2 lăn(4f) 3 đánh(3f) 4 trúng đòn(1f)
+  const ROW = { idle: 0, run: 1, roll: 2, attack: 3, hit: 4 };
 
   // ===== Người chơi & camera =====
   const player = {
@@ -256,10 +198,9 @@
     fx: 0, fy: 1,               // hướng đang nhìn
     rolling: false, rollT: 0, rx: 0, ry: 0,
     rollCd: 0, attackCd: 0, attackT: 0,
-    dustT: 0, moving: false,
-    face: 1, runT: 0              // hướng lật ngang (1 phải, -1 trái), pha bước chân
+    dustT: 0, moving: false
   };
-  // Hitbox trúng đòn (dùng khi thêm quái): vòng tròn nhỏ ngay dưới bàn chân
+  // Hitbox trúng đòn (dùng khi thêm quái): vòng tròn nhỏ ở bàn chân
   const playerHitbox = () => ({ x: player.x, y: player.y + FOOT_OFF, r: HIT_R });
   const cam = { x: 0, y: 0 };
   function camTarget() {
@@ -406,7 +347,6 @@
         p.y += v.y * SPEED * dt;
         if (p.attackT <= 0) { p.fx = v.x / v.m; p.fy = v.y / v.m; }
         p.moving = true;
-        p.runT += dt * RUN_RATE * Math.max(0.6, v.m);
         // bụi dưới chân khi chạy
         p.dustT -= dt;
         if (p.dustT <= 0) {
@@ -420,8 +360,6 @@
         }
       }
     }
-    if (!p.moving) p.runT = 0;
-    if (Math.abs(p.fx) > 0.15) p.face = p.fx < 0 ? -1 : 1;
     p.x = Math.min(Math.max(p.x, PLAYER_R), WORLD - PLAYER_R);
     p.y = Math.min(Math.max(p.y, PLAYER_R), WORLD - PLAYER_R);
 
@@ -465,67 +403,84 @@
     ctx.restore();
   }
 
-  // ===== Vẽ nhân vật ghép mảnh =====
-  // Toạ độ dưới đây tính theo px ảnh gốc, gốc (0,0) ở mặt đất giữa hai chân, y âm = lên trên.
-  // (x, y) = tâm ngang + MÉP DƯỚI của mảnh.
-  function drawPart(part, x, y, mirror, rot) {
+  // Vẽ thực thể với Squash & Stretch quanh tâm đáy chân (footX, footY): chân đứng yên trên đất.
+  // breath 0..1: 0 = dáng gốc, 1 = bè ngang nhất + lún nhất. Vẽ nguyên khung, không cắt sprite.
+  function drawEntity(img, sx, sy, sw, sh, footX, footY, dw, dh, feetY, flip, breath) {
     ctx.save();
-    ctx.translate(x, y - part.h / 2);
-    if (rot) ctx.rotate(rot);
-    if (mirror) ctx.scale(-1, 1);
-    ctx.drawImage(part.img, -part.w / 2, -part.h / 2, part.w, part.h);
+    ctx.translate(footX, footY);
+    ctx.scale((flip ? -1 : 1) * (1 + BREATH_X * breath), 1 - BREATH_Y * breath);
+    ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -feetY, dw, dh);
     ctx.restore();
   }
 
-  // Vị trí bàn tay đánh theo tiến độ 0..1: lấy đà ra sau -> quét ngang trước mặt -> thu về
-  const SWING_BACK = -2.3, SWING_END = 1.5, WINDUP = 0.35, SWING = 0.75;
-  const SWING_RX = 22 * CHAR_SCALE, SWING_RY = 14 * CHAR_SCALE;
-  const easeOut = t => 1 - (1 - t) * (1 - t);
-  function swingAngle(prog) {
-    if (prog < WINDUP) return SWING_BACK * easeOut(prog / WINDUP);
-    if (prog < SWING) return SWING_BACK + (SWING_END - SWING_BACK) * easeOut((prog - WINDUP) / (SWING - WINDUP));
-    return SWING_END * (1 - (prog - SWING) / (1 - SWING) * 0.6);
+  // ===== Đấm thẳng khi nhìn từ sau =====
+  // Ảnh sau chỉ vẽ tay duỗi NGANG, nên ghép lại: thân lấy khung thủ thế (khung 0) bỏ tay phải,
+  // cánh tay duỗi lấy từ khung 1 xoay chĩa ra trước (lên trên), đầu vẽ đè để tay nằm phía xa.
+  // Toạ độ tính theo px trong 1 ô sprite (~281x280).
+  const ARM_CUT = [[170, 117], [224, 117], [224, 163], [184, 163], [174, 148], [171, 134]];
+  const ARM_SRC = [[169, 122], [178, 111], [200, 105], [214, 99], [240, 101], [240, 131], [216, 134], [196, 138], [181, 143], [169, 137]];
+  const SHOULDER = [175, 127], FIST = [224, 113], HEAD_H = 115;
+  const AIM = -0.86, STRETCH = 1.6; // góc cánh tay khi duỗi (rad) và độ vươn tối đa
+  const punchCanvas = document.createElement('canvas');
+  function polyPath(g, pts) {
+    g.beginPath();
+    pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+    g.closePath();
   }
-  function swingPoint(rel, scale = 1) {
-    const p = player;
-    const a = Math.atan2(p.fy, p.fx) + rel * p.face;
-    return {
-      x: p.x + Math.cos(a) * SWING_RX * scale,
-      y: p.y + FOOT_OFF - 17 * CHAR_SCALE + Math.sin(a) * SWING_RY * scale,
-      a
+  const armLen = Math.hypot(FIST[0] - SHOULDER[0], FIST[1] - SHOULDER[1]);
+  const fistAt = ext => { // vị trí nắm đấm (px ô sprite) theo độ duỗi 0..1
+    const len = armLen * (1 + (STRETCH - 1) * ext);
+    return [SHOULDER[0] + Math.cos(AIM) * len, SHOULDER[1] + Math.sin(AIM) * len];
+  };
+  function backPunchFrame(sheet, ext) {
+    const cw = Math.round(sheet.cw), ch = Math.round(sheet.ch), sy = ROW.attack * sheet.ch;
+    punchCanvas.width = cw; punchCanvas.height = ch; // gán lại = xóa canvas
+    const g = punchCanvas.getContext('2d');
+    g.drawImage(sheet.img, 0, sy, cw, ch, 0, 0, cw, ch);
+    g.globalCompositeOperation = 'destination-out';
+    polyPath(g, ARM_CUT); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.save();
+    g.translate(SHOULDER[0], SHOULDER[1]);
+    g.rotate(AIM);
+    g.scale(1 + (STRETCH - 1) * ext, 1);
+    g.rotate(-Math.atan2(FIST[1] - SHOULDER[1], FIST[0] - SHOULDER[0]));
+    g.translate(-SHOULDER[0], -SHOULDER[1]);
+    polyPath(g, ARM_SRC); g.clip();
+    g.drawImage(sheet.img, sheet.cw, sy, cw, ch, 0, 0, cw, ch);
+    g.restore();
+    g.drawImage(sheet.img, 0, sy, cw, HEAD_H, 0, 0, cw, HEAD_H);
+    return punchCanvas;
+  }
+  // độ duỗi tay theo tiến độ đòn đánh: thủ thế -> phóng ra nhanh -> giữ -> thu về
+  function punchExt(prog) {
+    if (prog < 0.25) return 0;
+    if (prog < 0.45) return (prog - 0.25) / 0.2;
+    if (prog < 0.75) return 1;
+    return Math.max(0, 1 - (prog - 0.75) / 0.25);
+  }
+
+  // Hiệu ứng đấm thẳng: vệt gió thẳng theo hướng đánh + tia chạm ở đầu nắm đấm
+  function drawPunchFx(tx, ty, ux, uy, prog, streaks = true) {
+    if (prog < 0.3 || prog > 0.9) return;
+    const alpha = Math.sin((prog - 0.3) / 0.6 * Math.PI) * 0.75;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,240,205,' + alpha + ')';
+    const line = (along1, along2, side1, side2, w) => {
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(tx + ux * along1 - uy * side1, ty + uy * along1 + ux * side1);
+      ctx.lineTo(tx + ux * along2 - uy * side2, ty + uy * along2 + ux * side2);
+      ctx.stroke();
     };
-  }
-
-  // Bàn tay đang đánh (toạ độ thế giới). Muốn gắn vũ khí: vẽ ảnh vũ khí ngay trong hàm này,
-  // gốc tại (pose.x, pose.y) và xoay theo pose.a.
-  function drawAttackHand(pose) {
-    ctx.save();
-    ctx.translate(pose.x, pose.y);
-    ctx.scale(PART_SCALE * player.face, PART_SCALE);
-    drawPart(parts.hand, 0, parts.hand.h / 2, true, 0);
-    ctx.restore();
-  }
-
-  function drawSlash(prog) {
-    if (prog < WINDUP) return;
-    const now = swingAngle(Math.min(prog, SWING));
-    const from = Math.max(SWING_BACK, now - 2.2);
-    const alpha = 0.6 * (prog < SWING ? 1 : 1 - (prog - SWING) / (1 - SWING));
-    ctx.save();
-    const N = 14, outer = [], inner = [];
-    for (let i = 0; i <= N; i++) { // dải liền: đuôi nhọn, đầu dày
-      const k = i / N, rel = from + (now - from) * k, half = 0.13 * k;
-      outer.push(swingPoint(rel, 1.25 + half));
-      inner.push(swingPoint(rel, 1.25 - half));
+    if (streaks) {                                // 3 vệt gió song song phía sau nắm đấm
+      line(-22, -7, 0, 0, 3);
+      line(-18, -8, 7, 7, 2); line(-18, -8, -7, -7, 2);
     }
-    const tail = outer[0], tip = outer[N];
-    const grad = ctx.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
-    grad.addColorStop(0, 'rgba(255,240,205,0)');
-    grad.addColorStop(1, 'rgba(255,240,205,' + alpha + ')');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    outer.concat(inner.reverse()).forEach((q, n) => n ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
-    ctx.closePath(); ctx.fill();
+    const grow = (prog - 0.3) * 10;               // 3 tia chạm phía trước
+    line(7 + grow, 13 + grow, 0, 0, 3);
+    line(5 + grow, 10 + grow, 6, 11, 2); line(5 + grow, 10 + grow, -6, -11, 2);
     ctx.restore();
   }
 
@@ -533,92 +488,84 @@
     const p = player;
     const footY = p.y + FOOT_OFF; // mặt đất dưới chân
 
+    // Nhân vật vẽ thẳng theo hệ toạ độ canvas (màn hình ngang), cùng chiều với chữ trên nút.
+    // Khi trình duyệt báo cầm dọc, CSS đã xoay cả canvas nên không bù góc thêm.
+
     // bóng
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
     ctx.ellipse(p.x, footY - 1, PLAYER_R * 0.85 * CHAR_SCALE, PLAYER_R * 0.35 * CHAR_SCALE, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (!parts) { // chưa load xong -> vòng tròn tạm
+    let punch = null;
+
+    // chọn hướng: trước / sau / ngang (lật ngang cho trái)
+    let sheet, flip = false;
+    if (Math.abs(p.fy) > Math.abs(p.fx)) sheet = p.fy > 0 ? SHEETS.front : SHEETS.back;
+    else { sheet = SHEETS.side; flip = p.fx < 0; }
+
+    if (!sheet.img) { // chưa load xong -> vòng tròn tạm
       ctx.fillStyle = '#5b4331';
       ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER_R, 0, Math.PI * 2); ctx.fill();
-      return;
+    } else {
+      // chọn hoạt ảnh
+      let row, frame, breath = 0;
+      if (p.rolling) {
+        row = ROW.roll; frame = Math.min(3, Math.floor((1 - p.rollT / ROLL_TIME) * 4));
+      } else if (p.attackT > 0) {
+        row = ROW.attack; frame = Math.min(2, Math.floor((1 - p.attackT / ATTACK_VISUAL) * 3));
+      } else if (p.moving) {
+        row = ROW.run;
+        if (sheet === SHEETS.side) frame = Math.floor(T * 10) % 4;
+        else { // ảnh trước/sau chỉ vẽ bước 1 chân -> nửa chu kỳ sau lật gương để đổi chân
+          const step = Math.floor(T * 10) % 4;
+          frame = step % 2;
+          flip = step >= 2;
+        }
+      } else {
+        // đứng yên: giữ đúng 1 khung, thở bằng co giãn theo sóng sin
+        row = ROW.idle; frame = 0; breath = (Math.sin(T * 3) + 1) / 2;
+      }
+      const dh = SPRITE_H, dw = SPRITE_H * sheet.cw / sheet.ch;
+      const k = dh / sheet.ch;
+
+      // neo gót chân THẬT của khung hiện tại xuống đất (chân luôn chạm đất khi chạy)
+      const b = sheet.bounds && sheet.bounds[row] && sheet.bounds[row][frame];
+      const feetY = b ? b.bottom * k : dh * FEET_FRAC;
+
+      ctx.globalAlpha = p.rolling ? 0.85 : 1;
+      let img = sheet.img, sx = frame * sheet.cw, sy = row * sheet.ch;
+      let bx = p.x, by = footY, fy = feetY;
+      if (row === ROW.attack) {
+        const prog = 1 - p.attackT / ATTACK_VISUAL, ext = punchExt(prog);
+        const lunge = ext * 5;                        // chồm người theo cú đấm
+        bx += p.fx * lunge; by += p.fy * lunge * 0.6;
+        let tx, ty, ux, uy;
+        if (sheet === SHEETS.back) {
+          const b0 = sheet.bounds && sheet.bounds[row][0];
+          fy = b0 ? b0.bottom * k : feetY;
+          img = backPunchFrame(sheet, ext); sx = 0; sy = 0;
+          const f = fistAt(ext);
+          tx = bx + (f[0] - sheet.cw / 2) * k; ty = by - fy + f[1] * k;
+          ux = Math.cos(AIM) * 0.35; uy = -1;
+          const n = Math.hypot(ux, uy); ux /= n; uy /= n;
+        } else if (sheet === SHEETS.front) {
+          tx = bx - 10; ty = by - 14; ux = 0; uy = 1;
+        } else {
+          ux = p.fx < 0 ? -1 : 1; uy = 0;
+          tx = bx + ux * 31; ty = by - 31;
+        }
+        // nhìn từ sau: hiệu ứng nằm phía xa nên vẽ trước thân; hướng khác vẽ sau thân
+        if (sheet === SHEETS.back) drawPunchFx(tx, ty, ux, uy, prog);
+        else if (prog > 0.64) { // chỉ hiện khi tay đã duỗi (khung đấm thứ 3)
+          punch = [tx, ty, ux, uy, 0.3 + (prog - 0.64) / 0.36 * 0.6, sheet !== SHEETS.front];
+        }
+      }
+      drawEntity(img, sx, sy, sheet.cw, sheet.ch, bx, by, dw, dh, fy, flip, breath);
+      ctx.globalAlpha = 1;
     }
 
-    const back = p.fy < 0 && Math.abs(p.fy) > Math.abs(p.fx); // đi lên -> mảnh sau
-    const head = back ? parts.headB : parts.headF;
-    const torso = back ? parts.torsoB : parts.torsoF;
-    const side = Math.abs(p.fx) >= Math.abs(p.fy);
-    const attacking = p.attackT > 0 && !p.rolling;
-    const prog = attacking ? 1 - p.attackT / ATTACK_VISUAL : 0;
-    const pose = attacking ? swingPoint(swingAngle(prog)) : null;
-    const handBehind = attacking && Math.sin(pose.a) < -0.15; // tay ở phía xa -> vẽ sau thân
-
-    if (handBehind) { drawSlash(prog); drawAttackHand(pose); }
-
-    // tư thế mặc định (đứng)
-    let torsoY = 0, headY = 0, lean = 0;
-    const feet = [{ x: -68, y: 0, mirror: false, rot: 0 }, { x: 68, y: 0, mirror: true, rot: 0 }];
-    const hands = [{ x: -190, y: -135, mirror: false }, { x: 190, y: -135, mirror: true }];
-
-    if (p.moving && !p.rolling) {
-      feet.forEach((f, i) => { // hai chân đi vòng tròn, lệch nhau nửa vòng
-        const th = p.runT + i * Math.PI, c = Math.cos(th), s = Math.sin(th);
-        if (side) { f.x = (i ? 28 : -28) + c * 75; f.y = -Math.max(0, s) * 60; f.mirror = true; f.rot = -s * 0.35; }
-        else { f.x += c * 8; f.y = c * 18 - Math.max(0, s) * 55; }
-        hands[i].x -= c * (side ? 65 : 12);
-        hands[i].y -= (side ? Math.abs(c) * 25 : c * 35);
-      });
-      const hop = Math.abs(Math.sin(p.runT));
-      torsoY = -hop * 30;
-      headY = -Math.abs(Math.sin(p.runT - 0.45)) * 36;
-      lean = side ? 0.14 : 0.04 * Math.sin(p.runT);
-    } else if (!p.rolling) { // thở: thân, đầu, tay lệch pha nhau
-      torsoY = Math.sin(T * 3) * 11;
-      headY = Math.sin(T * 3 - 0.7) * 17;
-      hands.forEach((h, i) => {
-        h.x += Math.sin(T * 2 + i * Math.PI) * 7;
-        h.y += Math.sin(T * 3 - 1.5 + i * 0.9) * 18;
-      });
-    }
-
-    ctx.save();
-    ctx.translate(p.x, footY);
-    ctx.scale(PART_SCALE * p.face, PART_SCALE);
-    ctx.imageSmoothingQuality = 'high';
-
-    if (p.rolling) { // cuộn tròn người, xoay đúng 360° theo hướng lăn
-      const t = Math.min(1, Math.max(0, 1 - p.rollT / ROLL_TIME));
-      const dir = (Math.abs(p.rx) > 0.15 ? Math.sign(p.rx) : p.face) * p.face;
-      const curl = Math.sin(t * Math.PI);
-      const CY = -330;
-      ctx.translate(0, CY + curl * 60);
-      ctx.rotate(dir * t * Math.PI * 2);
-      ctx.scale(1 - 0.18 * curl, 1 - 0.18 * curl);
-      ctx.translate(0, -CY);
-      headY = 150 * curl; torsoY = -20 * curl;
-      feet.forEach(f => { f.x *= 1 - 0.4 * curl; f.y = -110 * curl; });
-      hands.forEach(h => { h.x *= 1 - 0.45 * curl; h.y -= 80 * curl; });
-    }
-
-    // thứ tự vẽ: chân -> tay phía xa -> thân -> đầu -> tay phía gần
-    for (const f of feet) drawPart(parts.foot, f.x, f.y, f.mirror, f.rot);
-
-    ctx.save(); // nghiêng thân trên quanh hông
-    ctx.translate(0, -110); ctx.rotate(lean); ctx.translate(0, 110);
-    const drawHand = i => {
-      if (attacking && i === 1) return; // bàn tay này đang vung, vẽ riêng
-      drawPart(parts.hand, hands[i].x, hands[i].y, hands[i].mirror, 0);
-    };
-    if (back) drawHand(1);
-    drawHand(0);
-    drawPart(torso, 0, -60 + torsoY, false, 0);
-    drawPart(head, 0, -380 + headY, false, 0);
-    if (!back) drawHand(1);
-    ctx.restore();
-    ctx.restore();
-
-    if (attacking && !handBehind) { drawSlash(prog); drawAttackHand(pose); }
+    if (punch) drawPunchFx(...punch);
   }
 
   function drawButton(b, pressedFrac) {
