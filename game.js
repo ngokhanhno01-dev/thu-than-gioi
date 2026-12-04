@@ -54,7 +54,7 @@
     img.src = TILE_SRC[i];
   })();
 
-  // ===== Sprite: load + xóa nền #FF00FF =====
+  // ===== Sprite: load (thử nhiều tên file) + xóa nền #FF00FF =====
   function stripKey(img) {
     try {
       const c = document.createElement('canvas');
@@ -71,25 +71,29 @@
       g.putImageData(d, 0, 0);
       return c;
     } catch (err) {
-      return img; // bị chặn đọc pixel (file://) -> dùng ảnh gốc
+      return img; // bị chặn đọc pixel -> dùng ảnh gốc
     }
   }
-  function loadSheet(src, cols, rows) {
+  function loadSheet(srcs, cols, rows) {
     const s = { img: null, cols, rows, cw: 0, ch: 0 };
-    const im = new Image();
-    im.onload = () => {
-      s.img = stripKey(im);
-      s.cw = im.width / cols; s.ch = im.height / rows;
-    };
-    im.src = src;
+    (function tryLoad(i) {
+      if (i >= srcs.length) { console.warn('Không load được sprite:', srcs.join(' | ')); return; }
+      const im = new Image();
+      im.onload = () => {
+        s.img = stripKey(im);
+        s.cw = im.width / cols; s.ch = im.height / rows;
+      };
+      im.onerror = () => tryLoad(i + 1);
+      im.src = srcs[i];
+    })(0);
     return s;
   }
   const SHEETS = {
-    front: loadSheet('./assets/nhan_vat_nam_truoc.png', 4, 5),
-    side: loadSheet('./assets/nhan_vat_nam_ngang.png', 4, 5),
-    back: loadSheet('./assets/nhan_vat_nam_sau.png', 4, 5)
+    front: loadSheet(['./assets/nhan-vat-nam-truoc.png', './assets/nhan_vat_nam_truoc.png'], 4, 5),
+    side: loadSheet(['./assets/nhan-vat-nam-ngang.png', './assets/nhan_vat_nam_ngang.png'], 4, 5),
+    back: loadSheet(['./assets/nhan-vat-nam-sau.png', './assets/nhan_vat_nam_sau.png'], 4, 5)
   };
-  const dustSheet = loadSheet('./assets/bui_chay.png', 4, 1);
+  const dustSheet = loadSheet(['./assets/bui-chay.png', './assets/bui_chay.png'], 4, 1);
   // Hàng: 0 đứng(2f) 1 chạy(4f) 2 lăn(4f) 3 đánh(3f) 4 trúng đòn(1f)
   const ROW = { idle: 0, run: 1, roll: 2, attack: 3, hit: 4 };
 
