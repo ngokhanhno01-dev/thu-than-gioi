@@ -766,6 +766,7 @@ function buildFrame(){
 window.TTGSET_HD=function(on){HD=!!on;try{localStorage.setItem('ttg_moi_hd',HD?'1':'0');}catch(x){}try{resize();}catch(x){}};window.TTGSET_HDGET=function(){return HD;};/* móc cho bảng Cài đặt (91-cai-dat.js): Đồ họa Cao = HD bật, Thấp = HD tắt */
 function resize(){
  if(typing)return;
+ veLai=true;
  DPR=window.devicePixelRatio||1;
  var pw=Math.round(innerWidth*DPR),ph=Math.round(innerHeight*DPR);
  K=Math.max(1,Math.round(ph/360));W=Math.floor(pw/K);H=Math.floor(ph/K);
@@ -1592,7 +1593,14 @@ function draw(ts){fullSync();bgSync();if(window.TTGBAT&&TTGBAT.frame)TTGBAT.fram
  if(window.TTGCHU&&TTGCHU.fx)TTGCHU.fx(ctx,ts,st.fx,{px:{me:px('me'),en:px('en')},head:{me:headY('me'),en:headY('en')},mid:gy()-110,top:I.t+104});/* 84-chu-tran.js: số đậm mọc từ đầu thú bay lên + chữ hiệu ứng kiểu CHIẾN! nhỏ xếp trên đầu */else st.fx.forEach(function(f){if(ts<f.t)return;ctx.fillStyle=f.c||'#d11';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.s,f.x,f.y-Math.round((ts-f.t)/20));});
  if(window.TTGDEM)TTGDEM.draw(ctx,ts,DA);if(st&&st.skIn)drawSkillIn(ts);drawTip(ts);
  if(window.TTGDEM)TTGDEM.result(ctx,ts,DA,st.msg);else if(st.msg){ctx.fillStyle='#123';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st.msg,W/2,Math.max(I.t+70,gy()-170));}}
-function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran'){autoTick();if(st&&st.mirror)mirStep(ts);}draw(ts);if(SCENE==='tran'){roomSnap();roomEv();}tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
+/* [TỐI ƯU] Sảnh bị che kín (bản đồ Thám hiểm / bảng chức năng đang mở) thì KHÔNG vẽ lại sảnh, canvas giữ nguyên khung cuối. Trận đấu (SCENE='tran') vẫn vẽ như cũ.
+   Cách nhận biết: dò 9 điểm trên màn hình, cả 9 điểm đều là phần tử khác canvas sảnh = bị che (dò 150ms/lần). veLai: vừa đổi cỡ canvas (bị xóa trắng) thì vẽ lại 1 khung. */
+var cheCo=false,cheLuc=-1e9,veLai=true;
+function sanhBiChe(ts){if(SCENE!=='sanh'||!document.elementFromPoint)return false;if(ts-cheLuc<150)return cheCo;cheLuc=ts;
+ var X=[.2,.5,.8],Y=[.2,.45,.7],i,j,e;for(i=0;i<3;i++)for(j=0;j<3;j++){e=document.elementFromPoint(innerWidth*X[i],innerHeight*Y[j]);if(!e||e===cv||e===document.body||e===document.documentElement)return cheCo=false;}return cheCo=true;}
+/* nút nổi (tài khoản, chat, nhãn 16+) ẩn nếu vị trí khung quá cũ -> giữ cho còn mới khi tạm không vẽ sảnh */
+function giuViTri(){var n=performance.now();if(window.TTGEXPPOS)TTGEXPPOS.at=n;if(window.TTGKHUNGPOS)TTGKHUNGPOS.at=n;}
+function loop(ts){mainRaf=0;if(document.hidden)return;if(SCENE==='tran'){autoTick();if(st&&st.mirror)mirStep(ts);}if(veLai||!sanhBiChe(ts)){veLai=false;draw(ts);}else giuViTri();if(SCENE==='tran'){roomSnap();roomEv();}tlShake(ts);chaySync();mainRaf=requestAnimationFrame(loop);}
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',function(){setTimeout(resize,200);});
 reset();resize();if(!document.hidden)mainRaf=requestAnimationFrame(loop);
 /* Màn chờ: nạp ảnh bậc đang chọn của 2 bên (vẽ ra ngoài màn để kích hoạt nạp lười) rồi mới cho hiện nút BẮT ĐẦU. Quá 30 giây màn chờ tự cho vào. */
