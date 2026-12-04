@@ -1,12 +1,13 @@
 # Bàn giao cho phiên Claude sau (cập nhật 05/12/2026)
 
 ## Việc tiếp theo ngay
-Người dùng **đã tạo xong ảnh bằng GPT** theo `PROMPT_VE.md`, nhưng lúc ghi file này **ảnh chưa có trong repo** và chưa được xem.
+Ảnh GPT đã nhận đủ (ảnh mẫu + 9 món), lưu ở `assets/parts/` (`dau-sao.png` đổi tên thành `dau-sau.png`).
+Đã ghép thử trên `thu-ghep.html`. **Đang chờ người dùng xem và duyệt**; chưa đưa vào `game.js`.
 
-1. Xin người dùng đính kèm ảnh (ảnh mẫu `mau-nhan-vat.png` và các món), hoặc kiểm tra `assets/parts/` nếu họ đã tự tải lên.
-2. Xem từng ảnh: đủ món chưa, nền hồng `#FF00FF`, đúng hướng, cùng nét và màu. Thiếu hay sai món nào thì nói rõ món đó.
-3. Lưu vào `assets/parts/` theo tên trong `PROMPT_VE.md`.
-4. Ghép thử trên **trang thử riêng**, chụp cho người dùng xem. Ưng rồi mới đưa vào `game.js`.
+- Sau khi chỉnh ảnh hoặc thêm món: thêm vào `PARTS` trong `tools/xu_ly_parts.py` rồi chạy script (sinh `assets/parts/nho/`).
+- Tay trên và ống chân do code vẽ; bàn chân nhìn trước/sau đang tạm cắt từ ảnh mẫu (nên có ảnh GPT riêng).
+- Mức nét đang mặc định 96 px chiều cao nhân vật (trang có nút 64/80/96 để người dùng chọn).
+- Khi đưa vào game: chuyển bộ vẽ trong `thu-ghep.html` sang `game.js`, giữ các điều ở mục dưới.
 
 ## Cách làm đã thống nhất
 GPT vẽ chi tiết cho đẹp và rõ, mỗi ảnh một món. Code lo xóa nền, thu về cùng lưới pixel, đồng bộ viền, canh chỗ nối và chuyển động.
@@ -23,6 +24,7 @@ GPT vẽ chi tiết cho đẹp và rõ, mỗi ảnh một món. Code lo xóa n�
 |---|---|
 | `index.html`, `game.js`, `style.css` | Game chính: dùng 3 sheet `assets/nhan-vat-nam-{truoc,ngang,sau}.png` (lưới 4x5) |
 | `thu-pixel.html` | Trang thử nhân vật pixel vẽ bằng code: ô 40x40, chân y=36, tâm x=20, tay cầm (26,29); 6 kiểu tóc, mũ, kiếm/trượng/cung, lợn rừng. Mới có 1 hướng nhìn chéo |
+| `thu-ghep.html`, `tools/xu_ly_parts.py` | Trang ghép thử nhân vật từ ảnh GPT: 4 hướng, thở, chạy, đánh, lăn, kiếm đá |
 | `assets/nhan_vat_nam_parts.png` | Ảnh mảnh rời bản cũ, game không dùng nữa. Code ghép mảnh có ở commit `a17820b` |
 
 Trang thử đã đăng riêng tư: https://claude.ai/artifact/VPtC6ksxP4m2ED2LpFRUjj
