@@ -12,12 +12,12 @@
   const TILE_BLEED = 1;         // vẽ giãn ra mỗi phía 1px để các ô chồng mép, che đường nối
   const GRASS_SAT = 0.62;       // hạ độ tươi (1 = giữ nguyên)
   const GRASS_LIGHT = 0.9;      // hạ nhẹ độ sáng cho trầm hơn
-  const SPRITE_H = 50;          // chiều cao ô sprite khi vẽ (nhỏ hơn trước để dễ đánh/né quái)
+  const CHAR_SCALE = 1.6;       // hệ số phóng to nhân vật (kèm bóng, vệt chém)
+  const SPRITE_H = 50 * CHAR_SCALE; // chiều cao ô sprite khi vẽ
   const FEET_FRAC = 0.905;      // dự phòng khi không đo được chân từng khung
   const FOOT_OFF = 17;          // khoảng cách từ tâm va chạm xuống mặt đất
-  const CHEST_FRAC = 0.5;       // đường cắt = 50% chiều cao nhân vật tính từ đỉnh đầu (dưới cằm, ngang ngực, KHÔNG cắt đầu)
-  const OVERLAP = 2;            // chồng mép 2px chống hở bụng
-  const BOB_AMP = 2.5;          // thân trên nhấp nhô lên xuống (px)
+  const BREATH_X = 0.03;        // thở: bè ngang tối đa 3%
+  const BREATH_Y = 0.04;        // thở: lún dọc tối đa 4%
   const KEY_RGB = [255, 0, 255];
 
   const canvas = document.getElementById('gameCanvas');
@@ -133,8 +133,8 @@
     }
   }
 
-  // Đo đỉnh đầu + gót chân thật của TỪNG khung (sau khi xóa nền) để neo chân chạm đất
-  // và tìm đúng đường ngực. Trả về bounds[row][col] = {top, bottom} (px nguồn) hoặc null.
+  // Đo đỉnh đầu + gót chân thật của TỪNG khung (sau khi xóa nền) để neo chân chạm đất.
+  // Trả về bounds[row][col] = {top, bottom} (px nguồn) hoặc null.
   function measureBounds(c, cols, rows, cw, ch) {
     try {
       const g = c.getContext('2d', { willReadFrequently: true });
@@ -400,27 +400,13 @@
     ctx.restore();
   }
 
-  // Vẽ thực thể "thở": cắt ngang NGỰC tại splitSrc (px nguồn tính từ đỉnh ô),
-  // chân + bụng giữ cố định, thân trên (đầu, vai, ngực) nhấp nhô lên xuống nhẹ theo sin.
-  // amp = 0 -> vẽ nguyên khung bình thường.
-  function drawBreathingEntity(img, sx, sy, sw, sh, dx, dy, dw, dh, time, flip, amp, splitSrc) {
+  // Vẽ thực thể với Squash & Stretch quanh tâm đáy chân (footX, footY): chân đứng yên trên đất.
+  // breath 0..1: 0 = dáng gốc, 1 = bè ngang nhất + lún nhất. Vẽ nguyên khung, không cắt sprite.
+  function drawEntity(img, sx, sy, sw, sh, footX, footY, dw, dh, feetY, flip, breath) {
     ctx.save();
-    if (flip) { ctx.translate(dx + dw / 2, 0); ctx.scale(-1, 1); dx = -dw / 2; }
-    if (!amp) {
-      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
-      ctx.restore();
-      return;
-    }
-    const k = dh / sh;
-    const topDstH = Math.round(splitSrc * k);                   // đường cắt ngực (px màn hình, nguyên)
-    const topSrcH = topDstH / k;
-    const bob = Math.round((Math.sin(time * 3) * 0.5 + 0.5) * amp); // 0..amp, đẩy thân lên
-    const ext = OVERLAP + Math.ceil(amp);                       // phần kéo dài xuống để không bao giờ hở
-    const extSrc = ext / k;
-    // thân trên (vẽ trước): chỉ nhích LÊN XUỐNG bob px (không lệch trái/phải), kéo dài xuống ext px
-    ctx.drawImage(img, sx, sy, sw, topSrcH + extSrc, dx, dy - bob, dw, topDstH + ext);
-    // phần dưới (vẽ sau, đè lên mép): đứng im hoàn toàn
-    ctx.drawImage(img, sx, sy + topSrcH, sw, sh - topSrcH, dx, dy + topDstH, dw, dh - topDstH);
+    ctx.translate(footX, footY);
+    ctx.scale((flip ? -1 : 1) * (1 + BREATH_X * breath), 1 - BREATH_Y * breath);
+    ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -feetY, dw, dh);
     ctx.restore();
   }
 
@@ -428,36 +414,26 @@
     const p = player;
     const footY = p.y + FOOT_OFF; // mặt đất dưới chân
 
-    // Khi cầm dọc, CSS xoay cả canvas 90° nên mọi thứ vẽ trong canvas bị nằm ngang trên màn hình.
-    // Bù lại -90° quanh chân để nhân vật (và bóng) luôn đứng thẳng, đầu hướng lên TRÊN MÀN HÌNH.
-    // (Không xoay theo hướng di chuyển; đây chỉ là bù góc xoay của màn hình.)
-    const portrait = isPortrait();
-    // hướng nhìn theo MÀN HÌNH (để chọn sprite trước/sau/ngang đúng)
-    const dirX = portrait ? -p.fy : p.fx;
-    const dirY = portrait ? p.fx : p.fy;
-
-    ctx.save();
-    if (portrait) {
-      ctx.translate(p.x, footY);
-      ctx.rotate(-Math.PI / 2);
-      ctx.translate(-p.x, -footY);
-    }
+    // Nhân vật vẽ thẳng theo hệ toạ độ canvas (màn hình ngang), cùng chiều với chữ trên nút.
+    // Khi trình duyệt báo cầm dọc, CSS đã xoay cả canvas nên không bù góc thêm.
 
     // bóng
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.beginPath(); ctx.ellipse(p.x, footY - 1, PLAYER_R * 0.85, PLAYER_R * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(p.x, footY - 1, PLAYER_R * 0.85 * CHAR_SCALE, PLAYER_R * 0.35 * CHAR_SCALE, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // chọn hướng: trước / sau / ngang (lật ngang cho trái)
     let sheet, flip = false;
-    if (Math.abs(dirY) > Math.abs(dirX)) sheet = dirY > 0 ? SHEETS.front : SHEETS.back;
-    else { sheet = SHEETS.side; flip = dirX < 0; }
+    if (Math.abs(p.fy) > Math.abs(p.fx)) sheet = p.fy > 0 ? SHEETS.front : SHEETS.back;
+    else { sheet = SHEETS.side; flip = p.fx < 0; }
 
     if (!sheet.img) { // chưa load xong -> vòng tròn tạm
       ctx.fillStyle = '#5b4331';
       ctx.beginPath(); ctx.arc(p.x, p.y, PLAYER_R, 0, Math.PI * 2); ctx.fill();
     } else {
       // chọn hoạt ảnh
-      let row, frame, amp = 0;
+      let row, frame, breath = 0;
       if (p.rolling) {
         row = ROW.roll; frame = Math.min(3, Math.floor((1 - p.rollT / ROLL_TIME) * 4));
       } else if (p.attackT > 0) {
@@ -465,9 +441,8 @@
       } else if (p.moving) {
         row = ROW.run; frame = Math.floor(T * 10) % 4;
       } else {
-        // đứng yên: GIỮ ĐÚNG 1 khung (không đổi khung -> không lắc trái/phải),
-        // chỉ phần ngực trở lên nhấp nhô lên xuống để thở
-        row = ROW.idle; frame = 0; amp = BOB_AMP;
+        // đứng yên: giữ đúng 1 khung, thở bằng co giãn theo sóng sin
+        row = ROW.idle; frame = 0; breath = (Math.sin(T * 3) + 1) / 2;
       }
       const dh = SPRITE_H, dw = SPRITE_H * sheet.cw / sheet.ch;
       const k = dh / sheet.ch;
@@ -475,32 +450,28 @@
       // neo gót chân THẬT của khung hiện tại xuống đất (chân luôn chạm đất khi chạy)
       const b = sheet.bounds && sheet.bounds[row] && sheet.bounds[row][frame];
       const feetY = b ? b.bottom * k : dh * FEET_FRAC;
-      // đường cắt theo chiều cao thật của nhân vật trong khung (dưới đầu, ngang ngực)
-      const splitSrc = b ? b.top + (b.bottom - b.top) * CHEST_FRAC : sheet.ch * 0.5;
 
       ctx.globalAlpha = p.rolling ? 0.85 : 1;
-      drawBreathingEntity(sheet.img,
+      drawEntity(sheet.img,
         frame * sheet.cw, row * sheet.ch, sheet.cw, sheet.ch,
-        Math.round(p.x - dw / 2), Math.round(footY - feetY), dw, dh,
-        T, flip, amp, splitSrc);
+        p.x, footY, dw, dh, feetY, flip, breath);
       ctx.globalAlpha = 1;
     }
-    ctx.restore();
 
     // vệt chém mờ vẽ bằng code, phía trước mặt
     if (p.attackT > 0) {
       const prog = 1 - p.attackT / ATTACK_VISUAL;           // 0..1
       const a = Math.atan2(p.fy, p.fx);
-      const cx = p.x + p.fx * 8, cy = p.y - 3 + p.fy * 5;
+      const cx = p.x + p.fx * 8 * CHAR_SCALE, cy = footY + (p.fy * 5 - 20) * CHAR_SCALE;
       const sweep = -0.9 + prog * 1.8;                      // quét theo nhịp đấm
       const alpha = Math.sin(Math.min(1, prog) * Math.PI) * 0.6;
       ctx.save();
       ctx.lineCap = 'round';
       for (let i = 0; i < 3; i++) {
         ctx.strokeStyle = 'rgba(255,240,205,' + (alpha * (1 - i * 0.3)) + ')';
-        ctx.lineWidth = 5 - i * 1.5;
+        ctx.lineWidth = (5 - i * 1.5) * CHAR_SCALE;
         ctx.beginPath();
-        ctx.arc(cx, cy, PLAYER_R + 12 + i * 3, a + sweep - 0.55, a + sweep + 0.15);
+        ctx.arc(cx, cy, (PLAYER_R + 12 + i * 3) * CHAR_SCALE, a + sweep - 0.55, a + sweep + 0.15);
         ctx.stroke();
       }
       ctx.restore();
