@@ -21,3 +21,20 @@ html, body {
   touch-action: none;
   image-rendering: pixelated;
 }
+
+/* Nhắc xoay ngang khi đang cầm dọc */
+#rotateHint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #1e221e;
+  color: #e8e4d0;
+  font: 20px/1.6 sans-serif;
+  text-align: center;
+  padding-top: 40vh;
+}
+
+@media (orientation: portrait) {
+  #rotateHint { display: block; }
+}

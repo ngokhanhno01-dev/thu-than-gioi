@@ -8,6 +8,16 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div id="rotateHint">📱↻<br>Hãy xoay ngang điện thoại</div>
+  <script>
+    // Chạm lần đầu: vào toàn màn hình và khóa chiều ngang
+    function goLandscape() {
+      const d = document.documentElement;
+      (d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen && d.webkitRequestFullscreen());
+      Promise.resolve(screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+    }
+    addEventListener('pointerdown', goLandscape, { once: true });
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
