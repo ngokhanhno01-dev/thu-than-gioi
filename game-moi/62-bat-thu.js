@@ -138,6 +138,7 @@ function afterFail(){
 /* ================= FRAME / ENEMY FX / DRAW ================= */
 function frame(ts){
   if(!host)return;
+  if(S.mode!==S._sm){S._sm=S.mode;try{if(root.TTGSFX&&TTGSFX.ev)TTGSFX.ev('bat:'+S.mode);}catch(_){}}   /* 123-am-thanh-gan.js: tiếng từng giai đoạn bắt thú */
   var dt=Math.min(100,Math.max(0,ts-(S.last||ts)));S.last=ts;
   if(S.mode!=='off'&&(host.scene()!=='tran'||!battle())){S.cb=null;S.e=null;abort();}   /* trận bị hủy ngoài ý muốn: bỏ, không gọi xong */
   var t=Math.max(0,ts-S.t0),T=CFG.t;

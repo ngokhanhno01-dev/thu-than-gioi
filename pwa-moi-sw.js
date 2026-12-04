@@ -3,7 +3,7 @@
      Chưa có trong kho thì lấy từ mạng như cũ.
    - Còn lại (mã game, cấu hình): ưu tiên MẠNG (luôn bản mới nhất khi có mạng), mất mạng thì dùng bản đã lưu lần trước.
    Chỉ xử lý file cùng trang web, phản hồi 200; không đụng tới Firebase hay các yêu cầu khác (POST...). */
-var CACHE = 'ttg-moi-v107', DATA = 'ttg-moi-data';
+var CACHE = 'ttg-moi-v158', DATA = 'ttg-moi-data';
 var ASSET = /\.(png|webp|jpe?g|gif|svg|mp4|webm|ogg|mp3|m4a|wav|woff2?|ttf)$/i;
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
@@ -34,7 +34,7 @@ self.addEventListener('fetch', function (e) {
   if (u.origin !== self.location.origin) return;
   var isAsset = ASSET.test(u.pathname), isRange = r.headers.has('range');
   if (isRange && !isAsset) return;
-  e.respondWith((isAsset ? caches.match(r, { cacheName: DATA, ignoreSearch: true }).catch(function () { return null; }) : Promise.resolve(null)).then(function (hit) {
+  e.respondWith((isAsset ? caches.match(u.origin + u.pathname, { cacheName: DATA }).catch(function () { return null; }) : Promise.resolve(null)).then(function (hit) {
     if (hit) return isRange ? rangeResp(hit, r) : hit;
     if (isRange) return fetch(r);
     return fetch(r).then(function (res) {

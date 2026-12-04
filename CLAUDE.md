@@ -18,3 +18,10 @@ Nếu quên: tệp mới không được tải trước, game vẫn chạy nhưn
 - Luôn tăng tên cache trong `pwa-moi-sw.js` (`ttg-moi-vNN`). KHÔNG đổi tên kho dữ liệu `ttg-moi-data`.
 - Kiểm tra cú pháp bằng `node --check` trước khi commit.
 - LUÔN đẩy bằng token GitHub của người dùng (không đẩy khi không có token), mỗi bước một commit và đẩy ngay.
+
+## 3. Luật Firebase Realtime Database: CHỈ CÓ 1 FILE `RTDB_RULES_V8.json` (luật hiện hành)
+
+- File luật hiện hành là `RTDB_RULES_V8.json` ở gốc repo. Các bản V3, V4, V5, V6, V7 và `RTDB_CHAT_DANH_HIEU.txt` đã xóa (V8 gồm tất cả); cần xem bản cũ thì xem lịch sử git.
+- Chú thích / tài liệu cũ còn nhắc `RTDB_RULES_V3..V7` (ví dụ `THIET_KE_TRAN_DOI_ONLINE.md`, đầu `118-thap-thi-luyen.js`, `86c-online-chat.js`) chỉ là lịch sử: hiểu là `RTDB_RULES_V8.json`.
+- Khi cần thêm / sửa luật: SỬA THẲNG `RTDB_RULES_V8.json`, KHÔNG tạo file V9, V10... (tránh nhiều bản xung đột). Sau khi sửa phải báo người dùng dán lại toàn bộ file vào Firebase Console → Realtime Database → Rules → Publish.
+- Luật đang chạy trên Firebase có thể chưa khớp file trong repo cho tới khi người dùng dán và Publish; code game phải chạy được (chỉ mất tính năng mới) khi luật mới chưa được dán.

@@ -11,6 +11,8 @@
   var introLoaded = false;
   function intro() {
     if (introLoaded) return; introLoaded = true; API.done = true;
+    try { var l = document.createElement('script'); l.src = 'game-moi/92-loc-tu.js?v=1'; document.head.appendChild(l); } catch (e) {} /* [LỌC TỪ] nạp trước 86 để biệt danh/chat được lọc; lỗi nạp cũng không ảnh hưởng game */
+    try { var n = document.createElement('script'); n.src = 'game-moi/93-nhan-16.js?v=1'; document.head.appendChild(n); } catch (e) {} /* [NHÃN 16+] nhãn cảnh báo giờ chơi ở sảnh, kéo di chuyển được; lỗi nạp cũng không ảnh hưởng game */
     try { var s = document.createElement('script'); s.src = 'game-moi/86-dang-nhap.js?v=15'; s.onerror = function () { try { var v = document.createElement('script'); v.src = 'game-moi/85-video-gioi-thieu.js'; document.head.appendChild(v); } catch (e2) {} }; document.head.appendChild(s); } catch (e) {} /* [ĐĂNG NHẬP] 86 tự nạp 85 (video) sau khi đăng nhập; lỗi nạp 86 thì nạp thẳng 85 để game không kẹt */
   }
   if (!window.caches || !window.fetch || location.protocol === 'file:') { intro(); return; }

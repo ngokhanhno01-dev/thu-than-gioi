@@ -313,3 +313,16 @@ Nút **Khung: HD 256 / 128** (cùng hàng với nút đổi bậc): bấm để 
 
 ## Hiệu ứng tiến hóa thú (28/11/2026)
 `110-hieu-ung-tien-hoa.js` (TTGTHFX): khi bấm Tiến Hóa, kết quả được tính trước rồi chiếu hiệu ứng toàn màn hình: hình thú hiện giữa màn hình, trắng dần, tia sáng "chíu chíu" hút vào kèm tiếng, lóe trắng, rồi hiện THÀNH CÔNG (thú bậc mới, tia vàng) hoặc THẤT BẠI (thú xám, mảnh vỡ tím). Chạm khi đang tích tụ = nhảy tới lúc lóe; chạm sau khi có kết quả = đóng. Toast kết quả hiện sau khi đóng. Thử không đổi dữ liệu: `TTGTHFX.test(true|false)` trong console (cần có thú ra trận). Chỉnh thời gian/âm thanh ở `TTGTHFX.CF`. Móc gọi nằm ở `doEvo` / `fx` trong `75-tien-hoa-thu.js`.
+
+## Cài đặt (02/12/2026) — `91-cai-dat.js` (TTGSET)
+- Icon `icon/cai-dat.webp` ở thanh nút (ô `['l',3,1]` trong `TTGNV.cfg.bo`, dưới Tái Sinh); chạm mở bảng `cai-dat/khung-cai-dat.webp` (1536x1024). Thanh trượt / ngôn ngữ / đồ họa ĐÃ XÓA khỏi ảnh, vẽ bằng DOM (tọa độ theo pixel ảnh ở hàm `pos(...)`). Nạp từ cuối `81-nut-moi.js`.
+- **Nhạc nền**: thanh -> `TTGNhac.setVol` (0 = tắt tiếng). **Âm thanh**: khóa `ttg_moi_sfx_vol`, mọi âm WebAudio đi qua 1 gain tổng (chèn vào `AudioNode.connect`); chưa có âm thanh nào khác trong game (lõi âm thanh còn ở `tools/am-thanh-cho-duyet`, khi nạp vào game hãy dùng `TTGSET.sfxVol()` hoặc cứ nối vào destination là tự ăn gain). **Ngôn ngữ**: khóa `ttg_moi_lang` (vi|en), mới chỉ có tiếng Việt, en chỉ lưu lựa chọn + sự kiện `ttg-set-lang`. **Đồ họa**: Cao = HD bật, Thấp = tắt (móc `window.TTGSET_HD` trong index.html, khóa `ttg_moi_hd`).
+- Khóa cài đặt đã thêm vào `GIU` của 65 (không bị xóa khi xóa trắng tài khoản). SW v113.
+- **CHƯA CHẠY THỬ trong game** (chỉ `node --check`). Việc kế: test trên máy, chỉnh tọa độ/cỡ nếu lệch; thêm bản dịch English nếu muốn.
+
+## Tổ đội (02/12/2026) — game-moi/128-to-doi.js (TTGTODOI)
+- Đội LÂU DÀI 1–5 người, lập một lần dùng cho Bí Cảnh + Tháp. Icon "Đội" (game-moi/to-doi/icon-doi.webp) nằm CÙNG HÀNG với Cài đặt: nút `.ib` trong `#ttg-luu-bar` cạnh vòng EXP, ngay bên trái nút Cài đặt (cỡ `CFGT.nutTl`). Chưa có đội: bấm icon hỏi "Bạn có muốn lập đội?" [Lập đội | Đóng]; đã có đội: mở thẳng bảng đội (khung 5 ô dùng chung `TTGTHAP.doiUI`, nút Mời / Giải tán hoặc Rời đội / Đóng).
+- Map Thám hiểm + map Bí Cảnh (`TTGMAP.active()`): 5 thanh "số + tên" dưới icon chat góc trên trái (`CFGT.barW/barTop/barGap`), chủ đội có vương miện, ô trống ghi "Trống", người rớt mạng mờ đi. Ảnh thanh = `to-doi/thanh-1..5.webp` (đã xóa chữ, tên do game vẽ).
+- Dùng lại: chủ đội bấm "Lập đội" ở Bí Cảnh (126) hoặc Tháp-thách đấu Thần (118) ⇒ TỰ MỜI cả đội (`TTGTODOI.thanhVienKhac()`), thành viên chỉ bấm Nhận/Đồng ý. Thành viên (không phải chủ) bấm Lập đội ở Bí Cảnh ⇒ báo chờ chủ đội.
+- Firebase (RTDB_RULES_V9.json, CẦN DÁN LẠI): `todoi/{uid chủ}` (meta, mem, inv), `todoiU/{uid}` (con trỏ để tự vào lại đội sau khi tải lại game), `todoiMsg/{uid}` (thư mời). Rớt mạng: `mem/{uid}.off` (onDisconnect), KHÔNG xóa thành viên.
+- Đã test bằng Firebase GIẢ + Playwright (2 người): lập đội, mời, nhận, thanh tên, tự vào lại sau reload, đuổi, rời, giải tán, rớt mạng, tự mời ở Bí Cảnh. CHƯA test: Tháp (chỉ `node --check`, chưa chạy 118 thật), luật Firebase thật, vị trí icon/thanh trên máy thật (icon mới chỉ thử với thanh giả).
