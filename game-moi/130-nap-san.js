@@ -6,7 +6,7 @@
   if (window.TTGNAPSAN) return;
   var D = 'game-moi/';
   var DS = [
-    'khung-balo.webp?v=5', 'khung-thu.webp?v=8', 'khung-trang-bi.webp?v=4', 'khung-cuong-hoa.webp?v=1', 'khung-ren.webp?v=1',
+    'bi-canh/khung-bi-canh.webp?v=1', 'khung-balo.webp?v=5', 'khung-thu.webp?v=8', 'khung-trang-bi.webp?v=4', 'khung-cuong-hoa.webp?v=1', 'khung-ren.webp?v=1',
     'icon/khung-chon-vung.webp?v=1', 'khung-nhiem-vu.webp?v=3', 'khung-nhan-vat.webp?v=4',
     'do-giam/lat-0.webp?v=2', 'do-giam/lat-1.webp?v=2', 'do-giam/lat-2.webp?v=2', 'do-giam/lat-3.webp?v=2',
     'do-giam/lat-4.webp?v=2', 'do-giam/lat-5.webp?v=2', 'do-giam/lat-6.webp?v=2', 'do-giam/lat-7.webp?v=2'
