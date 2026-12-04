@@ -1,0 +1,9 @@
+{
+  "name": "Thú Thần Giới",
+  "short_name": "Thú Thần",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1e221e",
+  "theme_color": "#1e221e"
+}
