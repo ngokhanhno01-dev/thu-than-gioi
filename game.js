@@ -51,7 +51,8 @@
     }
   })();
 
-  // Hạ saturation + độ sáng của ảnh cỏ (xử lý 1 lần khi load).
+  // Hạ saturation + độ sáng của ảnh cỏ, và cân bằng độ sáng giữa 4 ô cỏ
+  // (hết các mảng tối/sáng lệch nhau giống bàn cờ). Xử lý 1 lần khi load.
   // Trả về null nếu trình duyệt chặn đọc pixel -> dùng lớp phủ dịu màu thay thế.
   function muteTiles(img) {
     try {
@@ -67,6 +68,29 @@
         px[i] = (l + (r - l) * GRASS_SAT) * GRASS_LIGHT;
         px[i + 1] = (l + (g - l) * GRASS_SAT) * GRASS_LIGHT;
         px[i + 2] = (l + (b - l) * GRASS_SAT) * GRASS_LIGHT;
+      }
+      // cân bằng độ sáng trung bình của 4 ô cỏ hàng 1
+      const tw = Math.floor(c.width / 4), th = Math.floor(c.height / 3);
+      const means = []; let sum = 0;
+      for (let t = 0; t < 4; t++) {
+        let s = 0, n = 0;
+        for (let y = 0; y < th; y++) {
+          for (let x = 0; x < tw; x++) {
+            const i = (y * c.width + t * tw + x) * 4;
+            s += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; n++;
+          }
+        }
+        means.push(s / n); sum += s / n;
+      }
+      const target = sum / 4;
+      for (let t = 0; t < 4; t++) {
+        const f = means[t] > 0 ? target / means[t] : 1;
+        for (let y = 0; y < th; y++) {
+          for (let x = 0; x < tw; x++) {
+            const i = (y * c.width + t * tw + x) * 4;
+            px[i] *= f; px[i + 1] *= f; px[i + 2] *= f;
+          }
+        }
       }
       gx.putImageData(d, 0, 0);
       return c;
@@ -404,15 +428,29 @@
     const p = player;
     const footY = p.y + FOOT_OFF; // mặt đất dưới chân
 
+    // Khi cầm dọc, CSS xoay cả canvas 90° nên mọi thứ vẽ trong canvas bị nằm ngang trên màn hình.
+    // Bù lại -90° quanh chân để nhân vật (và bóng) luôn đứng thẳng, đầu hướng lên TRÊN MÀN HÌNH.
+    // (Không xoay theo hướng di chuyển; đây chỉ là bù góc xoay của màn hình.)
+    const portrait = isPortrait();
+    // hướng nhìn theo MÀN HÌNH (để chọn sprite trước/sau/ngang đúng)
+    const dirX = portrait ? -p.fy : p.fx;
+    const dirY = portrait ? p.fx : p.fy;
+
+    ctx.save();
+    if (portrait) {
+      ctx.translate(p.x, footY);
+      ctx.rotate(-Math.PI / 2);
+      ctx.translate(-p.x, -footY);
+    }
+
     // bóng
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(p.x, footY - 1, PLAYER_R * 0.85, PLAYER_R * 0.35, 0, 0, Math.PI * 2); ctx.fill();
 
-    // chọn hướng: trước / sau / ngang (lật ngang cho trái). KHÔNG xoay (không ctx.rotate):
-    // nhân vật luôn đứng thẳng, đầu hướng lên trên.
+    // chọn hướng: trước / sau / ngang (lật ngang cho trái)
     let sheet, flip = false;
-    if (Math.abs(p.fy) > Math.abs(p.fx)) sheet = p.fy > 0 ? SHEETS.front : SHEETS.back;
-    else { sheet = SHEETS.side; flip = p.fx < 0; }
+    if (Math.abs(dirY) > Math.abs(dirX)) sheet = dirY > 0 ? SHEETS.front : SHEETS.back;
+    else { sheet = SHEETS.side; flip = dirX < 0; }
 
     if (!sheet.img) { // chưa load xong -> vòng tròn tạm
       ctx.fillStyle = '#5b4331';
@@ -447,6 +485,7 @@
         T, flip, amp, splitSrc);
       ctx.globalAlpha = 1;
     }
+    ctx.restore();
 
     // vệt chém mờ vẽ bằng code, phía trước mặt
     if (p.attackT > 0) {
