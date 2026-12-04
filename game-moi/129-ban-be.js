@@ -14,7 +14,9 @@
 if(root.TTGBANBE)return;
 var CFGB={dir:'game-moi/ban-be/',toiDa:50,nutTl:1,thuMuc:'game-moi/nhan-vat/'};
 var FW=1075,FH=870;                 /* kích thước ảnh khung */
-var ME=null,DB=null,OFF=0,FR={},REQ={},PRES={},PL={},FRL=false,REQL=false,MYID='',TAB=0,RES=null,RESMSG='',CSSOK=false,ov=null,fr=null,E={},open_=false,LISTEN=null,CLAIMING=false,CH={},UN={},CHW=null,MSGR=null,MSGC=null,LASTT={},CHLOAD=false;
+var PT={},PTI=0,ME=null,DB=null,OFF=0,FR={},REQ={},PRES={},PL={},FRL=false,REQL=false,MYID='',TAB=0,RES=null,RESMSG='',CSSOK=false,ov=null,fr=null,E={},open_=false,LISTEN=null,CLAIMING=false,CH={},UN={},CHW=null,MSGR=null,MSGC=null,LASTT={},CHLOAD=false;
+/* chấm xanh online: mục presence phải CÒN SỐNG (t mới trong 150s; 86c-online-chat.js ghi lại t mỗi 30s). Mục "ma" (máy tắt đột ngột) không tính online. */
+function capOn(k){var t=PT[k],now=Date.now()+(function(){try{return root.TTGNET&&TTGNET.offset?(+TTGNET.offset()||0):0;}catch(e){return 0;}})(),on=!!t&&(t===1||now-t<150000);if(PRES[k]!==on){PRES[k]=on;ve();}}
 
 function $(i){return document.getElementById(i);}
 function noop(){}
@@ -54,7 +56,7 @@ function don(){
   try{if(LISTEN){LISTEN.f.off('value',LISTEN.fc);LISTEN.r.off('value',LISTEN.rc);}}catch(e){}
   try{if(MSGR&&MSGC)MSGR.off('child_added',MSGC);}catch(e){}MSGR=null;MSGC=null;
   LISTEN=null;Object.keys(PL).forEach(function(u){try{PL[u].off();}catch(e){}});PL={};
-  FR={};REQ={};PRES={};FRL=false;REQL=false;MYID='';CH={};UN={};CHW=null;CHLOAD=false;ME=null;DB=null;ve();huy_();}
+  FR={};REQ={};PRES={};PT={};FRL=false;REQL=false;MYID='';CH={};UN={};CHW=null;CHLOAD=false;ME=null;DB=null;ve();huy_();}
 function nghe(){
   var f=DB.ref('friends/'+ME),r=DB.ref('friendReq/'+ME);
   var fc=function(sn){onFr(sn.val()||{});},rc=function(sn){onReq(sn.val()||{});},er=function(e){console.warn('[Bạn bè] không nghe được (luật RTDB chưa dán?):',e&&e.message);};
@@ -64,8 +66,9 @@ function onFr(v){
   var u,moi=[];
   if(FRL)for(u in v)if(!FR[u])moi.push(v[u]&&v[u].n||'Người chơi');
   FR=v;FRL=true;
-  Object.keys(PL).forEach(function(k){if(!FR[k]){try{PL[k].off();}catch(e){}delete PL[k];delete PRES[k];}});
-  Object.keys(FR).forEach(function(k){if(PL[k])return;var rf=DB.ref('presence/'+k);PL[k]=rf;rf.on('value',function(s){var on=s.exists();if(PRES[k]!==on){PRES[k]=on;ve();}},noop);});
+  Object.keys(PL).forEach(function(k){if(!FR[k]){try{PL[k].off();}catch(e){}delete PL[k];delete PRES[k];delete PT[k];}});
+  Object.keys(FR).forEach(function(k){if(PL[k])return;var rf=DB.ref('presence/'+k);PL[k]=rf;rf.on('value',function(s){var v=s.val();PT[k]=s.exists()?(+(v&&v.t)||1):0;capOn(k);},noop);});
+  if(!PTI)PTI=setInterval(function(){Object.keys(PT).forEach(capOn);},30000);
   if(moi.length)toast(moi[0]+' đã trở thành bạn của bạn',2400);
   ve();}
 function onReq(v){
