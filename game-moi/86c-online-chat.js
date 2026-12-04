@@ -1,6 +1,6 @@
 /* 86c-online-chat.js - ONLINE (số người đang chơi) + CHAT CHUNG + lastSeen cho game-moi (Firebase REALTIME DATABASE). BƯỚC 5 của PROMPT_DANG_NHAP_LUU_DAM_MAY.md.
    Chuyển từ 20-online.js của bản cũ (main). Do 86-dang-nhap.js nạp cùng lúc với video giới thiệu (sau khi đăng nhập + đồng bộ đám mây xong). BẮT BUỘC đăng nhập nên KHÔNG có khách.
-   - presence/{uid} = {name,t}: tự xóa khi đóng game/mất mạng (onDisconnect). Số online = số mục presence. lastSeen/{uid}: lần cuối hoạt động.
+   - presence/{uid} = {name,t}: tự xóa khi đóng game/mất mạng (onDisconnect). Số online = số mục presence CÒN SỐNG (t trong vòng STALE_MS; máy ghi lại t mỗi BEAT_MS). Mục "ma" (máy tắt đột ngột, onDisconnect không chạy) không được đếm. lastSeen/{uid}: lần cuối hoạt động.
    - Giới hạn MAX_ONLINE người cùng lúc (gói Spark: 100 kết nối RTDB cùng lúc): người vào sau thấy "Server đang đầy", NGẮT kết nối trong lúc chờ (để không chiếm kết nối) và tự thử lại.
    - chat/{uid} = {name,text,t}: chỉ giữ tin mới nhất của mỗi người; cách nhau tối thiểu COOLDOWN_MS (luật máy chủ cũng chặn). Chỉ hiện tin từ lúc vào game.
    - Tên hiển thị = biệt danh tài khoản (TTGACC.nick), đổi biệt danh thì cập nhật ngay (sự kiện 'ttg-acc-nick').
@@ -15,11 +15,12 @@
   var MAX_ONLINE = 80;       /* tối đa người cùng lúc (Spark = 100 kết nối; chừa chỗ cho quản trị/tab phụ) */
   var RETRY_MS = 20000;      /* server đầy: tự thử vào lại mỗi 20 giây */
   var CHAT_LIMIT = 50, MAX_LEN = 200, COOLDOWN_MS = 10000;
+  var BEAT_MS = 30000, STALE_MS = 150000; /* nhịp sống 30s ghi lại presence.t; mục có t cũ hơn 150s coi là "ma" (máy tắt đột ngột, onDisconnect không chạy) -> KHÔNG đếm */
   var DB_JS = 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js';
 
   var rdb = null, me = null, joinAt = Date.now(), offset = 0, joined = false, full = false, joining = false, retryT = 0, rT = 0;
   var presRef = null, lastRef = null, unsubChat = null, lastSend = 0, open = false, unread = 0, firstSnap = true, online = null, list = [];
-  var ONL = {}, onlN = 0;
+  var ONL = {}, beatT = 0;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -61,10 +62,19 @@
     var c = $('ol-n'); if (c) c.textContent = n == null ? '?' : String(n);
     var h = $('ol-hc'); if (h) h.textContent = (n == null ? '?' : n) + ' online';
   }
+  function fresh(t) { return !t || (Date.now() + offset) - (+t) < STALE_MS; } /* t trống (đang chờ giờ máy chủ) = mới ghi = còn sống */
+  function recount() { var n = 0, k; for (k in ONL) if (fresh(ONL[k])) n++; setCount(n); return n; }
   function watchPresence() {
     var r = rdb.ref('presence');
-    r.on('child_added', function (s) { if (!ONL[s.key]) { ONL[s.key] = 1; onlN++; } setCount(onlN); }, function (e) { console.warn('[online] watch', e); setCount(null); });
-    r.on('child_removed', function (s) { if (ONL[s.key]) { delete ONL[s.key]; onlN--; } setCount(onlN); });
+    function up(s) { var v = s.val() || {}; ONL[s.key] = +v.t || 0; recount(); }
+    r.on('child_added', up, function (e) { console.warn('[online] watch', e); setCount(null); });
+    r.on('child_changed', up, function () {});
+    r.on('child_removed', function (s) { delete ONL[s.key]; recount(); });
+    setInterval(recount, 30000); /* mục không còn nhịp sống tự rơi khỏi số đếm dù không có sự kiện */
+  }
+  function beat() { /* nhịp sống: làm mới presence.t để máy khác biết mình còn online */
+    clearInterval(beatT);
+    beatT = setInterval(function () { if (joined && presRef && !full && me) presRef.set({ name: me.name, t: SVR() }).catch(function () {}); }, BEAT_MS);
   }
 
   /* ---------- chiếm chỗ (presence) + tự nhả khi đóng game / mất mạng ---------- */
@@ -72,13 +82,14 @@
     presRef = rdb.ref('presence/' + me.uid); lastRef = rdb.ref('lastSeen/' + me.uid);
     return Promise.all([presRef.onDisconnect().remove(), lastRef.onDisconnect().set(SVR())])
       .then(function () { return presRef.set({ name: me.name, t: SVR() }); })
-      .then(function () { joined = true; return true; })
+      .then(function () { joined = true; beat(); return true; })
       .catch(function (e) { console.warn('[online] claim (luật RTDB?)', e); return false; });
   }
   function joinCheck() {
     if (joining || !rdb || !me) return; joining = true;
     rdb.ref('presence').once('value').then(function (sn) {
-      if (!sn.hasChild(me.uid) && sn.numChildren() >= MAX_ONLINE) { setFull(true, sn.numChildren()); return; }
+      var n = 0; sn.forEach(function (c) { if (c.key !== me.uid && fresh((c.val() || {}).t)) n++; }); /* chỉ đếm người thật, bỏ mục ma */
+      if (!sn.hasChild(me.uid) && n >= MAX_ONLINE) { setFull(true, n); return; }
       setFull(false); return claim();
     }).catch(function (e) { console.warn('[online] join', e); setFull(false); }).then(function () { joining = false; });
   }
