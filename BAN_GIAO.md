@@ -1,4 +1,4 @@
-# BÀN GIAO (cập nhật 05/12/2026)
+# BÀN GIAO (cập nhật 05/12/2026, sau bước 3)
 
 ## Quy ước làm việc
 - Làm lại từ đầu trên nhánh `the-gioi-mo`. Chỉ lấy code/luật/chỉ số cũ từ `main` khi thật cần.
@@ -22,7 +22,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 ## Thứ tự làm
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn (xem dưới). Tường bao đã sửa lại liền khối (05/12/2026).
-3. Thêm NPC đứng yên (`npc-dan-lang.png`, không chức năng).
+3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật (xem mục NPC).
 4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
@@ -35,6 +35,18 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Tường bao liền khối (sửa 05/12/2026):** không đặt mảnh rời nữa. `buildWalls()` ghép các nhịp tường (từ tâm cột gỗ tới tâm cột kế) thành MỘT dải liên tục. Bắc/Nam: nhìn chính diện, có cờ. Đông/Tây: xoay dải 90° (`rotateRun`), đỉnh tường hướng ra ngoài, bỏ lá cờ (vá bằng mảng đá), vẽ như lớp mặt đất (`z: -1e9`) dưới tháp. Tháp cửa sát mép cổng (`TOWER_OFF = GATE + 1.45`), tường chui dưới chân tháp cửa và tháp góc nên không hở. Cửa Đông/Tây nay để trống giữa 2 tháp (bỏ vòm đá nhìn chính diện vì sai trục đi). Thân tường tỉ lệ `WALL_SC = 0.75`. `objs` sắp theo `z` nếu có, không thì theo `y`.
 - Chưa có lớp va chạm 32 px (làm cùng bước nhân vật). Gợi ý: tường nằm ở hàng `±HALF` ô, 4 cửa ở `|x|<=GATE` hoặc `|y|<=GATE`.
 - Muốn quảng trường to hơn nữa: tăng `COLS` và `HALF` ở đầu `game.js`, rồi nới toạ độ các khu trong mục bố cục.
+
+## NPC (bước 3, xong 05/12/2026)
+- Ảnh `assets/npc-dan-lang.png` (1024x1536), lấy cột trái, mỗi người 1 khung. Khai báo ở mảng `NPCS` trong `game.js` (mục "NPC đứng yên"): tên, vai trò, khung cắt, toạ độ ô (chân), tỉ lệ `sc = 0.36`, vị trí bụng `belly`, pha thở `ph`, màu dấu "!".
+- **Đứng đúng chỗ, hợp vật:**
+  - Trưởng làng (ô 11.8, 22.6): đứng trước **bảng tin** khu công cộng. Dấu "!" vàng + nhãn "Nhiệm vụ chính".
+  - Thợ rèn (-15.0, -20.4): đứng trước **đe + mái lò rèn** khu lò rèn (Tây Bắc).
+  - Thương nhân (26.0, -21.3): đứng trước **sạp hàng** khu chợ (Đông Bắc).
+  - Ly Ly (13.6, 14.2): đứng cạnh **giếng** khu công cộng. Dấu "!" xanh + nhãn "Nhiệm vụ hằng ngày".
+  - Mỗi NPC có chỗ giữ trong `place` nên vật nhỏ rải ngẫu nhiên không đè lên.
+- **Nhịp thở (`drawNpc`):** từ bụng xuống chân vẽ nguyên, nằm im; từ bụng lên co giãn ~3% quanh điểm bụng, chu kỳ 3,4 giây, mỗi người lệch pha. Không cắt sprite, không nhích ngang. Đã đo bằng playwright: chân đứng im, thân trên chuyển động.
+- Tên/vai trò/dấu "!" vẽ cỡ cố định theo màn hình (`drawNpcTags`), không phình theo zoom.
+- Chưa có: va chạm với NPC, bấm vào NPC để nói chuyện/nhận nhiệm vụ (làm cùng bước 4 khi có nhân vật).
 
 ## Trang bị (để ráp vào nhân vật, bước 4)
 `toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là các bảng lớp trang bị để ráp lên nhân vật trọc. Chưa dùng ở bước 1-2.
