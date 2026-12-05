@@ -60,12 +60,12 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Va chạm:** như trước (bục trung tâm, tường trừ 4 cửa, vật lớn + NPC). `tryMove` đi từng đoạn 10 px nên lăn nhanh không xuyên tường.
 - **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 4 của atk1, khung 3 của atk2).
 
-## Tóc (4c, làm thử 05/12/2026)
-- `python3 tools/cat_toc.py`: cắt kiểu tóc từ `assets/toc.png` (lưới 9 cột x 7 hàng), ráp lên đầu nhân vật trọc ở TỪNG khung (đo đầu mỗi khung: tâm, đỉnh, rộng; neo bằng cái tai), ra `assets/nhan-vat/toc-<id>.png` cùng khuôn `troc-sheet.png`. Nên nhịp thở, lật gương, mọi hành động vẫn chạy y như cũ, game chỉ đổi ảnh nạp.
-- 8 kiểu thử (khai báo ở `STYLES` trong tool): ngan, dung, vang, hat, xu, bui, duoi, trang. Thêm kiểu = thêm 1 dòng (hàng, cột đếm từ 0; có thể thêm hệ số cỡ + dịch y). Cỡ chung `HAIR_SC = 0.62`.
-- Trong game: nút **Tóc** (góc phải trên) hoặc phím **T** đổi kiểu (có cả "Trọc"), nhớ bằng localStorage. Danh sách `HAIRS` trong `game.js`.
-- **Chưa ráp:** các khung lộn nhào của Lăn (3 khung giữa) và khung nằm sấp của Chết, đầu đang lộn ngược nên tóc không bám được, các khung đó vẫn trọc (ngắn, ~0,1s). Tóc dài thả vai/ lưng (hàng cuối ảnh) chưa làm vì phải vẽ lớp tóc sau lưng.
-- Khi chốt kiểu: xoá các `toc-*.png` không dùng, có thể gộp vào `cat_nhan_vat.py`.
+## Đầu + Tóc (4c, làm thử 05/12/2026)
+- **Đầu mới:** `assets/mat-nghieng.png` (lưới 9x7 đầu 3/4 sang phải, do người dùng làm). `python3 tools/cat_dau.py` thay đầu trọc cũ trong `troc-sheet.png` bằng 1 đầu (`HEAD = (hàng, cột)`, hiện là bình thường 0,0) ở mọi khung, ra `assets/nhan-vat/dau-sheet.png` + `dau-neo.json` (vị trí tai từng khung để ráp tóc). Người dùng sẽ làm cơ chế tự tạo đầu/tóc/đồ riêng, đây chỉ là bản test.
+- **Tóc:** `python3 tools/cat_toc.py` (chạy SAU cat_dau.py) cắt kiểu tóc từ `assets/toc.png`, ráp lên đầu từng khung, ra `assets/nhan-vat/toc-<id>.png` (gồm `toc-troc.png` = đầu mới không tóc). Thêm kiểu = thêm 1 dòng vào `STYLES` (hàng, cột, tên, hệ số cỡ, dịch y). Cỡ chung `HAIR_SC = 0.62`.
+- **Ô sprite nay 176x160, neo chân y=152** (đệm 16 px phía trên cho tóc cao; `PX` trong game.js). Game nạp thẳng `toc-<id>.png`, không còn dùng `troc-sheet.png` trực tiếp.
+- Trong game: nút **Tóc** (góc phải trên) hoặc phím **T** đổi kiểu (có "Trọc"), nhớ bằng localStorage; danh sách `HAIRS` trong `game.js`.
+- **Chưa làm:** 3 khung giữa của Lăn và khung nằm sấp của Chết còn đầu trọc CŨ (đầu lộn ngược, chưa xoay được đầu mới, tóc cũng chưa bám). Biểu cảm theo hành động (hung lúc đánh, nhăn lúc bị thương) chưa gắn. Tóc dài thả vai/lưng chưa làm.
 
 ## Bụi chân (05/12/2026)
 - `assets/bui-chay.png` (4 khung), mục "Bụi chân" trong `game.js`: `puff()` tạo đám bụi. Chạy: mỗi lần chạm đất (2 lần/vòng chạy); lăn: 3 cụm lúc đạp đất, vệt mỗi 0,07s, 1 cụm lúc bật dậy. Đứng, đỡ hoặc bị vật chặn thì không có bụi. Chỉnh cỡ ở tham số `size` của từng lời gọi.

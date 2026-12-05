@@ -498,7 +498,7 @@
   // ===== Nhân vật (cắt từ ảnh AI bằng tools/cat_nhan_vat.py -> assets/nhan-vat/troc-sheet.png) =====
   // Sprite sheet: ô 176x144, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
   // Neo: hông x = 88, đáy chân y = 136.
-  const PX = { cw: 176, ch: 144, ax: 88, ay: 136 };
+  const PX = { cw: 176, ch: 160, ax: 88, ay: 152 };   // ô 176x160: 16 px đệm phía trên cho tóc cao (cat_toc.py)
   const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 14, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0], roll: [7, 6, 0, 0] }; // [hàng, số khung, khung/giây, lặp]
   const PL_BELLY = 45, PL_H = 112;                            // đường bụng (px trên đáy chân) và chiều cao hình đứng, cho nhịp thở
   const PL_SC = 0.74, PL_SPEED = 200, PL_R = 10;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
@@ -517,7 +517,7 @@
   function setHair(i) {
     hairI = (i + HAIRS.length) % HAIRS.length; hairNote = 1.6;
     try { localStorage.setItem('toc', hairI); } catch (e) {}
-    const id = HAIRS[hairI][0], file = (id === 'troc' ? 'nhan-vat/troc-sheet.png' : 'nhan-vat/toc-' + id + '.png');
+    const id = HAIRS[hairI][0], file = 'nhan-vat/toc-' + id + '.png';
     if (hairImgs[id]) { pl.img = hairImgs[id]; return; }
     loadImg(file).then(im => { hairImgs[id] = im; if (HAIRS[hairI][0] === id) pl.img = im; }).catch(console.error);
   }
@@ -845,7 +845,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/' + (hairI === 0 ? 'troc-sheet.png' : 'toc-' + HAIRS[hairI][0] + '.png')), loadImg('bui-chay.png')])
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/toc-' + HAIRS[hairI][0] + '.png'), loadImg('bui-chay.png')])
     .then(([nen, diem, v1, v2, npcImg, plImg, buiImg]) => {
       dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền

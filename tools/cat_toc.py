@@ -7,7 +7,7 @@ Vào:  assets/toc.png (lưới 9 cột x 7 hàng, nền hồng; mọi kiểu tó
 Ra:   assets/nhan-vat/toc-<id>.png  (cùng khuôn troc-sheet.png, đã có tóc; game chỉ cần đổi ảnh nạp)
 Thêm kiểu mới: thêm 1 dòng vào STYLES (id, hàng, cột, tên); hàng/cột đếm từ 0.
 """
-import os, importlib.util
+import os, json, importlib.util
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -30,6 +30,7 @@ STYLES = [
     ('trang',  1, 8, 'Trắng bạc'),
 ]
 HAIR_SC = .62        # cỡ chung: ảnh tóc và ảnh đầu cùng một họa sĩ nên chung 1 tỉ lệ; cột 5 của STYLES nhân thêm nếu muốn to/nhỏ hơn
+PAD = 16             # thêm chỗ phía trên mỗi ô cho tóc cao (ô mới 176x160, neo chân y = 152)
 MUTE = (.88, .95)    # giống bước dịu màu trong cat_nhan_vat.py
 
 def hair_cells(img):
@@ -91,28 +92,30 @@ def mute(a):
 def main():
     src = cnv.key(os.path.join(ROOT, 'toc.png'))
     cells = dict(hair_cells(src))
-    base = Image.open(os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
+    dau = os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png')        # có thì dùng đầu mới (tools/cat_dau.py), không thì đầu trọc cũ
+    neo = json.load(open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'))) if os.path.exists(dau) else {}
+    base = Image.open(dau if neo else os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
     bsh = np.array(base)
-    for row in STYLES:
+    for row in [('troc', 0, 0, 'Trọc')] + STYLES:
         sid, r, c, name = row[:4]
-        hair = clean(cells[(r, c)])
-        hair = mute(hair)
+        hair = mute(clean(cells[(r, c)]))
         ex, ey = ear_of(hair); s0 = HAIR_SC * (row[4] if len(row) > 4 else 1)
-        out = base.copy()
+        out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
         for fr in range(8):
             for fc in range(6):
-                if (fr, fc) in SKIP: continue
+                cell = Image.new('RGBA', (CW, CH + PAD))
+                cell.paste(base.crop((fc * CW, fr * CH, (fc + 1) * CW, (fr + 1) * CH)), (0, PAD))
                 a = bsh[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW, 3] > 0
-                if not a.any(): continue
-                cx, top, w = head_box(a)
-                s = s0 * w / 66
-                im = Image.fromarray(hair).resize((max(1, round(hair.shape[1] * s)), max(1, round(hair.shape[0] * s))), Image.BOX)
-                al = np.array(im); al[..., 3] = np.where(al[..., 3] > 110, 255, 0); im = Image.fromarray(al)
-                px = round(cx - .30 * w - ex * s); py = round(top + .83 * w - ey * s) + (row[5] if len(row) > 5 else 0)
-                tile = Image.new('RGBA', (CW, CH)); tile.paste(im, (px, py), im)
-                cell = out.crop((fc * CW, fr * CH, (fc + 1) * CW, (fr + 1) * CH))
-                cell.alpha_composite(tile)
-                out.paste(cell, (fc * CW, fr * CH))
+                if sid != 'troc' and a.any() and (fr, fc) not in SKIP:
+                    cx, top, w = head_box(a)
+                    s = s0 * w / 66
+                    im = Image.fromarray(hair).resize((max(1, round(hair.shape[1] * s)), max(1, round(hair.shape[0] * s))), Image.BOX)
+                    al = np.array(im); al[..., 3] = np.where(al[..., 3] > 110, 255, 0); im = Image.fromarray(al)
+                    tx, ty = (neo[f'{fr},{fc}'][:2] if f'{fr},{fc}' in neo else (cx - .30 * w, top + .83 * w))   # tai trên đầu
+                    px = round(tx - ex * s); py = round(ty - ey * s) + (row[5] if len(row) > 5 else 0)
+                    tile = Image.new('RGBA', (CW, CH + PAD)); tile.paste(im, (px, py + PAD), im)
+                    cell.alpha_composite(tile)
+                out.paste(cell, (fc * CW, fr * (CH + PAD)))
         out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'))
         print(sid, name, 'scale %.2f' % s0)
 

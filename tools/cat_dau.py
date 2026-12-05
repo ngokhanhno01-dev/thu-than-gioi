@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Thay đầu trọc cũ trong troc-sheet.png bằng 1 đầu từ assets/mat-nghieng.png.
+
+Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để ráp tóc)
+Vào:  assets/nhan-vat/troc-sheet.png, assets/mat-nghieng.png (lưới 9x7, đầu nhìn 3/4 sang phải)
+Ra:   assets/nhan-vat/dau-sheet.png (thân cũ + đầu mới), assets/nhan-vat/dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
+Chọn đầu: HEAD = (hàng, cột). Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
+"""
+import os, json, importlib.util
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', 'assets')
+def load(name):
+    sp = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + '.py'))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+T = load('cat_toc'); CW, CH = T.CW, T.CH
+
+HEAD = (0, 0)
+HEAD_SC = .53                     # cỡ đầu mới so với ảnh gốc: sọ ~66 px, bằng đầu trọc cũ
+SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
+
+def main():
+    faces = T.cnv.key(os.path.join(ROOT, 'mat-nghieng.png'))
+    head = T.clean(dict(T.hair_cells(faces))[HEAD])
+    head = T.mute(head)
+    hw, hh = head.shape[1], head.shape[0]
+    ear = T.ear_of(head)                                  # tai trong ảnh đầu
+    ear = (min(ear[0], hw * .25), ear[1])
+    sk_l = hw * (1 - SKULL_FRAC)                          # mép trái sọ
+    sheet = Image.open(os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
+    arr = np.array(sheet); out = sheet.copy(); anchors = {}
+    for fr in range(8):
+        for fc in range(6):
+            a = arr[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW]
+            al = a[..., 3] > 0
+            if not al.any() or (fr, fc) in T.SKIP: continue
+            cx, top, w = T.head_box(al)
+            s = HEAD_SC * w / 66
+            im = Image.fromarray(head).resize((round(hw * s), round(hh * s)), Image.BOX)
+            q = np.array(im); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); im = Image.fromarray(q)
+            # xoá đầu cũ: elip quanh đầu
+            yy, xx = np.mgrid[0:CH, 0:CW]
+            e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
+            a2 = a.copy(); a2[e] = 0
+            tile = Image.fromarray(a2)
+            px = round(cx - (sk_l + (hw - sk_l) / 2) * s); py = round(top - 1)
+            tile.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else tile.paste(im, (px, py), im)
+            out.paste(tile, (fc * CW, fr * CH))
+            anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
+    out.save(os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png'))
+    json.dump(anchors, open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'), 'w'))
+    print('xong', len(anchors), 'khung')
+
+if __name__ == '__main__':
+    main()
