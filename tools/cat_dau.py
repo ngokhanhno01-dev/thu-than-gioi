@@ -21,6 +21,17 @@ HEAD = (0, 7)
 HEAD_SC = .37                     # cỡ đầu mới so với ảnh gốc (đầu trọc cũ ứng với .45; thu nhỏ ~18% cho vừa thân, 05/12/2026)
 SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
 
+def clean_specks(tile, min_px=25):
+    """Xoá mảnh rời nhỏ (nét đen/hồng sót của đầu cũ)."""
+    from scipy import ndimage
+    q = np.array(tile); m = q[..., 3] > 0
+    lab, n = ndimage.label(m, structure=np.ones((3, 3)))
+    if n:
+        sizes = ndimage.sum(m, lab, range(1, n + 1))
+        for i, sz in enumerate(sizes, 1):
+            if sz < min_px: q[lab == i] = 0
+    return Image.fromarray(q)
+
 def main():
     faces = T.cnv.key(os.path.join(ROOT, 'dau.png'))
     head = T.clean(dict(T.hair_cells(faces, 4, 9))[HEAD])
@@ -44,7 +55,17 @@ def main():
             # xoá đầu cũ: elip quanh đầu
             yy, xx = np.mgrid[0:CH, 0:CW]
             e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
+            if fr <= 1:                                   # đứng/chạy: tay không ở ngang cằm nên xoá cả góc dưới (hết nét đen thừa cạnh cằm)
+                e |= (abs(xx - cx - 3) < w / 2 + 11) & (yy >= top + w * .5) & (yy < top + w * .93)
+            e &= yy < top + w * .93                       # chỉ xoá phần đầu cũ phía trên cằm, giữ vai và tay (trước đây xoá lẹm cả vai)
             a2 = a.copy(); a2[e] = 0
+            # bỏ nét đen mảnh (vết cổ/tóc cũ) quanh chỗ cằm: pixel tối mà quanh nó có ít hơn 5/8 ô đặc thì xoá
+            from scipy import ndimage as ndi
+            op = (a2[..., 3] > 0).astype(int)
+            nb = ndi.convolve(op, np.ones((3, 3), int), mode='constant') - op
+            lum = a2[..., :3] @ np.array([.299, .587, .114])
+            band = (yy >= top + w * .85) & (yy < top + w * 1.15)
+            a2[band & (op > 0) & (lum < 80) & (nb < 5)] = 0
             tile = Image.fromarray(a2)
             px = round(cx - (sk_l + (hw - sk_l) / 2) * s)
             # kéo đầu về phía thân: tâm cả đầu (gồm tai) không được lệch ra sau thân quá ~2 px (05/12/2026)
@@ -55,6 +76,7 @@ def main():
             dx = int(min(max(round(tc - 2 - hc), 0), 9)); px += dx
             py = round(top + w * 1.07 - chin * s)        # hạ đầu xuống để cằm giữ đúng chỗ cằm cũ, không hở cổ
             tile.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else tile.paste(im, (px, py), im)
+            tile = clean_specks(tile)
             out.paste(tile, (fc * CW, fr * CH))
             anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
     out.save(os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png'))
