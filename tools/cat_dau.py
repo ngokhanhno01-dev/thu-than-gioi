@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Thay đầu trọc cũ trong troc-sheet.png bằng 1 đầu từ assets/mat-nghieng.png.
+"""Tách nhân vật thành LỚP: thân không đầu (than.png) + các sheet đầu riêng (dau-<id>.png), game ráp lúc chạy.
 
 Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để ráp tóc)
 Vào:  assets/nhan-vat/troc-sheet.png, assets/dau.png (lưới 9 cột x 4 hàng, đầu nhìn 3/4 sang phải)
-Ra:   assets/nhan-vat/dau-sheet.png (thân cũ + đầu mới), assets/nhan-vat/dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
-Chọn đầu: HEAD = (hàng, cột). Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
+Ra:   than.png, dau-<id>.png (mỗi đầu 1 sheet, ô 176x160 cùng lưới thân), dau-sheet.png (thân + đầu mặc định, CHỈ để cat_toc.py đo; game không nạp), dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
+Thêm đầu mới = thêm 1 dòng vào HEADS. Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
 """
 import os, json, importlib.util
 import numpy as np
@@ -17,7 +17,6 @@ def load(name):
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 T = load('cat_toc'); CW, CH = T.CW, T.CH
 
-HEAD = (0, 7)
 HEAD_SC = .37                     # cỡ đầu mới so với ảnh gốc (đầu trọc cũ ứng với .45; thu nhỏ ~18% cho vừa thân, 05/12/2026)
 SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
 
@@ -32,56 +31,80 @@ def clean_specks(tile, min_px=25):
             if sz < min_px: q[lab == i] = 0
     return Image.fromarray(q)
 
-def main():
-    faces = T.cnv.key(os.path.join(ROOT, 'dau.png'))
-    head = T.clean(dict(T.hair_cells(faces, 4, 9))[HEAD])
-    head = T.mute(head)
-    hw, hh = head.shape[1], head.shape[0]
-    ear = T.ear_of(head)                                  # tai trong ảnh đầu
-    ear = (min(ear[0], hw * .25), ear[1])
-    chin = np.where(head[..., 3] > 0)[0].max()               # hàng cuối của đầu (cằm) trong ảnh đầu
-    sk_l = hw * (1 - SKULL_FRAC)                          # mép trái sọ
-    sheet = Image.open(os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
-    arr = np.array(sheet); out = sheet.copy(); anchors = {}
+# Các đầu cho người chơi chọn lúc tạo nhân vật: (id, tên, (hàng, cột) trong dau.png). Đầu đầu tiên là mặc định.
+HEADS = [('nau', 'Mắt nâu', (0, 7)), ('tim', 'Mắt tím', (2, 0)), ('lam', 'Mắt xanh dương', (0, 8)), ('luc', 'Mắt xanh lá', (1, 7))]
+PAD = T.PAD
+
+def make_body(arr):
+    """Thân KHÔNG đầu cho từng khung: [(hàng, cột, ảnh ô, (cx, top, w), alpha gốc)]. Khung lộn ngược (SKIP) giữ nguyên đầu cũ."""
+    from scipy import ndimage as ndi
+    res = []
+    yy, xx = np.mgrid[0:CH, 0:CW]
     for fr in range(8):
         for fc in range(6):
             a = arr[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW]
             al = a[..., 3] > 0
-            if not al.any() or (fr, fc) in T.SKIP: continue
+            if not al.any(): continue
+            if (fr, fc) in T.SKIP: res.append((fr, fc, Image.fromarray(a), None, al)); continue
             cx, top, w = T.head_box(al)
-            s = HEAD_SC * w / 66
-            im = Image.fromarray(head).resize((round(hw * s), round(hh * s)), Image.BOX)
-            q = np.array(im); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); im = Image.fromarray(q)
-            # xoá đầu cũ: elip quanh đầu
-            yy, xx = np.mgrid[0:CH, 0:CW]
             e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
-            if fr <= 1:                                   # đứng/chạy: tay không ở ngang cằm nên xoá cả góc dưới (hết nét đen thừa cạnh cằm)
+            if fr <= 1:                                   # đứng/chạy: tay không ở ngang cằm nên xoá cả góc dưới
                 e |= (abs(xx - cx - 3) < w / 2 + 11) & (yy >= top + w * .5) & (yy < top + w * .93)
-            e &= yy < top + w * .93                       # chỉ xoá phần đầu cũ phía trên cằm, giữ vai và tay (trước đây xoá lẹm cả vai)
+            e &= yy < top + w * .93                       # chỉ xoá đầu cũ phía trên cằm, giữ vai và tay
             a2 = a.copy(); a2[e] = 0
-            # bỏ nét đen mảnh (vết cổ/tóc cũ) quanh chỗ cằm: pixel tối mà quanh nó có ít hơn 5/8 ô đặc thì xoá
-            from scipy import ndimage as ndi
-            op = (a2[..., 3] > 0).astype(int)
+            op = (a2[..., 3] > 0).astype(int)             # bỏ nét đen mảnh sót quanh cổ
             nb = ndi.convolve(op, np.ones((3, 3), int), mode='constant') - op
             lum = a2[..., :3] @ np.array([.299, .587, .114])
             band = (yy >= top + w * .85) & (yy < top + w * 1.15)
             a2[band & (op > 0) & (lum < 80) & (nb < 5)] = 0
-            tile = Image.fromarray(a2)
-            px = round(cx - (sk_l + (hw - sk_l) / 2) * s)
-            # kéo đầu về phía thân: tâm cả đầu (gồm tai) không được lệch ra sau thân quá ~2 px (05/12/2026)
-            ys_, xs_ = np.where(np.array(im)[..., 3] > 0)
-            hc = px + (xs_.min() + xs_.max()) / 2
-            y0 = int(top + w); cols = al[y0 + 2:y0 + 24].sum(0)
-            tc = (cols * np.arange(CW)).sum() / max(1, cols.sum())
-            dx = int(min(max(round(tc - 2 - hc), 0), 9)); px += dx
-            py = round(top + w * 1.07 - chin * s)        # hạ đầu xuống để cằm giữ đúng chỗ cằm cũ, không hở cổ
-            tile.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else tile.paste(im, (px, py), im)
-            tile = clean_specks(tile)
-            out.paste(tile, (fc * CW, fr * CH))
-            anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
-    out.save(os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png'))
-    json.dump(anchors, open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'), 'w'))
-    print('xong', len(anchors), 'khung')
+            res.append((fr, fc, clean_specks(Image.fromarray(a2)), (cx, top, w), al))
+    return res
+
+def make_head(faces, cell, body):
+    """Sheet CHỈ có đầu (cùng lưới ô với thân) + neo tóc."""
+    head = T.mute(T.clean(dict(T.hair_cells(faces, 4, 9))[cell]))
+    hw = head.shape[1]
+    ear = T.ear_of(head); ear = (min(ear[0], hw * .25), ear[1])
+    chin = np.where(head[..., 3] > 0)[0].max()
+    sk_l = hw * (1 - SKULL_FRAC)
+    out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD))); anchors = {}
+    for fr, fc, _, box, al in body:
+        if box is None: continue
+        cx, top, w = box
+        s = HEAD_SC * w / 66
+        im = Image.fromarray(head).resize((round(hw * s), round(head.shape[0] * s)), Image.BOX)
+        q = np.array(im); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); im = Image.fromarray(q)
+        px = round(cx - (sk_l + (hw - sk_l) / 2) * s)
+        ys_, xs_ = np.where(q[..., 3] > 0)                # kéo đầu về giữa thân, lệch ra sau tối đa ~2 px
+        hc = px + (xs_.min() + xs_.max()) / 2
+        y0 = int(top + w); cols = al[y0 + 2:y0 + 24].sum(0)
+        tc = (cols * np.arange(CW)).sum() / max(1, cols.sum())
+        px += int(min(max(round(tc - 2 - hc), 0), 9))
+        py = round(top + w * 1.07 - chin * s)             # cằm khớp chỗ cằm cũ, không hở cổ
+        out.alpha_composite(im, (fc * CW + px, fr * (CH + PAD) + PAD + py)) if px >= 0 and py + PAD >= 0 else out.paste(im, (fc * CW + px, fr * (CH + PAD) + PAD + py), im)
+        anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
+    return out, anchors
+
+def main():
+    faces = T.cnv.key(os.path.join(ROOT, 'dau.png'))
+    arr = np.array(Image.open(os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA'))
+    body = make_body(arr)
+    than = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
+    for fr, fc, tile, _, _ in body: than.paste(tile, (fc * CW, fr * (CH + PAD) + PAD))
+    than.save(os.path.join(ROOT, 'nhan-vat', 'than.png'))
+    for k, (hid, name, cell) in enumerate(HEADS):
+        sheet, anchors = make_head(faces, cell, body)
+        sheet.save(os.path.join(ROOT, 'nhan-vat', f'dau-{hid}.png'))
+        if k == 0:                                        # đầu mặc định: ghép thử với thân cho cat_toc.py đo vị trí tóc
+            comp = Image.new('RGBA', (6 * CW, 8 * CH))
+            for fr in range(8):
+                for fc in range(6):
+                    t0 = than.crop((fc * CW, fr * (CH + PAD) + PAD, (fc + 1) * CW, fr * (CH + PAD) + PAD + CH))
+                    h0 = sheet.crop((fc * CW, fr * (CH + PAD) + PAD, (fc + 1) * CW, fr * (CH + PAD) + PAD + CH))
+                    t0.alpha_composite(h0); comp.paste(t0, (fc * CW, fr * CH))
+            comp.save(os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png'))
+            json.dump(anchors, open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'), 'w'))
+        print('đầu', hid, name, len(anchors), 'khung')
 
 if __name__ == '__main__':
     main()

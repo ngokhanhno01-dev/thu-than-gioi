@@ -104,7 +104,6 @@ def main():
         for fr in range(8):
             for fc in range(6):
                 cell = Image.new('RGBA', (CW, CH + PAD))
-                cell.paste(base.crop((fc * CW, fr * CH, (fc + 1) * CW, (fr + 1) * CH)), (0, PAD))
                 a = bsh[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW, 3] > 0
                 if sid != 'troc' and a.any() and (fr, fc) not in SKIP:
                     cx, top, w = head_box(a)
@@ -116,7 +115,7 @@ def main():
                     tile = Image.new('RGBA', (CW, CH + PAD)); tile.paste(im, (px, py + PAD), im)
                     cell.alpha_composite(tile)
                 out.paste(cell, (fc * CW, fr * (CH + PAD)))
-        out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'))
+        if sid != 'troc': out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'))   # CHỈ lớp tóc (game vẽ sau thân và đầu)
         print(sid, name, 'scale %.2f' % s0)
 
 if __name__ == '__main__':
