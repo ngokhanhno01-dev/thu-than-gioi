@@ -12,7 +12,7 @@ Làm lại từ đầu trên nhánh trống này. Code/luật/chỉ số cũ l�
 - Thú cấp cao khó hơn bằng cách nối đòn, không tăng sát thương.
 - Người chơi **tự bấm nút đánh** trong lúc thú hở. Ngoài lúc hở, thú chịu ít sát thương hơn.
 - Nút điều khiển: cần trái; phải gồm nút Đánh (to nhất), nút Lăn (lộn), nút Kỹ năng.
-- **Nút lăn:** quãng 2-3 thân người, ~0,3s, miễn sát thương ~0,2s giữa lúc lăn, hồi chiêu ~1s (hoặc 2 lần lăn rồi hồi), lăn theo hướng cần, không đẩy cần thì lăn lùi. Bấm sớm lúc còn hồi chiêu vẫn được nhớ lệnh.
+- **Nút lăn:** quãng 2-3 thân người, ~0,3s, miễn sát thương ~0,2s giữa lúc lăn, hồi chiêu ~1.5s (hoặc 2 lần lăn rồi hồi), lăn theo hướng cần, không đẩy cần thì lăn lùi. Bấm sớm lúc còn hồi chiêu vẫn được nhớ lệnh.
 - Để sau: lăn xuyên qua đòn đúng lúc thì được thưởng.
 - Đòn ném bóng/đút trái cây thu phục dễ thành công hơn khi thú đang hở.
 
@@ -49,19 +49,3 @@ Mỗi tuần 1 ngày, cứ điểm "op" xuất hiện ở tàn tích cổ, map r
 - Vòng cảnh báo có viền sáng để nổi trên mọi nền.
 - Có thể hạ độ bão hòa/sáng của nền bằng code khi chạy.
 
-## Nhân vật
-- Chibi nét mềm kiểu Soul Knight, nhân vật sinh tồn sơ khai: **để trần, quần da, dây quấn tay, chân đất, TAY KHÔNG** (vũ khí là ảnh riêng gắn vào tay bằng code).
-- Bảng tư thế gồm 4 cột x 5 hàng: đứng yên (2), chạy (4), lăn (4), đánh tay không (3), bị trúng đòn (1). Nền magenta #FF00FF để tách.
-- Hướng: ngang (đã có) / trước (đã có) / sau (**còn thiếu**). Hướng trái = lật ngang bản phải.
-- Hiệu ứng (vệt chém, tia sáng) vẽ bằng code, không vẽ trong sprite.
-- Ảnh gốc: nhân vật ngang + trước + bảng ô đất vùng đồng cỏ (do bạn đã nhờ GPT vẽ), cần tải lên repo, thư mục `assets/`.
-
-## Việc còn lại / cần làm tiếp
-- [ ] Vẽ hướng SAU cho nhân vật (câu lệnh: như hướng trước, đổi thành "viewed from BEHIND, back toward the camera, face not visible", chạy "away from the camera").
-- [ ] Tải ảnh nhân vật (ngang, trước, sau) và bảng ô đất lên `assets/`.
-- [ ] Cắt ô đất, kiểm tra đường nối; làm mờ mép hoặc vẽ lại ô nào lộ nối.
-- [ ] Căn lại các khung sprite theo đường chân.
-- [ ] Dựng bãi thử (mục 1 ở trên).
-- [ ] Vẽ bảng vật trang trí (cây, bụi, đá, hoa) cùng phong cách.
-- [ ] Cân nhắc hạ độ bão hòa cỏ hàng đầu (hơi tươi).
-- [ ] Bỏ vật to cố định (đá to, cụm hoa trắng, lá cam) khỏi ô nền để tránh lặp.
