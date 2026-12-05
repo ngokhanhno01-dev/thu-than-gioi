@@ -1,33 +1,28 @@
-# Bàn giao cho phiên Claude sau (cập nhật 05/12/2026)
+# Bàn giao cho phiên Claude sau (cập nhật 05/12/2026, sáng)
 
 ## Việc tiếp theo ngay
-Ảnh GPT đã nhận đủ (ảnh mẫu + 9 món), lưu ở `assets/parts/` (`dau-sao.png` đổi tên thành `dau-sau.png`).
-Đã ghép thử trên `thu-ghep.html`. **Đang chờ người dùng xem và duyệt**; chưa đưa vào `game.js`.
+Người dùng đã đổi cách làm (05/12): **vẽ sẵn từng khung**, nhìn ngang, đi trái thì lật lại. Bỏ ghép mảnh / ráp khớp / pixel vẽ bằng code (bị chê cứng và xấu). Toàn bộ ảnh cũ trên nhánh đã xóa (còn trong lịch sử, commit `10d066b`).
 
-- Sau khi chỉnh ảnh hoặc thêm món: thêm vào `PARTS` trong `tools/xu_ly_parts.py` rồi chạy script (sinh `assets/parts/nho/`).
-- Tay trên và ống chân do code vẽ; bàn chân nhìn trước/sau đang tạm cắt từ ảnh mẫu (nên có ảnh GPT riêng).
-- Mức nét đang mặc định 96 px chiều cao nhân vật (trang có nút 64/80/96 để người dùng chọn).
-- Khi đưa vào game: chuyển bộ vẽ trong `thu-ghep.html` sang `game.js`, giữ các điều ở mục dưới.
+Ảnh mới (1536x1024, nền hồng, cùng bố cục, lệch nhau tối đa 3px):
+- `assets/nhan-vat/goc.png`: nhân vật đủ tóc, mặt, khố. Hàng khung: đứng 4, chạy 6, nhảy 6, đấm 4, đấm mạnh 4, bắn cung 6, ná 4, giáo 4, kiếm 4, rìu 4, đỡ 4, bị thương 4, chết (cắt ra được 5).
+- `assets/nhan-vat/troc.png`: y hệt nhưng đầu trọc, mặt trơn, quần đùi xám.
+
+`tools/tach_lop.py` đã thử tách tóc, mặt, khố = ảnh gốc trừ thân trọc, ráp lại và đổi màu được (mới thử chạy và đấm mạnh).
+
+Còn phải làm (người dùng chưa trả lời có làm ngay không):
+1. Tách đủ mọi tư thế; dọn nét mặt mờ còn sót trên thân trọc, viền hồng, lỗ chỗ ở lớp khố.
+2. Trang chơi thử: cần điều khiển, nút đánh, kiếm đá cầm tay, nút đổi tóc/màu.
+3. Đánh dấu điểm neo (đầu, hông, hai tay) từng khung để gắn đồ.
 
 ## Cách làm đã thống nhất
-GPT vẽ chi tiết cho đẹp và rõ, mỗi ảnh một món. Code lo xóa nền, thu về cùng lưới pixel, đồng bộ viền, canh chỗ nối và chuyển động.
-
-- Nhân vật chibi đầu to người nhỏ, pixel art, nhìn từ trên xuống.
-- 4 hướng: trước, ngang (lật cho trái), sau.
-- Tay (nắm tay) và chân là mảnh rời, code tạo bước chân.
-- Vũ khí là ảnh rời gắn vào tay: kiếm trước, sau đó trượng, cung.
-- Thêm tóc, mũ, áo bằng ảnh mới theo cùng khung, không vẽ lại cả nhân vật.
-- Động tác: đứng thở, chạy, lăn, đánh.
+- Chibi đầu to, pixel art; ảnh do GPT làm, code lo cắt, tách lớp, chuyển động.
+- Đồ thay được: nón, vũ khí (khác biệt rõ), quần/giáp hông ngắn; giáp vai, bao tay nhỏ ít chi tiết, gắn theo điểm neo.
+- Kiểu tóc/nón mới: chỉ cần một hình nhìn ngang, đặt lên đầu từng khung. Quần kiểu khác cần ảnh riêng.
+- Khung vũ khí trong ảnh đang tay không, vũ khí gắn bằng code.
+- Nhờ GPT thì ghi rõ "sửa trực tiếp trên ảnh này, không tạo ảnh mới".
 
 ## Hiện trạng code
-| File | Nội dung |
-|---|---|
-| `index.html`, `game.js`, `style.css` | Game chính: dùng 3 sheet `assets/nhan-vat-nam-{truoc,ngang,sau}.png` (lưới 4x5) |
-| `thu-pixel.html` | Trang thử nhân vật pixel vẽ bằng code: ô 40x40, chân y=36, tâm x=20, tay cầm (26,29); 6 kiểu tóc, mũ, kiếm/trượng/cung, lợn rừng. Mới có 1 hướng nhìn chéo |
-| `thu-ghep.html`, `tools/xu_ly_parts.py` | Trang ghép thử nhân vật từ ảnh GPT: 4 hướng, thở, chạy, đánh, lăn, kiếm đá |
-| `assets/nhan_vat_nam_parts.png` | Ảnh mảnh rời bản cũ, game không dùng nữa. Code ghép mảnh có ở commit `a17820b` |
-
-Trang thử đã đăng riêng tư: https://claude.ai/artifact/VPtC6ksxP4m2ED2LpFRUjj
+`index.html`, `game.js`, `thu-ghep.html`, `thu-pixel.html` là bản cũ; **index.html/game.js đang thiếu ảnh** vì ảnh đã xóa, cần chuyển sang bộ ảnh mới.
 
 ## Điều phải giữ trong game chính
 - Luôn hiển thị màn hình ngang (CSS xoay canvas khi cầm dọc), không bù thêm góc xoay cho nhân vật.
