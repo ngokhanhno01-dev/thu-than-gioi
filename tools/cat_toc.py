@@ -88,16 +88,20 @@ def head_box(a):
     return (xs.min() + xs.max()) / 2, y0, xs.max() - xs.min() + 1
 
 # Khung lộn ngược / nằm: đầu phải XOAY. (hàng, cột): (tâm đầu x, tâm đầu y trong ô 144, góc xoay theo chiều kim đồng hồ)
-POSES = {(7, 1): (95, 93, 40), (7, 2): (99, 99, 115), (7, 3): (94, 96, 150), (7, 4): (95, 94, 40), (6, 4): (66, 102, -82)}
+POSES = {(7, 1): (95, 93, 40), (7, 2): (99, 99, 115), (7, 3): (94, 96, 150), (7, 4): (95, 94, 40), (6, 4): (66, 108, -100, True)}
+PRONE = (6, 4)       # nằm sấp úp mặt: đầu không có mắt mũi, tóc phủ kín phần mặt
 GROUND = 136 + PAD   # đáy chân trong ô 160: đầu/tóc không được thò xuống dưới đất
 SS = 4               # vẽ lớn gấp 4 rồi mới thu, mép xoay đỡ răng cưa
 
 def posed(src, scale, left, top, pose, body_alpha):
     """Đặt ảnh src (cỡ scale, góc trên trái left/top như khi đứng thẳng) rồi xoay quanh tâm đầu; thân nằm TRƯỚC đầu."""
-    cx, cy, deg = pose; M = 100                                   # lề để xoay không mất góc
+    cx, cy, deg = pose[:3]; flip = len(pose) > 3 and pose[3]; M = 100                                   # lề để xoay không mất góc
     big = Image.new('RGBa', ((CW + 2 * M) * SS, (CH + PAD + 2 * M) * SS))
     im = Image.fromarray(src).convert('RGBa').resize((round(src.shape[1] * scale * SS), round(src.shape[0] * scale * SS)), Image.BOX)
     big.paste(im, (round((left + M) * SS), round((top + M) * SS)))
+    if flip:                                                       # lật gương quanh tâm đầu (nằm sấp: mặt quay sang trái rồi úp xuống)
+        k = round(2 * (cx + M) * SS) - big.width
+        big = big.transpose(Image.FLIP_LEFT_RIGHT).transform(big.size, Image.AFFINE, (1, 0, -k, 0, 1, 0), Image.NEAREST)
     big = big.rotate(-deg, resample=Image.BILINEAR, center=((cx + M) * SS, (cy + PAD + M) * SS))
     q = np.array(big.crop((M * SS, M * SS, (M + CW) * SS, (M + CH + PAD) * SS)).resize((CW, CH + PAD), Image.BOX).convert('RGBA'))
     q[..., 3] = np.where((q[..., 3] > 110) & ~body_alpha, 255, 0)
@@ -194,16 +198,38 @@ def place(hair, ear, scale, off, anchor, pose=None, body_alpha=None):
     tile = Image.new('RGBA', (CW, CH + PAD)); tile.paste(Image.fromarray(q), (left, top))
     return tile
 
+def cover_face(layer, hair, ear, scale, off, anchor, pose, body_alpha, head_alpha):
+    """Nằm sấp: lót thêm 1 lớp tóc xoay tiếp 100 độ để che kín chỗ trống của mặt, chừa lại cái tai."""
+    under = np.array(place(hair, ear, scale, off, anchor, (pose[0], pose[1], pose[2] - 100, pose[3]), body_alpha))
+    inner = ndimage.binary_erosion(head_alpha, iterations=2) & ~body_alpha      # chừa viền đầu
+    ax, ay, k = anchor; s = HEAD_SC * k
+    yy, xx = np.mgrid[0:round(HEAD_H * s), 0:round(HEAD_W * s)]
+    dot = np.zeros((*xx.shape, 4), np.uint8)
+    dot[((xx - EAR[0] * HEAD_W * s) / (15 * s)) ** 2 + ((yy - EAR[1] * HEAD_H * s) / (21 * s)) ** 2 < 1] = 255
+    ear_hole = np.array(posed(dot, 1, ax - EAR[0] * HEAD_W * s, ay - EAR[1] * HEAD_H * s + PAD, pose, body_alpha))[..., 3] > 0
+    base = np.median(hair[hair[..., 3] > 0][:, :3], 0).astype(np.uint8)
+    fill = np.zeros_like(under)
+    fill[inner, :3] = base; fill[inner, 3] = 255
+    use = inner & (under[..., 3] > 0); fill[use] = under[use]
+    fill[ear_hole, 3] = 0
+    out = Image.fromarray(fill); out.alpha_composite(layer)
+    return out
+
 def main():
     neo = json.load(open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json')))
     than = np.array(Image.open(os.path.join(ROOT, 'nhan-vat', 'than.png')))[..., 3] > 0
+    head_alpha = np.array(Image.open(os.path.join(ROOT, 'nhan-vat', 'dau-nau.png')))[..., 3] > 0
     for (sid, name, ear, scale, off), raw in zip(STYLES, hair_cells()):
         hair = mute(drop_ear(raw, ear, sid in PINK_HAIR, sid in TIGHT))
         out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
         for key, anchor in neo.items():
             fr, fc = map(int, key.split(','))
             y, x = fr * (CH + PAD), fc * CW
-            out.paste(place(hair, ear, scale, off, anchor, POSES.get((fr, fc)), than[y:y + CH + PAD, x:x + CW]), (x, y))
+            body = than[y:y + CH + PAD, x:x + CW]
+            layer = place(hair, ear, scale, off, anchor, POSES.get((fr, fc)), body)
+            if (fr, fc) == PRONE:
+                layer = cover_face(layer, hair, ear, scale, off, anchor, POSES[PRONE], body, head_alpha[y:y + CH + PAD, x:x + CW])
+            out.paste(layer, (x, y))
         out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'), optimize=True)
         print(sid, name, 'scale %.2f' % scale, 'lệch', off)
 

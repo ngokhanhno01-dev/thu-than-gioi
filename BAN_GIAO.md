@@ -68,7 +68,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - Thay `toc.png` khác bố cục thì phải đo lại cả bảng `STYLES`.
 - Trong game (`game.js`): nút **Tóc** (phím T) và nút **Đầu** (phím Y) đổi thử, nhớ bằng localStorage (`toc`, `dau`). Danh sách `HAIRS` và `HEADS` ở mục nhân vật. `pl.img` = thân, `pl.head`, `pl.hair`. Thêm đầu mới = thêm 1 dòng `HEADS` trong tool + 1 dòng `HEADS` trong game, vẽ đầu theo đúng khung như `dau.png` (đầu 3/4 sang phải).
 - **Cỡ đầu cố định mọi động tác** (`HEAD_K`, 05/12/2026): trước đây đo theo từng khung nên đánh/đỡ bị to đầu. Nắm đấm bị cắt theo đầu cũ được kẻ lại viền.
-- **Lăn + Chết đã có đầu + tóc:** 3 khung lăn giữa, khung bật dậy sớm và khung nằm: đầu/tóc XOAY theo `POSES` (cat_toc.py: tâm đầu, góc), thân vẽ trước đầu; phần thân giữ lại khai bằng đa giác `BODY_KEEP` (cat_dau.py). Đổi ảnh lăn/chết thì phải đo lại 2 bảng này.
+- **Lăn + Chết đã có đầu + tóc:** 3 khung lăn giữa, khung bật dậy sớm và khung nằm: đầu/tóc XOAY theo `POSES` (cat_toc.py: tâm đầu, góc), thân vẽ trước đầu; phần thân giữ lại khai bằng đa giác `BODY_KEEP` (cat_dau.py). Đổi ảnh lăn/chết thì phải đo lại 2 bảng này. Khung nằm chết (`PRONE`) là NẰM SẤP ÚP MẶT: đầu lật gương, không mắt mũi (`faceless`), tóc phủ kín mặt (`cover_face`).
 - **Chưa làm:** Biểu cảm theo hành động (hung lúc đánh, nhăn lúc bị thương) chưa gắn, nhưng `dau.png` có sẵn biểu cảm: chỉ cần thêm sheet đầu theo biểu cảm. Màn tạo nhân vật thật chưa có (hiện chỉ có nút test). Tóc dài hiện vẽ đè trước vai (chưa tách phần sau lưng), tóc không bay theo động tác.
 
 ## Bụi chân (05/12/2026)

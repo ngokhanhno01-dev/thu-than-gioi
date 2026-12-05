@@ -100,6 +100,16 @@ def head_cells(faces):
 
 EAR_FRAC = (.17, .72)             # tai nằm ở bấy nhiêu bề ngang / bề cao ảnh đầu (mọi đầu cùng khuôn)
 
+def faceless(h):
+    """Đầu không mắt mũi miệng (cho khung nằm sấp úp mặt): tô da đè lên các nét mặt, giữ tai và viền."""
+    from scipy import ndimage as ndi
+    yy, xx = np.mgrid[0:h.shape[0], 0:h.shape[1]]; fx, fy = xx / h.shape[1], yy / h.shape[0]
+    inner = ndi.binary_erosion(h[..., 3] > 0, iterations=9)
+    skin = np.median(h[inner & (fx > .4) & (fx < .7) & (fy > .2) & (fy < .4)][:, :3], 0)
+    marks = inner & (fx > .30) & (fy > .40) & (fy < .92) & (np.abs(h[..., :3].astype(int) - skin).sum(2) > 35)
+    out = h.copy(); out[ndi.binary_dilation(marks, iterations=3) & inner, :3] = skin
+    return out
+
 def make_head(faces, cell, body):
     """Sheet CHỈ có đầu (cùng lưới ô với thân) + neo tóc."""
     head = T.mute(T.clean(head_cells(faces)[cell]))
@@ -118,7 +128,8 @@ def make_head(faces, cell, body):
             px, py = pose[0] - hw * s / 2, pose[1] - head.shape[0] * s / 2
             alpha = np.array(body_img[(fr, fc)])
             full = np.zeros((CH + PAD, CW), bool); full[PAD:] = alpha[..., 3] > 0
-            out.paste(T.posed(head, s, px, py + PAD, pose, full), (fc * CW, fr * (CH + PAD)))
+            face = faceless(head) if (fr, fc) == T.PRONE else head
+            out.paste(T.posed(face, s, px, py + PAD, pose, full), (fc * CW, fr * (CH + PAD)))
             anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
             continue
         cx, top, w = box
