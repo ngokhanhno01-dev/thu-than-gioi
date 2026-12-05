@@ -1,4 +1,4 @@
-"""Bước C2: tạo nhóm khung CHẠY (8 khung) bằng cách cắt rời tay/chân từ ảnh thân C1 rồi lắc quanh khớp.
+"""Bước C2: tạo nhóm khung CHẠY (8 khung) bằng cách co giãn nhẹ đoạn chân/tay (đỉnh giữ nguyên) trên ảnh thân C1.
 Ra: assets/nhan-vat/goc-run-<nam|nu>.png (+ .cao) -> chạy tiếp tools/cat_than.py.
 Toạ độ vùng đo trên ảnh crop của từng nhân vật (gốc crop = (X0, 180) trong goc-than.png)."""
 import os, math
@@ -19,6 +19,7 @@ CFG = {
 }
 Y0, Y1 = 180, 860
 N = 8
+LEG_SQ, STRIDE, BOB, ARM_SQ = 0.12, 7, 4, 0.05   # biên độ: chân co 12%, đáy chân lệch 7 px, thân nhún 4 px, tay co giãn 5% (px ảnh gốc ~660 cao)
 
 
 def part(img, poly=None, box=None):
@@ -34,9 +35,10 @@ def cut(img, mask):                 # xoá vùng mask khỏi ảnh
     o = img.copy(); o.putalpha(Image.fromarray(a.astype(np.uint8))); return o
 
 
-def rot(layer, ang, piv, dx=0, dy=0):
-    r = layer.rotate(ang, resample=Image.BICUBIC, center=piv)
-    return r.transform(r.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.BICUBIC)
+def stretch(layer, top, sy=1.0, dy=0.0, shear=0.0, hband=130.0):
+    """Co giãn theo chiều dọc, giữ nguyên đỉnh (top) để không hở mối nối; shear = độ lệch ngang ở đáy đoạn."""
+    f = top - (top + dy) / sy
+    return layer.transform(layer.size, Image.AFFINE, (1, -shear / hband, shear * top / hband, 0, 1 / sy, f), resample=Image.BICUBIC)
 
 
 def build(g):
@@ -46,20 +48,20 @@ def build(g):
     armN, mN = part(fig, poly=c['armN']); armF, mF = part(fig, poly=c['armF'])
     legL, mLL = part(fig, box=(c['legL'], c['legY'], c['legSplit'], H)); legR, mLR = part(fig, box=(c['legSplit'], c['legY'], c['legR'], H))
     base = fig
-    for m in (mN, mLL, mLR): base = cut(base, m)       # tay xa giữ nguyên trong thân (tránh hở), chỉ lắc nhẹ phía trên
+    for m in (mN, mF, mLL, mLR): base = cut(base, m)
     A = np.asarray(fig.getchannel('A')) > 40; ys = np.where(A.any(axis=1))[0]; cao = ys.max() - ys.min() + 1
     GAP = 70; sheet = Image.new('RGB', (N * (W + GAP) + GAP, H + 120), (10, 255, 10))
     for i in range(N):
         ph = 2 * math.pi * i / N; s, co = math.sin(ph), math.cos(ph)
-        liftN, liftF = 12 * max(0, co), 12 * max(0, -co)
-        up = -5 * co * co                                   # thân nhún
+        # chân nhấc = co ngắn lại (ít thôi), chân chạm đất = nguyên chiều dài; đáy lệch ngang nhẹ theo nhịp bước
+        sL, sR = 1 - LEG_SQ * max(0, co), 1 - LEG_SQ * max(0, -co)
+        up = -BOB * co * co
         f = Image.new('RGBA', (W, H + 80), (0, 0, 0, 0))
-        f.alpha_composite(rot(armF, -6 * s, c['pivF']).convert('RGBA'), (0, 40))                               # tay xa: dưới thân (lắc nhẹ)
-        f.alpha_composite(rot(legR, -13 * s, c['pivLF'], 0, -liftF), (0, 40))
-        f.alpha_composite(rot(legL, 13 * s, c['pivLN'], 0, -liftN), (0, 40))
-        f.alpha_composite(rot(base, 0, (0, 0), 0, up), (0, 40))
-        f.alpha_composite(rot(armF, -6 * s, c['pivF'], 0, up).convert('RGBA'), (0, 40)) if False else None
-        f.alpha_composite(rot(armN, 9 * s, c['pivN'], 0, up * 0.5), (0, 40))                                   # tay gần: trên thân
+        f.alpha_composite(stretch(legR, c['legY'], sR, 0, -STRIDE * s), (0, 40))
+        f.alpha_composite(stretch(legL, c['legY'], sL, 0, STRIDE * s), (0, 40))
+        f.alpha_composite(stretch(base, 0, 1, up), (0, 40))
+        f.alpha_composite(stretch(armF, c['pivF'][1], 1 - ARM_SQ * s, up), (0, 40))
+        f.alpha_composite(stretch(armN, c['pivN'][1], 1 + ARM_SQ * s, up), (0, 40))
         bg = Image.new('RGBA', f.size, (10, 255, 10, 255)); bg.alpha_composite(f)
         sheet.paste(bg.convert('RGB'), (GAP + i * (W + GAP), 40))
     sheet.save(os.path.join(D, f'goc-run-{g}.png'))
