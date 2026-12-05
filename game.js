@@ -502,7 +502,7 @@
   const SHEET = { cw: 96, ch: 140, ax: 48, ay: 138 };
   const BODY_KEYS = ['nam', 'nu'];
   // Hành động đã có khung VẼ THẬT trong sheet (cập nhật khi thêm nhóm khung ở C2). Chưa có thì sheet dùng khung đứng tạm và game thêm hiệu ứng tạm.
-  const REAL = { nam: [], nu: [] };
+  const REAL = { nam: ['run'], nu: ['run'] };
   // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
   const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 5, 1], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
   const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao ~64 px thế giới

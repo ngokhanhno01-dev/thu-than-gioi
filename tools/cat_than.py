@@ -84,7 +84,9 @@ def main():
         for ri, (act, n) in enumerate(ACTIONS):
             path = os.path.join(D, f'goc-{act}-{g}.png')
             if os.path.exists(path):
-                cells = place(frames_of(key_out(Image.open(path)), n, f'{act}-{g}'), cao.get(act)); real.append(act)
+                cf = path[:-4] + '.cao'            # file .cao (nếu có): chiều cao px ảnh gốc của người đứng thẳng, do tool rig ghi
+                ch = float(open(cf).read()) if os.path.exists(cf) else None
+                cells = place(frames_of(key_out(Image.open(path)), n, f'{act}-{g}'), cao.get(act) or ch); real.append(act)
             else: cells = [base] * n
             for ci, c in enumerate(cells): sheet.paste(c, (ci * CW, ri * CH))
         sheet.save(os.path.join(D, f'than-{g}.png'))
