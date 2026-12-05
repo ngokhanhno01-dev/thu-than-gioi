@@ -260,21 +260,10 @@
 
   // Tường bao 76x76 ô, 4 cửa (Bắc/Nam/Đông/Tây) rộng ~5 ô, tháp ở 4 góc và 2 bên mỗi cửa.
   (function walls() {
-    const TOWER_OFF = GATE + 1.7, RUN0 = TOWER_OFF + 1.4;      // tháp canh cạnh cửa, tường bắt đầu sau tháp
-    const seg = [R2.tuong1, R2.tuong2];
-    // tường ngang (Bắc/Nam): mảnh rộng ~3 ô nối nhau
-    for (const ty of [-HALF, HALF]) for (const sgn of [-1, 1]) {
-      const a = RUN0, b = HALF - 1.3, n = Math.round((b - a) * TILE / 196);
-      for (let k = 0; k < n; k++) putNoBlock(2, seg[(k + (ty > 0 ? 1 : 0)) % 2], sgn * (a + (k + 0.5) * (b - a) / n), ty, 0.88, NOSHADOW);
-    }
-    // tường dọc (Đông/Tây): xếp chồng theo y
-    for (const tx of [-HALF, HALF]) for (const sgn of [-1, 1]) {
-      const a = RUN0, b = HALF - 1.3, n = Math.round((b - a) * TILE / 66);
-      for (let k = 0; k < n; k++) putNoBlock(2, seg[k % 2], tx, sgn * (a + (k + 0.5) * (b - a) / n) + 0.9, 0.62, NOSHADOW);
-    }
-    // cổng: Bắc/Nam là cổng gỗ, Đông/Tây là vòm đá đầu sừng
+    const TOWER_OFF = GATE + 1.45;                               // tháp canh sát mép cửa (chạm cổng, không hở)
+    // Thân tường (Bắc/Nam nhìn chính diện, Đông/Tây xoay ngang) được vẽ liền khối trong buildWalls() bên dưới.
+    // cổng gỗ Bắc/Nam. Cửa Đông/Tây để trống giữa 2 tháp (vòm đá nhìn chính diện không hợp trục đi Đông-Tây)
     putNoBlock(2, R2.congGo, 0, -HALF + 0.2, 1.4, NOSHADOW); putNoBlock(2, R2.congGo, 0, HALF + 0.2, 1.4, NOSHADOW);
-    putNoBlock(2, R2.vomDa, -HALF, 0.2, 1.4, NOSHADOW); putNoBlock(2, R2.vomDa, HALF, 0.2, 1.4, NOSHADOW);
     // tháp canh: 2 bên mỗi cửa + 4 góc
     for (const s of [-1, 1]) {
       putNoBlock(2, R2.thap, s * TOWER_OFF, -HALF + 0.3, 1.0); putNoBlock(2, R2.thap, s * TOWER_OFF, HALF + 0.3, 1.0);
@@ -373,6 +362,63 @@
       D.push([2, r, x, y, sc]); place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]); n++;
     }
   })();
+
+  // ===== Tường bao liền khối =====
+  // Không đặt từng mảnh rời nữa: ghép các "nhịp" tường (cột gỗ tới cột gỗ) thành MỘT dải liên tục.
+  // Bắc/Nam: nhìn chính diện. Đông/Tây: xoay dải 90° (đỉnh tường hướng ra ngoài), bỏ lá cờ, vẽ như mặt đất dưới tháp.
+  const WALL_SC = 0.75;                                  // tỉ lệ vẽ thân tường
+  function makeRun(sheet, lenPx, banners) {
+    const t1 = R2.tuong1, t2 = R2.tuong2;
+    const bays = banners
+      ? [{ r: t1, a: 52, b: 179 }, { r: t2, a: 67, b: 158 }]   // từ tâm cột này tới tâm cột kế (mép nối nằm giữa cột gỗ)
+      : [{ r: t1, a: 52, b: 179 }];
+    const hh = 151, c = document.createElement('canvas');
+    c.width = Math.ceil(lenPx); c.height = hh;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    // dải không cờ: vá lá cờ bằng mảng đá bên cạnh
+    let t1Plain = null;
+    if (!banners) {
+      t1Plain = document.createElement('canvas'); t1Plain.width = t1[2]; t1Plain.height = t1[3];
+      const p = t1Plain.getContext('2d');
+      p.drawImage(sheet, t1[0], t1[1], t1[2], t1[3], 0, 0, t1[2], t1[3]);
+      p.drawImage(sheet, t1[0] + 68, t1[1] + 42, 50, 78, 118, 42, 50, 78);
+    }
+    let x = 0, k = 0;
+    while (x < lenPx) {
+      const bay = bays[k % bays.length], w = bay.b - bay.a, h = bay.r[3];
+      const src = t1Plain && bay.r === t1 ? t1Plain : sheet, sx0 = t1Plain && bay.r === t1 ? 0 : bay.r[0];
+      const sy0 = t1Plain && bay.r === t1 ? 0 : bay.r[1];
+      const dw = Math.min(w, lenPx - x);
+      g.drawImage(src, sx0 + bay.a, sy0, dw, h, Math.floor(x), hh - h, dw, h);
+      x += w; k++;
+    }
+    return c;
+  }
+  function rotateRun(run, cw) { // xoay dải ngang thành dải dọc; cw: đỉnh tường hướng sang phải (Đông), ngược lại sang trái (Tây)
+    const c = document.createElement('canvas'); c.width = run.height; c.height = run.width;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (cw) { g.translate(run.height, 0); g.rotate(Math.PI / 2); } else { g.translate(0, run.width); g.rotate(-Math.PI / 2); }
+    g.drawImage(run, 0, 0);
+    return c;
+  }
+  function buildWalls(sheet) {
+    const out = [], TOWER_OFF = GATE + 1.45, RUN0 = TOWER_OFF + 0.95, END = HALF - 0.5;
+    // Bắc/Nam: mỗi bên cửa một dải liền từ tháp cửa tới tháp góc
+    const lenH = (END - RUN0) * TILE / WALL_SC, runH = makeRun(sheet, lenH, true);
+    for (const ty of [-HALF, HALF]) for (const sgn of [-1, 1]) {
+      const wpx = runH.width * WALL_SC, hpx = runH.height * WALL_SC;
+      out.push({ img: runH, sx: 0, sy: 0, sw: runH.width, sh: runH.height, x: mid + sgn * (RUN0 + END) / 2 * TILE, y: mid + ty * TILE, w: wpx, h: hpx, shadow: 0 });
+    }
+    // Đông/Tây: dải dọc liền từ sát cửa tới góc (nằm dưới mọi vật khác: z rất nhỏ)
+    const y0 = GATE + 0.1, y1 = HALF + 0.3, lenV = (y1 - y0) * TILE / WALL_SC, runV = makeRun(sheet, lenV, false);
+    for (const tx of [-HALF, HALF]) {
+      const strip = rotateRun(runV, tx > 0), wpx = strip.width * WALL_SC, hpx = strip.height * WALL_SC;
+      for (const sgn of [-1, 1]) {
+        out.push({ img: strip, sx: 0, sy: 0, sw: strip.width, sh: strip.height, x: mid + tx * TILE, y: mid + (sgn < 0 ? -y0 : y1) * TILE, w: wpx, h: hpx, shadow: 0, z: -1e9 });
+      }
+    }
+    return out;
+  }
   const objs = []; // { sheet(canvas), sx, sy, sw, sh, x, y, w, h } đã xếp theo y (xa -> gần)
 
   // ===== Camera & zoom =====
@@ -505,7 +551,8 @@
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
         objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
       }
-      objs.sort((a, b) => a.y - b.y);
+      objs.push(...buildWalls(sheets[2]));
+      objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
       requestAnimationFrame(loop);
     })
