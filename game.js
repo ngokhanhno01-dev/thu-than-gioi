@@ -507,7 +507,7 @@
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
-    buf: null, bufT: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
+    buf: null, bufT: 0, dustT: 0, foot: -1, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
@@ -549,6 +549,7 @@
       if (inp.l > 0.2) { pl.rx = inp.vx / inp.l; pl.ry = inp.vy / inp.l; pl.rback = false; if (Math.abs(pl.rx) > 0.2) pl.face = pl.rx > 0 ? 1 : -1; }
       else { pl.rx = -pl.face; pl.ry = 0; pl.rback = true; }
       pl.rollCd = ROLL_CD;
+      for (let i = -1; i <= 1; i++) puff(pl.x - pl.rx * 8, pl.y + 1 - pl.ry * 8 + i * 4, 38, 0.4, -pl.rx * 70 + i * pl.ry * 40, -pl.ry * 70 - i * pl.rx * 40);  // đạp đất lấy đà
     } else if (name === 'atk1' || name === 'atk2') {          // đánh theo hướng cần, không đẩy cần thì đánh theo hướng đang quay
       if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; }
       else { pl.ax = pl.face; pl.ay = 0; }
@@ -581,6 +582,43 @@
     else if (k === 'r' && pl.act === 'death') { pl.act = null; pl.at = 0; }
   });
 
+  // ===== Bụi chân (assets/bui-chay.png: 4 khung ngang, nền hồng) =====
+  const DUST_CX = [246, 763, 1290, 1802], DUST_Y = 225, DUST_W = 360, DUST_H = 295, DUST_RED = 0.25; // khung cắt (px ảnh gốc), tỉ lệ thu sẵn
+  const dust = [];
+  let dustImg = null;
+  function buildDust(img) {                                   // tách nền, khử đốm hồng sót, thu nhỏ sẵn cho mịn
+    const k = keyOut(img, MUTE.vat, false), g = k.getContext('2d');
+    const id = g.getImageData(0, 0, k.width, k.height), p = id.data;
+    for (let i = 0; i < p.length; i += 4) if (Math.min(p[i], p[i + 2]) - p[i + 1] > 12) p[i + 3] = 0;
+    g.putImageData(id, 0, 0);
+    const o = document.createElement('canvas'); o.width = Math.round(k.width * DUST_RED); o.height = Math.round(k.height * DUST_RED);
+    const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(k, 0, 0, o.width, o.height);
+    return o;
+  }
+  // x, y: chỗ chạm đất; size: bề ngang đám bụi to nhất (px thế giới); vx, vy: trôi
+  function puff(x, y, size, life, vx = 0, vy = 0) {
+    dust.push({ x: x + (Math.random() - 0.5) * 5, y: y + (Math.random() - 0.5) * 3, size: size * (0.85 + Math.random() * 0.3), life, age: 0, vx, vy, flip: Math.random() < 0.5 });
+    if (dust.length > 60) dust.shift();
+  }
+  function updateDust(dt) {
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i];
+      d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - 4 * dt; d.vy *= 1 - 4 * dt;
+      if (d.age >= d.life) dust.splice(i, 1);
+    }
+  }
+  function drawDust() {
+    if (!dustImg) return;
+    for (const d of dust) {
+      const t = d.age / d.life, f = Math.min(3, Math.floor(t * 4)), sc = d.size / 285;     // 285: bề ngang đám bụi to nhất trong ảnh
+      const w = DUST_W * sc, h = DUST_H * sc, r = DUST_RED;
+      ctx.save(); ctx.translate(d.x, d.y); if (d.flip) ctx.scale(-1, 1);
+      ctx.globalAlpha = 0.95 * (1 - t * t * 0.7);
+      ctx.drawImage(dustImg, (DUST_CX[f] - DUST_W / 2) * r, DUST_Y * r, DUST_W * r, DUST_H * r, -w / 2, -h * 0.88, w, h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' } };
@@ -618,9 +656,12 @@
     pl.moving = false;
     if (a === 'roll') {
       const p = Math.min(1, pl.at / ROLL_T), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p);   // nhanh lúc đầu, chậm dần (tổng ~ROLL_DIST)
+      const ox = pl.x, oy = pl.y;
       tryMove(pl.rx * v * dt, pl.ry * v * dt);
+      pl.dustT -= dt;
+      if (pl.dustT <= 0 && Math.hypot(pl.x - ox, pl.y - oy) > 0.5) { puff(pl.x - pl.rx * 14, pl.y + 1 - pl.ry * 14, 32, 0.36, -pl.rx * 30, -pl.ry * 30 - 8); pl.dustT = 0.07; }  // vệt bụi khi lăn
       pl.invuln = p > 0.2 && p < 0.8;                         // ~0,2s miễn sát thương giữa lúc lăn
-      if (p >= 1) endAct();
+      if (p >= 1) { endAct(); puff(pl.x + pl.rx * 6, pl.y + 2, 38, 0.38, pl.rx * 25, -6); }    // bật dậy
     } else if (a === 'atk1' || a === 'atk2') {
       const dur = ANIM[a][1] / ANIM[a][2], p = pl.at / dur;
       if (p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
@@ -634,7 +675,13 @@
       pl.moving = inp.l > 0.05;
       if (pl.moving) {
         const step = PL_SPEED * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;
+        const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
+        const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
+        if (went > step * 0.3 && pl.act !== 'guard') {
+          const foot = Math.floor(pl.t * ANIM.run[2] / 3);    // 6 khung chạy = 2 lần chạm đất
+          if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
+        }
         if (Math.abs(inp.vx) > 0.2) pl.face = inp.vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
       }
     }
@@ -704,7 +751,7 @@
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     let plDone = false;
     for (const o of objs) {
-      if (!plDone && (o.z !== undefined ? o.z : o.y) > pl.y) { drawPlayer(); plDone = true; }
+      if (!plDone && (o.z !== undefined ? o.z : o.y) > pl.y) { drawDust(); drawPlayer(); plDone = true; }
       if (o.x + o.w / 2 < left || o.x - o.w / 2 > right || o.y < top || o.y - o.h > bottom) continue;
       if (o.shadow) {
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
@@ -713,7 +760,7 @@
       if (o.npc) { drawNpc(o); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
-    if (!plDone) drawPlayer();
+    if (!plDone) { drawDust(); drawPlayer(); }
     drawNpcTags(left, top, right, bottom);
   }
   // NPC thở: từ bụng xuống chân nằm im; từ bụng lên co giãn quanh điểm bụng (không cắt sprite, không nhích ngang)
@@ -769,7 +816,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    updatePlayer(dt);
+    updatePlayer(dt); updateDust(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
@@ -782,8 +829,9 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc-sheet.png')])
-    .then(([nen, diem, v1, v2, npcImg, plImg]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc-sheet.png'), loadImg('bui-chay.png')])
+    .then(([nen, diem, v1, v2, npcImg, plImg, buiImg]) => {
+      dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
       const center = keyOut(diem, MUTE.diemNhan);

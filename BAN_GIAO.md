@@ -60,9 +60,12 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Va chạm:** như trước (bục trung tâm, tường trừ 4 cửa, vật lớn + NPC). `tryMove` đi từng đoạn 10 px nên lăn nhanh không xuyên tường.
 - **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 4 của atk1, khung 3 của atk2).
 
+## Bụi chân (05/12/2026)
+- `assets/bui-chay.png` (4 khung), mục "Bụi chân" trong `game.js`: `puff()` tạo đám bụi. Chạy: mỗi lần chạm đất (2 lần/vòng chạy); lăn: 3 cụm lúc đạp đất, vệt mỗi 0,07s, 1 cụm lúc bật dậy. Đứng, đỡ hoặc bị vật chặn thì không có bụi. Chỉnh cỡ ở tham số `size` của từng lời gọi.
+
 ## Trang bị (để ráp vào nhân vật, bước 4)
 `toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là bảng ảnh AI cũ, **không khớp** sprite pixel mới. Cách làm tiếp: chưa chốt cách làm với sprite cắt từ ảnh (hỏi người dùng trước).
 
 ## Việc dọn còn lại (đợi bước 4)
 - `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng); nên xoá khi chốt hướng trang bị mới. `assets/nhan-vat/goc.png` chỉ còn để tham khảo.
-- `assets/bui-chay.png`, `assets/nen-dong-co.png`, `assets/vat-dong-co.png` chưa dùng (để dành cho vùng đồng cỏ).
+- `assets/nen-dong-co.png`, `assets/vat-dong-co.png` chưa dùng (để dành cho vùng đồng cỏ).
