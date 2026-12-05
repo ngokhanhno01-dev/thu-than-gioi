@@ -23,7 +23,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn (xem dưới). Tường bao đã sửa lại liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật (xem mục NPC).
-4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test.
+4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test. ← **đang làm**: xong nhân vật TRỌC đi được (đứng + chạy, chưa trang bị, chưa nút Đánh/Lăn/Đỡ).
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi.
@@ -47,6 +47,13 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Nhịp thở (`drawNpc`):** từ bụng xuống chân vẽ nguyên, nằm im; từ bụng lên co giãn ~3% quanh điểm bụng, chu kỳ 3,4 giây, mỗi người lệch pha. Không cắt sprite, không nhích ngang. Đã đo bằng playwright: chân đứng im, thân trên chuyển động.
 - Tên/vai trò/dấu "!" vẽ cỡ cố định theo màn hình (`drawNpcTags`), không phình theo zoom.
 - Chưa có: va chạm với NPC, bấm vào NPC để nói chuyện/nhận nhiệm vụ (làm cùng bước 4 khi có nhân vật).
+
+## Nhân vật trọc (bước 4a, 05/12/2026)
+- Dùng khung Đứng (4 frame) + Chạy (6 frame) cắt từ `assets/nhan-vat/troc.png` (khung `PL_IDLE`/`PL_RUN` trong `game.js`, kèm điểm neo x). Gốc quay mặt sang phải, quay trái = lật gương (chỉ đổi hướng khi thật sự đi ngang).
+- Chống nhích ngang: Đứng neo theo giữa bàn chân, Chạy neo theo giữa thân; chân luôn chạm đất (neo đáy khung). Đã kiểm tra: đứng yên thì x không đổi.
+- Điều khiển: cần trái (chạm nửa trái màn hình, cần nổi theo ngón), WASD/mũi tên; 2 ngón hoặc cuộn chuột để zoom. Không còn kéo camera bằng 1 ngón. Camera đuổi theo nhân vật.
+- Va chạm tạm: tường bao (trừ 4 cửa), và các vật lớn + NPC (vòng tròn lấy từ `place`, mảng `PLACED` -> `BLOCK`, nhân 0,75). Vật nhỏ rải ngẫu nhiên không chặn. Có thể có vật trang trí nền (vòng đá, bậc đá) chặn quá rộng, thấy thì chỉnh.
+- Chưa có: nút Đánh/Lăn/Đỡ, trang bị, tương tác với NPC.
 
 ## Trang bị (để ráp vào nhân vật, bước 4)
 `toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là các bảng lớp trang bị để ráp lên nhân vật trọc. Chưa dùng ở bước 1-2.

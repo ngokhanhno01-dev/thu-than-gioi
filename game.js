@@ -357,6 +357,8 @@
   for (const n of NPCS) place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]); // giữ chỗ, vật nhỏ không rải đè
   const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
 
+  const PLACED = place.slice();                                    // vật lớn + NPC (để làm vật cản cho nhân vật)
+
   // Rải vật nhỏ ngẫu nhiên (cố định theo hạt giống) trong chỗ trống: bụi, đá, gốc cây, xương, bình, cỏ khô
   (function scatter() {
     const props = [[R2.bui1, 0.7], [R2.bui2, 0.75], [R2.bui3, 0.7], [R2.bui4, 0.7], [R2.da1, 0.55], [R2.da2, 0.55], [R2.da3, 0.55],
@@ -454,26 +456,31 @@
     clampCam();
   }
 
-  // ===== Điều khiển xem map: kéo 1 ngón = đi, 2 ngón = zoom, cuộn chuột = zoom, WASD = đi =====
+  // ===== Điều khiển: cần trái (chạm nửa trái màn hình) = đi; 2 ngón (ngoài cần) hoặc cuộn chuột = zoom; WASD/mũi tên = đi =====
   const ptrs = new Map(); let pinch = null;
+  const stick = { id: null, bx: 0, by: 0, dx: 0, dy: 0, R: 56 };   // bx,by: tâm cần; dx,dy: hướng (độ dài 0..1)
   const dist2 = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const setStick = p => {
+    let vx = p.x - stick.bx, vy = p.y - stick.by; const l = Math.hypot(vx, vy);
+    if (l > stick.R) { stick.bx += vx / l * (l - stick.R); stick.by += vy / l * (l - stick.R); vx = p.x - stick.bx; vy = p.y - stick.by; } // cần "kéo theo" ngón
+    const m = Math.min(1, Math.hypot(vx, vy) / stick.R);
+    const L = Math.hypot(vx, vy) || 1; stick.dx = vx / L * (m < 0.15 ? 0 : m); stick.dy = vy / L * (m < 0.15 ? 0 : m);
+  };
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId, toLocal(e));
+    const p = toLocal(e);
+    if (stick.id === null && p.x < W * 0.5) { stick.id = e.pointerId; stick.bx = p.x; stick.by = p.y; stick.dx = stick.dy = 0; return; }
+    ptrs.set(e.pointerId, p);
     if (ptrs.size === 2) pinch = { ...dist2(), z: cam.zoom };
   });
   canvas.addEventListener('pointermove', e => {
+    const p = toLocal(e);
+    if (e.pointerId === stick.id) { setStick(p); return; }
     if (!ptrs.has(e.pointerId)) return;
-    const p = toLocal(e), old = ptrs.get(e.pointerId);
     ptrs.set(e.pointerId, p);
-    if (ptrs.size === 1) {
-      cam.x -= (p.x - old.x) / cam.zoom; cam.y -= (p.y - old.y) / cam.zoom; clampCam();
-    } else if (ptrs.size === 2 && pinch) {
-      const n = dist2();
-      zoomAt(pinch.z * n.d / pinch.d, n.x, n.y);
-    }
+    if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
-  const up = e => { ptrs.delete(e.pointerId); pinch = null; };
+  const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
@@ -486,6 +493,54 @@
   addEventListener('keydown', e => keys.add(e.key.toLowerCase()));
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
+
+  // ===== Nhân vật (bản trọc, chỉ Đứng + Chạy) =====
+  // Khung cắt từ assets/nhan-vat/troc.png: [x, y, rộng, cao, neo x]. Neo x: giữa bàn chân (Đứng) / giữa thân (Chạy) để đứng yên không bị nhích ngang.
+  // Gốc ảnh quay mặt sang PHẢI; quay trái = lật gương.
+  const PL_IDLE = [[26, 377, 70, 112, 35.5], [119, 377, 70, 113, 35.8], [210, 377, 70, 112, 34.9], [303, 377, 71, 112, 36.1]];
+  const PL_RUN = [[446, 378, 78, 113, 40.2], [539, 378, 72, 112, 37.0], [630, 378, 70, 111, 34.2], [713, 374, 71, 113, 35.3], [799, 372, 68, 119, 33.0], [882, 372, 70, 114, 35.3]];
+  const PL_SC = 1.0, PL_SPEED = 230, PL_R = 13;              // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null };
+  const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
+  const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
+  function blocked(x, y) {
+    if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return true;
+    const tx = (x - mid) / TILE, ty = (y - mid) / TILE, wt = 0.55;         // wt: nửa dày tường (ô)
+    if (Math.abs(tx) < HALF + wt && Math.abs(ty) < HALF + wt) {
+      if (Math.abs(Math.abs(ty) - HALF) < wt && Math.abs(tx) > GATE_OPEN) return true;  // tường Bắc/Nam
+      if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
+    }
+    for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
+    return false;
+  }
+  function updatePlayer(dt) {
+    let vx = stick.dx, vy = stick.dy;
+    if (keys.has('a') || keys.has('arrowleft')) vx -= 1;
+    if (keys.has('d') || keys.has('arrowright')) vx += 1;
+    if (keys.has('w') || keys.has('arrowup')) vy -= 1;
+    if (keys.has('s') || keys.has('arrowdown')) vy += 1;
+    const l = Math.hypot(vx, vy); if (l > 1) { vx /= l; vy /= l; }
+    pl.moving = l > 0.05;
+    if (pl.moving) {
+      const step = PL_SPEED * dt, nx = pl.x + vx * step, ny = pl.y + vy * step;
+      if (!blocked(nx, pl.y)) pl.x = nx;                       // thử từng trục để trượt dọc vật cản
+      if (!blocked(pl.x, ny)) pl.y = ny;
+      if (Math.abs(vx) > 0.2) pl.face = vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
+    }
+    pl.t += dt;
+  }
+  function drawPlayer() {
+    if (!pl.img) return;
+    const run = pl.moving, fr = run ? PL_RUN : PL_IDLE;
+    const f = fr[Math.floor(pl.t * (run ? 10 : 3.5)) % fr.length];
+    const w = f[2] * PL_SC, h = f[3] * PL_SC, ax = f[4] * PL_SC;
+    ctx.fillStyle = 'rgba(25,22,12,0.18)';
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(pl.x, pl.y);
+    if (pl.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(pl.img, f[0], f[1], f[2], f[3], -ax, -h, w, h);
+    ctx.restore();
+  }
 
   // ===== Vẽ =====
   let cells = null;
@@ -514,7 +569,9 @@
     // vật rời / điểm nhấn: vẽ theo toạ độ thế giới, xếp theo y (vật phía nam che vật phía bắc)
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
+    let plDone = false;
     for (const o of objs) {
+      if (!plDone && (o.z !== undefined ? o.z : o.y) > pl.y) { drawPlayer(); plDone = true; }
       if (o.x + o.w / 2 < left || o.x - o.w / 2 > right || o.y < top || o.y - o.h > bottom) continue;
       if (o.shadow) {
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
@@ -523,6 +580,7 @@
       if (o.npc) { drawNpc(o); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
+    if (!plDone) drawPlayer();
     drawNpcTags(left, top, right, bottom);
   }
   // NPC thở: từ bụng xuống chân nằm im; từ bụng lên co giãn quanh điểm bụng (không cắt sprite, không nhích ngang)
@@ -561,18 +619,26 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Quảng trường + tường + 4 cổng + NPC | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
+    ctx.fillText('Quảng trường + tường + 4 cổng + NPC | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | cần trái: đi, 2 ngón/cuộn: zoom', 10, 8);
+    drawStick();
+  }
+
+  function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
+    const on = stick.id !== null, bx = on ? stick.bx : 105, by = on ? stick.by : H - 85, R = stick.R;
+    ctx.globalAlpha = on ? 0.55 : 0.28;
+    ctx.fillStyle = 'rgba(20,18,12,0.5)'; ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
+    ctx.fillStyle = '#e8dfc4'; ctx.beginPath(); ctx.arc(bx + stick.dx * R * 0.8, by + stick.dy * R * 0.8, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   // ===== Vòng lặp =====
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    const k = 500 * dt / cam.zoom;
-    if (keys.has('a') || keys.has('arrowleft')) cam.x -= k;
-    if (keys.has('d') || keys.has('arrowright')) cam.x += k;
-    if (keys.has('w') || keys.has('arrowup')) cam.y -= k;
-    if (keys.has('s') || keys.has('arrowdown')) cam.y += k;
+    updatePlayer(dt);
+    const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
+    cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
     if (keys.has('-')) zoomAt(cam.zoom * (1 - dt), W / 2, H / 2);
     clampCam();
@@ -583,8 +649,8 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png')])
-    .then(([nen, diem, v1, v2, npcImg]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc.png')])
+    .then(([nen, diem, v1, v2, npcImg, plImg]) => {
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
       const center = keyOut(diem, MUTE.diemNhan);
@@ -606,6 +672,8 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
+      pl.img = keyOut(plImg, MUTE.vat, false);
+      for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
       requestAnimationFrame(loop);
