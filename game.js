@@ -495,62 +495,18 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (cắt từ ảnh AI bằng tools/cat_nhan_vat.py -> assets/nhan-vat/troc-sheet.png) =====
-  // Sprite sheet: ô 176x144, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
-  // Neo: hông x = 88, đáy chân y = 136.
-  const PX = { cw: 176, ch: 160, ax: 88, ay: 152 };   // ô 176x160: 16 px đệm phía trên cho tóc cao (cat_toc.py)
-  const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 14, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0], roll: [7, 6, 0, 0] }; // [hàng, số khung, khung/giây, lặp]
-  const PL_BELLY = 45, PL_H = 112;                            // đường bụng (px trên đáy chân) và chiều cao hình đứng, cho nhịp thở
-  const PL_SC = 0.74, PL_SPEED = 200, PL_R = 10;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  // ===== Nhân vật tạm (Bước C0): hình tròn đơn giản để thử đi lại, va chạm, đánh/lăn/đỡ. Thân chibi làm ở C1-C2. =====
+  const PL_SC = 0.74, PL_SPEED = 200, PL_R = 10;               // tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const PL_BODY_R = 15;                                       // bán kính hình tròn tạm khi vẽ
+  const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
+  const RUN_FPS = 14, FOOT_FRAMES = 3;                        // nhịp chạy cũ (14 khung/giây, chạm đất mỗi 3 khung) để tung bụi; chỉnh lại ở C2
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
-  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null, head: null, hair: null,
+  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
-  // Kiểu tóc thử (tools/cat_toc.py -> assets/nhan-vat/toc-<id>.png). Nút "Tóc" hoặc phím T đổi kiểu, nhớ lại bằng localStorage.
-  const HAIRS = [['troc', 'Trọc'], ['01', 'Gai đen'], ['02', 'Gai nâu'], ['03', 'Đuôi cao đen'], ['04', 'Rối đen'], ['05', 'Gai bạc'], ['06', 'Búi nâu nơ đỏ'], ['07', 'Trâm ngọc'], ['08', 'Gai đỏ'], ['09', 'Xám tro'], ['10', 'Búi trâm vàng'], ['11', 'Vàng rối'], ['12', 'Xanh đêm'], ['13', 'Hai chùm hồng'], ['14', 'Tết hoa đào'], ['15', 'Đuôi bạc'], ['16', 'Xanh rêu'], ['17', 'Băng đô tím'], ['18', 'Nâu vàng'], ['19', 'Búi bạc nơ đỏ'], ['20', 'Dải lụa đỏ'], ['21', 'Tím nhạt'], ['22', 'Gai vàng'], ['23', 'Đuôi dài đen'], ['24', 'Ngang vai hoa trắng'], ['25', 'Xoăn bướm vàng'], ['26', 'Xanh lam'], ['27', 'Dài hồng hoa'], ['28', 'Hai búi đen'], ['29', 'Bạc xù'], ['30', 'Đai trán đỏ'], ['31', 'Dài lượn sóng'], ['32', 'Xanh biển'], ['33', 'Hai chùm vàng'], ['34', 'Tím than'], ['35', 'Tết xanh lá'], ['36', 'Vương miện']];
-  let hairI = 1, hairNote = 0;
-  try { const v = parseInt(localStorage.getItem('toc') || '1', 10); if (v >= 0 && v < HAIRS.length) hairI = v; } catch (e) {}
-  const hairImgs = {}, headImgs = {};
-  // Nhân vật là 3 LỚP cùng lưới ô: thân không đầu (than.png) -> đầu (dau-<id>.png) -> tóc (toc-<id>.png), tạo bởi tools/cat_dau.py + cat_toc.py.
-  // Muốn thêm đầu/tóc mới: thêm 1 dòng vào tools (HEADS / STYLES) và 1 dòng ở đây.
-  const HEADS = [['nau', 'Mắt nâu'], ['xam', 'Mắt xám'], ['lam', 'Mắt xanh dương'], ['luc', 'Mắt xanh lá']];
-  let headI = 0, noteTxt = '';
-  try { const v = parseInt(localStorage.getItem('dau') || '0', 10); if (v >= 0 && v < HEADS.length) headI = v; } catch (e) {}
-  function setHair(i, quiet) {
-    hairI = (i + HAIRS.length) % HAIRS.length;
-    if (!quiet) { hairNote = 1.6; noteTxt = 'Tóc: ' + HAIRS[hairI][1]; }
-    try { localStorage.setItem('toc', hairI); } catch (e) {}
-    const id = HAIRS[hairI][0];
-    if (id === 'troc') { pl.hair = null; return Promise.resolve(); }
-    if (hairImgs[id]) { pl.hair = hairImgs[id]; return Promise.resolve(); }
-    return loadImg('nhan-vat/toc-' + id + '.png').then(im => { hairImgs[id] = im; if (HAIRS[hairI][0] === id) pl.hair = im; }).catch(console.error);
-  }
-  function setHead(i, quiet) {
-    headI = (i + HEADS.length) % HEADS.length;
-    if (!quiet) { hairNote = 1.6; noteTxt = 'Đầu: ' + HEADS[headI][1]; }
-    try { localStorage.setItem('dau', headI); } catch (e) {}
-    const id = HEADS[headI][0];
-    if (headImgs[id]) { pl.head = headImgs[id]; return Promise.resolve(); }
-    return loadImg('nhan-vat/dau-' + id + '.png').then(im => { headImgs[id] = im; if (HEADS[headI][0] === id) pl.head = im; }).catch(console.error);
-  }
-  // Thân: 0 = nam (than.png), 1 = nữ (than-nu.png, tạo bởi tools/tao_than_nu.py: mảnh mai, áo ngực + váy, không vải quấn tay). Nút "Thân" hoặc phím U.
-  const BODIES = [['than', 'Thân nam'], ['than-nu', 'Thân nữ']], bodyImgs = {};
-  let bodyI = 0;
-  try { const v = parseInt(localStorage.getItem('than') || '0', 10); if (v >= 0 && v < BODIES.length) bodyI = v; } catch (e) {}
-  function setBody(i, quiet) {
-    bodyI = (i + BODIES.length) % BODIES.length;
-    if (!quiet) { hairNote = 1.6; noteTxt = BODIES[bodyI][1]; }
-    try { localStorage.setItem('than', bodyI); } catch (e) {}
-    const id = BODIES[bodyI][0];
-    if (bodyImgs[id]) { pl.img = bodyImgs[id]; return Promise.resolve(); }
-    return loadImg('nhan-vat/' + id + '.png').then(im => { bodyImgs[id] = im; if (BODIES[bodyI][0] === id) pl.img = im; }).catch(console.error);
-  }
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !e.repeat) setBody(bodyI + 1); });
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'y' && !e.repeat) setHead(headI + 1); });
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 't' && !e.repeat) setHair(hairI + 1); });
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   function blocked(x, y) {
@@ -663,13 +619,13 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, hair: { x: W - 48, y: 48, r: 26, t: 'Tóc' }, head: { x: W - 48, y: 108, r: 26, t: 'Đầu' }, body: { x: W - 48, y: 168, r: 26, t: 'Thân' } };
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' } };
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hair') setHair(hairI + 1); else if (k === 'head') setHead(headI + 1); else if (k === 'body') setBody(bodyI + 1); else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -688,7 +644,6 @@
       ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.round(b.r * 0.4) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
     }
     ctx.globalAlpha = 0.9;
-    if (hairNote > 0) { ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(noteTxt, W - 84, 78); }
     ctx.globalAlpha = 1;
   }
 
@@ -697,7 +652,6 @@
     pl.t += dt; pl.at += dt; pl.invuln = false;
     pl.rollCd = Math.max(0, pl.rollCd - dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
-    hairNote = Math.max(0, hairNote - dt);
     pl.moving = false;
     if (a === 'roll') {
       const p = Math.min(1, pl.at / ROLL_T), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p);   // nhanh lúc đầu, chậm dần (tổng ~ROLL_DIST)
@@ -708,12 +662,12 @@
       pl.invuln = p > 0.2 && p < 0.8;                         // ~0,2s miễn sát thương giữa lúc lăn
       if (p >= 1) { endAct(); puff(pl.x + pl.rx * 6, pl.y + 2, 38, 0.38, pl.rx * 25, -6); }    // bật dậy
     } else if (a === 'atk1' || a === 'atk2') {
-      const dur = ANIM[a][1] / ANIM[a][2], p = pl.at / dur;
+      const dur = ATK_T, p = pl.at / dur;
       if (p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);
-      if (pl.at >= 0.3) endAct();
+      if (pl.at >= HURT_T) endAct();
     } else if (a !== 'death') {
       if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; }
       else if (!guardHeld() && a === 'guard') { pl.act = null; pl.at = 0; }
@@ -724,7 +678,7 @@
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         if (went > step * 0.3 && pl.act !== 'guard') {
-          const foot = Math.floor(pl.t * ANIM.run[2] / 3);    // 6 khung chạy = 2 lần chạm đất
+          const foot = Math.floor(pl.t * RUN_FPS / FOOT_FRAMES);    // 2 lần chạm đất mỗi vòng chạy
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
         }
         if (Math.abs(inp.vx) > 0.2) pl.face = inp.vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
@@ -736,34 +690,30 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  function plFrame() {                                        // [hàng, khung] đang hiển thị
-    const a = pl.act;
-    if (a === 'roll') { const n = ANIM.roll[1], i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [ANIM.roll[0], pl.rback ? n - 1 - i : i]; }
-    if (a) { const m = ANIM[a]; return [m[0], Math.min(m[1] - 1, Math.floor(pl.at * m[2]))]; }
-    const m = pl.moving ? ANIM.run : ANIM.idle;
-    return [m[0], Math.floor(pl.t * m[2]) % m[1]];
-  }
-  function drawPlayer() {
-    if (!pl.img) return;
-    const [row, fi] = plFrame(), { cw, ch, ax, ay } = PX, S = PL_SC;
-    const sx = fi * cw, sy = row * ch;
+  function drawPlayer() {                                     // nhân vật tạm: hình tròn + chấm chỉ hướng mặt
+    const a = pl.act, R = PL_BODY_R, dead = a === 'death';
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 27 : 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(pl.x, pl.y);
-    if (pl.face < 0) ctx.scale(-1, 1);
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, dead ? 22 : 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    if (!pl.act && !pl.moving) {                       // thở: dưới bụng đứng im, trên bụng co giãn nhẹ
-      const cut = ay - PL_BELLY, k = 1 + BREATH_AMP * Math.sin(pl.t * 2 * Math.PI / BREATH_T);
-      for (const im of [pl.img, pl.head, pl.hair]) {   // thân -> đầu -> tóc, cùng một nhịp thở nên không lệch nhau
-        if (!im) continue;
-        ctx.drawImage(im, sx, sy + cut, cw, ch - cut, -ax * S, -PL_BELLY * S, cw * S, (ch - cut) * S);
-        ctx.drawImage(im, sx, sy, cw, cut + 1, -ax * S, -(PL_BELLY + cut * k) * S, cw * S, (cut * k + 1) * S);
-      }
-    } else {
-      for (const im of [pl.img, pl.head, pl.hair]) if (im) ctx.drawImage(im, sx, sy, cw, ch, -ax * S, -ay * S, cw * S, ch * S);
+    let cy = pl.y - R - 2, rx = R, ry = R;
+    if (a === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ry = R * 0.8; rx = R * 0.9; cy = pl.y - ry - 2 + Math.sin(p * Math.PI) * -3; }
+    else if (dead) { rx = R * 1.3; ry = R * 0.45; cy = pl.y - ry - 2; }
+    else if (a === 'guard') { ry = R * 0.92; cy = pl.y - ry - 2; }
+    else if (!a && !pl.moving) ry = R * (1 + 0.03 * Math.sin(pl.t * 2 * Math.PI / BREATH_T));
+    else if (pl.moving && !a) cy -= Math.abs(Math.sin(pl.t * 14)) * 3;   // nảy nhẹ khi chạy
+    ctx.fillStyle = a === 'hurt' ? '#c98a7a' : '#c9b98a'; ctx.strokeStyle = '#2a2418'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(pl.x, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (!dead) {                                              // mắt: chấm nhìn về hướng mặt
+      ctx.fillStyle = '#2a2418'; ctx.beginPath(); ctx.arc(pl.x + pl.face * R * 0.45, cy - ry * 0.15, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    if (a === 'atk1' || a === 'atk2') {                         // vệt chém theo hướng đánh
+      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p);
+      ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pl.x, cy, R + 12, ang - 0.4, ang + 0.4); ctx.stroke();
     }
     ctx.restore();
-    if (pl.act === 'guard') {                                 // vệt chắn trước mặt
+    if (a === 'guard') {                                      // vệt chắn trước mặt
       ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
       const c = pl.face > 0 ? 0 : Math.PI;
       ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - 26, 16, c - 0.9, c + 0.9); ctx.stroke();
@@ -877,8 +827,8 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/than.png'), loadImg('bui-chay.png')])
-    .then(([nen, diem, v1, v2, npcImg, plImg, buiImg]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg]) => {
       dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
@@ -901,7 +851,6 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      bodyImgs.than = plImg; pl.img = plImg; setBody(bodyI, true); setHead(headI, true); setHair(hairI, true);                                         // sheet đã tách nền và dịu màu sẵn
       for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();

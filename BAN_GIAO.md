@@ -36,7 +36,7 @@
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
 ## CÁC BƯỚC LÀM LẠI NHÂN VẬT (làm tuần tự, mỗi bước người dùng duyệt)
-**Bước C0. Dọn nhân vật cũ.** Xoá hệ nhân vật cũ (xem "Việc dọn" cuối file). Game vẫn chạy bản xem map, nhân vật tạm là hình tròn đơn giản để test đi lại và va chạm. *Xong khi:* game mở được, không lỗi, không còn file nhân vật cũ.
+**Bước C0. Dọn nhân vật cũ. ✅ XONG 05/12/2026 (chờ duyệt).** Xoá hệ nhân vật cũ (xem "Việc dọn" cuối file). Game vẫn chạy bản xem map, nhân vật tạm là hình tròn đơn giản để test đi lại và va chạm. *Xong khi:* game mở được, không lỗi, không còn file nhân vật cũ.
 
 **Bước C1. Chốt thân trần chibi (1 khung đứng).** Người dùng nhờ AI vẽ 1 hình thân trần chibi: đầu to, thân đơn giản, nhìn ngang quay mặt phải, nền hồng #FF00FF, nét viền đen dày, màu dịu. Mình đặt thử vào game ở zoom 0,5 và 1,0, so với NPC (NPC cao ~120-130 px, nhân vật phải nhỏ hơn NPC; dự kiến cao ~64 px thế giới, chốt ở bước này). *Xong khi:* người dùng ưng cỡ, tỉ lệ, nét.
 
@@ -60,7 +60,7 @@
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn. Tường bao liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật.
-4. **Làm lại nhân vật theo hướng chibi** ← **đang ở Bước C0** (xem các bước ở trên). Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Thân) bị bỏ.
+4. **Làm lại nhân vật theo hướng chibi** ← **Bước C0 XONG (05/12/2026), chờ người dùng duyệt; tiếp theo là Bước C1.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).
@@ -94,7 +94,10 @@
 - **Đỡ:** giữ nút, đi chậm còn 45% (`GUARD_SLOW`). Chưa có sát thương nên chưa có hiệu ứng chặn thật.
 - **Nhịp thở:** từ bụng xuống chân nằm im, từ bụng lên co giãn nhẹ quanh điểm bụng (không cắt sprite). Với thân chibi nhỏ thì có thể thay bằng nảy nhẹ cả thân; quyết ở C2.
 
-## Việc dọn (làm ở Bước C0)
+## Việc dọn (Bước C0, ĐÃ LÀM 05/12/2026)
+- Đã xoá: toàn bộ `assets/nhan-vat/`, `assets/parts/`, 7 tool cũ trong `tools/` (thư mục `tools/` hiện trống). `game.js` đã bỏ ANIM/HAIRS/HEADS/BODIES/set*/nút Tóc-Đầu-Thân/POSES/PL_BELLY; nhân vật tạm là **hình tròn** (hàm `drawPlayer`), giữ nguyên di chuyển, va chạm, đánh/lăn/đỡ, bụi. Hằng mới: `ATK_T` (0,31s), `HURT_T`, `RUN_FPS`/`FOOT_FRAMES` (nhịp bụi chân, chỉnh lại ở C2), `PL_BODY_R`.
+- Giữ lại, chưa xoá: `assets/dau.png`, `assets/toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` (đợi C4/C5).
+- Danh sách xoá gốc (tham khảo):
 - **Xoá nhân vật cũ:** `assets/nhan-vat/` (than.png, than-nu.png, dau-*.png, toc-*.png, dau-neo.json, troc-sheet.png, goc.png), `tools/cat_nhan_vat.py`, `tools/cat_dau.py`, `tools/cat_toc.py`, `tools/tao_than_nu.py`, các ảnh gốc `troc.png`/`troc-chay.jpg`/`troc-lan.png` nếu còn. Trong `game.js` bỏ `ANIM`, `HAIRS`/`HEADS`/`BODIES`, `setHair`/`setHead`/`setBody`, nút Tóc/Đầu/Thân, `POSES`, `PL_BELLY`... (giữ cơ chế di chuyển, va chạm, đánh/lăn/đỡ, bụi).
 - **Chưa dùng được, đợi quyết định:** `assets/dau.png`, `assets/toc.png` (đầu 4 kiểu, tóc 36 kiểu: có thể dùng lại ở C4 nếu đầu to hợp chibi, nên giữ lại), `mat.png`, `giap.png`, `non.png`, `vu-khi.png` (ảnh AI cũ, không khớp, xoá khi có đồ mới).
 - `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng): xoá.
