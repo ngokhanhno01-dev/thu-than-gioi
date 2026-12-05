@@ -50,7 +50,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 
 ## Nhân vật trọc + Đánh/Lăn/Đỡ (bước 4)
 - **Sprite:** `python3 tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png` (ô 176x144, quay mặt PHẢI, trái = lật gương; neo hông x=88, đáy chân y=136). Tool tách nền hồng, khử viền, dịu màu.
-- **Hàng:** 0 idle (1 khung, thở bằng code), 1 run (6), 2 atk1 (4), 3 atk2 (4), 4 guard (3), 5 hurt (4), 6 death (5), 7 roll (6). Khai báo ở `ANIM` trong `game.js`, `PL_SC = 1.1`.
+- **Hàng:** 0 idle (1 khung, thở bằng code), 1 run (6), 2 atk1 (4), 3 atk2 (4), 4 guard (3), 5 hurt (4), 6 death (5), 7 roll (6). Khai báo ở `ANIM` trong `game.js`, `PL_SC = 0.84` (cao ~94 px thế giới; người dùng muốn nhân vật **nhỏ hơn NPC**, NPC cao ~120-130).
 - **Chạy:** hàng chạy trong `troc.png` hỏng (chân xoạc), thay bằng `troc-chay.jpg`. Đầu lấy từ khung đứng nên không giật. Thứ tự: khung ảnh 4 (chân gần vươn) -> 1 (chạm đất) -> khung ghép lướt chân -> 2 (chân xa chạm đất) -> 5 (đạp) -> khung ghép lướt chân. Khung 3 trùng 1, khung 6 tô sai màu chân nên bỏ. 2 khung lướt chân do tool ghép (1 chân trụ + 1 chân co + quần vẽ lại); nếu người dùng gửi khung vẽ thật thì thay.
 - **Thở:** dưới bụng (`PL_BELLY`) đứng im, trên bụng co giãn như NPC.
 - **Khung lăn** (`troc-lan.png`, người dùng ưng): thứ tự khung ảnh 1 -> 2 -> 4 -> 3 -> 5 -> 6; lăn lùi chạy ngược.
