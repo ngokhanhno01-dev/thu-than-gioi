@@ -469,6 +469,7 @@
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
+    if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
     if (stick.id === null && p.x < W * 0.5) { stick.id = e.pointerId; stick.bx = p.x; stick.by = p.y; stick.dx = stick.dy = 0; return; }
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2) pinch = { ...dist2(), z: cam.zoom };
@@ -480,7 +481,7 @@
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
-  const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
+  const up = e => { btnHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
@@ -494,32 +495,19 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (bản trọc, chỉ Đứng + Chạy) =====
-  // Khung Đứng cắt từ assets/nhan-vat/troc.png: [x, y, rộng, cao, neo x]. Neo x = giữa bàn chân nên đứng yên không bị nhích ngang.
-  // Gốc ảnh quay mặt sang PHẢI; quay trái = lật gương.
-  // Bảng "Chạy" của ảnh gốc chỉ có tư thế dang chân (không có bước luân phiên) nên KHÔNG dùng; chu kỳ đi được dựng từ khung Đứng số 1:
-  // tách 2 chân ở khe giữa, mỗi chân đưa tới/lui và nhấc lên lần lượt (lệch pha nửa chu kỳ), thân nhún nhẹ.
-  const PL_IDLE = [[26, 377, 70, 112, 35.5], [119, 377, 70, 113, 35.8], [210, 377, 70, 112, 34.9], [303, 377, 71, 112, 36.1]];
-  const WALK_N = 8, WALK_PAD = 3, WALK_SPLIT = 37, WALK_LEG0 = 96, WALK_CUT = 100; // cột khe giữa 2 chân, hàng bắt đầu chân, hàng cắt thân (toạ độ khung gốc)
-  function buildWalk(sheet) {
-    const f = PL_IDLE[0], P = WALK_PAD, W0 = f[2] + P * 2, H0 = f[3] + P * 2, OX = 10, OY = 10;
-    const frames = [];
-    for (let i = 0; i < WALK_N; i++) {
-      const ph = i / WALK_N * Math.PI * 2;
-      const c = document.createElement('canvas'); c.width = W0 + OX * 2; c.height = H0 + OY;
-      const g = c.getContext('2d');
-      for (const [x0, x1, off] of [[0, WALK_SPLIT + P, 0], [WALK_SPLIT + P, W0, Math.PI]]) {
-        const p = ph + off, sx = Math.round(Math.sin(p) * 7), ly = Math.round(Math.max(0, Math.cos(p)) * 6);
-        g.drawImage(sheet, f[0] - P + x0, f[1] - P + WALK_LEG0 + P, x1 - x0, H0 - (WALK_LEG0 + P), OX + x0 + sx, OY + WALK_LEG0 + P - ly, x1 - x0, H0 - (WALK_LEG0 + P));
-      }
-      const bob = Math.round(Math.abs(Math.sin(ph)) * 2);
-      g.drawImage(sheet, f[0] - P, f[1] - P, W0, WALK_CUT + P, OX, OY - bob, W0, WALK_CUT + P);
-      frames.push(c);
-    }
-    return { frames, ax: OX + P + f[4], h: H0 - P };            // h: từ đỉnh canvas tới chân (bỏ lề đáy)
-  }
-  const PL_SC = 1.0, PL_SPEED = 230, PL_R = 13;              // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
-  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null, walk: null };
+  // ===== Nhân vật (pixel art do tools/tao_nhan_vat.py vẽ -> assets/nhan-vat/troc-pixel.png) =====
+  // Sprite sheet: ô 64x64, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
+  // Neo: giữa bàn chân x = 32, đáy chân y = 57 -> đứng yên không nhích ngang, chân luôn chạm đất.
+  const PX = { cell: 64, ax: 32, ay: 57 };
+  const ANIM = { idle: [0, 4, 4, 1], run: [1, 6, 12, 1], atk1: [2, 5, 16, 0], atk2: [3, 5, 16, 0], roll: [4, 6, 0, 0], guard: [5, 3, 10, 0], hurt: [6, 3, 10, 0], death: [7, 6, 7, 0] }; // [hàng, số khung, khung/giây, lặp]
+  const PL_SC = 3.3, PL_SPEED = 230, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
+  const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
+  const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
+  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null,
+    act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
+    buf: null, bufT: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
+    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   function blocked(x, y) {
@@ -534,36 +522,145 @@
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
   }
-  function updatePlayer(dt) {
+  function tryMove(dx, dy) {                                  // đi từng đoạn ngắn (lăn nhanh không xuyên tường), thử từng trục để trượt dọc vật cản
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10)), sx = dx / n, sy = dy / n;
+    for (let i = 0; i < n; i++) {
+      if (!blocked(pl.x + sx, pl.y)) pl.x += sx;
+      if (!blocked(pl.x, pl.y + sy)) pl.y += sy;
+    }
+  }
+  function dirInput() {                                       // hướng đang đẩy cần/phím (độ dài <= 1)
     let vx = stick.dx, vy = stick.dy;
     if (keys.has('a') || keys.has('arrowleft')) vx -= 1;
     if (keys.has('d') || keys.has('arrowright')) vx += 1;
     if (keys.has('w') || keys.has('arrowup')) vy -= 1;
     if (keys.has('s') || keys.has('arrowdown')) vy += 1;
     const l = Math.hypot(vx, vy); if (l > 1) { vx /= l; vy /= l; }
-    pl.moving = l > 0.05;
-    if (pl.moving) {
-      const step = PL_SPEED * dt, nx = pl.x + vx * step, ny = pl.y + vy * step;
-      if (!blocked(nx, pl.y)) pl.x = nx;                       // thử từng trục để trượt dọc vật cản
-      if (!blocked(pl.x, ny)) pl.y = ny;
-      if (Math.abs(vx) > 0.2) pl.face = vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
+    return { vx, vy, l: Math.min(1, l) };
+  }
+
+  // --- Hành động ---
+  const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
+  const guardHeld = () => btnHeld.size > 0 || keys.has('l');
+  function startAct(name) {
+    const inp = dirInput(); pl.act = name; pl.at = 0; pl.buf = null;
+    if (name === 'roll') {                                    // lăn theo hướng cần; không đẩy cần thì lăn LÙI (giữ mặt, quay ngược chiều)
+      if (inp.l > 0.2) { pl.rx = inp.vx / inp.l; pl.ry = inp.vy / inp.l; pl.rback = false; if (Math.abs(pl.rx) > 0.2) pl.face = pl.rx > 0 ? 1 : -1; }
+      else { pl.rx = -pl.face; pl.ry = 0; pl.rback = true; }
+      pl.rollCd = ROLL_CD;
+    } else if (name === 'atk1' || name === 'atk2') {          // đánh theo hướng cần, không đẩy cần thì đánh theo hướng đang quay
+      if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; }
+      else { pl.ax = pl.face; pl.ay = 0; }
     }
-    pl.t += dt;
+  }
+  function endAct() {
+    const was = pl.act; pl.act = null; pl.at = 0;
+    if (was === 'atk1' || was === 'atk2') { pl.lastAtk = was; pl.comboT = 0.3; }   // 0,3s để nối đòn 2
+  }
+  function pressAttack() {
+    const a = pl.act;
+    if (a === 'death' || a === 'hurt') return;
+    if (a === 'roll' || a === 'atk1' || a === 'atk2') { pl.buf = 'atk'; pl.bufT = BUF_T; return; }   // đang bận: nhớ lệnh
+    startAct(pl.comboT > 0 && pl.lastAtk === 'atk1' ? 'atk2' : 'atk1');
+  }
+  function pressRoll() {
+    if (pl.act === 'death' || pl.act === 'hurt') return;
+    if (pl.rollCd > 0) { if (pl.rollCd <= BUF_T) { pl.buf = 'roll'; pl.bufT = BUF_T; } return; }       // còn hồi: chỉ nhớ lệnh nếu sắp hết
+    startAct('roll');                                         // lăn cắt được đòn đánh/đỡ
+  }
+  function hurtPlayer() { if (pl.act === 'death' || pl.invuln) return; pl.act = 'hurt'; pl.at = 0; pl.buf = null; }   // chưa có kẻ địch: thử bằng phím H
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') e.preventDefault();
+    if (k === 'j' || k === ' ') pressAttack();
+    else if (k === 'k' || k === 'shift') pressRoll();
+    else if (k === 'h') hurtPlayer();
+    else if (k === 'x') { pl.act = 'death'; pl.at = 0; pl.buf = null; }
+    else if (k === 'r' && pl.act === 'death') { pl.act = null; pl.at = 0; }
+  });
+
+  // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
+  function btnLayout() {
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' } };
+  }
+  function btnDown(id, p) {                                   // true nếu chạm trúng nút
+    for (const [k, b] of Object.entries(btnLayout())) {
+      if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
+      btnFlash[k] = 0.12;
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else btnHeld.set(id, 1);
+      return true;
+    }
+    return false;
+  }
+  function drawButtons() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [k, b] of Object.entries(btnLayout())) {
+      const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld());
+      ctx.globalAlpha = on ? 0.8 : 0.45;
+      ctx.fillStyle = 'rgba(20,18,12,0.55)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
+      if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
+        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
+        ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / ROLL_CD)); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.round(b.r * 0.4) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function updatePlayer(dt) {
+    const inp = dirInput(), a = pl.act;
+    pl.t += dt; pl.at += dt; pl.invuln = false;
+    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
+    for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
+    pl.moving = false;
+    if (a === 'roll') {
+      const p = Math.min(1, pl.at / ROLL_T), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p);   // nhanh lúc đầu, chậm dần (tổng ~ROLL_DIST)
+      tryMove(pl.rx * v * dt, pl.ry * v * dt);
+      pl.invuln = p > 0.2 && p < 0.8;                         // ~0,2s miễn sát thương giữa lúc lăn
+      if (p >= 1) endAct();
+    } else if (a === 'atk1' || a === 'atk2') {
+      const dur = ANIM[a][1] / ANIM[a][2], p = pl.at / dur;
+      if (p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
+      if (pl.at >= dur) endAct();
+    } else if (a === 'hurt') {
+      tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);
+      if (pl.at >= 0.3) endAct();
+    } else if (a !== 'death') {
+      if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; }
+      else if (!guardHeld() && a === 'guard') { pl.act = null; pl.at = 0; }
+      pl.moving = inp.l > 0.05;
+      if (pl.moving) {
+        const step = PL_SPEED * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;
+        tryMove(inp.vx * step, inp.vy * step);
+        if (Math.abs(inp.vx) > 0.2) pl.face = inp.vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
+      }
+    }
+    // lệnh đã nhớ: chạy khi rảnh (lăn khi hết hồi, đánh khi xong hành động)
+    if (pl.buf && pl.bufT > 0 && pl.act !== 'death' && pl.act !== 'hurt') {
+      if (pl.buf === 'roll' && pl.rollCd <= 0) startAct('roll');
+      else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
+    }
+  }
+  function plFrame() {                                        // [hàng, khung] đang hiển thị
+    const a = pl.act;
+    if (a === 'roll') { const n = ANIM.roll[1], i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [ANIM.roll[0], pl.rback ? n - 1 - i : i]; }
+    if (a) { const m = ANIM[a]; return [m[0], Math.min(m[1] - 1, Math.floor(pl.at * m[2]))]; }
+    const m = pl.moving ? ANIM.run : ANIM.idle;
+    return [m[0], Math.floor(pl.t * m[2]) % m[1]];
   }
   function drawPlayer() {
     if (!pl.img) return;
+    const [row, fi] = plFrame(), C = PX.cell;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 34 : 22, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.face < 0) ctx.scale(-1, 1);
-    if (pl.moving) {
-      const c = pl.walk.frames[Math.floor(pl.t * 11) % WALK_N];
-      ctx.drawImage(c, -pl.walk.ax * PL_SC, -(c.height - WALK_PAD) * PL_SC, c.width * PL_SC, c.height * PL_SC);
-    } else {
-      const f = PL_IDLE[Math.floor(pl.t * 3.5) % PL_IDLE.length];
-      ctx.drawImage(pl.img, f[0], f[1], f[2], f[3], -f[4] * PL_SC, -f[3] * PL_SC, f[2] * PL_SC, f[3] * PL_SC);
-    }
-    ctx.restore();
+    ctx.imageSmoothingEnabled = false;                        // giữ pixel sắc nét
+    if (pl.invuln) ctx.globalAlpha = 0.65;
+    ctx.drawImage(pl.img, fi * C, row * C, C, C, -PX.ax * PL_SC, -PX.ay * PL_SC, C * PL_SC, C * PL_SC);
+    ctx.restore(); ctx.imageSmoothingEnabled = true;
   }
 
   // ===== Vẽ =====
@@ -643,8 +740,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Quảng trường + tường + 4 cổng + NPC | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | cần trái: đi, 2 ngón/cuộn: zoom', 10, 8);
-    drawStick();
+    ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | cần trái: đi | phím: J đánh, K lăn, L đỡ, H bị thương, X chết, R hồi', 10, 8);
+    drawStick(); drawButtons();
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
@@ -673,7 +770,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc.png')])
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc-pixel.png')])
     .then(([nen, diem, v1, v2, npcImg, plImg]) => {
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
@@ -696,7 +793,7 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      pl.img = keyOut(plImg, MUTE.vat, false); pl.walk = buildWalk(pl.img);
+      pl.img = plImg;                                         // sprite pixel đã dịu sẵn, không qua keyOut/MUTE
       for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
