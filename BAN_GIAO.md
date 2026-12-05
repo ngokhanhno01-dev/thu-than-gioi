@@ -23,7 +23,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn (xem dưới). Tường bao đã sửa lại liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật (xem mục NPC).
-4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test. ← **xong 4a-4b** (05/12/2026): nhân vật pixel làm lại + nút Đánh/Lăn/Đỡ. Còn: trang bị (4c), tương tác NPC, nút Kỹ năng.
+4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test. ← **xong 4a-4b** (05/12/2026): nhân vật pixel làm lại + nút Đánh/Lăn/Đỡ. **4c tóc: đã làm thử 8 kiểu (05/12/2026, xem mục Tóc)**. Còn: mắt/giáp/nón/vũ khí, tương tác NPC, nút Kỹ năng.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).
@@ -59,6 +59,13 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Đỡ:** giữ nút, đi chậm còn 45% (`GUARD_SLOW`). Chưa có sát thương nên chưa có hiệu ứng chặn thật.
 - **Va chạm:** như trước (bục trung tâm, tường trừ 4 cửa, vật lớn + NPC). `tryMove` đi từng đoạn 10 px nên lăn nhanh không xuyên tường.
 - **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 4 của atk1, khung 3 của atk2).
+
+## Tóc (4c, làm thử 05/12/2026)
+- `python3 tools/cat_toc.py`: cắt kiểu tóc từ `assets/toc.png` (lưới 9 cột x 7 hàng), ráp lên đầu nhân vật trọc ở TỪNG khung (đo đầu mỗi khung: tâm, đỉnh, rộng; neo bằng cái tai), ra `assets/nhan-vat/toc-<id>.png` cùng khuôn `troc-sheet.png`. Nên nhịp thở, lật gương, mọi hành động vẫn chạy y như cũ, game chỉ đổi ảnh nạp.
+- 8 kiểu thử (khai báo ở `STYLES` trong tool): ngan, dung, vang, hat, xu, bui, duoi, trang. Thêm kiểu = thêm 1 dòng (hàng, cột đếm từ 0; có thể thêm hệ số cỡ + dịch y). Cỡ chung `HAIR_SC = 0.62`.
+- Trong game: nút **Tóc** (góc phải trên) hoặc phím **T** đổi kiểu (có cả "Trọc"), nhớ bằng localStorage. Danh sách `HAIRS` trong `game.js`.
+- **Chưa ráp:** các khung lộn nhào của Lăn (3 khung giữa) và khung nằm sấp của Chết, đầu đang lộn ngược nên tóc không bám được, các khung đó vẫn trọc (ngắn, ~0,1s). Tóc dài thả vai/ lưng (hàng cuối ảnh) chưa làm vì phải vẽ lớp tóc sau lưng.
+- Khi chốt kiểu: xoá các `toc-*.png` không dùng, có thể gộp vào `cat_nhan_vat.py`.
 
 ## Bụi chân (05/12/2026)
 - `assets/bui-chay.png` (4 khung), mục "Bụi chân" trong `game.js`: `puff()` tạo đám bụi. Chạy: mỗi lần chạm đất (2 lần/vòng chạy); lăn: 3 cụm lúc đạp đất, vệt mỗi 0,07s, 1 cụm lúc bật dậy. Đứng, đỡ hoặc bị vật chặn thì không có bụi. Chỉnh cỡ ở tham số `size` của từng lời gọi.
