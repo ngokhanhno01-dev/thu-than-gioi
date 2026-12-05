@@ -33,12 +33,12 @@ HAIR_SC = .62        # cỡ chung: ảnh tóc và ảnh đầu cùng một họa
 PAD = 16             # thêm chỗ phía trên mỗi ô cho tóc cao (ô mới 176x160, neo chân y = 152)
 MUTE = (.88, .95)    # giống bước dịu màu trong cat_nhan_vat.py
 
-def hair_cells(img):
+def hair_cells(img, rows=7, cols=9):
     h, w = img.shape[:2]
-    for r in range(7):
-        for c in range(9):
-            y0, y1 = int(r * h / 7), int((r + 1) * h / 7)
-            x0, x1 = int(c * w / 9), int((c + 1) * w / 9)
+    for r in range(rows):
+        for c in range(cols):
+            y0, y1 = int(r * h / rows), int((r + 1) * h / rows)
+            x0, x1 = int(c * w / cols), int((c + 1) * w / cols)
             yield (r, c), img[y0:y1, x0:x1].copy()
 
 def clean(c):

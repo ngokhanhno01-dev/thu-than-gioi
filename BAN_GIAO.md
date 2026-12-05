@@ -61,7 +61,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 4 của atk1, khung 3 của atk2).
 
 ## Đầu + Tóc (4c, làm thử 05/12/2026)
-- **Đầu mới:** `assets/mat-nghieng.png` (lưới 9x7 đầu 3/4 sang phải, do người dùng làm). `python3 tools/cat_dau.py` thay đầu trọc cũ trong `troc-sheet.png` bằng 1 đầu (`HEAD = (hàng, cột)`, hiện là bình thường 0,0) ở mọi khung, ra `assets/nhan-vat/dau-sheet.png` + `dau-neo.json` (vị trí tai từng khung để ráp tóc). Người dùng sẽ làm cơ chế tự tạo đầu/tóc/đồ riêng, đây chỉ là bản test.
+- **Đầu mới:** `assets/dau.png` (lưới 9 cột x 4 hàng, đầu 3/4 sang phải, nhiều biểu cảm, do người dùng làm). `python3 tools/cat_dau.py` thay đầu trọc cũ trong `troc-sheet.png` bằng 1 đầu (`HEAD = (hàng, cột)`, hiện là 0,7 nét mặt bình thường) ở mọi khung, ra `assets/nhan-vat/dau-sheet.png` + `dau-neo.json` (vị trí tai từng khung để ráp tóc). Người dùng sẽ làm cơ chế tự tạo đầu/tóc/đồ riêng, đây chỉ là bản test.
 - **Tóc:** `python3 tools/cat_toc.py` (chạy SAU cat_dau.py) cắt kiểu tóc từ `assets/toc.png`, ráp lên đầu từng khung, ra `assets/nhan-vat/toc-<id>.png` (gồm `toc-troc.png` = đầu mới không tóc). Thêm kiểu = thêm 1 dòng vào `STYLES` (hàng, cột, tên, hệ số cỡ, dịch y). Cỡ chung `HAIR_SC = 0.62`.
 - **Ô sprite nay 176x160, neo chân y=152** (đệm 16 px phía trên cho tóc cao; `PX` trong game.js). Game nạp thẳng `toc-<id>.png`, không còn dùng `troc-sheet.png` trực tiếp.
 - Trong game: nút **Tóc** (góc phải trên) hoặc phím **T** đổi kiểu (có "Trọc"), nhớ bằng localStorage; danh sách `HAIRS` trong `game.js`.

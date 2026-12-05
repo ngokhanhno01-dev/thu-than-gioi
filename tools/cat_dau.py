@@ -2,7 +2,7 @@
 """Thay đầu trọc cũ trong troc-sheet.png bằng 1 đầu từ assets/mat-nghieng.png.
 
 Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để ráp tóc)
-Vào:  assets/nhan-vat/troc-sheet.png, assets/mat-nghieng.png (lưới 9x7, đầu nhìn 3/4 sang phải)
+Vào:  assets/nhan-vat/troc-sheet.png, assets/dau.png (lưới 9 cột x 4 hàng, đầu nhìn 3/4 sang phải)
 Ra:   assets/nhan-vat/dau-sheet.png (thân cũ + đầu mới), assets/nhan-vat/dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
 Chọn đầu: HEAD = (hàng, cột). Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
 """
@@ -17,13 +17,13 @@ def load(name):
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 T = load('cat_toc'); CW, CH = T.CW, T.CH
 
-HEAD = (0, 0)
-HEAD_SC = .53                     # cỡ đầu mới so với ảnh gốc: sọ ~66 px, bằng đầu trọc cũ
+HEAD = (0, 7)
+HEAD_SC = .45                     # cỡ đầu mới so với ảnh gốc: sọ ~66 px, bằng đầu trọc cũ
 SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
 
 def main():
-    faces = T.cnv.key(os.path.join(ROOT, 'mat-nghieng.png'))
-    head = T.clean(dict(T.hair_cells(faces))[HEAD])
+    faces = T.cnv.key(os.path.join(ROOT, 'dau.png'))
+    head = T.clean(dict(T.hair_cells(faces, 4, 9))[HEAD])
     head = T.mute(head)
     hw, hh = head.shape[1], head.shape[0]
     ear = T.ear_of(head)                                  # tai trong ảnh đầu
