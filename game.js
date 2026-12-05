@@ -501,7 +501,7 @@
   const PX = { cw: 176, ch: 144, ax: 88, ay: 136 };
   const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 14, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0], roll: [7, 6, 0, 0] }; // [hàng, số khung, khung/giây, lặp]
   const PL_BELLY = 45, PL_H = 112;                            // đường bụng (px trên đáy chân) và chiều cao hình đứng, cho nhịp thở
-  const PL_SC = 0.84, PL_SPEED = 200, PL_R = 11;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const PL_SC = 0.74, PL_SPEED = 200, PL_R = 10;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
@@ -656,7 +656,7 @@
     const [row, fi] = plFrame(), { cw, ch, ax, ay } = PX, S = PL_SC;
     const sx = fi * cw, sy = row * ch;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 31 : 18, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 27 : 16, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.face < 0) ctx.scale(-1, 1);
     if (pl.invuln) ctx.globalAlpha = 0.65;
@@ -671,7 +671,7 @@
     if (pl.act === 'guard') {                                 // vệt chắn trước mặt
       ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
       const c = pl.face > 0 ? 0 : Math.PI;
-      ctx.beginPath(); ctx.arc(pl.x + pl.face * 23, pl.y - 29, 18, c - 0.9, c + 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - 26, 16, c - 0.9, c + 0.9); ctx.stroke();
     }
   }
 
