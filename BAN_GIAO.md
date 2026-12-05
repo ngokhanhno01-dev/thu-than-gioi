@@ -58,6 +58,14 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 5. Đứng yên mà nhân vật nhích qua trái/phải.
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
+## ẢNH MỚI (người dùng chốt đổi 05/12/2026, chờ làm tiếp)
+**Người dùng chuyển sang GÓC NHÌN CAO HƠN (top-down xiên, giống game tham khảo): nhân vật nhỏ, đầu to, chỉ thấy đỉnh đầu + mắt + tai.** Ảnh mới đã thay ảnh cũ trong `assets/nhan-vat/` (ảnh gốc nền xanh lá, có logo Gemini góc dưới phải, cần xoá khi cắt):
+- `goc-than.png` = **thân trần mới** (THAY thân C1 cũ): 2 hàng (trên NAM, dưới NỮ) x 4 hướng (trước, nghiêng phải, sau, chéo 3/4 trước).
+- `goc-toc.png` = bảng tóc (M1-M4 nam, F4-F6 nữ; **F7 sọ thú và F8 mặt nạ là MŨ**, tách sang lớp mũ). Mỗi kiểu 4 hướng; đầu để trống, cỡ đầu nhỏ hơn đầu thân mới nên phải thu cho khớp. Nhãn bị lặp (M2/M3/M4/F6) nên đặt lại tên khi cắt.
+- `goc-giap-1.png`, `goc-giap-2.png` = bảng giáp (M1-M8, F1-F12 có trùng nhãn). **Vẽ ở góc thấp hơn thân mới, kèm da tay chân**, sẽ lệch: nên nhờ AI vẽ lại giáp TRỰC TIẾP trên thân mới, chỉ vẽ phần đồ.
+- **`tools/cat_than.py` và `tools/rig_chay.py` còn viết cho thân CŨ** (2 hình nam/nữ nằm ngang, toạ độ vùng chân/tay). Phải viết lại cho thân mới. Sheet `than-nam.png`, `than-nu.png`, `goc-run-*` trong repo vẫn là của thân CŨ (game vẫn chạy bằng chúng cho tới khi làm lại).
+- Chưa quyết: cỡ nhân vật 44 hay 52 px thế giới; dùng 4 hướng hay chỉ nghiêng + lật gương. Map/nhà/NPC hiện vẽ ở góc thấp, nếu đổi góc cả game thì phải vẽ lại.
+
 ## TIẾN ĐỘ BƯỚC C2 (05/12/2026)
 **VIỆC TIẾP THEO (cho Claude sau):** (1) hỏi người dùng đã duyệt dáng chạy chưa (biên độ ở `LEG_SQ, STRIDE, BOB, ARM_SQ` trong `tools/rig_chay.py`, có thể tăng/giảm). (2) Làm tiếp các hành động còn lại cùng kiểu co giãn nhẹ, mỗi hành động 1 lượt rồi người dùng duyệt: idle (thân nhún 2 khung) -> atk (3 khung, thân nhún/nghiêng tới) -> guard (2) -> hurt (2, nghiêng ra sau) -> death (3) -> roll (4). Viết thêm hàm tương tự `build()` trong `rig_chay.py` (hoặc tool mới) xuất `goc-<hành động>-<nam|nu>.png` (+ `.cao`), chạy `tools/cat_than.py`, thêm tên hành động vào `REAL.nam/nu` trong `game.js`. (3) Sau khi xong C2: C3 đo điểm khớp (`khop.json`), v.v. theo danh sách bước ở trên. Lúc đẩy file nhớ **dùng token trong chat với git** (mục ĐỌC ĐẦU TIÊN).
 
