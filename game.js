@@ -2,8 +2,11 @@
   'use strict';
 
   // ===== Cấu hình =====
-  const TILE = 64, COLS = 48, WORLD = TILE * COLS;   // map 48x48 ô, mỗi ô 64 px thế giới
-  const ZOOM_MIN = 0.7, ZOOM_MAX = 1.5, ZOOM_START = 0.8;
+  const TILE = 64, COLS = 104, WORLD = TILE * COLS;  // map 104x104 ô, mỗi ô 64 px thế giới
+  const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
+  const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
+  const CORE = 19;                 // nửa cạnh lõi đá lát ở giữa (ô)
+  const ZOOM_MIN = 0.5, ZOOM_MAX = 1.5, ZOOM_START = 0.8;
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
   const MUTE = { da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96] };
@@ -11,8 +14,7 @@
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
   const EDGE_NOISE = 0.32;         // độ gợn của mép
-  const CENTER_W = 11 * TILE;      // bề ngang điểm nhấn trung tâm
-  const PLAZA_RX = 9, PLAZA_RY = 6.6;   // bán kính nền đá (ô), elip vì nhìn 3/4
+  const CENTER_W = 12 * TILE;      // bề ngang điểm nhấn trung tâm
   const GRASS = 0, DIRT = 1, STONE = 2; // số lớn hơn thì "lấn" sang ô số nhỏ khi pha trộn
   const BG = '#1e221e';
 
@@ -56,19 +58,27 @@
   // nên mép giữa các loại nền thành đường cong mềm, không lộ bậc thang ô vuông.
   const V = COLS + 1;
   const map = new Uint8Array(V * V);
+  // Sân đá (lát đá) phụ: [tâm x, tâm y, nửa rộng, nửa cao] tính bằng ô so với tâm map.
+  const YARDS = [[20, -20, 12, 11], [-20, -20, 12, 11], [20, 20, 12, 11]];
   (function buildMap() {
     const cx = COLS / 2, cy = COLS / 2;
     for (let r = 0; r < V; r++) {
       for (let c = 0; c < V; c++) {
-        const x = c, y = r;
+        const dx = c - cx, dy = r - cy, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay);
         const wob = (vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
-        const d = Math.hypot((x - cx) / PLAZA_RX, (y - cy) / PLAZA_RY) + wob;
-        let t = d < 1 ? STONE : d < 1.3 ? DIRT : GRASS;
-        // đường đá chính xuống phía nam (ngay cầu thang), vai đường là đất
-        if (y > cy && c >= 22 && c <= 26) t = Math.max(t, STONE);
-        else if (y > cy && (c === 21 || c === 27)) t = Math.max(t, DIRT);
-        // đường đất đông - tây
-        if ((r === 24 || r === 25) && Math.abs(x - cx) > 6) t = Math.max(t, DIRT);
+        const inside = m < HALF + 0.5;
+        let t = GRASS;
+        if (inside) {
+          t = DIRT;
+          if (Math.pow(ax / CORE, 4) + Math.pow(ay / CORE, 4) + wob < 1) t = STONE;          // lõi đá lát
+          for (const [yx, yy, rx, ry] of YARDS)                                                // sân đá các khu
+            if (Math.pow((dx - yx) / rx, 4) + Math.pow((dy - yy) / ry, 4) + wob < 1) t = STONE;
+          const g = vnoise(c * 0.2 + 11, r * 0.2 + 7);                                         // mảng cỏ lốm đốm
+          if (t === DIRT && (g > 0.68 || (HALF - m < 2.5 && g > 0.42))) t = GRASS;
+        } else if (m < HALF + 2.5) t = DIRT;                                                   // dải đất sát chân tường ngoài
+        // 2 trục đường (qua 4 cửa): đá lát trong tường, đất ngoài tường
+        if (ax <= 2 || ay <= 2) t = inside ? STONE : DIRT;
+        else if ((ax === 3 || ay === 3) && t === GRASS) t = DIRT;
         map[r * V + c] = t;
       }
     }
@@ -217,28 +227,152 @@
     ghe2: [553, 769, 365, 130]
   };
   const R2 = { // vat-quang-truong-2.png
-    gieng: [1034, 467, 157, 186], xeCo: [179, 681, 181, 132], binh: [690, 720, 72, 93], hop1: [778, 704, 96, 99],
-    hop2: [882, 726, 77, 76], coCo: [965, 672, 82, 167], bien: [1071, 678, 71, 161], goc: [951, 862, 105, 57],
+    // nhà ở, công trình
+    nha: [12, 24, 318, 250], leu: [332, 24, 226, 250], hang: [560, 43, 282, 231], thap: [846, 11, 164, 257],
+    // cổng, tường, hàng rào
+    congGo: [1032, 30, 251, 232], tuongGai: [1289, 57, 238, 207], tuong1: [12, 291, 235, 147], tuong2: [261, 288, 225, 151],
+    rao1: [505, 306, 193, 131], rao2: [723, 312, 184, 125], vomDa: [924, 281, 258, 172], vomDa2: [1185, 300, 209, 152],
+    totem: [1403, 285, 111, 177],
+    // lò, rèn, giếng, giá treo
+    lo1: [9, 456, 218, 199], lo2: [233, 459, 251, 195], ren1: [497, 463, 285, 193], ren2: [793, 463, 224, 197],
+    gieng: [1034, 467, 157, 186], giaTreo: [1195, 467, 202, 186], giaDa: [1402, 484, 123, 170],
+    // đồ dùng
+    co: [11, 672, 151, 143], xeCo: [179, 681, 181, 132], xeGo: [374, 699, 148, 113], thungBinh: [534, 685, 148, 127],
+    binh: [690, 720, 72, 93], hop1: [778, 704, 96, 99], hop2: [882, 726, 77, 76], coCo: [965, 672, 83, 167],
+    bien: [1071, 672, 72, 167], chong: [1163, 707, 141, 108], bia: [1308, 674, 102, 159], daDong: [1414, 723, 112, 98],
+    // nền đá, bậc thang, đá, bụi
+    bacDa: [184, 822, 204, 95], bucDa: [401, 857, 177, 59], vongDa: [704, 834, 216, 93], goc: [950, 861, 107, 58],
     bui1: [1306, 844, 105, 70], bui2: [1428, 855, 89, 62], bui3: [1077, 936, 92, 72], bui4: [1427, 939, 87, 64],
     da1: [11, 914, 137, 94], da2: [15, 836, 159, 78], da3: [160, 942, 135, 66], xuong: [1293, 920, 117, 85]
   };
-  // sheet 1|2, khung, (x, y) = giữa đáy vật trong thế giới, s = tỉ lệ vẽ
-  const OBJ_DEF = [
-    // cổng vào quảng trường: đuốc 2 bên cầu thang, cờ + biển ở đầu đường nam
-    [1, R1.duoc1, 1386, 1830, 0.30], [1, R1.duoc2, 1686, 1830, 0.30],
-    [2, R2.coCo, 1400, 2070, 0.55], [2, R2.coCo, 1672, 2070, 0.55], [2, R2.bien, 1730, 2170, 0.58],
-    // góc nghỉ: lửa trại + 2 ghế
-    [1, R1.lua, 1290, 1935, 0.28], [1, R1.ghe2, 1290, 1878, 0.26], [1, R1.ghe1, 1290, 2012, 0.26],
-    // chợ bên trái
-    [1, R1.quan, 1050, 1480, 0.40], [1, R1.thung, 985, 1595, 0.30], [1, R1.hop, 1090, 1600, 0.28], [2, R2.binh, 1160, 1610, 0.50],
-    // bảng tin + giếng bên phải
-    [1, R1.bang, 2030, 1500, 0.36], [2, R2.hop1, 1985, 1610, 0.55], [2, R2.hop2, 2060, 1618, 0.55],
-    [2, R2.gieng, 2000, 1850, 0.55], [2, R2.xeCo, 2110, 1730, 0.50],
-    // trang trí ngoài rìa (đất / cỏ)
-    [2, R2.da1, 700, 1400, 0.60], [2, R2.bui1, 640, 1200, 0.70], [2, R2.bui3, 760, 1760, 0.65], [2, R2.da2, 2360, 1330, 0.60],
-    [2, R2.bui2, 2300, 1710, 0.70], [2, R2.bui4, 2390, 1600, 0.65], [2, R2.goc, 980, 2170, 0.60], [2, R2.xuong, 2160, 2200, 0.55],
-    [2, R2.da3, 1100, 1060, 0.60], [2, R2.bui1, 2050, 1040, 0.70], [2, R2.da1, 2250, 2050, 0.55], [2, R2.bui3, 860, 2000, 0.60]
-  ];
+
+  // ----- Bố cục thế giới: toạ độ tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật -----
+  const D = [];                                   // [sheet, khung, x px, y px, tỉ lệ, bóng(tùy chọn)]
+  const place = [];                               // vòng chiếm chỗ [x, y, r] để rải vật nhỏ không đè lên nhau
+  const mid = WORLD / 2;
+  const put = (sh, r, tx, ty, sc, shadow) => {
+    const x = mid + tx * TILE, y = mid + ty * TILE;
+    D.push([sh, r, x, y, sc, shadow]);
+    place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]);
+  };
+  const putNoBlock = (sh, r, tx, ty, sc, shadow) => D.push([sh, r, mid + tx * TILE, mid + ty * TILE, sc, shadow]);
+  const NOSHADOW = 0;
+
+  // Tường bao 76x76 ô, 4 cửa (Bắc/Nam/Đông/Tây) rộng ~5 ô, tháp ở 4 góc và 2 bên mỗi cửa.
+  (function walls() {
+    const TOWER_OFF = GATE + 1.7, RUN0 = TOWER_OFF + 1.4;      // tháp canh cạnh cửa, tường bắt đầu sau tháp
+    const seg = [R2.tuong1, R2.tuong2];
+    // tường ngang (Bắc/Nam): mảnh rộng ~3 ô nối nhau
+    for (const ty of [-HALF, HALF]) for (const sgn of [-1, 1]) {
+      const a = RUN0, b = HALF - 1.3, n = Math.round((b - a) * TILE / 196);
+      for (let k = 0; k < n; k++) putNoBlock(2, seg[(k + (ty > 0 ? 1 : 0)) % 2], sgn * (a + (k + 0.5) * (b - a) / n), ty, 0.88, NOSHADOW);
+    }
+    // tường dọc (Đông/Tây): xếp chồng theo y
+    for (const tx of [-HALF, HALF]) for (const sgn of [-1, 1]) {
+      const a = RUN0, b = HALF - 1.3, n = Math.round((b - a) * TILE / 66);
+      for (let k = 0; k < n; k++) putNoBlock(2, seg[k % 2], tx, sgn * (a + (k + 0.5) * (b - a) / n) + 0.9, 0.62, NOSHADOW);
+    }
+    // cổng: Bắc/Nam là cổng gỗ, Đông/Tây là vòm đá đầu sừng
+    putNoBlock(2, R2.congGo, 0, -HALF + 0.2, 1.4, NOSHADOW); putNoBlock(2, R2.congGo, 0, HALF + 0.2, 1.4, NOSHADOW);
+    putNoBlock(2, R2.vomDa, -HALF, 0.2, 1.4, NOSHADOW); putNoBlock(2, R2.vomDa, HALF, 0.2, 1.4, NOSHADOW);
+    // tháp canh: 2 bên mỗi cửa + 4 góc
+    for (const s of [-1, 1]) {
+      putNoBlock(2, R2.thap, s * TOWER_OFF, -HALF + 0.3, 1.0); putNoBlock(2, R2.thap, s * TOWER_OFF, HALF + 0.3, 1.0);
+      putNoBlock(2, R2.thap, -HALF, s * TOWER_OFF + 0.3, 1.0); putNoBlock(2, R2.thap, HALF, s * TOWER_OFF + 0.3, 1.0);
+      for (const t of [-1, 1]) putNoBlock(2, R2.thap, s * HALF, t * HALF + 0.3, 1.15);
+    }
+    // mặt ngoài cổng: cờ + biển chỉ đường + đầu sừng bên đường
+    for (const [ex, ey] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const ox = ex * (HALF + 3.5), oy = ey * (HALF + 3.5), px = ey !== 0 ? 3.6 : 0, py = ex !== 0 ? 3.6 : 0;
+      put(2, R2.coCo, ox - px, oy - py, 0.6); put(2, R2.coCo, ox + px, oy + py, 0.6);
+      put(2, R2.totem, ox - px * 1.7, oy - py * 1.7 + 1, 0.6); put(2, R2.bien, ox + px * 1.7, oy + py * 1.7 + 1, 0.55);
+    }
+  })();
+
+  // Đường chính: đuốc 2 bên, cứ ~7 ô một cặp, từ lõi tới cổng
+  (function roadLamps() {
+    for (let d = 10; d < HALF - 4; d += 7) for (const s of [-1, 1]) {
+      const R = s < 0 ? R1.duoc1 : R1.duoc2;
+      put(1, R, s * 3.3, -d, 0.32); put(1, R, s * 3.3, d, 0.32);
+      put(1, R, -d, s * 3.3, 0.32); put(1, R, d, s * 3.3, 0.32);
+    }
+  })();
+
+  // Trung tâm: điểm nhấn ở giữa + đuốc, cờ, đầu sừng, bục đá quanh lõi
+  (function core() {
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      put(2, R2.totem, sx * 13, sy * 11, 0.7); put(2, R2.coCo, sx * 9.5, sy * 4.5, 0.55);
+      put(1, R1.lua, sx * 16, sy * 15, 0.3); put(2, R2.bucDa, sx * 8.5, sy * 9, 0.7, NOSHADOW);
+      put(2, R2.vongDa, sx * 14.5, sy * 6, 0.75, NOSHADOW);
+    }
+    for (const s of [-1, 1]) { put(1, R1.duoc1, s * 4.8, 4.4, 0.34); put(1, R1.duoc2, s * 3.6, 4.4, 0.34); } // cầu thang nam
+  })();
+
+  // Khu chợ (Đông Bắc): hàng quán, thùng, bình, xe cỏ
+  (function market() {
+    const stall = (x, y) => {
+      put(1, R1.quan, x, y, 0.45);
+      put(1, R1.thung, x - 3.4, y + 0.9, 0.28); put(1, R1.hop, x + 3.3, y + 1.0, 0.28);
+      put(2, R2.thungBinh, x - 4.6, y + 1.2, 0.55); put(2, R2.binh, x + 4.5, y + 0.7, 0.5);
+    };
+    for (const x of [12, 20.5, 29]) stall(x, -29);
+    for (const x of [14, 26]) stall(x, -22);
+    stall(11, -15); stall(31, -14);
+    put(2, R2.xeCo, 19, -14.5, 0.55); put(2, R2.xeGo, 23.5, -14, 0.55); put(2, R2.co, 28, -17.5, 0.55);
+    put(2, R2.hop1, 17, -18, 0.55); put(2, R2.hop2, 18.4, -17.6, 0.55); put(2, R2.hop1, 30.5, -25.6, 0.55);
+    put(1, R1.bang, 22, -8.5, 0.34);
+  })();
+
+  // Khu lò rèn (Tây Bắc)
+  (function forge() {
+    put(2, R2.lo1, -28, -29.5, 0.8); put(2, R2.lo2, -20, -29.5, 0.8); put(2, R2.lo1, -12, -29, 0.75);
+    put(2, R2.ren1, -26, -21, 0.85); put(2, R2.ren2, -15, -21, 0.85);
+    put(2, R2.thungBinh, -31, -23.5, 0.6); put(2, R2.hop1, -9.5, -17, 0.6); put(2, R2.hop2, -10.8, -16.7, 0.6);
+    put(2, R2.xeGo, -22, -13.5, 0.6); put(2, R2.chong, -28, -12, 0.7); put(2, R2.daDong, -17, -12.5, 0.6);
+    put(2, R2.da1, -32, -17, 0.55); put(2, R2.rao2, -13, -10.5, 0.65, NOSHADOW);
+  })();
+
+  // Khu dân cư (Tây Nam): nhà, lều, hang quanh đống lửa chung
+  (function homes() {
+    put(2, R2.nha, -29, 13, 0.85); put(2, R2.nha, -20.5, 11.5, 0.85); put(2, R2.nha, -12, 13.5, 0.85);
+    put(2, R2.hang, -30, 33, 0.75); put(2, R2.nha, -10, 33, 0.85); put(2, R2.hang, -20, 34, 0.75);
+    put(2, R2.leu, -27, 22.5, 0.8); put(2, R2.leu, -13, 22.5, 0.8); put(2, R2.leu, -27, 29, 0.75); put(2, R2.leu, -13, 29, 0.75);
+    put(1, R1.lua, -20, 24, 0.3); put(1, R1.ghe2, -20, 22.2, 0.26); put(1, R1.ghe1, -20, 26.2, 0.26);
+    put(2, R2.co, -23.5, 16, 0.55); put(2, R2.xeCo, -16.5, 17, 0.55); put(2, R2.thungBinh, -32, 16.5, 0.55);
+    put(2, R2.binh, -9, 20, 0.5); put(2, R2.hop1, -10.5, 28, 0.55); put(2, R2.co, -31, 27, 0.5);
+    put(2, R2.rao1, -23, 18.5, 0.6, NOSHADOW);
+  })();
+
+  // Khu công cộng (Đông Nam): giếng, giá treo, bảng tin, bục đá, bia, đồ da
+  (function commons() {
+    put(2, R2.gieng, 12, 12.5, 0.8); put(2, R2.giaTreo, 20, 11.5, 0.65); put(2, R2.giaDa, 27, 12.5, 0.65); put(2, R2.giaDa, 30.5, 13, 0.65);
+    put(1, R1.bang, 11, 21, 0.38); put(2, R2.bia, 31, 22, 0.9); put(2, R2.totem, 24, 24, 0.7);
+    put(2, R2.vongDa, 19, 23, 0.95, NOSHADOW); put(2, R2.bacDa, 20, 32, 0.9, NOSHADOW);
+    put(2, R2.xeCo, 14, 27, 0.6); put(2, R2.thungBinh, 28.5, 30, 0.6); put(2, R2.hop1, 16, 29, 0.55);
+    put(2, R2.hop2, 17.3, 29.3, 0.55); put(2, R2.coCo, 9.5, 31, 0.6); put(2, R2.coCo, 33, 31, 0.6);
+    put(1, R1.lua, 25, 29, 0.3); put(1, R1.ghe2, 25, 27.2, 0.26); put(1, R1.ghe1, 25, 31.2, 0.26);
+  })();
+
+  // Rải vật nhỏ ngẫu nhiên (cố định theo hạt giống) trong chỗ trống: bụi, đá, gốc cây, xương, bình, cỏ khô
+  (function scatter() {
+    const props = [[R2.bui1, 0.7], [R2.bui2, 0.75], [R2.bui3, 0.7], [R2.bui4, 0.7], [R2.da1, 0.55], [R2.da2, 0.55], [R2.da3, 0.55],
+                   [R2.goc, 0.6], [R2.xuong, 0.55], [R2.daDong, 0.55], [R2.bui1, 0.85], [R2.bui3, 0.85]];
+    const inner = [[R2.binh, 0.5], [R2.hop1, 0.5], [R2.co, 0.5], [R2.da3, 0.5], [R2.bui2, 0.6], [R2.goc, 0.55], [R2.thungBinh, 0.5]];
+    const R = k => hash(k, 91), free = (x, y, r) => place.every(p => Math.hypot(p[0] - x, p[1] - y) > p[2] + r);
+    const lim = COLS / 2 - 2;
+    let n = 0;
+    for (let i = 0; i < 4000 && n < 520; i++) {
+      const tx = (R(i * 3) * 2 - 1) * lim, ty = (R(i * 3 + 1) * 2 - 1) * lim, ax = Math.abs(tx), ay = Math.abs(ty), m = Math.max(ax, ay);
+      if (ax < 4.5 || ay < 4.5) continue;                       // chừa đường chính
+      if (Math.abs(m - HALF) < 3.2) continue;                   // chừa chân tường
+      const inside = m < HALF;
+      if (inside && Math.max(ax, ay) < 14) continue;            // chừa quanh trung tâm
+      const list = inside ? inner : props, [r, sc] = list[Math.floor(R(i * 3 + 2) * list.length)];
+      const x = mid + tx * TILE, y = mid + ty * TILE;
+      if (!free(x, y, r[2] * sc * 0.45)) continue;
+      D.push([2, r, x, y, sc]); place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]); n++;
+    }
+  })();
   const objs = []; // { sheet(canvas), sx, sy, sw, sh, x, y, w, h } đã xếp theo y (xa -> gần)
 
   // ===== Camera & zoom =====
@@ -332,7 +466,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Quảng trường + vật | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
+    ctx.fillText('Quảng trường + tường + 4 cổng | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
   }
 
   // ===== Vòng lặp =====
@@ -364,12 +498,12 @@
       // điểm nhấn trung tâm (neo ở đáy cầu thang)
       const cw = CENTER_W, ch = CENTER_W * center.height / center.width;
       objs.push({ img: center, sx: 0, sy: 0, sw: center.width, sh: center.height, x: WORLD / 2, y: WORLD / 2 - ch / 2 + ch - 6, w: cw, h: ch, shadow: 0 });
-      for (const [sh, r, x, y, sc] of OBJ_DEF) {
+      for (const [sh, r, x, y, sc, shd] of D) {
         const img = sheets[sh];
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
-        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: r[2] * sc * 0.0016 + 0.36 });
+        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
       }
       objs.sort((a, b) => a.y - b.y);
       clampCam();
