@@ -6,7 +6,7 @@
   const ZOOM_MIN = 0.7, ZOOM_MAX = 1.5, ZOOM_START = 0.8;
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
-  const MUTE = { da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96] };
+  const MUTE = { da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96] };
   const SEAM_F = 0.35;             // độ rộng vùng làm ô nền liền mạch
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
@@ -108,8 +108,9 @@
     return out;
   }
 
-  // Ảnh vẽ nền hồng (#FF00FF + bóng tím) -> canvas nền trong suốt, khử viền hồng, hạ màu, cắt sát.
-  function keyOut(img, mute) {
+  // Ảnh vẽ nền hồng (#FF00FF + bóng tím) -> canvas nền trong suốt, khử viền hồng, hạ màu.
+  // crop = true: cắt sát vào vật; crop = false: giữ nguyên khổ (cho bảng nhiều vật).
+  function keyOut(img, mute, crop = true) {
     const w = img.width, h = img.height;
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true });
@@ -146,6 +147,7 @@
       if (al[i] > 0.05) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
     g.putImageData(id, 0, 0);
+    if (!crop) return c;
     const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
     o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
     return o;
@@ -207,6 +209,38 @@
     return cells;
   }
 
+  // ===== Vật trang trí rời =====
+  // Khung cắt [x, y, rộng, cao] (px ảnh gốc) của từng vật trong 2 tấm ảnh; đo bằng tách vùng liền nhau.
+  const R1 = { // vat-quang-truong.png
+    quan: [29, 40, 486, 437], bang: [568, 105, 388, 348], thung: [1014, 249, 280, 187], hop: [1333, 258, 168, 190],
+    ghe1: [520, 557, 348, 128], lua: [69, 618, 376, 247], duoc1: [1073, 536, 129, 361], duoc2: [1345, 536, 125, 361],
+    ghe2: [553, 769, 365, 130]
+  };
+  const R2 = { // vat-quang-truong-2.png
+    gieng: [1034, 467, 157, 186], xeCo: [179, 681, 181, 132], binh: [690, 720, 72, 93], hop1: [778, 704, 96, 99],
+    hop2: [882, 726, 77, 76], coCo: [965, 672, 82, 167], bien: [1071, 678, 71, 161], goc: [951, 862, 105, 57],
+    bui1: [1306, 844, 105, 70], bui2: [1428, 855, 89, 62], bui3: [1077, 936, 92, 72], bui4: [1427, 939, 87, 64],
+    da1: [11, 914, 137, 94], da2: [15, 836, 159, 78], da3: [160, 942, 135, 66], xuong: [1293, 920, 117, 85]
+  };
+  // sheet 1|2, khung, (x, y) = giữa đáy vật trong thế giới, s = tỉ lệ vẽ
+  const OBJ_DEF = [
+    // cổng vào quảng trường: đuốc 2 bên cầu thang, cờ + biển ở đầu đường nam
+    [1, R1.duoc1, 1386, 1830, 0.30], [1, R1.duoc2, 1686, 1830, 0.30],
+    [2, R2.coCo, 1400, 2070, 0.55], [2, R2.coCo, 1672, 2070, 0.55], [2, R2.bien, 1730, 2170, 0.58],
+    // góc nghỉ: lửa trại + 2 ghế
+    [1, R1.lua, 1290, 1935, 0.28], [1, R1.ghe2, 1290, 1878, 0.26], [1, R1.ghe1, 1290, 2012, 0.26],
+    // chợ bên trái
+    [1, R1.quan, 1050, 1480, 0.40], [1, R1.thung, 985, 1595, 0.30], [1, R1.hop, 1090, 1600, 0.28], [2, R2.binh, 1160, 1610, 0.50],
+    // bảng tin + giếng bên phải
+    [1, R1.bang, 2030, 1500, 0.36], [2, R2.hop1, 1985, 1610, 0.55], [2, R2.hop2, 2060, 1618, 0.55],
+    [2, R2.gieng, 2000, 1850, 0.55], [2, R2.xeCo, 2110, 1730, 0.50],
+    // trang trí ngoài rìa (đất / cỏ)
+    [2, R2.da1, 700, 1400, 0.60], [2, R2.bui1, 640, 1200, 0.70], [2, R2.bui3, 760, 1760, 0.65], [2, R2.da2, 2360, 1330, 0.60],
+    [2, R2.bui2, 2300, 1710, 0.70], [2, R2.bui4, 2390, 1600, 0.65], [2, R2.goc, 980, 2170, 0.60], [2, R2.xuong, 2160, 2200, 0.55],
+    [2, R2.da3, 1100, 1060, 0.60], [2, R2.bui1, 2050, 1040, 0.70], [2, R2.da1, 2250, 2050, 0.55], [2, R2.bui3, 860, 2000, 0.60]
+  ];
+  const objs = []; // { sheet(canvas), sx, sy, sw, sh, x, y, w, h } đã xếp theo y (xa -> gần)
+
   // ===== Camera & zoom =====
   const cam = { x: WORLD / 2, y: WORLD / 2 + 60, zoom: ZOOM_START };
   const clampZoom = z => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
@@ -256,7 +290,7 @@
   addEventListener('blur', () => keys.clear());
 
   // ===== Vẽ =====
-  let cells = null, centerImg = null;
+  let cells = null;
   function drawGround(left, top, right, bottom) {
     const s = cam.zoom * dpr;
     const c0 = Math.max(0, Math.floor(left / TILE)), c1 = Math.min(COLS - 1, Math.floor(right / TILE));
@@ -279,10 +313,17 @@
     const s = cam.zoom * dpr;
     const left = cam.x - W / 2 / cam.zoom, top = cam.y - H / 2 / cam.zoom;
     drawGround(left, top, left + W / cam.zoom, top + H / cam.zoom);
-    // vật rời / điểm nhấn: vẽ theo toạ độ thế giới
+    // vật rời / điểm nhấn: vẽ theo toạ độ thế giới, xếp theo y (vật phía nam che vật phía bắc)
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
-    const cw = CENTER_W, ch = CENTER_W * centerImg.height / centerImg.width;
-    ctx.drawImage(centerImg, WORLD / 2 - cw / 2, WORLD / 2 - ch / 2, cw, ch);
+    const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
+    for (const o of objs) {
+      if (o.x + o.w / 2 < left || o.x - o.w / 2 > right || o.y < top || o.y - o.h > bottom) continue;
+      if (o.shadow) {
+        ctx.fillStyle = 'rgba(25,22,12,0.15)';
+        ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
+    }
   }
   let fps = 0, fpsN = 0, fpsT = 0;
   function hud(dt) {
@@ -291,7 +332,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Quảng trường | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
+    ctx.fillText('Quảng trường + vật | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
   }
 
   // ===== Vòng lặp =====
@@ -312,11 +353,25 @@
 
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
-  Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png')])
-    .then(([nen, diem]) => {
+  Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png')])
+    .then(([nen, diem, v1, v2]) => {
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
-      centerImg = keyOut(diem, MUTE.diemNhan);
+      const center = keyOut(diem, MUTE.diemNhan);
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false)];
+      const PAD = 1;
+      // điểm nhấn trung tâm (neo ở đáy cầu thang)
+      const cw = CENTER_W, ch = CENTER_W * center.height / center.width;
+      objs.push({ img: center, sx: 0, sy: 0, sw: center.width, sh: center.height, x: WORLD / 2, y: WORLD / 2 - ch / 2 + ch - 6, w: cw, h: ch, shadow: 0 });
+      for (const [sh, r, x, y, sc] of OBJ_DEF) {
+        const img = sheets[sh];
+        const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
+        const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
+        // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
+        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: r[2] * sc * 0.0016 + 0.36 });
+      }
+      objs.sort((a, b) => a.y - b.y);
       clampCam();
       requestAnimationFrame(loop);
     })
