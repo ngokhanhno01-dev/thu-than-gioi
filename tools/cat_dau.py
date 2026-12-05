@@ -47,6 +47,12 @@ def main():
             a2 = a.copy(); a2[e] = 0
             tile = Image.fromarray(a2)
             px = round(cx - (sk_l + (hw - sk_l) / 2) * s)
+            # kéo đầu về phía thân: tâm cả đầu (gồm tai) không được lệch ra sau thân quá ~2 px (05/12/2026)
+            ys_, xs_ = np.where(np.array(im)[..., 3] > 0)
+            hc = px + (xs_.min() + xs_.max()) / 2
+            y0 = int(top + w); cols = al[y0 + 2:y0 + 24].sum(0)
+            tc = (cols * np.arange(CW)).sum() / max(1, cols.sum())
+            dx = int(min(max(round(tc - 2 - hc), 0), 9)); px += dx
             py = round(top + w * 1.07 - chin * s)        # hạ đầu xuống để cằm giữ đúng chỗ cằm cũ, không hở cổ
             tile.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else tile.paste(im, (px, py), im)
             out.paste(tile, (fc * CW, fr * CH))
