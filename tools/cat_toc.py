@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Cắt tóc từ assets/toc.png rồi ráp lên đầu nhân vật trọc, ra mỗi kiểu 1 sprite sheet.
+"""Cắt 36 kiểu tóc từ assets/toc.png rồi căn theo ĐẦU của nhân vật, mỗi kiểu 1 lớp tóc.
 
-Chạy: python3 tools/cat_toc.py   (cần tools/cat_nhan_vat.py + assets/nhan-vat/troc-sheet.png)
-Vào:  assets/toc.png (lưới 9 cột x 7 hàng, nền hồng; mọi kiểu tóc quay mặt PHẢI, tai ở góc dưới trái)
-      assets/nhan-vat/troc-sheet.png (nhân vật trọc)
-Ra:   assets/nhan-vat/toc-<id>.png  (cùng khuôn troc-sheet.png, đã có tóc; game chỉ cần đổi ảnh nạp)
-Thêm kiểu mới: thêm 1 dòng vào STYLES (id, hàng, cột, tên); hàng/cột đếm từ 0.
+Chạy: python3 tools/cat_dau.py  rồi  python3 tools/cat_toc.py
+Vào:  assets/toc.png (4 hàng x 9 kiểu, nền hồng, đầu 3/4 quay PHẢI)
+      assets/dau.png + assets/nhan-vat/dau-neo.json (vị trí đầu từng khung)
+Ra:   assets/nhan-vat/toc-<id>.png (CHỈ tóc, cùng lưới ô 176x160 với thân và đầu)
+Cách căn: mỗi kiểu đo trong hệ toạ độ của ảnh đầu gốc (HEAD_W x HEAD_H): tâm tai vẽ sẵn, hệ số cỡ, độ lệch tinh chỉnh.
+Mọi khung đặt tóc theo đúng đầu của khung đó, nên tóc không trượt trên đầu.
 """
 import os, json, importlib.util
 import numpy as np
@@ -18,28 +19,54 @@ spec = importlib.util.spec_from_file_location('cnv', os.path.join(HERE, 'cat_nha
 cnv = importlib.util.module_from_spec(spec); spec.loader.exec_module(cnv)
 CW, CH = cnv.CW, cnv.CH
 
-# id, hàng, cột, tên, (tuỳ chọn) hệ số cỡ, dịch y (px, âm = lên)
-STYLES = [
-    ('ngan',   0, 6, 'Ngắn gọn'),
-    ('dung',   0, 0, 'Dựng gai'),
-    ('vang',   2, 3, 'Gai vàng'),
-    ('hat',    4, 1, 'Hất ngược', 1.08, -2),
-    ('xu',     4, 3, 'Xù (afro)'),
-    ('bui',    0, 5, 'Búi đỉnh đầu'),
-    ('duoi',   4, 7, 'Đuôi ngựa', 1.12, -4),
-    ('trang',  1, 8, 'Trắng bạc'),
-]
-HAIR_SC = .62        # cỡ chung: ảnh tóc và ảnh đầu cùng một họa sĩ nên chung 1 tỉ lệ; cột 5 của STYLES nhân thêm nếu muốn to/nhỏ hơn
-PAD = 16             # thêm chỗ phía trên mỗi ô cho tóc cao (ô mới 176x160, neo chân y = 152)
+PAD = 16             # thêm chỗ phía trên mỗi ô cho tóc cao (ô 176x160, neo chân y = 152)
 MUTE = (.88, .95)    # giống bước dịu màu trong cat_nhan_vat.py
+HEAD_W, HEAD_H = 142, 162      # mọi đầu được đưa về đúng cỡ này (cat_dau.py) nên 1 lớp tóc vừa mọi đầu
+HEAD_SC = .37                  # phải khớp cat_dau.py
+EAR = (.17, .72)               # tai trên ảnh đầu (tỉ lệ ngang / cao), khớp EAR_FRAC của cat_dau.py
 
-def hair_cells(img, rows=7, cols=9):
-    h, w = img.shape[:2]
-    for r in range(rows):
-        for c in range(cols):
-            y0, y1 = int(r * h / rows), int((r + 1) * h / rows)
-            x0, x1 = int(c * w / cols), int((c + 1) * w / cols)
-            yield (r, c), img[y0:y1, x0:x1].copy()
+# id, tên, tâm tai trong khung tóc (px ảnh toc.png), hệ số cỡ so với đầu, lệch tinh chỉnh (px ảnh đầu: ngang, dọc)
+STYLES = [   # đúng thứ tự trong ảnh: trái -> phải, trên -> dưới
+    ('01', 'Gai đen', (54,128), 1.22, (0, -1)),
+    ('02', 'Gai nâu', (49,118), 1.22, (0, -1)),
+    ('03', 'Đuôi cao đen', (68,131), 1.22, (0, 0)),
+    ('04', 'Rối đen', (48,114), 1.22, (0, -1)),
+    ('05', 'Gai bạc', (46,115), 1.22, (0, -1)),
+    ('06', 'Búi nâu nơ đỏ', (43,131), 1.22, (1, -1)),
+    ('07', 'Trâm ngọc', (44,114), 1.24, (0, 0)),
+    ('08', 'Gai đỏ', (45,123), 1.24, (1, -1)),
+    ('09', 'Xám tro', (43,120), 1.22, (0, -1)),
+    ('10', 'Búi trâm vàng', (60,126), 1.22, (0, -1)),
+    ('11', 'Vàng rối', (50,119), 1.22, (0, -1)),
+    ('12', 'Xanh đêm', (55,133), 1.22, (0, -2)),
+    ('13', 'Hai chùm hồng', (56,107), 1.22, (0, -1)),
+    ('14', 'Tết hoa đào', (43,107), 1.22, (1, 0)),
+    ('15', 'Đuôi bạc', (52,125), 1.22, (1, -1)),
+    ('16', 'Xanh rêu', (45,131), 1.22, (1, -1)),
+    ('17', 'Băng đô tím', (48,106), 1.24, (2, -2)),
+    ('18', 'Nâu vàng', (46,115), 1.22, (0, -1)),
+    ('19', 'Búi bạc nơ đỏ', (70,116), 1.22, (0, -1)),
+    ('20', 'Dải lụa đỏ', (61,112), 1.22, (0, -1)),
+    ('21', 'Tím nhạt', (50,127), 1.22, (1, -1)),
+    ('22', 'Gai vàng', (47,117), 1.22, (0, -1)),
+    ('23', 'Đuôi dài đen', (59,117), 1.22, (1, -1)),
+    ('24', 'Ngang vai hoa trắng', (31,98), 1.22, (1, -6)),
+    ('25', 'Xoăn bướm vàng', (45,108), 1.22, (0, -1)),
+    ('26', 'Xanh lam', (44,117), 1.24, (0, -1)),
+    ('27', 'Dài hồng hoa', (66,103), 1.22, (1, -1)),
+    ('28', 'Hai búi đen', (64,117), 1.22, (0, -1)),
+    ('29', 'Bạc xù', (50,118), 1.22, (0, -1)),
+    ('30', 'Đai trán đỏ', (59,130), 1.22, (0, 0)),
+    ('31', 'Dài lượn sóng', (50,115), 1.22, (0, -1)),
+    ('32', 'Xanh biển', (34,117), 1.2, (-1, -2)),
+    ('33', 'Hai chùm vàng', (47,99), 1.22, (0, -2)),
+    ('34', 'Tím than', (48,121), 1.22, (0, -1)),
+    ('35', 'Tết xanh lá', (46,115), 1.22, (0, -1)),
+    ('36', 'Vương miện', (42,123), 1.26, (2, -2)),
+]
+TIGHT = {'11'}              # tóc vàng: tai lẫn màu tóc
+PINK_HAIR = {'13', '27'}       # tóc hồng: chỉ coi là tai khi màu hồng thật đậm, tránh xoá nhầm tóc
+BG_MIN = 170                   # độ "ám hồng" của nền
 
 def clean(c):
     a = c[..., 3] > 0
@@ -53,39 +80,6 @@ def clean(c):
     c[..., 3] = np.where(keep, 255, 0)
     ys, xs = np.where(keep)
     return c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-
-def ear_mask(c):
-    """mặt nạ cái tai (da hồng, hơi cam) ở nửa dưới bên trái của kiểu tóc; None nếu không thấy"""
-    rgb = c[..., :3].astype(float) / 255
-    mx, mn = rgb.max(2), rgb.min(2)
-    sat = (mx - mn) / np.maximum(mx, 1e-3)
-    hue = np.degrees(np.arctan2(np.sqrt(3) * (rgb[..., 1] - rgb[..., 2]), 2 * rgb[..., 0] - rgb[..., 1] - rgb[..., 2])) % 360
-    m = (c[..., 3] > 0) & (mx > .72) & (sat > .15) & (sat < .55) & ((hue < 22) | (hue > 340))
-    h, w = m.shape
-    m[:int(h * .35)] = False; m[:, int(w * .6):] = False
-    lab, k = ndimage.label(m)
-    if k == 0: return None
-    size = ndimage.sum(m, lab, range(1, k + 1))
-    return lab == 1 + np.argmax(size)
-
-def ear_of(c):
-    """tâm cái tai của kiểu tóc"""
-    m = ear_mask(c)
-    if m is None: return (c.shape[1] * .35, c.shape[0] * .72)
-    ys, xs = np.where(m)
-    return xs.mean(), ys.mean()
-
-def drop_ear(c):
-    """Bỏ cái tai vẽ sẵn trong tóc (cùng viền quanh nó): tai thật là tai của lớp đầu bên dưới, nên không bao giờ bị 2 tai."""
-    m = ear_mask(c)
-    if m is None: return c
-    c = c.copy(); c[ndimage.binary_dilation(m, iterations=2), 3] = 0
-    return c
-
-def body_width(c):
-    h = c.shape[0]; a = c[..., 3] > 0
-    ws = [np.ptp(np.where(a[y])[0]) + 1 for y in range(int(h * .2), int(h * .55)) if a[y].any()]
-    return float(np.median(ws)) if ws else c.shape[1]
 
 def head_box(a):
     """(tâm x, đỉnh y, rộng) của đầu trong 1 khung nhân vật trọc"""
@@ -102,34 +96,99 @@ def mute(a):
     f[..., :3] = np.clip((lum + (f[..., :3] - lum) * MUTE[0]) * MUTE[1], 0, 255)
     return f.astype(np.uint8)
 
+def hair_cells():
+    """36 kiểu tóc (RGBA, nền đã tách, viền hồng đã khử), theo thứ tự đọc."""
+    im = np.array(Image.open(os.path.join(ROOT, 'toc.png')).convert('RGB')).astype(int)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    bg = (np.minimum(r, b) - g > BG_MIN) & (r > 200) & (b > 200)
+    # quầng tím hồng viền trong (r ~ b, rất ít xanh lá): ăn dần từ nền vào. Tóc tím/xanh có b > r nhiều nên không bị.
+    halo = (r > 60) & (b > 60) & (g < .45 * np.minimum(r, b)) & (abs(r - b) < .35 * np.maximum(r, b))
+    for _ in range(6): bg |= halo & ndimage.binary_dilation(bg)
+    lab, n = ndimage.label(~bg, structure=np.ones((3, 3)))
+    area = ndimage.sum(~bg, lab, range(1, n + 1)); objs = ndimage.find_objects(lab)
+    big = sorted((i for i in range(n) if area[i] > 3000), key=lambda i: objs[i][0].start + objs[i][0].stop)
+    assert len(big) == len(STYLES), f'tìm thấy {len(big)} kiểu tóc'
+    out = []
+    for row in range(4):
+        for i in sorted(big[row * 9:(row + 1) * 9], key=lambda i: objs[i][1].start):
+            sl = objs[i]
+            near = ndimage.binary_dilation(lab[sl] == i + 1, iterations=6)       # giữ tua/ghim rời sát tóc
+            keep = near & ~bg[sl] & ((lab[sl] == i + 1) | (area[lab[sl] - 1] < 3000))
+            rgb = im[sl].copy()
+            edge = keep & ndimage.binary_dilation(~keep, iterations=2)           # khử ám hồng còn lại ở mép
+            spill = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
+            fix = edge & (spill > 40) & (abs(rgb[..., 0] - rgb[..., 2]) < 50) & (rgb[..., 1] < 90)
+            for ch in (0, 2): rgb[..., ch][fix] -= (spill[fix] * .8).astype(int)
+            r_, g_, b_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]                  # đốm tím hồng chói còn sót gần mép
+            dot = keep & ndimage.binary_dilation(~keep, iterations=4) & (r_ > 80) & (b_ > 80) & (g_ < .4 * np.minimum(r_, b_)) & (abs(r_ - b_) < .3 * np.maximum(r_, b_))
+            rgb[dot] = (rgb[dot] * [.35, 1, .45]).astype(int)
+            out.append(np.dstack([np.clip(rgb, 0, 255), np.where(keep, 255, 0)]).astype(np.uint8))
+    return out
+
+def drop_ear(c, ear, pink_hair, tight=False):
+    """Bỏ tai + mẩu da vẽ sẵn trong tóc: tai thật là tai của lớp đầu, nên không bị 2 tai.
+    Chỉ lấy MẢNG hồng tím liền nhau ngay tại tai (và da sáng dính vào nó), không xoá theo vùng nên tóc quanh tai còn nguyên."""
+    h, w = c.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; ex, ey = ear
+    r, g, b = (c[..., i].astype(float) for i in range(3))
+    op = c[..., 3] > 0
+    lum = c[..., :3] @ np.array([.299, .587, .114])
+    if pink_hair or tight:                       # tóc hồng / vàng nhạt: chỉ xoá trong đúng hình bầu dục của tai
+        oval = ((xx - ex + 1) / 11) ** 2 + ((yy - ey) / 14) ** 2 < 1
+        m = op & oval & (g < (.50 if pink_hair else .62) * r) & (b > .65 * g)
+        if not pink_hair: m |= op & oval & (g < .80 * r) & (b > .84 * g) & (b < 1.15 * g)
+        m |= ndimage.binary_dilation(m, iterations=2) & op & oval & (lum < 75)
+        c = c.copy(); c[m, 3] = 0
+        return c
+    near = ((xx - ex) / 17) ** 2 + ((yy - ey) / 25) ** 2 < 1
+    core = op & (r > 95) & (r - g > 38) & (b - g > 14) & (b > .48 * r) & (g < (.50 if pink_hair else .64) * r)
+    lab, k = ndimage.label(core, structure=np.ones((3, 3)))
+    ids = [i for i in np.unique(lab[near & core]) if (lab == i).sum() >= 8]
+    m = np.isin(lab, ids)
+    if not m.any(): return c
+    m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=3)) & op
+    if not pink_hair:                                                           # viền tai sáng + mẩu da dưới tai
+        tail = ((xx - ex - 9) / 26) ** 2 + ((yy - ey - 12) / 34) ** 2 < 1
+        peach = op & tail & (r > 170) & (r - g > 26) & (b > .78 * g) & (b < 1.15 * g)
+        for _ in range(30): m |= peach & ndimage.binary_dilation(m, iterations=2)
+    below = (((xx - ex - 14) / 18) ** 2 + ((yy - ey - 24) / 16) ** 2 < 1)
+    m |= op & below & (r > 190) & (r - g > 45) & (b > g) & (not pink_hair)
+    m |= ndimage.binary_dilation(m, iterations=2) & op & (lum < 55)             # viền đen quanh tai
+    c = c.copy(); c[m, 3] = 0
+    lab, k = ndimage.label(c[..., 3] > 0, structure=np.ones((3, 3)))            # dọn vụn
+    if k: c[(lab > 0) & (ndimage.sum(c[..., 3] > 0, lab, lab) < 20), 3] = 0
+    return c
+
+def place(hair, ear, scale, off, anchor):
+    """Vẽ 1 kiểu tóc vào 1 ô theo đầu của khung (anchor = [tai x, tai y, cỡ đầu])."""
+    ax, ay, k = anchor; s = HEAD_SC * k                                          # px ảnh đầu -> px ô
+    hx, hy = ax - EAR[0] * HEAD_W * s, ay - EAR[1] * HEAD_H * s                  # góc trên trái của đầu
+    hx, hy = round(hx), round(hy)
+    t = scale * s                                                                # px ảnh tóc -> px ô
+    left = hx + (EAR[0] * HEAD_W + off[0]) * s - ear[0] * t
+    top = hy + (EAR[1] * HEAD_H + off[1]) * s - ear[1] * t + PAD
+    pm = Image.fromarray(hair).convert('RGBa')                                   # thu nhỏ 1 lần, nhân sẵn alpha để mép không ám nền
+    q = np.array(pm.resize((round(hair.shape[1] * t), round(hair.shape[0] * t)), Image.BOX).convert('RGBA'))
+    q[..., 3] = np.where(q[..., 3] > 110, 255, 0)
+    r, g, b = (q[..., i].astype(float) for i in range(3)); op = q[..., 3] > 0          # chấm hồng tím sót ở mép sau khi thu nhỏ
+    edge = op & ndimage.binary_dilation(~op, iterations=2)
+    dot = edge & (r > 70) & (b > 70) & (g < .45 * np.minimum(r, b)) & (abs(r - b) < .32 * np.maximum(r, b))
+    q[dot, :3] = (q[dot, :3] * [.35, 1, .45]).astype(np.uint8)
+    left, top = round(left), round(top)
+    assert left >= 0 and top >= 0 and left + q.shape[1] <= CW and top + q.shape[0] <= CH + PAD + 8, \
+        ('tóc tràn ô', left, top, q.shape)
+    tile = Image.new('RGBA', (CW, CH + PAD)); tile.paste(Image.fromarray(q), (left, top))
+    return tile
+
 def main():
-    src = cnv.key(os.path.join(ROOT, 'toc.png'))
-    cells = dict(hair_cells(src))
-    dau = os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png')        # có thì dùng đầu mới (tools/cat_dau.py), không thì đầu trọc cũ
-    neo = json.load(open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'))) if os.path.exists(dau) else {}
-    base = Image.open(dau if neo else os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
-    bsh = np.array(base)
-    for row in [('troc', 0, 0, 'Trọc')] + STYLES:
-        sid, r, c, name = row[:4]
-        hair = mute(clean(cells[(r, c)]))
-        ex, ey = ear_of(hair); hair = drop_ear(hair); s0 = HAIR_SC * (row[4] if len(row) > 4 else 1)
+    neo = json.load(open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json')))
+    for (sid, name, ear, scale, off), raw in zip(STYLES, hair_cells()):
+        hair = mute(drop_ear(raw, ear, sid in PINK_HAIR, sid in TIGHT))
         out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
-        for fr in range(8):
-            for fc in range(6):
-                cell = Image.new('RGBA', (CW, CH + PAD))
-                a = bsh[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW, 3] > 0
-                if sid != 'troc' and a.any() and (fr, fc) not in SKIP:
-                    cx, top, w = head_box(a)
-                    s = s0 * w / 66
-                    im = Image.fromarray(hair).resize((max(1, round(hair.shape[1] * s)), max(1, round(hair.shape[0] * s))), Image.BOX)
-                    al = np.array(im); al[..., 3] = np.where(al[..., 3] > 110, 255, 0); im = Image.fromarray(al)
-                    tx, ty = (neo[f'{fr},{fc}'][:2] if f'{fr},{fc}' in neo else (cx - .30 * w, top + .83 * w))   # tai trên đầu
-                    px = round(tx - ex * s); py = round(ty - ey * s) + (row[5] if len(row) > 5 else 0)
-                    tile = Image.new('RGBA', (CW, CH + PAD)); tile.paste(im, (px, py + PAD), im)
-                    cell.alpha_composite(tile)
-                out.paste(cell, (fc * CW, fr * (CH + PAD)))
-        if sid != 'troc': out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'))   # CHỈ lớp tóc (game vẽ sau thân và đầu)
-        print(sid, name, 'scale %.2f' % s0)
+        for key, anchor in neo.items():
+            fr, fc = map(int, key.split(','))
+            out.paste(place(hair, ear, scale, off, anchor), (fc * CW, fr * (CH + PAD)))
+        out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'), optimize=True)
+        print(sid, name, 'scale %.2f' % scale, 'lệch', off)
 
 if __name__ == '__main__':
     main()

@@ -510,7 +510,7 @@
     buf: null, bufT: 0, dustT: 0, foot: -1, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
   // Kiểu tóc thử (tools/cat_toc.py -> assets/nhan-vat/toc-<id>.png). Nút "Tóc" hoặc phím T đổi kiểu, nhớ lại bằng localStorage.
-  const HAIRS = [['troc', 'Trọc'], ['ngan', 'Ngắn gọn'], ['dung', 'Dựng gai'], ['vang', 'Gai vàng'], ['hat', 'Hất ngược'], ['xu', 'Xù'], ['bui', 'Búi đỉnh đầu'], ['duoi', 'Đuôi ngựa'], ['trang', 'Trắng bạc']];
+  const HAIRS = [['troc', 'Trọc'], ['01', 'Gai đen'], ['02', 'Gai nâu'], ['03', 'Đuôi cao đen'], ['04', 'Rối đen'], ['05', 'Gai bạc'], ['06', 'Búi nâu nơ đỏ'], ['07', 'Trâm ngọc'], ['08', 'Gai đỏ'], ['09', 'Xám tro'], ['10', 'Búi trâm vàng'], ['11', 'Vàng rối'], ['12', 'Xanh đêm'], ['13', 'Hai chùm hồng'], ['14', 'Tết hoa đào'], ['15', 'Đuôi bạc'], ['16', 'Xanh rêu'], ['17', 'Băng đô tím'], ['18', 'Nâu vàng'], ['19', 'Búi bạc nơ đỏ'], ['20', 'Dải lụa đỏ'], ['21', 'Tím nhạt'], ['22', 'Gai vàng'], ['23', 'Đuôi dài đen'], ['24', 'Ngang vai hoa trắng'], ['25', 'Xoăn bướm vàng'], ['26', 'Xanh lam'], ['27', 'Dài hồng hoa'], ['28', 'Hai búi đen'], ['29', 'Bạc xù'], ['30', 'Đai trán đỏ'], ['31', 'Dài lượn sóng'], ['32', 'Xanh biển'], ['33', 'Hai chùm vàng'], ['34', 'Tím than'], ['35', 'Tết xanh lá'], ['36', 'Vương miện']];
   let hairI = 1, hairNote = 0;
   try { const v = parseInt(localStorage.getItem('toc') || '1', 10); if (v >= 0 && v < HAIRS.length) hairI = v; } catch (e) {}
   const hairImgs = {}, headImgs = {};

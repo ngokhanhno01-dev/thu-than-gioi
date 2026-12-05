@@ -23,7 +23,7 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn (xem dưới). Tường bao đã sửa lại liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật (xem mục NPC).
-4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test. ← **xong 4a-4b** (05/12/2026): nhân vật pixel làm lại + nút Đánh/Lăn/Đỡ. **4c tóc: đã làm thử 8 kiểu (05/12/2026, xem mục Tóc)**. Còn: mắt/giáp/nón/vũ khí, tương tác NPC, nút Kỹ năng.
+4. Thêm nhân vật + chức năng (Đánh/Lăn/Đỡ) để test. ← **xong 4a-4b** (05/12/2026): nhân vật pixel làm lại + nút Đánh/Lăn/Đỡ. **4c tóc: 36 kiểu (05/12/2026, xem mục Nhân vật nhiều lớp)**. Còn: mắt/giáp/nón/vũ khí, tương tác NPC, nút Kỹ năng.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).
@@ -62,17 +62,18 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 
 ## Nhân vật nhiều LỚP: thân + đầu + tóc (làm 05/12/2026, để người chơi tự chọn lúc tạo nhân vật)
 - Game vẽ 3 lớp cùng lưới ô 176x160 (neo chân y=152): `assets/nhan-vat/than.png` (thân KHÔNG đầu) -> `dau-<id>.png` (chỉ đầu) -> `toc-<id>.png` (chỉ tóc). Cả 3 dùng chung nhịp thở và vị trí nên không lệch nhau. Không còn ảnh ghép sẵn đầu+thân.
-- `python3 tools/cat_dau.py`: cắt thân không đầu từ `troc-sheet.png` (giữ vai/tay, dọn nét thừa ở cổ), tạo mỗi đầu 1 sheet từ `assets/dau.png` (lưới 9x4). Danh sách `HEADS` trong tool: nâu `(0,7)`, xám `(2,0)`, xanh dương `(0,8)`, xanh lá `(1,7)` (ô tính theo thứ tự hình đầu trong dau.png; màu tím bị phai thành xám khi tách nền hồng-tím nên không có đầu tím). Cỡ đầu `HEAD_SC = .37`, đầu tự kéo về giữa thân, cằm khớp cổ. Ra thêm `dau-neo.json` (neo tai để ráp tóc) và `dau-sheet.png` (thân+đầu mặc định, CHỈ để `cat_toc.py` đo vị trí, game không nạp).
-- Đầu cắt theo HÌNH (thành phần liên thông, `head_cells`), không theo lưới đều (lưới đều từng cắt mất mép mặt). Đầu nào cũng cùng khuôn nên tai ở vị trí cố định `EAR_FRAC`.
-- `python3 tools/cat_toc.py` (chạy SAU cat_dau.py): ra các lớp tóc `toc-<id>.png` (chỉ tóc, đã BỎ cái tai vẽ sẵn trong tóc để chỉ còn tai của lớp đầu, không bị 2 tai). "Trọc" = không vẽ lớp tóc. Thêm kiểu tóc = thêm 1 dòng `STYLES`; hằng `HAIR_SC = 0.62`.
+- `python3 tools/cat_dau.py`: cắt thân không đầu từ `troc-sheet.png`, tạo mỗi đầu 1 sheet từ `assets/dau.png`. Danh sách `HEADS` trong tool: nâu, xám, xanh dương, xanh lá. **Mọi đầu được đưa về cùng cỡ `HEAD_W x HEAD_H` = 142x162** (đầu gốc rộng hẹp 142-157 px) nên 1 lớp tóc vừa mọi đầu. Cỡ đầu `HEAD_SC = .37`. Ra thêm `dau-neo.json` (vị trí tai/cỡ đầu từng khung) để căn tóc.
+- Đầu cắt theo HÌNH (thành phần liên thông, `head_cells`), không theo lưới đều. Tai ở vị trí cố định `EAR_FRAC`.
+- **Tóc (làm lại 05/12/2026 từ `assets/toc.png` mới, 4 hàng x 9 = 36 kiểu, id `01`..`36` theo thứ tự trong ảnh).** `python3 tools/cat_toc.py` (chạy SAU cat_dau.py) ra `toc-<id>.png`. Mỗi dòng `STYLES`: tâm tai vẽ sẵn trong tóc, hệ số cỡ so với đầu (~1,22), độ lệch tinh chỉnh (px ảnh đầu). Tai vẽ sẵn trong tóc được xoá (tóc hồng/vàng nhạt dùng hình bầu dục: `PINK_HAIR`, `TIGHT`). Viền hồng tím được khử, tóc tím vẫn giữ màu. "Trọc" = không vẽ lớp tóc.
+- Thay `toc.png` khác bố cục thì phải đo lại cả bảng `STYLES`.
 - Trong game (`game.js`): nút **Tóc** (phím T) và nút **Đầu** (phím Y) đổi thử, nhớ bằng localStorage (`toc`, `dau`). Danh sách `HAIRS` và `HEADS` ở mục nhân vật. `pl.img` = thân, `pl.head`, `pl.hair`. Thêm đầu mới = thêm 1 dòng `HEADS` trong tool + 1 dòng `HEADS` trong game, vẽ đầu theo đúng khung như `dau.png` (đầu 3/4 sang phải).
-- **Chưa làm:** 3 khung giữa của Lăn và khung nằm sấp của Chết (`SKIP` trong cat_toc.py) vẫn dùng đầu trọc CŨ nằm trong `than.png`, đầu mới/tóc không áp vào (cần xoay đầu theo góc khung). Biểu cảm theo hành động (hung lúc đánh, nhăn lúc bị thương) chưa gắn, nhưng `dau.png` có sẵn biểu cảm: chỉ cần thêm sheet đầu theo biểu cảm. Màn tạo nhân vật thật chưa có (hiện chỉ có nút test). Tóc dài thả vai/lưng chưa làm.
+- **Chưa làm:** 3 khung giữa của Lăn và khung nằm sấp của Chết (`SKIP` trong cat_toc.py) vẫn dùng đầu trọc CŨ nằm trong `than.png`, đầu mới/tóc không áp vào (cần xoay đầu theo góc khung). Biểu cảm theo hành động (hung lúc đánh, nhăn lúc bị thương) chưa gắn, nhưng `dau.png` có sẵn biểu cảm: chỉ cần thêm sheet đầu theo biểu cảm. Màn tạo nhân vật thật chưa có (hiện chỉ có nút test). Tóc dài hiện vẽ đè trước vai (chưa tách phần sau lưng), tóc không bay theo động tác.
 
 ## Bụi chân (05/12/2026)
 - `assets/bui-chay.png` (4 khung), mục "Bụi chân" trong `game.js`: `puff()` tạo đám bụi. Chạy: mỗi lần chạm đất (2 lần/vòng chạy); lăn: 3 cụm lúc đạp đất, vệt mỗi 0,07s, 1 cụm lúc bật dậy. Đứng, đỡ hoặc bị vật chặn thì không có bụi. Chỉnh cỡ ở tham số `size` của từng lời gọi.
 
 ## Trang bị (để ráp vào nhân vật, bước 4)
-`toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là bảng ảnh AI cũ, **không khớp** sprite pixel mới. Cách làm tiếp: chưa chốt cách làm với sprite cắt từ ảnh (hỏi người dùng trước).
+`mat.png`, `giap.png`, `non.png`, `vu-khi.png` là bảng ảnh AI cũ, **không khớp** sprite pixel mới. Cách làm tiếp: chưa chốt cách làm với sprite cắt từ ảnh (hỏi người dùng trước).
 
 ## Việc dọn còn lại (đợi bước 4)
 - `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng); nên xoá khi chốt hướng trang bị mới. `assets/nhan-vat/goc.png` chỉ còn để tham khảo.

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Tách nhân vật thành LỚP: thân không đầu (than.png) + các sheet đầu riêng (dau-<id>.png), game ráp lúc chạy.
 
-Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để ráp tóc)
+Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để căn tóc)
 Vào:  assets/nhan-vat/troc-sheet.png, assets/dau.png (lưới 9 cột x 4 hàng, đầu nhìn 3/4 sang phải)
-Ra:   than.png, dau-<id>.png (mỗi đầu 1 sheet, ô 176x160 cùng lưới thân), dau-sheet.png (thân + đầu mặc định, CHỈ để cat_toc.py đo; game không nạp), dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
+Ra:   than.png, dau-<id>.png (mỗi đầu 1 sheet, ô 176x160 cùng lưới thân), dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
 Thêm đầu mới = thêm 1 dòng vào HEADS. Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
 """
 import os, json, importlib.util
@@ -82,6 +82,8 @@ EAR_FRAC = (.17, .72)             # tai nằm ở bấy nhiêu bề ngang / bề
 def make_head(faces, cell, body):
     """Sheet CHỈ có đầu (cùng lưới ô với thân) + neo tóc."""
     head = T.mute(T.clean(head_cells(faces)[cell]))
+    # các đầu trong dau.png rộng hẹp khác nhau (142-157 px): đưa về CÙNG cỡ để 1 lớp tóc vừa khít mọi đầu
+    head = np.array(Image.fromarray(head).resize((T.HEAD_W, T.HEAD_H), Image.NEAREST))
     hw = head.shape[1]
     ear = (hw * EAR_FRAC[0], head.shape[0] * EAR_FRAC[1])
     chin = np.where(head[..., 3] > 0)[0].max()
@@ -114,14 +116,7 @@ def main():
     for k, (hid, name, cell) in enumerate(HEADS):
         sheet, anchors = make_head(faces, cell, body)
         sheet.save(os.path.join(ROOT, 'nhan-vat', f'dau-{hid}.png'))
-        if k == 0:                                        # đầu mặc định: ghép thử với thân cho cat_toc.py đo vị trí tóc
-            comp = Image.new('RGBA', (6 * CW, 8 * CH))
-            for fr in range(8):
-                for fc in range(6):
-                    t0 = than.crop((fc * CW, fr * (CH + PAD) + PAD, (fc + 1) * CW, fr * (CH + PAD) + PAD + CH))
-                    h0 = sheet.crop((fc * CW, fr * (CH + PAD) + PAD, (fc + 1) * CW, fr * (CH + PAD) + PAD + CH))
-                    t0.alpha_composite(h0); comp.paste(t0, (fc * CW, fr * CH))
-            comp.save(os.path.join(ROOT, 'nhan-vat', 'dau-sheet.png'))
+        if k == 0:                                        # neo đầu mặc định cho cat_toc.py
             json.dump(anchors, open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json'), 'w'))
         print('đầu', hid, name, len(anchors), 'khung')
 
