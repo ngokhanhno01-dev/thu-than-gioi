@@ -1,5 +1,28 @@
 # BÀN GIAO (viết lại 05/12/2026: nhân vật chuyển sang hướng chibi đơn giản, làm lại từng bước)
 
+## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
+**Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**
+1. Người dùng sẽ **gửi token GitHub (`github_pat_...`) trong tin nhắn chat**. **Dùng token đó với `git` trong bash.** Nếu chưa thấy token trong chat thì **hỏi người dùng xin token trước**, đừng tự đẩy bằng MCP.
+2. **Không bao giờ ghi token vào file, commit hay cấu hình git** (repo công khai, token lộ sẽ bị thu hồi). Chỉ truyền tạm trong lệnh, và che khỏi đầu ra bằng `sed`.
+3. Quy trình chuẩn (nhanh, 1 commit cho cả nhiều file/xoá hàng loạt):
+```
+git clone -q --branch the-gioi-mo https://github.com/ngokhanhno01-dev/thu-than-gioi.git && cd thu-than-gioi
+# ... sửa file, git rm file cũ, python3 tools/... ...
+node --check game.js                                  # kiểm tra cú pháp trước khi đẩy
+git add -A && git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -m "mô tả ngắn"
+TOKEN='<token người dùng gửi>'
+git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-than-gioi.git" the-gioi-mo 2>&1 | sed "s/${TOKEN}/<token>/g"
+git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     # xác nhận đã lên
+```
+4. Chỉ đọc file lẻ bằng MCP (`get_file_contents`) khi chưa clone; còn lại clone về làm bằng bash cho nhanh.
+5. Mẹo đã gặp: `git rm` file cuối cùng của thư mục sẽ xoá luôn thư mục (cần `mkdir -p` lại); đừng commit `__pycache__` (đã có `.gitignore`); `pkill -f` trong bash có thể trả mã -1 (không sao). Test game: `python3 -m http.server 8767` trong thư mục repo + Playwright (đã cài sẵn) chụp màn hình, kiểm tra lỗi console.
+6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
+
+## Sở thích của người dùng (nhớ để khỏi hỏi lại)
+- Trả lời **tiếng Việt, ngắn gọn**. Mỗi bước phải được duyệt trong game rồi mới sang bước sau.
+- **ChatGPT chặn ảnh có chữ "naked"/thân trần**: nhân vật vẽ sẵn đồ da thô sơ (đã chốt). Nền ảnh AI là xanh lá hoặc hồng, tool đều tách được.
+- Nhân vật **giữ dáng 3/4**, 2 thân **nam và nữ** (nút tạm Thân/Cỡ). Hoạt hình thân làm bằng **co giãn nhẹ đoạn chân/tay** ("vừa đủ thấy nhúc nhích"), **không** cắt rời xoay (đã thử, bị cứng và hở), **không** nhờ AI vẽ từng khung. Tay làm sao cũng được.
+
 ## Quy ước làm việc
 - Làm trên nhánh `the-gioi-mo`. Chỉ lấy code/luật/chỉ số cũ từ `main` khi thật cần.
 - Sửa cái mới thì **bỏ cái cũ**, không giữ file cũ cho rối.
@@ -36,6 +59,8 @@
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
 ## TIẾN ĐỘ BƯỚC C2 (05/12/2026)
+**VIỆC TIẾP THEO (cho Claude sau):** (1) hỏi người dùng đã duyệt dáng chạy chưa (biên độ ở `LEG_SQ, STRIDE, BOB, ARM_SQ` trong `tools/rig_chay.py`, có thể tăng/giảm). (2) Làm tiếp các hành động còn lại cùng kiểu co giãn nhẹ, mỗi hành động 1 lượt rồi người dùng duyệt: idle (thân nhún 2 khung) -> atk (3 khung, thân nhún/nghiêng tới) -> guard (2) -> hurt (2, nghiêng ra sau) -> death (3) -> roll (4). Viết thêm hàm tương tự `build()` trong `rig_chay.py` (hoặc tool mới) xuất `goc-<hành động>-<nam|nu>.png` (+ `.cao`), chạy `tools/cat_than.py`, thêm tên hành động vào `REAL.nam/nu` trong `game.js`. (3) Sau khi xong C2: C3 đo điểm khớp (`khop.json`), v.v. theo danh sách bước ở trên. Lúc đẩy file nhớ **dùng token trong chat với git** (mục ĐỌC ĐẦU TIÊN).
+
 - **Giữ dáng 3/4** (người dùng chốt), không vẽ lại nhìn ngang.
 - **Đã xong hạ tầng:** `tools/cat_than.py` ghép các nhóm khung thành sheet `than-nam.png`, `than-nu.png` (lưới 8 cột x 7 hàng, ô 96x140, neo giữa thân x=48, đáy chân y=138, người đứng cao 128). Thứ tự hàng: idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4 khung. Sinh luôn khuôn `assets/nhan-vat/mau-luoi.png` (ô đánh số, đường chân, đỉnh đầu) cho mọi lớp đồ sau.
 - **Cách thêm 1 nhóm:** người dùng gửi ảnh nhóm (các khung xếp 1 hàng ngang, nền xanh lá/hồng, cùng đường chân) -> lưu `assets/nhan-vat/goc-<hành động>-<nam|nu>.png` -> chạy `python3 tools/cat_than.py` (thêm `--cao roll=px` nếu nhóm không có khung đứng thẳng để đo tỉ lệ) -> thêm tên hành động vào `REAL.nam` / `REAL.nu` trong `game.js` -> xem thử, đẩy, người dùng duyệt. Nhóm chưa có thì sheet dùng khung đứng C1 và game dùng hiệu ứng tạm (nảy, xoay lăn, nằm chết).
