@@ -516,7 +516,7 @@
   const hairImgs = {}, headImgs = {};
   // Nhân vật là 3 LỚP cùng lưới ô: thân không đầu (than.png) -> đầu (dau-<id>.png) -> tóc (toc-<id>.png), tạo bởi tools/cat_dau.py + cat_toc.py.
   // Muốn thêm đầu/tóc mới: thêm 1 dòng vào tools (HEADS / STYLES) và 1 dòng ở đây.
-  const HEADS = [['nau', 'Mắt nâu'], ['tim', 'Mắt tím'], ['lam', 'Mắt xanh dương'], ['luc', 'Mắt xanh lá']];
+  const HEADS = [['nau', 'Mắt nâu'], ['xam', 'Mắt xám'], ['lam', 'Mắt xanh dương'], ['luc', 'Mắt xanh lá']];
   let headI = 0, noteTxt = '';
   try { const v = parseInt(localStorage.getItem('dau') || '0', 10); if (v >= 0 && v < HEADS.length) headI = v; } catch (e) {}
   function setHair(i, quiet) {

@@ -54,8 +54,8 @@ def clean(c):
     ys, xs = np.where(keep)
     return c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
-def ear_of(c):
-    """tâm cái tai (da hồng, hơi cam) ở nửa dưới bên trái của kiểu tóc"""
+def ear_mask(c):
+    """mặt nạ cái tai (da hồng, hơi cam) ở nửa dưới bên trái của kiểu tóc; None nếu không thấy"""
     rgb = c[..., :3].astype(float) / 255
     mx, mn = rgb.max(2), rgb.min(2)
     sat = (mx - mn) / np.maximum(mx, 1e-3)
@@ -64,10 +64,23 @@ def ear_of(c):
     h, w = m.shape
     m[:int(h * .35)] = False; m[:, int(w * .6):] = False
     lab, k = ndimage.label(m)
-    if k == 0: return (w * .35, h * .72)
+    if k == 0: return None
     size = ndimage.sum(m, lab, range(1, k + 1))
-    ys, xs = np.where(lab == 1 + np.argmax(size))
+    return lab == 1 + np.argmax(size)
+
+def ear_of(c):
+    """tâm cái tai của kiểu tóc"""
+    m = ear_mask(c)
+    if m is None: return (c.shape[1] * .35, c.shape[0] * .72)
+    ys, xs = np.where(m)
     return xs.mean(), ys.mean()
+
+def drop_ear(c):
+    """Bỏ cái tai vẽ sẵn trong tóc (cùng viền quanh nó): tai thật là tai của lớp đầu bên dưới, nên không bao giờ bị 2 tai."""
+    m = ear_mask(c)
+    if m is None: return c
+    c = c.copy(); c[ndimage.binary_dilation(m, iterations=2), 3] = 0
+    return c
 
 def body_width(c):
     h = c.shape[0]; a = c[..., 3] > 0
@@ -99,7 +112,7 @@ def main():
     for row in [('troc', 0, 0, 'Trọc')] + STYLES:
         sid, r, c, name = row[:4]
         hair = mute(clean(cells[(r, c)]))
-        ex, ey = ear_of(hair); s0 = HAIR_SC * (row[4] if len(row) > 4 else 1)
+        ex, ey = ear_of(hair); hair = drop_ear(hair); s0 = HAIR_SC * (row[4] if len(row) > 4 else 1)
         out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
         for fr in range(8):
             for fc in range(6):

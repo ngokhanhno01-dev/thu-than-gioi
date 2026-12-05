@@ -32,7 +32,7 @@ def clean_specks(tile, min_px=25):
     return Image.fromarray(q)
 
 # Các đầu cho người chơi chọn lúc tạo nhân vật: (id, tên, (hàng, cột) trong dau.png). Đầu đầu tiên là mặc định.
-HEADS = [('nau', 'Mắt nâu', (0, 7)), ('tim', 'Mắt tím', (2, 0)), ('lam', 'Mắt xanh dương', (0, 8)), ('luc', 'Mắt xanh lá', (1, 7))]
+HEADS = [('nau', 'Mắt nâu', (0, 7)), ('xam', 'Mắt xám', (2, 0)), ('lam', 'Mắt xanh dương', (0, 8)), ('luc', 'Mắt xanh lá', (1, 7))]
 PAD = T.PAD
 
 def make_body(arr):
@@ -49,8 +49,8 @@ def make_body(arr):
             cx, top, w = T.head_box(al)
             e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
             if fr <= 1:                                   # đứng/chạy: tay không ở ngang cằm nên xoá cả góc dưới
-                e |= (abs(xx - cx - 3) < w / 2 + 11) & (yy >= top + w * .5) & (yy < top + w * .93)
-            e &= yy < top + w * .93                       # chỉ xoá đầu cũ phía trên cằm, giữ vai và tay
+                e |= (abs(xx - cx - 3) < w / 2 + 11) & (yy >= top + w * .5) & (yy < top + w * 1.04)
+            e &= yy < top + w * (1.04 if fr <= 1 else .93)                       # chỉ xoá đầu cũ phía trên cằm, giữ vai và tay
             a2 = a.copy(); a2[e] = 0
             op = (a2[..., 3] > 0).astype(int)             # bỏ nét đen mảnh sót quanh cổ
             nb = ndi.convolve(op, np.ones((3, 3), int), mode='constant') - op
@@ -60,11 +60,30 @@ def make_body(arr):
             res.append((fr, fc, clean_specks(Image.fromarray(a2)), (cx, top, w), al))
     return res
 
+def head_cells(faces):
+    """Cắt từng đầu của dau.png theo HÌNH đầu (thành phần liên thông), không theo lưới đều: lưới đều cắt mất mép mặt. Trả {(hàng, cột): ảnh}."""
+    from scipy import ndimage
+    a = faces[..., 3] > 0
+    lab, n = ndimage.label(a, structure=np.ones((3, 3)))
+    area = ndimage.sum(a, lab, range(1, n + 1)); objs = ndimage.find_objects(lab)
+    big = [i for i in range(n) if area[i] > 4000]
+    cs = sorted(big, key=lambda i: (objs[i][0].start + objs[i][0].stop) / 2)
+    rows = [cs[r * 9:(r + 1) * 9] for r in range(4)]
+    out = {}
+    for r, row in enumerate(rows):
+        for c, i in enumerate(sorted(row, key=lambda i: (objs[i][1].start + objs[i][1].stop) / 2)):
+            sl = objs[i]; cell = faces[sl].copy()
+            cell[..., 3] = np.where(lab[sl] == i + 1, 255, 0)
+            out[(r, c)] = cell
+    return out
+
+EAR_FRAC = (.17, .72)             # tai nằm ở bấy nhiêu bề ngang / bề cao ảnh đầu (mọi đầu cùng khuôn)
+
 def make_head(faces, cell, body):
     """Sheet CHỈ có đầu (cùng lưới ô với thân) + neo tóc."""
-    head = T.mute(T.clean(dict(T.hair_cells(faces, 4, 9))[cell]))
+    head = T.mute(T.clean(head_cells(faces)[cell]))
     hw = head.shape[1]
-    ear = T.ear_of(head); ear = (min(ear[0], hw * .25), ear[1])
+    ear = (hw * EAR_FRAC[0], head.shape[0] * EAR_FRAC[1])
     chin = np.where(head[..., 3] > 0)[0].max()
     sk_l = hw * (1 - SKULL_FRAC)
     out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD))); anchors = {}
