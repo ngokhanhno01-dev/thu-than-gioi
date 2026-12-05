@@ -499,8 +499,8 @@
   // Sprite sheet: ô 64x64, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
   // Neo: giữa bàn chân x = 32, đáy chân y = 57 -> đứng yên không nhích ngang, chân luôn chạm đất.
   const PX = { cell: 64, ax: 32, ay: 57 };
-  const ANIM = { idle: [0, 4, 4, 1], run: [1, 6, 12, 1], atk1: [2, 5, 16, 0], atk2: [3, 5, 16, 0], roll: [4, 6, 0, 0], guard: [5, 3, 10, 0], hurt: [6, 3, 10, 0], death: [7, 6, 7, 0] }; // [hàng, số khung, khung/giây, lặp]
-  const PL_SC = 3.3, PL_SPEED = 230, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const ANIM = { idle: [0, 4, 4, 1], run: [1, 6, 14, 1], atk1: [2, 5, 16, 0], atk2: [3, 5, 16, 0], roll: [4, 6, 0, 0], guard: [5, 3, 10, 0], hurt: [6, 3, 10, 0], death: [7, 6, 7, 0] }; // [hàng, số khung, khung/giây, lặp]
+  const PL_SC = 3.6, PL_SPEED = 200, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
