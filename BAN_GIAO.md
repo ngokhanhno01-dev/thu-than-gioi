@@ -71,6 +71,14 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - **Lăn + Chết đã có đầu + tóc:** 3 khung lăn giữa, khung bật dậy sớm và khung nằm: đầu/tóc XOAY theo `POSES` (cat_toc.py: tâm đầu, góc), thân vẽ trước đầu; phần thân giữ lại khai bằng đa giác `BODY_KEEP` (cat_dau.py). Đổi ảnh lăn/chết thì phải đo lại 2 bảng này. Khung nằm chết (`PRONE`) là NẰM SẤP ÚP MẶT: đầu lật gương, không mắt mũi (`faceless`), tóc phủ kín mặt (`cover_face`).
 - **Chưa làm:** Biểu cảm theo hành động (hung lúc đánh, nhăn lúc bị thương) chưa gắn, nhưng `dau.png` có sẵn biểu cảm: chỉ cần thêm sheet đầu theo biểu cảm. Màn tạo nhân vật thật chưa có (hiện chỉ có nút test). Tóc dài hiện vẽ đè trước vai (chưa tách phần sau lưng), tóc không bay theo động tác.
 
+## Thân NỮ (làm 05/12/2026)
+- `python3 tools/tao_than_nu.py` đọc `assets/nhan-vat/than.png` (thân nam) -> ghi `than-nu.png` (cùng lưới ô 176x160, cùng neo chân, nên dùng chung đầu/tóc/`dau-neo.json`). **Sửa `than.png` thì phải chạy lại tool này.**
+- Mỗi khung: (1) xoá vải quấn tay (vải trắng/xám/vàng + vạch tối giữa các vòng vải -> da làm mượt, rồi khử đốm); (2) thu mảnh: ép ngang từng hàng, vai ~.9, ngực ~.85, eo ~.72, hông ~.82, chân ~.88, cổ giữ chỗ và chân neo ở x=88 nên đầu/tóc không lệch; (3) áo ngực (dải thân hình thang, khía V, chỉ vàng mép trên) màu `VAI`; (4) váy: quần đổi màu, kéo gấu xuống ~5 px, loe 2 bên, chỉ vàng ở cạp và gấu.
+- Khung xoay/nằm (`SKIP_SQUEEZE`: hàng 7 cột 1-4, hàng 6 cột 3-4) chỉ đổi màu váy + xoá vải, không ép dáng, không áo ngực (phần thân bị đầu/tóc che gần hết).
+- Game: nút **Thân** (phím U) đổi nam/nữ, nhớ bằng localStorage `than`. `BODIES` và `setBody` trong `game.js`, cạnh `HAIRS`/`HEADS`.
+- Hạn chế đã biết: thân vẫn là hình cơ bắp của bản nam đã ép lại, tay còn hơi dày và hơi lốm đốm; áo ngực nhiều khung bị cằm/tóc che một phần. Muốn đẹp hơn thì thay bằng ảnh AI vẽ thân nữ rồi cắt như thân nam (xem tools/cat_nhan_vat.py).
+- Chưa có: màu áo/váy chọn được (hiện hằng `VAI`, `VANG` trong tool), bộ đầu/tóc riêng cho nữ.
+
 ## Bụi chân (05/12/2026)
 - `assets/bui-chay.png` (4 khung), mục "Bụi chân" trong `game.js`: `puff()` tạo đám bụi. Chạy: mỗi lần chạm đất (2 lần/vòng chạy); lăn: 3 cụm lúc đạp đất, vệt mỗi 0,07s, 1 cụm lúc bật dậy. Đứng, đỡ hoặc bị vật chặn thì không có bụi. Chỉnh cỡ ở tham số `size` của từng lời gọi.
 

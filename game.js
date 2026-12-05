@@ -536,6 +536,19 @@
     if (headImgs[id]) { pl.head = headImgs[id]; return Promise.resolve(); }
     return loadImg('nhan-vat/dau-' + id + '.png').then(im => { headImgs[id] = im; if (HEADS[headI][0] === id) pl.head = im; }).catch(console.error);
   }
+  // Thân: 0 = nam (than.png), 1 = nữ (than-nu.png, tạo bởi tools/tao_than_nu.py: mảnh mai, áo ngực + váy, không vải quấn tay). Nút "Thân" hoặc phím U.
+  const BODIES = [['than', 'Thân nam'], ['than-nu', 'Thân nữ']], bodyImgs = {};
+  let bodyI = 0;
+  try { const v = parseInt(localStorage.getItem('than') || '0', 10); if (v >= 0 && v < BODIES.length) bodyI = v; } catch (e) {}
+  function setBody(i, quiet) {
+    bodyI = (i + BODIES.length) % BODIES.length;
+    if (!quiet) { hairNote = 1.6; noteTxt = BODIES[bodyI][1]; }
+    try { localStorage.setItem('than', bodyI); } catch (e) {}
+    const id = BODIES[bodyI][0];
+    if (bodyImgs[id]) { pl.img = bodyImgs[id]; return Promise.resolve(); }
+    return loadImg('nhan-vat/' + id + '.png').then(im => { bodyImgs[id] = im; if (BODIES[bodyI][0] === id) pl.img = im; }).catch(console.error);
+  }
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'u' && !e.repeat) setBody(bodyI + 1); });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'y' && !e.repeat) setHead(headI + 1); });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 't' && !e.repeat) setHair(hairI + 1); });
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
@@ -650,13 +663,13 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, hair: { x: W - 48, y: 48, r: 26, t: 'Tóc' }, head: { x: W - 48, y: 108, r: 26, t: 'Đầu' } };
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, hair: { x: W - 48, y: 48, r: 26, t: 'Tóc' }, head: { x: W - 48, y: 108, r: 26, t: 'Đầu' }, body: { x: W - 48, y: 168, r: 26, t: 'Thân' } };
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hair') setHair(hairI + 1); else if (k === 'head') setHead(headI + 1); else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hair') setHair(hairI + 1); else if (k === 'head') setHead(headI + 1); else if (k === 'body') setBody(bodyI + 1); else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -888,7 +901,7 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      pl.img = plImg; setHead(headI, true); setHair(hairI, true);                                         // sheet đã tách nền và dịu màu sẵn
+      bodyImgs.than = plImg; pl.img = plImg; setBody(bodyI, true); setHead(headI, true); setHair(hairI, true);                                         // sheet đã tách nền và dịu màu sẵn
       for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
