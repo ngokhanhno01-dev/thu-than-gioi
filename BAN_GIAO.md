@@ -1,9 +1,9 @@
-# BÀN GIAO (cập nhật 05/12/2026, sau bước 4)
+# BÀN GIAO (cập nhật 05/12/2026, nhân vật dùng lại ảnh AI)
 
 ## Quy ước làm việc
 - Làm lại từ đầu trên nhánh `the-gioi-mo`. Chỉ lấy code/luật/chỉ số cũ từ `main` khi thật cần.
 - Sửa cái mới thì **bỏ cái cũ**, không giữ file cũ cho rối.
-- Nhân vật: **vẽ lại bằng pixel art kiểu Tiny RPG** (05/12/2026), do `tools/tao_nhan_vat.py` sinh ra `assets/nhan-vat/troc-pixel.png`. `troc.png`/`goc.png` (ảnh AI cũ) không còn dùng trong game, chỉ để tham khảo thiết kế.
+- Nhân vật: **cắt từ ảnh AI của người dùng** (`troc.png` + `troc-chay.jpg`) bằng `tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png`. Bản vẽ bằng code (`tao_nhan_vat.py`, `troc-pixel*.png`) đã xoá.
 - Nhân vật **không còn trước/sau**: chỉ còn hướng ngang (lật gương cho trái/phải).
 - Nút điều khiển: cần trái; phải gồm **Đánh, Lăn, Đỡ** (+ Kỹ năng theo THIET_KE.md).
 - Ảnh trong `assets/` là bảng cần cắt, không dùng nguyên tấm.
@@ -48,22 +48,21 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 - Tên/vai trò/dấu "!" vẽ cỡ cố định theo màn hình (`drawNpcTags`), không phình theo zoom.
 - Chưa có: va chạm với NPC, bấm vào NPC để nói chuyện/nhận nhiệm vụ (làm cùng bước 4 khi có nhân vật).
 
-## Nhân vật trọc pixel + Đánh/Lăn/Đỡ (bước 4, làm lại 05/12/2026)
-- **Vì sao làm lại:** bản cũ ghép từ ảnh AI nên lem viền, bảng "Chạy" không có bước luân phiên (phải dựng bằng code `buildWalk`). Đã **bỏ hẳn** `buildWalk`, `PL_IDLE`, `WALK_*` khỏi `game.js`.
-- **Tỉ lệ theo ảnh mẫu của người dùng (05/12/2026, lần chỉnh 2):** đầu to dạng elip (~60% chiều cao), mặt nhỏ nằm thấp bên phải (1 mắt, 1 nét miệng, tai tối bên trái), thân hẹp, quần đùi xám, cẳng tay quấn băng có sọc, chân ngắn và **thẳng khi đứng** (`ll=2.1`; khi chạy/đánh `ll` dài hơn để bước). Không cắt ảnh mẫu trực tiếp vì ảnh AI mờ, dính viền hồng, không ghép được vào các hoạt ảnh; đã vẽ lại pixel đúng tỉ lệ đó.
-- **Sprite:** `python3 tools/tao_nhan_vat.py` vẽ nhân vật bằng code (khung xương + IK, viền, 3 tông sáng/tối) -> `assets/nhan-vat/troc-pixel.png` (384x512, ô 64x64, quay mặt PHẢI, trái = lật gương) và `troc-pixel-xem.png` (ảnh xem trước, không dùng trong game). Muốn sửa dáng/màu/khung: sửa các hàm `idle/run/atk1/atk2/roll/guard/hurt/death` hoặc bảng màu trong tool rồi chạy lại.
-- **Hàng trong sheet:** 0 idle (4), 1 run (6), 2 atk1 đấm thẳng (5), 3 atk2 đấm chéo tay sau (5), 4 roll (6), 5 guard (3), 6 hurt (3), 7 death (6). Khai báo ở `ANIM` trong `game.js` ([hàng, số khung, khung/giây, lặp]). Neo trong ô: giữa chân x=32, đáy chân y=57 (`PX`). Đã đo: đứng yên thì chân không nhích; đáy chân luôn y=57.
-- **Vẽ pixel sắc:** `imageSmoothingEnabled=false` chỉ khi vẽ nhân vật (`drawPlayer`); sprite đã dịu sẵn nên không qua `keyOut`/`MUTE`. Tỉ lệ `PL_SC = 3.6` (cao ~120 px thế giới), `PL_SPEED = 200`, chạy 14 khung/giây để bước chân khớp tốc độ đi.
-- **Điều khiển:** cần trái/WASD đi. Nút phải: **Đánh** (to), **Lăn**, **Đỡ** (giữ). Phím: J/Space đánh, K/Shift lăn, L giữ đỡ. Phím thử: H bị thương, X chết, R hồi (chưa có kẻ địch).
+## Nhân vật trọc + Đánh/Lăn/Đỡ (bước 4)
+- **Sprite:** `python3 tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png` (ô 176x144, quay mặt PHẢI, trái = lật gương; neo hông x=88, đáy chân y=136). Tool tách nền hồng, khử viền, dịu màu.
+- **Hàng:** 0 idle (1 khung, thở bằng code), 1 run (6), 2 atk1 (4), 3 atk2 (4), 4 guard (3), 5 hurt (4), 6 death (5). Khai báo ở `ANIM` trong `game.js`, `PL_SC = 1.1`.
+- **Chạy:** hàng chạy trong `troc.png` hỏng (chân xoạc), thay bằng `troc-chay.jpg`. Đầu lấy từ khung đứng nên không giật. Thứ tự: khung ảnh 4 (chân gần vươn) -> 1 (chạm đất) -> khung ghép lướt chân -> 2 (chân xa chạm đất) -> 5 (đạp) -> khung ghép lướt chân. Khung 3 trùng 1, khung 6 tô sai màu chân nên bỏ. 2 khung lướt chân do tool ghép (1 chân trụ + 1 chân co + quần vẽ lại); nếu người dùng gửi khung vẽ thật thì thay.
+- **Thở:** dưới bụng (`PL_BELLY`) đứng im, trên bụng co giãn như NPC.
+- **Lăn:** ảnh không có hàng lăn, xoay khung co người 1 vòng bằng code.
 - **Đánh:** 2 đòn nối (atk1 -> atk2 nếu bấm lại trong 0,3s sau đòn 1), mỗi đòn ~0,31s, lao tới theo hướng cần (hoặc hướng đang quay). Bấm lúc đang đánh/lăn thì lệnh được nhớ 0,4s.
 - **Lăn:** 0,34s, ~250 px (~2,5 thân người), nhanh rồi chậm dần, miễn sát thương 0,2s giữa lúc lăn (`pl.invuln`, nhân vật mờ nhẹ), hồi 1,5s (vòng tối trên nút), lăn theo hướng cần, không đẩy cần thì **lăn lùi** (giữ mặt, quay ngược). Bấm sớm khi sắp hết hồi (<=0,4s) thì được nhớ lệnh. Lăn cắt được đòn đánh/đỡ.
 - **Đỡ:** giữ nút, đi chậm còn 45% (`GUARD_SLOW`). Chưa có sát thương nên chưa có hiệu ứng chặn thật.
 - **Va chạm:** như trước (bục trung tâm, tường trừ 4 cửa, vật lớn + NPC). `tryMove` đi từng đoạn 10 px nên lăn nhanh không xuyên tường.
-- **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 3 của atk1/atk2).
+- **Chưa có:** trang bị (xem dưới), tương tác với NPC, nút Kỹ năng, kẻ địch (nên chưa có hit-box/sát thương thật; khung ra đòn là khung 4 của atk1, khung 3 của atk2).
 
 ## Trang bị (để ráp vào nhân vật, bước 4)
-`toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là bảng ảnh AI cũ, **không khớp** sprite pixel mới. Cách làm tiếp: vẽ trang bị thành lớp trong `tools/tao_nhan_vat.py` (dùng cùng khớp xương: đầu, thân, tay, chân) để mọi hành động tự ăn khớp, thay vì ráp ảnh rời.
+`toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` là bảng ảnh AI cũ, **không khớp** sprite pixel mới. Cách làm tiếp: chưa chốt cách làm với sprite cắt từ ảnh (hỏi người dùng trước).
 
 ## Việc dọn còn lại (đợi bước 4)
-- `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng); nên xoá khi chốt hướng trang bị mới. `assets/nhan-vat/troc.png`, `goc.png` cũng chỉ còn để tham khảo.
+- `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng); nên xoá khi chốt hướng trang bị mới. `assets/nhan-vat/goc.png` chỉ còn để tham khảo.
 - `assets/bui-chay.png`, `assets/nen-dong-co.png`, `assets/vat-dong-co.png` chưa dùng (để dành cho vùng đồng cỏ).

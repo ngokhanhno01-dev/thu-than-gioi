@@ -495,12 +495,13 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (pixel art do tools/tao_nhan_vat.py vẽ -> assets/nhan-vat/troc-pixel.png) =====
-  // Sprite sheet: ô 64x64, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
-  // Neo: giữa bàn chân x = 32, đáy chân y = 57 -> đứng yên không nhích ngang, chân luôn chạm đất.
-  const PX = { cell: 64, ax: 32, ay: 57 };
-  const ANIM = { idle: [0, 4, 4, 1], run: [1, 6, 14, 1], atk1: [2, 5, 16, 0], atk2: [3, 5, 16, 0], roll: [4, 6, 0, 0], guard: [5, 3, 10, 0], hurt: [6, 3, 10, 0], death: [7, 6, 7, 0] }; // [hàng, số khung, khung/giây, lặp]
-  const PL_SC = 3.6, PL_SPEED = 200, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
+  // ===== Nhân vật (cắt từ ảnh AI bằng tools/cat_nhan_vat.py -> assets/nhan-vat/troc-sheet.png) =====
+  // Sprite sheet: ô 176x144, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
+  // Neo: hông x = 88, đáy chân y = 136.
+  const PX = { cw: 176, ch: 144, ax: 88, ay: 136 };
+  const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 12, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0] }; // [hàng, số khung, khung/giây, lặp]
+  const PL_BELLY = 45, PL_H = 112;                            // đường bụng (px trên đáy chân) và chiều cao hình đứng, cho nhịp thở
+  const PL_SC = 1.1,  PL_SPEED = 200, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
@@ -645,22 +646,40 @@
   }
   function plFrame() {                                        // [hàng, khung] đang hiển thị
     const a = pl.act;
-    if (a === 'roll') { const n = ANIM.roll[1], i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [ANIM.roll[0], pl.rback ? n - 1 - i : i]; }
+    if (a === 'roll') return [ANIM.guard[0], 2];              // ảnh không có hàng lăn: xoay khung co người
     if (a) { const m = ANIM[a]; return [m[0], Math.min(m[1] - 1, Math.floor(pl.at * m[2]))]; }
     const m = pl.moving ? ANIM.run : ANIM.idle;
     return [m[0], Math.floor(pl.t * m[2]) % m[1]];
   }
   function drawPlayer() {
     if (!pl.img) return;
-    const [row, fi] = plFrame(), C = PX.cell;
+    const [row, fi] = plFrame(), { cw, ch, ax, ay } = PX, S = PL_SC;
+    const sx = fi * cw, sy = row * ch;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 34 : 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, pl.act === 'death' ? 40 : 24, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.face < 0) ctx.scale(-1, 1);
-    ctx.imageSmoothingEnabled = false;                        // giữ pixel sắc nét
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    ctx.drawImage(pl.img, fi * C, row * C, C, C, -PX.ax * PL_SC, -PX.ay * PL_SC, C * PL_SC, C * PL_SC);
-    ctx.restore(); ctx.imageSmoothingEnabled = true;
+    if (pl.act === 'roll') {                                  // lăn: co người, xoay 1 vòng quanh thân
+      const p = Math.min(1, pl.at / ROLL_T), mid = PL_H * 0.45;
+      ctx.translate(0, -mid * S);
+      ctx.rotate(p * Math.PI * 2 * (pl.rback ? -1 : 1));
+      const k = 1 - 0.22 * Math.sin(p * Math.PI);
+      ctx.scale(k, k);
+      ctx.drawImage(pl.img, sx, sy, cw, ch, -ax * S, -(ay - mid) * S, cw * S, ch * S);
+    } else if (!pl.act && !pl.moving) {                       // thở: dưới bụng đứng im, trên bụng co giãn nhẹ
+      const cut = ay - PL_BELLY, k = 1 + BREATH_AMP * Math.sin(pl.t * 2 * Math.PI / BREATH_T);
+      ctx.drawImage(pl.img, sx, sy + cut, cw, ch - cut, -ax * S, -PL_BELLY * S, cw * S, (ch - cut) * S);
+      ctx.drawImage(pl.img, sx, sy, cw, cut + 1, -ax * S, -(PL_BELLY + cut * k) * S, cw * S, (cut * k + 1) * S);
+    } else {
+      ctx.drawImage(pl.img, sx, sy, cw, ch, -ax * S, -ay * S, cw * S, ch * S);
+    }
+    ctx.restore();
+    if (pl.act === 'guard') {                                 // vệt chắn trước mặt
+      ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
+      const c = pl.face > 0 ? 0 : Math.PI;
+      ctx.beginPath(); ctx.arc(pl.x + pl.face * 30, pl.y - 38, 24, c - 0.9, c + 0.9); ctx.stroke();
+    }
   }
 
   // ===== Vẽ =====
@@ -770,7 +789,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc-pixel.png')])
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('nhan-vat/troc-sheet.png')])
     .then(([nen, diem, v1, v2, npcImg, plImg]) => {
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
@@ -793,7 +812,7 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      pl.img = plImg;                                         // sprite pixel đã dịu sẵn, không qua keyOut/MUTE
+      pl.img = plImg;                                         // sheet đã tách nền và dịu màu sẵn
       for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
