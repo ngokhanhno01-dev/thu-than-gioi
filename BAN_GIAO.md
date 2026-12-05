@@ -35,10 +35,18 @@
 5. Đứng yên mà nhân vật nhích qua trái/phải.
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
+## KẾT QUẢ BƯỚC C1 (05/12/2026)
+- Người dùng nhờ ChatGPT vẽ; ảnh "thân trần" bị chặn nên chọn **thân mặc đồ da thô sơ + quấn chân** (đầu trọc, mắt to, pixel art, nền **xanh lá** chứ không hồng). Ảnh gốc `assets/nhan-vat/goc-than.png` có 2 hình: trái = **NAM** (áo da vắt 1 vai), phải = **NỮ** (áo yếm). **Người dùng chốt: 2 thân (nam, nữ)** thay vì 1 thân chung.
+- `tools/tach_than_c1.py` tách nền xanh (khử viền), cắt, thu nhỏ còn 128 px cao, ra `assets/nhan-vat/than-nam.png`, `than-nu.png` (ô 74x132, neo giữa thân x=37, đáy chân y=130).
+- Thân **đã mặc sẵn đồ da**, không xoá được bằng code: đồ/giáp sau này phải **che kín** bộ này (xem C5/C7).
+- Hình đang quay **hơi chéo 3/4 sang phải**, chưa nhìn ngang hẳn; lật gương cho hướng trái. Nếu khi chạy thấy lạ thì nhờ AI vẽ lại nhìn ngang ở C2.
+- Trong `game.js`: hằng `SIZES = [0.4, 0.5, 0.6]` (mặc định 0,5 => cao ~64 px thế giới, `sizeI = 1`), `SPR` (neo), `muteImg` hạ màu theo `MUTE.vat`. **Nút tạm Thân (phím U) và Cỡ (phím I)** ở góc phải trên để người dùng chọn nam/nữ và cỡ, nhớ bằng localStorage. Nút tạm này bỏ/đổi khi có màn tạo nhân vật (C8). Hoạt hình tạm: đứng nhún nhẹ, chạy nảy, lăn xoay cả thân, chết nằm ngang, đánh có vệt chém. Chờ C2 làm khung thật.
+- Cỡ NPC: ~130 px thế giới (cao gấp đôi nhân vật). Nếu người dùng muốn nhân vật cao hơn thì tăng `sizeI`/`SIZES`.
+
 ## CÁC BƯỚC LÀM LẠI NHÂN VẬT (làm tuần tự, mỗi bước người dùng duyệt)
 **Bước C0. Dọn nhân vật cũ. ✅ XONG 05/12/2026 (chờ duyệt).** Xoá hệ nhân vật cũ (xem "Việc dọn" cuối file). Game vẫn chạy bản xem map, nhân vật tạm là hình tròn đơn giản để test đi lại và va chạm. *Xong khi:* game mở được, không lỗi, không còn file nhân vật cũ.
 
-**Bước C1. Chốt thân trần chibi (1 khung đứng).** Người dùng nhờ AI vẽ 1 hình thân trần chibi: đầu to, thân đơn giản, nhìn ngang quay mặt phải, nền hồng #FF00FF, nét viền đen dày, màu dịu. Mình đặt thử vào game ở zoom 0,5 và 1,0, so với NPC (NPC cao ~120-130 px, nhân vật phải nhỏ hơn NPC; dự kiến cao ~64 px thế giới, chốt ở bước này). *Xong khi:* người dùng ưng cỡ, tỉ lệ, nét.
+**Bước C1. Chốt thân trần chibi (1 khung đứng). ✅ LÀM XONG 05/12/2026 (chờ duyệt cỡ).** Người dùng nhờ AI vẽ 1 hình thân trần chibi: đầu to, thân đơn giản, nhìn ngang quay mặt phải, nền hồng #FF00FF, nét viền đen dày, màu dịu. Mình đặt thử vào game ở zoom 0,5 và 1,0, so với NPC (NPC cao ~120-130 px, nhân vật phải nhỏ hơn NPC; dự kiến cao ~64 px thế giới, chốt ở bước này). *Xong khi:* người dùng ưng cỡ, tỉ lệ, nét.
 
 **Bước C2. Bộ hoạt hình thân (lưới khung chung).** Chốt số khung tối thiểu: idle 2, run 8, atk 3-4 (thân nhún), guard 2, hurt 2, death 3, roll 4. Người dùng nhờ AI vẽ theo từng nhóm nhỏ, không gộp một ảnh lớn. Viết `tools/cat_than.py` cắt thành `assets/nhan-vat/than.png` (ô đều, neo hông ở giữa, neo đáy chân cố định), tạo luôn **bảng mẫu lưới trống** `assets/nhan-vat/mau-luoi.png` có đánh số ô để làm khuôn cho mọi lớp đồ sau này. *Xong khi:* đi/chạy/lăn/đánh/đỡ trong game mượt, chân đứng im khi đứng, không nhích.
 
@@ -60,7 +68,7 @@
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn. Tường bao liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật.
-4. **Làm lại nhân vật theo hướng chibi** ← **Bước C0 XONG (05/12/2026), chờ người dùng duyệt; tiếp theo là Bước C1.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
+4. **Làm lại nhân vật theo hướng chibi** ← **Bước C0 XONG và được duyệt. Bước C1 làm xong 05/12/2026, chờ người dùng duyệt cỡ/tỉ lệ/nét; tiếp theo là Bước C2.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).

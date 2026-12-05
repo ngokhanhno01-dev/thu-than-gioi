@@ -495,9 +495,29 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật tạm (Bước C0): hình tròn đơn giản để thử đi lại, va chạm, đánh/lăn/đỡ. Thân chibi làm ở C1-C2. =====
-  const PL_SC = 0.74, PL_SPEED = 200, PL_R = 10;               // tốc độ (px thế giới/giây), bán kính chân để va chạm
-  const PL_BODY_R = 15;                                       // bán kính hình tròn tạm khi vẽ
+  // ===== Nhân vật (Bước C1): 1 khung thân chibi đứng, nam/nữ (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/tach_than_c1.py) =====
+  // Ô 74x132, quay mặt PHẢI (quay trái = lật gương). Neo: giữa thân x = 37, đáy chân y = 130. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ để chốt.
+  const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const PL_BODY_R = 16;                                       // bán kính vệt chém
+  const SPR = { ax: 37, ay: 130 };
+  const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao ~64 px thế giới
+  let bodyI = 0, sizeI = 1;
+  const bodySprites = [];
+  try { bodyI = parseInt(localStorage.getItem('than') || '0', 10) % 2; sizeI = Math.min(2, Math.max(0, parseInt(localStorage.getItem('co') || '1', 10))); } catch (e) {}
+  const saveLook = () => { try { localStorage.setItem('than', bodyI); localStorage.setItem('co', sizeI); } catch (e) {} };
+  const nextBody = () => { bodyI = (bodyI + 1) % 2; saveLook(); };
+  const nextSize = () => { sizeI = (sizeI + 1) % SIZES.length; saveLook(); };
+  addEventListener('keydown', e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k === 'u') nextBody(); else if (k === 'i') nextSize(); });
+  function muteImg(img, m) {                                  // hạ màu cho dịu, giữ nguyên độ trong suốt
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height), p = id.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i], gg = p[i + 1], b = p[i + 2], l = 0.299 * r + 0.587 * gg + 0.114 * b;
+      p[i] = (l + (r - l) * m[0]) * m[1]; p[i + 1] = (l + (gg - l) * m[0]) * m[1]; p[i + 2] = (l + (b - l) * m[0]) * m[1];
+    }
+    g.putImageData(id, 0, 0); return c;
+  }
   const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
   const RUN_FPS = 14, FOOT_FRAMES = 3;                        // nhịp chạy cũ (14 khung/giây, chạm đất mỗi 3 khung) để tung bụi; chỉnh lại ở C2
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
@@ -619,13 +639,13 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' } };
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] } };
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -690,33 +710,33 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  function drawPlayer() {                                     // nhân vật tạm: hình tròn + chấm chỉ hướng mặt
-    const a = pl.act, R = PL_BODY_R, dead = a === 'death';
+  function drawPlayer() {
+    const a = pl.act, spr = bodySprites[bodyI], S = SIZES[sizeI], dead = a === 'death';
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, dead ? 22 : 14, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * S / 0.5 * 0.8, 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (!spr) return;
+    ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    let cy = pl.y - R - 2, rx = R, ry = R;
-    if (a === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ry = R * 0.8; rx = R * 0.9; cy = pl.y - ry - 2 + Math.sin(p * Math.PI) * -3; }
-    else if (dead) { rx = R * 1.3; ry = R * 0.45; cy = pl.y - ry - 2; }
-    else if (a === 'guard') { ry = R * 0.92; cy = pl.y - ry - 2; }
-    else if (!a && !pl.moving) ry = R * (1 + 0.03 * Math.sin(pl.t * 2 * Math.PI / BREATH_T));
-    else if (pl.moving && !a) cy -= Math.abs(Math.sin(pl.t * 14)) * 3;   // nảy nhẹ khi chạy
-    ctx.fillStyle = a === 'hurt' ? '#c98a7a' : '#c9b98a'; ctx.strokeStyle = '#2a2418'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(pl.x, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (!dead) {                                              // mắt: chấm nhìn về hướng mặt
-      ctx.fillStyle = '#2a2418'; ctx.beginPath(); ctx.arc(pl.x + pl.face * R * 0.45, cy - ry * 0.15, 2.6, 0, Math.PI * 2); ctx.fill();
-    }
-    if (a === 'atk1' || a === 'atk2') {                         // vệt chém theo hướng đánh
-      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p);
-      ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(pl.x, cy, R + 12, ang - 0.4, ang + 0.4); ctx.stroke();
-    }
+    const hh = spr.height * S;
+    let by = 0;
+    if (pl.moving && !a) by = -Math.abs(Math.sin(pl.t * 14)) * 3;           // nảy nhẹ khi chạy (tạm, chỉnh ở C2)
+    else if (!a) by = 0;
+    if (pl.face < 0) ctx.scale(-1, 1);
+    if (a === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
+    else if (dead) { ctx.translate(0, -hh * 0.1); ctx.rotate(Math.PI / 2); }
+    else if (!a && !pl.moving) { const k = 1 + 0.02 * Math.sin(pl.t * 2 * Math.PI / BREATH_T); ctx.scale(1, k); }   // thở tạm: nhún cả thân, chốt ở C2
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(spr, -SPR.ax * S, -SPR.ay * S + by, spr.width * S, spr.height * S);
     ctx.restore();
+    if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh
+      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.4;
+      ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pl.x, cy, PL_BODY_R + 22, ang - 0.4, ang + 0.4); ctx.stroke();
+    }
     if (a === 'guard') {                                      // vệt chắn trước mặt
       ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
       const c = pl.face > 0 ? 0 : Math.PI;
-      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - 26, 16, c - 0.9, c + 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - hh * 0.4, 16, c - 0.9, c + 0.9); ctx.stroke();
     }
   }
 
@@ -827,8 +847,9 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/than-nam.png'), loadImg('nhan-vat/than-nu.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nam, nu]) => {
+      bodySprites.push(muteImg(nam, MUTE.vat), muteImg(nu, MUTE.vat));
       dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
