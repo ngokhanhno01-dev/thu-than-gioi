@@ -342,6 +342,21 @@
     put(1, R1.lua, 25, 29, 0.3); put(1, R1.ghe2, 25, 27.2, 0.26); put(1, R1.ghe1, 25, 31.2, 0.26);
   })();
 
+  // ===== NPC đứng yên (npc-dan-lang.png: lấy cột trái, mỗi người 1 khung) =====
+  // [tên, vai trò, khung cắt [x,y,rộng,cao], toạ độ ô (chân), tỉ lệ, vị trí bụng (0..1 tính từ đỉnh), màu dấu "!" nhiệm vụ]
+  const NPCS = [
+    // Trưởng làng: đứng trước bảng tin khu công cộng (nhiệm vụ chính)
+    { name: 'Trưởng làng', role: 'Nhiệm vụ chính', r: [141, 32, 267, 334], tx: 11.8, ty: 22.6, sc: 0.36, belly: 0.74, ph: 0.0, mark: '#e3b73c' },
+    // Thợ rèn: đứng trước đe/lò rèn khu lò rèn
+    { name: 'Thợ rèn', role: '', r: [119, 395, 297, 351], tx: -15.0, ty: -20.4, sc: 0.36, belly: 0.70, ph: 1.3, mark: null },
+    // Thương nhân: đứng trước quầy sạp khu chợ
+    { name: 'Thương nhân', role: '', r: [158, 780, 234, 342], tx: 26.0, ty: -21.3, sc: 0.36, belly: 0.66, ph: 2.1, mark: null },
+    // Ly Ly: đứng cạnh giếng khu công cộng (nhiệm vụ hằng ngày)
+    { name: 'Ly Ly', role: 'Nhiệm vụ hằng ngày', r: [178, 1139, 209, 363], tx: 13.6, ty: 14.2, sc: 0.36, belly: 0.74, ph: 3.4, mark: '#5db4e6' }
+  ];
+  for (const n of NPCS) place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]); // giữ chỗ, vật nhỏ không rải đè
+  const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
+
   // Rải vật nhỏ ngẫu nhiên (cố định theo hạt giống) trong chỗ trống: bụi, đá, gốc cây, xương, bình, cỏ khô
   (function scatter() {
     const props = [[R2.bui1, 0.7], [R2.bui2, 0.75], [R2.bui3, 0.7], [R2.bui4, 0.7], [R2.da1, 0.55], [R2.da2, 0.55], [R2.da3, 0.55],
@@ -419,6 +434,7 @@
     }
     return out;
   }
+  const npcs = []; // NPC đã nạp: { n, img }
   const objs = []; // { sheet(canvas), sx, sy, sw, sh, x, y, w, h } đã xếp theo y (xa -> gần)
 
   // ===== Camera & zoom =====
@@ -502,7 +518,38 @@
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
         ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
       }
+      if (o.npc) { drawNpc(o); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
+    }
+    drawNpcTags(left, top, right, bottom);
+  }
+  // NPC thở: từ bụng xuống chân nằm im; từ bụng lên co giãn quanh điểm bụng (không cắt sprite, không nhích ngang)
+  function drawNpc(o) {
+    const n = o.npc, bs = Math.round(o.sh * n.belly), sc = n.sc;
+    const k = 1 + BREATH_AMP * Math.sin(performance.now() / 1000 * 2 * Math.PI / BREATH_T + n.ph);
+    const x0 = o.x - o.w / 2, yb = o.y - (o.sh - bs) * sc;             // yb = đường bụng trên màn hình (cố định)
+    ctx.drawImage(o.img, o.sx, o.sy + bs, o.sw, o.sh - bs, x0, yb, o.w, (o.sh - bs) * sc);
+    const uh = bs * sc * k, uw = o.w * (1 + (k - 1) * 0.5);            // phần trên: cao theo k, rộng nở nhẹ quanh trục giữa
+    ctx.drawImage(o.img, o.sx, o.sy, o.sw, bs + 1, o.x - uw / 2, yb - uh, uw, uh + sc);
+  }
+  // tên + dấu "!" nhiệm vụ trên đầu NPC (cỡ chữ cố định theo màn hình, không phụ thuộc zoom)
+  function drawNpcTags(left, top, right, bottom) {
+    const s = cam.zoom, t = performance.now() / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const o of npcs) {
+      if (o.x < left - 100 || o.x > right + 100 || o.y < top || o.y - o.h > bottom + 100) continue;
+      const n = o.npc, sx = (o.x - left) * s, sy = (o.y - o.h - top) * s - 8;
+      let y = sy;
+      if (n.role) { ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
+      ctx.font = 'bold 13px sans-serif'; const nw = ctx.measureText(n.name).width + 12;
+      ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.fillRect(sx - nw / 2, y - 9, nw, 18); ctx.fillStyle = '#f3ecd6'; ctx.fillText(n.name, sx, y); y -= 22;
+      if (n.mark) { // dấu "!" nảy nhẹ
+        const by = y - 4 + Math.sin(t * 3 + n.ph) * 2;
+        ctx.fillStyle = n.mark; ctx.beginPath(); ctx.arc(sx, by, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(30,24,10,0.8)'; ctx.stroke();
+        ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#2a2010'; ctx.fillText('!', sx, by + 1);
+      }
     }
   }
   let fps = 0, fpsN = 0, fpsT = 0;
@@ -512,7 +559,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Quảng trường + tường + 4 cổng | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
+    ctx.fillText('Quảng trường + tường + 4 cổng + NPC | zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | kéo: đi, 2 ngón/cuộn: zoom', 10, 8);
   }
 
   // ===== Vòng lặp =====
@@ -534,8 +581,8 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png')])
-    .then(([nen, diem, v1, v2]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png')])
+    .then(([nen, diem, v1, v2, npcImg]) => {
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
       const center = keyOut(diem, MUTE.diemNhan);
@@ -552,6 +599,11 @@
         objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
       }
       objs.push(...buildWalls(sheets[2]));
+      const npcSheet = keyOut(npcImg, MUTE.vat, false);
+      for (const n of NPCS) {
+        const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
+        objs.push(o); npcs.push(o);
+      }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
       requestAnimationFrame(loop);
