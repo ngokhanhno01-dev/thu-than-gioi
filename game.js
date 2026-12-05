@@ -499,7 +499,7 @@
   // Sprite sheet: ô 176x144, mỗi hàng 1 hành động, gốc quay mặt PHẢI (quay trái = lật gương).
   // Neo: hông x = 88, đáy chân y = 136.
   const PX = { cw: 176, ch: 144, ax: 88, ay: 136 };
-  const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 12, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0] }; // [hàng, số khung, khung/giây, lặp]
+  const ANIM = { idle: [0, 1, 1, 1], run: [1, 6, 12, 1], atk1: [2, 4, 13, 0], atk2: [3, 4, 13, 0], guard: [4, 3, 10, 0], hurt: [5, 4, 13, 0], death: [6, 5, 6, 0], roll: [7, 6, 0, 0] }; // [hàng, số khung, khung/giây, lặp]
   const PL_BELLY = 45, PL_H = 112;                            // đường bụng (px trên đáy chân) và chiều cao hình đứng, cho nhịp thở
   const PL_SC = 1.1,  PL_SPEED = 200, PL_R = 13;               // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
@@ -646,7 +646,7 @@
   }
   function plFrame() {                                        // [hàng, khung] đang hiển thị
     const a = pl.act;
-    if (a === 'roll') return [ANIM.guard[0], 2];              // ảnh không có hàng lăn: xoay khung co người
+    if (a === 'roll') { const n = ANIM.roll[1], i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [ANIM.roll[0], pl.rback ? n - 1 - i : i]; }
     if (a) { const m = ANIM[a]; return [m[0], Math.min(m[1] - 1, Math.floor(pl.at * m[2]))]; }
     const m = pl.moving ? ANIM.run : ANIM.idle;
     return [m[0], Math.floor(pl.t * m[2]) % m[1]];
@@ -660,14 +660,7 @@
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.face < 0) ctx.scale(-1, 1);
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    if (pl.act === 'roll') {                                  // lăn: co người, xoay 1 vòng quanh thân
-      const p = Math.min(1, pl.at / ROLL_T), mid = PL_H * 0.45;
-      ctx.translate(0, -mid * S);
-      ctx.rotate(p * Math.PI * 2 * (pl.rback ? -1 : 1));
-      const k = 1 - 0.22 * Math.sin(p * Math.PI);
-      ctx.scale(k, k);
-      ctx.drawImage(pl.img, sx, sy, cw, ch, -ax * S, -(ay - mid) * S, cw * S, ch * S);
-    } else if (!pl.act && !pl.moving) {                       // thở: dưới bụng đứng im, trên bụng co giãn nhẹ
+    if (!pl.act && !pl.moving) {                       // thở: dưới bụng đứng im, trên bụng co giãn nhẹ
       const cut = ay - PL_BELLY, k = 1 + BREATH_AMP * Math.sin(pl.t * 2 * Math.PI / BREATH_T);
       ctx.drawImage(pl.img, sx, sy + cut, cw, ch - cut, -ax * S, -PL_BELLY * S, cw * S, (ch - cut) * S);
       ctx.drawImage(pl.img, sx, sy, cw, cut + 1, -ax * S, -(PL_BELLY + cut * k) * S, cw * S, (cut * k + 1) * S);

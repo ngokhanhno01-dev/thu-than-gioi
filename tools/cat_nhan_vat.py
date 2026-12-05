@@ -4,6 +4,7 @@
 Chạy: python3 tools/cat_nhan_vat.py   (cần pillow, numpy, scipy)
 Vào:  assets/nhan-vat/troc.png       (các động tác; hàng CHẠY trong ảnh này hỏng, không dùng)
       assets/nhan-vat/troc-chay.jpg  (6 khung chạy mới; dùng thân + tay + chân)
+      assets/nhan-vat/troc-lan.png   (6 khung lăn)
 Ra:   assets/nhan-vat/troc-sheet.png (ô CW x CH, quay mặt PHẢI; neo: hông x = AX, đáy chân y = AY)
 """
 import os
@@ -171,6 +172,37 @@ def run_frames(sheet, head):
         out.append(Image.fromarray(a))
     return out
 
+# ---------------------------------------------------------------- khung lăn
+def roll_frames(ref):
+    img = key(os.path.join(ROOT, 'troc-lan.png'))
+    F = [None] + blobs(img, 0, 510, 0, img.shape[1], 3) + blobs(img, 510, img.shape[0], 0, img.shape[1], 3)
+    SC = .267                                           # cùng cỡ đầu với khung đứng
+    out = []
+    for i in (1, 2, 4, 3, 5, 6):                        # lấy đà -> chúi -> chống tay hất chân -> ngửa -> cuộn -> bật dậy
+        c = F[i].copy()
+        rgb = c[..., :3].astype(int)
+        white = (c[..., 3] > 0) & (rgb[..., 0] > 240) & (rgb[..., 1] > 222) & (rgb[..., 2] > 195)
+        if i in (1, 2, 5, 6):                           # bỏ đốm bóng trên đầu (các động tác khác không có)
+            lab, k = ndimage.label(white)
+            top = min(range(1, k + 1), key=lambda j: np.where(lab == j)[0].min() if (lab == j).sum() > 60 else 10**6)
+            spot = ndimage.binary_dilation(lab == top, iterations=5) & (c[..., 3] > 0) & (rgb[..., 0] > 225)
+            skin = (c[..., 3] > 0) & (rgb[..., 0] > 230) & (rgb[..., 1] > 170) & (rgb[..., 1] < 210)
+            c[..., :3][spot] = np.median(rgb[skin], 0)
+        h, w = c.shape[:2]
+        im = Image.fromarray(c).convert('RGBa').resize((round(w * SC), round(h * SC)), Image.BOX).convert('RGBA')
+        a = np.array(im)
+        a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+        out.append(a)
+    skin = lambda a: np.median(a[(a[..., 3] > 0) & (a[..., 0] > 200) & (a[..., 0].astype(int) - a[..., 2] > 50) & (a[..., 1] > 150)][:, :3], 0)
+    k = skin(ref) / skin(np.concatenate([a.reshape(-1, 1, 4) for a in out]))
+    res = []
+    for a in out:
+        f = a.astype(float)
+        m = (f[..., 0] > 120) & (f[..., 0] - f[..., 2] > 30)
+        f[..., :3][m] *= k                               # khớp màu da với khung đứng
+        res.append(cell(np.clip(f, 0, 255).astype(np.uint8), a.shape[1] / 2))
+    return res
+
 def match_skin(frames, ref):
     def med(a):
         a = a.astype(int)
@@ -207,6 +239,7 @@ def main():
         rows.append((name, [cell(c, hip_x(c)) for c in blobs(img, *box, n)]))
     die = blobs(img, 865, 980, 1095, 1536, 5)
     rows.append(('death', [cell(c, hip_x(c) if i < 3 else c.shape[1] / 2) for i, c in enumerate(die)]))
+    rows.append(('roll', roll_frames(base)))
     sheet = Image.new('RGBA', (COLS * CW, len(rows) * CH))
     for r, (name, frames) in enumerate(rows):
         for i, f in enumerate(frames[:COLS]):

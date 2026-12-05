@@ -3,7 +3,7 @@
 ## Quy ước làm việc
 - Làm lại từ đầu trên nhánh `the-gioi-mo`. Chỉ lấy code/luật/chỉ số cũ từ `main` khi thật cần.
 - Sửa cái mới thì **bỏ cái cũ**, không giữ file cũ cho rối.
-- Nhân vật: **cắt từ ảnh AI của người dùng** (`troc.png` + `troc-chay.jpg`) bằng `tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png`. Bản vẽ bằng code (`tao_nhan_vat.py`, `troc-pixel*.png`) đã xoá.
+- Nhân vật: **cắt từ ảnh AI của người dùng** (`troc.png` + `troc-chay.jpg` + `troc-lan.png`) bằng `tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png`. Bản vẽ bằng code (`tao_nhan_vat.py`, `troc-pixel*.png`) đã xoá.
 - Nhân vật **không còn trước/sau**: chỉ còn hướng ngang (lật gương cho trái/phải).
 - Nút điều khiển: cần trái; phải gồm **Đánh, Lăn, Đỡ** (+ Kỹ năng theo THIET_KE.md).
 - Ảnh trong `assets/` là bảng cần cắt, không dùng nguyên tấm.
@@ -50,10 +50,10 @@ Từ bụng xuống chân nằm im; từ bụng lên nhấp nhô nhẹ (co giãn
 
 ## Nhân vật trọc + Đánh/Lăn/Đỡ (bước 4)
 - **Sprite:** `python3 tools/cat_nhan_vat.py` -> `assets/nhan-vat/troc-sheet.png` (ô 176x144, quay mặt PHẢI, trái = lật gương; neo hông x=88, đáy chân y=136). Tool tách nền hồng, khử viền, dịu màu.
-- **Hàng:** 0 idle (1 khung, thở bằng code), 1 run (6), 2 atk1 (4), 3 atk2 (4), 4 guard (3), 5 hurt (4), 6 death (5). Khai báo ở `ANIM` trong `game.js`, `PL_SC = 1.1`.
+- **Hàng:** 0 idle (1 khung, thở bằng code), 1 run (6), 2 atk1 (4), 3 atk2 (4), 4 guard (3), 5 hurt (4), 6 death (5), 7 roll (6). Khai báo ở `ANIM` trong `game.js`, `PL_SC = 1.1`.
 - **Chạy:** hàng chạy trong `troc.png` hỏng (chân xoạc), thay bằng `troc-chay.jpg`. Đầu lấy từ khung đứng nên không giật. Thứ tự: khung ảnh 4 (chân gần vươn) -> 1 (chạm đất) -> khung ghép lướt chân -> 2 (chân xa chạm đất) -> 5 (đạp) -> khung ghép lướt chân. Khung 3 trùng 1, khung 6 tô sai màu chân nên bỏ. 2 khung lướt chân do tool ghép (1 chân trụ + 1 chân co + quần vẽ lại); nếu người dùng gửi khung vẽ thật thì thay.
 - **Thở:** dưới bụng (`PL_BELLY`) đứng im, trên bụng co giãn như NPC.
-- **Lăn:** ảnh không có hàng lăn, xoay khung co người 1 vòng bằng code.
+- **Khung lăn** (`troc-lan.png`, người dùng ưng): thứ tự khung ảnh 1 -> 2 -> 4 -> 3 -> 5 -> 6; lăn lùi chạy ngược.
 - **Đánh:** 2 đòn nối (atk1 -> atk2 nếu bấm lại trong 0,3s sau đòn 1), mỗi đòn ~0,31s, lao tới theo hướng cần (hoặc hướng đang quay). Bấm lúc đang đánh/lăn thì lệnh được nhớ 0,4s.
 - **Lăn:** 0,34s, ~250 px (~2,5 thân người), nhanh rồi chậm dần, miễn sát thương 0,2s giữa lúc lăn (`pl.invuln`, nhân vật mờ nhẹ), hồi 1,5s (vòng tối trên nút), lăn theo hướng cần, không đẩy cần thì **lăn lùi** (giữ mặt, quay ngược). Bấm sớm khi sắp hết hồi (<=0,4s) thì được nhớ lệnh. Lăn cắt được đòn đánh/đỡ.
 - **Đỡ:** giữ nút, đi chậm còn 45% (`GUARD_SLOW`). Chưa có sát thương nên chưa có hiệu ứng chặn thật.
