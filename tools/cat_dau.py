@@ -18,7 +18,7 @@ def load(name):
 T = load('cat_toc'); CW, CH = T.CW, T.CH
 
 HEAD = (0, 7)
-HEAD_SC = .45                     # cỡ đầu mới so với ảnh gốc: sọ ~66 px, bằng đầu trọc cũ
+HEAD_SC = .37                     # cỡ đầu mới so với ảnh gốc (đầu trọc cũ ứng với .45; thu nhỏ ~18% cho vừa thân, 05/12/2026)
 SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
 
 def main():
@@ -28,6 +28,7 @@ def main():
     hw, hh = head.shape[1], head.shape[0]
     ear = T.ear_of(head)                                  # tai trong ảnh đầu
     ear = (min(ear[0], hw * .25), ear[1])
+    chin = np.where(head[..., 3] > 0)[0].max()               # hàng cuối của đầu (cằm) trong ảnh đầu
     sk_l = hw * (1 - SKULL_FRAC)                          # mép trái sọ
     sheet = Image.open(os.path.join(ROOT, 'nhan-vat', 'troc-sheet.png')).convert('RGBA')
     arr = np.array(sheet); out = sheet.copy(); anchors = {}
@@ -45,7 +46,8 @@ def main():
             e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
             a2 = a.copy(); a2[e] = 0
             tile = Image.fromarray(a2)
-            px = round(cx - (sk_l + (hw - sk_l) / 2) * s); py = round(top - 1)
+            px = round(cx - (sk_l + (hw - sk_l) / 2) * s)
+            py = round(top + w * 1.07 - chin * s)        # hạ đầu xuống để cằm giữ đúng chỗ cằm cũ, không hở cổ
             tile.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else tile.paste(im, (px, py), im)
             out.paste(tile, (fc * CW, fr * CH))
             anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
