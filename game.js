@@ -495,12 +495,31 @@
   addEventListener('blur', () => keys.clear());
 
   // ===== Nhân vật (bản trọc, chỉ Đứng + Chạy) =====
-  // Khung cắt từ assets/nhan-vat/troc.png: [x, y, rộng, cao, neo x]. Neo x: giữa bàn chân (Đứng) / giữa thân (Chạy) để đứng yên không bị nhích ngang.
+  // Khung Đứng cắt từ assets/nhan-vat/troc.png: [x, y, rộng, cao, neo x]. Neo x = giữa bàn chân nên đứng yên không bị nhích ngang.
   // Gốc ảnh quay mặt sang PHẢI; quay trái = lật gương.
+  // Bảng "Chạy" của ảnh gốc chỉ có tư thế dang chân (không có bước luân phiên) nên KHÔNG dùng; chu kỳ đi được dựng từ khung Đứng số 1:
+  // tách 2 chân ở khe giữa, mỗi chân đưa tới/lui và nhấc lên lần lượt (lệch pha nửa chu kỳ), thân nhún nhẹ.
   const PL_IDLE = [[26, 377, 70, 112, 35.5], [119, 377, 70, 113, 35.8], [210, 377, 70, 112, 34.9], [303, 377, 71, 112, 36.1]];
-  const PL_RUN = [[446, 378, 78, 113, 40.2], [539, 378, 72, 112, 37.0], [630, 378, 70, 111, 34.2], [713, 374, 71, 113, 35.3], [799, 372, 68, 119, 33.0], [882, 372, 70, 114, 35.3]];
+  const WALK_N = 8, WALK_PAD = 3, WALK_SPLIT = 37, WALK_LEG0 = 96, WALK_CUT = 100; // cột khe giữa 2 chân, hàng bắt đầu chân, hàng cắt thân (toạ độ khung gốc)
+  function buildWalk(sheet) {
+    const f = PL_IDLE[0], P = WALK_PAD, W0 = f[2] + P * 2, H0 = f[3] + P * 2, OX = 10, OY = 10;
+    const frames = [];
+    for (let i = 0; i < WALK_N; i++) {
+      const ph = i / WALK_N * Math.PI * 2;
+      const c = document.createElement('canvas'); c.width = W0 + OX * 2; c.height = H0 + OY;
+      const g = c.getContext('2d');
+      for (const [x0, x1, off] of [[0, WALK_SPLIT + P, 0], [WALK_SPLIT + P, W0, Math.PI]]) {
+        const p = ph + off, sx = Math.round(Math.sin(p) * 7), ly = Math.round(Math.max(0, Math.cos(p)) * 6);
+        g.drawImage(sheet, f[0] - P + x0, f[1] - P + WALK_LEG0 + P, x1 - x0, H0 - (WALK_LEG0 + P), OX + x0 + sx, OY + WALK_LEG0 + P - ly, x1 - x0, H0 - (WALK_LEG0 + P));
+      }
+      const bob = Math.round(Math.abs(Math.sin(ph)) * 2);
+      g.drawImage(sheet, f[0] - P, f[1] - P, W0, WALK_CUT + P, OX, OY - bob, W0, WALK_CUT + P);
+      frames.push(c);
+    }
+    return { frames, ax: OX + P + f[4], h: H0 - P };            // h: từ đỉnh canvas tới chân (bỏ lề đáy)
+  }
   const PL_SC = 1.0, PL_SPEED = 230, PL_R = 13;              // tỉ lệ vẽ, tốc độ (px thế giới/giây), bán kính chân để va chạm
-  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null };
+  const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false, img: null, walk: null };
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   function blocked(x, y) {
@@ -510,6 +529,8 @@
       if (Math.abs(Math.abs(ty) - HALF) < wt && Math.abs(tx) > GATE_OPEN) return true;  // tường Bắc/Nam
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
+    // điểm nhấn trung tâm (bục tròn): elip nền của nó, tính từ ảnh (rộng 768, cao ~512, đáy neo ở tâm map + 250)
+    { const dx = (x - (mid + 1)) / (320 + PL_R), dy = (y - (mid + 38)) / (175 + PL_R * 0.6); if (dx * dx + dy * dy < 1) return true; }
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
   }
@@ -531,14 +552,17 @@
   }
   function drawPlayer() {
     if (!pl.img) return;
-    const run = pl.moving, fr = run ? PL_RUN : PL_IDLE;
-    const f = fr[Math.floor(pl.t * (run ? 10 : 3.5)) % fr.length];
-    const w = f[2] * PL_SC, h = f[3] * PL_SC, ax = f[4] * PL_SC;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.face < 0) ctx.scale(-1, 1);
-    ctx.drawImage(pl.img, f[0], f[1], f[2], f[3], -ax, -h, w, h);
+    if (pl.moving) {
+      const c = pl.walk.frames[Math.floor(pl.t * 11) % WALK_N];
+      ctx.drawImage(c, -pl.walk.ax * PL_SC, -(c.height - WALK_PAD) * PL_SC, c.width * PL_SC, c.height * PL_SC);
+    } else {
+      const f = PL_IDLE[Math.floor(pl.t * 3.5) % PL_IDLE.length];
+      ctx.drawImage(pl.img, f[0], f[1], f[2], f[3], -f[4] * PL_SC, -f[3] * PL_SC, f[2] * PL_SC, f[3] * PL_SC);
+    }
     ctx.restore();
   }
 
@@ -672,7 +696,7 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      pl.img = keyOut(plImg, MUTE.vat, false);
+      pl.img = keyOut(plImg, MUTE.vat, false); pl.walk = buildWalk(pl.img);
       for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
