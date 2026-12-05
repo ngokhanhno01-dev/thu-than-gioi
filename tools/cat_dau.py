@@ -4,7 +4,7 @@
 Chạy: python3 tools/cat_dau.py   (rồi chạy tools/cat_toc.py để căn tóc)
 Vào:  assets/nhan-vat/troc-sheet.png, assets/dau.png (lưới 9 cột x 4 hàng, đầu nhìn 3/4 sang phải)
 Ra:   than.png, dau-<id>.png (mỗi đầu 1 sheet, ô 176x160 cùng lưới thân), dau-neo.json (mỗi khung: tâm sọ x, đỉnh y, rộng sọ, tai x, tai y)
-Thêm đầu mới = thêm 1 dòng vào HEADS. Khung lộn ngược (SKIP) giữ đầu cũ vì chưa xoay đầu mới.
+Thêm đầu mới = thêm 1 dòng vào HEADS. Khung lăn / nằm: đầu và tóc XOAY theo T.POSES.
 """
 import os, json, importlib.util
 import numpy as np
@@ -18,6 +18,7 @@ def load(name):
 T = load('cat_toc'); CW, CH = T.CW, T.CH
 
 HEAD_SC = .37                     # cỡ đầu mới so với ảnh gốc (đầu trọc cũ ứng với .45; thu nhỏ ~18% cho vừa thân, 05/12/2026)
+HEAD_K = 64 / 66                  # MỌI khung dùng chung 1 cỡ đầu (bằng khung đứng); trước đây theo từng khung nên đánh/đỡ bị to đầu
 SKULL_FRAC = .88                  # sọ (không tính tai) chiếm bấy nhiêu bề ngang ảnh đầu
 
 def clean_specks(tile, min_px=25):
@@ -35,8 +36,26 @@ def clean_specks(tile, min_px=25):
 HEADS = [('nau', 'Mắt nâu', (0, 7)), ('xam', 'Mắt xám', (2, 0)), ('lam', 'Mắt xanh dương', (0, 8)), ('luc', 'Mắt xanh lá', (1, 7))]
 PAD = T.PAD
 
+# Khung lộn / nằm: đa giác bao PHẦN THÂN cần giữ (toạ độ ô 144, đo tay trên troc-sheet.png); ngoài đa giác là đầu cũ -> xoá.
+BODY_KEEP = {
+    (7, 1): [(40,132),(40,117),(45,116),(45,98),(54,91),(69,91),(75,94),(79,102),(88,113),(94,124),(100,127),(100,136),(40,136)],
+    (7, 2): [(42,96),(42,79),(54,73),(61,75),(71,79),(72,65),(84,57),(96,59),(96,66),(87,70),(85,78),(91,80),(93,98),(88,106),(98,108),(100,117),(92,120),(100,123),(109,129),(108,136),(96,136),(85,132),(69,124),(60,116),(57,100),(51,92),(47,96)],
+    (7, 3): [(48,79),(56,71),(64,71),(65,82),(76,87),(74,74),(86,65),(98,67),(100,75),(94,79),(97,100),(94,106),(92,119),(86,120),(84,130),(81,133),(60,132),(49,119)],
+    (7, 4): [(43,107),(50,100),(51,94),(58,89),(69,90),(75,98),(82,104),(90,117),(95,124),(102,128),(102,136),(79,136),(76,133),(55,134),(54,123),(45,119)],
+    (6, 4): [(87,100),(98,100),(114,103),(130,106),(138,121),(143,128),(142,136),(114,136),(88,136),(79,134),(85,121),(89,109)],
+}
+
+def erase_ball(a, key):
+    from PIL import ImageDraw
+    m = Image.new('L', (CW, CH)); ImageDraw.Draw(m).polygon(BODY_KEEP[key], fill=255)
+    from scipy import ndimage as ndi
+    out = a.copy(); out[np.array(m) == 0] = 0
+    cut = (a[..., 3] > 0) & (out[..., 3] == 0)                       # chỗ vừa cắt khỏi đầu cũ: kẻ lại viền đen cho thân
+    out[(out[..., 3] > 0) & ndi.binary_dilation(cut, iterations=2), :3] = (8, 4, 4)
+    return np.array(clean_specks(Image.fromarray(out)))
+
 def make_body(arr):
-    """Thân KHÔNG đầu cho từng khung: [(hàng, cột, ảnh ô, (cx, top, w), alpha gốc)]. Khung lộn ngược (SKIP) giữ nguyên đầu cũ."""
+    """Thân KHÔNG đầu cho từng khung: [(hàng, cột, ảnh ô, (cx, top, w), alpha gốc)]. Khung lăn / nằm (POSES) xoá đầu cũ."""
     from scipy import ndimage as ndi
     res = []
     yy, xx = np.mgrid[0:CH, 0:CW]
@@ -45,13 +64,15 @@ def make_body(arr):
             a = arr[fr * CH:(fr + 1) * CH, fc * CW:(fc + 1) * CW]
             al = a[..., 3] > 0
             if not al.any(): continue
-            if (fr, fc) in T.SKIP: res.append((fr, fc, Image.fromarray(a), None, al)); continue
+            if (fr, fc) in T.POSES: res.append((fr, fc, Image.fromarray(erase_ball(a, (fr, fc))), None, al)); continue
             cx, top, w = T.head_box(al)
             e = ((xx - cx - 3) / (w / 2 + 11)) ** 2 + ((yy - (top + w * .5)) / (w * .5 + 2)) ** 2 < 1
             if fr <= 1:                                   # đứng/chạy: tay không ở ngang cằm nên xoá cả góc dưới
                 e |= (abs(xx - cx - 3) < w / 2 + 11) & (yy >= top + w * .5) & (yy < top + w * 1.04)
             e &= yy < top + w * (1.04 if fr <= 1 else .93)                       # chỉ xoá đầu cũ phía trên cằm, giữ vai và tay
             a2 = a.copy(); a2[e] = 0
+            cut = e & al                                  # vai / nắm đấm bị cắt ngang theo đầu cũ: kẻ lại viền trên
+            a2[(a2[..., 3] > 0) & ndi.binary_dilation(cut, iterations=2) & (yy >= top + w * .85), :3] = (8, 4, 4)
             op = (a2[..., 3] > 0).astype(int)             # bỏ nét đen mảnh sót quanh cổ
             nb = ndi.convolve(op, np.ones((3, 3), int), mode='constant') - op
             lum = a2[..., :3] @ np.array([.299, .587, .114])
@@ -89,10 +110,19 @@ def make_head(faces, cell, body):
     chin = np.where(head[..., 3] > 0)[0].max()
     sk_l = hw * (1 - SKULL_FRAC)
     out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD))); anchors = {}
+    body_img = {(r, c): tile for r, c, tile, _, _ in body}
     for fr, fc, _, box, al in body:
-        if box is None: continue
+        pose = T.POSES.get((fr, fc))
+        if pose:                                           # khung xoay: dựng đầu thẳng quanh tâm rồi xoay
+            s = HEAD_SC * HEAD_K
+            px, py = pose[0] - hw * s / 2, pose[1] - head.shape[0] * s / 2
+            alpha = np.array(body_img[(fr, fc)])
+            full = np.zeros((CH + PAD, CW), bool); full[PAD:] = alpha[..., 3] > 0
+            out.paste(T.posed(head, s, px, py + PAD, pose, full), (fc * CW, fr * (CH + PAD)))
+            anchors[f'{fr},{fc}'] = [px + ear[0] * s, py + ear[1] * s, s / HEAD_SC]
+            continue
         cx, top, w = box
-        s = HEAD_SC * w / 66
+        s = HEAD_SC * HEAD_K
         im = Image.fromarray(head).resize((round(hw * s), round(head.shape[0] * s)), Image.BOX)
         q = np.array(im); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); im = Image.fromarray(q)
         px = round(cx - (sk_l + (hw - sk_l) / 2) * s)

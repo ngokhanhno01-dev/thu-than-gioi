@@ -87,8 +87,22 @@ def head_box(a):
     xs = np.where(a[y0 + 34])[0]
     return (xs.min() + xs.max()) / 2, y0, xs.max() - xs.min() + 1
 
-# khung không ráp tóc được (đầu lộn ngược / úp xuống đất): hàng, cột
-SKIP = {(7, 2), (7, 3), (7, 4), (6, 4)}
+# Khung lộn ngược / nằm: đầu phải XOAY. (hàng, cột): (tâm đầu x, tâm đầu y trong ô 144, góc xoay theo chiều kim đồng hồ)
+POSES = {(7, 1): (95, 93, 40), (7, 2): (99, 99, 115), (7, 3): (94, 96, 150), (7, 4): (95, 94, 40), (6, 4): (66, 102, -82)}
+GROUND = 136 + PAD   # đáy chân trong ô 160: đầu/tóc không được thò xuống dưới đất
+SS = 4               # vẽ lớn gấp 4 rồi mới thu, mép xoay đỡ răng cưa
+
+def posed(src, scale, left, top, pose, body_alpha):
+    """Đặt ảnh src (cỡ scale, góc trên trái left/top như khi đứng thẳng) rồi xoay quanh tâm đầu; thân nằm TRƯỚC đầu."""
+    cx, cy, deg = pose; M = 100                                   # lề để xoay không mất góc
+    big = Image.new('RGBa', ((CW + 2 * M) * SS, (CH + PAD + 2 * M) * SS))
+    im = Image.fromarray(src).convert('RGBa').resize((round(src.shape[1] * scale * SS), round(src.shape[0] * scale * SS)), Image.BOX)
+    big.paste(im, (round((left + M) * SS), round((top + M) * SS)))
+    big = big.rotate(-deg, resample=Image.BILINEAR, center=((cx + M) * SS, (cy + PAD + M) * SS))
+    q = np.array(big.crop((M * SS, M * SS, (M + CW) * SS, (M + CH + PAD) * SS)).resize((CW, CH + PAD), Image.BOX).convert('RGBA'))
+    q[..., 3] = np.where((q[..., 3] > 110) & ~body_alpha, 255, 0)
+    q[GROUND:, :, 3] = 0
+    return Image.fromarray(q)
 
 def mute(a):
     f = a.astype(float)
@@ -158,14 +172,15 @@ def drop_ear(c, ear, pink_hair, tight=False):
     if k: c[(lab > 0) & (ndimage.sum(c[..., 3] > 0, lab, lab) < 20), 3] = 0
     return c
 
-def place(hair, ear, scale, off, anchor):
+def place(hair, ear, scale, off, anchor, pose=None, body_alpha=None):
     """Vẽ 1 kiểu tóc vào 1 ô theo đầu của khung (anchor = [tai x, tai y, cỡ đầu])."""
-    ax, ay, k = anchor; s = HEAD_SC * k                                          # px ảnh đầu -> px ô
+    ax, ay, k = anchor[:3]; s = HEAD_SC * k                                          # px ảnh đầu -> px ô
     hx, hy = ax - EAR[0] * HEAD_W * s, ay - EAR[1] * HEAD_H * s                  # góc trên trái của đầu
     hx, hy = round(hx), round(hy)
     t = scale * s                                                                # px ảnh tóc -> px ô
     left = hx + (EAR[0] * HEAD_W + off[0]) * s - ear[0] * t
     top = hy + (EAR[1] * HEAD_H + off[1]) * s - ear[1] * t + PAD
+    if pose: return posed(hair, t, left, top, pose, body_alpha)
     pm = Image.fromarray(hair).convert('RGBa')                                   # thu nhỏ 1 lần, nhân sẵn alpha để mép không ám nền
     q = np.array(pm.resize((round(hair.shape[1] * t), round(hair.shape[0] * t)), Image.BOX).convert('RGBA'))
     q[..., 3] = np.where(q[..., 3] > 110, 255, 0)
@@ -181,12 +196,14 @@ def place(hair, ear, scale, off, anchor):
 
 def main():
     neo = json.load(open(os.path.join(ROOT, 'nhan-vat', 'dau-neo.json')))
+    than = np.array(Image.open(os.path.join(ROOT, 'nhan-vat', 'than.png')))[..., 3] > 0
     for (sid, name, ear, scale, off), raw in zip(STYLES, hair_cells()):
         hair = mute(drop_ear(raw, ear, sid in PINK_HAIR, sid in TIGHT))
         out = Image.new('RGBA', (6 * CW, 8 * (CH + PAD)))
         for key, anchor in neo.items():
             fr, fc = map(int, key.split(','))
-            out.paste(place(hair, ear, scale, off, anchor), (fc * CW, fr * (CH + PAD)))
+            y, x = fr * (CH + PAD), fc * CW
+            out.paste(place(hair, ear, scale, off, anchor, POSES.get((fr, fc)), than[y:y + CH + PAD, x:x + CW]), (x, y))
         out.save(os.path.join(ROOT, 'nhan-vat', f'toc-{sid}.png'), optimize=True)
         print(sid, name, 'scale %.2f' % scale, 'lệch', off)
 
