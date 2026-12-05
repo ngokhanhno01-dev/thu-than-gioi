@@ -424,13 +424,15 @@
       const wpx = runH.width * WALL_SC, hpx = runH.height * WALL_SC;
       out.push({ img: runH, sx: 0, sy: 0, sw: runH.width, sh: runH.height, x: mid + sgn * (RUN0 + END) / 2 * TILE, y: mid + ty * TILE, w: wpx, h: hpx, shadow: 0 });
     }
-    // Đông/Tây: dải dọc liền từ sát cửa tới góc (nằm dưới mọi vật khác: z rất nhỏ)
-    const y0 = GATE + 0.1, y1 = HALF + 0.3, lenV = (y1 - y0) * TILE / WALL_SC, runV = makeRun(sheet, lenV, false);
-    for (const tx of [-HALF, HALF]) {
+    // Đông/Tây: dải dọc liền từ tháp cửa tới góc (nằm dưới mọi vật khác: z rất nhỏ).
+    // Đầu dải phải nằm KHUẤT sau thân tháp, không thò vào khoảng cửa: tháp Bắc (y âm) thân vẽ lên phía trên nên đầu dải lùi ra xa cửa;
+    // tháp Nam (y dương) thân vẽ lên phía cửa nên đầu dải lùi vào sau chân tháp.
+    const y1 = HALF + 0.3, tY = TOWER_OFF + 0.3;
+    for (const tx of [-HALF, HALF]) for (const sgn of [-1, 1]) {
+      const y0 = sgn < 0 ? tY + 0.6 : tY - 0.6;
+      const lenV = (y1 - y0) * TILE / WALL_SC, runV = makeRun(sheet, lenV, false);
       const strip = rotateRun(runV, tx > 0), wpx = strip.width * WALL_SC, hpx = strip.height * WALL_SC;
-      for (const sgn of [-1, 1]) {
-        out.push({ img: strip, sx: 0, sy: 0, sw: strip.width, sh: strip.height, x: mid + tx * TILE, y: mid + (sgn < 0 ? -y0 : y1) * TILE, w: wpx, h: hpx, shadow: 0, z: -1e9 });
-      }
+      out.push({ img: strip, sx: 0, sy: 0, sw: strip.width, sh: strip.height, x: mid + tx * TILE, y: mid + (sgn < 0 ? -y0 : y1) * TILE, w: wpx, h: hpx, shadow: 0, z: -1e9 });
     }
     return out;
   }
