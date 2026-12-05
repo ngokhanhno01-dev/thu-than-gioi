@@ -495,11 +495,16 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (Bước C1): 1 khung thân chibi đứng, nam/nữ (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/tach_than_c1.py) =====
-  // Ô 74x132, quay mặt PHẢI (quay trái = lật gương). Neo: giữa thân x = 37, đáy chân y = 130. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ để chốt.
+  // ===== Nhân vật (Bước C2): thân chibi nam/nữ theo lưới khung chung (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/cat_than.py) =====
+  // Lưới 8 cột x 7 hàng, ô 96x140, quay mặt PHẢI (quay trái = lật gương). Neo: giữa thân x = 48, đáy chân y = 138. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ.
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính vệt chém
-  const SPR = { ax: 37, ay: 130 };
+  const SHEET = { cw: 96, ch: 140, ax: 48, ay: 138 };
+  const BODY_KEYS = ['nam', 'nu'];
+  // Hành động đã có khung VẼ THẬT trong sheet (cập nhật khi thêm nhóm khung ở C2). Chưa có thì sheet dùng khung đứng tạm và game thêm hiệu ứng tạm.
+  const REAL = { nam: [], nu: [] };
+  // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
+  const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 5, 1], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
   const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao ~64 px thế giới
   let bodyI = 0, sizeI = 1;
   const bodySprites = [];
@@ -519,7 +524,7 @@
     g.putImageData(id, 0, 0); return c;
   }
   const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
-  const RUN_FPS = 14, FOOT_FRAMES = 3;                        // nhịp chạy cũ (14 khung/giây, chạm đất mỗi 3 khung) để tung bụi; chỉnh lại ở C2
+  const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (mỗi 4 khung) để tung bụi; chỉnh theo khung chạm đất thật
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
@@ -698,7 +703,7 @@
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         if (went > step * 0.3 && pl.act !== 'guard') {
-          const foot = Math.floor(pl.t * RUN_FPS / FOOT_FRAMES);    // 2 lần chạm đất mỗi vòng chạy
+          const foot = Math.floor(pl.t * ANIM.run[2] / FOOT_FRAMES);    // 2 lần chạm đất mỗi vòng chạy
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
         }
         if (Math.abs(inp.vx) > 0.2) pl.face = inp.vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
@@ -710,33 +715,39 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
+  function plAnim() {                                         // [tên hành động, khung đang hiển thị]
+    const a = pl.act, name = !a ? (pl.moving ? 'run' : 'idle') : (a === 'atk1' || a === 'atk2') ? 'atk' : a, m = ANIM[name], n = m[1];
+    if (name === 'roll') { const i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [name, pl.rback ? n - 1 - i : i]; }
+    const t = (name === 'idle' || name === 'run') ? pl.t : pl.at;
+    return [name, m[3] ? Math.floor(t * m[2]) % n : Math.min(n - 1, Math.floor(t * m[2]))];
+  }
   function drawPlayer() {
     const a = pl.act, spr = bodySprites[bodyI], S = SIZES[sizeI], dead = a === 'death';
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * S / 0.5 * 0.8, 5, 0, 0, Math.PI * 2); ctx.fill();
     if (!spr) return;
+    const [name, fi] = plAnim(), real = REAL[BODY_KEYS[bodyI]].includes(name), hh = SHEET.ch * S;
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    const hh = spr.height * S;
-    let by = 0;
-    if (pl.moving && !a) by = -Math.abs(Math.sin(pl.t * 14)) * 3;           // nảy nhẹ khi chạy (tạm, chỉnh ở C2)
-    else if (!a) by = 0;
     if (pl.face < 0) ctx.scale(-1, 1);
-    if (a === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
-    else if (dead) { ctx.translate(0, -hh * 0.1); ctx.rotate(Math.PI / 2); }
-    else if (!a && !pl.moving) { const k = 1 + 0.02 * Math.sin(pl.t * 2 * Math.PI / BREATH_T); ctx.scale(1, k); }   // thở tạm: nhún cả thân, chốt ở C2
+    if (!real) {                                              // hiệu ứng tạm cho hành động chưa có khung vẽ thật
+      if (name === 'run') ctx.translate(0, -Math.abs(Math.sin(pl.t * 14)) * 3);
+      else if (name === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
+      else if (name === 'death') { ctx.translate(0, -hh * 0.1); ctx.rotate(Math.PI / 2); }
+      else if (name === 'idle') ctx.scale(1, 1 + 0.02 * Math.sin(pl.t * 2 * Math.PI / BREATH_T));
+    }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(spr, -SPR.ax * S, -SPR.ay * S + by, spr.width * S, spr.height * S);
+    ctx.drawImage(spr, fi * SHEET.cw, ANIM[name][0] * SHEET.ch, SHEET.cw, SHEET.ch, -SHEET.ax * S, -SHEET.ay * S, SHEET.cw * S, SHEET.ch * S);
     ctx.restore();
-    if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh
-      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.4;
+    if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh (vũ khí thật làm ở C6)
+      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
       ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(pl.x, cy, PL_BODY_R + 22, ang - 0.4, ang + 0.4); ctx.stroke();
     }
     if (a === 'guard') {                                      // vệt chắn trước mặt
       ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
       const c = pl.face > 0 ? 0 : Math.PI;
-      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - hh * 0.4, 16, c - 0.9, c + 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - hh * 0.3, 16, c - 0.9, c + 0.9); ctx.stroke();
     }
   }
 

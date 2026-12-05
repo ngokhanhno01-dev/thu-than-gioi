@@ -35,9 +35,17 @@
 5. Đứng yên mà nhân vật nhích qua trái/phải.
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
+## TIẾN ĐỘ BƯỚC C2 (05/12/2026)
+- **Giữ dáng 3/4** (người dùng chốt), không vẽ lại nhìn ngang.
+- **Đã xong hạ tầng:** `tools/cat_than.py` ghép các nhóm khung thành sheet `than-nam.png`, `than-nu.png` (lưới 8 cột x 7 hàng, ô 96x140, neo giữa thân x=48, đáy chân y=138, người đứng cao 128). Thứ tự hàng: idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4 khung. Sinh luôn khuôn `assets/nhan-vat/mau-luoi.png` (ô đánh số, đường chân, đỉnh đầu) cho mọi lớp đồ sau.
+- **Cách thêm 1 nhóm:** người dùng gửi ảnh nhóm (các khung xếp 1 hàng ngang, nền xanh lá/hồng, cùng đường chân) -> lưu `assets/nhan-vat/goc-<hành động>-<nam|nu>.png` -> chạy `python3 tools/cat_than.py` (thêm `--cao roll=px` nếu nhóm không có khung đứng thẳng để đo tỉ lệ) -> thêm tên hành động vào `REAL.nam` / `REAL.nu` trong `game.js` -> xem thử, đẩy, người dùng duyệt. Nhóm chưa có thì sheet dùng khung đứng C1 và game dùng hiệu ứng tạm (nảy, xoay lăn, nằm chết).
+- `game.js`: `ANIM` (hàng, số khung, khung/giây, lặp), `REAL`, `plAnim()`. Khung chạm đất để tung bụi: `FOOT_FRAMES = 4` (mặc định, chỉnh theo khung chạm đất thật khi có nhóm run). Ngoài ra atk1 và atk2 dùng chung hàng atk; vệt chém tạm sẽ thay bằng vũ khí ở C6.
+- **Chưa có khung vẽ thật nào** (REAL rỗng). Thứ tự đề xuất: run -> idle -> atk -> guard -> hurt -> death -> roll, làm nam xong rồi nữ.
+- Xong C2 khi: đi/chạy/lăn/đánh/đỡ mượt, chân đứng im khi đứng, không nhích.
+
 ## KẾT QUẢ BƯỚC C1 (05/12/2026)
 - Người dùng nhờ ChatGPT vẽ; ảnh "thân trần" bị chặn nên chọn **thân mặc đồ da thô sơ + quấn chân** (đầu trọc, mắt to, pixel art, nền **xanh lá** chứ không hồng). Ảnh gốc `assets/nhan-vat/goc-than.png` có 2 hình: trái = **NAM** (áo da vắt 1 vai), phải = **NỮ** (áo yếm). **Người dùng chốt: 2 thân (nam, nữ)** thay vì 1 thân chung.
-- `tools/tach_than_c1.py` tách nền xanh (khử viền), cắt, thu nhỏ còn 128 px cao, ra `assets/nhan-vat/than-nam.png`, `than-nu.png` (ô 74x132, neo giữa thân x=37, đáy chân y=130).
+- Tool C1 (`tach_than_c1.py`) đã bỏ, thay bằng `cat_than.py`; khung đứng C1 vẫn lấy từ `goc-than.png` làm khung tạm.
 - Thân **đã mặc sẵn đồ da**, không xoá được bằng code: đồ/giáp sau này phải **che kín** bộ này (xem C5/C7).
 - Hình đang quay **hơi chéo 3/4 sang phải**, chưa nhìn ngang hẳn; lật gương cho hướng trái. Nếu khi chạy thấy lạ thì nhờ AI vẽ lại nhìn ngang ở C2.
 - Trong `game.js`: hằng `SIZES = [0.4, 0.5, 0.6]` (mặc định 0,5 => cao ~64 px thế giới, `sizeI = 1`), `SPR` (neo), `muteImg` hạ màu theo `MUTE.vat`. **Nút tạm Thân (phím U) và Cỡ (phím I)** ở góc phải trên để người dùng chọn nam/nữ và cỡ, nhớ bằng localStorage. Nút tạm này bỏ/đổi khi có màn tạo nhân vật (C8). Hoạt hình tạm: đứng nhún nhẹ, chạy nảy, lăn xoay cả thân, chết nằm ngang, đánh có vệt chém. Chờ C2 làm khung thật.
@@ -68,7 +76,7 @@
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn. Tường bao liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật.
-4. **Làm lại nhân vật theo hướng chibi** ← **Bước C0 XONG và được duyệt. Bước C1 làm xong 05/12/2026, chờ người dùng duyệt cỡ/tỉ lệ/nét; tiếp theo là Bước C2.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
+4. **Làm lại nhân vật theo hướng chibi** ← **C0, C1 xong. Đang ở Bước C2 (người dùng chốt GIỮ dáng 3/4, 05/12/2026): hạ tầng đã xong, đang chờ người dùng gửi từng nhóm khung vẽ.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).
