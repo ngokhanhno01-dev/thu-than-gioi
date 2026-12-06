@@ -24,7 +24,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 ## ✅ VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Dùng `assets/map/dong-co/vfx.png`. Code ở `game.js` mục "VFX đồng cỏ" (`MDB`, `updateMeadow`, `updateFauna`, `drawFauna`, `drawGust`); chi tiết hành vi và chỗ chỉnh số ở `THIET_KE_MAP.md` mục 2d. Chỉ chạy khi người chơi ở ngoài tường quảng trường.
 - Chim sẻ mổ đất/nhảy rồi bay đi khi người chơi lại gần; thỏ ngồi/nhảy, thấy người thì chạy; bướm bay lượn; gió quét ngang màn hình mỗi 14-28 giây.
-- Thứ tự làm: ĐÃ ĐẨY LÊN TRƯỚC, chưa test trong trình duyệt tại thời điểm đẩy. Xem phần test ở cuối đợt này nếu có ghi thêm.
+- Quy trình đợt này: đẩy lên trước (commit `8cb0ead`), rồi mới test bằng Playwright (`index.html?dbg`): không lỗi console; ra đồng cỏ sinh đủ bướm/chim/thỏ, chim mổ đất/nhảy, thỏ ngồi/nhảy, người chơi lại gần thì chim bay và thỏ chạy, gió quét ngang màn hình, vào lại quảng trường thì xoá hết; chụp cận cảnh không có viền hồng. CHƯA test: chạy lâu (vài phút), máy yếu/điện thoại thật, cỡ từng loài so với ý người dùng (chỉnh `BIRD_S`, `FLY_S`, `RAB_S`, `WIND_S`, `MD_N`).
 
 ## ✅ Vật đồng cỏ mới + VFX quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME, CHƯA TEST KỸ)
 - **Gom assets** vào thư mục (`assets/map/quang-truong|dong-co`, `npc`, `hieu-ung`, `nhan-vat/dau.png`, `vu-khi`); xem sơ đồ ở `THIET_KE_MAP.md` mục 2b. Người dùng tự đẩy ảnh map vào `assets/map/...`.
