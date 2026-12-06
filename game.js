@@ -871,6 +871,149 @@
     if (location.search.includes('dbg')) window.__jungleStat = { nTree, nPlant, nObst, nEye: EYEB.length };
   })();
 
+  // ----- Đầm lầy: rải vật + 4 tế đàn + bến gỗ + vũng độc (06/12/2026, đẩy trước test sau) -----
+  // FLATZ: vật dẹt nằm sát đất (vũng độc, sen, bến gỗ). Khung -> hệ số; vật vẽ với z = y - (cao * hệ số) để nhân vật đứng trên / quanh nó luôn được vẽ SAU (không bị vật che).
+  const ARENA2_R = 8.8, FLATZ = new Map();
+  (function swamp() {
+    const R = k => hash(k, 419), GR = 96, grid = new Map();
+    const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
+    const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
+    const gFree = (x, y, r) => {
+      const cx = Math.floor(x / GR), cy = Math.floor(y / GR), rr = Math.ceil(r / GR) + 1;
+      for (let i = -rr; i <= rr; i++) for (let j = -rr; j <= rr; j++) { const a = grid.get(gk(cx + i, cy + j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) < p[2] + r) return false; }
+      return true;
+    };
+    const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
+    // 1) 4 tế đàn đầm lầy: nền tròn có vạc độc + 3 cột tô-tem. Tây thì lật ngang. Chân chặn đo trên ảnh (phân số bề ngang tw / chiều cao th sau khi nhân TED2_SC):
+    //    [lệch x so với giữa, đáy cao, nửa rộng, sâu, hình]
+    const tw = R7.tedan[2] * TED2_SC, th = R7.tedan[3] * TED2_SC;
+    const ALT2 = [[-0.0015, 0.30, 0.1295, 0.34, 'e'],                                          // vạc độc
+      [0, 0.62, 0.07, 0.36, 'r'], [-0.277, 0.54, 0.05, 0.43, 'r'], [0.2815, 0.50, 0.05, 0.45, 'r'],   // 3 cột tô-tem (giữa, trái, phải)
+      [-0.176, 0.60, 0.035, 0.20, 'e'], [0.135, 0.64, 0.03, 0.20, 'e'], [0.394, 0.35, 0.03, 0.30, 'e'], // 3 cây nấm lớn
+      [-0.1385, 0.12, 0.054, 0.16, 'e'], [0.367, 0.26, 0.042, 0.14, 'e']];                          // 2 tảng đá
+    for (const a of TEDAN2) {
+      a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
+      add(R7.tedan, a.tx, a.ty, TED2_SC, { f: a.tx < 0, sh: 0.4, nb: true });
+      const sg = a.tx < 0 ? -1 : 1;
+      for (const [ox, bt, hw, dp, k] of ALT2) {
+        const x = a.x + sg * ox * tw, y = a.y - bt * th, d = dp * th;
+        SOL.push(k === 'e' ? { k, x, y, hw: hw * tw, d, cy: y - d / 2 } : { k, x, y, hw: hw * tw, d });
+      }
+      a.spawn = { x: a.x, y: a.y - th * 0.12 };                      // chỗ boss xuất hiện: bậc thềm phía trước vạc (CHƯA chỉnh trong game)
+      a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA2_R * TILE }; // sân (tâm, bán kính px)
+    }
+    for (const p of place) gAdd(p[0], p[1], p[2]);
+    const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
+    const dense = (tx, ty) => fld(tx, ty, 15, 0.05) * 0.6 + fld(tx, ty, 16, 0.14) * 0.4;
+    const okS = (tx, ty, road, trail, lk = 0.03, pq = 2.2) => {
+      const d = Math.hypot(tx, ty);
+      return d > shoreR2(tx, ty) + RIVER_W + 3 && d < shoreR3(tx, ty) - 3 && roadDist(tx, ty) > road && awayAltar2(tx, ty, ARENA2_R + 3.2) && trailDist2(tx, ty) > trail && lakeN(tx, ty) < LAKE_T - lk && poolQ(tx, ty) > pq;
+    };
+    const drop = (r, x, y, sc, flip, rad, sh0) => {
+      if (!gFree(x, y, rad)) return false;
+      D.push([6, r, x, y, sc, sh0 ? NOSHADOW : undefined, flip]);
+      gAdd(x, y, rad);
+      const f = FP.get(r); if (f) solid(r, x, y, sc, f);
+      return true;
+    };
+    const RIN = 126, ROUT = 156;
+    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
+    let i = 0;
+    // 2) Vũng độc (POOLS): ảnh vũng tím / xanh phủ lên chỗ chặn (va chạm đã có ở swBlocked), kèm nấm / sậy quanh bờ
+    for (const [px, py, rx, ry, kd] of POOLS) {
+      const r = kd ? R6.hoXanh : R6.hoPhuy, sc = rx * 2 * TILE * 1.15 / r[2], [cx, cy] = P(px, py);
+      D.push([6, r, cx, cy + r[3] * sc * 0.5, sc, NOSHADOW, R(px * 7 + py * 3) < 0.5]);
+      gAdd(cx, cy, rx * TILE * 1.25);
+    }
+    FLATZ.set(R6.hoPhuy, 1.3); FLATZ.set(R6.hoXanh, 1.3);
+    // 3) Bến gỗ: nhô ra mặt hồ ở chỗ bờ (một bên là đất, một bên là nước). Mặt bến (hình chữ nhật) đi được (DOCKS -> onDock trong blocked)
+    const DK = [[R6.banBe1, 0.75], [R6.banBe2, 0.8]];
+    let nDock = 0;
+    for (let k = 0; k < 9000 && nDock < 10; k++) {
+      const a = R(k * 3 + 700) * Math.PI * 2, d = RIN + 4 + R(k * 3 + 701) * (ROUT - RIN - 8), tx = Math.cos(a) * d, ty = Math.sin(a) * d;
+      if (!swWet(tx, ty) || lakeN(tx, ty) > LAKE_T + 0.03 || lakeN(tx, ty) < LAKE_T + 0.012) continue;     // tâm bến ngay mép trong mặt hồ
+      const [r, sc] = DK[k % 2], w = r[2] * sc, h = r[3] * sc, hwT = w / 2 / TILE + 0.9;
+      const lx = tx - hwT, rx2 = tx + hwT, bl = swBlocked(lx, ty), br = swBlocked(rx2, ty);
+      if (bl === br) continue;                                                                           // phải có 1 bên đất, 1 bên nước
+      const okSide = (sx, sy) => { const dd = Math.hypot(sx, sy); return dd > shoreR2(sx, sy) + RIVER_W + 1.5 && dd < shoreR3(sx, sy) - 1.5; };
+      if (!okSide(lx, ty) || !okSide(rx2, ty)) continue;
+      const [x, y] = P(tx, ty);
+      if (!gFree(x, y, 150)) continue;
+      D.push([6, r, x, y, sc, NOSHADOW, bl]);                                                              // lật để đầu bến quay về phía hồ (chưa kiểm hướng trong game)
+      DOCKS.push([x - w * 0.40, y - h * 0.62, x + w * 0.40, y - h * 0.12]);
+      FLATZ.set(r, 0.72); gAdd(x, y, 150); nDock++;
+    }
+    // 4) Quanh sân tế đàn: đá, nấm tím/xanh, hoa tím, sậy
+    const RIM = [[R6.daTo, 0.55, 44, 3], [R6.daNho, 0.55, 36, 3], [R6.da3, 0.55, 40, 3], [R6.daBe, 0.6, 34, 3], [R6.namTim, 0.55, 26, 3, true], [R6.namXanh, 0.55, 26, 3, true], [R6.hoaTim, 0.5, 24, 2, true], [R6.coDuoi, 0.55, 26, 2, true]];
+    for (const a of TEDAN2) for (let j = 0; j < 16; j++) {
+      const ang = R(a.id * 100 + j) * Math.PI * 2, rr = ARENA2_R + 0.5 + R(a.id * 100 + 50 + j) * 1.6;
+      const [r, sc, rad, , ns] = wp(RIM, R(a.id * 100 + 80 + j)), [x, y] = P(a.tx + Math.cos(ang) * rr, a.ty - 3.2 + Math.sin(ang) * rr * 0.85);
+      drop(r, x, y, sc * (0.9 + R(a.id * 100 + 20 + j) * 0.2), R(a.id * 100 + 30 + j) < 0.5, rad, ns);
+    }
+    // 5) Cây to: cây đầm lầy (4 loại), thưa hơn rừng, rậm ở chỗ "dense" cao
+    const TREES = [[R6.cay1, 0.62, 0, 26], [R6.cay2, 0.64, 0, 26], [R6.cay3, 0.62, 0, 26], [R6.cay4, 0.64, 0, 26]];
+    let nTree = 0;
+    for (let k = 0; k < 12000 && nTree < 1100; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okS(tx, ty, 5, 3.2, 0.04)) continue;
+      const p = Math.min(0.7, Math.max(0.04, (dense(tx, ty) - 0.34) * 2.2));
+      if (R(i * 5 + 2) > p) continue;
+      const [r, sc0] = wp(TREES, R(i * 5 + 3)), [x, y] = P(tx, ty), sc = sc0 + R(i * 5 + 4) * 0.12;
+      if (drop(r, x, y, sc, R(i * 5 + 4) < 0.5, r[2] * sc * 0.27)) nTree++;
+    }
+    // 6) Sậy / cỏ đuôi mèo dọc bờ hồ (lakeN gần ngưỡng) + quanh vũng độc
+    const REEDS = [[R6.duoi1, 0.55, 26, 3, true], [R6.duoi2, 0.55, 26, 3, true], [R6.coDuoi, 0.58, 28, 3, true]];
+    let nReed = 0;
+    for (let k = 0; k < 16000 && nReed < 900; k++, i++) {
+      const [tx, ty] = samp(i), ln = lakeN(tx, ty);
+      if (ln < LAKE_T - 0.09 || !okS(tx, ty, 3, 2.4, 0.012)) continue;
+      const [r, sc, rad, , ns] = wp(REEDS, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.25), R(i * 5 + 4) < 0.5, rad, ns)) nReed++;
+    }
+    for (const [px, py, rx, ry, kd] of POOLS) for (let j = 0; j < 5; j++) {
+      const ang = R(px * 13 + py * 7 + j) * Math.PI * 2, [x, y] = P(px + Math.cos(ang) * (rx * 1.3 + 0.5), py + Math.sin(ang) * (ry * 1.3 + 0.4));
+      const pick = [R6.coDuoi, R6.duoi1, kd ? R6.namXanh : R6.namTim, R6.hoaTim, R6.duong][j % 5];
+      drop(pick, x, y, 0.52 + R(px * 5 + j) * 0.12, R(px + j * 9) < 0.5, 24, true);
+    }
+    // 7) Tầng thấp: lá to, dương xỉ, hoa tím, nấm phát sáng (đi xuyên được)
+    const PLANTS = [[R6.laTo, 0.55, 30, 10, true], [R6.duong, 0.58, 32, 10, true], [R6.hoaTim, 0.5, 24, 5, true], [R6.namTim, 0.5, 26, 4, true], [R6.namXanh, 0.5, 26, 4, true], [R6.coDuoi, 0.52, 28, 5, true]];
+    let nPlant = 0;
+    for (let k = 0; k < 16000 && nPlant < 1700; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okS(tx, ty, 2.8, 2.2) || R(i * 5 + 2) > 0.16 + dense(tx, ty) * 0.4) continue;
+      const [r, sc, rad, , ns] = wp(PLANTS, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.25), R(i * 5 + 4) < 0.5, rad, ns)) nPlant++;
+    }
+    // 8) Vật cản thấp: đá, thân gỗ rỗng (chặn đường, tạo ngõ ngách)
+    const OBST = [[R6.daTo, 0.6, 40, 6], [R6.daNho, 0.62, 34, 6], [R6.da3, 0.6, 40, 6], [R6.daBe, 0.62, 34, 5], [R6.thanGo, 0.6, 56, 5]];
+    let nObst = 0;
+    for (let k = 0; k < 3600 && nObst < 260; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okS(tx, ty, 3.5, 2.4) || R(i * 5 + 2) > 0.2) continue;
+      const [r, sc, rad] = wp(OBST, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad)) nObst++;
+    }
+    // 9) Điểm nhấn: cụm nấm nâu
+    let nAcc = 0;
+    for (let k = 0; k < 2500 && nAcc < 70; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okS(tx, ty, 3, 2.4) || R(i * 5 + 2) > 0.12) continue;
+      const [x, y] = P(tx, ty);
+      if (drop(R6.namNau, x, y, 0.55 + R(i * 5 + 4) * 0.1, R(i * 5 + 4) < 0.5, 22, true)) nAcc++;
+    }
+    // 10) Sen nổi trên mặt hồ (chỉ để trang trí, không chặn): chỉ giữa hồ, cách bờ >= 0,04 nhiễu
+    const LOTUS = [[R6.senTo, 0.6, 46, 4], [R6.senNho, 0.55, 30, 4], [R6.sen2, 0.6, 46, 3]];
+    let nLotus = 0;
+    for (let k = 0; k < 14000 && nLotus < 220; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!swWet(tx, ty) || lakeN(tx, ty) < LAKE_T + 0.045 || R(i * 5 + 2) > 0.25) continue;
+      const [r, sc, rad] = wp(LOTUS, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, true)) { nLotus++; FLATZ.set(r, 1.2); }
+    }
+    if (location.search.includes('dbg')) window.__swampStat = { nTree, nReed, nPlant, nObst, nAcc, nLotus, nDock, pools: POOLS.length };
+  })();
+
   // ===== Tường bao liền khối =====
   // Không đặt từng mảnh rời nữa: ghép các "nhịp" tường (cột gỗ tới cột gỗ) thành MỘT dải liên tục.
   // Bắc/Nam: nhìn chính diện. Đông/Tây: xoay dải 90° (đỉnh tường hướng ra ngoài), bỏ lá cờ, vẽ như mặt đất dưới tháp.
@@ -1844,7 +1987,8 @@
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
-        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
+        const oo = { img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd }; const fz = FLATZ.get(r); if (fz) oo.z = y - sh2 * sc * fz;   // vật dẹt sát đất (vũng độc, sen, bến gỗ): z = đỉnh vật nên nhân vật quanh/trên nó vẽ sau
+        objs.push(oo);
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
         } else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
