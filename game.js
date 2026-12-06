@@ -582,7 +582,8 @@
       for (let i = -1; i <= 1; i++) puff(pl.x - pl.rx * 8, pl.y + 1 - pl.ry * 8 + i * 4, 38, 0.4, -pl.rx * 70 + i * pl.ry * 40, -pl.ry * 70 - i * pl.rx * 40);  // đạp đất lấy đà
     } else if (name === 'atk1' || name === 'atk2') {          // đánh theo hướng cần, không đẩy cần thì đánh theo hướng đang quay
       if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; setDir(pl.ax, pl.ay); }
-      else { pl.ax = pl.face; pl.ay = 0; }
+      else { pl.ax = pl.dir === 1 ? pl.face : 0; pl.ay = pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0; }
+      pl.lunge = inp.l > 0.2;                                   // đứng yên bấm đánh thì không trượt, chỉ lao khi đang đẩy cần
     }
   }
   function endAct() {
@@ -696,7 +697,7 @@
       if (p >= 1) { endAct(); puff(pl.x + pl.rx * 6, pl.y + 2, 38, 0.38, pl.rx * 25, -6); }    // bật dậy
     } else if (a === 'atk1' || a === 'atk2') {
       const dur = ATK_T, p = pl.at / dur;
-      if (p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
+      if (pl.lunge && p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);

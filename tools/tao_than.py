@@ -212,7 +212,7 @@ class Fig:
             P['lifts'] = [L * max(0, s), L * max(0, -s)]
             if v == 1:                                                    # ngang: bước dài, chúi tới; tay gần vung trước-sau, tay xa vung ngược
                 P.update(strides=[-A['STRIDE'] * c, 0], lean=A['LEAN'], back=(L * max(0, -s), A['STRIDE'] * c))
-                P['arm'] = {'N': (A['ARM_X'] * c, -A['ARM_UP'] * c, 1.0)}
+                P['arm'] = {'N': (0, 0, 1.0, 40 + 60 * s)}       # giơ lên - hạ xuống (tay dọc theo thân), không vung trước-sau cho tay giãn dài
                 P['far'] = None
             else:                                                         # xuống/lên: 2 chân so le, thân lắc, 2 tay quơ lên xuống ngược nhau
                 P.update(strides=[-3 * s, 3 * s], lean=A['SWAY'] * s)
@@ -221,7 +221,7 @@ class Fig:
             k = [0, 1, 2][i]
             if v == 1:
                 P.update(lean=[-16, 36, 14][k], up=[8, -3, 3][k], strides=[[14, 46, 26][k], 0], back=(0, [-24, -32, -18][k]))
-                P['arm'] = {'N': [(-22, -34, 1.0), (62, -30, 1.12), (20, -16, 1.0)][k]}
+                P['arm'] = {'N': [(0, 0, 1.0, 170), (0, 0, 1.0, 15), (0, 0, 1.0, 50)][k]}   # tay nằm DỌC: giơ cao -> bổ xuống -> thu về (không duỗi ngang cho dẹp)
             else:
                 sg = 1 if v == 0 else -1                                  # xuống: lao về phía camera (phóng to); lên: lao ra xa (thu nhỏ)
                 P.update(up=[7, -2, 3][k], z=sg * [-0.05, 0.13, 0.05][k], sh=(0, sg * [-4, 11, 4][k]), strides=[[-5, 6, 2][k] * -1, [-5, 6, 2][k]])
@@ -272,6 +272,11 @@ class Fig:
 
     def arm_render(self, lay, spec, body_dx, body_dy):
         """Vẽ 1 lớp tay: dịch/phóng theo (tx, ty, s) với trọng số 0 ở vai -> 1 ở bàn tay, cộng thêm biến dạng của thân."""
+        if len(spec) > 3:                                            # xoay cứng quanh vai (không kéo giãn): spec = (tx, ty, s, góc°), góc dương = hất tay ra trước/lên (hình quay phải)
+            tx, ty, sc, ang = spec
+            M = cv2.getRotationMatrix2D((float(lay['cx']), float(lay['y0'])), ang, sc); M[0, 2] += tx; M[1, 2] += ty
+            rot = cv2.warpAffine(lay['pm'], M, (self.img.width, self.img.height), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            return self.remap(rot, body_dx.astype(np.float32), body_dy.astype(np.float32))
         tx, ty, sc = spec
         xx, yy = self.xx, self.yy
         top, bot = lay['y0'], lay['y1']
