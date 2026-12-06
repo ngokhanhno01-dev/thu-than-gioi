@@ -899,6 +899,7 @@
         const x = a.x + sg * ox * tw, y = a.y - bt * th, d = dp * th;
         SOL.push(k === 'e' ? { k, x, y, hw: hw * tw, d, cy: y - d / 2 } : { k, x, y, hw: hw * tw, d });
       }
+      a.caul = { x: a.x + sg * -0.0015 * tw, y: a.y - 0.47 * th };   // mặt vạc độc (chỗ bong bóng + khí bốc lên)
       a.spawn = { x: a.x, y: a.y - th * 0.12 };                      // chỗ boss xuất hiện: bậc thềm phía trước vạc (CHƯA chỉnh trong game)
       a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA2_R * TILE }; // sân (tâm, bán kính px)
     }
@@ -1382,6 +1383,24 @@
       ctx.drawImage(rjSheet, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s);
       return;
     }
+    if (e.k === 'swp') {                                       // bong bóng nổi lên + khí độc bốc ra: vũng độc / vạc tế đàn đầm lầy
+      for (let sl = 0; sl < e.n; sl++) {
+        const u = t / 3.4 + e.ph + sl / e.n, cyc = Math.floor(u), tt = u - cyc, hs = hash(cyc * 7 + sl, e.sd), kd = e.kind === 2 ? (sl & 1) : e.kind;
+        const bx = e.x + (hash(cyc * 7 + sl, e.sd + 1) - 0.5) * 2 * e.rx, by = e.y + (hash(cyc * 7 + sl, e.sd + 2) - 0.5) * 2 * e.ry;
+        let fr;
+        if (kd === 0) { if (tt < 0.72) fr = Math.min(3, Math.floor(tt / 0.72 * 4)); else if (tt < 0.82) fr = 4; else if (tt < 0.92) fr = 5; else continue; }
+        else { if (tt < 0.6) fr = Math.min(2, Math.floor(tt / 0.6 * 3)); else if (tt < 0.72) fr = 3; else if (tt < 0.86) fr = 4; else continue; }
+        const f = (kd ? SV.gb : SV.pb)[fr], s = e.s * (0.8 + hs * 0.4);
+        ctx.globalAlpha = Math.min(1, tt / 0.08) * (kd && fr === 4 ? 0.6 : 1);
+        ctx.drawImage(svSheet, f[0], f[1], f[2], f[3], bx - f[2] * s / 2, by - f[3] * s / 2, f[2] * s, f[3] * s);
+      }
+      if (e.gas) for (let g = 0; g < 2; g++) {
+        const u = t / 5.5 + e.ph * 1.7 + g * 0.5, tt = u - Math.floor(u), f = SV.gas[Math.min(5, Math.floor(tt * 6))], s = SV_GAS * e.gs * (0.7 + tt * 0.5);
+        ctx.globalAlpha = 0.5 * Math.sin(Math.PI * tt);
+        ctx.drawImage(svSheet, f[0], f[1], f[2], f[3], e.x + Math.sin(u * 5 + e.ph * 9) * 8 - f[2] * s / 2, e.y - 10 - tt * 80 * e.gs - f[3] * s / 2, f[2] * s, f[3] * s);
+      }
+      ctx.globalAlpha = 1; return;
+    }
     if (e.k === 'fire') {
       const f = FXB.fire[Math.floor(t * 8 + e.ph * 6) % 6], s = e.s, R = e.s * 420, fl = 0.85 + 0.15 * Math.sin(t * 9 + e.ph * 20);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 * fl;
@@ -1483,7 +1502,7 @@
   }
   function updateFx(dt) {
     for (let i = auras.length - 1; i >= 0; i--) { auras[i].age += dt; if (auras[i].age >= AURA_T) auras.splice(i, 1); }
-    updateDove(dt); updateMeadow(dt); updateJungle(dt);
+    updateDove(dt); updateMeadow(dt); updateJungle(dt); updateSwamp(dt);
   }
 
   // ===== VFX rừng rậm (map/rung-ram/vfx.png, nền hồng): hàng 1 đom đóm (6 khung chớp sáng), 2 lá rụng, 3 bào tử xanh xoáy, 4 bụi mắt đỏ =====
@@ -1495,6 +1514,59 @@
     mote: [[10, 480, 236, 240], [266, 480, 236, 240], [522, 480, 236, 240], [778, 480, 236, 240], [1034, 480, 236, 240], [1290, 480, 236, 240]],   // bào tử xanh (chỉ lấy độ sáng)
     eyes: [[31, 760, 212, 155], [285, 764, 211, 151], [537, 761, 210, 154], [789, 761, 212, 153], [1042, 763, 211, 152], [1296, 769, 209, 145]]
   };
+  // ===== VFX đầm lầy (map/dam-lay/vfx.png, nền hồng, 6 khung/hàng; khung đo bằng tách vùng 06/12/2026, CHƯA xem trong game) =====
+  // Hàng 0 bong bóng tím (0-3 phình to, 4 nổ, 5 giọt bắn), hàng 1 bong bóng xanh (0-2 phình, 3 nổ, 4-5 khí), hàng 2 chuồn chuồn (0,5 cánh dang, 1-2 cánh vỗ mờ, 3-4 nhìn ngang đang lao), hàng 3 khí độc xanh (6 khung bốc lên rồi tan).
+  // Bong bóng + khí độc: luôn chạy ở 26 vũng độc + vạc 4 tế đàn (fx 'swp' trong drawFx). Chuồn chuồn: chỉ khi người chơi trong đầm lầy (updateSwamp), vẽ trên mọi vật.
+  const SV = {
+    pb:  [[112, 131, 41, 40], [308, 114, 87, 75], [501, 108, 162, 97], [733, 53, 236, 184], [1018, 59, 244, 157], [1321, 71, 170, 146]],
+    gb:  [[99, 345, 65, 63], [287, 320, 127, 107], [504, 304, 192, 137], [751, 281, 238, 192], [1064, 278, 161, 206], [1304, 280, 195, 204]],
+    df:  [[27, 570, 200, 114], [275, 532, 189, 142], [512, 573, 192, 111], [757, 529, 215, 144], [1033, 557, 199, 115], [1307, 569, 202, 107]],
+    gas: [[58, 768, 124, 173], [271, 772, 213, 166], [519, 756, 229, 193], [790, 763, 222, 184], [1061, 766, 194, 183], [1320, 777, 167, 170]]
+  };
+  const SV_BUB = 0.30, SV_GAS = 0.30, DF_S = 0.28;
+  let svSheet = null;
+  const sfx = []; let sfxT = 0;
+  function buildSv(img) { svSheet = keyOut(img, [0.95, 0.99], false); }
+  const inSwampZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_FOREST + 1) * TILE;
+  function updateSwamp(dt) {
+    const inS = inSwampZone(), vw = W / cam.zoom, vh = H / cam.zoom;
+    for (let i = sfx.length - 1; i >= 0; i--) {
+      const e = sfx[i]; e.age += dt; e.t -= dt;
+      if (!inS) e.out = true;
+      if (!e.out && (Math.abs(e.x - cam.x) > vw * 0.95 + 160 || Math.abs(e.y - cam.y) > vh * 0.95 + 160)) e.out = true;
+      if (e.st === 'dash') {                                       // lao nhanh tới chỗ khác rồi đứng lơ lửng
+        const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
+        if (d < 8 || e.t <= 0) { e.st = 'hover'; e.t = 0.7 + Math.random() * 1.4; }
+        else { const m = Math.min(150 * dt, d); e.x += dx / d * m; e.y += dy / d * m * 0.8; if (Math.abs(dx) > 4) e.face = dx > 0 ? 1 : -1; }
+      } else {
+        e.hy = Math.sin(e.age * 3 + e.ph * 6) * 4;
+        if (e.t <= 0) {
+          const a = Math.random() * 6.28, r = 60 + Math.random() * 120;
+          e.tx = e.x + Math.cos(a) * r; e.ty = e.y + Math.sin(a) * r * 0.6;
+          if (Math.abs(e.tx - cam.x) > vw * 0.55 || Math.abs(e.ty - cam.y) > vh * 0.55) { e.tx = cam.x + (Math.random() - 0.5) * vw * 0.8; e.ty = cam.y + (Math.random() - 0.5) * vh * 0.8; }
+          e.st = 'dash'; e.t = 3;
+        }
+      }
+      e.a = Math.min(1, Math.max(0, e.a + (e.out ? -1.6 : 1.6) * dt));
+      if (e.out && e.a <= 0) sfx.splice(i, 1);
+    }
+    sfxT -= dt;
+    if (!inS || sfxT > 0) return;
+    sfxT = 0.7;
+    if (sfx.reduce((m, e) => m + (e.out ? 0 : 1), 0) >= 5) return;
+    for (let k = 0; k < 20; k++) {
+      const x = cam.x + (Math.random() - 0.5) * vw * 1.2, y = cam.y + (Math.random() - 0.5) * vh * 1.2, d = Math.hypot(x - mid, y - mid) / TILE;
+      if (d < R_FOREST + 3 || d > R_SWAMP - 3) continue;
+      sfx.push({ k: 'df', x, y, tx: x, ty: y, h0: 35 + Math.random() * 45, hy: 0, st: 'hover', t: Math.random() * 1.2, age: 0, a: 0, out: false, ph: Math.random(), face: 1 });
+      return;
+    }
+  }
+  function drawSfx(e) {
+    const dash = e.st === 'dash', f = SV.df[dash ? 3 + (Math.floor(e.age * 16) % 2) : [1, 2, 1, 0][Math.floor(e.age * 14) % 4]], s = DF_S;
+    ctx.globalAlpha = e.a * 0.2; ctx.fillStyle = 'rgb(15,20,10)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 14, 4, 0, 0, Math.PI * 2); ctx.fill();   // bóng nhỏ dưới đất
+    ctx.globalAlpha = e.a; ctx.save(); ctx.translate(e.x, e.y - e.h0 - e.hy); if (dash && e.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(svSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
+  }
   const FF_S = 0.30, LEAF_S = 0.30, EYE_S = 0.50;
   const EYE_SEQ = [3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 4, 5, 3];    // nhịp mở mắt trong 7 giây: ngủ lâu rồi lóe sáng
   let rjSheet = null, rjGlow = null;
@@ -1872,6 +1944,7 @@
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
+    for (const e of sfx) dyn.push({ z: 1e9 - 2, f: () => drawSfx(e) });   // chuồn chuồn trong đầm lầy: vẽ trên mọi vật
     for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
     dyn.sort((a, b) => a.z - b.z);
@@ -1965,7 +2038,7 @@
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png')])
     .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx);
+      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
@@ -2002,6 +2075,11 @@
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
       for (const [ix, iy] of [[327, 292], [1212, 292], [468, 572], [1068, 572]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
       for (const a of TEDAN) fxObjs.push({ fx: { k: 'mote', x: a.spawn.x, y: a.spawn.y - 8, s: 0.62, ph: a.id * 0.37 }, x: a.spawn.x, y: a.spawn.y + 4, z: a.y + 4, w: 300, h: 300 });   // bào tử xanh ở cửa hang tế đàn
+      for (const [px, py, rx, ry, kd] of POOLS) {                  // bong bóng (+ khí độc ở vũng xanh) trên 26 vũng độc
+        const x = mid + px * TILE, y = mid + py * TILE;
+        fxObjs.push({ fx: { k: 'swp', x, y, rx: rx * TILE * 0.7, ry: ry * TILE * 0.6, kind: kd, n: 3, gas: !!kd, gs: 1, s: SV_BUB, ph: hash(px * 3 + py, 7), sd: Math.round(px * 5 + py * 11) }, x, y: y + ry * TILE * 0.5, z: y + ry * TILE * 0.5, w: rx * TILE * 3.2, h: ry * TILE * 2 + 220 });
+      }
+      for (const a of TEDAN2) fxObjs.push({ fx: { k: 'swp', x: a.caul.x, y: a.caul.y, rx: R7.tedan[2] * TED2_SC * 0.09, ry: R7.tedan[3] * TED2_SC * 0.03, kind: 2, n: 3, gas: true, gs: 1.1, s: 0.30, ph: a.id * 0.31, sd: a.id * 17 }, x: a.caul.x, y: a.y + 2, z: a.y + 2, w: 360, h: R7.tedan[3] * TED2_SC + 160 });   // vạc độc: bong bóng tím/xanh + khí
       for (const [x, y, ph] of EYEB) fxObjs.push({ fx: { k: 'eyes', x, y, s: EYE_S, ph }, x, y, w: 110, h: 90 });                                                                       // bụi mắt đỏ
       objs.push(...fxObjs);
       objs.push(...buildWalls(sheets[2]));
