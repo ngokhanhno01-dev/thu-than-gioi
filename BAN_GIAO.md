@@ -19,6 +19,16 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ Quảng trường làm lại vật + va chạm + bục trung tâm (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- **Không còn xuyên vật:** mỗi vật có "chân" riêng (bảng `FP` trong `game.js`: bề ngang, độ sâu, hình elip/chữ nhật/vòm 2 chân). `put/add` tự đẩy vào `SOL`, `blocked()` kiểm tra `SOL` (trước đây chỉ có vòng tròn nhỏ quanh vài vật). Vật rải ngẫu nhiên loại đá/gốc cây/thùng cũng chặn; bụi cây, xương thì đi xuyên được. Vòm đá chỉ chặn 2 chân, đi lọt giữa. Vẫn dùng chân vật nên đi SAU vật thì vật che người, đi TRƯỚC thì không che.
+- **Bục trung tâm (điểm nhấn):** phóng to `CENTER_W` 12 -> 20 ô. Người chơi KHÔNG đi vào vành đá/cột/sừng/xương, chỉ đi được: cầu thang phía Nam (lên/xuống) + bãi cát giữa bục. Mặt nạ `platBlocked()` tính theo toạ độ ảnh gốc 1536x1024 (elip chân bục (768,615,665,372); bãi cát elip (768,462,316,134); lối thang x 652-883 mở rộng dần tới 627-915 ở chân thang). `keyOut` giờ gắn `ox/oy` (điểm cắt) vào canvas để đổi toạ độ. **Chỉnh bục/thang: sửa các số trong `platBlocked`.**
+- **Vẽ bục theo dải ngang 12 px**, mỗi dải tự xếp theo y => nhân vật trong bãi cát đứng trước vành/cột phía sau, sau vành phía trước, lên thang thì đúng chiều sâu.
+- **Spawn:** giữa bãi cát (ảnh (768,472)), camera đặt sẵn ở đó. Đã kiểm: từ spawn đi tới được 4 cổng, 4 khu, cạnh 4 NPC; đi sang trái/lên thì bị vành chặn; giữ phím xuống thì đi hết cầu thang ra ngoài.
+- **Bố cục vật viết lại cho bớt trùng lặp:** hàm `add(khung, x, y, tỉ lệ, {f: lật ngang, sh: bóng, nb: không chặn})` + `goods(x, y, n, seed)` (nhóm thùng/bình/hộp/cỏ khô/quặng khác nhau mỗi nơi). Mỗi khu dùng nhiều loại công trình khác nhau (chợ: sạp + lán vũ khí + giá da + giá treo + xe + đống lửa; lò rèn: lò 1/lò 2/lán rèn/đe/quặng/giá vũ khí/bia; dân cư: nhà/lều/hang + lửa chung + rào + giá phơi; công cộng: giếng + bảng tin + vòm đá + đài bia + hố lửa). Vật nhỏ rải theo CỤM (`scatter`, ~230 vật, mỗi khu một bộ vật riêng), không rải đều nữa. Nhiều vật lật ngang (`flip`) cho đỡ giống nhau.
+- NPC đứng đúng chỗ cũ (trước bảng tin/đe/sạp/giếng), có vòng chặn riêng (`BLOCK`).
+- Kiểm thử: mở `index.html?dbg` thì có `window.__g = {pl, cam, blocked, SOL, objs, keys}` để dịch chuyển nhân vật và dò va chạm bằng Playwright.
+- **Còn lại / chờ người dùng góp ý:** các khu vẫn còn khá thưa so với diện tích 76x76 ô (kho ảnh vật chỉ ~60 loại); nếu muốn đông hơn cần ảnh vật mới (sạp khác kiểu, nhà khác kiểu, cây). Sạp chợ (`quan`) chỉ có 1 kiểu, đang trộn với lán `ren1`, giá da, giá treo để đỡ lặp.
+
 ## ✅ Sửa trang bị 06/12/2026 (đợt 2): giáp dung nham mới + 3 lỗi người dùng báo
 - **Thay 2 ảnh giáp dung nham** (`assets/giap-nam/giap-dungnham-nam.png`, `assets/giap-nu/giap-dungnham-nu.png`; ảnh PNG kiểu ngang, KHÔNG có lỗ tay; thứ tự trước, ngang, sau). Tool `nv_trang_bi.py` giờ nhận cả `.jpg` lẫn `.png`.
 - **Mũ lục bảo bị trong suốt (nhất là mặt sau):** do tool xoá mọi pixel gần màu nền kể cả mảnh ngọc xanh nằm TRONG mũ. Giờ `key()` chỉ xoá phần nền NỐI VỚI MÉP ảnh (hoặc mảng nền > 6000 px); mảnh xanh bên trong giữ nguyên.

@@ -350,6 +350,9 @@
     add(R1.bang, 23.4, -10.0, 0.33); add(R2.vomDa, 15.8, -10.4, 0.8);
     add(R2.coCo, 9.8, -13.2, 0.6); add(R2.coCo, 35.2, -17.5, 0.6, { f: true }); add(R2.bien, 9.9, -29, 0.55);
     add(R2.co, 34.2, -33.4, 0.62); add(R2.co, 9.4, -34.2, 0.58, { f: true }); add(R2.co, 35.4, -29.2, 0.5, { f: true });
+    add(R2.giaTreo, 17.2, -27.8, 0.58, { f: true }); add(R2.xeCo, 31.8, -20.6, 0.52, { f: true }); add(R2.rao2, 20.6, -17.2, 0.58);
+    add(R2.rao1, 28.6, -10.6, 0.58, { f: true }); add(R2.bien, 22.4, -26.2, 0.52); add(R2.coCo, 12.2, -34.8, 0.55, { f: true });
+    goods(26.2, -17.6, 3, 16); goods(15.2, -25.4, 2, 17); goods(31.8, -27.2, 3, 18);
     goods(11.3, -19.6, 3, 1); goods(30.4, -19.4, 3, 2); goods(18.2, -28.2, 3, 3); goods(33.2, -12.2, 2, 4); goods(24.2, -28.6, 2, 5);
   })();
 
@@ -363,6 +366,9 @@
     add(R2.goc, -19.4, -18.2, 0.65); add(R2.goc, -29.6, -18.3, 0.6, { f: true }); add(R2.bia, -34, -22.4, 0.8);
     add(R2.tuongGai, -21.4, -10.4, 0.7); add(R2.vomDa2, -15.2, -10.6, 0.8); add(R2.tuongGai, -9.4, -10.4, 0.7, { f: true });
     add(R2.coCo, -12.6, -26.4, 0.55); add(R2.thungBinh, -32.2, -26.8, 0.58); add(R2.hop1, -9.6, -19.6, 0.56, { f: true });
+    add(R2.chong, -33.2, -11.8, 0.62, { f: true }); add(R2.chong, -9.4, -29.4, 0.6); add(R2.rao2, -24.6, -17.2, 0.58); add(R2.rao1, -17.2, -16.8, 0.58, { f: true });
+    add(R1.lua, -33.6, -17.4, 0.22); add(R2.bien, -12.2, -12.6, 0.52); add(R2.bia, -9.6, -34.2, 0.7, { f: true }); add(R2.hop2, -27.8, -26.2, 0.52);
+    goods(-20.4, -11.6, 3, 19); goods(-30.2, -25.8, 2, 20); goods(-14.6, -26.6, 2, 21);
     goods(-9.8, -24.6, 2, 6); goods(-34, -30, 2, 7); goods(-26.4, -27.4, 2, 8);
   })();
 
@@ -376,6 +382,9 @@
     add(R2.giaDa, -33.4, 18.4, 0.62); add(R2.giaTreo, -8.6, 18.2, 0.58, { f: true });
     add(R2.xeCo, -15.8, 27.8, 0.58, { f: true }); add(R2.xeGo, -25.4, 28, 0.55);
     add(R2.coCo, -34.4, 26.4, 0.55); add(R2.totem, -8.6, 26.8, 0.65, { f: true }); add(R2.bia, -23.5, 16.2, 0.62);
+    add(R2.rao2, -31.6, 20.8, 0.58); add(R2.rao1, -9.8, 24.6, 0.58, { f: true }); add(R2.co, -23.2, 30.4, 0.55); add(R2.co, -17.4, 30.8, 0.5, { f: true });
+    add(R2.chong, -33, 34.4, 0.6); add(R2.bia, -9.2, 35, 0.7); add(R2.giaDa, -22, 21.4, 0.55, { f: true }); add(R2.goc, -14.4, 21, 0.6); add(R2.goc, -26.2, 25, 0.6, { f: true });
+    goods(-17.8, 31.2, 3, 22); goods(-27.4, 33.8, 2, 23);
     goods(-31.2, 27, 3, 9); goods(-9.8, 36 - 7.2, 2, 10); goods(-24.5, 24.6, 2, 11); goods(-16.4, 16.2, 2, 12);
   })();
 
@@ -390,6 +399,9 @@
     add(R1.ghe1, 17, 20.4, 0.26); add(R1.ghe2, 29.4, 20.6, 0.26, { f: true });
     add(R1.lua, 30.4, 27.8, 0.28); add(R1.ghe2, 30.4, 25.8, 0.24); add(R1.ghe1, 30.4, 30, 0.24, { f: true });
     add(R2.xeCo, 14.4, 26.8, 0.6, { f: true }); add(R2.thungBinh, 33.4, 14.6, 0.58); add(R2.rao1, 13.6, 17.6, 0.55, { f: true });
+    add(R2.bien, 8.6, 19, 0.52); add(R2.coCo, 12.6, 33.4, 0.58); add(R2.vongDa, 17.8, 12.8, 0.6, { sh: 0 }); add(R2.rao2, 26.6, 17.4, 0.58);
+    add(R2.hop1, 17.6, 18.2, 0.55); add(R2.da1, 32.6, 17, 0.6); add(R2.bia, 33.8, 33.4, 0.7, { f: true });
+    goods(26.8, 22.4, 3, 24); goods(19.6, 24.8, 2, 25);
     goods(16.8, 30.2, 3, 13); goods(34, 29.4, 2, 14); goods(10.4, 27.6, 2, 15);
   })();
 
@@ -416,22 +428,22 @@
   // Không rải đều khắp nơi nữa nên đỡ cảm giác "trùng lặp".
   (function scatter() {
     const LISTS = {
-      out: [[R2.bui1, .85], [R2.bui3, .85], [R2.da1, .6], [R2.da2, .6], [R2.da3, .55], [R2.goc, .6], [R2.xuong, .55], [R2.bui2, .8], [R2.bui4, .8], [R2.daDong, .55]],
-      mk: [[R2.binh, .5], [R2.hop2, .5], [R2.co, .5], [R2.bui2, .6], [R2.da3, .45], [R2.thungBinh, .5], [R2.bui4, .6]],
-      fg: [[R2.da1, .5], [R2.da3, .5], [R2.daDong, .55], [R2.goc, .55], [R2.da2, .5], [R2.xuong, .5], [R2.bui2, .5]],
-      dc: [[R2.co, .5], [R2.goc, .55], [R2.binh, .5], [R2.bui1, .6], [R2.bui3, .6], [R2.da3, .45], [R2.hop1, .5], [R2.bui4, .6]],
-      cm: [[R2.bui2, .65], [R2.bui4, .65], [R2.da3, .5], [R2.binh, .5], [R2.goc, .5], [R2.bui1, .6], [R2.xuong, .5]]
+      out: [[R2.bui1, .85], [R2.bui3, .85], [R2.da1, .65], [R2.da2, .65], [R2.bui2, .8], [R2.bui4, .8], [R2.goc, .6], [R2.da3, .55]],
+      mk: [[R2.binh, .5], [R2.hop2, .5], [R2.co, .5], [R2.bui2, .6], [R2.thungBinh, .5], [R2.bui4, .6]],
+      fg: [[R2.da1, .55], [R2.daDong, .55], [R2.goc, .55], [R2.da2, .55], [R2.bui2, .5], [R2.hop1, .5]],
+      dc: [[R2.co, .5], [R2.binh, .5], [R2.bui1, .6], [R2.bui3, .6], [R2.hop1, .5], [R2.bui4, .6], [R2.thungBinh, .5]],
+      cm: [[R2.bui2, .65], [R2.bui4, .65], [R2.binh, .5], [R2.bui1, .6], [R2.bui3, .6], [R2.da3, .5]]
     };
     const R = k => hash(k, 91), free = (x, y, r) => place.every(p => Math.hypot(p[0] - x, p[1] - y) > p[2] + r);
     const lim = COLS / 2 - 2;
     let n = 0;
-    for (let i = 0; i < 2200 && n < 650; i++) {
+    for (let i = 0; i < 1600 && n < 230; i++) {
       const tx = (R(i * 4) * 2 - 1) * lim, ty = (R(i * 4 + 1) * 2 - 1) * lim, ax = Math.abs(tx), ay = Math.abs(ty), m = Math.max(ax, ay);
       if (ax < 4.5 || ay < 4.5) continue;                       // chừa đường chính
       if (Math.abs(m - HALF) < 3.2) continue;                   // chừa chân tường
       if (m < HALF && ax < 15 && ay < 12.5) continue;           // chừa quanh bục trung tâm
       const zone = m >= HALF ? 'out' : tx > 0 ? (ty < 0 ? 'mk' : 'cm') : (ty < 0 ? 'fg' : 'dc'), list = LISTS[zone];
-      const size = 2 + Math.floor(R(i * 4 + 2) * 4);            // 2-5 vật mỗi cụm
+      const size = 2 + Math.floor(R(i * 4 + 2) * 3);            // 2-4 vật mỗi cụm
       for (let j = 0; j < size; j++) {
         const a = R(i * 31 + j * 7 + 3) * Math.PI * 2, d = 18 + R(i * 29 + j * 5 + 1) * 85;
         const x = mid + tx * TILE + Math.cos(a) * d, y = mid + ty * TILE + Math.sin(a) * d * 0.7;
