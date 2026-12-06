@@ -105,6 +105,9 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 **Test mặt nạ tế đàn (06/12/2026, đẩy trước rồi test):** vẽ mặt nạ chồng lên ảnh (bản đông + bản tây lật): khớp; BFS toàn map bước 16 px bằng `blocked()` thật: 4 tế đàn tới được `spawn`, trước bậc thềm, sau lưng; vạc, cột giữa, vành đá trái/phải KHÔNG tới được; 0 ô rò rỉ vào vùng đã chặn; Playwright: đi thẳng vào từ phía trước thì dừng ở vành đá, đi ngang từ trái sang thì bị chặn, không lỗi console, 60 FPS.
 **Chưa kiểm:** điện thoại thật, chạy lâu, hướng lật bến gỗ, cỡ bong bóng/khí/chuồn chuồn, vị trí `spawn` boss, 3 tế đàn còn lại chưa chụp (chỉ chụp ĐB), mật độ cây còn thưa hơn rừng (cố ý). **Chưa làm:** boss (cần ảnh), nước nông chậm ở bến cạn, ánh sáng cộng quanh vạc.
 
+## 2g. Tế đàn vẽ theo DẢI NGANG (07/12/2026, chống "lún chân")
+Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ảnh (nhân vật đứng bên hông/trong hang bị cả cây trùm lên). Giống bục quảng trường (`fc94155`): ảnh cắt thành dải ngang 12 px (chồng 1 px xuống dải dưới cho khỏi hở), mỗi dải xếp độ sâu `z = đỉnh dải - 8` nên dải chứa chân người vẫn vẽ trước người; bóng đổ là 1 vật riêng chỉ-vẽ-bóng vẽ trước mọi dải. Code: nhánh `r === R5.tedan || r === R7.tedan` trong vòng lặp `D`. Vùng mới thêm khung tế đàn vào cùng nhánh. Kết hợp với mặt nạ va chạm (mục 2e, 2f) là bộ đôi "hoàn hảo như bục": mặt nạ chặn đúng chỗ, dải lo hiển thị đúng chiều sâu.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
