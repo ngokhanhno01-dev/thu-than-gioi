@@ -45,8 +45,8 @@
   // ===== Cấu hình hình học (đơn vị: bề ngang thân chính diện ~100) =====
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
-    nam: { sB: 0.353, sH: 0.292, sA: 0.30, sF: 0.30, hAy: 0.91 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
-    nu:  { sB: 0.439, sH: 0.250, sA: 0.30, sF: 0.30, hAy: 0.91 },
+    nam: { sB: 0.353, sH: 0.292, sA: 0.27, sF: 0.30, hAy: 0.91 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
+    nu:  { sB: 0.439, sH: 0.250, sA: 0.27, sF: 0.30, hAy: 0.91 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
   const STRIDE_PX = 64;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
@@ -278,8 +278,8 @@
       // Nhìn ngang: vai nằm đúng LỖ TAY ÁO của sprite thân (đo từ ảnh: nữ lỗ ở x=0.286,y=0.248 của sprite => lệch -0.214 so với tâm; nam không có lỗ, đặt ở vai ~ -0.12)
       const SK1 = g === 'nu' ? { a: -0.214, b: -0.17, y: 0.25 } : { a: -0.12, b: -0.09, y: 0.23 };
       const SOCK = {
-        0: { a: [-0.40, 0.15], b: [0.40, 0.15], neck: [0, 0.10] },
-        2: { a: [-0.40, 0.15], b: [0.40, 0.15], neck: [0, 0.10] },
+        0: { a: [-0.47, 0.15], b: [0.47, 0.15], neck: [0, 0.10] },
+        2: { a: [-0.47, 0.15], b: [0.47, 0.15], neck: [0, 0.10] },
         1: { a: [SK1.a, SK1.y], b: [SK1.b, SK1.y], neck: [0, 0.10] },
       }[v];
       const sock = (k) => bm(SOCK[k][0] * bw * (v === 1 ? fa : 1), -bh + SOCK[k][1] * bh);
