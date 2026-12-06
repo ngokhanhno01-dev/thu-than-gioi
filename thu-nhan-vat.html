@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Thử nhân vật: Chạy nước rút + Lăn</title>
+<style>
+html,body{margin:0;height:100%;background:#3b3a2c;overflow:hidden;font-family:sans-serif;color:#e8dfc4;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;top:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;pointer-events:none}
+#ui>*{pointer-events:auto;background:rgba(20,18,12,.6);border:1px solid #e8dfc4;color:#e8dfc4;border-radius:8px;padding:6px 10px}
+#ui button{font-size:13px}#ui input{padding:0;width:90px}
+#roll{position:fixed;right:22px;bottom:30px;width:84px;height:84px;border-radius:50%;background:rgba(20,18,12,.55);border:2px solid #e8dfc4;color:#e8dfc4;font-size:16px;font-weight:bold}
+#msg{position:fixed;left:8px;bottom:6px;font-size:12px;opacity:.7}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <button id="bg">Nam</button>
+  <label>Zoom <input id="zoom" type="range" min="2" max="8" step="0.5" value="4"></label>
+  <label>Tốc độ phát <input id="slow" type="range" min="0.05" max="1" step="0.05" value="1"></label>
+  <button id="pause">Tạm dừng</button>
+  <button id="demo">Chạy mẫu</button>
+</div>
+<button id="roll">Lăn</button>
+<div id="msg">WASD / mũi tên / kéo ngón để chạy · Space hoặc nút Lăn · kéo "Tốc độ phát" xuống để xem chậm</div>
+<script src="nhanvat.js"></script>
+<script>
+(async () => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d'); let W, H, dpr;
+  const fit = () => { dpr = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  fit(); addEventListener('resize', fit);
+  const img = new Image(); img.src = 'assets/nhan-vat/nhan-vat.png'; await img.decode();
+  const cut = await (await fetch('assets/nhan-vat/nhan-vat-cat.json')).json();
+  let gender = 'nam', rig = new NV.Rig(img, cut, gender);
+  const pl = { x: 0, y: 0, dir: 0, face: 1 }, SPEED = 200, ROLL_T = 0.36, ROLL_DIST = 250;
+  const keys = new Set(); let joy = null, paused = false, demo = false, dt0 = 0, rollCd = 0;
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === ' ') { doRoll(); e.preventDefault(); } keys.add(k); });
+  addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  const doRoll = () => { if (rig.roll || rollCd > 0) return; pl.rx = lastV.x; pl.ry = lastV.y; rig.startRoll(ROLL_T); rollCd = 0.5; };
+  let lastV = { x: 1, y: 0 };
+  document.getElementById('roll').addEventListener('pointerdown', e => { doRoll(); e.stopPropagation(); });
+  cv.addEventListener('pointerdown', e => { joy = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0 }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!joy || joy.id !== e.pointerId) return; const dx = e.clientX - joy.x, dy = e.clientY - joy.y, l = Math.hypot(dx, dy); joy.vx = l > 10 ? dx / Math.max(l, 40) : 0; joy.vy = l > 10 ? dy / Math.max(l, 40) : 0; });
+  const endJ = e => { if (joy && joy.id === e.pointerId) joy = null; }; cv.addEventListener('pointerup', endJ); cv.addEventListener('pointercancel', endJ);
+  document.getElementById('bg').onclick = e => { gender = gender === 'nam' ? 'nu' : 'nam'; e.target.textContent = gender === 'nam' ? 'Nam' : 'Nữ'; rig.setGender(gender); };
+  document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Tiếp tục' : 'Tạm dừng'; };
+  document.getElementById('demo').onclick = e => { demo = !demo; e.target.textContent = demo ? 'Dừng mẫu' : 'Chạy mẫu'; dt0 = 0; };
+  // kịch bản mẫu: chạy phải, lăn, chạy xuống, lăn, chạy trái, lăn, chạy lên, lăn
+  const SCRIPT = [[1.6, 1, 0], [0, 'roll'], [0.9, 1, 0], [1.4, 0, 1], [0, 'roll'], [0.9, 0, 1], [1.6, -1, 0], [0, 'roll'], [0.9, -1, 0], [1.4, 0, -1], [0, 'roll'], [0.9, 0, -1], [0.7, 0, 0]];
+  let si = 0, st = 0;
+  const px = () => parseFloat(document.getElementById('zoom').value), PXU = 0.34;
+  const dust = [];
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (window.__ov) return;                                   // chế độ kiểm thử xác định (Playwright)
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    dt *= parseFloat(document.getElementById('slow').value); if (paused) dt = 0;
+    tick(dt);
+  }
+  function tick(dt) {
+    rollCd = Math.max(0, rollCd - dt);
+    let vx = 0, vy = 0;
+    if (window.__ov) { vx = window.__ov.vx; vy = window.__ov.vy; }
+    else if (demo) {
+      const s = SCRIPT[si % SCRIPT.length];
+      if (s[1] === 'roll') { doRoll(); si++; st = 0; } else { vx = s[1]; vy = s[2]; st += dt; if (st >= s[0]) { si++; st = 0; } }
+    } else {
+      if (keys.has('a') || keys.has('arrowleft')) vx -= 1; if (keys.has('d') || keys.has('arrowright')) vx += 1;
+      if (keys.has('w') || keys.has('arrowup')) vy -= 1; if (keys.has('s') || keys.has('arrowdown')) vy += 1;
+      if (joy) { vx += joy.vx; vy += joy.vy; }
+    }
+    const l = Math.hypot(vx, vy); if (l > 1) { vx /= l; vy /= l; }
+    let dist = 0;
+    if (rig.roll) {
+      const p = Math.min(1, rig.roll.t / rig.roll.dur), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p) * (p < 0.12 ? 0.15 : 1);
+      const rx = pl.rx, ry = pl.ry; pl.x += rx * v * dt; pl.y += ry * v * dt;
+    } else if (l > 0.05) {
+      lastV = { x: vx / Math.max(l, 1e-6), y: vy / Math.max(l, 1e-6) }; if (l <= 1) lastV = { x: vx / l, y: vy / l };
+      dist = SPEED * Math.min(1, l) * dt; pl.x += vx * SPEED * dt; pl.y += vy * SPEED * dt;
+      if (Math.abs(vy) > Math.abs(vx) * 1.15) { pl.dir = vy > 0 ? 0 : 2; } else { pl.dir = 1; pl.face = vx >= 0 ? 1 : -1; }
+    }
+    rig.pxu = PXU;
+    rig.update(dt, { moving: l > 0.05, dist, dir: pl.dir, face: pl.face });
+    for (const ev of rig.events.splice(0)) {
+      if (ev.type === 'step') dust.push({ x: pl.x - lastV.x * 8, y: pl.y + 1, a: 0, life: 0.3 });
+      if (ev.type === 'land') dust.push({ x: pl.x, y: pl.y + 1, a: 0, life: 0.4, big: 1 });
+    }
+    draw(dt);
+  }
+  function draw(dt) {
+    const Z = px(), s = Z * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#6b6a4d'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(s, 0, 0, s, (W / 2 - pl.x * Z) * dpr, (H / 2 + 20 - pl.y * Z) * dpr);   // camera bám nhân vật
+    const L = pl.x - W / 2 / Z - 40, R = pl.x + W / 2 / Z + 40, T = pl.y - H / 2 / Z - 40, B = pl.y + H / 2 / Z + 40, G = 16;
+    for (let gy = Math.floor(T / G); gy * G < B; gy++) for (let gx = Math.floor(L / G); gx * G < R; gx++) {
+      ctx.fillStyle = ((gx + gy) & 1) ? '#76754f' : '#6b6a4d'; ctx.fillRect(gx * G, gy * G, G, G);
+      if (gx % 4 === 0 && gy % 4 === 0) { ctx.fillStyle = 'rgba(30,25,10,.35)'; ctx.fillRect(gx * G, gy * G, 1.2, 1.2); }
+    }
+    // bóng
+    const sq = rig.pose ? rig.pose.sq : 0, lifted = rig.pose ? rig.pose.lift : 0;
+    ctx.fillStyle = 'rgba(25,22,12,0.25)'; ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 1, (18 + 2 * sq) * (1 - lifted * 0.012), 5, 0, 0, 7); ctx.fill();
+    for (let i = dust.length - 1; i >= 0; i--) { const d = dust[i]; d.a += dt; if (d.a > d.life) { dust.splice(i, 1); continue; } const t = d.a / d.life, r = (d.big ? 9 : 5) * (0.5 + t); ctx.fillStyle = 'rgba(220,210,170,' + 0.5 * (1 - t) + ')'; ctx.beginPath(); ctx.ellipse(d.x, d.y - 3 * t, r * 1.3, r * 0.6, 0, 0, 7); ctx.fill(); }
+    rig.draw(ctx, pl.x, pl.y, { px: PXU * s });
+  }
+  requestAnimationFrame(frame);
+  window.__tick = (dt) => tick(dt); window.__roll = doRoll; window.__t = { pl, rig, get dir() { return pl.dir; }, set: (k, v) => { demo = false; } };
+})();
+</script></body></html>

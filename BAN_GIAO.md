@@ -19,13 +19,13 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
-## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): ĐÃ XÓA SẠCH, CHỜ ẢNH MỚI
-Người dùng không ưng nhân vật cũ (các Claude trước không làm theo ý) nên yêu cầu **xóa hết, làm lại từ đầu**.
-- Đã xóa: toàn bộ `assets/nhan-vat/` (thân, tóc, mũ, giáp, ảnh gốc, khoanh tay, phân loại...) và `tools/tao_than.py`. Hệ thân nam/nữ, 3 hướng, giáp, nút Thân/Cỡ/Giáp trong `game.js` cũng đã gỡ.
-- `game.js` hiện: nhân vật tạm là **hình tròn** (hàm `drawPlayer`, có chấm chỉ hướng nhìn). Vẫn giữ: di chuyển, va chạm (`tryMove`, `blocked`), đánh 2 đòn nối, lăn, đỡ, bụi chân, nút Đánh/Lăn/Đỡ + nút thử Thương/Chết. Hằng còn dùng: `PL_SPEED`, `PL_R`, `PL_BODY_R`, `PL_H`, `ATK_T`, `HURT_T`, `RUN_STEP_PX`, `FOOT_FRAMES`.
-- Còn trong `assets/`: `dau.png`, `vu-khi.png` (ảnh AI cũ, chưa dùng, hỏi người dùng có xóa không), `bui-chay.png` (bụi chân, đang dùng).
-- **Việc tiếp theo:** người dùng sẽ gửi ảnh nhân vật mới trong chat. Đừng tự đoán hướng; xem ảnh, hỏi lại nếu chưa rõ (số hướng, nam/nữ, kiểu đồ), chốt từng bước rồi mới làm, **mỗi bước người dùng duyệt trong game rồi mới sang bước sau**. Hướng cũ (thân ghép từ nhiều ảnh, biến dạng bằng code, vá tay bằng code) đã bị người dùng bỏ, KHÔNG làm lại kiểu đó.
-- Bài học từ bản cũ: không ép dáng/tô màu bằng code; làm đúng theo ảnh người dùng gửi; ảnh nhân vật/đồ do người dùng nhờ AI vẽ, mình chỉ cắt, ráp, đo điểm; màu hạ cho dịu (xem `MUTE` trong `game.js`).
+## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): LÀM LẠI THEO HƯỚNG MODULAR (người dùng yêu cầu rõ trong chat)
+Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu nam/nữ, Thân nam/nữ không tay, Tay trần, Chân trần), yêu cầu ghép bằng code và diễn hoạt bằng lò xo/easing (không cứng như cắt giấy). Lần này hướng ghép modular là THEO Ý NGƯỜI DÙNG (khác ghi chú cũ "bỏ hướng ghép").
+- **Atlas:** `assets/nhan-vat/nhan-vat.png` + `nhan-vat-cat.json` (tên bộ phận -> [x,y,w,h]), đã tách nền xanh, khử viền xanh, xoá logo ngôi sao Gemini. Tạo bằng `tools/nv_key.py`, `nv_cat.py`, `nv_dong_goi.py` (cần ảnh gốc người dùng gửi). Tay/chân dùng hàng 1 của ảnh (hàng 2 giống hệt). Chưa dùng cột 4 (góc 3/4) của tay/chân.
+- **`nhanvat.js`:** module `NV` (Spring, Easing, kf, Rig). 3 hướng (0 trước, 1 ngang, 2 sau; ngang lật bằng `face`). Chạy nước rút + Lăn đã làm; **đỡ/bị thương/chết CHƯA làm** (người dùng bảo làm từng bước).
+- **`thu-nhan-vat.html`:** trang thử riêng (chưa gắn vào game.js). Có zoom, thanh "Tốc độ phát" để xem chậm, nút Chạy mẫu, hook `__tick/__roll` để kiểm thử xác định bằng Playwright.
+- **Việc tiếp theo:** chờ người dùng duyệt độ mềm của Sprint/Lăn trong trang thử, chỉnh theo ý, rồi mới gắn vào `game.js` (thay `drawPlayer`, đồng bộ `ROLL_T`, bụi chân theo `rig.events`), sau đó làm Đỡ/Thương/Chết.
+- Chỉnh tỉ lệ đầu/thân/tay/chân ở `CFG` đầu `nhanvat.js`; nhịp bước `STRIDE_PX`; điểm gắn vai/cổ trong hàm `draw` (`SOCK`).
 
 ## Sở thích của người dùng (nhớ để khỏi hỏi lại)
 - Trả lời **tiếng Việt, ngắn gọn**. Mỗi bước phải được duyệt trong game rồi mới sang bước sau.
