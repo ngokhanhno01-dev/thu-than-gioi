@@ -242,7 +242,7 @@ class Fig:
         elif kind == 'atk':                                               # 3 khung: giơ tay lên (gồng) -> đấm thụt ra -> thụt vô
             k = i
             if v == 1:                                                    # lao chéo xuống bên phải, tay gần đấm ra trước
-                P.update(lean=[-16, 30, 12][k], up=[8, -3, 3][k], z=[-0.03, 0.07, 0.025][k], sh=([-5, 12, 5][k], [-2, 5, 2][k]), strides=[[6, 0, -2][k], [-4, 16, 8][k]])
+                P.update(lean=[-16, 30, 12][k], up=[8, -3, 3][k], z=[-0.03, 0.07, 0.025][k], sh=([-5, 12, 5][k], [-2, 5, 2][k]), strides=[[6, 0, -2][k], [-4, 7, 3][k]])
                 P['arm'] = {'L': [(-12, -30, 1.0), (30, -22, 1.22), (14, -12, 1.08)][k], 'R': [(-8, -16, 1.0), (-14, 4, 1.0), (-6, -6, 1.0)][k]}
             else:
                 sg = 1 if v == 0 else -1                                  # xuống: lao về phía camera (phóng to); lên: lao ra xa (thu nhỏ)
