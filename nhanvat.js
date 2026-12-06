@@ -49,7 +49,7 @@
     nu:  { sB: 0.31, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 0.91 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
-  const STRIDE_PX = 46;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
+  const STRIDE_PX = 30;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
   const STANCE = 0.46;                       // tỉ lệ thời gian chân chạm đất trong 1 chu kỳ chân (<0.5 => có pha bay)
   const ROLL_A = 0.17, ROLL_R = 0.80;        // lăn: [0,A] lấy đà cúi, [A,R] bung xoay 360 trên không, [R,1] tiếp đất nén + bật dậy
   const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
