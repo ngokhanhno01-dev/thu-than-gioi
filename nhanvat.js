@@ -56,7 +56,7 @@
   const HEAD_TILT = 0.07;                    // nhìn ngang: đầu cúi nhẹ về phía trước (radian, dương = cúi xuống)
   const HEAD_BACK = -0.03;                   // đầu nhìn ngang lệch so với cổ (tỉ lệ bề ngang đầu): càng âm đầu càng lùi sau
   // Thứ tự các loại trang bị khi bấm nút thử (id = hậu tố tên file ảnh). Loại mới ngoài danh sách tự nối vào cuối.
-  const EQ_ORDER = ['da', 'la', 'xuong', 'dong', 'sat', 'vang', 'lucbao', 'kimcuong', 'osidan', 'dungnham'];
+  const EQ_ORDER = ['la', 'da', 'xuong', 'dong', 'sat', 'vang', 'kimcuong', 'lucbao', 'osidan', 'dungnham'];   // thứ tự thật do người dùng chốt; id 'sat' = BẠC (người dùng đổi tên sắt -> bạc, giữ nguyên tên file)
   const CM_Y = -58;                          // tâm khối (đơn vị) quanh đó xoay khi lăn
 
   class Rig {
