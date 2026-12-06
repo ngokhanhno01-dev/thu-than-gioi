@@ -6,7 +6,7 @@
   const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
   const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
   const CORE = 19;                 // nửa cạnh lõi đá lát ở giữa (ô)
-  const ZOOM_MIN = 0.5, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
+  const ZOOM_MIN = 0.55, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
   const MUTE = { da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96] };
@@ -959,7 +959,7 @@
       const STRIP = 12;
       for (let sy = 0; sy < center.height; sy += STRIP) {
         const sh1 = Math.min(STRIP, center.height - sy), over = sy + sh1 < center.height ? 1 : 0;   // chồng 1 px xuống dải dưới để không hở đường nối
-        objs.push({ img: center, sx: 0, sy, sw: center.width, sh: sh1 + over, x: WORLD / 2, y: PLAT.top + (sy + sh1) * cs, w: cw, h: (sh1 + over) * cs, shadow: 0 });
+        objs.push({ img: center, sx: 0, sy, sw: center.width, sh: sh1 + over, x: WORLD / 2, y: PLAT.top + (sy + sh1) * cs, z: PLAT.top + sy * cs - 8, w: cw, h: (sh1 + over) * cs, shadow: 0 });   // z = đỉnh dải: dải chứa chân người vẫn vẽ TRƯỚC người, không che chân
       }
       // sinh ra giữa bãi cát
       const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (472 - PLAT.oy) * cs];
