@@ -18,6 +18,26 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 5. Mẹo đã gặp: `git rm` file cuối cùng của thư mục sẽ xoá luôn thư mục (cần `mkdir -p` lại); đừng commit `__pycache__` (đã có `.gitignore`); `pkill -f` trong bash có thể trả mã -1 (không sao). Test game: `python3 -m http.server 8767` trong thư mục repo + Playwright (đã cài sẵn) chụp màn hình, kiểm tra lỗi console.
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
+## ⭐ VIỆC TIẾP THEO (chốt 06/12/2026, đọc mục này trước, thay cho các "việc tiếp theo" cũ bên dưới)
+**Người dùng đã gửi bộ tóc, mũ, giáp mới và rất ưng.** Mới đưa ảnh vào repo, CHƯA cắt, CHƯA ráp vào game.
+
+**Đổi hướng nhìn:** bỏ hướng NGANG, dùng **trước, sau, chéo 3/4** (3/4 quay phải, lật gương cho trái; đi lên dùng hình sau).
+
+**Ảnh trong `assets/nhan-vat/` (PNG nền trong suốt, đã gỡ logo Gemini):**
+- `goc-toc.png`, `goc-mu-{da,dong,sat,vang,kim-cuong,luc-bao,osidan,dung-nham,la,xuong}.png`: 1264x843, hàng trên NAM, hàng dưới NỮ, 3 cột **trước, sau, 3/4**. Mỗi hình là **NGUYÊN CÁI ĐẦU** (đã gồm mặt + mắt + tóc/mũ).
+- `goc-giap.png`: 1382x768, 5 hàng x 2 nửa, mỗi bộ 4 hình. Nửa trái từ trên: lá, xương, da, đồng, sắt. Nửa phải: vàng, kim cương, lục bảo, osidan, dung nham. Cột 1 và 2 gần giống nhau (xem là mặt trước, chọn 1 và kiểm tra lại), cột 3 = sau, cột 4 = 3/4. Chỉ có phần thân áo; dùng chung nam/nữ, chỉnh cỡ.
+- `goc-dau.png`: 6 đầu trọc gốc trên nền xanh, dùng làm ảnh đầu vào khi nhờ AI vẽ thêm tóc/mũ.
+- `goc-than.png`: thân gốc (có cả hướng chéo 3/4 ở cột 4).
+
+**Thứ tự làm (mỗi bước người dùng duyệt):**
+1. Đổi `tools/tao_than.py` + `game.js` từ hướng ngang sang 3/4 (phải khoanh lại vùng tay cho hình 3/4 trong `khoanh-tay.png`).
+2. Tool cắt đầu từ các bảng tóc/mũ; **thay cả lớp đầu** (không cần khoét mặt hay canh mắt). Neo theo cằm + tâm đầu, thu theo bề rộng đầu gốc. Da mặt ảnh mới hơi khác tông thân: kiểm tra, chỉnh nhẹ nếu lộ.
+3. Cắt giáp, mặc lên thân: khi mặc giáp thì ẩn áo cũ và tay áo, chỉ giữ bàn tay, bàn chân.
+4. Áp cùng chuyển động của thân cho đầu và giáp (idle, run, atk, guard, hurt, death, roll).
+5. Thêm nút đổi tóc, mũ, giáp trong game để xem thử.
+
+**Đã thử và bỏ:** đè bảng mũ cũ (chỉ có mũ) lên đầu rồi khoét khe mặt: mắt không khớp, phải dời/phóng mũ. Vẽ mũ/tóc trực tiếp lên đầu gốc (cách hiện tại) đẹp hơn nhiều.
+
 ## Sở thích của người dùng (nhớ để khỏi hỏi lại)
 - Trả lời **tiếng Việt, ngắn gọn**. Mỗi bước phải được duyệt trong game rồi mới sang bước sau.
 - **ChatGPT chặn ảnh có chữ "naked"/thân trần**: nhân vật vẽ sẵn đồ da thô sơ (đã chốt). Nền ảnh AI là xanh lá hoặc hồng, tool đều tách được.
@@ -27,7 +47,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - Làm trên nhánh `the-gioi-mo`. Chỉ lấy code/luật/chỉ số cũ từ `main` khi thật cần.
 - Sửa cái mới thì **bỏ cái cũ**, không giữ file cũ cho rối.
 - **Mỗi bước phải được người dùng duyệt (xem trong game) rồi mới sang bước sau.** Không làm gộp nhiều bước.
-- Nhân vật **chỉ có hướng ngang** (lật gương cho trái/phải), không có trước/sau. Muốn thêm hướng thì hỏi người dùng.
+- Hướng nhân vật: **trước, sau, chéo 3/4** (xem mục VIỆC TIẾP THEO). Muốn thêm hướng thì hỏi người dùng.
 - Nút điều khiển: cần trái; phải gồm **Đánh, Lăn, Đỡ** (+ Kỹ năng theo THIET_KE.md).
 - Ảnh trong `assets/` là bảng cần cắt, không dùng nguyên tấm.
 - Tone dịu, không chói (xem THIET_KE.md). Màu được hạ khi nạp ảnh, chỉnh ở hằng `MUTE` trong `game.js`.
@@ -61,12 +81,11 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 ## HƯỚNG MỚI (người dùng chốt 05/12/2026): GÓC NHÌN CAO, THÂN MỚI
 **Nhân vật chuyển sang góc nhìn cao hơn (top-down xiên, giống game tham khảo): nhỏ, đầu to, thấy đỉnh đầu + mắt + tai.** Thân C1 cũ (dáng 3/4 thấp) đã BỎ, `than-nam.png`/`than-nu.png` đã làm lại, tool cũ (`cat_than.py`, `rig_chay.py`) và `goc-run-*` đã xoá. Ảnh gốc trong `assets/nhan-vat/` (nền xanh lá, có logo Gemini góc dưới phải, cần xoá khi cắt):
 - `goc-than.png` = **thân trần mới**: 2 hàng (trên NAM, dưới NỮ) x 4 hướng (trước, nghiêng phải, sau, chéo 3/4 trước; chéo 3/4 chưa dùng).
-- `goc-toc.png` = bảng tóc (M1-M4 nam, F4-F6 nữ; **F7 sọ thú và F8 mặt nạ là MŨ**, tách sang lớp mũ). Mỗi kiểu 4 hướng; đầu để trống, cỡ đầu nhỏ hơn đầu thân mới nên phải thu cho khớp. Nhãn bị lặp (M2/M3/M4/F6) nên đặt lại tên khi cắt. **Chưa ghép.**
-- `goc-giap-1.png`, `goc-giap-2.png` = bảng giáp (M1-M8, F1-F12 có trùng nhãn). **Vẽ ở góc thấp hơn thân mới, kèm da tay chân**, sẽ lệch: nên nhờ AI vẽ lại giáp TRỰC TIẾP trên thân mới, chỉ vẽ phần đồ. **Chưa ghép.**
+- Bảng tóc/giáp cũ đã thay bằng bộ mới (xem mục VIỆC TIẾP THEO).
 - Map/nhà/NPC hiện vẫn vẽ ở góc thấp (nhân vật mới nhỏ hơn NPC nhiều). Nếu người dùng muốn đổi góc cả game thì phải vẽ lại vật thể + NPC; chưa quyết.
 
 ## TIẾN ĐỘ BƯỚC C2 (05/12/2026, thân mới)
-**VIỆC TIẾP THEO (cho Claude sau):** (1) hỏi người dùng đã duyệt chạy nước rút, đánh, lăn, đỡ chưa (cho xem trong game; chưa có vũ khí/khiên nên đánh và đỡ mới là dáng người + vệt tạm). (2) hurt/death đã xong, chờ duyệt. (3) Sau đó tới tóc/giáp (C3-C5).
+**Việc còn chờ duyệt từ trước:** (1) hỏi người dùng đã duyệt chạy nước rút, đánh, lăn, đỡ chưa (cho xem trong game; chưa có vũ khí/khiên nên đánh và đỡ mới là dáng người + vệt tạm). (2) hurt/death đã xong, chờ duyệt.
 - **`tools/tao_than.py`** (thay cat_than.py + rig_chay.py): tách 8 hình từ `goc-than.png`, tạo `than-nam.png`, `than-nu.png`, `mau-luoi.png`. Chạy: `python3 tools/tao_than.py` (thêm `--xem` để ghi /tmp/xem_*.png xem khung chạy).
 - **Lưới:** 8 cột x **21 hàng**, ô **128x144**, neo giữa thân x=64, đáy chân y=140, người đứng cao 104 px (vẽ ở tỉ lệ 0,5 => **cao 52 px thế giới**; SIZES 0.4/0.5/0.6). 21 hàng = **3 hướng** (0 xuống/mặt trước, 1 ngang quay PHẢI, 2 lên/lưng) x 7 hành động (idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4). Hướng trái = lật gương hướng ngang (chỉ lật khi nhìn ngang). Hàng trong game: `(pl.dir * DIR_ROWS + ANIM[name][0])`.
 - **Kỹ thuật chuyển động: MỘT phép biến dạng mềm (cv2.remap) trên cả hình, KHÔNG cắt rời bộ phận** (cắt rời thì tay/chân bị khe hở khi phóng to, đã thử): nhún thân, nhấc chân, bước dài (hướng ngang nhân đôi bàn chân để có 2 chân bước), chúi người, đưa tay. Biên độ ở bảng `AMP` trong `tao_than.py` (px ảnh gốc ~300 cao). Có thể áp CÙNG phép biến dạng lên lớp giáp/tóc sau này (chưa thử).
