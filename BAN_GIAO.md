@@ -29,6 +29,11 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 
 **TRẠNG THÁI SỬA RỪNG RẬM (người dùng bảo làm cho hoàn hảo như bục quảng trường, 06/12/2026):** [lần 4] XONG + ĐÃ TEST, chờ người dùng duyệt trong game. `altar1Blocked` (+ `ALT1_F/G/SIDE`, `CAVE_Y/X0/X1`, `ALT1_M`) ngay trước `altar2Blocked` trong `game.js`, gọi trong `blocked()`; export vào `window.__g` + `tools/kiem_thu_node.js` (`altar1Blocked`, `R5`, `TEDAN_SC`). Chi tiết + kết quả test ở `THIET_KE_MAP.md` mục 2e. CHƯA test: điện thoại thật, chỉ chụp thử tế đàn ĐB bằng Playwright (4 cái cùng code, đã dò số cả 4). Nếu người dùng thấy chặn dư/thiếu chỗ nào thì chỉnh số `ALT1_*`. CẢ RỪNG LẪN ĐẦM LẦY giờ dùng mặt nạ: vùng mới (sa mạc, núi tuyết, núi lửa) làm cùng khuôn `altar3Blocked`... rồi test như trên.
 
+## 🧱 TẾ ĐÀN: VẼ THEO DẢI NGANG (chống "lún chân", người dùng nhắc 07/12/2026)
+**Lỗi:** tế đàn vẽ thành MỘT khối xếp theo đáy ảnh => nhân vật đứng bên hông/trong hang (phía bắc đáy ảnh) bị cả cây/tế đàn trùm lên, trông như lún vào cây (video điện thoại người dùng quay ở tế đàn rừng).
+**Cách sửa đúng (y hệt bục quảng trường, commit `fc94155`):** cắt ảnh tế đàn thành các DẢI NGANG 12 px, mỗi dải tự xếp theo độ sâu với `z = đỉnh dải - 8` (dải chứa chân người vẫn vẽ TRƯỚC người, không che chân). Làm trong vòng lặp `D` của `game.js` (nhánh `r === R5.tedan || r === R7.tedan`). Vùng mới (sa mạc, núi tuyết, núi lửa): thêm khung tế đàn của vùng đó vào cùng nhánh + làm mặt nạ `altarNBlocked`.
+**TRẠNG THÁI:** [07/12/2026, lần 1] CHƯA LÀM GÌ, mới ghi chú. Kế hoạch: viết nhánh cắt dải trong vòng lặp `D`, đẩy lên, test Playwright (nhân vật vào hang, đứng bên hông, sau lưng, trước mặt; chụp ảnh; FPS) rồi cập nhật mục này + `THIET_KE_MAP.md`.
+
 ## 🗺️ QUY HOẠCH VÙNG: VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; MAP 540 + ĐỒNG CỎ VÒNG 54-89 ĐÃ LÀM, CHỜ DUYỆT TRONG GAME; ĐỌC TRƯỚC KHI LÀM RỪNG RẬM)
 - Các vùng xếp **vòng tròn đồng tâm quanh quảng trường**, từ trong ra ngoài: quảng trường, đồng cỏ, rừng rậm, đầm lầy, sa mạc, núi tuyết, núi lửa. 4 con đường từ 4 cổng chạy xuyên qua mọi vòng. Người dùng dặn các vòng phải **cân đo bằng nhau** (đã chọn bề dày bằng nhau, 35 ô mỗi vòng). Quảng trường giữ nguyên cỡ hiện tại (người dùng bảo ổn).
 - Từ rừng rậm trở ra, **mỗi vùng có 4 chỗ spawn boss** (20 chỗ), đặt ở 4 hướng chéo. Ảnh boss người dùng sẽ đẩy lên sau.
