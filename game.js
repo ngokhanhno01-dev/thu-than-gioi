@@ -774,15 +774,7 @@
     for (const a of TEDAN) {
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R5.tedan, a.tx, a.ty, TEDAN_SC, { f: a.tx < 0, sh: 0.4, nb: true });
-      // chân chặn: 2 mảng rễ/đá hai bên cửa hang + 1 mảng chắn sâu trong hang (bước vào cửa được ~60 px rồi dừng, không chui ra phía sau)
-      const hw = tw * 0.175, gx = tw * 0.11;
-      SOL.push({ k: 'r', x: a.x - gx - hw, y: a.y, hw, d: th * 0.2 }, { k: 'r', x: a.x + gx + hw, y: a.y, hw, d: th * 0.2 });
-      SOL.push({ k: 'r', x: a.x, y: a.y - th * 0.14, hw: gx, d: th * 0.12 });
-      // sửa lỗi đi xuyên tế đàn: trước đây chỉ chặn dải rễ dưới chân (~95/476 px), thân cây phía trên + rễ/đá lớn hai bên đi xuyên được.
-      // Thêm 2 khối: (B1) vùng rễ + đá lớn cao 0,21-0,40 chiều cao, (T) thân cây từ 0,40 lên tới ngọn. Số đo theo ảnh (lệch tâm +, lật theo hướng tế đàn).
-      const sg = a.tx < 0 ? -1 : 1;
-      SOL.push({ k: 'r', x: a.x + sg * tw * 0.042, y: a.y - th * 0.21, hw: tw * 0.354, d: th * 0.19 },
-               { k: 'r', x: a.x + sg * tw * 0.014, y: a.y - th * 0.40, hw: tw * 0.177, d: th * 0.60 });
+      // CHÂN CHẶN: dùng mặt nạ `altar1Blocked` (cạnh `platBlocked`), phủ kín cả gốc cây, chừa lối vào hang. KHÔNG dùng chân nhỏ rời rạc (lỗi đi xuyên).
       a.spawn = { x: a.x, y: a.y - th * 0.05 };                // chỗ boss xuất hiện: miệng hang
       a.arena = { x: a.x, y: a.y - TILE, r: ARENA_R * TILE };  // sân đá lát rêu (tâm, bán kính px)
     }
@@ -1157,6 +1149,26 @@
     }
     return true;                                                // vành đá, cột, sừng, xương, đá tảng: không đi vào được
   }
+  // MẶT NẠ TẾ ĐÀN RỪNG RẬM (cùng khuôn `platBlocked`/`altar2Blocked`; sửa lỗi đi xuyên tế đàn rừng, 06/12/2026).
+  // Toạ độ ảnh gốc 1536x1024 của map/rung-ram/tedan.png. Chặn: (1) thân cây + tán phía sau (elip F, phần iy < CAVE_Y), (2) cả dải rễ/đá phía trước (elip G) + 2 elip rìa trái/phải.
+  // CHỪA: lối vào hang (hành lang x 703..931, từ iy >= CAVE_Y trở xuống: bước vào ~60 px rồi dừng, như cũ). Chỉnh: sửa ALT1_*.
+  const ALT1_M = 21;                                          // nới viền theo bán kính chân (PL_R / TEDAN_SC, px ảnh)
+  const ALT1_F = [777, 594, 709, 377], ALT1_G = [777, 846, 731, 149], CAVE_Y = 731, CAVE_X0 = 703, CAVE_X1 = 931;
+  const ALT1_SIDE = [[149, 869, 114, 109], [1406, 880, 126, 114]];
+  function altar1Blocked(x, y) {
+    for (const a of TEDAN) {
+      if (a.x === undefined) continue;
+      const dx = x - a.x, dy = a.y - y;
+      if (Math.abs(dx) > R5.tedan[2] * TEDAN_SC * 0.5 + 40 || dy < -40 || dy > R5.tedan[3] * TEDAN_SC + 40) continue;
+      const ix = (a.tx < 0 ? -dx : dx) / TEDAN_SC + R5.tedan[2] / 2 + R5.tedan[0], iy = R5.tedan[3] - dy / TEDAN_SC + R5.tedan[1];
+      if (ix > CAVE_X0 && ix < CAVE_X1 && iy >= CAVE_Y) continue;   // lối vào hang: đi được
+      const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT1_M)) ** 2 + ((iy - cy) / (ry + ALT1_M)) ** 2 < 1;
+      if (iy < CAVE_Y + ALT1_M && e(...ALT1_F)) return true;
+      if (e(...ALT1_G)) return true;
+      for (const q of ALT1_SIDE) if (e(...q)) return true;
+    }
+    return false;
+  }
   // MẶT NẠ TẾ ĐÀN ĐẦM LẦY (làm theo cách `platBlocked` của bục quảng trường; sửa lỗi nhân vật đi xuyên tế đàn, 06/12/2026).
   // Toạ độ ảnh gốc 1536x1024 của map/dam-lay/tedan.png. Chặn: (1) vành đá + vạc, (2) dải phía sau (3 cột tô-tem, nấm to, cây cỏ) trong elip nền, (3) thân nấm nhỏ, tảng đá, sọ, xương sườn.
   // Chừa đi được: toàn bộ phần đất phía trước (lối tới bậc thềm trước vạc = chỗ `spawn`), vũng độc nhỏ. Chỉnh: sửa các số ALT2_E / ALT2_BACK.
@@ -1198,6 +1210,7 @@
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
     if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
+    if (altar1Blocked(x, y)) return true;                                  // 4 tế đàn rừng rậm: mặt nạ phủ kín gốc cây, chừa lối vào hang
     if (altar2Blocked(x, y)) return true;                                  // 4 tế đàn đầm lầy: mặt nạ phủ kín (không đi xuyên được)
     if (!solGrid) buildSolGrid();
     const nearSol = solGrid.get(Math.floor(x / SG) * 100003 + Math.floor(y / SG)) || NOSOL;
@@ -2105,7 +2118,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
