@@ -12,7 +12,8 @@
   const MUTE = { nuoc: [0.78, 0.95], da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96],
     rung: [0.72, 0.86], rungDat: [0.72, 0.88], rungDa: [0.74, 0.90],
     dam: [0.74, 0.88], damNuoc: [0.80, 0.92], doc: [0.80, 0.94],
-    sa: [0.76, 0.90], saNut: [0.76, 0.90], saDa: [0.78, 0.92], saNuoc: [0.82, 0.94] };   // sa mạc: cát, đất nứt, đá lát, nước ốc đảo   // đầm lầy: bùn, nước đục, vũng độc (hạ màu để không chói)   // nền rừng rậm: hạ màu mạnh hơn cho dịu, tối hơn đồng cỏ
+    sa: [0.76, 0.90], saNut: [0.76, 0.90], saDa: [0.78, 0.92], saNuoc: [0.82, 0.94],
+    tuyet: [0.86, 0.93], tuyetDa: [0.82, 0.92], bang: [0.86, 0.95] };   // núi tuyết: tuyết, đá nền lộ, băng (hạ nhẹ độ sáng để tuyết không chói)   // sa mạc: cát, đất nứt, đá lát, nước ốc đảo   // đầm lầy: bùn, nước đục, vũng độc (hạ màu để không chói)   // nền rừng rậm: hạ màu mạnh hơn cho dịu, tối hơn đồng cỏ
   const SEAM_F = 0.35;             // độ rộng vùng làm ô nền liền mạch
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
@@ -22,6 +23,7 @@
   const FGRASS = 4, FDIRT = 5, FMOSS = 6, FMUD = 7;  // nền rừng rậm: cỏ rừng, đất mục có rễ, đá lát rêu (sân tế đàn + bến cạn), bùn
   const SMUD = 8, SWATER = 9, SPURP = 10, SGREEN = 11;  // nền đầm lầy: bùn có cây nước, nước đục có sen, vũng độc tím, vũng độc xanh
   const DSAND = 12, DCRACK = 13, DROCK = 14, DOASIS = 15;  // nền sa mạc: cát vàng, đất nứt đỏ (đường + lối mòn), đá lát (sân tế đàn + bến cạn), nước ốc đảo
+  const NSNOW = 16, NROCK = 17, NICE = 18;  // nền núi tuyết: tuyết, đá nền lộ (đường + lối mòn + sân tế đàn), băng (bến cạn + mảng băng)
   const BG = '#1e221e';
 
   const canvas = document.getElementById('gameCanvas');
@@ -177,6 +179,29 @@
   })();
   const oasisQ = (tx, ty) => { let q = 1e9; for (const [px, py, rx, ry] of OASES) q = Math.min(q, ((tx - px) / rx) ** 2 + ((ty - py) / ry) ** 2); return q; };
 
+  // ----- Núi tuyết (vòng 6: r 194 -> 229 ô) + 4 TẾ ĐÀN (07/12/2026) -----
+  // Ranh giới sa mạc / núi tuyết: dải sông RIVER_W ô chạy theo bờ ngoài sa mạc (shoreR4), bến cạn (BĂNG NICE) ở 4 con đường. Núi tuyết kéo từ sông tới bờ ngoài shoreR5 (~226 ô); ngoài đó tạm là biển, chặn đi.
+  // Nền: tuyết + mảng đá nền lộ + mảng băng (đi được, sau này có thể làm trượt).
+  const R_SNOW = 229, TED4_SC = 0.46;
+  const shoreR5 = (tx, ty) => R_SNOW - 3 + (vnoise(tx * 0.05 + 351, ty * 0.05 + 123) - 0.5) * 4;
+  // Tế đàn núi tuyết: (±149, ±149) = giữa bề dày vòng (r ~211). Ảnh là một nền tròn có hoa văn bông tuyết + các bia đá + khối pha lê băng khổng lồ; tâm nền ~3,2 ô phía trên chân ảnh.
+  const TEDAN4 = [[-149, -149], [149, -149], [-149, 149], [149, 149]].map(([tx, ty], i) => ({ id: i + 13, tx, ty }));
+  const awayAltar4 = (tx, ty, r) => { for (const a of TEDAN4) if (Math.hypot(tx - a.tx, ty - a.ty + 3.4) < r) return false; return true; };
+  const ROAD_ANG4 = (() => { const o2 = roadOff(207, 2), o1 = roadOff(207, 1); return [Math.atan2(o2, 207), Math.atan2(207, o1), Math.atan2(o2, -207), Math.atan2(-207, o1)]; })();   // góc nơi đường Đông, Nam, Tây, Bắc vào núi tuyết
+  const trailDist4 = (tx, ty) => {                               // lối mòn từ 2 con đường gần nhất tới mỗi tế đàn núi tuyết (cung r 207 -> 210,7)
+    const ph = Math.atan2(ty, tx), r = Math.hypot(tx, ty); let best = 1e9;
+    for (const a of TEDAN4) {
+      const pa = Math.atan2(a.ty, a.tx);
+      for (const k of axesOf(a.tx, a.ty)) {
+        const s = angD(ph, ROAD_ANG4[k]) / angD(pa, ROAD_ANG4[k]);
+        if (s < -0.03 || s > 1.03) continue;
+        const sc = Math.min(1, Math.max(0, s)), rt = 207 + 3.7 * sc + (vnoise(sc * 3.4 + a.id * 9 + k * 31, 14.3) - 0.5) * 14 * Math.sin(Math.PI * sc);
+        best = Math.min(best, Math.abs(r - rt));
+      }
+    }
+    return best;
+  };
+
   const V = COLS + 1;
   const map = new Uint8Array(V * V);
   // Sân đá (lát đá) phụ: [tâm x, tâm y, nửa rộng, nửa cao] tính bằng ô so với tâm map.
@@ -186,7 +211,7 @@
     for (let r = 0; r < V; r++) {
       for (let c = 0; c < V; c++) {
         const dx = c - cx, dy = r - cy, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay);
-        if (dx * dx + dy * dy > 205 * 205) { map[r * V + c] = WATER; continue; }                 // xa hơn đồng cỏ: biển (bỏ qua tính toán cho nhanh)
+        if (dx * dx + dy * dy > 240 * 240) { map[r * V + c] = WATER; continue; }                 // xa hơn núi tuyết: biển (bỏ qua tính toán cho nhanh)
         const wob =(vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
         const inside = m < HALF + 0.5;
         let t = GRASS;
@@ -214,7 +239,19 @@
               const f3 = shoreR3(dx, dy);
               if (dd > f3 + RIVER_W) {                                                                       // SA MẠC (r 159 -> 194)
                 const f4 = shoreR4(dx, dy);
-                if (dd > f4) t = WATER;                                                                      // biển ngoài sa mạc (tạm)
+                if (dd > f4 + RIVER_W) {                                                                     // NÚI TUYẾT (r 194 -> 229)
+                  const f5 = shoreR5(dx, dy);
+                  if (dd > f5) t = WATER;                                                                    // biển ngoài núi tuyết (tạm)
+                  else {
+                    t = NSNOW;
+                    if (vnoise(c * 0.08 + 950, r * 0.08 + 640) > 0.74) t = NROCK;                            // mảng đá nền lộ
+                    if (vnoise(c * 0.07 + 1000, r * 0.07 + 700) > 0.80) t = NICE;                            // mảng băng
+                    if (rd <= 2) t = NROCK; else if (rd <= 3.2 && t === NSNOW && vnoise(c * 0.5, r * 0.5) > 0.35) t = NROCK;   // 4 con đường đá lộ xuyên núi tuyết
+                    const td4 = trailDist4(dx, dy);                                                          // lối mòn tới tế đàn
+                    if (td4 <= 1.2) t = NROCK; else if (td4 <= 2.0 && t === NSNOW && vnoise(c * 0.5 + 5, r * 0.5) > 0.4) t = NROCK;
+                    for (const a of TEDAN4) if (Math.hypot(dx - a.tx, dy - a.ty + 3.2) < 8.8 + (vnoise(c * 0.4, r * 0.4) - 0.5) * 1.6) t = NROCK;   // nền sân tế đàn đá lộ
+                  }
+                } else if (dd > f4) t = rd <= 2.6 ? NICE : WATER;                                            // dải sông ranh giới sa mạc / núi tuyết; bến cạn bằng băng ở chỗ đường cắt qua
                 else {
                   t = DSAND;
                   if (vnoise(c * 0.07 + 700, r * 0.07 + 410) > 0.62) t = DCRACK;                             // mảng đất nứt đỏ
@@ -1461,7 +1498,10 @@
             if (dr < f2 + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }                   // dải sông rừng / đầm lầy: chỉ qua ở bến cạn
             else if (dr > shoreR3(tx, ty) - 0.7) {                                                            // dải sông đầm lầy / sa mạc, sa mạc
               if (dr < shoreR3(tx, ty) + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }    // chỉ qua ở bến cạn
-              else if (dr > shoreR4(tx, ty) - 0.7) return true;                                               // ngoài bờ sa mạc (biển)
+              else if (dr > shoreR4(tx, ty) - 0.7) {                                                          // bờ ngoài sa mạc: dải sông sa mạc / núi tuyết, núi tuyết
+                if (dr < shoreR4(tx, ty) + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }  // dải sông: chỉ qua ở bến cạn (băng)
+                else if (dr > shoreR5(tx, ty) - 0.7) return true;                                             // ngoài bờ núi tuyết (biển)
+              }
               else if (oasisQ(tx, ty) < 0.78) return true;                                                    // mặt nước ốc đảo
             }
             else if (swBlocked(tx, ty) && !onDock(x, y)) return true;                                         // hồ nước đục + vũng độc (bến gỗ thì đi được)
@@ -1858,7 +1898,7 @@
   let dsSheet = null;
   const dfx = []; const dsT = { tw: 2, wh: 6, du: 3, sc: 1 };
   function buildDs(img) { dsSheet = keyOut(img, [0.95, 0.99], false); }
-  const inDesertZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_SWAMP + 1) * TILE;
+  const inDesertZone = () => { const d = Math.hypot(pl.x - mid, pl.y - mid); return d > (R_SWAMP + 1) * TILE && d < (R_DESERT + 1) * TILE; };   // chỉ trong vòng sa mạc (ra núi tuyết thì tắt)
   const dsOK = (x, y) => { const d = Math.hypot(x - mid, y - mid) / TILE; return d > R_SWAMP + 4 && d < R_DESERT - 4 && !blocked(x, y); };
   function spawnDesert(k, x, y) {                              // k: 'tw' cỏ lăn, 'wh' lốc cát, 'du' bụi bay, 'sc' bọ cạp (cũng dùng để kiểm thử: window.__g.spawnDesert)
     const e = { k, x, y, age: 0, a: 0, out: false, ph: Math.random(), s: 0.9 + Math.random() * 0.25, face: 1 };
@@ -2421,8 +2461,9 @@
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
-               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx]) => {
+               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
+               loadImg('map/nui-tuyet/nen.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
@@ -2431,7 +2472,8 @@
       cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
         groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2),
         groundTex(snen, 0, MUTE.dam), groundTex(snen, 1, MUTE.damNuoc, 1, 1), groundTex(snen, 2, MUTE.doc, 1, 0), groundTex(snen, 2, MUTE.doc, 1, 1),
-        groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43])]);   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
+        groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43]),
+        groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55])]);   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false), keyOut(ated, MUTE.vat, false)];
       const PAD = 1;
@@ -2487,7 +2529,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4 };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });

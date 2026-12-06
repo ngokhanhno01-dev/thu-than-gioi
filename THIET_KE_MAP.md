@@ -131,7 +131,7 @@ Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ả
 | 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn, xem mục 2e; chờ duyệt trong game |
 | 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn (±100) + VFX, xem mục 2f; chờ duyệt trong game |
 | 4. Sa mạc / vách đá (đòn vòng tròn lớn) | 159 -> 194 | cát, đá đỏ, xương | XONG (07/12/2026): 4 bước NỀN, VẬT, TẾ ĐÀN (4 tế đàn ±124, mặt nạ + dải ngang), VFX (cỏ lăn, lốc cát, bụi cát bay, bọ cạp, quầng sáng vòng ma pháp) đều đã đẩy + đã test (60 FPS, không lỗi); chờ duyệt trong game; chi tiết ở `BAN_GIAO.md` mục SA MẠC |
-| 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | chưa |
+| 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | ĐANG LÀM (07/12/2026): bước 1 NỀN đã đẩy, chưa test; tiến độ chi tiết ở `BAN_GIAO.md` mục NÚI TUYẾT |
 | 6. Núi lửa / tàn tích (boss) | 229 -> 264 | đá đen, dung nham đỏ nâu sẫm (không lẫn vòng cảnh báo đỏ) | chưa |
 
 ## 4a. QUY HOẠCH VÙNG THEO VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; map 540 + đồng cỏ vòng 54-89 ĐÃ LÀM, các vùng sau CHƯA)
