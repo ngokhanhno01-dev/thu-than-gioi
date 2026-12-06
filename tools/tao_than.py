@@ -316,13 +316,23 @@ class Fig:
                 sx, sy = sx * zz, sy * zz
                 M = np.float32([[sx, 0, self.cx * (1 - sx)], [0, sy, cy * (1 - sy)]])
             main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-        elif kind == 'death':                                             # kiểu người gấu: nghiêng nhẹ ra sau rồi SỤP THẤP, nằm bẹp tại chỗ (không xoay 90°)
+        elif kind == 'death':                                             # NGÃ VỀ TRƯỚC, úp mặt, nằm sấp
             h, w = main.shape[:2]; cx, gy = float(self.cx), float(self.ground)
-            ang = [8, 5, 3][i]; sy = [0.86, 0.60, 0.40][i]; sx = [1.03, 1.14, 1.26][i]
-            R = cv2.getRotationMatrix2D((cx, gy), ang, 1.0)               # nghiêng quanh bàn chân
-            S = np.float32([[sx, 0, cx * (1 - sx)], [0, sy, gy * (1 - sy)]])
-            M = (np.vstack([S, [0, 0, 1]]) @ np.vstack([R, [0, 0, 1]]))[:2].astype(np.float32)
-            main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            if self.view == 1:                                            # ngang (mặt quay phải): đổ về phía trước = xoay thuận chiều kim đồng hồ quanh bàn chân, rồi sụp bẹp
+                ang = -[30, 72, 90][i]
+                EX = 220; main = np.pad(main, ((0, 0), (EX, EX), (0, 0))); w += 2 * EX; cx += EX          # nới ngang để đầu không bị cắt khi nằm dài
+                R = cv2.getRotationMatrix2D((cx, gy), ang, 1.0)
+                main = cv2.warpAffine(main, R, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                sy = [1.0, 0.97, 0.82][i]
+                main = cv2.warpAffine(main, np.float32([[1, 0, 0], [0, sy, gy * (1 - sy)]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                ys, xs = np.where(main[..., 3] > 40)
+                if len(ys):                                              # đặt giữa thân về neo giữa, đáy chạm đất
+                    main = cv2.warpAffine(main, np.float32([[1, 0, cx - (xs.min() + xs.max()) / 2], [0, 1, gy - 2 - ys.max()]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                main = main[:, EX:w - EX]
+            else:                                                         # xuống/lên: ngã lại gần/ra xa camera => hình bị dẹp theo chiều dọc (khung 'nằm sấp' hướng xuống do hàm prone_front ghép)
+                sy = [0.88, 0.62, 0.42][i]; sx = [1.02, 1.1, 1.2][i]
+                S = np.float32([[sx, 0, cx * (1 - sx)], [0, sy, gy * (1 - sy)]])
+                main = cv2.warpAffine(main, S, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
         return self.to_img(main)
 
 
@@ -330,6 +340,16 @@ def arm_masks(lab, figs, gi, v):
     """Mặt nạ tay của hình (giới gi, hướng v) trong toạ độ ảnh cắt sát. Nam: nhãn 1-7 là nét khoanh của người dùng. Nữ: nhãn 8-14 (vẽ tương tự nét khoanh nam, theo hình nữ)."""
     im, x0, y0 = figs[gi][v]; W, H = im.size
     return [(lab == L + 7 * gi)[y0:y0 + H, x0:x0 + W] for L in ARM_LABELS[v]]
+
+
+def prone_front(back_cell, k):
+    """Hướng xuống, khung nằm sấp: ngã về phía camera nên thấy đỉnh đầu + lưng: lấy khung hướng lên (thấy lưng/đầu), lật dọc, đầu ở phía gần camera (dưới)."""
+    a = np.asarray(back_cell.getchannel('A')) > 40; ys, xs = np.where(a)
+    bb = back_cell.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).transpose(Image.FLIP_TOP_BOTTOM)
+    sy = [0.6, 0.45][k - 1]
+    bb = bb.resize((bb.width, max(1, round(bb.height * sy))), Image.LANCZOS)
+    cell = Image.new('RGBA', (CW, CH), (0, 0, 0, 0)); cell.alpha_composite(bb, (AX - bb.width // 2, AY - 2 - bb.height))
+    return cell
 
 
 def to_cell(img, fig, sc):                    # ảnh đệm -> ô 128x144 (neo thân giữa, đáy chân y=140)
@@ -358,6 +378,8 @@ def main():
                 if act == 'idle': cells = idle
                 elif act in REAL_ACTS: cells = [to_cell(fig.frame(act, k, n), fig, sc) for k in range(n)]
                 else: cells = [idle[0]] * n
+                if act == 'death' and di == 0:
+                    cells = [cells[0]] + [prone_front(to_cell(view_figs[2].frame('idle', 0, 2), view_figs[2], sc), k) for k in (1, 2)]
                 for ci, c in enumerate(cells): sheet.alpha_composite(c, (ci * CW, row * CH))
                 if xem and act in REAL_ACTS:
                     for ci, c in enumerate(cells): prev.alpha_composite(c, (ci * CW, (di * len(REAL_ACTS) + REAL_ACTS.index(act)) * CH))
