@@ -60,7 +60,7 @@
       this.setGender(gender || 'nam');
       this.dir = 0; this.face = 1; this.phase = 0; this.stepN = 0; this.t = 0; this.events = [];
       this.pxu = 0.34;                        // px thế giới / 1 đơn vị
-      this.roll = null; this.wasMoving = false;
+      this.roll = null; this.wasMoving = false; this.prevAct = null; this.fallBase = 0; this.dLand = false; this.atkKick = false;
       const S = (k, c) => new Spring(k, c);
       this.s = {
         spd: S(70, 13),                       // 0 đứng -> 1 chạy (trộn tư thế)
@@ -70,6 +70,7 @@
         hy: S(170, 9), hx: S(150, 9), hrot: S(130, 8),     // đầu: lò xo mềm hơn thân => trễ + văng theo quán tính
         aA: S(150, 9), aB: S(150, 9),         // tay: lò xo mềm nhất => trễ ở điểm vung cao nhất
         tk: S(280, 22),                       // thu gọn tay chân khi lăn
+        fb: S(220, 9),                        // nảy khi ngã chạm đất
       };
       this.pose = null;
     }
@@ -156,12 +157,50 @@
         if (p >= 1) { this.roll = null; this.phase = 0; }
         this.rollP = p;
       }
+      // ---- ĐÁNH / BỊ THƯƠNG / CHẾT (act, at do game truyền vào)
+      const act = R ? null : (inp.act || null), at = inp.at || 0; let shx = 0, shy = 0, hsh = 0;
+      if (act !== this.prevAct) {                                   // vừa vào trạng thái mới => đá lò xo
+        if (act === 'hurt') { s.lean.kick(-face * 16 * (sv ? 1 : 0)); s.brot.kick(-face * 5); s.sq.kick(16); s.hy.kick(-70); s.hrot.kick(face * 9); s.aA.kick(7); s.aB.kick(-7); }
+        if (act === 'death') { s.sq.kick(10); s.hy.kick(-40); this.dLand = false; }
+        this.atkKick = false; this.prevAct = act;
+      }
+      const atk = act === 'atk1' || act === 'atk2';
+      s.aA.k = s.aB.k = atk ? 380 : 150; s.aA.c = s.aB.c = atk ? 19 : 9;
+      if (atk) {
+        const p = clamp(at / (inp.atkT || 0.31), 0, 1), second = act === 'atk2';
+        let sw, ln, sqT, lg;
+        if (p < 0.28) { const q = E.easeOutQuad(p / 0.28); sw = -q; ln = -q; sqT = 0.7 * q; lg = -2 * q; }                                   // LẤY ĐÀ
+        else if (p < 0.55) { const q = (p - 0.28) / 0.27; sw = lerp(-1, 1.3, E.easeOutBack(q, 1.2)); ln = lerp(-1, 1.2, E.easeOutCubic(q)); sqT = lerp(0.7, -0.55, E.easeOutCubic(q)); lg = lerp(-2, 7, E.easeOutCubic(q)); }   // BÙNG NỔ + VƯỢT LỐ
+        else { const q = E.easeInOutCubic((p - 0.55) / 0.45); sw = lerp(1.3, 0, q); ln = lerp(1.2, 0, q); sqT = lerp(-0.55, 0, q); lg = lerp(7, 0, q); }   // FOLLOW-THROUGH
+        if (p >= 0.28 && !this.atkKick) { this.atkKick = true; s.sq.kick(-9); s.hy.kick(-26); s.by.kick(-30); }
+        const k = second ? 1.15 : 1, sd = second ? -1 : 1, strikerB = second && !sv;
+        if (strikerB) { T.aB = sw; T.aA = ln * 0.4; } else { T.aA = sw; T.aB = ln * 0.4; }
+        T.sq += sqT;
+        if (sv) { T.lean = face * 16 * D2R * ln * k; T.bx = face * lg * k; T.skew = -face * 0.12 * ln; T.hrot = -face * 8 * D2R * ln; T.hx = face * 2 * ln; }
+        else { T.rot = sd * -9 * D2R * ln * k; T.bx = sd * lg * 0.35; T.hy = -lg * 0.8; T.hrot = sd * 6 * D2R * ln; }
+      }
+      if (act === 'hurt') {
+        const p = clamp(at / (inp.hurtT || 0.3), 0, 1), f = 1 - E.easeOutQuad(p);
+        T.lean = -face * 15 * D2R * f * (sv ? 1 : 0); T.sq += 0.8 * f; T.hrot = face * 10 * D2R * f; T.aA = -0.7 * f; T.aB = 0.7 * f; T.tk = 0.15 * f;
+        const e = Math.exp(-at * 5.5);                               // RUNG LẮC tắt dần (cộng trực tiếp, không qua lò xo để không bị lọc mất)
+        shx = Math.cos(at * 85) * e * 3.4; shy = Math.cos(at * 100 + 1) * e * 1.6; hsh = -Math.cos(at * 85 + 0.6) * e * 2.2;
+      }
+      const dead = act === 'death';
+      if (dead) {
+        const b = clamp(at / 0.28, 0, 1), TL = 0.64;
+        T.sq = 1.3 * E.easeOutQuad(b); T.by = 9 * E.easeOutQuad(b); T.tk = 0.3 * b; T.aA = -0.5 * b; T.aB = 0.5 * b; T.hy = 4 * b;   // KHỤY GỐI
+        this.fallBase = E.easeInQuad(clamp((at - 0.22) / (TL - 0.22), 0, 1));                            // ĐỔ SẬP theo trọng lực
+        if (at >= TL && !this.dLand) { this.dLand = true; s.fb.kick(-4.2); s.hy.kick(-90); s.aA.kick(10); s.aB.kick(-10); s.sq.kick(12); }
+        const ph = at < TL ? 0.12 : 1, e = at < TL ? 1 : Math.exp(-(at - TL) * 5.2);
+        shx = Math.cos(at * 70) * e * 3.6 * ph; shy = Math.cos(at * 90 + 2) * e * 1.8 * ph; hsh = -Math.cos(at * 70 + 0.8) * e * 2.6 * ph;
+      } else { this.fallBase += (0 - this.fallBase) * (1 - Math.exp(-9 * dt)); this.dLand = false; }
+      const fallAng = -face * (this.fallBase * PI / 2 + s.fb.step(dt, 0));
       // ---- lò xo bám mục tiêu
-      const bY = s.by.step(dt, T.by), bX = s.bx.step(dt, T.bx), bR = s.brot.step(dt, T.rot), sq = s.sq.step(dt, T.sq);
+      const bY = s.by.step(dt, T.by) + shy, bX = s.bx.step(dt, T.bx) + shx, bR = s.brot.step(dt, T.rot), sq = s.sq.step(dt, T.sq);
       const lean = s.lean.step(dt, T.lean), skew = s.skew.step(dt, T.skew), tk = s.tk.step(dt, T.tk);
       // quán tính: gia tốc của thân kéo ngược đầu (đầu trễ 1-2 khung, văng sau)
       s.hy.kick(-s.by.acc * dt * 0.55); s.hx.kick(-s.bx.acc * dt * 0.5 - s.lean.acc * dt * 10 * (sv ? face : 0)); s.hrot.kick(-(s.brot.acc + s.lean.acc) * dt * 0.7);
-      const hY = s.hy.step(dt, T.hy), hX = s.hx.step(dt, T.hx), hR = s.hrot.step(dt, T.hrot);
+      const hY = s.hy.step(dt, T.hy), hX = s.hx.step(dt, T.hx) + hsh, hR = s.hrot.step(dt, T.hrot);
       s.aA.kick(-s.by.acc * dt * 0.0016); s.aB.kick(-s.by.acc * dt * 0.0016);
       const aA = s.aA.step(dt, T.aA), aB = s.aB.step(dt, T.aB);
       // ---- CHÂN (bám đất, không lò xo; trộn với tư thế thu gọn)
@@ -174,7 +213,7 @@
         return { x, y: -13 * lf, rot: (v < 0.5 ? 1 : -1) * 0.35 * Math.sin(Math.PI * v) , st: false };
       };
       const fA = foot(ph), fB = foot((ph + 0.5) % 1);
-      this.pose = { spd, bY, bX, bR, sq, lean, skew, hY, hX, hR, aA, aB, tk, fA, fB, ang: T.ang, lift: T.lift, face, dir, sv, sgn, ph, Sx };
+      this.pose = { spd, bY, bX, bR, sq, lean, skew, hY, hX, hR, aA, aB, tk, fA, fB, ang: T.ang, lift: T.lift, face, dir, sv, sgn, ph, Sx, fall: fallAng, atk };
     }
 
     // ---------- VẼ ----------
@@ -192,6 +231,7 @@
       ctx.save();
       ctx.translate(x, y); ctx.scale(u, u);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      if (P.fall) ctx.rotate(P.fall);                             // ngã: xoay quanh chân
       if (this.roll) {                                            // xoay quanh tâm khối + bật lên
         ctx.translate(0, -P.lift);
         if (P.sv) { ctx.translate(0, CM_Y); ctx.rotate(P.ang * fa); ctx.translate(0, -CM_Y); }
@@ -224,7 +264,7 @@
       const sArm = c.sA, sFoot = c.sF;
       // --- tay: tay A = tay "gần/trái", B = tay "xa/phải"
       const armNode = (k, sw, near) => {
-        const [ax, ay] = sock(k), tkk = P.tk;
+        let [ax, ay] = sock(k); const tkk = P.tk;
         const nm = 'tay_' + vn + '_' + (k === 'a' ? 'a' : 'b');
         if (v === 1) {                                            // nghiêng: xoay quanh vai, vung trước/sau; lúc lăn gập ôm thân
           const ang = (sw > 0 ? sw * 82 : sw * 64) * D2R;
@@ -237,7 +277,9 @@
         const out = k === 'a' ? -1 : 1;
         let rot = out * (-7 * D2R - 8 * D2R * Math.max(0, d));
         rot = lerp(rot, -out * 28 * D2R, tkk);
-        return { name: nm, x: ax, y: ay + 5.5 * d - tkk * 6, rot, sy: lerp((1 - 0.16 * Math.abs(sw)) * (1 + 0.1 * d), 0.7, tkk), sx: 1 + 0.1 * d, ax: 0.5, ay: 0.10 };
+        const pk = P.atk ? Math.max(0, d) : 0;                    // đòn đánh nhìn thẳng/sau: tay móc chéo vào thân, to và lao về phía trước
+        rot += -out * 38 * D2R * pk; ax -= out * 7 * pk;
+        return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6, rot, sy: lerp((1 - 0.16 * Math.abs(sw)) * (1 + 0.1 * d), 0.7, tkk), sx: 1 + 0.1 * d + 0.22 * pk, ax: 0.5, ay: 0.10 };
       };
       // --- chân
       const restX = v === 1 ? 7 : 19, tkX = v === 1 ? 4 : 11;

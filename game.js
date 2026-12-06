@@ -541,7 +541,7 @@
   }
 
   // --- Hành động ---
-  const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
+  const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0, sex: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
   const guardHeld = () => btnHeld.size > 0 || keys.has('l');
   function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 chéo 3/4 (đi ngang và chéo xuống), 2 lên; có vùng trễ để không giật ở ranh giới
     const ax = Math.abs(vx), ay = Math.abs(vy);
@@ -630,13 +630,14 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' },
-      hurt: { x: W - 48, y: 48, r: 26, t: 'Thương' }, die: { x: W - 48, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
+      hurt: { x: W - 48, y: 48, r: 26, t: 'Thương' }, sex: { x: W - 48, y: 168, r: 26, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
+      die: { x: W - 48, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -712,7 +713,7 @@
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;
     rig.pxu = RIG_PXU;
     if (pl.act === 'roll' && !rig.roll) { rig.dir = pl.dir; rig.face = pl.face; rig.startRoll(ROLL_T); }
-    rig.update(dt, { moving: pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' ? 0 : went, dir: pl.dir, face: pl.face });
+    rig.update(dt, { moving: pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' ? 0 : went, dir: pl.dir, face: pl.face, act: pl.act, at: pl.at, atkT: ATK_T, hurtT: HURT_T });
     rig.events.length = 0;                                    // bụi chân đã do game xử lý
   }
   function drawPlayer() {
@@ -723,7 +724,6 @@
     if (rig) {
       ctx.save();
       if (pl.invuln && a !== 'roll') ctx.globalAlpha = 0.65;
-      if (dead) { ctx.translate(pl.x, pl.y); ctx.rotate(Math.PI / 2 * pl.face); ctx.translate(-pl.x, -pl.y); }   // chết: tạm ngã ngang (làm đúng ở bước sau)
       rig.draw(ctx, pl.x, pl.y, { px: RIG_PXU * cam.zoom * dpr });
       ctx.restore();
     }

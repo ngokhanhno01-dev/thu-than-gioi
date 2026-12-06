@@ -78,8 +78,9 @@ canvas{display:block;width:100%;height:100%}
       dist = SPEED * Math.min(1, l) * dt; pl.x += vx * SPEED * dt; pl.y += vy * SPEED * dt;
       if (Math.abs(vy) > Math.abs(vx) * 1.15) { pl.dir = vy > 0 ? 0 : 2; } else { pl.dir = 1; pl.face = vx >= 0 ? 1 : -1; }
     }
+    if (window.__act) window.__at = (window.__at || 0) + dt;
     rig.pxu = PXU;
-    rig.update(dt, { moving: l > 0.05, dist, dir: pl.dir, face: pl.face });
+    rig.update(dt, { moving: l > 0.05, dist, dir: pl.dir, face: pl.face, act: window.__act || null, at: window.__at || 0 });
     for (const ev of rig.events.splice(0)) {
       if (ev.type === 'step') dust.push({ x: pl.x - lastV.x * 8, y: pl.y + 1, a: 0, life: 0.3 });
       if (ev.type === 'land') dust.push({ x: pl.x, y: pl.y + 1, a: 0, life: 0.4, big: 1 });
