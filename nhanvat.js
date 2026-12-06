@@ -45,7 +45,7 @@
   // ===== Cấu hình hình học (đơn vị: bề ngang thân chính diện ~100) =====
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
-    nam: { sB: 0.25, sH: 0.292, sA: 0.20, sF: 0.22, hAy: 1.04 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
+    nam: { sB: 0.25, sH: 0.292, sA: 0.20, sF: 0.22, hAy: 1.00 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
     nu:  { sB: 0.31, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 0.91 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
