@@ -1,4 +1,4 @@
-# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026 (quy hoạch vòng tròn đồng tâm mục 4a; ĐÃ LÀM RỪNG RẬM + 4 TẾ ĐÀN, mục 2e)
+# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026 (quy hoạch vòng tròn đồng tâm mục 4a; ĐÃ LÀM RỪNG RẬM + 4 TẾ ĐÀN, mục 2e; ĐẦM LẦY + 4 TẾ ĐÀN + VFX, mục 2f)
 
 File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, trạng thái công việc ở `BAN_GIAO.md`.
 
@@ -92,6 +92,18 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 **Chưa kiểm:** điện thoại thật, chạy lâu vài phút, độ dài đường đi từ đường tới tế đàn (~78 ô quanh vòng cung) so với tốc độ chạy, nền đất mục lặp họa tiết rễ hơi lộ ở mảng lớn, khung `R4.cayCo`/`R4.cay4` chồng nhau 16 px (có thể sót vài pixel lá cây bên cạnh), mật độ cây (chỉnh `TREES` + số lần thử + `okJ`).
 **Chưa làm:** boss/thú ở tế đàn (người dùng sẽ đẩy ảnh boss), nước nông chậm ở bến cạn, dây leo `day`, nhịp ngày đêm cho đom đóm.
 
+## 2f. ĐẦM LẦY (vùng 3, r 124 -> 159) + 4 TẾ ĐÀN (06/12/2026, đã đẩy trước rồi test; chờ người dùng duyệt trong game)
+Ảnh `assets/map/dam-lay/`: `nen.png` (hàng 0 bùn, hàng 1 nước đục, hàng 2 vũng độc tím/xanh), `vat.png` (bảng `R6`), `tedan.png` (`R7.tedan`: nền tròn có vạc độc, 3 cột tô-tem, xương, nấm khổng lồ), `vfx.png` (bảng `SV`).
+| Phần | Cách làm | Chỗ chỉnh trong `game.js` |
+|---|---|---|
+| Nền, ranh giới | Loại nền `SMUD 8, SWATER 9, SPURP 10, SGREEN 11`; dải sông 5 ô ở bờ rừng (`shoreR2`) có bến cạn ở 4 đường; bờ ngoài `shoreR3` (~156 ô) là biển, chặn. | `buildMap`, `shoreR3`, `blocked` |
+| Hồ nước đục + vũng độc | Hồ `swWet` (nhiễu `lakeN` > `LAKE_T`) CHẶN đi; 21 vũng độc `POOLS` (tím/xanh) chặn đi. Bến gỗ `DOCKS` (mặt bến chữ nhật) đi được dù là nước. Vũng + sen + bến là vật dẹt: `FLATZ` đặt z = đỉnh vật để nhân vật không bị che. Nước đục nhìn giống bãi rêu xanh (có sen để người chơi nhận ra là hồ). | `swWet`, `POOLS`, `swBlocked`, `DOCKS`, `onDock`, `FLATZ` |
+| 4 tế đàn | `TEDAN2` (±100, ±100) (id 5..8), vẽ `R7.tedan` tỉ lệ `TED2_SC` 0,46 (~10,8 x 7,1 ô), tây lật ngang. 9 chân chặn theo số đo `ALT2` (vạc, 3 tô-tem, 3 nấm, 2 đá). Mỗi tế đàn có `x, y, spawn` (bậc thềm trước vạc, ƯỚC LƯỢNG, chưa chỉnh), `arena` (sân bán kính `ARENA2_R` 8,8 ô), `caul` (mặt vạc). | `swamp()` mục 1, `ALT2`, `TEDAN2` |
+| Vật rải | `swamp()` (sau `jungle()`), cùng khuôn: cây to (tối đa 1.100, thực tế ~565), sậy dọc bờ hồ + quanh vũng, tầng thấp (lá, dương xỉ, hoa tím, nấm phát sáng), vật cản (đá, thân gỗ rỗng), nấm nâu, sen nổi trên hồ (220), 10 bến gỗ, vòng đá/nấm quanh sân tế đàn. | `swamp()`, `okS`, `R6` |
+| VFX | Bong bóng tím/xanh + khí độc ở vũng và vạc (fx `'swp'` trong `drawFx`); chuồn chuồn bay lượn khi người chơi r > 125 ô (`updateSwamp`, `drawSfx`, tối đa 5 con). | `SV`, `SV_BUB`, `SV_GAS`, `DF_S`, `buildSv` |
+**Kết quả test (đẩy trước rồi test):** Node (`tools/kiem_thu_node.js`): không lỗi; BFS bước 32 px: 4 tế đàn tới được (cửa sân + `spawn`), 10/10 bến gỗ nối với đất, 97,6% ô đi được ở vành đầm lầy nối liền. Playwright Chromium headless (`index.html?dbg`): không lỗi console, ~60 FPS; chụp sân tế đàn ĐB, bến cạn Đông vào đầm lầy, đường trong đầm lầy, vũng độc tím, bến gỗ + hồ sen: hiển thị ổn, khí độc bốc lên từ vạc.
+**Chưa kiểm:** điện thoại thật, chạy lâu, hướng lật bến gỗ, cỡ bong bóng/khí/chuồn chuồn, vị trí `spawn` boss, 3 tế đàn còn lại chưa chụp (chỉ chụp ĐB), mật độ cây còn thưa hơn rừng (cố ý). **Chưa làm:** boss (cần ảnh), nước nông chậm ở bến cạn, ánh sáng cộng quanh vạc.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
@@ -113,7 +125,7 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 |---|---|---|---|
 | 1. Đồng cỏ (thú hiền) | 54 -> 89 | cỏ, nước, cây, hoa... | xong theo vòng r 54 -> 89 (06/12/2026), chờ duyệt trong game |
 | 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn, xem mục 2e; chờ duyệt trong game |
-| 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | chưa |
+| 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn (±100) + VFX, xem mục 2f; chờ duyệt trong game |
 | 4. Sa mạc / vách đá (đòn vòng tròn lớn) | 159 -> 194 | cát, đá đỏ, xương | chưa |
 | 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | chưa |
 | 6. Núi lửa / tàn tích (boss) | 229 -> 264 | đá đen, dung nham đỏ nâu sẫm (không lẫn vòng cảnh báo đỏ) | chưa |
