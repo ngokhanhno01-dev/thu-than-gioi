@@ -1,6 +1,6 @@
 # BÀN GIAO (cập nhật 06/12/2026: ĐÃ XÓA NHÂN VẬT CŨ, làm lại từ đầu)
 
-> **Làm map: đọc thêm `THIET_KE_MAP.md`** (hiện trạng map, cách dựng, ý tưởng ranh giới bằng nước, kế hoạch các vùng).
+> **Làm map: đọc thêm `THIET_KE_MAP.md`** (hiện trạng map, cách dựng, ý tưởng ranh giới bằng nước, kế hoạch các vùng, **mục 4a: quy hoạch vùng vòng tròn đồng tâm đã chốt**).
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
 **Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**
@@ -21,10 +21,16 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## 🗺️ QUY HOẠCH VÙNG: VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026, CODE CHƯA LÀM, ĐỌC TRƯỚC KHI LÀM RỪNG RẬM)
+- Các vùng xếp **vòng tròn đồng tâm quanh quảng trường**, từ trong ra ngoài: quảng trường, đồng cỏ, rừng rậm, đầm lầy, sa mạc, núi tuyết, núi lửa. 4 con đường từ 4 cổng chạy xuyên qua mọi vòng. Người dùng dặn các vòng phải **cân đo bằng nhau** (đã chọn bề dày bằng nhau, 35 ô mỗi vòng). Quảng trường giữ nguyên cỡ hiện tại (người dùng bảo ổn).
+- Từ rừng rậm trở ra, **mỗi vùng có 4 chỗ spawn boss** (20 chỗ), đặt ở 4 hướng chéo. Ảnh boss người dùng sẽ đẩy lên sau.
+- Bán kính từng vùng (đơn vị ô, từ tâm map), toạ độ boss, kích thước map **540x540** (người dùng đồng ý nâng sẵn, nhưng `COLS` trong code **vẫn là 200**) và danh sách việc cần kiểm trước khi nâng (rải vật `meadow()`, đường, ao, hiệu năng) nằm ở **`THIET_KE_MAP.md` mục 4a**. Đồng cỏ hiện rộng ~60 ô mỗi phía, theo quy hoạch phải thu về vòng 54 -> 89.
+- Người dùng có vẽ sơ đồ tạm (hình tròn đồng tâm + 2 trục vàng) để minh hoạ cơ chế, không đúng tỉ lệ. Các số bán kính là đề xuất của Claude, người dùng đồng ý hướng chung (vòng tròn, bề dày bằng nhau, nâng map sẵn), chưa duyệt từng con số, nên người dùng đổi số thì sửa mục 4a.
+
 ## ✅ Sửa lửa quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Lỗi người dùng báo: lửa đống củi trong vòng đá nằm lệch ra ngoài vòng; lò chưa thấy lửa. Nguyên nhân: lửa vẽ trước vật chứa nên bị che. Đã sửa z, đặt lửa giữa lòng vòng đá (riêng cho `RING_LUA_SC`), lửa đúng đáy hốc lò, thêm khói đuốc. Chi tiết ở `THIET_KE_MAP.md` mục 2c ("Sửa lỗi"). Đã chụp thử bằng Playwright (vòng đá, lò, đuốc), không lỗi console; chưa xem trên điện thoại.
 
-## 🐦 Sửa nhịp đập cánh chim sẻ (07/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+## 🐦 Sửa nhịp đập cánh chim sẻ (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Lỗi: chim bay chỉ giơ cánh lên chứ không đập xuống vì `vfx.png` hàng 1 không có khung cánh hạ (khung 0, 4, 5 đều cánh lên; 1, 3 chim đứng; 2 mổ đất). Cách sửa không cần ảnh mới: hàm `birdWing` trong `game.js` dùng khung cánh xếp (3) làm nhịp "cánh hạ", chu kỳ [4, 5, 3, 5] ở 12 khung/giây, kèm thân nâng lên + co dọc (0,90) lúc cánh hạ. Chỉ sửa chim, không đụng thỏ/bướm/gió/lửa. Chi tiết ở `THIET_KE_MAP.md` mục 2d.
 - Đã đẩy lên trước (commit `34a6e54`) rồi mới test bằng Playwright (`index.html?dbg`, `window.__g.fauna`): chim bay, đứng vỗ cánh, bay ngắn đều chạy đúng chu kỳ [4,5,3,5], thân nâng 0-3,5 px và `sy` 1,04 -> 0,90 theo nhịp, không lỗi console. Chỉ mới xem ảnh tĩnh từng khung, CHƯA xem chuyển động thật trong game; khung 3 là chim đứng cánh xếp nên cánh không thật sự quét xuống dưới thân.
 - Nếu người dùng thấy vẫn chưa giống đập cánh: làm thêm 2-3 khung chim CÁNH HẠ (cùng kiểu pixel, nền hồng) thêm vào `vfx.png` rồi đo lại khung `MDB.bird`, đưa khung mới vào chu kỳ trong `birdWing`.
