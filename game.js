@@ -1153,7 +1153,7 @@
   // Toạ độ ảnh gốc 1536x1024 của map/rung-ram/tedan.png. Chặn: (1) thân cây + tán phía sau (elip F, phần iy < CAVE_Y), (2) cả dải rễ/đá phía trước (elip G) + 2 elip rìa trái/phải.
   // CHỪA: lối vào hang (hành lang x 703..931, từ iy >= CAVE_Y trở xuống: bước vào ~60 px rồi dừng, như cũ). Chỉnh: sửa ALT1_*.
   const ALT1_M = 21;                                          // nới viền theo bán kính chân (PL_R / TEDAN_SC, px ảnh)
-  const ALT1_F = [777, 594, 709, 377], ALT1_G = [777, 846, 731, 149], CAVE_Y = 731, CAVE_X0 = 703, CAVE_X1 = 931;
+  const ALT1_F = [777, 594, 709, 377], ALT1_G = [777, 846, 731, 149], CAVE_Y = 860, CAVE_X0 = 703, CAVE_X1 = 931;
   const ALT1_SIDE = [[149, 869, 114, 109], [1406, 880, 126, 114]];
   function altar1Blocked(x, y) {
     for (const a of TEDAN) {
