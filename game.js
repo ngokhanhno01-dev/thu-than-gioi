@@ -471,6 +471,7 @@
     daCo: [11, 868, 205, 133], thua1: [229, 868, 128, 129], thua2: [364, 865, 157, 136], lePhai: [537, 869, 174, 131], hoaVang: [721, 868, 158, 136], daBui: [889, 868, 240, 131], daDet1: [1142, 895, 124, 65], daDet2: [1254, 945, 102, 52], hoaHong: [1374, 869, 147, 131]
   };
   const R7 = { tedan: [16, 15, 1504, 990] };      // map/dam-lay/tedan.png: TẾ ĐÀN ĐẦM LẦY = nền tròn có vạc độc, 3 cột tô-tem, xương, nấm khổng lồ (chỗ spawn boss, 4 cái)
+  const R9 = { tedan: [11, 10, 1513, 1000] };     // map/sa-mac/tedan.png: TẾ ĐÀN SA MẠC = sọ + sừng + xương sườn khổng lồ, vòng ma pháp đỏ, 5 bia chữ, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const EYEB = [];                                // vị trí bụi mắt đỏ (hiệu ứng, dựng lúc nạp ảnh)
 
   // ----- Bố cục thế giới: toạ độ tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật -----
@@ -487,6 +488,7 @@
   for (const k in R6) SHEET.set(R6[k], 6);
   SHEET.set(R7.tedan, 7);
   for (const k in R8) SHEET.set(R8[k], 8);
+  SHEET.set(R9.tedan, 9);
 
   // Chân vật (va chạm): [bề ngang so với ảnh, độ sâu so với chiều cao ảnh, hình 'e' elip | 'r' chữ nhật | 'a' vòm 2 chân]
   // Nhân vật chỉ bị chặn ở phần CHÂN vật (đi sau vật thì vật che, đi trước vật thì vật không che).
@@ -1090,6 +1092,18 @@
       return true;
     };
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
+    // 0) 4 tế đàn sa mạc (nền tròn lát đá có vòng ma pháp đỏ, sọ + xương sườn khổng lồ). Tây thì lật ngang. Va chạm = mặt nạ `altar3Blocked`, vẽ = dải ngang 12 px (nhánh tế đàn trong vòng lặp D).
+    const tw = R9.tedan[2] * TED3_SC, th = R9.tedan[3] * TED3_SC;
+    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R9.tedan[2] / 2 - R9.tedan[0]) * TED3_SC, a.y - (R9.tedan[3] + R9.tedan[1] - iy) * TED3_SC];   // toạ độ ảnh -> thế giới
+    for (const a of TEDAN3) {
+      a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
+      add(R9.tedan, a.tx, a.ty, TED3_SC, { f: a.tx < 0, sh: 0.4, nb: true });
+      const [cx, cy] = iw(a, 777, 594), [sx, sy] = iw(a, 777, 560);
+      a.circle = { x: cx, y: cy, rx: 211 * TED3_SC, ry: 91 * TED3_SC };   // vòng ma pháp đỏ (tâm, nửa rộng, nửa cao px): chỗ hiệu ứng VFX
+      a.spawn = { x: sx, y: sy };                                          // chỗ boss xuất hiện: nửa trên vòng ma pháp (ƯỚC LƯỢNG, chưa chỉnh)
+      a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA3_R * TILE };       // sân (tâm, bán kính px)
+      place.push([a.x, a.y - th * 0.45, tw * 0.5]);
+    }
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
     const dense = (tx, ty) => fld(tx, ty, 21, 0.05) * 0.6 + fld(tx, ty, 22, 0.14) * 0.4;          // chỗ rậm (xương rồng, bụi)
@@ -1119,6 +1133,15 @@
         if (drop(r, x, y, sc * (0.9 + R(oi * 211 + 180 + j) * 0.25), R(oi * 211 + 30 + j) < 0.5, rad, ns)) nOas++;
       }
     });
+    // 1b) Quanh sân tế đàn (ngoài ảnh tế đàn): đá đỏ, xương rồng, xương thú, bụi khô
+    const RIM = [[R8.daLon, 0.58, 70, 3], [R8.daPhien2, 0.55, 80, 2], [R8.daCum, 0.58, 70, 3], [R8.xr1, 0.58, 30, 3], [R8.xr3, 0.6, 36, 2], [R8.xrTron, 0.56, 34, 3], [R8.xuongSuon, 0.52, 60, 2, true], [R8.soBo, 0.52, 46, 2, true], [R8.xuongDui, 0.55, 34, 2, true], [R8.buiKho1, 0.52, 34, 3, true], [R8.bui1, 0.52, 30, 3, true]];
+    let nRim = 0;
+    for (const a of TEDAN3) for (let j = 0; j < 20; j++) {
+      const ang = R(a.id * 100 + j) * Math.PI * 2, rr = 8.6 + R(a.id * 100 + 50 + j) * 2.2;
+      const [r, sc, rad, , ns] = wp(RIM, R(a.id * 100 + 80 + j)), [x, y] = P(a.tx + Math.cos(ang) * rr, a.ty - 3.2 + Math.sin(ang) * rr * 0.85);
+      if (roadDist((x - mid) / TILE, (y - mid) / TILE) < 3.4) continue;
+      if (drop(r, x, y, sc * (0.9 + R(a.id * 100 + 20 + j) * 0.2), R(a.id * 100 + 30 + j) < 0.5, rad, ns)) nRim++;
+    }
     // 2) Tàn tích: cổng vòm / cột + bình + xương + đá, ~9 cụm rải xa đường
     const RUIN_MAIN = [[R8.cong, 0.64, 130, 4], [R8.cot1, 0.62, 90, 3], [R8.cotGay, 0.62, 80, 3]];
     const RUIN_SIDE = [[R8.cotThap, 0.6, 60, 3], [R8.binh1, 0.6, 50, 2], [R8.binhVo, 0.6, 50, 2], [R8.binh2, 0.6, 44, 2], [R8.binhDo, 0.6, 60, 2], [R8.xuongSuon, 0.55, 60, 2, true], [R8.soBo, 0.55, 50, 2, true], [R8.daPhien2, 0.55, 70, 2], [R8.buiKho1, 0.5, 40, 2, true]];
@@ -1189,7 +1212,7 @@
       const [r, sc, rad, , ns] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, ns)) nAcc++;
     }
-    if (location.search.includes('dbg')) window.__desertStat = { nOas, nRuin, nTree, nCact, nRock, nPeb, nPlant, nAcc };
+    if (location.search.includes('dbg')) window.__desertStat = { nRim, nOas, nRuin, nTree, nCact, nRock, nPeb, nPlant, nAcc };
   })();
 
   // ===== Tường bao liền khối =====
@@ -1376,6 +1399,28 @@
     }
     return false;
   }
+  // MẶT NẠ TẾ ĐÀN SA MẠC (07/12/2026, cùng cách `altar2Blocked`). Toạ độ ảnh gốc 1536x1024 của map/sa-mac/tedan.png.
+  // Chặn: (1) sọ + sừng + khối đá phía sau, (2) xương sườn khổng lồ, (3) 5 bia chữ, khối đá, xương rồng ở rìa và phía trước.
+  // Chừa đi được: bậc thang phía Nam + sàn lát đá + vòng ma pháp (chỗ boss), đất cát phía trước, xương nằm dẹt.
+  const ALT3_M = 22;                                          // nới viền theo bán kính chân người chơi (PL_R / TED3_SC, đơn vị px ảnh)
+  const ALT3_BACK = [[520, 300, 400, 220, 460],               // [tâm x, tâm y, nửa rộng, nửa cao, yMax]: sọ + sừng trái + khối đá sau (chỉ phần iy < yMax)
+    [1130, 300, 340, 215, 480]];                              // xương sườn khổng lồ phía sau bên phải
+  const ALT3_E = [[457, 515, 62, 62], [880, 440, 52, 58], [1228, 600, 72, 85], [1085, 735, 68, 80], [412, 665, 68, 90],   // 5 bia chữ (cả bệ)
+    [235, 590, 150, 110], [110, 505, 55, 100], [290, 780, 48, 62], [280, 880, 58, 42], [475, 925, 72, 58],                 // khối đá đỏ lớn bên trái, xương rồng, đá trái trước
+    [490, 757, 55, 48], [955, 770, 58, 45],                                                                                // 2 khối đá hai bên bậc thang
+    [1362, 825, 48, 62], [1405, 745, 68, 62], [1177, 735, 40, 66], [1355, 650, 55, 42], [1462, 540, 75, 80]];             // bên phải: xương rồng, đá đỏ
+  function altar3Blocked(x, y) {
+    for (const a of TEDAN3) {
+      if (a.x === undefined) continue;
+      const dx = x - a.x, dy = a.y - y;
+      if (Math.abs(dx) > R9.tedan[2] * TED3_SC * 0.5 + 40 || dy < -40 || dy > R9.tedan[3] * TED3_SC + 40) continue;
+      const ix = (a.tx < 0 ? -dx : dx) / TED3_SC + R9.tedan[2] / 2 + R9.tedan[0], iy = R9.tedan[3] - dy / TED3_SC + R9.tedan[1];
+      const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT3_M)) ** 2 + ((iy - cy) / (ry + ALT3_M)) ** 2 < 1;
+      for (const b of ALT3_BACK) if (iy < b[4] + ALT3_M && e(b[0], b[1], b[2], b[3])) return true;
+      for (const q of ALT3_E) if (e(...q)) return true;
+    }
+    return false;
+  }
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   // Lưới không gian cho chân vật (rừng có hàng nghìn vật, quét hết SOL mỗi lần kiểm tra sẽ chậm): ô 128 px, mỗi chân vật nằm trong mọi ô nó phủ (đã nới PL_R)
   let solGrid = null; const SG = 128, NOSOL = [];
@@ -1397,6 +1442,7 @@
     }
     if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
     if (altar1Blocked(x, y)) return true;                                  // 4 tế đàn rừng rậm: mặt nạ phủ kín gốc cây, chừa lối vào hang
+    if (altar3Blocked(x, y)) return true;                                  // 4 tế đàn sa mạc: mặt nạ phủ kín
     if (altar2Blocked(x, y)) return true;                                  // 4 tế đàn đầm lầy: mặt nạ phủ kín (không đi xuyên được)
     if (!solGrid) buildSolGrid();
     const nearSol = solGrid.get(Math.floor(x / SG) * 100003 + Math.floor(y / SG)) || NOSOL;
@@ -2254,8 +2300,8 @@
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
-               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat]) => {
+               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
@@ -2266,7 +2312,7 @@
         groundTex(snen, 0, MUTE.dam), groundTex(snen, 1, MUTE.damNuoc, 1, 1), groundTex(snen, 2, MUTE.doc, 1, 0), groundTex(snen, 2, MUTE.doc, 1, 1),
         groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43])]);   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
-      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false)];
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false), keyOut(ated, MUTE.vat, false)];
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
       // trước vành sau và cột sau, nhưng sau vành trước (đúng chiều sâu); đi lên cầu thang thì ở trước các dải phía trên
@@ -2286,7 +2332,7 @@
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
-        if (r === R5.tedan || r === R7.tedan) {              // TẾ ĐÀN: cắt DẢI NGANG như bục quảng trường (chống lún chân): mỗi dải tự xếp độ sâu, z = đỉnh dải - 8 nên dải chứa chân người vẫn vẽ TRƯỚC người
+        if (r === R5.tedan || r === R7.tedan || r === R9.tedan) {              // TẾ ĐÀN: cắt DẢI NGANG như bục quảng trường (chống lún chân): mỗi dải tự xếp độ sâu, z = đỉnh dải - 8 nên dải chứa chân người vẫn vẽ TRƯỚC người
           const y0 = y + PAD * sc - sh2 * sc, STR = 12;     // y0 = đỉnh ảnh trong thế giới
           objs.push({ img, sx, sy, sw, sh: 1, x, y: y + PAD * sc, w: sw * sc, h: 0, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd, z: y0 - 9 });   // chỉ để vẽ bóng dưới chân (vẽ trước mọi dải)
           for (let k = 0; k < sh2; k += STR) {
@@ -2319,7 +2365,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, R8, TEDAN3, OASES, oasisQ, shoreR4, trailDist3 };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3 };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
