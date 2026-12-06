@@ -1110,16 +1110,23 @@
           const a = d > 1 ? Math.atan2(e.y - pl.y, e.x - pl.x) : Math.random() * 6.28;
           e.st = 'fly'; e.t = 0; e.vx = Math.cos(a) * 150 + (Math.cos(a) < 0 ? -40 : 40); e.vy = Math.sin(a) * 60; e.face = e.vx < 0 ? -1 : 1; return;
         }
-        if (e.sub === 'hop') { const p = Math.min(1, e.t / e.dur); e.x = e.x0 + (e.x1 - e.x0) * p; e.y = e.y0 + (e.y1 - e.y0) * p; e.h = Math.sin(p * Math.PI) * 7; }
-        else e.h = 0;
+        const mv = e.sub === 'hop' || e.sub === 'glide';
+        if (mv) { const p = Math.min(1, e.t / e.dur); e.x = e.x0 + (e.x1 - e.x0) * p; e.y = e.y0 + (e.y1 - e.y0) * p; e.h = Math.sin(p * Math.PI) * (e.sub === 'glide' ? 42 : 11); }
+        else e.h = e.sub === 'flap' ? Math.abs(Math.sin(e.t * 14)) * 3 : 0;
         if (e.t >= e.dur) {
-          if (e.sub === 'hop') { e.x = e.x1; e.y = e.y1; e.h = 0; }
+          if (mv) { e.x = e.x1; e.y = e.y1; e.h = 0; }
           e.t = 0; const r = Math.random();
-          if (r < 0.4) { e.sub = 'peck'; e.dur = rnd(0.5, 0.9); }
-          else if (r < 0.72 && hopTo(e, false, rnd(10, 18))) { e.sub = 'hop'; e.dur = 0.28; }
+          if (r < 0.32) { e.sub = 'peck'; e.dur = rnd(0.5, 0.9); }
+          else if (r < 0.46 && hopTo(e, false, rnd(100, 170))) { e.sub = 'glide'; e.dur = 1.1; }          // bay ngắn sang chỗ khác rồi đáp
+          else if (r < 0.58) { e.sub = 'flap'; e.dur = rnd(0.4, 0.7); }                                    // đứng vỗ cánh phành phạch
+          else if (r < 0.82 && hopTo(e, false, rnd(10, 18))) { e.sub = 'hop'; e.dur = 0.3; }              // nhảy ngắn có vỗ cánh
           else { e.sub = 'stand'; e.dur = rnd(0.5, 1.3); if (Math.random() < 0.3) e.face = -e.face; }
         }
-        e.fr = e.sub === 'peck' ? 2 : e.sub === 'hop' ? 3 : 1;
+        if (e.sub === 'peck') e.fr = 2;
+        else if (e.sub === 'hop') e.fr = [0, 4, 5][Math.min(2, Math.floor(e.t / e.dur * 3))];
+        else if (e.sub === 'glide') e.fr = e.t / e.dur > 0.86 ? 4 : [0, 5, 4, 5][Math.floor(e.age * 14) % 4];
+        else if (e.sub === 'flap') e.fr = [4, 5, 0, 5][Math.floor(e.age * 14) % 4];
+        else e.fr = 1;
       } else {
         e.x += e.vx * dt; e.y += e.vy * dt; e.h += (70 + e.t * 60) * dt; e.fr = [0, 5, 4, 5][Math.floor(e.age * 14) % 4];
         if (e.t > 2.4) e.out = true;

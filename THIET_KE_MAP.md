@@ -62,7 +62,7 @@ Chỉ chạy khi người chơi ở NGOÀI tường quảng trường (vào qu�
 
 | Loài | Hành vi | Chỗ chỉnh |
 |---|---|---|
-| Chim sẻ | Đứng, mổ đất, nhảy ngắn 10-18 px. Người chơi lại gần < `BIRD_FLEE` (95 px) hoặc sống quá `life` (9-18 s) thì bay đi (vỗ cánh, lên cao, ra xa người chơi). | `updateFauna`, `BIRD_S`, `BIRD_FLEE` |
+| Chim sẻ | Đứng, mổ đất, nhảy ngắn 10-18 px (có vỗ cánh khi nhảy), đứng vỗ cánh phành phạch, thỉnh thoảng bay ngắn 100-170 px sang chỗ khác rồi đáp (`glide`). Người chơi lại gần < `BIRD_FLEE` (95 px) hoặc sống quá `life` (9-18 s) thì bay đi (vỗ cánh, lên cao, ra xa người chơi). | `updateFauna`, `BIRD_S`, `BIRD_FLEE` |
 | Bướm | Bay lượn tự do (đổi hướng mượt, nhấp nhô), tránh quảng trường, quay về nếu ra xa màn hình. Luôn vẽ trên mọi vật, có bóng nhỏ dưới đất. | `updateFauna` (nhánh `fly`), `FLY_S` |
 | Thỏ | Ngồi, lâu lâu nhảy 1 bước ngắn (frame 1-2-3-4). Người chơi lại gần < `RAB_FLEE` (150 px) thì chạy từng bước nhảy dài ra xa, ngừng khi xa > 320 px rồi ngồi lại. Chỉ nhảy vào chỗ đi được (`blocked`), không vào quảng trường. | `hopTo`, `updateFauna`, `RAB_S`, `RAB_FLEE` |
 | Gió | Mỗi 14-28 giây một đợt: 3 dải gió xoáy kèm lá quét ngang màn hình trong 3,4 giây, mờ hai đầu. Chỉ là hiệu ứng trên màn hình, chưa làm cỏ/cây lay. | `startGust`, `drawGust`, `WIND_S` |
