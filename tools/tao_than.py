@@ -24,7 +24,7 @@ SRC = [0, 3, 2]                              # cột nguồn trong goc-than.png 
 # 2 chân của hình 3/4 (không ngang hàng): theo giới -> [(x tâm, nửa rộng, r bắt đầu bàn chân)], x tính theo tỉ lệ bề rộng hình cắt sát
 FEET34 = [[(0.37, 0.19, 0.865), (0.77, 0.13, 0.815)], [(0.36, 0.18, 0.885), (0.72, 0.13, 0.835)]]
 # Biên độ (px ảnh gốc ~300 cao). Chạy nước rút: nhún mạnh, nhấc chân cao, bước dài, người chúi tới.
-AMP = dict(LIFT_FB=22, BOB_FB=22, SWAY=8, ARM_Y=26, IDLE_BOB=4, STRIDE34=17, LEAN34=11)
+AMP = dict(LIFT_FB=22, BOB_FB=22, SWAY=8, ARM_Y=26, IDLE_BOB=4, STRIDE34=17, LEAN34=11, ARM_ROT=32)
 OV = 0
 # Tay tách riêng theo nét khoanh của người dùng (khoanh-tay.png: nhãn 1..7 từ trái sang phải = nam: trước-T, trước-P, ngang, sau-T, sau-P, chéo-T, chéo-P;
 # nhãn 8..14 = nữ, cùng thứ tự, vẽ tương tự nét khoanh nam).
@@ -305,7 +305,7 @@ class Fig:
             P['lifts'] = [A['LIFT_FB'] * max(0, s), A['LIFT_FB'] * max(0, -s)]
             if v == 1:                                                    # 3/4: 2 chân bước chéo, chúi tới; 2 tay vung ngược nhau theo hướng chạy
                 P.update(strides=[-A['STRIDE34'] * c, A['STRIDE34'] * c], lean=A['LEAN34'] + 3 * s)
-                P['arm'] = {'L': (22 * c, -A['ARM_Y'] * 0.7 * abs(c) + 6, 1.0), 'R': (-12 * c, -A['ARM_Y'] * 0.4 * abs(c) + 3, 1.0)}
+                P['arm'] = {'L': (0, -3 * abs(c), 1.0, -A['ARM_ROT'] * c), 'R': (0, -2 * abs(c), 1.0, 0.8 * A['ARM_ROT'] * c)}   # xoay cứng quanh vai: tay gần vung trước-sau, tay xa ngược lại
             else:                                                         # xuống/lên: 2 chân so le, thân lắc, 2 tay quơ lên xuống ngược nhau
                 P.update(strides=[-3 * s, 3 * s], lean=A['SWAY'] * s)
                 P['arm'] = {'L': (0, A['ARM_Y'] * s, 1.0), 'R': (0, -A['ARM_Y'] * s, 1.0)}
@@ -349,8 +349,14 @@ class Fig:
 
     def arm_render(self, lay, spec, body_dx, body_dy):
         """Vẽ 1 lớp tay: dịch/phóng theo (tx, ty, s) với trọng số 0 ở vai -> 1 ở bàn tay, cộng thêm biến dạng của thân."""
-        tx, ty, sc = spec
+        tx, ty, sc = spec[:3]
         xx, yy = self.xx, self.yy
+        if len(spec) > 3:                                            # spec 4 phần tử: (tx, ty, s, góc°) => XOAY CỨNG quanh vai, tay giữ nguyên độ dài (không giãn như slime)
+            a = math.radians(spec[3]); ca, sa = math.cos(a), math.sin(a)
+            px = lay['x0'] + (lay['x1'] - lay['x0']) * 0.5; py = lay['y0'] + (lay['y1'] - lay['y0']) * 0.12     # vai: giữa mép trên của tay
+            u = xx - px - tx - body_dx; v = yy - py - ty - body_dy
+            mx = (px + ca * u + sa * v).astype(np.float32); my = (py - sa * u + ca * v).astype(np.float32)
+            return cv2.remap(lay['pm'], mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
         top, bot = lay['y0'], lay['y1']
         w = smooth(((yy - top) / max(1.0, (bot - top) * 0.85)))      # 0 ở mép trên (vai), 1 ở gần bàn tay
         px, py = lay['cx'], top
@@ -385,9 +391,22 @@ class Fig:
         main = main.copy(); main[bad] = 0
         return main
 
+    @staticmethod
+    def drop_specks(main, min_area=90):
+        """Xoá điểm/vệt rác tách rời khỏi thân (mảnh nhỏ sót sau khi biến dạng): giữ mọi mảnh liên thông đủ lớn, bỏ mảnh nhỏ hơn min_area px."""
+        a = (main[..., 3] > 8).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(a, connectivity=8)
+        bad = np.zeros(a.shape, bool)
+        for k in range(1, n):
+            if st[k, cv2.CC_STAT_AREA] < min_area: bad |= lab == k
+        if not bad.any(): return main
+        main = main.copy(); main[bad] = 0
+        return main
+
     def frame(self, kind, i, n):
         main = self.render(self.pose(kind, i, n))
         if kind in ('idle', 'run', 'atk', 'guard', 'hurt'): main = self.clean_streaks(main)
+        main = self.drop_specks(main)
         if kind == 'roll':
             h, w = main.shape[:2]; cy = self.y0 + self.H * 0.50
             if self.view == 1:                                            # 3/4: xoay cả khối quanh tâm, co lại như quả bóng
