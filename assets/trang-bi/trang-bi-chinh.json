@@ -1,1 +1,18 @@
-{}
+{
+ "_vai": {
+  "dungnham_nam_truoc": {"x": 0.36, "y": 0.27, "behind": true},
+  "dungnham_nam_sau":   {"x": 0.36, "y": 0.27, "behind": true},
+  "dungnham_nam_ngang": {"a": -0.10, "b": -0.07, "y": 0.38},
+  "dungnham_nu_truoc":  {"x": 0.36, "y": 0.30, "behind": true},
+  "dungnham_nu_sau":    {"x": 0.36, "y": 0.30, "behind": true},
+  "dungnham_nu_ngang":  {"a": -0.12, "b": -0.08, "y": 0.42},
+  "lucbao_nam_truoc":   {"x": 0.40, "y": 0.22, "behind": true},
+  "lucbao_nam_sau":     {"x": 0.40, "y": 0.22, "behind": true},
+  "lucbao_nu_truoc":    {"x": 0.36, "y": 0.30, "behind": true},
+  "lucbao_nu_sau":      {"x": 0.36, "y": 0.30, "behind": true},
+  "kimcuong_nam_truoc": {"x": 0.40, "y": 0.22, "behind": true},
+  "kimcuong_nam_sau":   {"x": 0.40, "y": 0.22, "behind": true},
+  "vang_nam_truoc":     {"x": 0.40, "y": 0.24, "behind": true},
+  "vang_nam_sau":       {"x": 0.40, "y": 0.24, "behind": true}
+ }
+}

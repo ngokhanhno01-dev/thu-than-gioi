@@ -300,9 +300,15 @@
       // điểm gắn (tỉ lệ theo sprite thân)
       // Nhìn ngang: vai nằm đúng LỖ TAY ÁO của sprite thân (đo từ ảnh: nữ lỗ ở x=0.286,y=0.248 của sprite => lệch -0.214 so với tâm; nam không có lỗ, đặt ở vai ~ -0.12)
       const SK1 = g === 'nu' ? { a: -0.214, b: -0.17, y: 0.25 } : { a: -0.12, b: -0.09, y: 0.23 };
+      // GIÁP VAI: món nào có giáp vai thì khai báo trong trang-bi-chinh.json, khoá "_vai": {"<loai>_<nam|nu>_<truoc|ngang|sau>": {...}}:
+      //   nhìn trước/sau: {x: độ rộng điểm gắn tay (mặc định 0.47), y: độ cao (0.15), behind: true = tay vẽ SAU giáp, giáp vai che đầu tay}
+      //   nhìn ngang: {a: x tay gần, b: x tay xa, y: độ cao, behind}  (số âm = lùi về sau lưng, như SK1)
+      const VAI = (this.eq.giap && this.eqTune._vai && this.eqTune._vai[this.eq.giap + '_' + g + '_' + vn]) || null;
+      const SX = VAI && VAI.x != null ? VAI.x : 0.47, SY = VAI && VAI.y != null ? VAI.y : 0.15;
+      if (VAI && v === 1) { if (VAI.a != null) SK1.a = VAI.a; if (VAI.b != null) SK1.b = VAI.b; if (VAI.y != null) SK1.y = VAI.y; }
       const SOCK = {
-        0: { a: [-0.47, 0.15], b: [0.47, 0.15], neck: [0, 0.10] },
-        2: { a: [-0.47, 0.15], b: [0.47, 0.15], neck: [0, 0.10] },
+        0: { a: [-SX, SY], b: [SX, SY], neck: [0, 0.10] },
+        2: { a: [-SX, SY], b: [SX, SY], neck: [0, 0.10] },
         1: { a: [SK1.a, SK1.y], b: [SK1.b, SK1.y], neck: [0, 0.10] },
       }[v];
       const sock = (k) => bm(SOCK[k][0] * bw * (v === 1 ? fa : 1), -bh + SOCK[k][1] * bh);
@@ -361,7 +367,7 @@
         const fs = [FOOT_A, FOOT_B].sort((a, b) => a.z - b.z); fs.forEach(f => drawN(f, sFoot));
       }
       // ĐỠ: nhìn trước/nghiêng thì tay vẽ SAU đầu (chắn trước mặt/ngực); nhìn sau thì tay vẽ TRƯỚC thân (khuất sau thân)
-      const gOn = GD > 0.45, armsBehind = gOn && v === 2, armsAfterHead = gOn && v !== 2;
+      const gOn = GD > 0.45, vaiBehind = !!(VAI && VAI.behind) && !gOn, armsBehind = (gOn && v === 2) || (vaiBehind && v !== 1), armsAfterHead = gOn && v !== 2;
       const drawArms = () => { if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); } };
       if (armsBehind) drawArms();
       // thân

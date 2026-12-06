@@ -19,7 +19,15 @@ def key(path):
     corners = np.concatenate([im[:12, :12].reshape(-1, 3), im[:12, -12:].reshape(-1, 3), im[-12:, :12].reshape(-1, 3), im[-12:, -12:].reshape(-1, 3)])
     bgc = np.median(corners, axis=0)
     dist = np.sqrt(((im - bgc) ** 2).sum(-1))
-    bg = dist < 70                                           # nền (khá thuần: lệch ~5 ở mọi ảnh)
+    bg0 = dist < 70                                          # màu giống nền (khá thuần: lệch ~5 ở mọi ảnh)
+    # CHỈ coi là nền phần nối với mép ảnh (hoặc mảng rất lớn): các mảnh xanh nhỏ NẰM TRONG món đồ (ngọc lục bảo, lá...) không bị xoá thành lỗ trong suốt
+    lab, nl = ndi.label(bg0)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    sizes = ndi.sum(bg0, lab, range(nl + 1))
+    keep = np.zeros(nl + 1, bool)
+    for i in range(1, nl + 1):
+        if i in edge or sizes[i] > 6000: keep[i] = True
+    bg = keep[lab]
     near = ndi.binary_dilation(bg, iterations=3) & ~bg       # viền răng cưa/ám xanh sát nền
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     halo = near & (dist < 125) & (g - np.maximum(r, b) > 55)
@@ -48,7 +56,14 @@ def merge_x(boxes, gap=24):
     return out
 
 def trim(rgba, b):
-    c = rgba[b[1]:b[3], b[0]:b[2]].copy(); ys, xs = np.where(c[..., 3] > 0)
+    c = rgba[b[1]:b[3], b[0]:b[2]].copy()
+    # bỏ mảnh rác (logo ngôi sao Gemini, nhiễu) nằm trong khung nhưng tách rời món đồ: giữ cụm lớn nhất + cụm >= 15% cụm lớn nhất
+    lab, n = ndi.label(ndi.binary_dilation(c[..., 3] > 0, iterations=4))
+    if n > 1:
+        ar = ndi.sum(c[..., 3] > 0, lab, range(1, n + 1)); mx = ar.max()
+        for i, a in enumerate(ar, 1):
+            if a < mx * 0.15: c[lab == i] = 0
+    ys, xs = np.where(c[..., 3] > 0)
     return c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 def small(a):
@@ -59,8 +74,8 @@ parts = {}
 def add(name, arr): parts[name] = small(arr)
 
 for g in ('nam', 'nu'):                                   # giáp: 1 hàng x 3 góc
-    for f in sorted(glob.glob(f'assets/giap-{g}/giap-*-{g}.jpg')):
-        loai = re.match(rf'giap-(.+)-{g}\.jpg', os.path.basename(f)).group(1); loai = ALIAS.get(loai, loai)
+    for f in sorted(glob.glob(f'assets/giap-{g}/giap-*-{g}.jpg') + glob.glob(f'assets/giap-{g}/giap-*-{g}.png')):
+        loai = re.match(rf'giap-(.+)-{g}\.(?:jpg|png)', os.path.basename(f)).group(1); loai = ALIAS.get(loai, loai)
         rg = key(f); bx = merge_x([b for b in comps(rg, minarea=MIN_AREA)])
         if len(bx) != 3: print('!! CẦN XEM LẠI', f, 'tìm thấy', len(bx), 'khối'); continue
         for n, b in zip(['truoc', 'ngang', 'sau'], bx): add(f'giap_{loai}_{g}_{n}', trim(rg, b))

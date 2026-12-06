@@ -19,6 +19,13 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ Sửa trang bị 06/12/2026 (đợt 2): giáp dung nham mới + 3 lỗi người dùng báo
+- **Thay 2 ảnh giáp dung nham** (`assets/giap-nam/giap-dungnham-nam.png`, `assets/giap-nu/giap-dungnham-nu.png`; ảnh PNG kiểu ngang, KHÔNG có lỗ tay; thứ tự trước, ngang, sau). Tool `nv_trang_bi.py` giờ nhận cả `.jpg` lẫn `.png`.
+- **Mũ lục bảo bị trong suốt (nhất là mặt sau):** do tool xoá mọi pixel gần màu nền kể cả mảnh ngọc xanh nằm TRONG mũ. Giờ `key()` chỉ xoá phần nền NỐI VỚI MÉP ảnh (hoặc mảng nền > 6000 px); mảnh xanh bên trong giữ nguyên.
+- **Bộ vàng nữ (và sắt nam) mặt sau lỗi:** ảnh gốc có logo ngôi sao Gemini màu vàng nằm dưới/bên cạnh giáp, bị tính vào khung làm khung phình to nên giáp bị co lại/lệch. Giờ `trim()` bỏ các mảnh rời nhỏ (< 15% cụm lớn nhất).
+- **Giáp vai gắn tay đúng:** khoá `_vai` trong `assets/trang-bi/trang-bi-chinh.json`, dạng `"<loai>_<nam|nu>_<truoc|ngang|sau>"`. Nhìn trước/sau: `{x, y, behind}` (x = độ rộng điểm gắn tay, mặc định 0.47; y mặc định 0.15; `behind: true` = tay vẽ SAU giáp nên giáp vai che đầu tay). Nhìn ngang: `{a, b, y}` (điểm vai tay gần/xa, hạ thấp xuống dưới vai). Đã khai báo: dungnham nam/nữ, lucbao nam/nữ (trước, sau), kimcuong nam, vang nam; dung nham ngang hạ tay xuống dưới giáp vai. Code ở `nhanvat.js` (biến `VAI` trong `draw`). Bộ nào có giáp vai mới thì thêm vào JSON, không sửa code. CHƯA khai báo: osidan, la nam, da/xuong/dong/sat (chưa thấy lệch). Chờ người dùng duyệt trong game.
+- `trang-bi-chinh.json` không còn là `{}` nữa.
+
 ## ✅ KHUÔN TRANG BỊ (giáp + mũ): ĐÃ LÀM 06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME
 **Ý người dùng:** giáp = "thân", mũ = "đầu". Làm khuôn sẵn để sau này người chơi mặc đồ là THAY NGAY, không sửa code vẽ.
 - **Cơ chế (`nhanvat.js`, class `Rig`):** giáp THAY sprite thân, mũ THAY sprite đầu (ảnh mũ đã gồm cả mặt). Tay/chân/vai/cổ giữ nguyên. API: `rig.setTrangBi(img, cat, chinh)` (game.js gọi lúc tải), `rig.equip('giap'|'mu', 'da'|null)`, `rig.equipList(slot)`, `rig.equipNext(slot)` (đổi tuần tự để thử). Đổi giới (nam/nữ) thì đồ tự đổi theo vì tên khung có giới.
