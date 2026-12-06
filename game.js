@@ -495,38 +495,10 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (Bước C2): thân chibi góc cao nam/nữ theo lưới khung chung (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/tao_than.py) =====
-  // Lưới 8 cột x 21 hàng, ô 128x144. 21 hàng = 3 hướng (0 xuống, 1 chéo 3/4 quay mặt PHẢI - quay trái = lật gương, 2 lên) x 7 hành động. Neo: giữa thân x = 64, đáy chân y = 140.
-  // Người đứng cao 104 px trong ô => ở tỉ lệ 0,5 cao 52 px thế giới. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ.
+  // ===== Nhân vật: ĐÃ XÓA nhân vật cũ (06/12/2026), làm lại từ đầu. Tạm là hình tròn để thử đi lại, va chạm, đánh/lăn/đỡ. =====
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
-  const PL_BODY_R = 16;                                       // bán kính vệt chém
-  const SHEET = { cw: 128, ch: 144, ax: 64, ay: 140 }, DIR_ROWS = 7;   // DIR_ROWS = số hàng mỗi hướng
-  const BODY_KEYS = ['nam', 'nu'];
-  // Hành động đã có khung VẼ THẬT trong sheet (cập nhật khi thêm nhóm khung ở C2). Chưa có thì sheet dùng khung đứng tạm và game thêm hiệu ứng tạm.
-  const REAL = { nam: ['idle', 'run', 'atk', 'guard', 'hurt', 'death', 'roll'], nu: ['idle', 'run', 'atk', 'guard', 'hurt', 'death', 'roll'] };
-  // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
-  const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 12, 0], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
-  const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao 52 px thế giới
-  // Giáp: mỗi giáp là 1 sheet cùng lưới (than-<nam|nu>-<ten>.png, tạo bởi tools/tao_than.py từ goc-giap-<ten>-<nam|nu>.png). Thêm giáp mới = thêm tên vào ARMORS và nạp 2 sheet (xem ARMOR_LOAD ở cuối file); KHÔNG sửa gì khác.
-  const ARMORS = [null, 'da'], ARMOR_NAMES = ['Áo gốc', 'Giáp da'];            // null = thân gốc (áo da thô sơ)
-  let bodyI = 0, sizeI = 1, armorI = 0;
-  const bodySprites = [];                                     // bodySprites[bodyI][armorI]
-  try { bodyI = parseInt(localStorage.getItem('than') || '0', 10) % 2; sizeI = Math.min(2, Math.max(0, parseInt(localStorage.getItem('co') || '1', 10))); armorI = Math.max(0, parseInt(localStorage.getItem('giap') || '0', 10)) % ARMORS.length; } catch (e) {}
-  const saveLook = () => { try { localStorage.setItem('than', bodyI); localStorage.setItem('co', sizeI); localStorage.setItem('giap', armorI); } catch (e) {} };
-  const nextBody = () => { bodyI = (bodyI + 1) % 2; saveLook(); };
-  const nextSize = () => { sizeI = (sizeI + 1) % SIZES.length; saveLook(); };
-  const nextArmor = () => { armorI = (armorI + 1) % ARMORS.length; saveLook(); };
-  addEventListener('keydown', e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k === 'u') nextBody(); else if (k === 'i') nextSize(); else if (k === 'o') nextArmor(); });
-  function muteImg(img, m) {                                  // hạ màu cho dịu, giữ nguyên độ trong suốt
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-    const id = g.getImageData(0, 0, c.width, c.height), p = id.data;
-    for (let i = 0; i < p.length; i += 4) {
-      const r = p[i], gg = p[i + 1], b = p[i + 2], l = 0.299 * r + 0.587 * gg + 0.114 * b;
-      p[i] = (l + (r - l) * m[0]) * m[1]; p[i + 1] = (l + (gg - l) * m[0]) * m[1]; p[i + 2] = (l + (b - l) * m[0]) * m[1];
-    }
-    g.putImageData(id, 0, 0); return c;
-  }
+  const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
+  const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
   const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
   const RUN_STEP_PX = 7;                                      // CHẠY NƯỚC RÚT: mỗi khung hình ứng với 7 px thế giới đã đi => 8 khung = 56 px/vòng, mỗi bước 28 px (~nửa thân người), chân luôn khớp quãng đường nên không bị lướt. Nhỏ hơn = bước ngắn, nhanh hơn
   const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (khung 1 và 5) để tung bụi
@@ -657,14 +629,14 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] }, armor: { x: W - 48, y: 168, r: 26, t: ARMOR_NAMES[armorI] },
-      hurt: { x: W - 112, y: 48, r: 26, t: 'Thương' }, die: { x: W - 112, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' },
+      hurt: { x: W - 48, y: 48, r: 26, t: 'Thương' }, die: { x: W - 48, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else if (k === 'armor') nextArmor(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -731,30 +703,18 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  function plAnim() {                                         // [tên hành động, khung đang hiển thị]
-    const a = pl.act, name = !a ? (pl.moving ? 'run' : 'idle') : (a === 'atk1' || a === 'atk2') ? 'atk' : a, m = ANIM[name], n = m[1];
-    if (name === 'roll') { const i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [name, pl.rback ? n - 1 - i : i]; }
-    if (name === 'run') return [name, Math.floor(pl.dist / RUN_STEP_PX) % n];   // chân bước theo quãng đường đã đi (không theo thời gian) => không lướt
-    const t = name === 'idle' ? pl.t : pl.at;
-    return [name, m[3] ? Math.floor(t * m[2]) % n : Math.min(n - 1, Math.floor(t * m[2]))];
-  }
-  function drawPlayer() {
-    const a = pl.act, spr = bodySprites[bodyI] && bodySprites[bodyI][armorI], S = SIZES[sizeI], dead = a === 'death';
+  function drawPlayer() {                                     // nhân vật tạm: hình tròn (chưa có ảnh nhân vật)
+    const a = pl.act, dead = a === 'death', hh = PL_H;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * S / 0.5 * 0.8, 5, 0, 0, Math.PI * 2); ctx.fill();
-    if (!spr) return;
-    const [name, fi] = plAnim(), real = REAL[BODY_KEYS[bodyI]].includes(name), hh = SHEET.ch * S;
-    ctx.save(); ctx.translate(pl.x, pl.y);
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, dead ? 27 : 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    if (pl.face < 0 && pl.dir === 1) ctx.scale(-1, 1);       // lật gương chỉ cho hướng 3/4
-    if (!real) {                                              // hiệu ứng tạm cho hành động chưa có khung vẽ thật
-      if (name === 'run') ctx.translate(0, -Math.abs(Math.sin(pl.t * 14)) * 3);
-      else if (name === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
-      else if (name === 'death') { ctx.translate(0, -hh * 0.1); ctx.rotate(Math.PI / 2); }
-      else if (name === 'idle') ctx.scale(1, 1 + 0.02 * Math.sin(pl.t * 2 * Math.PI / BREATH_T));
-    }
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(spr, fi * SHEET.cw, (pl.dir * DIR_ROWS + ANIM[name][0]) * SHEET.ch, SHEET.cw, SHEET.ch, -SHEET.ax * S, -SHEET.ay * S, SHEET.cw * S, SHEET.ch * S);
+    ctx.fillStyle = '#c9b98a'; ctx.strokeStyle = '#2a261a'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (dead) ctx.ellipse(pl.x, pl.y - 8, PL_BODY_R * 1.5, PL_BODY_R * 0.6, 0, 0, Math.PI * 2);
+    else ctx.arc(pl.x, pl.y - PL_BODY_R - 2, PL_BODY_R, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    if (!dead) { ctx.fillStyle = '#2a261a'; ctx.beginPath(); ctx.arc(pl.x + pl.face * 6, pl.y - PL_BODY_R - 4, 2.5, 0, Math.PI * 2); ctx.fill(); }   // chấm chỉ hướng nhìn
     ctx.restore();
     if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh (vũ khí thật làm ở C6)
       const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
@@ -876,11 +836,8 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/than-nam.png'), loadImg('nhan-vat/than-nu.png'),
-               ...ARMORS.filter(Boolean).flatMap(a => [loadImg('nhan-vat/than-nam-' + a + '.png'), loadImg('nhan-vat/than-nu-' + a + '.png')])])   // ARMOR_LOAD: mỗi giáp nạp 2 sheet nam, nữ
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nam, nu, ...armorImgs]) => {
-      bodySprites.push([muteImg(nam, MUTE.vat)], [muteImg(nu, MUTE.vat)]);
-      armorImgs.forEach((im, i) => bodySprites[i % 2].push(muteImg(im, MUTE.vat)));          // thứ tự nạp: giáp 1 nam, giáp 1 nữ, giáp 2 nam, ...
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg]) => {
       dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
