@@ -78,11 +78,44 @@ def cosw(x, c, hw, margin):                   # cửa sổ ngang: 1 trong [c-hw,
     return np.where(dx < margin, 0.5 + 0.5 * np.cos(np.pi * dx / margin), 0).astype(np.float32)
 
 
+
+# ---- Đầu có tóc (assets/nhan-vat/goc-toc.png): hàng trên NAM, hàng dưới NỮ, cột: trước, sau, 3/4. Thay NGUYÊN lớp đầu của thân (tóc mặc định) ----
+HEAD_DROP = 12                                 # hạ đầu tóc xuống chồng lên vai (px ảnh gốc) để không hở giữa cằm và vai
+HAIR_COL = {0: 0, 1: 2, 2: 1}                  # hướng thân (0 xuống, 1 chéo 3/4, 2 lên) -> cột trong goc-toc.png
+
+
+def load_hair():
+    im = Image.open(os.path.join(D, 'goc-toc.png')).convert('RGBA')
+    a = np.asarray(im).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    a[..., 3] *= (g - np.maximum(r, b) < 25)                   # xoá điểm xanh lá sót
+    im = Image.fromarray(a.astype(np.uint8), 'RGBA'); A = np.asarray(im.getchannel('A')) > 40
+    out = []
+    for r0, r1 in runs(A.any(axis=1), gap=20, minlen=60)[:2]:
+        sub = A[r0:r1 + 1]; row = []
+        for s0, s1 in runs(sub.any(axis=0), gap=6, minlen=40)[:3]:
+            ys = np.where(sub[:, s0:s1 + 1].any(axis=1))[0]
+            row.append(im.crop((s0, r0 + ys.min(), s1 + 1, r0 + ys.max() + 1)))
+        out.append(row)
+    return out
+
+
+def head_metrics(im):
+    """Đầu trọc của hình nguồn: (cằm y, tâm x, rộng, đỉnh y) trong toạ độ ảnh cắt sát."""
+    a = np.asarray(im.convert('RGBA')).astype(int); al = a[..., 3] > 40
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    sk = ((r > 180) & (g > 130) & (b > 90) & (r > b + 30) & al).astype(np.uint8)
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(sk, np.ones((9, 9), np.uint8)))
+    i = min(range(1, n), key=lambda k: st[k, 1])             # mảng da cao nhất = đầu
+    ys, xs = np.where((lab_ == i) & (sk > 0)); chin = ys.max()
+    rows = al[:chin + 4]; cols = np.where(rows.any(axis=0))[0]
+    return dict(chin=int(chin), cx=(cols.min() + cols.max()) / 2, w=int(cols.max() - cols.min() + 1))
+
+
 class Fig:
     """Một hình nguồn (1 hướng của 1 giới) đã đệm lề + thông tin hình học đo tự động."""
     PAD = 70
 
-    def __init__(self, im, view, masks=None, feet34=None):
+    def __init__(self, im, view, masks=None, feet34=None, hair=None):
         self.view = view; W, H = im.size; P = self.PAD
         self.W, self.H = W, H
         self.img = Image.new('RGBA', (W + 2 * P, H + 2 * P), (0, 0, 0, 0)); self.img.paste(im, (P, P))
@@ -102,6 +135,8 @@ class Fig:
         a = np.asarray(self.img).astype(np.float32); a[..., :3] *= a[..., 3:4] / 255.0
         self.pm = a                                              # nhân trước alpha
         self.build_arms(masks or [])
+        self.hair_scale = None
+        if hair is not None: self.put_hair(im, *hair)
 
     def build_arms(self, masks):
         """Tách tay theo vùng khoanh: self.base = thân đã bỏ tay (vá phần hở), self.arm[k] = lớp tay (nhân trước alpha) + hộp bao."""
@@ -192,6 +227,24 @@ class Fig:
             base[F, :3] *= 1.0                                     # (premult với alpha 255 nên giữ nguyên)
             self.filled = F
         self.base = base
+
+    def put_hair(self, im, sprite, scale=None):
+        """Thay NGUYÊN lớp đầu (đầu trọc) bằng đầu có tóc: xoá mọi thứ từ cằm trở lên rồi dán đầu tóc đã thu theo bề rộng đầu gốc.
+        Hướng xuống/chéo: đáy đầu tóc khớp cằm. Hướng lên (sau): đỉnh đầu tóc khớp đỉnh đầu (tóc buông phủ gáy). scale=None => tự tính theo bề rộng."""
+        P = self.PAD; hm = head_metrics(im)
+        s = scale if scale else hm['w'] / sprite.width
+        self.hair_scale = s
+        a = np.asarray(sprite).astype(np.float32); a[..., :3] *= a[..., 3:4] / 255.0           # nhân trước alpha rồi mới co
+        w, h = max(1, round(sprite.width * s)), max(1, round(sprite.height * s))
+        sp = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+        base = self.base
+        base[:P + hm['chin'] + 4] = 0
+        x = int(round(P + hm['cx'] - w / 2))
+        y = int(round(P + hm['chin'] + 6 + HEAD_DROP - h)) if self.view != 2 else int(round(P - 6 + HEAD_DROP))
+        hh, ww = base.shape[:2]
+        x0, y0, x1, y1 = max(0, x), max(0, y), min(ww, x + w), min(hh, y + h)
+        sub = sp[y0 - y:y1 - y, x0 - x:x1 - x]
+        base[y0:y1, x0:x1] = sub + base[y0:y1, x0:x1] * (1 - sub[..., 3:4] / 255.0)
 
     def arm_key(self, tag):                                       # 'L','R' = tay trái/phải trên màn hình -> chỉ số lớp tay
         if not self.arm: return None
@@ -379,8 +432,15 @@ def main():
     figs = split_figures(src)
     lab = np.asarray(Image.open(os.path.join(D, 'khoanh-tay.png')))
     xem = '--xem' in sys.argv
+    hairs = load_hair()
     for gi, g in enumerate(('nam', 'nu')):
-        view_figs = [Fig(figs[gi][SRC[v]][0], v, arm_masks(lab, figs, gi, v), FEET34[gi] if v == 1 else None) for v in (0, 1, 2)]
+        view_figs = []
+        sc_front = None
+        for v in (0, 1, 2):
+            sp = hairs[gi][HAIR_COL[v]]
+            f = Fig(figs[gi][SRC[v]][0], v, arm_masks(lab, figs, gi, v), FEET34[gi] if v == 1 else None, hair=(sp, sc_front if v == 2 else None))
+            if v == 0: sc_front = f.hair_scale                  # hướng sau dùng cùng tỉ lệ với hướng trước
+            view_figs.append(f)
         sc = H_CHAR / view_figs[0].H                              # cùng tỉ lệ cho cả 3 hướng của 1 giới
         sheet = Image.new('RGBA', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (0, 0, 0, 0))
         prev = Image.new('RGBA', (8 * CW, 3 * len(REAL_ACTS) * CH), (60, 70, 55, 255)) if xem else None
