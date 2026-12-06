@@ -242,7 +242,7 @@ class Fig:
         elif kind == 'atk':                                               # 3 khung: giơ tay lên (gồng) -> đấm thụt ra -> thụt vô
             k = i
             if v == 1:                                                    # lao chéo xuống bên phải, tay gần đấm ra trước
-                P.update(lean=[-16, 30, 12][k], up=[8, -3, 3][k], z=[-0.03, 0.07, 0.025][k], sh=([-5, 12, 5][k], [-2, 5, 2][k]), strides=[[8, -10, -4][k], [-4, 18, 8][k]])
+                P.update(lean=[-16, 30, 12][k], up=[8, -3, 3][k], z=[-0.03, 0.07, 0.025][k], sh=([-5, 12, 5][k], [-2, 5, 2][k]), strides=[[6, 0, -2][k], [-4, 16, 8][k]])
                 P['arm'] = {'L': [(-12, -30, 1.0), (30, -22, 1.22), (14, -12, 1.08)][k], 'R': [(-8, -16, 1.0), (-14, 4, 1.0), (-6, -6, 1.0)][k]}
             else:
                 sg = 1 if v == 0 else -1                                  # xuống: lao về phía camera (phóng to); lên: lao ra xa (thu nhỏ)
@@ -257,7 +257,7 @@ class Fig:
             P.update(up=[9, 17][k], z=[-0.04, -0.08][k], strides=[[-6, -10][k], [6, 10][k]])
             if v == 1:                                                    # 3/4: tay gần đưa ngang ra trước ngực, tay xa giơ lên phía mặt quay
                 P['lean'] = [-8, -16][k]
-                P['arm'] = {'L': [(26, -28, 1.08), (34, -40, 1.12)][k], 'R': [(-12, -30, 1.0), (-18, -42, 1.0)][k]}
+                P['arm'] = {'L': [(26, -28, 1.08), (34, -40, 1.12)][k], 'R': [(-3, -5, 1.0), (-5, -9, 1.0)][k]}   # tay xa ở lại sát chỗ cũ: che chỗ khoét, khỏi phải tô vá
             elif v == 0:                                                  # che trước ngực/mặt: 2 tay vào giữa, giơ lên, to hơn (gần camera)
                 t = [(44, -44, 1.3), (50, -58, 1.4)][k]
                 P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
@@ -303,8 +303,21 @@ class Fig:
             main = layer + main * (1 - layer[..., 3:4] / 255.0)
         return main
 
+    def clean_streaks(self, main):
+        """Bỏ vệt dọc mảnh (viền gấu váy bị kéo dãn khi nhấc chân) ở phần thấp: ở các hàng thấp, đoạn ngang hẹp hơn 21 px bị xoá."""
+        a = (main[..., 3] > 40).astype(np.uint8)
+        op = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((1, 21), np.uint8))
+        bad = (a > 0) & (op == 0)
+        bad[:int(self.y0 + 0.80 * self.H)] = False
+        if not bad.any(): return main
+        bad = cv2.dilate(bad.astype(np.uint8), np.ones((1, 3), np.uint8)) > 0
+        bad[:int(self.y0 + 0.80 * self.H)] = False
+        main = main.copy(); main[bad] = 0
+        return main
+
     def frame(self, kind, i, n):
         main = self.render(self.pose(kind, i, n))
+        if kind in ('idle', 'run', 'atk', 'guard', 'hurt'): main = self.clean_streaks(main)
         if kind == 'roll':
             h, w = main.shape[:2]; cy = self.y0 + self.H * 0.50
             if self.view == 1:                                            # 3/4: xoay cả khối quanh tâm, co lại như quả bóng
