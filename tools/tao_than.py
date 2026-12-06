@@ -7,9 +7,14 @@ Ra  : assets/nhan-vat/than-nam.png, than-nu.png  (lưới 8 cột x 21 hàng, ô
 Cỡ  : người đứng cao 104 px trong ô, game vẽ ở tỉ lệ 0,5 => cao 52 px thế giới.
 Chuyển động chạy nước rút làm bằng MỘT phép biến dạng mềm (cv2.remap) trên cả hình: nhún thân, nhấc chân, bước dài, nghiêng người,
 đưa tay. Không cắt rời bộ phận nên không có vết cắt/khe hở. Biên độ ở bảng AMP (px ảnh gốc, người cao ~300 px).
+GIÁP (mặc lên THÂN): đặt ảnh giáp vào assets/nhan-vat/ tên goc-giap-<ten>-nam.(png|jpg) và goc-giap-<ten>-nu.(png|jpg): 1 hàng 3 mảnh
+      theo thứ tự TRƯỚC, 3/4, SAU (nền xanh lá hoặc trong suốt; mảnh là phần thân áo/giáp, không tay, không đầu). Chạy lại tool là có
+      assets/nhan-vat/than-nam-<ten>.png, than-nu-<ten>.png (cùng lưới 8x21, cùng neo như than-nam.png). Tool tự đo vùng thân và tự khớp
+      (không cần đo tay): giáp thay đúng vùng THÂN trong không gian nguồn, rồi cả hình đi qua cùng MỘT phép biến dạng với thân/tay/chân/đầu.
+      Chỉ mặc giáp thì ẩn áo cũ và tay áo, giữ bàn tay, bàn chân.
 Chạy: python3 tools/tao_than.py [--xem]   (--xem: ghi thêm /tmp/xem_*.png để kiểm tra bằng mắt)
 """
-import os, sys, math
+import os, sys, math, glob
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw
@@ -111,11 +116,40 @@ def head_metrics(im):
     return dict(chin=int(chin), cx=(cols.min() + cols.max()) / 2, w=int(cols.max() - cols.min() + 1))
 
 
+# ---- Giáp thân (assets/nhan-vat/goc-giap-<ten>-<nam|nu>.*): 3 mảnh TRƯỚC, 3/4, SAU -> hướng thân 0, 1, 2 ----
+ARMOR_COL = {0: 0, 1: 1, 2: 2}
+ARMOR_HEM = 9                                  # đáy giáp thấp hơn đáy vải gốc (px ảnh gốc) để gấu giáp trùm lên đầu chân, không hở
+
+
+def load_armor(path):
+    im = key_out(Image.open(path)); a = np.asarray(im).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    a[..., 3] *= (g - np.maximum(r, b) < 25)                   # xoá điểm xanh lá sót (ảnh jpg viền xanh)
+    im = Image.fromarray(a.astype(np.uint8), 'RGBA'); A = np.asarray(im.getchannel('A')) > 40
+    rows = runs(A.any(axis=1), gap=20, minlen=40)
+    if not rows: raise SystemExit(f'{path}: không thấy giáp')
+    r0, r1 = max(rows, key=lambda r: r[1] - r[0]); sub = A[r0:r1 + 1]
+    segs = runs(sub.any(axis=0), gap=6, minlen=30)
+    if len(segs) != 3: raise SystemExit(f'{path}: cần 3 mảnh (trước, 3/4, sau) trên 1 hàng, tìm thấy {len(segs)}')
+    out = []
+    for s0, s1 in segs:
+        ys = np.where(sub[:, s0:s1 + 1].any(axis=1))[0]
+        out.append(im.crop((s0, r0 + ys.min(), s1 + 1, r0 + ys.max() + 1)))
+    return out
+
+
+def find_armors():                              # -> {ten: {'nam': path, 'nu': path}}
+    res = {}
+    for p in sorted(glob.glob(os.path.join(D, 'goc-giap-*-*.*'))):
+        n = os.path.splitext(os.path.basename(p))[0][len('goc-giap-'):]; ten, _, gt = n.rpartition('-')
+        if gt in ('nam', 'nu') and ten: res.setdefault(ten, {})[gt] = p
+    return {t: v for t, v in res.items() if 'nam' in v and 'nu' in v}
+
+
 class Fig:
     """Một hình nguồn (1 hướng của 1 giới) đã đệm lề + thông tin hình học đo tự động."""
     PAD = 70
 
-    def __init__(self, im, view, masks=None, feet34=None, hair=None):
+    def __init__(self, im, view, masks=None, feet34=None, hair=None, armor=None):
         self.view = view; W, H = im.size; P = self.PAD; self.im_crop = im
         self.W, self.H = W, H
         self.img = Image.new('RGBA', (W + 2 * P, H + 2 * P), (0, 0, 0, 0)); self.img.paste(im, (P, P))
@@ -135,7 +169,8 @@ class Fig:
         a = np.asarray(self.img).astype(np.float32); a[..., :3] *= a[..., 3:4] / 255.0
         self.pm = a                                              # nhân trước alpha
         self.build_arms(masks or [])
-        self.hair_scale = None
+        self.hair_scale = None; self.armor_scale = None
+        if armor is not None: self.put_armor(im, *armor)          # giáp TRƯỚC tóc: tóc buông (hướng sau) phủ lên giáp
         if hair is not None: self.put_hair(im, *hair)
 
     def build_arms(self, masks):
@@ -243,6 +278,44 @@ class Fig:
         y = int(round(P + hm['chin'] + 6 + HEAD_DROP - h)) if self.view != 2 else int(round(P - 6 + HEAD_DROP))
         hh, ww = base.shape[:2]
         x0, y0, x1, y1 = max(0, x), max(0, y), min(ww, x + w), min(hh, y + h)
+        sub = sp[y0 - y:y1 - y, x0 - x:x1 - x]
+        base[y0:y1, x0:x1] = sub + base[y0:y1, x0:x1] * (1 - sub[..., 3:4] / 255.0)
+
+    def torso_metrics(self, im):
+        """Đo vùng THÂN (vải, không tính da tay/chân) của hình nguồn: (hem = hàng đáy vải, cx = tâm ngang ở phần gấu, maxw = bề rộng lớn nhất), toạ độ ảnh cắt sát."""
+        P = self.PAD; hm = head_metrics(im); lb = self.part_labels()
+        rgb = np.asarray(self.img).astype(int)[..., :3]; al = np.asarray(self.img)[..., 3] > 40
+        skin = (rgb[..., 0] > 150) & (rgb[..., 1] > 110) & (rgb[..., 2] > 70) & (rgb[..., 0] > rgb[..., 2] + 30)
+        cloth = al & ~skin & (lb == 3)
+        rows = []
+        for y in range(P + hm['chin'] + 4, P + im.height):
+            xs = np.where(cloth[y])[0]
+            if len(xs): rows.append((y - P, len(xs), xs.min() - P, xs.max() - P))
+        mx = max(r[1] for r in rows); good = [r for r in rows if r[1] > 0.3 * mx]
+        low = good[int(len(good) * 0.7):]                                   # 30% hàng thấp nhất = gấu (không dính tay)
+        return dict(hem=good[-1][0], cx=float(np.mean([(r[2] + r[3]) / 2 for r in low])), maxw=mx, chin=hm['chin'])
+
+    def put_armor(self, im, sprite, scale=None):
+        """Mặc giáp: xoá áo cũ + tay áo (vùng THÂN và TAY), chỉ giữ bàn tay + chân; dán giáp đã thu, đáy giáp ở đáy vải gốc, tâm giáp ở tâm gấu.
+        scale=None => tự tính theo bề rộng vải gốc (hướng trước); các hướng khác dùng CÙNG tỉ lệ để nét/viền/thắc lưng đồng đều."""
+        P = self.PAD; tm = self.torso_metrics(im)
+        s = scale if scale else tm['maxw'] / sprite.width
+        self.armor_scale = s
+        lb = self.part_labels(); base = self.base
+        base[(lb == 3) | (lb == 2)] = 0                                      # bỏ áo cũ + tay áo + chỗ vá
+        rgb0 = np.asarray(self.img).astype(np.float32)[..., :3]
+        for a in self.arm:                                                   # tay chỉ còn da (bàn tay) + nét viền sát da
+            skin = a['mask'] & (rgb0[..., 0] > 150) & (rgb0.mean(axis=2) > 125) & (rgb0[..., 0] > rgb0[..., 2] + 30)
+            loose = a['mask'] & (rgb0[..., 0] > 120) & (rgb0[..., 0] > rgb0[..., 2] + 30) & (rgb0.mean(axis=2) > 105)      # da trong bóng: hồng sẫm hơn, lấy nếu dính vào da sáng
+            grow = cv2.dilate(skin.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) > 0
+            keep = (cv2.dilate((skin | (loose & grow)).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0) & a['mask']
+            a['pm'] = (self.pm * keep[..., None]).astype(np.float32)
+            if skin.sum() < 120: a['pm'][:] = 0                               # tay xa chỉ lộ một vệt da mảnh (hướng 3/4) thì bỏ: khỏi thành mảnh trôi rời thân
+        sp = np.asarray(sprite).astype(np.float32); sp[..., :3] *= sp[..., 3:4] / 255.0
+        w, h = max(1, round(sprite.width * s)), max(1, round(sprite.height * s))
+        sp = cv2.resize(sp, (w, h), interpolation=cv2.INTER_AREA)
+        x = int(round(P + tm['cx'] - w / 2)); y = int(round(P + tm['hem'] + ARMOR_HEM - h))
+        hh, ww = base.shape[:2]; x0, y0, x1, y1 = max(0, x), max(0, y), min(ww, x + w), min(hh, y + h)
         sub = sp[y0 - y:y1 - y, x0 - x:x1 - x]
         base[y0:y1, x0:x1] = sub + base[y0:y1, x0:x1] * (1 - sub[..., 3:4] / 255.0)
 
@@ -466,42 +539,60 @@ def to_cell(img, fig, sc):                    # ảnh đệm -> ô 128x144 (neo 
 CLASS = {}
 
 
+def build_figs(figs, lab, hairs, gi, armor_sprites=None):
+    """3 hình (xuống, 3/4, lên) của 1 giới. armor_sprites = 3 mảnh giáp (trước, 3/4, sau) hoặc None (thân gốc)."""
+    out, sc_front, sc_armor = [], None, None
+    for v in (0, 1, 2):
+        sp = hairs[gi][HAIR_COL[v]]
+        ar = None if armor_sprites is None else (armor_sprites[ARMOR_COL[v]], sc_armor)
+        f = Fig(figs[gi][SRC[v]][0], v, arm_masks(lab, figs, gi, v), FEET34[gi] if v == 1 else None, hair=(sp, sc_front if v == 2 else None), armor=ar)
+        if v == 0: sc_front = f.hair_scale                        # hướng sau dùng cùng tỉ lệ với hướng trước
+        if v == 0 and armor_sprites is not None: sc_armor = f.armor_scale   # cả 3 hướng của 1 giáp dùng cùng tỉ lệ (đo ở hướng trước)
+        out.append(f)
+    return out
+
+
+def build_sheet(view_figs, xem_name=None):
+    sc = H_CHAR / view_figs[0].H                              # cùng tỉ lệ cho cả 3 hướng của 1 giới
+    sheet = Image.new('RGBA', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (0, 0, 0, 0))
+    prev = Image.new('RGBA', (8 * CW, 3 * len(REAL_ACTS) * CH), (60, 70, 55, 255)) if xem_name else None
+    for di, fig in enumerate(view_figs):
+        idle = [to_cell(fig.frame('idle', k, 2), fig, sc) for k in range(2)]
+        for ri, (act, n) in enumerate(ACTIONS):
+            row = di * len(ACTIONS) + ri
+            if act == 'idle': cells = idle
+            elif act in REAL_ACTS: cells = [to_cell(fig.frame(act, k, n), fig, sc) for k in range(n)]
+            else: cells = [idle[0]] * n
+            if act == 'death' and di == 0:
+                cells = [cells[0]] + [prone_front(to_cell(view_figs[2].frame('idle', 0, 2), view_figs[2], sc), k) for k in (1, 2)]
+            for ci, c in enumerate(cells): sheet.alpha_composite(c, (ci * CW, row * CH))
+            if prev is not None and act in REAL_ACTS:
+                for ci, c in enumerate(cells): prev.alpha_composite(c, (ci * CW, (di * len(REAL_ACTS) + REAL_ACTS.index(act)) * CH))
+    if prev is not None: prev.save(xem_name)
+    return sheet, sc
+
+
 def main():
     src = key_out(Image.open(os.path.join(D, 'goc-than.png')))
     figs = split_figures(src)
     lab = np.asarray(Image.open(os.path.join(D, 'khoanh-tay.png')))
     xem = '--xem' in sys.argv
     hairs = load_hair()
+    armors = find_armors()
     for gi, g in enumerate(('nam', 'nu')):
-        view_figs = []
-        sc_front = None
-        for v in (0, 1, 2):
-            sp = hairs[gi][HAIR_COL[v]]
-            f = Fig(figs[gi][SRC[v]][0], v, arm_masks(lab, figs, gi, v), FEET34[gi] if v == 1 else None, hair=(sp, sc_front if v == 2 else None))
-            if v == 0: sc_front = f.hair_scale                  # hướng sau dùng cùng tỉ lệ với hướng trước
-            view_figs.append(f)
+        view_figs = build_figs(figs, lab, hairs, gi)
         for v, f in enumerate(view_figs):                                        # bản phân loại để người dùng duyệt vùng cắt
             lb = f.part_labels(); rgb = np.zeros(lb.shape + (4,), np.uint8)
             for k, col in Fig.PART_RGB.items(): rgb[lb == k] = (*col, 255)
             ys, xs = np.where(lb > 0); CLASS.setdefault(gi, {})[v] = Image.fromarray(rgb, 'RGBA').crop((xs.min() - 4, ys.min() - 4, xs.max() + 5, ys.max() + 5))
-        sc = H_CHAR / view_figs[0].H                              # cùng tỉ lệ cho cả 3 hướng của 1 giới
-        sheet = Image.new('RGBA', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (0, 0, 0, 0))
-        prev = Image.new('RGBA', (8 * CW, 3 * len(REAL_ACTS) * CH), (60, 70, 55, 255)) if xem else None
-        for di, fig in enumerate(view_figs):
-            idle = [to_cell(fig.frame('idle', k, 2), fig, sc) for k in range(2)]
-            for ri, (act, n) in enumerate(ACTIONS):
-                row = di * len(ACTIONS) + ri
-                if act == 'idle': cells = idle
-                elif act in REAL_ACTS: cells = [to_cell(fig.frame(act, k, n), fig, sc) for k in range(n)]
-                else: cells = [idle[0]] * n
-                if act == 'death' and di == 0:
-                    cells = [cells[0]] + [prone_front(to_cell(view_figs[2].frame('idle', 0, 2), view_figs[2], sc), k) for k in (1, 2)]
-                for ci, c in enumerate(cells): sheet.alpha_composite(c, (ci * CW, row * CH))
-                if xem and act in REAL_ACTS:
-                    for ci, c in enumerate(cells): prev.alpha_composite(c, (ci * CW, (di * len(REAL_ACTS) + REAL_ACTS.index(act)) * CH))
+        sheet, sc = build_sheet(view_figs, f'/tmp/xem_{g}.png' if xem else None)
         sheet.save(os.path.join(D, f'than-{g}.png'))
         print(f'than-{g}.png: {sheet.size}, tỉ lệ {sc:.3f}')
-        if xem: prev.save(f'/tmp/xem_{g}.png')
+        for ten, paths in armors.items():                                        # mỗi giáp = 1 sheet đầy đủ (thân + tóc + giáp), khớp tuyệt đối vì cùng phép biến dạng
+            vf = build_figs(figs, lab, hairs, gi, load_armor(paths[g]))
+            sh, sc2 = build_sheet(vf, f'/tmp/xem_{g}_{ten}.png' if xem else None)
+            sh.save(os.path.join(D, f'than-{g}-{ten}.png'))
+            print(f'than-{g}-{ten}.png: giáp {ten}, tỉ lệ giáp {vf[0].armor_scale:.3f}')
     cw_ = max(im.width for g in CLASS.values() for im in g.values()) + 16; ch_ = max(im.height for g in CLASS.values() for im in g.values()) + 16
     cl = Image.new('RGBA', (3 * cw_, 2 * ch_), (20, 230, 20, 255))
     for gi in CLASS:

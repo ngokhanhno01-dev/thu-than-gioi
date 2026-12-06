@@ -507,13 +507,16 @@
   // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
   const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 12, 0], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
   const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao 52 px thế giới
-  let bodyI = 0, sizeI = 1;
-  const bodySprites = [];
-  try { bodyI = parseInt(localStorage.getItem('than') || '0', 10) % 2; sizeI = Math.min(2, Math.max(0, parseInt(localStorage.getItem('co') || '1', 10))); } catch (e) {}
-  const saveLook = () => { try { localStorage.setItem('than', bodyI); localStorage.setItem('co', sizeI); } catch (e) {} };
+  // Giáp: mỗi giáp là 1 sheet cùng lưới (than-<nam|nu>-<ten>.png, tạo bởi tools/tao_than.py từ goc-giap-<ten>-<nam|nu>.png). Thêm giáp mới = thêm tên vào ARMORS và nạp 2 sheet (xem ARMOR_LOAD ở cuối file); KHÔNG sửa gì khác.
+  const ARMORS = [null, 'da'], ARMOR_NAMES = ['Áo gốc', 'Giáp da'];            // null = thân gốc (áo da thô sơ)
+  let bodyI = 0, sizeI = 1, armorI = 0;
+  const bodySprites = [];                                     // bodySprites[bodyI][armorI]
+  try { bodyI = parseInt(localStorage.getItem('than') || '0', 10) % 2; sizeI = Math.min(2, Math.max(0, parseInt(localStorage.getItem('co') || '1', 10))); armorI = Math.max(0, parseInt(localStorage.getItem('giap') || '0', 10)) % ARMORS.length; } catch (e) {}
+  const saveLook = () => { try { localStorage.setItem('than', bodyI); localStorage.setItem('co', sizeI); localStorage.setItem('giap', armorI); } catch (e) {} };
   const nextBody = () => { bodyI = (bodyI + 1) % 2; saveLook(); };
   const nextSize = () => { sizeI = (sizeI + 1) % SIZES.length; saveLook(); };
-  addEventListener('keydown', e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k === 'u') nextBody(); else if (k === 'i') nextSize(); });
+  const nextArmor = () => { armorI = (armorI + 1) % ARMORS.length; saveLook(); };
+  addEventListener('keydown', e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k === 'u') nextBody(); else if (k === 'i') nextSize(); else if (k === 'o') nextArmor(); });
   function muteImg(img, m) {                                  // hạ màu cho dịu, giữ nguyên độ trong suốt
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
@@ -654,14 +657,14 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] },
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] }, armor: { x: W - 48, y: 168, r: 26, t: ARMOR_NAMES[armorI] },
       hurt: { x: W - 112, y: 48, r: 26, t: 'Thương' }, die: { x: W - 112, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else if (k === 'armor') nextArmor(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -736,7 +739,7 @@
     return [name, m[3] ? Math.floor(t * m[2]) % n : Math.min(n - 1, Math.floor(t * m[2]))];
   }
   function drawPlayer() {
-    const a = pl.act, spr = bodySprites[bodyI], S = SIZES[sizeI], dead = a === 'death';
+    const a = pl.act, spr = bodySprites[bodyI] && bodySprites[bodyI][armorI], S = SIZES[sizeI], dead = a === 'death';
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * S / 0.5 * 0.8, 5, 0, 0, Math.PI * 2); ctx.fill();
     if (!spr) return;
@@ -873,9 +876,11 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/than-nam.png'), loadImg('nhan-vat/than-nu.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nam, nu]) => {
-      bodySprites.push(muteImg(nam, MUTE.vat), muteImg(nu, MUTE.vat));
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/than-nam.png'), loadImg('nhan-vat/than-nu.png'),
+               ...ARMORS.filter(Boolean).flatMap(a => [loadImg('nhan-vat/than-nam-' + a + '.png'), loadImg('nhan-vat/than-nu-' + a + '.png')])])   // ARMOR_LOAD: mỗi giáp nạp 2 sheet nam, nữ
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nam, nu, ...armorImgs]) => {
+      bodySprites.push([muteImg(nam, MUTE.vat)], [muteImg(nu, MUTE.vat)]);
+      armorImgs.forEach((im, i) => bodySprites[i % 2].push(muteImg(im, MUTE.vat)));          // thứ tự nạp: giáp 1 nam, giáp 1 nữ, giáp 2 nam, ...
       dustImg = buildDust(buiImg);
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
