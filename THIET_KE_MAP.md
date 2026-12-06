@@ -3,9 +3,9 @@
 File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, trạng thái công việc ở `BAN_GIAO.md`.
 
 ## 1. Hiện trạng (đã xong, chờ người dùng duyệt)
-- **Map 200x200 ô** (`COLS` trong `game.js`), mỗi ô 64 px => 12.800 x 12.800 px. **Đã chốt sẽ nâng lên 540x540 (vùng xếp vòng tròn đồng tâm, xem mục 4a), code chưa nâng.**
+- **Map 540x540 ô** (`COLS` trong `game.js`, nâng từ 200 ngày 06/12/2026), mỗi ô 64 px => 34.560 x 34.560 px. Các vùng xếp vòng tròn đồng tâm quanh quảng trường (mục 4a). Hiện mới có quảng trường + đồng cỏ; phần ngoài bờ đồng cỏ (r > ~84 ô) tạm là biển, chặn đi.
 - **Quảng trường** 76x76 ô trong tường bao (tâm map), 4 cổng Bắc/Nam/Đông/Tây, bục trung tâm có bãi cát + cầu thang Nam (spawn giữa bãi cát), 4 khu (chợ ĐB, lò rèn TB, dân cư TN, công cộng ĐN), 4 NPC đứng yên.
-- **Đồng cỏ (vùng 1)** bao quanh tường, rộng ~60 ô mỗi phía: đường đất uốn lượn từ 4 cổng, 6 cái ao (`PONDS`), rừng nhỏ, bụi, đồng hoa, nấm, cụm đá, lau sậy, vài tàn tích xa làng.
+- **Đồng cỏ (vùng 1)** là vòng tròn bao quanh tường, r 54 -> 89 ô từ tâm; bờ nước ngoài ở ~84 ô (uốn 81..87, `shoreR`), nên đi dọc đường từ tường ra bờ ~44-47 ô: đường đất uốn lượn từ 4 cổng chạy ra tới bờ, 6 cái ao (`PONDS`, đều nằm trong vòng), rừng nhỏ, bụi, đồng hoa, nấm, cụm đá, cỏ cao quanh ao, vài điểm nhấn dân dã. (Bản cũ 200x200 rộng ~60 ô mỗi phía, có dải rừng viền map: đã bỏ.)
 - **Bộ vật đồng cỏ mới (06/12/2026):** ảnh `assets/map/dong-co/vat.png` đã thay bộ cũ (44 vật: 4 cây, 3 bụi, hoa 5 màu + oải hương + hoa huệ, bụi quả, bụi hoa, đá/đá rêu, cỏ, rào, cổng vòm đèn lồng, biển chỉ đường, rơm, giếng, chuồng, 2 xe, thùng, gốc cây có nấm, nấm). Không còn: cây khô, lau sậy, khúc gỗ, cành, xương, tàn tích (đã bỏ khỏi code). Quanh ao giờ là cỏ cao + oải hương + hoa huệ. Điểm nhấn hiếm xa làng là 3 kiểu dân dã: giếng làng, trại xe rơm, cổng vòm + biển chỉ đường.
 - **VFX quảng trường (06/12/2026):** lửa + quầng sáng trên đuốc (đường chính + quanh bục) và 4 chậu lửa trên bục, đống lửa (kèm khói), miệng lò rèn (lửa nhỏ) + khói ống khói, khói trên đỉnh lều; hào quang khi nhân vật xuất hiện; bồ câu thỉnh thoảng bay xuống. Chi tiết ở mục 3 bên dưới.
 - Chưa có: thú, ranh giới giữa các vùng, vùng 2 trở đi.
@@ -16,10 +16,11 @@ File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, tr�
 | Nền | Bảng loại nền ở ĐỈNH lưới (`map`, V = COLS+1). Mỗi ô vẽ pha trộn từ 4 đỉnh nên mép giữa các loại mềm, không bậc thang. Ô dựng khi cần (lazy). | `buildMap`, `buildCells`, `groundTex` |
 | Loại nền | `GRASS 0, DIRT 1, STONE 2, WATER 3`. Số lớn "lấn" sang số nhỏ. Thêm loại mới = thêm số + 1 hàng ảnh nền + 1 phần tử trong mảng `texData` lúc nạp. | đầu `game.js` |
 | Đường | Trục 4 cổng, ngoài tường uốn bằng `roadOff` (gần cổng thẳng). `roadDist` cho biết cách đường bao xa (để không rải vật đè đường). | `roadOff`, `roadDist` |
-| Ao | Danh sách `PONDS` (tâm x, tâm y, bán kính x, y; đơn vị ô so với tâm). Nền nước + bờ đất; mặt nước chặn đường (`pondQ`). | `PONDS`, `blocked` |
+| Ao | Danh sách `PONDS` (tâm x, tâm y, bán kính x, y; đơn vị ô so với tâm). Nền nước + bờ đất; mặt nước chặn đường (`pondQ`). Đặt trong vòng đồng cỏ: tâm cách tâm map ~65-70 ô, cách trục đường >= 17 ô, mép bờ đất còn cách bờ biển >= 1,5 ô. | `PONDS`, `blocked` |
+| Bờ đồng cỏ / biển | `R_MEADOW` = 89, `shoreR(tx, ty)` = bán kính bờ (81..87 ô, uốn bằng nhiễu). Ngoài bờ nền là `WATER` (đỉnh xa hơn 100 ô khỏi tâm gán thẳng `WATER` cho nhanh), trong bờ 2,4 ô là dải đất. `blocked` chặn khi `hypot > shoreR - 0.7`. Vùng sau (rừng rậm) sẽ thay biển bằng nền rừng và bỏ chặn này, dải nước ranh giới đặt trong 83-89. | `R_MEADOW`, `shoreR`, `buildMap`, `blocked` |
 | Vật | Khung cắt từng vật trong tấm ảnh (`R1`, `R2`, `R3`), đặt bằng `add(...)`/`drop(...)`, xếp theo y (vật phía nam che vật phía bắc), có thể lật ngang. | mục "Bố cục thế giới", `meadow()` |
 | Va chạm | Mỗi vật có "chân" (`FP`: bề ngang, độ sâu, hình elip/chữ nhật/vòm). `blocked(x, y)` kiểm tra tường, bục, chân vật, mặt ao. Đi từng đoạn 10 px nên lăn nhanh không xuyên. | `FP`, `SOL`, `blocked`, `tryMove` |
-| Rải vật tự động | Theo mật độ nhiễu (rừng, đồng hoa, cụm đá), cố định theo hạt giống, dùng lưới không gian để vật không đè nhau. Chọn vật có trọng số bằng `wp(list, u)`, mỗi phần tử `[khung, tỉ lệ, bán kính chiếm chỗ, trọng số, không bóng?]`. | `meadow()` |
+| Rải vật tự động | Theo mật độ nhiễu (rừng, đồng hoa, cụm đá), cố định theo hạt giống, dùng lưới không gian để vật không đè nhau. Chọn vật có trọng số bằng `wp(list, u)`, mỗi phần tử `[khung, tỉ lệ, bán kính chiếm chỗ, trọng số, không bóng?]`. Chỉ thử vị trí trong ô vuông ±90 quanh tâm (`lim`), `ok()` loại chỗ ngoài bờ (`shoreR - 1.5`); số lần thử nhân `SC` = `lim²/98²` (0,843) để mật độ giữ như bản map 200. | `meadow()` |
 | VFX | Ảnh `vfx.png` (nền hồng, 4 hàng x 6 khung). Lửa/khói gắn vào vật qua bảng `EMIT`; hào quang + bồ câu là vật động xếp theo y cùng nhân vật (`dyn` trong `render`). | mục "VFX quảng trường" trong `game.js` |
 
 Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật. Tone dịu, không chói (xem `THIET_KE.md`).
@@ -89,14 +90,14 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 ## 4. Kế hoạch các vùng (theo `THIET_KE.md`)
 | Vùng | Bán kính từ tâm (ô) | Nền / vật cần | Trạng thái |
 |---|---|---|---|
-| 1. Đồng cỏ (thú hiền) | 54 -> 89 | cỏ, nước, cây, hoa... | xong, chờ duyệt (hiện đang rộng ~60 ô mỗi phía, phải thu lại theo bảng 4a khi nâng map) |
+| 1. Đồng cỏ (thú hiền) | 54 -> 89 | cỏ, nước, cây, hoa... | xong theo vòng r 54 -> 89 (06/12/2026), chờ duyệt trong game |
 | 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | chưa có ảnh, chờ người dùng gửi |
 | 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | chưa |
 | 4. Sa mạc / vách đá (đòn vòng tròn lớn) | 159 -> 194 | cát, đá đỏ, xương | chưa |
 | 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | chưa |
 | 6. Núi lửa / tàn tích (boss) | 229 -> 264 | đá đen, dung nham đỏ nâu sẫm (không lẫn vòng cảnh báo đỏ) | chưa |
 
-## 4a. QUY HOẠCH VÙNG THEO VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026, CODE CHƯA LÀM)
+## 4a. QUY HOẠCH VÙNG THEO VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; map 540 + đồng cỏ vòng 54-89 ĐÃ LÀM, các vùng sau CHƯA)
 **Quyết định của người dùng:** các vùng xếp thành **vòng tròn đồng tâm quanh quảng trường** (không phải hình vuông, không chia theo hướng). Người dùng vẽ sơ đồ tạm để minh hoạ cơ chế (không đúng tỉ lệ): vòng giữa = quảng trường, vòng 2 = đồng cỏ, từ vòng 3 trở ra = rừng rậm, đầm lầy, sa mạc, núi tuyết, núi lửa; 2 trục vàng = 4 con đường từ 4 cổng chạy xuyên qua mọi vòng. Người dùng dặn: **các vòng phải cân đo cho bằng nhau**. Kích thước quảng trường hiện tại (tường vuông 76x76 ô, nửa cạnh 38) **giữ nguyên**.
 
 **Cách tính (Claude đề xuất, người dùng đồng ý nâng map sẵn):**
@@ -116,13 +117,16 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 
 - **Boss:** từ rừng rậm trở ra, MỖI vùng có **4 chỗ spawn boss** (tổng 5 vùng x 4 = 20 chỗ). Đặt ở 4 hướng chéo (Đông Bắc, Tây Bắc, Đông Nam, Tây Nam) giữa bề dày vòng, để không đè lên 4 con đường (đường ở trục Bắc/Nam/Đông/Tây). Ảnh boss: người dùng nói sẽ đẩy lên sau (tin nhắn ghi "ảnh tedan", chưa rõ đúng là gì, hỏi lại khi cần).
 - **Thứ tự vùng từ trong ra ngoài:** như bảng trên (dễ -> khó, theo `THIET_KE.md`), người dùng đã đồng ý.
-- **Map nâng lên 540x540 ô** (`COLS` = 540, 34.560 x 34.560 px, tâm ở ô 270). Vòng ngoài cùng kết thúc ở r = 264, còn dư 6 ô mỗi phía dọc trục. **4 góc map nằm ngoài r = 264** là chỗ thừa: chặn bằng vách núi/vùng không đi được (thêm điều kiện `d > 264` vào `blocked`). **Hiện `COLS` trong code VẪN LÀ 200**, người dùng nói nâng sẵn cũng được nhưng chưa ai làm.
-- **Việc cần kiểm trước khi nâng `COLS` (chưa kiểm):** (1) `meadow()` có dựng hết vật một lần không, vật tăng ~7 lần theo diện tích có lag không, nếu có thì rải vật theo từng vùng/khối khi cần; (2) `PONDS`, `roadOff`, `HALF`... đều tính theo ô so với tâm nên chắc vẫn đúng, nhưng cần chụp thử; (3) đường đất phải kéo dài ra tới r = 264; (4) vật đồng cỏ hiện rải kín ~60 ô mỗi phía, phải rải lại theo vòng 54 -> 89 (đừng để rừng viền map hiện tại nằm ở ngoài đồng cỏ); (5) thời gian đi hết một vòng so với tốc độ nhân vật.
+- **Map nâng lên 540x540 ô: ĐÃ LÀM (06/12/2026, commit `6e6e545`)** (`COLS` = 540, 34.560 x 34.560 px, tâm ở ô 270). Vòng ngoài cùng sẽ kết thúc ở r = 264, còn dư 6 ô mỗi phía dọc trục; 4 góc map ngoài r = 264 là chỗ thừa. Hiện phần ngoài bờ đồng cỏ (r > ~84) là biển và đã chặn đi (`blocked`), nên 4 góc xa chưa ai tới được; khi làm các vùng ngoài thì thêm điều kiện chặn `d > 264` (vách núi) lúc bỏ chặn biển.
+- **Đã làm khi nâng map đợt này:** (1) nền: mọi đỉnh xa hơn 100 ô khỏi tâm gán `WATER`; trong bờ đồng cỏ giữ cỏ/đất/đá như cũ; (2) `PONDS` đặt lại 6 ao nằm gọn trong vòng; (3) `meadow()` chỉ rải trong ±90 ô và trong bờ, bỏ dải rừng dày viền map (thay bằng dải cây vừa p = 0,6 sát bờ nước), điểm nhấn dân dã (giếng, trại xe, cổng vòm) tăng xác suất 0,03 -> 0,05 và cho gần tường hơn (`HALF + 14`) vì vòng nhỏ hơn; (4) `blocked` chặn ngoài bờ.
+- **Kết quả test (Playwright, `index.html?dbg`, so với bản 200 cũ `7ebdf32`, cùng cách đo):** không lỗi console; dựng xong ~1,5 s (bằng bản cũ); 60 FPS ở giữa vòng và ở bờ (bằng bản cũ; chạy headless nên chỉ để so sánh); số vật 2.763 (cũ 5.476), số chân chặn `SOL` 1.086 (cũ 2.058); BFS bước 48 px từ giữa quảng trường: 35.863/35.863 ô đi được nối liền, không có chỗ kẹt (cả quảng trường, 6 ao, 4 bờ); đi xa nhất dọc đường Đông/Tây/Bắc/Nam = 81,75 / 85,5 / 81,75 / 81,75 ô; chụp bờ 4 hướng và cả 4 ao thử: đường đất chạy ra bờ rồi dừng sát biển, ao nằm gọn, không viền hồng.
+- **Chưa kiểm:** chạy lâu vài phút, điện thoại thật, cảm giác độ dài đường đi so với tốc độ nhân vật, thú (`MD_N`) mật độ trong vòng nhỏ hơn.
+- **Bước tiếp theo khi làm rừng rậm:** thay biển ở r 89 -> 124 bằng nền rừng (loại nền mới), bỏ điều kiện chặn bờ (`blocked`, `ok()`, `buildMap`) hoặc chuyển thành dải nước ranh giới có bến cạn ở 4 con đường, kéo đường đất ra tiếp, rải vật rừng theo vòng 89 -> 124 (cùng cách `lim`/`SC`/`ok` ở `meadow()`), đặt 4 chỗ boss ở (±75, ±75).
 - **Ranh giới giữa các vòng** vẫn theo ý ở mục 3 (dải nước uốn, bến cạn ở chỗ 4 con đường cắt qua), nay hình dáng là vòng tròn uốn nhiễu.
 - **Chưa chốt:** độ uốn của bờ vòng; cách vẽ vách núi ở 4 góc; chi tiết nước nông/sâu (mục 3); cỡ sân boss; có nâng `COLS` ngay trong bước làm rừng rậm hay nâng khi cần.
 
 ## 5. Quy trình thêm 1 vùng mới
-1. Lấy bán kính vùng ở mục 4a (vòng tròn đồng tâm, vùng nào nằm ở r nào), nâng `COLS` (đích 540, xem việc cần kiểm ở 4a; quảng trường đã neo ở `WORLD / 2` nên `mid`/toạ độ vẫn quanh tâm map).
+1. Lấy bán kính vùng ở mục 4a (vòng tròn đồng tâm, vùng nào nằm ở r nào). `COLS` đã là 540 (đủ cho cả 6 vùng, không cần nâng nữa); quảng trường neo ở `WORLD / 2` nên `mid`/toạ độ tính ô so với tâm map.
 2. Thêm ảnh nền + ảnh vật + ảnh VFX vào `assets/map/<ten-vung>/` (`nen.png`, `vat.png`, `vfx.png`), đo khung vật (tách vùng liền nhau bằng Python như đã làm cho `R3`), khai báo bảng `R4`... và `SHEET`/`FP`; VFX thì khai báo `FXB` + `EMIT` như mục 2c.
 3. Mở rộng `buildMap` (loại nền, ranh giới nước), viết `meadow()` tương tự cho vùng mới (mật độ nhiễu + `drop`).
 4. Kiểm tra bằng Playwright (mở `index.html?dbg`): lỗi console, chụp từng khu, dò đường đi (BFS bằng `window.__g.blocked`).
