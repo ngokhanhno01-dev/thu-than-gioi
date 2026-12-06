@@ -46,7 +46,7 @@
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
     nam: { sB: 0.25, sH: 0.292, sA: 0.20, sF: 0.22, hAy: 1.00 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
-    nu:  { sB: 0.31, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 0.91 },
+    nu:  { sB: 0.30, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 1.00 },   // 06/12/2026: cho nữ giống nam (đầu không lún xuống thân, thân gọn: sB 0.31 -> 0.30, hAy 0.91 -> 1.00)
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
   const STRIDE_PX = 30;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)

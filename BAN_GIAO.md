@@ -32,6 +32,8 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - Ảnh gốc 20 giáp + 10 mũ vẫn nằm trong `assets/giap-*`, `assets/mu` (~16MB, game KHÔNG tải, chỉ tool dùng). Cân nhắc dời ra ngoài khi đẩy bản chạy thật.
 
 
+- **Nữ giống nam (06/12/2026, người dùng yêu cầu sau khi thấy giáp + mũ):** nữ nhìn béo, đầu lún xuống thân. Đã đổi `CFG.nu`: `hAy` 0.91 -> 1.00, `sB` 0.31 -> 0.30. Nam/nữ giờ cùng tỉ lệ. Ghi chú cũ "nữ giữ 0.91" ở dưới không còn đúng. Chờ duyệt.
+
 ## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): LÀM LẠI THEO HƯỚNG MODULAR (người dùng yêu cầu rõ trong chat)
 Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu nam/nữ, Thân nam/nữ không tay, Tay trần, Chân trần), yêu cầu ghép bằng code và diễn hoạt bằng lò xo/easing (không cứng như cắt giấy). Lần này hướng ghép modular là THEO Ý NGƯỜI DÙNG (khác ghi chú cũ "bỏ hướng ghép").
 - **Atlas:** `assets/nhan-vat/nhan-vat.png` + `nhan-vat-cat.json` (tên bộ phận -> [x,y,w,h]), đã tách nền xanh, khử viền xanh, xoá logo ngôi sao Gemini. Tạo bằng `tools/nv_key.py`, `nv_cat.py`, `nv_dong_goi.py` (cần ảnh gốc người dùng gửi). Tay/chân dùng hàng 1 của ảnh (hàng 2 giống hệt). Chưa dùng cột 4 (góc 3/4) của tay/chân.
