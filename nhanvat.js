@@ -53,6 +53,7 @@
   const STANCE = 0.46;                       // tỉ lệ thời gian chân chạm đất trong 1 chu kỳ chân (<0.5 => có pha bay)
   const ROLL_A = 0.17, ROLL_R = 0.80;        // lăn: [0,A] lấy đà cúi, [A,R] bung xoay 360 trên không, [R,1] tiếp đất nén + bật dậy
   const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
+  const HEAD_BACK = -0.08;                   // đầu nhìn ngang lệch so với cổ (tỉ lệ bề ngang đầu): càng âm đầu càng lùi sau
   const CM_Y = -58;                          // tâm khối (đơn vị) quanh đó xoay khi lăn
 
   class Rig {
@@ -273,12 +274,14 @@
         return [bAx + ax * cs - ay * sn, bAy + ax * sn + ay * cs];
       };
       // điểm gắn (tỉ lệ theo sprite thân)
+      // Nhìn ngang: vai nằm đúng LỖ TAY ÁO của sprite thân (đo từ ảnh: nữ lỗ ở x=0.286,y=0.248 của sprite => lệch -0.214 so với tâm; nam không có lỗ, đặt ở vai ~ -0.12)
+      const SK1 = g === 'nu' ? { a: -0.214, b: -0.17, y: 0.25 } : { a: -0.12, b: -0.09, y: 0.23 };
       const SOCK = {
-        0: { a: [-0.43, 0.16], b: [0.43, 0.16], neck: [0, 0.10] },
-        2: { a: [-0.43, 0.16], b: [0.43, 0.16], neck: [0, 0.10] },
-        1: { a: [0, 0.22], b: [0, 0.22], neck: [0.04, 0.10] },
+        0: { a: [-0.40, 0.15], b: [0.40, 0.15], neck: [0, 0.10] },
+        2: { a: [-0.40, 0.15], b: [0.40, 0.15], neck: [0, 0.10] },
+        1: { a: [SK1.a, SK1.y], b: [SK1.b, SK1.y], neck: [0, 0.10] },
       }[v];
-      const sock = (k) => bm(SOCK[k][0] * bw * (v === 1 ? fa : 1) + (v === 1 ? (k === 'a' ? -0.05 : 0.04) * bw * fa : 0), -bh + SOCK[k][1] * bh);
+      const sock = (k) => bm(SOCK[k][0] * bw * (v === 1 ? fa : 1), -bh + SOCK[k][1] * bh);
       const neck = bm(SOCK.neck[0] * bw * (v === 1 ? fa : 1), -bh + SOCK.neck[1] * bh);
       const sArm = c.sA, sFoot = c.sF, GD = P.gd, FL = Math.round(clamp(P.flash, 0, 1) * FLASH_LV);
       // --- tay: tay A = tay "gần/trái", B = tay "xa/phải"
@@ -290,18 +293,18 @@
           let rot = -ang * fa;
           rot = lerp(rot, -fa * 55 * D2R, tkk);
           const fore = clamp(sw, 0, 1); let sy = lerp(1 - 0.2 * fore, 0.72, tkk);
-          if (GD > 0.002) { rot = lerp(rot, -fa * (near ? 98 : 88) * D2R, GD); sy = lerp(sy, near ? 0.9 : 0.82, GD); }   // ĐỠ: cả 2 tay giơ chếch lên trước mặt
+          if (GD > 0.002) { rot = lerp(rot, -fa * (near ? 72 : 64) * D2R, GD); sy = lerp(sy, near ? 0.9 : 0.82, GD); }   // ĐỠ: cả 2 tay giơ chếch lên trước mặt
           return { name: nm, x: ax, y: ay, rot: rot + P.bR * 0.3, sy, sx: 1, flip: fa, dark: !near, ax: 0.5, ay: 0.10 };
         }
         const d = sw * P.sgn;                 // chiều sâu giả: tay đưa ra trước (về phía camera nếu nhìn thẳng) to + thấp hơn
         const out = k === 'a' ? -1 : 1;
-        let rot = out * (-7 * D2R - 8 * D2R * Math.max(0, d));
+        let rot = out * (-4 * D2R - 8 * D2R * Math.max(0, d));
         rot = lerp(rot, -out * 28 * D2R, tkk);
         const pk = P.atk ? Math.max(0, d) : 0;                    // đòn đánh nhìn thẳng/sau: tay móc chéo vào thân, to và lao về phía trước
         rot += -out * 38 * D2R * pk; ax -= out * 7 * pk;
         let sy = lerp((1 - 0.16 * Math.abs(sw)) * (1 + 0.1 * d), 0.7, tkk), sx = 1 + 0.1 * d + 0.22 * pk, gy = 0;
         if (GD > 0.002) {                                         // ĐỠ: nhìn trước = 2 tay bắt chéo trước ngực; nhìn sau = khuỷu tay xòe nhẹ ra 2 bên (phần còn lại khuất sau thân)
-          if (v === 0) { rot = lerp(rot, out * 101 * D2R, GD); sy = lerp(sy, 0.95, GD); sx = lerp(sx, 1.05, GD); gy = 11; }
+          if (v === 0) { rot = lerp(rot, out * 98 * D2R, GD); sy = lerp(sy, 0.95, GD); sx = lerp(sx, 1.05, GD); gy = 17; }
           else { rot = lerp(rot, -out * 28 * D2R, GD); sy = lerp(sy, 0.78, GD); gy = -3; }
         }
         return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6 + gy * GD, rot, sy, sx, ax: 0.5, ay: 0.10 };
@@ -338,12 +341,12 @@
       const drawArms = () => { if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); } };
       if (armsBehind) drawArms();
       // thân
-      part('than_' + g + '_' + vn, c.sB, 0.5, 1, { x: bAx, y: bAy, rot: brot, sk: P.skew, sx: sqx, sy: sqy });
+      part('than_' + g + '_' + vn, c.sB, 0.5, 1, { x: bAx, y: bAy, rot: brot, sk: P.skew, sx: sqx, sy: sqy, flip: v === 1 ? fa : 1 });
       // tay đè lên thân (che hốc vai)
       if (!armsBehind && !armsAfterHead) drawArms();
       // đầu: gắn cổ, lệch về phía trước khi nghiêng 3/4, trễ + văng theo lò xo; đáy cằm phủ lên cổ áo
       const hs = c.sH, hh = head[3] * hs, hw = head[2] * hs;
-      const shift = v === 1 ? 0.075 * hw * fa : 0;
+      const shift = v === 1 ? HEAD_BACK * hw * fa : 0;     // nhìn ngang: đầu THỤT về phía sau (âm = lùi), mặt chỉ nhô khỏi ngực một chút
       part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
       if (armsAfterHead) { if (v === 1) drawN(ARM_B, sArm); drawArms(); }
       ctx.restore();
