@@ -337,6 +337,13 @@
           if (v === 0) { rot = lerp(rot, out * 98 * D2R, GD); sy = lerp(sy, 0.95, GD); sx = lerp(sx, 1.05, GD); gy = 17; }
           else { rot = lerp(rot, -out * 28 * D2R, GD); sy = lerp(sy, 0.78, GD); gy = -3; }
         }
+        if (P.atk && GD < 0.002 && tkk < 0.05) {                  // ĐẤM nhìn trước/sau: tay duỗi vào chiều sâu (không móc chéo): nhìn trước = tay tiến về phía camera (ngắn lại, nắm đấm to lên, vào giữa ngực); nhìn sau = tay đi xa (nhỏ lại, hơi nâng, vào giữa lưng)
+          const f = clamp(sw, -1, 1.3), fw = Math.max(0, f), bk = Math.max(0, -f);
+          const fs = Math.max(0, fw - 0.25) / 1.05;                   // chỉ tay ra đòn (fw lớn) mới đấm hẳn; tay kia (fw nhỏ) chỉ hơi nhích
+          if (P.sgn > 0) { rot = out * 14 * D2R * fs - out * 30 * D2R * bk; sy = 1 - 0.36 * fs - 0.28 * bk; sx = 1 + 0.55 * fs - 0.1 * bk; ax -= out * 5 * fs; ay += -5 * bk + 8 * fs; }
+          else { rot = out * 14 * D2R * fs - out * 26 * D2R * bk; sy = 1 - 0.4 * fs + 0.08 * bk; sx = 1 - 0.2 * fs + 0.14 * bk; ax -= out * 5 * fs; ay += -9 * fs + 6 * bk; }
+          return { name: nm, x: ax, y: ay, rot, sy, sx, ax: 0.5, ay: 0.10 };
+        }
         return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6 + gy * GD, rot, sy, sx, ax: 0.5, ay: 0.10 };
       };
       // --- chân
@@ -367,7 +374,7 @@
         const fs = [FOOT_A, FOOT_B].sort((a, b) => a.z - b.z); fs.forEach(f => drawN(f, sFoot));
       }
       // ĐỠ: nhìn trước/nghiêng thì tay vẽ SAU đầu (chắn trước mặt/ngực); nhìn sau thì tay vẽ TRƯỚC thân (khuất sau thân)
-      const gOn = GD > 0.45, vaiBehind = !!(VAI && VAI.behind) && !gOn, armsBehind = (gOn && v === 2) || (vaiBehind && v !== 1), armsAfterHead = gOn && v !== 2;
+      const gOn = GD > 0.45, vaiBehind = !!(VAI && VAI.behind) && !gOn && !P.atk, armsBehind = (gOn && v === 2) || (vaiBehind && v !== 1), armsAfterHead = gOn && v !== 2;
       const drawArms = () => { if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); } };
       if (armsBehind) drawArms();
       // thân
