@@ -503,9 +503,9 @@
   const SHEET = { cw: 128, ch: 144, ax: 64, ay: 140 }, DIR_ROWS = 7;   // DIR_ROWS = số hàng mỗi hướng
   const BODY_KEYS = ['nam', 'nu'];
   // Hành động đã có khung VẼ THẬT trong sheet (cập nhật khi thêm nhóm khung ở C2). Chưa có thì sheet dùng khung đứng tạm và game thêm hiệu ứng tạm.
-  const REAL = { nam: ['idle', 'run'], nu: ['idle', 'run'] };
+  const REAL = { nam: ['idle', 'run', 'atk', 'guard', 'roll'], nu: ['idle', 'run', 'atk', 'guard', 'roll'] };
   // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
-  const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 5, 1], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
+  const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 12, 0], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
   const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao 52 px thế giới
   let bodyI = 0, sizeI = 1;
   const bodySprites = [];
@@ -756,8 +756,9 @@
     }
     if (a === 'guard') {                                      // vệt chắn trước mặt
       ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
-      const c = pl.face > 0 ? 0 : Math.PI;
-      ctx.beginPath(); ctx.arc(pl.x + pl.face * 20, pl.y - hh * 0.3, 16, c - 0.9, c + 0.9); ctx.stroke();
+      const gx = pl.dir === 1 ? pl.face * 20 : 0, gy = pl.dir === 0 ? 16 : pl.dir === 2 ? -20 : 0;     // vệt chắn trước mặt theo hướng nhìn
+      const c = pl.dir === 1 ? (pl.face > 0 ? 0 : Math.PI) : pl.dir === 0 ? Math.PI / 2 : -Math.PI / 2;
+      ctx.beginPath(); ctx.arc(pl.x + gx, pl.y - hh * 0.3 + gy, 16, c - 0.9, c + 0.9); ctx.stroke();
     }
   }
 
