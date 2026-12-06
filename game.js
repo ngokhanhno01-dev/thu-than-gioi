@@ -887,18 +887,11 @@
     // 1) 4 tế đàn đầm lầy: nền tròn có vạc độc + 3 cột tô-tem. Tây thì lật ngang. Chân chặn đo trên ảnh (phân số bề ngang tw / chiều cao th sau khi nhân TED2_SC):
     //    [lệch x so với giữa, đáy cao, nửa rộng, sâu, hình]
     const tw = R7.tedan[2] * TED2_SC, th = R7.tedan[3] * TED2_SC;
-    const ALT2 = [[-0.0015, 0.30, 0.1295, 0.34, 'e'],                                          // vạc độc
-      [0, 0.62, 0.07, 0.36, 'r'], [-0.277, 0.54, 0.05, 0.43, 'r'], [0.2815, 0.50, 0.05, 0.45, 'r'],   // 3 cột tô-tem (giữa, trái, phải)
-      [-0.176, 0.60, 0.035, 0.20, 'e'], [0.135, 0.64, 0.03, 0.20, 'e'], [0.394, 0.35, 0.03, 0.30, 'e'], // 3 cây nấm lớn
-      [-0.1385, 0.12, 0.054, 0.16, 'e'], [0.367, 0.26, 0.042, 0.14, 'e']];                          // 2 tảng đá
+    // CHÂN CHẶN tế đàn: KHÔNG dùng chân nhỏ rời rạc nữa (lỗi đi xuyên) mà dùng mặt nạ `altar2Blocked` (cạnh `platBlocked`), phủ kín cả tế đàn.
     for (const a of TEDAN2) {
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R7.tedan, a.tx, a.ty, TED2_SC, { f: a.tx < 0, sh: 0.4, nb: true });
       const sg = a.tx < 0 ? -1 : 1;
-      for (const [ox, bt, hw, dp, k] of ALT2) {
-        const x = a.x + sg * ox * tw, y = a.y - bt * th, d = dp * th;
-        SOL.push(k === 'e' ? { k, x, y, hw: hw * tw, d, cy: y - d / 2 } : { k, x, y, hw: hw * tw, d });
-      }
       a.caul = { x: a.x + sg * -0.0015 * tw, y: a.y - 0.47 * th };   // mặt vạc độc (chỗ bong bóng + khí bốc lên)
       a.spawn = { x: a.x, y: a.y - th * 0.12 };                      // chỗ boss xuất hiện: bậc thềm phía trước vạc (CHƯA chỉnh trong game)
       a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA2_R * TILE }; // sân (tâm, bán kính px)
@@ -1164,6 +1157,27 @@
     }
     return true;                                                // vành đá, cột, sừng, xương, đá tảng: không đi vào được
   }
+  // MẶT NẠ TẾ ĐÀN ĐẦM LẦY (làm theo cách `platBlocked` của bục quảng trường; sửa lỗi nhân vật đi xuyên tế đàn, 06/12/2026).
+  // Toạ độ ảnh gốc 1536x1024 của map/dam-lay/tedan.png. Chặn: (1) vành đá + vạc, (2) dải phía sau (3 cột tô-tem, nấm to, cây cỏ) trong elip nền, (3) thân nấm nhỏ, tảng đá, sọ, xương sườn.
+  // Chừa đi được: toàn bộ phần đất phía trước (lối tới bậc thềm trước vạc = chỗ `spawn`), vũng độc nhỏ. Chỉnh: sửa các số ALT2_E / ALT2_BACK.
+  const ALT2_M = 22;                                          // nới viền theo bán kính chân người chơi (PL_R / TED2_SC, đơn vị px ảnh)
+  const ALT2_BACK = { e: [768, 686, 743, 326], yMax: 509 };   // elip nền + chỉ chặn phần iy < yMax (phía sau vành đá)
+  const ALT2_E = [[760, 606, 375, 200],                                   // vành đá + vạc độc (cả bậc thềm sát vành)
+    [135, 571, 57, 34], [1360, 623, 63, 34], [291, 789, 57, 25],          // thân 3 cây nấm ở rìa
+    [560, 840, 78, 40], [1326, 720, 57, 25],                              // tảng đá lớn trước trái, khối đá phải
+    [343, 686, 143, 43], [1154, 743, 120, 43]];                           // sọ thú, xương sườn
+  function altar2Blocked(x, y) {
+    for (const a of TEDAN2) {
+      if (a.x === undefined) continue;
+      const dx = x - a.x, dy = a.y - y;
+      if (Math.abs(dx) > R7.tedan[2] * TED2_SC * 0.5 + 40 || dy < -40 || dy > R7.tedan[3] * TED2_SC + 40) continue;
+      const ix = (a.tx < 0 ? -dx : dx) / TED2_SC + R7.tedan[2] / 2 + R7.tedan[0], iy = R7.tedan[3] - dy / TED2_SC + R7.tedan[1];
+      const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT2_M)) ** 2 + ((iy - cy) / (ry + ALT2_M)) ** 2 < 1;
+      if (iy < ALT2_BACK.yMax + ALT2_M && e(...ALT2_BACK.e)) return true;
+      for (const q of ALT2_E) if (e(...q)) return true;
+    }
+    return false;
+  }
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   // Lưới không gian cho chân vật (rừng có hàng nghìn vật, quét hết SOL mỗi lần kiểm tra sẽ chậm): ô 128 px, mỗi chân vật nằm trong mọi ô nó phủ (đã nới PL_R)
   let solGrid = null; const SG = 128, NOSOL = [];
@@ -1184,6 +1198,7 @@
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
     if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
+    if (altar2Blocked(x, y)) return true;                                  // 4 tế đàn đầm lầy: mặt nạ phủ kín (không đi xuyên được)
     if (!solGrid) buildSolGrid();
     const nearSol = solGrid.get(Math.floor(x / SG) * 100003 + Math.floor(y / SG)) || NOSOL;
     for (const o of nearSol) {                                                 // chân các vật (nhà, sạp, thùng, đá...)
@@ -2090,7 +2105,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
