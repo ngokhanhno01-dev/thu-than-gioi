@@ -6,7 +6,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const src0 = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const marker = "addEventListener('resize'";
 if (!src0.includes(marker)) throw new Error('không thấy điểm chèn');
-const EXPORTS = ['blocked', 'SOL', 'D', 'TEDAN', 'TEDAN2', 'map', 'V', 'COLS', 'TILE', 'WORLD', 'mid', 'roadDist', 'shoreR', 'shoreR2', 'shoreR3', 'trailDist', 'trailDist2', 'swWet', 'POOLS', 'EYEB', 'HALF', 'DOCKS', 'onDock', 'FLATZ', 'RIVER_W', 'FORD_HALF', 'LAKE_T', 'lakeN', 'altar2Blocked', 'R7', 'TED2_SC', 'altar1Blocked', 'R5', 'TEDAN_SC', 'R8', 'R9', 'TED3_SC', 'altar3Blocked', 'TEDAN3', 'OASES', 'oasisQ', 'shoreR4', 'trailDist3', 'DS', 'dfx', 'spawnDesert', 'TEDAN4', 'shoreR5', 'trailDist4', 'R_SNOW', 'R10', 'ARENA4_R', 'R11', 'TED4_SC', 'altar4Blocked'];
+const EXPORTS = ['blocked', 'SOL', 'D', 'TEDAN', 'TEDAN2', 'map', 'V', 'COLS', 'TILE', 'WORLD', 'mid', 'roadDist', 'shoreR', 'shoreR2', 'shoreR3', 'trailDist', 'trailDist2', 'swWet', 'POOLS', 'EYEB', 'HALF', 'DOCKS', 'onDock', 'FLATZ', 'RIVER_W', 'FORD_HALF', 'LAKE_T', 'lakeN', 'altar2Blocked', 'R7', 'TED2_SC', 'altar1Blocked', 'R5', 'TEDAN_SC', 'R8', 'R9', 'TED3_SC', 'altar3Blocked', 'TEDAN3', 'OASES', 'oasisQ', 'shoreR4', 'trailDist3', 'DS', 'dfx', 'spawnDesert', 'TEDAN4', 'shoreR5', 'trailDist4', 'R_SNOW', 'R10', 'ARENA4_R', 'R11', 'TED4_SC', 'altar4Blocked', 'TEDAN5', 'shoreR6', 'trailDist5', 'R_LAVA', 'lavaWet', 'lavaBlocked', 'ARENA5_R', 'TED5_SC'];
 const inject = 'globalThis.__T = {' + EXPORTS.map(n => `get ${n}() { try { return ${n}; } catch (e) { return undefined; } }`).join(', ') + '};\n  ';
 const src = src0.replace(marker, inject + marker);
 const fake = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : fake(), set: () => true, apply: () => fake() });
@@ -31,7 +31,7 @@ if (require.main === module) {
   const arg = process.argv.indexOf('--map');
   if (arg > 0) {                         // xuất ảnh ppm: mỗi pixel = 1 ô, màu theo loại nền; đỏ = bị chặn
     const N = T.COLS, V = T.V, step = 1, out = Buffer.alloc(N * N * 3);
-    const col = [[110, 150, 80], [150, 120, 80], [150, 150, 150], [40, 90, 170], [60, 110, 50], [120, 85, 55], [100, 130, 110], [70, 55, 40], [75, 80, 45], [50, 85, 80], [140, 50, 170], [140, 220, 40], [220, 190, 110], [170, 90, 60], [150, 130, 120], [40, 170, 200], [235, 240, 250], [90, 90, 100], [120, 190, 240]];
+    const col = [[110, 150, 80], [150, 120, 80], [150, 150, 150], [40, 90, 170], [60, 110, 50], [120, 85, 55], [100, 130, 110], [70, 55, 40], [75, 80, 45], [50, 85, 80], [140, 50, 170], [140, 220, 40], [220, 190, 110], [170, 90, 60], [150, 130, 120], [40, 170, 200], [235, 240, 250], [90, 90, 100], [120, 190, 240], [130, 60, 45], [70, 65, 70], [255, 140, 20]];
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       let k = T.map[r * V + c], rgb = col[k] || [255, 0, 255];
       if (blocked(mid + (c - N / 2 + 0.5) * TILE, mid + (r - N / 2 + 0.5) * TILE)) rgb = [rgb[0] * 0.4 + 150, rgb[1] * 0.3, rgb[2] * 0.3];

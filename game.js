@@ -13,7 +13,8 @@
     rung: [0.72, 0.86], rungDat: [0.72, 0.88], rungDa: [0.74, 0.90],
     dam: [0.74, 0.88], damNuoc: [0.80, 0.92], doc: [0.80, 0.94],
     sa: [0.76, 0.90], saNut: [0.76, 0.90], saDa: [0.78, 0.92], saNuoc: [0.82, 0.94],
-    tuyet: [0.86, 0.93], tuyetDa: [0.82, 0.92], bang: [0.86, 0.95] };   // núi tuyết: tuyết, đá nền lộ, băng (hạ nhẹ độ sáng để tuyết không chói)   // sa mạc: cát, đất nứt, đá lát, nước ốc đảo   // đầm lầy: bùn, nước đục, vũng độc (hạ màu để không chói)   // nền rừng rậm: hạ màu mạnh hơn cho dịu, tối hơn đồng cỏ
+    tuyet: [0.86, 0.93], tuyetDa: [0.82, 0.92], bang: [0.86, 0.95],
+    lavaDat: [0.78, 0.86], lavaDa: [0.80, 0.92], lavaNuoc: [0.70, 0.80] };   // núi lửa: đất nứt, đá đen, dung nham (hạ đỏ + sáng để không chói, không lẫn vòng cảnh báo đỏ)   // núi tuyết: tuyết, đá nền lộ, băng (hạ nhẹ độ sáng để tuyết không chói)   // sa mạc: cát, đất nứt, đá lát, nước ốc đảo   // đầm lầy: bùn, nước đục, vũng độc (hạ màu để không chói)   // nền rừng rậm: hạ màu mạnh hơn cho dịu, tối hơn đồng cỏ
   const SEAM_F = 0.35;             // độ rộng vùng làm ô nền liền mạch
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
@@ -23,6 +24,7 @@
   const FGRASS = 4, FDIRT = 5, FMOSS = 6, FMUD = 7;  // nền rừng rậm: cỏ rừng, đất mục có rễ, đá lát rêu (sân tế đàn + bến cạn), bùn
   const SMUD = 8, SWATER = 9, SPURP = 10, SGREEN = 11;  // nền đầm lầy: bùn có cây nước, nước đục có sen, vũng độc tím, vũng độc xanh
   const DSAND = 12, DCRACK = 13, DROCK = 14, DOASIS = 15;  // nền sa mạc: cát vàng, đất nứt đỏ (đường + lối mòn), đá lát (sân tế đàn + bến cạn), nước ốc đảo
+  const LDIRT = 19, LROCK = 20, LLAVA = 21;  // nền núi lửa: đất nứt đỏ nâu có vệt dung nham, đá đen lát (đường + lối mòn + sân tế đàn + bến cạn), dung nham (hồ, CHẶN đi)
   const NSNOW = 16, NROCK = 17, NICE = 18;  // nền núi tuyết: tuyết, đá nền lộ (đường + lối mòn + sân tế đàn), băng (bến cạn + mảng băng)
   const BG = '#1e221e';
 
@@ -202,6 +204,35 @@
     return best;
   };
 
+  // ----- Núi lửa (vòng 7: r 229 -> 264 ô) + 4 TẾ ĐÀN (07/12/2026) -----
+  // Ranh giới núi tuyết / núi lửa: dải sông RIVER_W ô chạy theo bờ ngoài núi tuyết (shoreR5), bến cạn bằng ĐÁ ĐEN (LROCK) ở 4 con đường. Núi lửa kéo từ sông tới bờ ngoài shoreR6 (~261 ô); ngoài đó tạm là biển, chặn đi.
+  // Nền: đất nứt đỏ nâu + mảng đá đen + HỒ DUNG NHAM (lavaWet, chặn đi, chừa đường/lối mòn/sân tế đàn).
+  const R_LAVA = 264, TED5_SC = 0.46, ARENA5_R = 8.8;
+  const shoreR6 = (tx, ty) => R_LAVA - 3 + (vnoise(tx * 0.05 + 451, ty * 0.05 + 163) - 0.5) * 4;
+  // Tế đàn núi lửa: (±174, ±174) = giữa bề dày vòng (r ~246).
+  const TEDAN5 = [[-174, -174], [174, -174], [-174, 174], [174, 174]].map(([tx, ty], i) => ({ id: i + 17, tx, ty }));
+  const awayAltar5 = (tx, ty, r) => { for (const a of TEDAN5) if (Math.hypot(tx - a.tx, ty - a.ty + 3.4) < r) return false; return true; };
+  const ROAD_ANG5 = (() => { const o2 = roadOff(242, 2), o1 = roadOff(242, 1); return [Math.atan2(o2, 242), Math.atan2(242, o1), Math.atan2(o2, -242), Math.atan2(-242, o1)]; })();   // góc nơi đường Đông, Nam, Tây, Bắc vào núi lửa
+  const trailDist5 = (tx, ty) => {                               // lối mòn từ 2 con đường gần nhất tới mỗi tế đàn núi lửa (cung r 242,3 -> 246)
+    const ph = Math.atan2(ty, tx), r = Math.hypot(tx, ty); let best = 1e9;
+    for (const a of TEDAN5) {
+      const pa = Math.atan2(a.ty, a.tx);
+      for (const k of axesOf(a.tx, a.ty)) {
+        const s = angD(ph, ROAD_ANG5[k]) / angD(pa, ROAD_ANG5[k]);
+        if (s < -0.03 || s > 1.03) continue;
+        const sc = Math.min(1, Math.max(0, s)), rt = 242.3 + 3.7 * sc + (vnoise(sc * 3.4 + a.id * 9 + k * 31, 14.3) - 0.5) * 14 * Math.sin(Math.PI * sc);
+        best = Math.min(best, Math.abs(r - rt));
+      }
+    }
+    return best;
+  };
+  // Hồ dung nham: nhiễu > LAVA_T, chỉ nằm giữa sông ranh giới và bờ ngoài, cách đường >= 4,5 ô, lối mòn >= 3,5 ô, sân tế đàn >= 3,5 ô. CHẶN đi (`lavaBlocked`: lấn ra ngoài mép nhìn thấy 0,015 để nhân vật không đứng lên dung nham).
+  const LAVA_T = 0.72;
+  const lavaF = (tx, ty) => vnoise(tx * 0.07 + 1300, ty * 0.07 + 900) * 0.8 + vnoise(tx * 0.19 + 1700, ty * 0.19 + 1100) * 0.2;
+  const lavaOK = (tx, ty) => { const d = Math.hypot(tx, ty); return d > shoreR5(tx, ty) + RIVER_W + 3 && d < shoreR6(tx, ty) - 3 && roadDist(tx, ty) > 4.5 && trailDist5(tx, ty) > 3.5 && awayAltar5(tx, ty, ARENA5_R + 3.5); };
+  const lavaWet = (tx, ty) => lavaOK(tx, ty) && lavaF(tx, ty) > LAVA_T;
+  const lavaBlocked = (tx, ty) => lavaOK(tx, ty) && lavaF(tx, ty) > LAVA_T - 0.015;
+
   const V = COLS + 1;
   const map = new Uint8Array(V * V);
   // Sân đá (lát đá) phụ: [tâm x, tâm y, nửa rộng, nửa cao] tính bằng ô so với tâm map.
@@ -211,7 +242,7 @@
     for (let r = 0; r < V; r++) {
       for (let c = 0; c < V; c++) {
         const dx = c - cx, dy = r - cy, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay);
-        if (dx * dx + dy * dy > 240 * 240) { map[r * V + c] = WATER; continue; }                 // xa hơn núi tuyết: biển (bỏ qua tính toán cho nhanh)
+        if (dx * dx + dy * dy > 275 * 275) { map[r * V + c] = WATER; continue; }                 // xa hơn núi lửa: biển (bỏ qua tính toán cho nhanh)
         const wob =(vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
         const inside = m < HALF + 0.5;
         let t = GRASS;
@@ -241,7 +272,19 @@
                 const f4 = shoreR4(dx, dy);
                 if (dd > f4 + RIVER_W) {                                                                     // NÚI TUYẾT (r 194 -> 229)
                   const f5 = shoreR5(dx, dy);
-                  if (dd > f5) t = WATER;                                                                    // biển ngoài núi tuyết (tạm)
+                  if (dd > f5 + RIVER_W) {                                                                   // NÚI LỬA (r 229 -> 264)
+                    const f6 = shoreR6(dx, dy);
+                    if (dd > f6) t = WATER;                                                                  // biển ngoài núi lửa (tạm)
+                    else {
+                      t = LDIRT;
+                      if (vnoise(c * 0.08 + 1050, r * 0.08 + 740) > 0.72) t = LROCK;                         // mảng đá đen
+                      if (rd <= 2) t = LROCK; else if (rd <= 3.2 && t === LDIRT && vnoise(c * 0.5, r * 0.5) > 0.35) t = LROCK;   // 4 con đường đá đen xuyên núi lửa
+                      const td5 = trailDist5(dx, dy);                                                        // lối mòn tới tế đàn
+                      if (td5 <= 1.2) t = LROCK; else if (td5 <= 2.0 && t === LDIRT && vnoise(c * 0.5 + 5, r * 0.5) > 0.4) t = LROCK;
+                      if (lavaWet(dx + (vnoise(c * 0.4, r * 0.4) - 0.5) * 0.5, dy + (vnoise(c * 0.4 + 9, r * 0.4) - 0.5) * 0.5)) t = LLAVA;   // hồ dung nham
+                      for (const a of TEDAN5) if (Math.hypot(dx - a.tx, dy - a.ty + 3.2) < ARENA5_R + (vnoise(c * 0.4, r * 0.4) - 0.5) * 1.6) t = LROCK;   // nền sân tế đàn đá đen
+                    }
+                  } else if (dd > f5) t = rd <= 2.6 ? LROCK : WATER;                                         // dải sông ranh giới núi tuyết / núi lửa; bến cạn bằng đá đen ở chỗ đường cắt qua
                   else {
                     t = NSNOW;
                     if (vnoise(c * 0.08 + 950, r * 0.08 + 640) > 0.74) t = NROCK;                            // mảng đá nền lộ
@@ -1659,7 +1702,11 @@
               if (dr < shoreR3(tx, ty) + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }    // chỉ qua ở bến cạn
               else if (dr > shoreR4(tx, ty) - 0.7) {                                                          // bờ ngoài sa mạc: dải sông sa mạc / núi tuyết, núi tuyết
                 if (dr < shoreR4(tx, ty) + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }  // dải sông: chỉ qua ở bến cạn (băng)
-                else if (dr > shoreR5(tx, ty) - 0.7) return true;                                             // ngoài bờ núi tuyết (biển)
+                else if (dr > shoreR5(tx, ty) - 0.7) {                                                        // bờ ngoài núi tuyết: dải sông núi tuyết / núi lửa, núi lửa
+                  if (dr < shoreR5(tx, ty) + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }  // dải sông: chỉ qua ở bến cạn (đá đen)
+                  else if (dr > shoreR6(tx, ty) - 0.7) return true;                                           // ngoài bờ núi lửa (biển)
+                  else if (lavaBlocked(tx, ty)) return true;                                                  // hồ dung nham
+                }
               }
               else if (oasisQ(tx, ty) < 0.78) return true;                                                    // mặt nước ốc đảo
             }
@@ -2734,8 +2781,9 @@
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
-               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx]) => {
+               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
+               loadImg('map/nui-lua/nen.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
@@ -2745,7 +2793,8 @@
         groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2),
         groundTex(snen, 0, MUTE.dam), groundTex(snen, 1, MUTE.damNuoc, 1, 1), groundTex(snen, 2, MUTE.doc, 1, 0), groundTex(snen, 2, MUTE.doc, 1, 1),
         groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43]),
-        groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55])]);   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
+        groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55]),
+        groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 1, [0.22, 0.22, 0.78, 0.64])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 1 (dung nham) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false)];
       const PAD = 1;
@@ -2802,7 +2851,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
