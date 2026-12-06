@@ -704,7 +704,7 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  // ===== Nhân vật modular (nhanvat.js): lò xo + easing. Mới có Chạy nước rút + Lăn; Đỡ/Thương/Chết/Đánh còn tạm. Phím G đổi nam/nữ =====
+  // ===== Nhân vật modular (nhanvat.js): lò xo + easing. Đã có Chạy nước rút, Lăn, Đánh, Thương (nháy đỏ), Đỡ, Chết. Phím G đổi nam/nữ =====
   let rig = null, rigPX = pl.x, rigPY = pl.y;
   const RIG_PXU = 0.30;
   addEventListener('keydown', e => { if (rig && e.key.toLowerCase() === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); });
@@ -731,12 +731,6 @@
       const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
       ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(pl.x, cy, PL_BODY_R + 22, ang - 0.4, ang + 0.4); ctx.stroke();
-    }
-    if (a === 'guard') {                                      // vệt chắn trước mặt
-      ctx.strokeStyle = 'rgba(205,215,220,0.8)'; ctx.lineWidth = 3;
-      const gx = pl.dir === 1 ? pl.face * 20 : 0, gy = pl.dir === 0 ? 16 : pl.dir === 2 ? -20 : 0;     // vệt chắn trước mặt theo hướng nhìn
-      const c = pl.dir === 1 ? (pl.face > 0 ? 0 : Math.PI) : pl.dir === 0 ? Math.PI / 2 : -Math.PI / 2;
-      ctx.beginPath(); ctx.arc(pl.x + gx, pl.y - hh * 0.3 + gy, 16, c - 0.9, c + 0.9); ctx.stroke();
     }
   }
 

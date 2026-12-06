@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Thử nhân vật: Chạy nước rút + Lăn</title>
+<title>Thử nhân vật: Chạy, Lăn, Thương, Đỡ</title>
 <style>
 html,body{margin:0;height:100%;background:#3b3a2c;overflow:hidden;font-family:sans-serif;color:#e8dfc4;touch-action:none}
 canvas{display:block;width:100%;height:100%}
@@ -18,6 +18,8 @@ canvas{display:block;width:100%;height:100%}
   <label>Tốc độ phát <input id="slow" type="range" min="0.05" max="1" step="0.05" value="1"></label>
   <button id="pause">Tạm dừng</button>
   <button id="demo">Chạy mẫu</button>
+  <button id="hurt">Thương</button>
+  <button id="guard">Đỡ: tắt</button>
 </div>
 <button id="roll">Lăn</button>
 <div id="msg">WASD / mũi tên / kéo ngón để chạy · Space hoặc nút Lăn · kéo "Tốc độ phát" xuống để xem chậm</div>
@@ -41,6 +43,8 @@ canvas{display:block;width:100%;height:100%}
   cv.addEventListener('pointermove', e => { if (!joy || joy.id !== e.pointerId) return; const dx = e.clientX - joy.x, dy = e.clientY - joy.y, l = Math.hypot(dx, dy); joy.vx = l > 10 ? dx / Math.max(l, 40) : 0; joy.vy = l > 10 ? dy / Math.max(l, 40) : 0; });
   const endJ = e => { if (joy && joy.id === e.pointerId) joy = null; }; cv.addEventListener('pointerup', endJ); cv.addEventListener('pointercancel', endJ);
   document.getElementById('bg').onclick = e => { gender = gender === 'nam' ? 'nu' : 'nam'; e.target.textContent = gender === 'nam' ? 'Nam' : 'Nữ'; rig.setGender(gender); };
+  document.getElementById('hurt').onclick = () => { if (window.__act !== 'guard') { window.__act = 'hurt'; window.__at = 0; } else { window.__act = 'hurt'; window.__at = 0; document.getElementById('guard').textContent = 'Đỡ: tắt'; } };
+  document.getElementById('guard').onclick = e => { const on = window.__act !== 'guard'; window.__act = on ? 'guard' : null; window.__at = 0; e.target.textContent = on ? 'Đỡ: bật' : 'Đỡ: tắt'; };
   document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Tiếp tục' : 'Tạm dừng'; };
   document.getElementById('demo').onclick = e => { demo = !demo; e.target.textContent = demo ? 'Dừng mẫu' : 'Chạy mẫu'; dt0 = 0; };
   // kịch bản mẫu: chạy phải, lăn, chạy xuống, lăn, chạy trái, lăn, chạy lên, lăn
@@ -75,10 +79,11 @@ canvas{display:block;width:100%;height:100%}
       const rx = pl.rx, ry = pl.ry; pl.x += rx * v * dt; pl.y += ry * v * dt;
     } else if (l > 0.05) {
       lastV = { x: vx / Math.max(l, 1e-6), y: vy / Math.max(l, 1e-6) }; if (l <= 1) lastV = { x: vx / l, y: vy / l };
-      dist = SPEED * Math.min(1, l) * dt; pl.x += vx * SPEED * dt; pl.y += vy * SPEED * dt;
+      const SP = SPEED * (window.__act === 'guard' ? 0.45 : 1); dist = SP * Math.min(1, l) * dt; pl.x += vx * SP * dt; pl.y += vy * SP * dt;
       if (Math.abs(vy) > Math.abs(vx) * 1.15) { pl.dir = vy > 0 ? 0 : 2; } else { pl.dir = 1; pl.face = vx >= 0 ? 1 : -1; }
     }
     if (window.__act) window.__at = (window.__at || 0) + dt;
+    if (window.__act === 'hurt' && window.__at >= 0.3) { window.__act = null; window.__at = 0; }
     rig.pxu = PXU;
     rig.update(dt, { moving: l > 0.05, dist, dir: pl.dir, face: pl.face, act: window.__act || null, at: window.__at || 0 });
     for (const ev of rig.events.splice(0)) {

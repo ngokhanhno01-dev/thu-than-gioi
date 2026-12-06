@@ -45,13 +45,14 @@
   // ===== Cấu hình hình học (đơn vị: bề ngang thân chính diện ~100) =====
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
-    nam: { sB: 0.353, sH: 0.36, sA: 0.30, sF: 0.30 },
-    nu:  { sB: 0.439, sH: 0.30, sA: 0.30, sF: 0.30 },
+    nam: { sB: 0.353, sH: 0.36, sA: 0.30, sF: 0.30, hAy: 0.94 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
+    nu:  { sB: 0.439, sH: 0.30, sA: 0.30, sF: 0.30, hAy: 0.94 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
   const STRIDE_PX = 64;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
   const STANCE = 0.46;                       // tỉ lệ thời gian chân chạm đất trong 1 chu kỳ chân (<0.5 => có pha bay)
   const ROLL_A = 0.17, ROLL_R = 0.80;        // lăn: [0,A] lấy đà cúi, [A,R] bung xoay 360 trên không, [R,1] tiếp đất nén + bật dậy
+  const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
   const CM_Y = -58;                          // tâm khối (đơn vị) quanh đó xoay khi lăn
 
   class Rig {
@@ -60,7 +61,7 @@
       this.setGender(gender || 'nam');
       this.dir = 0; this.face = 1; this.phase = 0; this.stepN = 0; this.t = 0; this.events = [];
       this.pxu = 0.34;                        // px thế giới / 1 đơn vị
-      this.roll = null; this.wasMoving = false; this.prevAct = null; this.fallBase = 0; this.dLand = false; this.atkKick = false;
+      this.fT = 99; this.prevAt = 0; this.roll = null; this.wasMoving = false; this.prevAct = null; this.fallBase = 0; this.dLand = false; this.atkKick = false;
       const S = (k, c) => new Spring(k, c);
       this.s = {
         spd: S(70, 13),                       // 0 đứng -> 1 chạy (trộn tư thế)
@@ -71,14 +72,16 @@
         aA: S(150, 9), aB: S(150, 9),         // tay: lò xo mềm nhất => trễ ở điểm vung cao nhất
         tk: S(280, 22),                       // thu gọn tay chân khi lăn
         fb: S(220, 9),                        // nảy khi ngã chạm đất
+        gd: S(260, 15),                       // ĐỠ: 0 thả -> 1 giơ tay chắn; ζ≈0.46 nên tay bật lên hơi vượt lố rồi đóng lại, thả thì rơi xuống nảy nhẹ
       };
       this.pose = null;
     }
     setGender(g) { this.g = g; this.c = CFG[g]; }
 
     // ---------- texture (thu nhỏ nhiều bậc cho nét pixel không rỗ) ----------
-    tex(name, dark, k) {
-      const lvl = k < 0.5 ? Math.min(4, Math.floor(Math.log2(1 / k))) : 0, key = name + '|' + (dark ? 1 : 0) + '|' + lvl;
+    tex(name, dark, k, fl) {
+      fl = fl | 0;
+      const lvl = k < 0.5 ? Math.min(4, Math.floor(Math.log2(1 / k))) : 0, key = name + '|' + (dark ? 1 : 0) + '|' + lvl + '|' + fl;
       let t = this.cache.get(key); if (t) return t;
       const r = this.cut[name]; let c = document.createElement('canvas'); c.width = r[2]; c.height = r[3];
       let g = c.getContext('2d'); g.drawImage(this.atlas, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
@@ -87,6 +90,7 @@
         const ng = n.getContext('2d'); ng.imageSmoothingQuality = 'high'; ng.drawImage(c, 0, 0, n.width, n.height); c = n;
       }
       if (dark) { g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(28,18,40,0.30)'; g.fillRect(0, 0, c.width, c.height); }
+      if (fl > 0) { g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,45,35,' + (fl / FLASH_LV * 0.72).toFixed(3) + ')'; g.fillRect(0, 0, c.width, c.height); }   // NHÁY ĐỎ khi bị thương
       t = { c, w: r[2], h: r[3] }; this.cache.set(key, t); return t;
     }
 
@@ -159,8 +163,12 @@
       }
       // ---- ĐÁNH / BỊ THƯƠNG / CHẾT (act, at do game truyền vào)
       const act = R ? null : (inp.act || null), at = inp.at || 0; let shx = 0, shy = 0, hsh = 0;
+      const reHit = act === 'hurt' && act === this.prevAct && inp.at < this.prevAt;   // bị đánh trúng lần nữa khi đang thương
+      this.prevAt = inp.at || 0;
+      if (reHit) { this.fT = 0; s.hy.kick(-50); s.sq.kick(12); }
       if (act !== this.prevAct) {                                   // vừa vào trạng thái mới => đá lò xo
-        if (act === 'hurt') { s.lean.kick(-face * 16 * (sv ? 1 : 0)); s.brot.kick(-face * 5); s.sq.kick(16); s.hy.kick(-70); s.hrot.kick(face * 9); s.aA.kick(7); s.aB.kick(-7); }
+        if (act === 'guard') { s.sq.kick(9); s.hy.kick(-26); s.by.kick(30); }
+        if (act === 'hurt') { this.fT = 0;  s.lean.kick(-face * 16 * (sv ? 1 : 0)); s.brot.kick(-face * 5); s.sq.kick(16); s.hy.kick(-70); s.hrot.kick(face * 9); s.aA.kick(7); s.aB.kick(-7); }
         if (act === 'death') { s.sq.kick(10); s.hy.kick(-40); this.dLand = false; }
         this.atkKick = false; this.prevAct = act;
       }
@@ -195,6 +203,17 @@
         shx = Math.cos(at * 70) * e * 3.6 * ph; shy = Math.cos(at * 90 + 2) * e * 1.8 * ph; hsh = -Math.cos(at * 70 + 0.8) * e * 2.6 * ph;
       } else { this.fallBase += (0 - this.fallBase) * (1 - Math.exp(-9 * dt)); this.dLand = false; }
       const fallAng = -face * (this.fallBase * PI / 2 + s.fb.step(dt, 0));
+      // ---- ĐỠ: hạ thấp trọng tâm, ngả người nhẹ ra sau, đầu rụt; tay/chân do hàm draw trộn theo gd
+      const gdv = s.gd.step(dt, act === 'guard' ? 1 : 0), gb = clamp(gdv, 0, 1);
+      if (gb > 0.002) {
+        const sw = sv ? 1 : 0;
+        T.sq = lerp(T.sq, 0.45 + 0.05 * breath, gb); T.by = lerp(T.by, 2.5, gb);
+        T.lean = lerp(T.lean, -face * 6 * D2R * sw, gb); T.skew = lerp(T.skew, 0, gb); T.rot = lerp(T.rot, 0, gb); T.bx = lerp(T.bx, -face * 1.5 * sw, gb);
+        T.hy = lerp(T.hy, 3.5, gb); T.hx = lerp(T.hx, 0, gb); T.hrot = lerp(T.hrot, 0, gb);
+      }
+      // ---- NHÁY ĐỎ khi bị thương: 2 nhịp sáng (sáng - tắt - sáng) rồi tan dần
+      this.fT += dt;
+      const flash = this.fT < FLASH_T ? kf(this.fT, [[0, 1], [0.09, 1], [0.15, 0.05, E.easeInOutQuad], [0.21, 0.05], [0.27, 0.9, E.easeOutQuad], [0.32, 0.9], [FLASH_T, 0, E.easeInOutQuad]]) : 0;
       // ---- lò xo bám mục tiêu
       const bY = s.by.step(dt, T.by) + shy, bX = s.bx.step(dt, T.bx) + shx, bR = s.brot.step(dt, T.rot), sq = s.sq.step(dt, T.sq);
       const lean = s.lean.step(dt, T.lean), skew = s.skew.step(dt, T.skew), tk = s.tk.step(dt, T.tk);
@@ -213,7 +232,7 @@
         return { x, y: -13 * lf, rot: (v < 0.5 ? 1 : -1) * 0.35 * Math.sin(Math.PI * v) , st: false };
       };
       const fA = foot(ph), fB = foot((ph + 0.5) % 1);
-      this.pose = { spd, bY, bX, bR, sq, lean, skew, hY, hX, hR, aA, aB, tk, fA, fB, ang: T.ang, lift: T.lift, face, dir, sv, sgn, ph, Sx, fall: fallAng, atk };
+      this.pose = { spd, bY, bX, bR, sq, lean, skew, hY, hX, hR, aA, aB, tk, fA, fB, ang: T.ang, lift: T.lift, face, dir, sv, sgn, ph, Sx, fall: fallAng, atk, gd: gdv, flash };
     }
 
     // ---------- VẼ ----------
@@ -238,7 +257,7 @@
         else { ctx.translate(0, CM_Y); ctx.scale(1, flipY); ctx.translate(0, -CM_Y); }
       }
       const part = (name, s, ax, ay, o) => {
-        const t = this.tex(name, o.dark, s * px), ww = t.w * s, hh = t.h * s;
+        const t = this.tex(name, o.dark, s * px, FL), ww = t.w * s, hh = t.h * s;
         ctx.save(); ctx.translate(o.x, o.y); if (o.rot) ctx.rotate(o.rot);
         if (o.sk) ctx.transform(1, 0, o.sk, 1, 0, 0);
         ctx.scale((o.sx || 1) * (o.flip || 1), o.sy || 1);
@@ -261,7 +280,7 @@
       }[v];
       const sock = (k) => bm(SOCK[k][0] * bw * (v === 1 ? fa : 1) + (v === 1 ? (k === 'a' ? -0.05 : 0.04) * bw * fa : 0), -bh + SOCK[k][1] * bh);
       const neck = bm(SOCK.neck[0] * bw * (v === 1 ? fa : 1), -bh + SOCK.neck[1] * bh);
-      const sArm = c.sA, sFoot = c.sF;
+      const sArm = c.sA, sFoot = c.sF, GD = P.gd, FL = Math.round(clamp(P.flash, 0, 1) * FLASH_LV);
       // --- tay: tay A = tay "gần/trái", B = tay "xa/phải"
       const armNode = (k, sw, near) => {
         let [ax, ay] = sock(k); const tkk = P.tk;
@@ -270,8 +289,9 @@
           const ang = (sw > 0 ? sw * 82 : sw * 64) * D2R;
           let rot = -ang * fa;
           rot = lerp(rot, -fa * 55 * D2R, tkk);
-          const fore = clamp(sw, 0, 1);
-          return { name: nm, x: ax, y: ay, rot: rot + P.bR * 0.3, sy: lerp(1 - 0.2 * fore, 0.72, tkk), sx: 1, flip: fa, dark: !near, ax: 0.5, ay: 0.10 };
+          const fore = clamp(sw, 0, 1); let sy = lerp(1 - 0.2 * fore, 0.72, tkk);
+          if (GD > 0.002) { rot = lerp(rot, -fa * (near ? 98 : 88) * D2R, GD); sy = lerp(sy, near ? 0.9 : 0.82, GD); }   // ĐỠ: cả 2 tay giơ chếch lên trước mặt
+          return { name: nm, x: ax, y: ay, rot: rot + P.bR * 0.3, sy, sx: 1, flip: fa, dark: !near, ax: 0.5, ay: 0.10 };
         }
         const d = sw * P.sgn;                 // chiều sâu giả: tay đưa ra trước (về phía camera nếu nhìn thẳng) to + thấp hơn
         const out = k === 'a' ? -1 : 1;
@@ -279,7 +299,12 @@
         rot = lerp(rot, -out * 28 * D2R, tkk);
         const pk = P.atk ? Math.max(0, d) : 0;                    // đòn đánh nhìn thẳng/sau: tay móc chéo vào thân, to và lao về phía trước
         rot += -out * 38 * D2R * pk; ax -= out * 7 * pk;
-        return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6, rot, sy: lerp((1 - 0.16 * Math.abs(sw)) * (1 + 0.1 * d), 0.7, tkk), sx: 1 + 0.1 * d + 0.22 * pk, ax: 0.5, ay: 0.10 };
+        let sy = lerp((1 - 0.16 * Math.abs(sw)) * (1 + 0.1 * d), 0.7, tkk), sx = 1 + 0.1 * d + 0.22 * pk, gy = 0;
+        if (GD > 0.002) {                                         // ĐỠ: nhìn trước = 2 tay bắt chéo trước ngực; nhìn sau = khuỷu tay xòe nhẹ ra 2 bên (phần còn lại khuất sau thân)
+          if (v === 0) { rot = lerp(rot, out * 101 * D2R, GD); sy = lerp(sy, 0.95, GD); sx = lerp(sx, 1.05, GD); gy = 11; }
+          else { rot = lerp(rot, -out * 28 * D2R, GD); sy = lerp(sy, 0.78, GD); gy = -3; }
+        }
+        return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6 + gy * GD, rot, sy, sx, ax: 0.5, ay: 0.10 };
       };
       // --- chân
       const restX = v === 1 ? 7 : 19, tkX = v === 1 ? 4 : 11;
@@ -288,12 +313,12 @@
         const spd = P.spd, tkk = P.tk;
         let ox, oy, rot = 0, sc = 1;
         if (v === 1) {
-          ox = lerp((near ? 1 : -1) * 5, f.x, spd); oy = lerp(0, f.y, spd);
+          ox = lerp((near ? 1 : -1) * (5 + 7 * GD), f.x, spd); oy = lerp(0, f.y, spd);
           ox = lerp(ox, (near ? 1 : -1) * tkX, tkk); oy = lerp(oy, -22, tkk);
           return { name: 'chan_ngang', x: ox * fa, y: -2 + oy, rot: rot, flip: fa, dark: !near, ax: 0.5, ay: 1, w: w, z: near ? 1 : 0, sc: 1 };
         }
         const D = clamp(f.x / (Sx / 2), -1, 1) * spd * P.sgn;     // chiều sâu: bước tới = lại gần camera (nhìn thẳng) hoặc đi xa (nhìn sau)
-        ox = side * restX; oy = 8.5 * D + f.y * spd; sc = 1 + 0.13 * D;
+        ox = side * (restX + 7 * GD); oy = 8.5 * D + f.y * spd; sc = 1 + 0.13 * D;
         ox = lerp(ox, side * tkX, tkk); oy = lerp(oy, -22, tkk);
         return { name: 'chan_' + vn + '_' + (side < 0 ? 'a' : 'b'), x: ox, y: -2 + oy, rot: 0, sy: sc, sx: sc, dark: false, ax: 0.5, ay: 1, z: D };
       };
@@ -303,18 +328,24 @@
       const drawN = (n, s) => part(n.name, s, n.ax, n.ay, n);
       if (v === 1) {
         const near = ARM_A, far = ARM_B; far.dark = true; near.dark = false;
-        drawN(far, sArm); drawN(FOOT_B, sFoot); drawN(FOOT_A, sFoot);
+        if (GD <= 0.45) drawN(far, sArm);
+        drawN(FOOT_B, sFoot); drawN(FOOT_A, sFoot);
       } else {
         const fs = [FOOT_A, FOOT_B].sort((a, b) => a.z - b.z); fs.forEach(f => drawN(f, sFoot));
       }
+      // ĐỠ: nhìn trước/nghiêng thì tay vẽ SAU đầu (chắn trước mặt/ngực); nhìn sau thì tay vẽ TRƯỚC thân (khuất sau thân)
+      const gOn = GD > 0.45, armsBehind = gOn && v === 2, armsAfterHead = gOn && v !== 2;
+      const drawArms = () => { if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); } };
+      if (armsBehind) drawArms();
       // thân
       part('than_' + g + '_' + vn, c.sB, 0.5, 1, { x: bAx, y: bAy, rot: brot, sk: P.skew, sx: sqx, sy: sqy });
       // tay đè lên thân (che hốc vai)
-      if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); }
+      if (!armsBehind && !armsAfterHead) drawArms();
       // đầu: gắn cổ, lệch về phía trước khi nghiêng 3/4, trễ + văng theo lò xo; đáy cằm phủ lên cổ áo
       const hs = c.sH, hh = head[3] * hs, hw = head[2] * hs;
       const shift = v === 1 ? 0.075 * hw * fa : 0;
-      part('dau_' + g + '_' + vn, hs, 0.5, 0.80, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
+      part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
+      if (armsAfterHead) { if (v === 1) drawN(ARM_B, sArm); drawArms(); }
       ctx.restore();
     }
   }
