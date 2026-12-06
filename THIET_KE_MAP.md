@@ -21,6 +21,21 @@ File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, tr�
 
 Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật. Tone dịu, không chói (xem `THIET_KE.md`).
 
+## 2b. Cách xếp thư mục `assets/` (gom 06/12/2026)
+```
+assets/
+  map/
+    quang-truong/  nen.png, vat.png, vat-2.png, diem-nhan.png
+    dong-co/       nen.png, vat.png
+  npc/             dan-lang.png
+  hieu-ung/        bui-chay.png
+  nhan-vat/        nhan-vat.png, nhan-vat-cat.json, dau.png (ảnh gốc đầu)
+  trang-bi/        trang-bi.png, trang-bi-cat.json, trang-bi-chinh.json
+  giap-nam/ giap-nu/ mu/   ảnh gốc cho tools/nv_trang_bi.py (game không tải)
+  vu-khi/          vu-khi.png (chưa dùng)
+```
+Vùng mới = thêm thư mục `assets/map/<ten-vung>/` với `nen.png`, `vat.png`..., rồi nạp bằng `loadImg('map/<ten-vung>/nen.png')` trong `game.js`.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
@@ -33,7 +48,7 @@ Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, 
 4. **Hình dáng.** Gợi ý: không thẳng tắp, uốn bằng nhiễu như đường đất (`roadOff`), bờ đất 1-2 ô hai bên.
 
 **Việc kỹ thuật cần làm khi chốt:**
-- Thêm loại nền `SHALLOW` (nước nông) bên cạnh `WATER` (nước sâu); nền nước nông dùng cùng ảnh nước nhưng sáng hơn / có bờ cát (ảnh `nen-dong-co.png` hàng 2 có sẵn bờ cát ở nửa dưới ô, hiện đang cắt bỏ).
+- Thêm loại nền `SHALLOW` (nước nông) bên cạnh `WATER` (nước sâu); nền nước nông dùng cùng ảnh nước nhưng sáng hơn / có bờ cát (ảnh `assets/map/dong-co/nen.png` hàng 2 có sẵn bờ cát ở nửa dưới ô, hiện đang cắt bỏ).
 - Hàm vẽ dải nước quanh vùng (vành uốn theo nhiễu) + đục bến cạn ở 4 hướng; hàm `blocked` biết nước sâu chặn, nước nông cho đi nhưng báo "đang lội" để `updatePlayer` giảm tốc và tắt lăn.
 - Vẽ vòng gợn khi đi trong nước nông (tái dùng cơ chế bụi chân `puff`, đổi ảnh).
 
@@ -51,7 +66,7 @@ Vị trí các vùng so với làng, và thứ tự làm: **chưa chốt** (đã
 
 ## 5. Quy trình thêm 1 vùng mới
 1. Chốt hướng + kích thước vùng, nâng `COLS` vừa đủ (làm cho `mid`/toạ độ vẫn quanh tâm map; quảng trường đã neo ở `WORLD / 2`).
-2. Thêm ảnh nền + ảnh vật vào `assets/`, đo khung vật (tách vùng liền nhau bằng Python như đã làm cho `R3`), khai báo bảng `R4`... và `SHEET`/`FP`.
+2. Thêm ảnh nền + ảnh vật vào `assets/map/<ten-vung>/` (`nen.png`, `vat.png`, ...), đo khung vật (tách vùng liền nhau bằng Python như đã làm cho `R3`), khai báo bảng `R4`... và `SHEET`/`FP`.
 3. Mở rộng `buildMap` (loại nền, ranh giới nước), viết `meadow()` tương tự cho vùng mới (mật độ nhiễu + `drop`).
 4. Kiểm tra bằng Playwright (mở `index.html?dbg`): lỗi console, chụp từng khu, dò đường đi (BFS bằng `window.__g.blocked`).
 5. Cập nhật `BAN_GIAO.md`, đẩy bằng git (xem mục đầu `BAN_GIAO.md`), chờ người dùng duyệt trong game rồi mới sang bước sau.

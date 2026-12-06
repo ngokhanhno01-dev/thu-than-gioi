@@ -235,12 +235,12 @@
 
   // ===== Vật trang trí rời =====
   // Khung cắt [x, y, rộng, cao] (px ảnh gốc) của từng vật trong 2 tấm ảnh; đo bằng tách vùng liền nhau.
-  const R1 = { // vat-quang-truong.png
+  const R1 = { // map/quang-truong/vat.png
     quan: [29, 40, 486, 437], bang: [568, 105, 388, 348], thung: [1014, 249, 280, 187], hop: [1333, 258, 168, 190],
     ghe1: [520, 557, 348, 128], lua: [69, 618, 376, 247], duoc1: [1073, 536, 129, 361], duoc2: [1345, 536, 125, 361],
     ghe2: [553, 769, 365, 130]
   };
-  const R2 = { // vat-quang-truong-2.png
+  const R2 = { // map/quang-truong/vat-2.png
     // nhà ở, công trình
     nha: [12, 24, 318, 250], leu: [332, 24, 226, 250], hang: [560, 43, 282, 231], thap: [846, 11, 164, 257],
     // cổng, tường, hàng rào
@@ -260,7 +260,7 @@
     da1: [11, 914, 137, 94], da2: [15, 836, 159, 78], da3: [160, 942, 135, 66], xuong: [1293, 920, 117, 85]
   };
 
-  const R3 = { // vat-dong-co.png
+  const R3 = { // map/dong-co/vat.png
     cay1: [22, 28, 304, 354], cay2: [348, 84, 239, 279], bui1: [612, 171, 205, 170], cayKho: [1011, 52, 242, 300], bui2: [845, 214, 139, 124], khucGo: [1245, 180, 261, 180],
     da1: [31, 432, 176, 129], da2: [236, 464, 116, 92], da3: [383, 494, 74, 57], hoaTrang1: [488, 449, 114, 110], hoaTrang2: [628, 480, 73, 71], goc: [735, 433, 159, 130],
     hoaDo: [929, 438, 128, 126], hoaTim: [1082, 445, 120, 119], hoaVang: [1229, 446, 113, 118], lau: [1367, 410, 129, 156],
@@ -430,7 +430,7 @@
     goods(16.8, 30.2, 3, 13); goods(34, 29.4, 2, 14); goods(10.4, 27.6, 2, 15);
   })();
 
-  // ===== NPC đứng yên (npc-dan-lang.png: lấy cột trái, mỗi người 1 khung) =====
+  // ===== NPC đứng yên (npc/dan-lang.png: lấy cột trái, mỗi người 1 khung) =====
   // [tên, vai trò, khung cắt [x,y,rộng,cao], toạ độ ô (chân), tỉ lệ, vị trí bụng (0..1 tính từ đỉnh), màu dấu "!" nhiệm vụ]
   const NPCS = [
     // Trưởng làng: đứng trước bảng tin khu công cộng (nhiệm vụ chính)
@@ -722,7 +722,7 @@
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
-  // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của diem-nhan-quang-truong.png
+  // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
   let PLAT = null;
   function platBlocked(x, y) {
     if (!PLAT) return false;
@@ -820,7 +820,7 @@
     else if (k === 'r' && pl.act === 'death') { pl.act = null; pl.at = 0; }
   });
 
-  // ===== Bụi chân (assets/bui-chay.png: 4 khung ngang, nền hồng) =====
+  // ===== Bụi chân (assets/hieu-ung/bui-chay.png: 4 khung ngang, nền hồng) =====
   const DUST_CX = [246, 763, 1290, 1802], DUST_Y = 225, DUST_W = 360, DUST_H = 295, DUST_RED = 0.25; // khung cắt (px ảnh gốc), tỉ lệ thu sẵn
   const dust = [];
   let dustImg = null;
@@ -1074,16 +1074,16 @@
 
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
-  Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json()),
+  Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json()),
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
-               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('nen-dong-co.png'), loadImg('vat-dong-co.png')])
+               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png')])
     .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat]) => {
       dustImg = buildDust(buiImg);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
-      cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6)]);   // cỏ + nước: nen-dong-co; đất + đá lát: nen-quan-truong
+      cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6)]);   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false)];
       const PAD = 1;
