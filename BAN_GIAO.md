@@ -26,6 +26,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 
 ## 🐦 Sửa nhịp đập cánh chim sẻ (07/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Lỗi: chim bay chỉ giơ cánh lên chứ không đập xuống vì `vfx.png` hàng 1 không có khung cánh hạ (khung 0, 4, 5 đều cánh lên; 1, 3 chim đứng; 2 mổ đất). Cách sửa không cần ảnh mới: hàm `birdWing` trong `game.js` dùng khung cánh xếp (3) làm nhịp "cánh hạ", chu kỳ [4, 5, 3, 5] ở 12 khung/giây, kèm thân nâng lên + co dọc (0,90) lúc cánh hạ. Chỉ sửa chim, không đụng thỏ/bướm/gió/lửa. Chi tiết ở `THIET_KE_MAP.md` mục 2d.
+- Đã đẩy lên trước (commit `34a6e54`) rồi mới test bằng Playwright (`index.html?dbg`, `window.__g.fauna`): chim bay, đứng vỗ cánh, bay ngắn đều chạy đúng chu kỳ [4,5,3,5], thân nâng 0-3,5 px và `sy` 1,04 -> 0,90 theo nhịp, không lỗi console. Chỉ mới xem ảnh tĩnh từng khung, CHƯA xem chuyển động thật trong game; khung 3 là chim đứng cánh xếp nên cánh không thật sự quét xuống dưới thân.
 - Nếu người dùng thấy vẫn chưa giống đập cánh: làm thêm 2-3 khung chim CÁNH HẠ (cùng kiểu pixel, nền hồng) thêm vào `vfx.png` rồi đo lại khung `MDB.bird`, đưa khung mới vào chu kỳ trong `birdWing`.
 
 ## ✅ VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
