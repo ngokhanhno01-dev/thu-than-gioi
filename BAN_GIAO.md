@@ -21,11 +21,16 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- Dùng `assets/map/dong-co/vfx.png`. Code ở `game.js` mục "VFX đồng cỏ" (`MDB`, `updateMeadow`, `updateFauna`, `drawFauna`, `drawGust`); chi tiết hành vi và chỗ chỉnh số ở `THIET_KE_MAP.md` mục 2d. Chỉ chạy khi người chơi ở ngoài tường quảng trường.
+- Chim sẻ mổ đất/nhảy rồi bay đi khi người chơi lại gần; thỏ ngồi/nhảy, thấy người thì chạy; bướm bay lượn; gió quét ngang màn hình mỗi 14-28 giây.
+- Thứ tự làm: ĐÃ ĐẨY LÊN TRƯỚC, chưa test trong trình duyệt tại thời điểm đẩy. Xem phần test ở cuối đợt này nếu có ghi thêm.
+
 ## ✅ Vật đồng cỏ mới + VFX quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME, CHƯA TEST KỸ)
 - **Gom assets** vào thư mục (`assets/map/quang-truong|dong-co`, `npc`, `hieu-ung`, `nhan-vat/dau.png`, `vu-khi`); xem sơ đồ ở `THIET_KE_MAP.md` mục 2b. Người dùng tự đẩy ảnh map vào `assets/map/...`.
 - **Vật đồng cỏ mới:** `assets/map/dong-co/vat.png` thay cũ (44 vật). Đã đo lại khung `R3` (đổi tên vật: `cay1-4, bui1-2, buiQua, hoaDo/Tim/Trang/Vang/Hong, co1-2, huong, huongNho, hoaLy, quaXanh, quaDo, daRem1-2, da2-4, rao1-2, congVom, bienChi, rom1-2, gieng, chuong, xeHong, xeRom, thung, goc, namDo, bo1-2, boQua, boTim, boVang, boDo, boTrang`), chân vật `FP`, viết lại `meadow()` (chọn có trọng số `wp`). Bỏ cây khô, lau sậy, khúc gỗ, cành, xương, tàn tích vì ảnh mới không có.
 - **VFX quảng trường:** `assets/map/quang-truong/vfx.png`. Lửa + khói + hào quang spawn + bồ câu, chi tiết ở `THIET_KE_MAP.md` mục 2c. Vật động giờ xếp theo y bằng `dyn` trong `render()`.
-- **`assets/map/dong-co/vfx.png`** (chim sẻ, bướm, thỏ, gió) người dùng đã đẩy nhưng CHƯA dùng, chờ người dùng nói khi nào làm.
+- **`assets/map/dong-co/vfx.png`** (chim sẻ, bướm, thỏ, gió): đã làm ở mục ngay trên (VFX đồng cỏ).
 - **Chưa test trong trình duyệt sau khi thêm bồ câu/hào quang** (hết quota): đã chạy 1 lần, không lỗi console, thấy hào quang, lửa đuốc/chậu lửa, khói lò + đống lửa, bồ câu bay vào/đậu/bay đi đúng pha. Chưa xem kỹ: lửa trong miệng lò, bồ câu đậu ở khu khác, cảnh đồng cỏ có điểm nhấn dân dã (giếng/trại xe/cổng vòm). Người dùng duyệt trong game rồi chỉnh số.
 
 ## ✅ Đồng cỏ quanh làng + nâng map (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)

@@ -29,7 +29,7 @@ Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, 
 assets/
   map/
     quang-truong/  nen.png, vat.png, vat-2.png, diem-nhan.png, vfx.png
-    dong-co/       nen.png, vat.png, vfx.png (chim sẻ, bướm, thỏ, gió: CHƯA DÙNG, chờ làm thú/sinh vật đồng cỏ)
+    dong-co/       nen.png, vat.png, vfx.png (chim sẻ, bướm, thỏ, gió: đã dùng, xem mục 2d)
   npc/             dan-lang.png
   hieu-ung/        bui-chay.png
   nhan-vat/        nhan-vat.png, nhan-vat-cat.json, dau.png (ảnh gốc đầu)
@@ -53,6 +53,21 @@ Vùng mới = thêm thư mục `assets/map/<ten-vung>/` với `nen.png`, `vat.pn
 Vật động (nhân vật, hào quang, bồ câu) giờ xếp theo y cùng vật tĩnh bằng danh sách `dyn` trong `render()` (trước đây chỉ có nhân vật). Muốn thêm vật động khác (thú, người chơi khác) thì thêm 1 phần tử `{z, f}` vào `dyn`.
 Kiểm thử: mở `index.html?dbg`, `window.__g.startDove()` gọi bồ câu ngay, `window.__g.spawnAura(x, y)` gọi hào quang.
 **Chưa test kỹ trong game** (hết quota): vị trí lửa trong miệng lò, cỡ bồ câu (`DOVE_S` 0.25), độ đậm của khói. Chỉnh bằng các số ở trên.
+
+## 2d. VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, chờ người dùng duyệt trong game)
+Ảnh `assets/map/dong-co/vfx.png` (1536x1024, nền hồng): hàng 1 = chim sẻ (0 vỗ cánh thấp, 1 đứng, 2 mổ đất, 3 đứng, 4 cánh giương, 5 cánh giữa), hàng 2 = bướm (6 khung vỗ cánh), hàng 3 = thỏ (0 ngồi, 1 thu người, 2 bật lên, 3 phóng, 4 đáp bới đất, 5 ngồi), hàng 4 = gió xoáy kèm lá (6 khung). Khung cắt khai báo ở `MDB` trong `game.js`, neo = giữa đáy khung, ảnh gốc nhìn sang phải (tự lật). Chim/bướm/thỏ tách nền hồng bằng `keyOut`; gió là trắng trong suốt nên `buildMd` tự tính độ trong từ kênh xanh lục (lá xanh tách riêng).
+
+Chỉ chạy khi người chơi ở NGOÀI tường quảng trường (vào quảng trường thì xoá hết). Số lượng giữ quanh màn hình bằng `MD_N` (bướm 4, chim 3, thỏ 2), sinh ngẫu nhiên trong vùng nhìn thấy (xa người chơi), hiện/tan dần, ra xa màn hình thì tự xoá.
+
+| Loài | Hành vi | Chỗ chỉnh |
+|---|---|---|
+| Chim sẻ | Đứng, mổ đất, nhảy ngắn 10-18 px. Người chơi lại gần < `BIRD_FLEE` (95 px) hoặc sống quá `life` (9-18 s) thì bay đi (vỗ cánh, lên cao, ra xa người chơi). | `updateFauna`, `BIRD_S`, `BIRD_FLEE` |
+| Bướm | Bay lượn tự do (đổi hướng mượt, nhấp nhô), tránh quảng trường, quay về nếu ra xa màn hình. Luôn vẽ trên mọi vật, có bóng nhỏ dưới đất. | `updateFauna` (nhánh `fly`), `FLY_S` |
+| Thỏ | Ngồi, lâu lâu nhảy 1 bước ngắn (frame 1-2-3-4). Người chơi lại gần < `RAB_FLEE` (150 px) thì chạy từng bước nhảy dài ra xa, ngừng khi xa > 320 px rồi ngồi lại. Chỉ nhảy vào chỗ đi được (`blocked`), không vào quảng trường. | `hopTo`, `updateFauna`, `RAB_S`, `RAB_FLEE` |
+| Gió | Mỗi 14-28 giây một đợt: 3 dải gió xoáy kèm lá quét ngang màn hình trong 3,4 giây, mờ hai đầu. Chỉ là hiệu ứng trên màn hình, chưa làm cỏ/cây lay. | `startGust`, `drawGust`, `WIND_S` |
+
+Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` trong `render()`); đang bay thì vẽ trên mọi vật. Kiểm thử: mở `index.html?dbg`, `window.__g.spawnFauna('bird'|'rab'|'fly')`, `window.__g.startGust()`, `window.__g.fauna` xem danh sách.
+**Chưa duyệt trong game**: cỡ từng loài (`*_S`), mật độ (`MD_N`), tốc độ chạy của thỏ, độ đậm của gió. Chưa làm: thú to hơn, sinh vật gần ao (cá, ếch), gió làm lay cỏ.
 
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.

@@ -1031,7 +1031,150 @@
   }
   function updateFx(dt) {
     for (let i = auras.length - 1; i >= 0; i--) { auras[i].age += dt; if (auras[i].age >= AURA_T) auras.splice(i, 1); }
-    updateDove(dt);
+    updateDove(dt); updateMeadow(dt);
+  }
+
+  // ===== VFX đồng cỏ (map/dong-co/vfx.png, nền hồng): hàng 1 chim sẻ, 2 bướm, 3 thỏ, 4 gió; mỗi hàng 6 khung =====
+  // Chỉ chạy khi người chơi ở ngoài quảng trường. Neo = giữa đáy khung, ảnh gốc nhìn sang phải (tự lật theo hướng).
+  const MDB = {
+    bird: [[33, 50, 196, 181], [284, 106, 182, 142], [543, 146, 205, 100], [801, 101, 172, 146], [1063, 50, 190, 182], [1324, 50, 187, 147]],   // 0 vỗ cánh thấp, 1 đứng, 2 mổ đất, 3 đứng, 4 cánh giương, 5 cánh giữa
+    fly:  [[31, 321, 213, 143], [328, 315, 151, 153], [610, 314, 97, 150], [837, 315, 127, 154], [1056, 323, 195, 146], [1330, 333, 172, 133]],  // 6 khung vỗ cánh liên tiếp
+    rab:  [[28, 536, 176, 190], [301, 579, 175, 145], [551, 531, 169, 184], [783, 536, 232, 142], [1086, 564, 179, 163], [1339, 542, 162, 184]], // 0 ngồi, 1 thu người, 2 bật lên, 3 phóng, 4 đáp (bới đất), 5 ngồi
+    wind: [[26, 842, 199, 84], [268, 829, 234, 107], [550, 820, 183, 113], [795, 810, 221, 132], [1072, 823, 179, 101], [1321, 829, 168, 103]]   // 6 khung gió xoáy + lá
+  };
+  const BIRD_S = 0.17, FLY_S = 0.12, RAB_S = 0.20, WIND_S = 0.7;     // cỡ vẽ (nhân với khung gốc)
+  const MD_N = { bird: 3, rab: 2, fly: 4 };                            // số lượng mỗi loại quanh màn hình
+  const BIRD_FLEE = 95, RAB_FLEE = 150;                                // người chơi lại gần bao nhiêu px thì chim bay / thỏ chạy
+  let mdSheet = null, mdWind = null;
+  const fauna = []; let faunaT = 1, gust = null, gustWait = 8;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function buildMd(img) {
+    mdSheet = keyOut(img, [0.95, 0.99], false);                        // chim, bướm, thỏ: tách nền hồng như các vật khác
+    // gió là màu trắng trong suốt trên nền hồng: lấy độ trong từ kênh xanh lục (nền hồng ~4), lá xanh thì tách như vật thường
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height), p = id.data, P = [250, 4, 252];
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4;
+      if (y < 780 || y > 960) { p[i + 3] = 0; continue; }
+      const r = p[i], gg = p[i + 1], b = p[i + 2];
+      if (gg > r + 25) { p[i + 3] = Math.round(255 * (1 - Math.min(1, Math.max(0, (Math.min(r, b) - gg - 35) / 40)))); continue; }   // lá
+      const a = Math.min(1, Math.max(0, (gg - 6) / 225));
+      if (a < 0.03) { p[i + 3] = 0; continue; }
+      p[i] = Math.min(255, Math.max(0, (r - (1 - a) * P[0]) / a)); p[i + 1] = Math.min(255, Math.max(0, (gg - (1 - a) * P[1]) / a)); p[i + 2] = Math.min(255, Math.max(0, (b - (1 - a) * P[2]) / a));
+      p[i + 3] = Math.round(255 * Math.pow(a, 1.1));
+    }
+    g.putImageData(id, 0, 0); mdWind = c;
+  }
+  const inPlazaRect = (x, y, m) => Math.abs(x - mid) < HALF * TILE + m && Math.abs(y - mid) < HALF * TILE + m;
+  const okGround = (x, y) => x > 120 && y > 120 && x < WORLD - 120 && y < WORLD - 120 && !inPlazaRect(x, y, 60) && !blocked(x, y);
+  function spawnFauna(kind) {
+    const vw = W / cam.zoom, vh = H / cam.zoom;
+    for (let k = 0; k < 30; k++) {
+      const x = cam.x + (Math.random() - 0.5) * vw * 1.4, y = cam.y + (Math.random() - 0.5) * vh * 1.4;
+      if (Math.hypot(x - pl.x, y - pl.y) < (kind === 'rab' ? 230 : 170)) continue;
+      if (kind === 'fly' ? (inPlazaRect(x, y, 60) || x < 120 || y < 120 || x > WORLD - 120 || y > WORLD - 120) : !okGround(x, y)) continue;
+      const e = { k: kind, x, y, h: 0, face: Math.random() < 0.5 ? -1 : 1, age: 0, a: 0, out: false, t: 0, dur: rnd(0.4, 1.5), ph: Math.random() * 6.28, fr: 0, st: 'g' };
+      if (kind === 'bird') { e.sub = 'stand'; e.life = rnd(9, 18); e.fr = 1; }
+      else if (kind === 'rab') { e.st = 'sit'; e.dur = rnd(1, 3); }
+      else { e.ang = Math.random() * 6.28; e.h0 = rnd(30, 85); e.h = e.h0; e.sp = rnd(26, 46); }
+      fauna.push(e); return true;
+    }
+    return false;
+  }
+  function hopTo(e, away, dist) {                              // chọn điểm nhảy tới (tránh vật cản); away = chạy xa người chơi
+    const base = away ? Math.atan2(e.y - pl.y, e.x - pl.x) + rnd(-0.4, 0.4) : Math.random() * 6.28;
+    for (let k = 0; k < 8; k++) {
+      const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, nx = e.x + Math.cos(a) * dist, ny = e.y + Math.sin(a) * dist * 0.8;
+      if (okGround(nx, ny) && okGround((e.x + nx) / 2, (e.y + ny) / 2)) { e.x0 = e.x; e.y0 = e.y; e.x1 = nx; e.y1 = ny; if (Math.abs(nx - e.x) > 4) e.face = nx > e.x ? 1 : -1; return true; }
+    }
+    return false;
+  }
+  function updateFauna(e, dt) {
+    e.age += dt; e.t += dt;
+    const vw = W / cam.zoom, vh = H / cam.zoom, d = Math.hypot(e.x - pl.x, e.y - pl.y);
+    if (!e.out && (Math.abs(e.x - cam.x) > vw * 0.95 + 160 || Math.abs(e.y - cam.y) > vh * 0.95 + 160)) e.out = true;
+    e.a = Math.min(1, Math.max(0, e.a + (e.out ? -1.6 : 1.6) * dt));
+    if (e.k === 'fly') {                                       // bướm: bay lượn tự do, tránh quảng trường, quay về nếu ra xa màn hình
+      e.ang += Math.sin(e.age * 0.9 + e.ph) * dt * 1.7 + (Math.random() - 0.5) * dt * 3.2;
+      if (inPlazaRect(e.x, e.y, 20)) e.ang = Math.atan2(e.y - mid, e.x - mid);
+      else if (Math.abs(e.x - cam.x) > vw * 0.62 || Math.abs(e.y - cam.y) > vh * 0.62) e.ang += Math.sin(Math.atan2(cam.y - e.y, cam.x - e.x) - e.ang) * dt * 2.2;
+      e.x += Math.cos(e.ang) * e.sp * dt; e.y += Math.sin(e.ang) * e.sp * dt * 0.7;
+      e.h = e.h0 + Math.sin(e.age * 2.1 + e.ph) * 12; e.fr = Math.floor(e.age * 11 + e.ph * 3) % 6;
+      return;
+    }
+    if (e.k === 'bird') {
+      if (e.st === 'g') {
+        if (d < BIRD_FLEE || e.age > e.life) {                 // bay đi: xa người chơi, vừa bay vừa lên cao
+          const a = d > 1 ? Math.atan2(e.y - pl.y, e.x - pl.x) : Math.random() * 6.28;
+          e.st = 'fly'; e.t = 0; e.vx = Math.cos(a) * 150 + (Math.cos(a) < 0 ? -40 : 40); e.vy = Math.sin(a) * 60; e.face = e.vx < 0 ? -1 : 1; return;
+        }
+        if (e.sub === 'hop') { const p = Math.min(1, e.t / e.dur); e.x = e.x0 + (e.x1 - e.x0) * p; e.y = e.y0 + (e.y1 - e.y0) * p; e.h = Math.sin(p * Math.PI) * 7; }
+        else e.h = 0;
+        if (e.t >= e.dur) {
+          if (e.sub === 'hop') { e.x = e.x1; e.y = e.y1; e.h = 0; }
+          e.t = 0; const r = Math.random();
+          if (r < 0.4) { e.sub = 'peck'; e.dur = rnd(0.5, 0.9); }
+          else if (r < 0.72 && hopTo(e, false, rnd(10, 18))) { e.sub = 'hop'; e.dur = 0.28; }
+          else { e.sub = 'stand'; e.dur = rnd(0.5, 1.3); if (Math.random() < 0.3) e.face = -e.face; }
+        }
+        e.fr = e.sub === 'peck' ? 2 : e.sub === 'hop' ? 3 : 1;
+      } else {
+        e.x += e.vx * dt; e.y += e.vy * dt; e.h += (70 + e.t * 60) * dt; e.fr = [0, 5, 4, 5][Math.floor(e.age * 14) % 4];
+        if (e.t > 2.4) e.out = true;
+      }
+      return;
+    }
+    // thỏ: ngồi (lâu lâu nhảy 1 bước), thấy người chơi thì chạy từng bước nhảy dài ra xa
+    if (e.st === 'sit') {
+      e.h = 0; e.fr = Math.floor(e.age / 2.2) % 2 ? 5 : 0;
+      if (d < RAB_FLEE && hopTo(e, true, rnd(70, 100))) { e.st = 'run'; e.t = 0; e.dur = 0.34; return; }
+      if (e.t >= e.dur) { e.t = 0; if (Math.random() < 0.6 && hopTo(e, false, rnd(30, 55))) { e.st = 'hop'; e.dur = 0.55; } else e.dur = rnd(1.5, 4); }
+    } else {
+      const p = Math.min(1, e.t / e.dur);
+      e.x = e.x0 + (e.x1 - e.x0) * p; e.y = e.y0 + (e.y1 - e.y0) * p; e.h = Math.sin(p * Math.PI) * (e.st === 'run' ? 26 : 16);
+      e.fr = p < 0.15 ? 1 : p < 0.4 ? 2 : p < 0.7 ? 3 : 4;
+      if (p >= 1) {
+        e.h = 0; e.t = 0;
+        if (e.st === 'run' && d < 320 && hopTo(e, true, rnd(70, 100))) e.dur = 0.34;
+        else { e.st = 'sit'; e.dur = rnd(1.5, 3.5); }
+      }
+    }
+  }
+  function updateMeadow(dt) {
+    const out = Math.abs(pl.x - mid) > HALF * TILE - 100 || Math.abs(pl.y - mid) > HALF * TILE - 100;   // người chơi đã ra ngoài tường quảng trường
+    if (!out) { fauna.length = 0; gust = null; return; }
+    for (let i = fauna.length - 1; i >= 0; i--) { updateFauna(fauna[i], dt); if (fauna[i].out && fauna[i].a <= 0) fauna.splice(i, 1); }
+    faunaT -= dt;
+    if (faunaT <= 0) {
+      faunaT = 1.2;
+      for (const k of ['fly', 'bird', 'rab']) if (fauna.reduce((n, e) => n + (e.k === k && !e.out ? 1 : 0), 0) < MD_N[k]) spawnFauna(k);
+    }
+    if (gust) { gust.t += dt; if (gust.t >= gust.dur) gust = null; }
+    else { gustWait -= dt; if (gustWait <= 0) { startGust(); gustWait = rnd(14, 28); } }
+  }
+  function startGust() { gust = { t: 0, dur: 3.4, ph: Math.random() * 6, ys: [rnd(-0.3, -0.1), rnd(-0.05, 0.12), rnd(0.15, 0.32)] }; }
+  function drawFauna(e) {
+    const b = e.k === 'bird' ? MDB.bird : e.k === 'rab' ? MDB.rab : MDB.fly, s = e.k === 'bird' ? BIRD_S : e.k === 'rab' ? RAB_S : FLY_S, f = b[e.fr];
+    const w = f[2] * s, h = f[3] * s, up = Math.min(1, e.h / 120);
+    ctx.globalAlpha = e.a;
+    ctx.fillStyle = 'rgba(25,22,12,' + (0.2 * (1 - up * 0.6)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(e.x, e.y - 1, (e.k === 'rab' ? 16 : e.k === 'bird' ? 10 : 7) * (1 - up * 0.4), (e.k === 'rab' ? 4.5 : 3) * (1 - up * 0.3), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(e.x, e.y - e.h);
+    if (e.k !== 'fly' && e.face < 0) ctx.scale(-1, 1);       // ảnh gốc nhìn sang phải
+    ctx.drawImage(mdSheet, f[0], f[1], f[2], f[3], -w / 2, e.k === 'fly' ? -h / 2 : -h, w, h);
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  function drawGust() {                                        // 3 dải gió quét ngang màn hình (theo camera), mờ hai đầu
+    const vw = W / cam.zoom, vh = H / cam.zoom, g = gust;
+    for (let i = 0; i < 3; i++) {
+      const p = g.t / g.dur - i * 0.1; if (p <= 0 || p >= 1) continue;
+      const f = MDB.wind[(Math.floor(g.t * 8) + i * 2) % 6], s = WIND_S * (0.9 + i * 0.15);
+      const x = cam.x - vw / 2 - 120 + p * (vw + 240), y = cam.y + vh * g.ys[i] + Math.sin(p * 7 + g.ph + i) * 14;
+      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.6;
+      ctx.drawImage(mdWind, f[0], f[1], f[2], f[3], x - f[2] * s / 2, y - f[3] * s / 2, f[2] * s, f[3] * s);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
@@ -1176,6 +1319,8 @@
     const dyn = [{ z: pl.y, f: drawPlayerLayer }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
+    for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
+    if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
     dyn.sort((a, b) => a.z - b.z);
     let di = 0;
     for (const o of objs) {
@@ -1262,10 +1407,10 @@
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
                loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json()),
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
-               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg]) => {
+               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg);
+      buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
@@ -1305,7 +1450,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
