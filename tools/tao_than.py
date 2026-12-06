@@ -157,6 +157,32 @@ class Fig:
             F = hole & ((closed & near) | (closed2 & near2)) & clip                        # phần thân nằm sau tay: tô màu áo
             F = cv2.morphologyEx(F.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)) > 0   # bỏ vệt mảnh sót ngoài rìa
             edge = F & ~cv2.erode((F | (solid > 0)).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+            # vá THEO HÀNG NGANG: mỗi hàng lấy màu từ điểm vải gần nhất bên trái/phải rồi pha theo khoảng cách => thắc lưng, nếp áo chạy ngang vẫn liền qua chỗ tay vừa dời đi (không tô phẳng một màu)
+            # vá bằng inpaint (Telea) từ vải xung quanh (bỏ nét viền đen), rồi kéo dài THẮC LƯNG xuyên qua chỗ khoét theo đường thẳng khớp với đoạn thắc lưng còn thấy
+            dark = cv2.dilate((lum < 45).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+            todo = (F | (dark & hole)).astype(np.uint8) * 255
+            rgb8 = np.clip(rgb, 0, 255).astype(np.uint8)
+            ring = cv2.dilate(hole.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) > 0
+            clo = (solid > 0) & ~dark & ~hole & ring & (lum > 55) & (lum < 135) & ~((rgb[..., 0] - rgb[..., 2]) > 80)
+            cm = np.median(rgb[clo], axis=0) if clo.any() else fill[0, 0]      # màu vải nền: trung vị vải sạch (không viền, không thắc lưng)
+            rowfill = np.tile(cm, (hh, ww, 1)).astype(np.float32)
+            belt = (solid > 0) & ~hole & (lum > 40) & (lum < 92) & (rgb[..., 0] - rgb[..., 1] > 22) & (rgb[..., 0] - rgb[..., 2] > 25)
+            for a_ in self.arm:
+                x0_, x1_, y0_, y1_ = a_['x0'], a_['x1'], a_['y0'], a_['y1']
+                win = np.zeros_like(belt); win[max(0, y0_ - 25):y1_ + 25, max(0, x0_ - 50):x1_ + 50] = True
+                by, bx = np.where(belt & win)
+                if len(bx) < 25: continue
+                co = np.polyfit(bx, by, 1)                                   # y = co0 * x + co1
+                th = max(2, int(round(np.median([(belt[:, x] & win[:, x]).sum() for x in np.unique(bx)]))))   # độ dày dải
+                xr = int(min(ww - 1, x1_ + 12)); xr = int(bx[np.argmin(np.abs(bx - xr))])        # cột có thắc lưng gần mép phải chỗ khoét: lấy mặt cắt (cả nét viền tối trên/dưới) rồi chép dọc theo đường thẳng
+                yr = int(round(co[0] * xr + co[1])); prof = {d: rgb[yr + d, xr] for d in range(-th // 2 - 3, th - th // 2 + 3) if 0 <= yr + d < hh and solid[yr + d, xr] > 0}
+                for x in range(x0_ - 2, x1_ + 3):
+                    yc = int(round(co[0] * x + co[1]))
+                    for d, c_ in prof.items():
+                        yy_ = yc + d
+                        if 0 <= yy_ < hh and 0 <= x < ww and F[yy_, x]: rowfill[yy_, x] = c_
+            F |= False
+            fill = rowfill
             col = fill.copy(); col[edge] = (58, 38, 30)             # nét viền tối ở mép ngoài
             base[hole] = 0
             base[F, :3] = col[F]; base[F, 3] = 255
