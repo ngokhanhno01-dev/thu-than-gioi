@@ -29,6 +29,12 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - Việc tiếp theo khi làm rừng rậm: xem "Bước tiếp theo khi làm rừng rậm" trong mục 4a (thay biển bằng nền rừng, dải nước ranh giới + bến cạn ở 4 đường, chỗ boss ±75).
 - Người dùng có vẽ sơ đồ tạm (hình tròn đồng tâm + 2 trục vàng) để minh hoạ cơ chế, không đúng tỉ lệ. Các số bán kính là đề xuất của Claude, người dùng đồng ý hướng chung (vòng tròn, bề dày bằng nhau, nâng map sẵn), chưa duyệt từng con số, nên người dùng đổi số thì sửa mục 4a.
 
+## 🐊 ĐẦM LẦY (vùng 3, r 124 -> 159) - ĐANG LÀM (06/12/2026)
+- **TRẠNG THÁI: vừa BẮT ĐẦU. CHƯA có code đầm lầy, CHƯA test gì.** (Mỗi lần đẩy lên mình cập nhật mục này: đã làm gì, chưa làm gì, chưa test gì.)
+- Quy trình người dùng dặn: ĐẨY LÊN TRƯỚC, TEST SAU; mỗi lần đẩy phải cập nhật mục này để Claude sau làm tiếp được nếu hết quota.
+- Ảnh đã có sẵn: `assets/map/dam-lay/` `nen.png`, `vat.png`, `tedan.png`, `vfx.png` (chưa đo khung, chưa nạp vào `game.js`). Khuôn làm theo rừng rậm: `THIET_KE_MAP.md` mục 2e + mục 5. Tế đàn đầm lầy ở (±100, ±100).
+- Việc cần làm theo thứ tự: (1) đo khung ảnh; (2) loại nền mới + `buildMap`; (3) thay bờ biển ngoài rừng (`shoreR2`, ~121 ô) bằng dải sông ranh giới + bến cạn; (4) vật rải `swamp()`; (5) 4 tế đàn; (6) VFX; (7) test Playwright; (8) cập nhật `THIET_KE_MAP.md`.
+
 ## 🌲 RỪNG RẬM + 4 TẾ ĐÀN (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - **Quy trình người dùng dặn: ĐẨY LÊN GITHUB TRƯỚC, TEST SAU.** Đợt này làm đúng vậy (commit `06d9900` đẩy trước, rồi test Playwright, rồi chỉnh + đẩy lần 2).
 - **Tế đàn = bục để spawn boss, mỗi vùng 4 boss = 4 tế đàn** (người dùng giải thích). Rừng rậm: 4 gốc cây khổng lồ có hang ở (±75, ±75) ô. `TEDAN[i]` có `x, y, spawn, arena` để code boss dùng. Ảnh boss người dùng sẽ đẩy sau. Các vùng sau (đầm lầy, sa mạc, núi tuyết, núi lửa) đã có sẵn `assets/map/<vung>/tedan.png`, làm tương tự (toạ độ ở `THIET_KE_MAP.md` mục 4a).
