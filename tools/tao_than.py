@@ -21,8 +21,12 @@ ACTIONS = [('idle', 2), ('run', 8), ('atk', 3), ('guard', 2), ('hurt', 2), ('dea
 REAL_ACTS = ['run', 'atk', 'guard', 'roll']    # hành động đã vẽ thật (còn lại tạm lặp khung idle)
 DIRS = ['xuong', 'ngang', 'len']             # thứ tự hàng; nguồn: cột 0, 1, 2 của goc-than.png
 # Biên độ (px ảnh gốc ~300 cao). Chạy nước rút: nhún mạnh, nhấc chân cao, bước dài, người chúi tới.
-AMP = dict(BOB=18, LIFT=15, LIFT_FB=22, BOB_FB=22, STRIDE=46, LEAN=16, SWAY=8, ARM_Y=16, ARM_X=24, IDLE_BOB=4)
+AMP = dict(BOB=18, LIFT=15, LIFT_FB=22, BOB_FB=22, STRIDE=46, LEAN=16, SWAY=8, ARM_Y=26, ARM_X=32, ARM_UP=10, IDLE_BOB=4)
 OV = 0
+# Tay tách riêng theo nét khoanh của người dùng (khoanh-tay.png: nhãn 1..7 từ trái sang phải = nam: trước-T, trước-P, ngang, sau-T, sau-P, chéo-T, chéo-P;
+# nhãn 8..14 = nữ, cùng thứ tự, vẽ tương tự nét khoanh nam).
+# Chỉ tách phần tay/bàn tay (không cắt tại vai); phần trên của tay neo vào vai, phần dưới được kéo ra nên không có khe hở.
+ARM_LABELS = {0: [1, 2], 1: [3], 2: [4, 5]}      # hướng -> nhãn khoanh (theo thứ tự trái -> phải trên màn hình)
 
 
 def key_out(im):                              # nền xanh lá -> trong suốt, khử viền
@@ -57,7 +61,7 @@ def split_figures(img):                       # -> [[4 khung nam], [4 khung nữ
         fr = []
         for s0, s1 in segs:
             ys = np.where(sub[:, s0:s1 + 1].any(axis=1))[0]
-            fr.append(img.crop((s0, r0 + ys.min(), s1 + 1, r0 + ys.max() + 1)))
+            fr.append((img.crop((s0, r0 + ys.min(), s1 + 1, r0 + ys.max() + 1)), s0, r0 + int(ys.min())))
         out.append(fr)
     return out
 
@@ -75,7 +79,7 @@ class Fig:
     """Một hình nguồn (1 hướng của 1 giới) đã đệm lề + thông tin hình học đo tự động."""
     PAD = 70
 
-    def __init__(self, im, view):
+    def __init__(self, im, view, masks=None):
         self.view = view; W, H = im.size; P = self.PAD
         self.W, self.H = W, H
         self.img = Image.new('RGBA', (W + 2 * P, H + 2 * P), (0, 0, 0, 0)); self.img.paste(im, (P, P))
@@ -97,6 +101,71 @@ class Fig:
         self.foot_only = None
         if view == 1:
             f = self.pm.copy(); f[: int(self.y0 + H * .885)] = 0; self.foot_only = f
+        self.build_arms(masks or [])
+
+    def build_arms(self, masks):
+        """Tách tay theo vùng khoanh: self.base = thân đã bỏ tay (vá phần hở), self.arm[k] = lớp tay (nhân trước alpha) + hộp bao."""
+        P = self.PAD; hh, ww = self.img.height, self.img.width
+        alpha = self.pm[..., 3]
+        self.arm, hole = [], np.zeros((hh, ww), bool)
+        for m in masks:                                          # m: bool (H,W) trong toạ độ ảnh cắt sát
+            mm = np.zeros((hh, ww), np.uint8); mm[P:P + self.H, P:P + self.W] = m[:self.H, :self.W].astype(np.uint8)
+            mm = cv2.dilate(mm, np.ones((3, 3), np.uint8)) > 0
+            mm &= alpha > 8
+            rgb0 = np.asarray(self.img).astype(np.float32)[..., :3]
+            skin = mm & (rgb0[..., 0] > 150) & (rgb0.mean(axis=2) > 125) & (rgb0[..., 0] > rgb0[..., 2] + 30)
+            core = cv2.dilate(skin.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+            mm &= core                                           # chỉ tách phần da (cánh tay/bàn tay) + nét viền; vải áo/váy trong vòng khoanh ở lại với thân
+            ys, xs = np.where(mm)
+            if len(xs) == 0: continue
+            lay = self.pm * mm[..., None]
+            self.arm.append(dict(pm=lay.astype(np.float32), mask=mm, x0=xs.min(), x1=xs.max(), y0=ys.min(), y1=ys.max(), cx=(xs.min() + xs.max()) / 2))
+            hole |= mm
+        self.arm.sort(key=lambda a: a['cx'])                      # trái -> phải trên màn hình
+        base = self.pm.copy()
+        if hole.any():
+            rgb = np.asarray(self.img).astype(np.float32)[..., :3]
+            lum = rgb.mean(axis=2)
+            keep = (~hole) & (alpha > 200) & (lum > 45) & (lum < 135)       # chỉ lấy màu vải (bỏ da và nét viền đen)
+            wgt = keep.astype(np.float32)
+            glob = rgb[keep].mean(axis=0) if keep.any() else np.array([100., 72., 52.])
+            fill = np.zeros_like(rgb); done = np.zeros(wgt.shape, bool)
+            for sg in (4, 9, 20, 45):                                         # màu vải gần nhất; nếu quá xa thì lấy vùng rộng hơn
+                num = cv2.GaussianBlur(rgb * wgt[..., None], (0, 0), sg); den = cv2.GaussianBlur(wgt, (0, 0), sg)
+                ok = (den > 0.04) & ~done
+                fill[ok] = (num / np.maximum(den, 1e-6)[..., None])[ok]; done |= ok
+            fill[~done] = glob
+            solid = ((alpha > 40) & ~hole).astype(np.uint8)
+            kk = np.ones((95, 3), np.uint8)                                  # đóng THEO CHIỀU DỌC: chỉ vá chỗ có thân ở cả trên lẫn dưới, không vá ra ngoài rìa thân
+            closed = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, kk, borderType=cv2.BORDER_CONSTANT, borderValue=0) > 0
+            near = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0      # chỉ vá chỗ sát phần thân còn lại (không tạo mảng trôi ngoài rìa)
+            clip = np.zeros((hh, ww), bool)                        # giới hạn ngang theo bề rộng thân ngay trên và ngay dưới chỗ khoét (nội suy) => không vá ra ngoài rìa thân
+            for a in self.arm:
+                def ext(r0, r1):
+                    sub = solid[max(0, r0):r1, a['x0'] - 8:a['x1'] + 9] > 0; cols = np.where(sub.any(axis=0))[0]
+                    return None if len(cols) == 0 else (a['x0'] - 8 + cols.min(), a['x0'] - 8 + cols.max())
+                up, dn = ext(a['y0'] - 8, a['y0'] - 1), ext(a['y1'] + 2, a['y1'] + 9)
+                for y in range(a['y0'], a['y1'] + 1):
+                    t = (y - a['y0']) / max(1, a['y1'] - a['y0'])
+                    if up and dn: l, r = up[0] + (dn[0] - up[0]) * t, up[1] + (dn[1] - up[1]) * t
+                    elif up or dn: l, r = (up or dn)
+                    else: l, r = 0, ww
+                    clip[y, int(max(0, l - 1)):int(min(ww, r + 2))] = True
+            F = hole & closed & near & clip                        # phần thân nằm sau tay: tô màu áo
+            F = cv2.morphologyEx(F.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)) > 0   # bỏ vệt mảnh sót ngoài rìa
+            edge = F & ~cv2.erode((F | (solid > 0)).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+            col = fill.copy(); col[edge] = (58, 38, 30)             # nét viền tối ở mép ngoài
+            base[hole] = 0
+            base[F, :3] = col[F]; base[F, 3] = 255
+            base[F, :3] *= 1.0                                     # (premult với alpha 255 nên giữ nguyên)
+            self.filled = F
+        self.base = base
+
+    def arm_key(self, tag):                                       # 'L','R' (trước/sau), 'N' (ngang) -> chỉ số lớp tay
+        if not self.arm: return None
+        if tag == 'N': return 0
+        if tag == 'L': return 0
+        if tag == 'R': return len(self.arm) - 1
 
     def remap(self, src, dx, dy):
         out = cv2.remap(src, self.xx - dx, self.yy - dy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
@@ -127,19 +196,10 @@ class Fig:
         dx = dx + sh[0]; dy = dy + sh[1]
         return dx.astype(np.float32), dy.astype(np.float32)
 
-    def arms(self, y=0.0, x=0.0):
-        """Danh sách vùng tay. y: dời dọc (âm = giơ lên), x: dời ngang (dương = ra trước / vào trong). Hướng ngang: 1 tay; xuống/lên: 2 tay đối xứng."""
-        W, cx = self.W, self.cx
-        if self.view == 1:
-            r = [(cx - W * .30, cx + W * .15, x, 'x')]
-            if y: r.append((cx - W * .30, cx + W * .15, y, 'y'))
-            return r
-        r = [(cx - W * .62, cx - W * .28, y, 'y'), (cx + W * .28, cx + W * .62, y, 'y')]
-        if x: r += [(cx - W * .62, cx - W * .28, x, 'x'), (cx + W * .28, cx + W * .62, -x, 'x')]
-        return r
-
     def pose(self, kind, i, n):
-        A = AMP; v = self.view; P = dict(up=0, lean=0, lifts=[0, 0], strides=[0, 0], arm=[], z=0, sh=(0, 0), back=(0, 0))
+        """Tư thế. P['arm'] = {tag: (tx, ty, s)}: tay dời (tx, ty) px ảnh gốc và phóng s (phần dưới tay đi theo, phần vai đứng yên => tay giãn ra).
+        tag 'L'/'R' = tay trái/phải trên màn hình (hướng xuống/lên), 'N' = tay gần (hướng ngang). P['far'] = tay xa (hướng ngang, vẽ sau thân)."""
+        A = AMP; v = self.view; P = dict(up=0, lean=0, lifts=[0, 0], strides=[0, 0], arm={}, far=None, z=0, sh=(0, 0), back=(0, 0))
         ph = 2 * math.pi * i / n; s, c = math.sin(ph), math.cos(ph)
         if kind == 'idle':
             P['up'] = -A['IDLE_BOB'] * i / max(1, n - 1)
@@ -147,36 +207,79 @@ class Fig:
             L = A['LIFT'] if v == 1 else A['LIFT_FB']
             P['up'] = -(A['BOB'] if v == 1 else A['BOB_FB']) * c * c      # cao nhất lúc chân dang rộng, thấp nhất lúc chân qua dưới thân
             P['lifts'] = [L * max(0, s), L * max(0, -s)]
-            if v == 1:                                                    # nghiêng: bước dài, chúi tới, tay vung; chân phụ ngược pha
-                P.update(strides=[-A['STRIDE'] * c, 0], lean=A['LEAN'], arm=self.arms(x=A['ARM_X'] * c), back=(L * max(0, -s), A['STRIDE'] * c))
-            else:                                                         # xuống/lên: 2 chân so le lên-xuống, thân lắc, tay đưa lên xuống
-                P.update(strides=[-3 * s, 3 * s], lean=A['SWAY'] * s, arm=self.arms(y=A['ARM_Y'] * s))
-                P['arm'] = [(self.cx - self.W * .62, self.cx - self.W * .28, A['ARM_Y'] * s, 'y'), (self.cx + self.W * .28, self.cx + self.W * .62, -A['ARM_Y'] * s, 'y')]
-        elif kind == 'atk':                                               # 3 khung: gồng lùi -> lao tới chém -> thu về
+            if v == 1:                                                    # ngang: bước dài, chúi tới; tay gần vung trước-sau, tay xa vung ngược
+                P.update(strides=[-A['STRIDE'] * c, 0], lean=A['LEAN'], back=(L * max(0, -s), A['STRIDE'] * c))
+                P['arm'] = {'N': (A['ARM_X'] * c, -A['ARM_UP'] * c, 1.0)}
+                P['far'] = (-A['ARM_X'] * c, A['ARM_UP'] * c, 1.0)
+            else:                                                         # xuống/lên: 2 chân so le, thân lắc, 2 tay quơ lên xuống ngược nhau
+                P.update(strides=[-3 * s, 3 * s], lean=A['SWAY'] * s)
+                P['arm'] = {'L': (0, A['ARM_Y'] * s, 1.0), 'R': (0, -A['ARM_Y'] * s, 1.0)}
+        elif kind == 'atk':                                               # 3 khung: giơ tay lên (gồng) -> đấm thụt ra -> thụt vô
             k = [0, 1, 2][i]
             if v == 1:
-                P.update(lean=[-16, 36, 14][k], up=[8, -3, 3][k], strides=[[14, 46, 26][k], 0], back=(0, [-24, -32, -18][k]), arm=self.arms(y=[-14, 0, 0][k], x=[-28, 38, 14][k]))
+                P.update(lean=[-16, 36, 14][k], up=[8, -3, 3][k], strides=[[14, 46, 26][k], 0], back=(0, [-24, -32, -18][k]))
+                P['arm'] = {'N': [(-22, -34, 1.0), (62, -30, 1.12), (20, -16, 1.0)][k]}
             else:
                 sg = 1 if v == 0 else -1                                  # xuống: lao về phía camera (phóng to); lên: lao ra xa (thu nhỏ)
-                P.update(up=[7, -2, 3][k], z=sg * [-0.05, 0.13, 0.05][k], sh=(0, sg * [-4, 11, 4][k]), arm=self.arms(y=[-20, 12, 4][k], x=[0, 10, 0][k]),
-                         strides=[[-5, 6, 2][k] * -1, [-5, 6, 2][k]])
-        elif kind == 'guard':                                             # 2 khung: hạ thấp, giơ tay chắn
+                P.update(up=[7, -2, 3][k], z=sg * [-0.05, 0.13, 0.05][k], sh=(0, sg * [-4, 11, 4][k]), strides=[[-5, 6, 2][k] * -1, [-5, 6, 2][k]])
+                pk, ok = ('L', 'R') if v == 0 else ('R', 'L')             # tay đấm = tay phải nhân vật; tay kia co giữ
+                sgx = 1 if pk == 'L' else -1                              # +: hướng vào giữa thân
+                big = 1.5 if v == 0 else 0.7
+                P['arm'] = {pk: [(-sgx * 4, -40, 1.0), (sgx * 34, -46, big), (sgx * 8, -18, 1 + (big - 1) * .35)][k],
+                            ok: [(sgx * 10, -14, 1.0), (sgx * 6, 8, 1.0), (sgx * 4, -4, 1.0)][k]}
+        elif kind == 'guard':                                             # 2 khung: hạ thấp, 2 tay giơ lên che trước người
             k = i
             if v == 1:
-                P.update(lean=[-10, -20][k], up=[9, 17][k], strides=[[14, 22][k], 0], back=(0, [-10, -18][k]), arm=self.arms(y=[-10, -22][k], x=[22, 36][k]))
+                P.update(lean=[-10, -20][k], up=[9, 17][k], strides=[[14, 22][k], 0], back=(0, [-10, -18][k]))
+                P['arm'] = {'N': [(46, -34, 1.1), (74, -50, 1.18)][k]}
+                P['far'] = [(40, -52, 1.05), (64, -70, 1.1)][k]
             else:
-                P.update(up=[9, 17][k], z=[-0.04, -0.08][k], arm=self.arms(y=[-16, -30][k], x=[14, 26][k]), strides=[[-6, -10][k], [6, 10][k]])
-        elif kind == 'roll':                                              # 4 khung: cuộn tròn (hướng ngang xoay, xuống/lên lộn nhào); phép xoay làm ở frame()
-            P.update(up=10, lifts=[10, 10], arm=self.arms(x=10 if v != 1 else -8))
-            if v == 1: P['back'] = (10, 0)
+                P.update(up=[9, 17][k], z=[-0.04, -0.08][k], strides=[[-6, -10][k], [6, 10][k]])
+                if v == 0:                                                # che trước ngực/mặt: 2 tay vào giữa, giơ lên, to hơn (gần camera)
+                    t = [(44, -44, 1.3), (50, -58, 1.4)][k]
+                    P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
+                else:                                                     # nhìn từ sau: tay ở phía trước nên chỉ thấy khuỷu nhô lên hai bên
+                    t = [(14, -28, 0.9), (24, -44, 0.85)][k]
+                    P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
+        elif kind == 'roll':                                              # 4 khung: cuộn tròn, tay co sát người
+            P.update(up=10, lifts=[10, 10])
+            if v == 1:
+                P['back'] = (10, 0); P['arm'] = {'N': (24, -10, 1.0)}; P['far'] = (20, -14, 1.0)
+            else:
+                P['arm'] = {'L': (30, -12, 1.1), 'R': (-30, -12, 1.1)}
         return P
 
+    def arm_render(self, lay, spec, body_dx, body_dy):
+        """Vẽ 1 lớp tay: dịch/phóng theo (tx, ty, s) với trọng số 0 ở vai -> 1 ở bàn tay, cộng thêm biến dạng của thân."""
+        tx, ty, sc = spec
+        xx, yy = self.xx, self.yy
+        top, bot = lay['y0'], lay['y1']
+        w = smooth(((yy - top) / max(1.0, (bot - top) * 0.85)))      # 0 ở mép trên (vai), 1 ở gần bàn tay
+        px, py = lay['cx'], top
+        d_x = body_dx + tx * w + (xx - px) * (1 - 1 / sc) * w
+        d_y = body_dy + ty * w + (yy - py) * (1 - 1 / sc) * w
+        return self.remap(lay['pm'], d_x.astype(np.float32), d_y.astype(np.float32))
+
     def render(self, P):
-        dx, dy = self.fields(P['up'], P['lean'], P['lifts'], P['strides'], P['arm'], P['z'], P['sh'])
-        main = self.remap(self.pm, dx, dy)
+        dx, dy = self.fields(P['up'], P['lean'], P['lifts'], P['strides'], None, P['z'], P['sh'])
+        main = self.remap(self.base, dx, dy)
         if self.view == 1:                                                # chân phụ nằm sau thân
             dx2, dy2 = self.fields(P['up'], P['lean'], [P['back'][0]], [P['back'][1]], None, P['z'], P['sh'])
             main = main + self.remap(self.foot_only, dx2, dy2) * (1 - main[..., 3:4] / 255.0)
+        if self.view == 1 and P['far'] and self.arm:                      # tay xa: vẽ SAU thân (chỉ phần nhô ra khỏi thân mới thấy), tối hơn một chút
+            far = self.arm_render(self.arm[0], P['far'], dx, dy)
+            far[..., :3] *= 0.8
+            main = main + far * (1 - main[..., 3:4] / 255.0)
+        for tag, spec in P['arm'].items():                                # tay: vẽ ĐÈ lên thân
+            kidx = self.arm_key(tag)
+            if kidx is None: continue
+            layer = self.arm_render(self.arm[kidx], spec, dx, dy)
+            main = layer + main * (1 - layer[..., 3:4] / 255.0)
+        # tay đứng yên vẫn phải vẽ lại (thân đã bị khoét tay)
+        for kidx, lay in enumerate(self.arm):
+            if any(self.arm_key(t) == kidx for t in P['arm']): continue
+            layer = self.arm_render(lay, (0, 0, 1.0), dx, dy)
+            main = layer + main * (1 - layer[..., 3:4] / 255.0)
         return main
 
     def frame(self, kind, i, n):
@@ -195,6 +298,12 @@ class Fig:
         return self.to_img(main)
 
 
+def arm_masks(lab, figs, gi, v):
+    """Mặt nạ tay của hình (giới gi, hướng v) trong toạ độ ảnh cắt sát. Nam: nhãn 1-7 là nét khoanh của người dùng. Nữ: nhãn 8-14 (vẽ tương tự nét khoanh nam, theo hình nữ)."""
+    im, x0, y0 = figs[gi][v]; W, H = im.size
+    return [(lab == L + 7 * gi)[y0:y0 + H, x0:x0 + W] for L in ARM_LABELS[v]]
+
+
 def to_cell(img, fig, sc):                    # ảnh đệm -> ô 128x144 (neo thân giữa, đáy chân y=140)
     w, h = max(1, round(img.width * sc)), max(1, round(img.height * sc))
     im2 = img.resize((w, h), Image.LANCZOS)
@@ -207,9 +316,10 @@ def to_cell(img, fig, sc):                    # ảnh đệm -> ô 128x144 (neo 
 def main():
     src = key_out(Image.open(os.path.join(D, 'goc-than.png')))
     figs = split_figures(src)
+    lab = np.asarray(Image.open(os.path.join(D, 'khoanh-tay.png')))
     xem = '--xem' in sys.argv
     for gi, g in enumerate(('nam', 'nu')):
-        view_figs = [Fig(figs[gi][v], v) for v in (0, 1, 2)]
+        view_figs = [Fig(figs[gi][v][0], v, arm_masks(lab, figs, gi, v)) for v in (0, 1, 2)]
         sc = H_CHAR / view_figs[0].H                              # cùng tỉ lệ cho cả 3 hướng của 1 giới
         sheet = Image.new('RGBA', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (0, 0, 0, 0))
         prev = Image.new('RGBA', (8 * CW, 3 * len(REAL_ACTS) * CH), (60, 70, 55, 255)) if xem else None
