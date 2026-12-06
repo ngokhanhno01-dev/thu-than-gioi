@@ -25,6 +25,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - **Bộ vàng nữ (và sắt nam) mặt sau lỗi:** ảnh gốc có logo ngôi sao Gemini màu vàng nằm dưới/bên cạnh giáp, bị tính vào khung làm khung phình to nên giáp bị co lại/lệch. Giờ `trim()` bỏ các mảnh rời nhỏ (< 15% cụm lớn nhất).
 - **Giáp vai gắn tay đúng:** khoá `_vai` trong `assets/trang-bi/trang-bi-chinh.json`, dạng `"<loai>_<nam|nu>_<truoc|ngang|sau>"`. Nhìn trước/sau: `{x, y, behind}` (x = độ rộng điểm gắn tay, mặc định 0.47; y mặc định 0.15; `behind: true` = tay vẽ SAU giáp nên giáp vai che đầu tay). Nhìn ngang: `{a, b, y}` (điểm vai tay gần/xa, hạ thấp xuống dưới vai). Đã khai báo: dungnham nam/nữ, lucbao nam/nữ (trước, sau), kimcuong nam, vang nam; dung nham ngang hạ tay xuống dưới giáp vai. Code ở `nhanvat.js` (biến `VAI` trong `draw`). Bộ nào có giáp vai mới thì thêm vào JSON, không sửa code. CHƯA khai báo: osidan, la nam, da/xuong/dong/sat (chưa thấy lệch). Chờ người dùng duyệt trong game.
 - `trang-bi-chinh.json` không còn là `{}` nữa.
+- **Tay hở khỏi thân (người dùng báo 06/12/2026, bộ lá):** điểm gắn tay mặc định 0.47 bề ngang chỉ hợp thân trần; mọi giáp đo được rộng ~0.40 (nhìn trước/sau). Giờ khi đang mặc giáp mà không khai báo `_vai` thì dùng 0.40 (`SX` trong `draw`). Đã chụp kiểm cả 10 bộ x nam/nữ x 3 hướng: tay sát thân.
 
 ## ✅ KHUÔN TRANG BỊ (giáp + mũ): ĐÃ LÀM 06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME
 **Ý người dùng:** giáp = "thân", mũ = "đầu". Làm khuôn sẵn để sau này người chơi mặc đồ là THAY NGAY, không sửa code vẽ.

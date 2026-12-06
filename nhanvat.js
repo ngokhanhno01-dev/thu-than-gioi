@@ -304,7 +304,7 @@
       //   nhìn trước/sau: {x: độ rộng điểm gắn tay (mặc định 0.47), y: độ cao (0.15), behind: true = tay vẽ SAU giáp, giáp vai che đầu tay}
       //   nhìn ngang: {a: x tay gần, b: x tay xa, y: độ cao, behind}  (số âm = lùi về sau lưng, như SK1)
       const VAI = (this.eq.giap && this.eqTune._vai && this.eqTune._vai[this.eq.giap + '_' + g + '_' + vn]) || null;
-      const SX = VAI && VAI.x != null ? VAI.x : 0.47, SY = VAI && VAI.y != null ? VAI.y : 0.15;
+      const SX = VAI && VAI.x != null ? VAI.x : (this.eq.giap ? 0.40 : 0.47), SY = VAI && VAI.y != null ? VAI.y : 0.15;
       if (VAI && v === 1) { if (VAI.a != null) SK1.a = VAI.a; if (VAI.b != null) SK1.b = VAI.b; if (VAI.y != null) SK1.y = VAI.y; }
       const SOCK = {
         0: { a: [-SX, SY], b: [SX, SY], neck: [0, 0.10] },
