@@ -14,7 +14,7 @@
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
   const EDGE_NOISE = 0.32;         // độ gợn của mép
-  const CENTER_W = 12 * TILE;      // bề ngang điểm nhấn trung tâm
+  const CENTER_W = 20 * TILE;      // bề ngang điểm nhấn trung tâm (bục có bãi cát để chạy)
   const GRASS = 0, DIRT = 1, STONE = 2; // số lớn hơn thì "lấn" sang ô số nhỏ khi pha trộn
   const BG = '#1e221e';
 
@@ -160,6 +160,7 @@
     if (!crop) return c;
     const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
     o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    o.ox = x0; o.oy = y0;                                       // điểm cắt trong ảnh gốc
     return o;
   }
   const mkCell = () => { const c = document.createElement('canvas'); c.width = c.height = CELL; return c; };
@@ -247,16 +248,52 @@
   };
 
   // ----- Bố cục thế giới: toạ độ tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật -----
-  const D = [];                                   // [sheet, khung, x px, y px, tỉ lệ, bóng(tùy chọn)]
+  const D = [];                                   // [sheet, khung, x px, y px, tỉ lệ, bóng(tùy chọn), lật ngang]
   const place = [];                               // vòng chiếm chỗ [x, y, r] để rải vật nhỏ không đè lên nhau
+  const SOL = [];                                 // chân vật cản đường: {k:'e'|'r', x, y(đáy), hw, d(sâu), cy}
   const mid = WORLD / 2;
-  const put = (sh, r, tx, ty, sc, shadow) => {
+  const SHEET = new Map();                        // khung -> tấm ảnh (1 hoặc 2), để add() không phải ghi số tấm
+  for (const k in R1) SHEET.set(R1[k], 1);
+  for (const k in R2) SHEET.set(R2[k], 2);
+
+  // Chân vật (va chạm): [bề ngang so với ảnh, độ sâu so với chiều cao ảnh, hình 'e' elip | 'r' chữ nhật | 'a' vòm 2 chân]
+  // Nhân vật chỉ bị chặn ở phần CHÂN vật (đi sau vật thì vật che, đi trước vật thì vật không che).
+  const FP = new Map();
+  const fp = (r, wf, df, k = 'e') => FP.set(r, [wf, df, k]);
+  fp(R1.quan, 0.80, 0.40, 'r'); fp(R1.bang, 0.80, 0.22, 'r'); fp(R1.thung, 0.85, 0.50); fp(R1.hop, 0.85, 0.50, 'r');
+  fp(R1.ghe1, 0.85, 0.50, 'r'); fp(R1.ghe2, 0.85, 0.50, 'r'); fp(R1.lua, 0.75, 0.55); fp(R1.duoc1, 0.30, 0.12); fp(R1.duoc2, 0.30, 0.12);
+  fp(R2.nha, 0.78, 0.42, 'r'); fp(R2.leu, 0.62, 0.30); fp(R2.hang, 0.80, 0.40, 'r'); fp(R2.thap, 0.55, 0.22, 'r');
+  fp(R2.tuongGai, 0.95, 0.28, 'r'); fp(R2.tuong1, 0.95, 0.30, 'r'); fp(R2.tuong2, 0.95, 0.30, 'r');
+  fp(R2.rao1, 0.95, 0.28, 'r'); fp(R2.rao2, 0.95, 0.28, 'r'); fp(R2.vomDa, 1, 1, 'a'); fp(R2.vomDa2, 1, 1, 'a'); fp(R2.totem, 0.50, 0.16);
+  fp(R2.lo1, 0.82, 0.50, 'r'); fp(R2.lo2, 0.82, 0.50, 'r'); fp(R2.ren1, 0.88, 0.32, 'r'); fp(R2.ren2, 0.85, 0.32, 'r');
+  fp(R2.gieng, 0.70, 0.45); fp(R2.giaTreo, 0.85, 0.28, 'r'); fp(R2.giaDa, 0.80, 0.25, 'r');
+  fp(R2.co, 0.70, 0.50); fp(R2.xeCo, 0.85, 0.55, 'r'); fp(R2.xeGo, 0.85, 0.55, 'r'); fp(R2.thungBinh, 0.78, 0.50); fp(R2.binh, 0.60, 0.50);
+  fp(R2.hop1, 0.80, 0.60, 'r'); fp(R2.hop2, 0.80, 0.60, 'r'); fp(R2.coCo, 0.30, 0.12); fp(R2.bien, 0.30, 0.12);
+  fp(R2.chong, 0.90, 0.40, 'r'); fp(R2.bia, 0.60, 0.25); fp(R2.daDong, 0.80, 0.50); fp(R2.vongDa, 0.92, 0.55); fp(R2.goc, 0.80, 0.50);
+  fp(R2.da1, 0.80, 0.50); fp(R2.da2, 0.80, 0.50); fp(R2.da3, 0.80, 0.50);
+  function solid(r, x, y, sc, [wf, df, k]) {
+    const w = r[2] * sc, d = r[3] * sc * df;
+    if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
+    SOL.push({ k, x, y, hw: w * wf / 2, d, cy: y - d / 2 });
+  }
+  const put = (sh, r, tx, ty, sc, shadow, flip) => {
     const x = mid + tx * TILE, y = mid + ty * TILE;
-    D.push([sh, r, x, y, sc, shadow]);
+    D.push([sh, r, x, y, sc, shadow, !!flip]);
     place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]);
+    const f = FP.get(r); if (f) solid(r, x, y, sc, f);
   };
-  const putNoBlock = (sh, r, tx, ty, sc, shadow) => D.push([sh, r, mid + tx * TILE, mid + ty * TILE, sc, shadow]);
+  const putNoBlock = (sh, r, tx, ty, sc, shadow, flip) => D.push([sh, r, mid + tx * TILE, mid + ty * TILE, sc, shadow, !!flip]);
   const NOSHADOW = 0;
+  // add: đặt 1 vật (tự biết tấm ảnh). o.f = lật ngang, o.sh = bóng, o.nb = không chặn đường
+  const add = (r, tx, ty, sc, o = {}) => (o.nb ? putNoBlock : put)(SHEET.get(r), r, tx, ty, sc, o.sh, o.f);
+  // nhóm đồ lặt vặt (thùng, bình, hộp, cỏ khô, quặng...) mỗi nhóm khác nhau, cố định theo hạt giống
+  const GOODS = [[R2.thungBinh, .55], [R2.binh, .5], [R2.hop1, .52], [R2.hop2, .5], [R2.co, .5], [R1.thung, .28], [R1.hop, .28], [R2.daDong, .5]];
+  function goods(tx, ty, n, seed, list = GOODS) {
+    for (let i = 0; i < n; i++) {
+      const k = hash(seed * 7 + i, 5), [r, sc] = list[Math.floor(hash(seed * 11 + i, 6) * list.length)];
+      add(r, tx + (hash(seed * 13 + i, 7) - 0.5) * 3.4, ty + (hash(seed * 17 + i, 8) - 0.5) * 1.5, sc * (0.9 + k * 0.2), { f: k > 0.5 });
+    }
+  }
 
   // Tường bao 76x76 ô, 4 cửa (Bắc/Nam/Đông/Tây) rộng ~5 ô, tháp ở 4 góc và 2 bên mỗi cửa.
   (function walls() {
@@ -273,73 +310,87 @@
     // mặt ngoài cổng: cờ + biển chỉ đường + đầu sừng bên đường
     for (const [ex, ey] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const ox = ex * (HALF + 3.5), oy = ey * (HALF + 3.5), px = ey !== 0 ? 3.6 : 0, py = ex !== 0 ? 3.6 : 0;
-      put(2, R2.coCo, ox - px, oy - py, 0.6); put(2, R2.coCo, ox + px, oy + py, 0.6);
+      put(2, R2.coCo, ox - px, oy - py, 0.6); put(2, R2.coCo, ox + px, oy + py, 0.6, undefined, true);
       put(2, R2.totem, ox - px * 1.7, oy - py * 1.7 + 1, 0.6); put(2, R2.bien, ox + px * 1.7, oy + py * 1.7 + 1, 0.55);
     }
   })();
 
-  // Đường chính: đuốc 2 bên, cứ ~7 ô một cặp, từ lõi tới cổng
+  // Đường chính: đuốc 2 bên, cứ ~7 ô một cặp, từ quanh bục tới cổng
   (function roadLamps() {
-    for (let d = 10; d < HALF - 4; d += 7) for (const s of [-1, 1]) {
+    for (let d = 12; d < HALF - 4; d += 7) for (const s of [-1, 1]) {
       const R = s < 0 ? R1.duoc1 : R1.duoc2;
-      put(1, R, s * 3.3, -d, 0.32); put(1, R, s * 3.3, d, 0.32);
-      put(1, R, -d, s * 3.3, 0.32); put(1, R, d, s * 3.3, 0.32);
+      add(R, s * 3.3, -d, 0.32); add(R, s * 3.3, d, 0.32);
+      add(R, -d, s * 3.3, 0.32); add(R, d, s * 3.3, 0.32);
     }
   })();
 
-  // Trung tâm: điểm nhấn ở giữa + đuốc, cờ, đầu sừng, bục đá quanh lõi
+  // Quanh bục trung tâm (bục rộng ~20 ô, cao ~14 ô): tô-tem 4 góc, bụi cây + xương, ghế đá, đuốc đầu cầu thang
   (function core() {
     for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      put(2, R2.totem, sx * 13, sy * 11, 0.7); put(2, R2.coCo, sx * 9.5, sy * 4.5, 0.55);
-      put(1, R1.lua, sx * 16, sy * 15, 0.3); put(2, R2.bucDa, sx * 8.5, sy * 9, 0.7, NOSHADOW);
-      put(2, R2.vongDa, sx * 14.5, sy * 6, 0.75, NOSHADOW);
+      add(R2.totem, sx * 13.8, sy * 10.2, 0.75, { f: sx > 0 });
+      add(R2.bui1, sx * 11.8, sy * 8.0, 0.8, { f: sx < 0 }); add(R2.bui3, sx * 12.9, sy * 7.0, 0.75, { f: sx > 0 });
+      add(R2.da1, sx * 15.2, sy * 6.0, 0.6, { f: sy > 0 }); add(R2.xuong, sx * 10.6, sy * 9.4, 0.7, { f: sx > 0 });
+      add(R2.da3, sx * 15.6, sy * 8.3, 0.55, { f: sx > 0 });
     }
-    for (const s of [-1, 1]) { put(1, R1.duoc1, s * 4.8, 4.4, 0.34); put(1, R1.duoc2, s * 3.6, 4.4, 0.34); } // cầu thang nam
+    add(R1.duoc1, -3.9, 8.2, 0.34); add(R1.duoc2, 3.9, 8.2, 0.34);       // 2 bên chân cầu thang
+    add(R1.duoc1, -3.9, -8.0, 0.34); add(R1.duoc2, 3.9, -8.0, 0.34);     // phía sau bục
+    add(R1.ghe1, -8.8, 10.8, 0.27); add(R1.ghe2, 8.8, 10.8, 0.27, { f: true });
+    add(R1.ghe2, -8.8, -10.8, 0.27, { f: true }); add(R1.ghe1, 8.8, -10.8, 0.27);
+    add(R2.bacDa, -6.6, 12.8, 0.55, { nb: true }); add(R2.bacDa, 6.6, 12.8, 0.55, { nb: true, f: true });
   })();
 
-  // Khu chợ (Đông Bắc): hàng quán, thùng, bình, xe cỏ
+  // Khu chợ (Đông Bắc): sạp, lán vũ khí, giá da, giá treo, xe hàng, đống lửa chợ; mỗi nơi một kiểu
   (function market() {
-    const stall = (x, y) => {
-      put(1, R1.quan, x, y, 0.45);
-      put(1, R1.thung, x - 3.4, y + 0.9, 0.28); put(1, R1.hop, x + 3.3, y + 1.0, 0.28);
-      put(2, R2.thungBinh, x - 4.6, y + 1.2, 0.55); put(2, R2.binh, x + 4.5, y + 0.7, 0.5);
-    };
-    for (const x of [12, 20.5, 29]) stall(x, -29);
-    for (const x of [14, 26]) stall(x, -22);
-    stall(11, -15); stall(31, -14);
-    put(2, R2.xeCo, 19, -14.5, 0.55); put(2, R2.xeGo, 23.5, -14, 0.55); put(2, R2.co, 28, -17.5, 0.55);
-    put(2, R2.hop1, 17, -18, 0.55); put(2, R2.hop2, 18.4, -17.6, 0.55); put(2, R2.hop1, 30.5, -25.6, 0.55);
-    put(1, R1.bang, 22, -8.5, 0.34);
+    add(R1.quan, 13, -31, 0.45); add(R2.ren1, 22.5, -31.5, 0.68, { f: true }); add(R1.quan, 31.5, -31, 0.45, { f: true });
+    add(R2.giaDa, 10.8, -25, 0.65, { f: true }); add(R1.quan, 27.5, -24.3, 0.45, { f: true }); add(R2.giaTreo, 34.2, -24.6, 0.62);
+    add(R1.lua, 17.5, -21.4, 0.24, { sh: 0 }); add(R2.vongDa, 17.5, -21, 0.95, { sh: 0 });
+    add(R1.ghe1, 13.2, -21.6, 0.25); add(R1.ghe2, 21.8, -20.6, 0.25, { f: true });
+    add(R2.xeCo, 20.5, -14.3, 0.55); add(R2.xeGo, 26.3, -14.6, 0.55, { f: true });
+    add(R1.quan, 14.2, -15.4, 0.42, { f: true }); add(R1.quan, 32.8, -15, 0.42);
+    add(R1.bang, 23.4, -10.0, 0.33); add(R2.vomDa, 15.8, -10.4, 0.8);
+    add(R2.coCo, 9.8, -13.2, 0.6); add(R2.coCo, 35.2, -17.5, 0.6, { f: true }); add(R2.bien, 9.9, -29, 0.55);
+    add(R2.co, 34.2, -33.4, 0.62); add(R2.co, 9.4, -34.2, 0.58, { f: true }); add(R2.co, 35.4, -29.2, 0.5, { f: true });
+    goods(11.3, -19.6, 3, 1); goods(30.4, -19.4, 3, 2); goods(18.2, -28.2, 3, 3); goods(33.2, -12.2, 2, 4); goods(24.2, -28.6, 2, 5);
   })();
 
-  // Khu lò rèn (Tây Bắc)
+  // Khu lò rèn (Tây Bắc): lò, lán rèn, đe, quặng, giá vũ khí, bia; cổng vòm đá ở phía đường
   (function forge() {
-    put(2, R2.lo1, -28, -29.5, 0.8); put(2, R2.lo2, -20, -29.5, 0.8); put(2, R2.lo1, -12, -29, 0.75);
-    put(2, R2.ren1, -26, -21, 0.85); put(2, R2.ren2, -15, -21, 0.85);
-    put(2, R2.thungBinh, -31, -23.5, 0.6); put(2, R2.hop1, -9.5, -17, 0.6); put(2, R2.hop2, -10.8, -16.7, 0.6);
-    put(2, R2.xeGo, -22, -13.5, 0.6); put(2, R2.chong, -28, -12, 0.7); put(2, R2.daDong, -17, -12.5, 0.6);
-    put(2, R2.da1, -32, -17, 0.55); put(2, R2.rao2, -13, -10.5, 0.65, NOSHADOW);
+    add(R2.lo2, -31, -31.5, 0.8); add(R2.lo1, -22.5, -31.6, 0.85, { f: true }); add(R2.lo2, -13, -31.2, 0.75, { f: true });
+    add(R2.ren1, -26.5, -22.4, 0.85, { f: true }); add(R2.ren2, -15, -21.4, 0.85);
+    add(R1.lua, -20.8, -26.2, 0.26); add(R1.ghe1, -20.6, -23.2, 0.24, { f: true });
+    add(R2.xeGo, -22.5, -14.6, 0.6, { f: true }); add(R2.daDong, -26.6, -14, 0.6); add(R2.daDong, -18.6, -13.4, 0.55, { f: true });
+    add(R2.chong, -31.2, -14.6, 0.7); add(R2.giaTreo, -10.8, -14.6, 0.6, { f: true });
+    add(R2.goc, -19.4, -18.2, 0.65); add(R2.goc, -29.6, -18.3, 0.6, { f: true }); add(R2.bia, -34, -22.4, 0.8);
+    add(R2.tuongGai, -21.4, -10.4, 0.7); add(R2.vomDa2, -15.2, -10.6, 0.8); add(R2.tuongGai, -9.4, -10.4, 0.7, { f: true });
+    add(R2.coCo, -12.6, -26.4, 0.55); add(R2.thungBinh, -32.2, -26.8, 0.58); add(R2.hop1, -9.6, -19.6, 0.56, { f: true });
+    goods(-9.8, -24.6, 2, 6); goods(-34, -30, 2, 7); goods(-26.4, -27.4, 2, 8);
   })();
 
-  // Khu dân cư (Tây Nam): nhà, lều, hang quanh đống lửa chung
+  // Khu dân cư (Tây Nam): nhà, lều, hang quanh đống lửa chung, sân rào, giá phơi
   (function homes() {
-    put(2, R2.nha, -29, 13, 0.85); put(2, R2.nha, -20.5, 11.5, 0.85); put(2, R2.nha, -12, 13.5, 0.85);
-    put(2, R2.hang, -30, 33, 0.75); put(2, R2.nha, -10, 33, 0.85); put(2, R2.hang, -20, 34, 0.75);
-    put(2, R2.leu, -27, 22.5, 0.8); put(2, R2.leu, -13, 22.5, 0.8); put(2, R2.leu, -27, 29, 0.75); put(2, R2.leu, -13, 29, 0.75);
-    put(1, R1.lua, -20, 24, 0.3); put(1, R1.ghe2, -20, 22.2, 0.26); put(1, R1.ghe1, -20, 26.2, 0.26);
-    put(2, R2.co, -23.5, 16, 0.55); put(2, R2.xeCo, -16.5, 17, 0.55); put(2, R2.thungBinh, -32, 16.5, 0.55);
-    put(2, R2.binh, -9, 20, 0.5); put(2, R2.hop1, -10.5, 28, 0.55); put(2, R2.co, -31, 27, 0.5);
-    put(2, R2.rao1, -23, 18.5, 0.6, NOSHADOW);
+    add(R2.nha, -30, 14, 0.85); add(R2.hang, -21, 12.6, 0.75, { f: true }); add(R2.nha, -12, 14.2, 0.8, { f: true });
+    add(R2.leu, -28.5, 22.2, 0.8); add(R2.leu, -12.5, 22.6, 0.75, { f: true });
+    add(R2.hang, -29.5, 31.5, 0.75); add(R2.nha, -11, 31.8, 0.8, { f: true }); add(R2.leu, -20.4, 33.6, 0.8);
+    add(R1.lua, -20.4, 24.4, 0.3); add(R1.ghe2, -20.4, 22.4, 0.26); add(R1.ghe1, -20.4, 26.6, 0.26, { f: true });
+    add(R2.rao1, -25, 18.8, 0.6); add(R2.rao2, -16.6, 18.8, 0.6, { f: true });
+    add(R2.giaDa, -33.4, 18.4, 0.62); add(R2.giaTreo, -8.6, 18.2, 0.58, { f: true });
+    add(R2.xeCo, -15.8, 27.8, 0.58, { f: true }); add(R2.xeGo, -25.4, 28, 0.55);
+    add(R2.coCo, -34.4, 26.4, 0.55); add(R2.totem, -8.6, 26.8, 0.65, { f: true }); add(R2.bia, -23.5, 16.2, 0.62);
+    goods(-31.2, 27, 3, 9); goods(-9.8, 36 - 7.2, 2, 10); goods(-24.5, 24.6, 2, 11); goods(-16.4, 16.2, 2, 12);
   })();
 
-  // Khu công cộng (Đông Nam): giếng, giá treo, bảng tin, bục đá, bia, đồ da
+  // Khu công cộng (Đông Nam): giếng, bảng tin, đài tưởng niệm sau cổng vòm, ghế, đống lửa phụ
   (function commons() {
-    put(2, R2.gieng, 12, 12.5, 0.8); put(2, R2.giaTreo, 20, 11.5, 0.65); put(2, R2.giaDa, 27, 12.5, 0.65); put(2, R2.giaDa, 30.5, 13, 0.65);
-    put(1, R1.bang, 11, 21, 0.38); put(2, R2.bia, 31, 22, 0.9); put(2, R2.totem, 24, 24, 0.7);
-    put(2, R2.vongDa, 19, 23, 0.95, NOSHADOW); put(2, R2.bacDa, 20, 32, 0.9, NOSHADOW);
-    put(2, R2.xeCo, 14, 27, 0.6); put(2, R2.thungBinh, 28.5, 30, 0.6); put(2, R2.hop1, 16, 29, 0.55);
-    put(2, R2.hop2, 17.3, 29.3, 0.55); put(2, R2.coCo, 9.5, 31, 0.6); put(2, R2.coCo, 33, 31, 0.6);
-    put(1, R1.lua, 25, 29, 0.3); put(1, R1.ghe2, 25, 27.2, 0.26); put(1, R1.ghe1, 25, 31.2, 0.26);
+    add(R2.gieng, 12, 12.5, 0.8); add(R2.giaTreo, 30.6, 12.8, 0.65, { f: true }); add(R2.giaDa, 19.4, 12, 0.65, { f: true }); add(R2.giaDa, 26.2, 13.2, 0.62);
+    add(R1.bang, 11, 21, 0.38);
+    add(R2.vomDa, 23, 18.6, 0.85, { f: true }); add(R2.bia, 23, 25.4, 0.95); add(R2.vongDa, 23, 26.8, 0.95, { sh: 0 }); add(R2.bacDa, 23, 31.2, 0.9, { sh: 0 });
+    add(R2.coCo, 19.4, 28.6, 0.6); add(R2.coCo, 26.8, 28.6, 0.6, { f: true });
+    add(R2.tuongGai, 14.2, 31.4, 0.62); add(R2.tuongGai, 31.8, 31.6, 0.62, { f: true });
+    add(R2.totem, 33.6, 21, 0.78, { f: true }); add(R2.totem, 9.6, 33.8, 0.62);
+    add(R1.ghe1, 17, 20.4, 0.26); add(R1.ghe2, 29.4, 20.6, 0.26, { f: true });
+    add(R1.lua, 30.4, 27.8, 0.28); add(R1.ghe2, 30.4, 25.8, 0.24); add(R1.ghe1, 30.4, 30, 0.24, { f: true });
+    add(R2.xeCo, 14.4, 26.8, 0.6, { f: true }); add(R2.thungBinh, 33.4, 14.6, 0.58); add(R2.rao1, 13.6, 17.6, 0.55, { f: true });
+    goods(16.8, 30.2, 3, 13); goods(34, 29.4, 2, 14); goods(10.4, 27.6, 2, 15);
   })();
 
   // ===== NPC đứng yên (npc-dan-lang.png: lấy cột trái, mỗi người 1 khung) =====
@@ -354,29 +405,45 @@
     // Ly Ly: đứng cạnh giếng khu công cộng (nhiệm vụ hằng ngày)
     { name: 'Ly Ly', role: 'Nhiệm vụ hằng ngày', r: [178, 1139, 209, 363], tx: 13.6, ty: 14.2, sc: 0.36, belly: 0.74, ph: 3.4, mark: '#5db4e6' }
   ];
-  for (const n of NPCS) place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]); // giữ chỗ, vật nhỏ không rải đè
+  const BLOCK = [];                                           // vòng chặn [x, y, r] của NPC
+  for (const n of NPCS) {
+    place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]);   // giữ chỗ, vật nhỏ không rải đè
+    BLOCK.push([mid + n.tx * TILE, mid + n.ty * TILE - 14, 26]);
+  }
   const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
 
-  const PLACED = place.slice();                                    // vật lớn + NPC (để làm vật cản cho nhân vật)
-
-  // Rải vật nhỏ ngẫu nhiên (cố định theo hạt giống) trong chỗ trống: bụi, đá, gốc cây, xương, bình, cỏ khô
+  // Rải vật nhỏ theo CỤM (cố định theo hạt giống): mỗi khu một bộ vật riêng, mỗi cụm 2-5 vật khác loại, lật ngang ngẫu nhiên.
+  // Không rải đều khắp nơi nữa nên đỡ cảm giác "trùng lặp".
   (function scatter() {
-    const props = [[R2.bui1, 0.7], [R2.bui2, 0.75], [R2.bui3, 0.7], [R2.bui4, 0.7], [R2.da1, 0.55], [R2.da2, 0.55], [R2.da3, 0.55],
-                   [R2.goc, 0.6], [R2.xuong, 0.55], [R2.daDong, 0.55], [R2.bui1, 0.85], [R2.bui3, 0.85]];
-    const inner = [[R2.binh, 0.5], [R2.hop1, 0.5], [R2.co, 0.5], [R2.da3, 0.5], [R2.bui2, 0.6], [R2.goc, 0.55], [R2.thungBinh, 0.5]];
+    const LISTS = {
+      out: [[R2.bui1, .85], [R2.bui3, .85], [R2.da1, .6], [R2.da2, .6], [R2.da3, .55], [R2.goc, .6], [R2.xuong, .55], [R2.bui2, .8], [R2.bui4, .8], [R2.daDong, .55]],
+      mk: [[R2.binh, .5], [R2.hop2, .5], [R2.co, .5], [R2.bui2, .6], [R2.da3, .45], [R2.thungBinh, .5], [R2.bui4, .6]],
+      fg: [[R2.da1, .5], [R2.da3, .5], [R2.daDong, .55], [R2.goc, .55], [R2.da2, .5], [R2.xuong, .5], [R2.bui2, .5]],
+      dc: [[R2.co, .5], [R2.goc, .55], [R2.binh, .5], [R2.bui1, .6], [R2.bui3, .6], [R2.da3, .45], [R2.hop1, .5], [R2.bui4, .6]],
+      cm: [[R2.bui2, .65], [R2.bui4, .65], [R2.da3, .5], [R2.binh, .5], [R2.goc, .5], [R2.bui1, .6], [R2.xuong, .5]]
+    };
     const R = k => hash(k, 91), free = (x, y, r) => place.every(p => Math.hypot(p[0] - x, p[1] - y) > p[2] + r);
     const lim = COLS / 2 - 2;
     let n = 0;
-    for (let i = 0; i < 4000 && n < 520; i++) {
-      const tx = (R(i * 3) * 2 - 1) * lim, ty = (R(i * 3 + 1) * 2 - 1) * lim, ax = Math.abs(tx), ay = Math.abs(ty), m = Math.max(ax, ay);
+    for (let i = 0; i < 2200 && n < 650; i++) {
+      const tx = (R(i * 4) * 2 - 1) * lim, ty = (R(i * 4 + 1) * 2 - 1) * lim, ax = Math.abs(tx), ay = Math.abs(ty), m = Math.max(ax, ay);
       if (ax < 4.5 || ay < 4.5) continue;                       // chừa đường chính
       if (Math.abs(m - HALF) < 3.2) continue;                   // chừa chân tường
-      const inside = m < HALF;
-      if (inside && Math.max(ax, ay) < 14) continue;            // chừa quanh trung tâm
-      const list = inside ? inner : props, [r, sc] = list[Math.floor(R(i * 3 + 2) * list.length)];
-      const x = mid + tx * TILE, y = mid + ty * TILE;
-      if (!free(x, y, r[2] * sc * 0.45)) continue;
-      D.push([2, r, x, y, sc]); place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]); n++;
+      if (m < HALF && ax < 15 && ay < 12.5) continue;           // chừa quanh bục trung tâm
+      const zone = m >= HALF ? 'out' : tx > 0 ? (ty < 0 ? 'mk' : 'cm') : (ty < 0 ? 'fg' : 'dc'), list = LISTS[zone];
+      const size = 2 + Math.floor(R(i * 4 + 2) * 4);            // 2-5 vật mỗi cụm
+      for (let j = 0; j < size; j++) {
+        const a = R(i * 31 + j * 7 + 3) * Math.PI * 2, d = 18 + R(i * 29 + j * 5 + 1) * 85;
+        const x = mid + tx * TILE + Math.cos(a) * d, y = mid + ty * TILE + Math.sin(a) * d * 0.7;
+        const [r, sc0] = list[Math.floor(R(i * 37 + j * 3 + 2) * list.length)], sc = sc0 * (0.88 + R(i * 41 + j) * 0.26);
+        const cx = (x - mid) / TILE, cy = (y - mid) / TILE;
+        if (Math.abs(cx) < 4 || Math.abs(cy) < 4) continue;
+        if (!free(x, y, r[2] * sc * 0.45)) continue;
+        D.push([2, r, x, y, sc, undefined, R(i * 43 + j * 11) < 0.5]);
+        place.push([x, y - r[3] * sc * 0.25, r[2] * sc * 0.45]);
+        const f = FP.get(r); if (f) solid(r, x, y, sc, f);
+        n++;
+      }
     }
   })();
 
@@ -509,7 +576,20 @@
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
-  const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
+  // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của diem-nhan-quang-truong.png
+  let PLAT = null;
+  function platBlocked(x, y) {
+    if (!PLAT) return false;
+    const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy;
+    const e = (cx, cy, rx, ry) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1;
+    if (!e(768, 615, 665, 372)) return false;                   // ngoài chân bục: đi tự do
+    if (e(768, 462, 316, 134)) return false;                    // bãi cát
+    if (iy > 540) {                                             // lối lên: từ bãi cát xuống chân cầu thang
+      const t = Math.min(1, Math.max(0, (iy - 745) / 215));
+      if (ix > 652 - 25 * t && ix < 883 + 32 * t) return false;
+    }
+    return true;                                                // vành đá, cột, sừng, xương, đá tảng: không đi vào được
+  }
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
   function blocked(x, y) {
     if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return true;
@@ -518,8 +598,11 @@
       if (Math.abs(Math.abs(ty) - HALF) < wt && Math.abs(tx) > GATE_OPEN) return true;  // tường Bắc/Nam
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
-    // điểm nhấn trung tâm (bục tròn): elip nền của nó, tính từ ảnh (rộng 768, cao ~512, đáy neo ở tâm map + 250)
-    { const dx = (x - (mid + 1)) / (320 + PL_R), dy = (y - (mid + 38)) / (175 + PL_R * 0.6); if (dx * dx + dy * dy < 1) return true; }
+    if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
+    for (const o of SOL) {                                                 // chân các vật (nhà, sạp, thùng, đá...)
+      if (o.k === 'e') { const dx = (x - o.x) / (o.hw + PL_R), dy = (y - o.cy) / (o.d / 2 + 5); if (dx * dx + dy * dy < 1) return true; }
+      else if (Math.abs(x - o.x) < o.hw + PL_R && y > o.y - o.d - 5 && y < o.y + 5) return true;
+    }
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
   }
@@ -773,6 +856,7 @@
         ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (o.npc) { drawNpc(o); continue; }
+      if (o.flip) { ctx.save(); ctx.translate(o.x, 0); ctx.scale(-1, 1); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, o.y - o.h, o.w, o.h); ctx.restore(); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
     if (!plDone) { drawDust(); drawPlayer(); }
@@ -856,15 +940,24 @@
       const center = keyOut(diem, MUTE.diemNhan);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false)];
       const PAD = 1;
-      // điểm nhấn trung tâm (neo ở đáy cầu thang)
-      const cw = CENTER_W, ch = CENTER_W * center.height / center.width;
-      objs.push({ img: center, sx: 0, sy: 0, sw: center.width, sh: center.height, x: WORLD / 2, y: WORLD / 2 - ch / 2 + ch - 6, w: cw, h: ch, shadow: 0 });
-      for (const [sh, r, x, y, sc, shd] of D) {
+      // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
+      // trước vành sau và cột sau, nhưng sau vành trước (đúng chiều sâu); đi lên cầu thang thì ở trước các dải phía trên
+      const cs = CENTER_W / center.width, cw = CENTER_W, ch = center.height * cs, cBottom = WORLD / 2 + ch / 2 - 6;
+      PLAT = { s: cs, left: WORLD / 2 - cw / 2, top: cBottom - ch, ox: center.ox, oy: center.oy };
+      const STRIP = 12;
+      for (let sy = 0; sy < center.height; sy += STRIP) {
+        const sh1 = Math.min(STRIP, center.height - sy), over = sy + sh1 < center.height ? 1 : 0;   // chồng 1 px xuống dải dưới để không hở đường nối
+        objs.push({ img: center, sx: 0, sy, sw: center.width, sh: sh1 + over, x: WORLD / 2, y: PLAT.top + (sy + sh1) * cs, w: cw, h: (sh1 + over) * cs, shadow: 0 });
+      }
+      // sinh ra giữa bãi cát
+      const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (472 - PLAT.oy) * cs];
+      pl.x = sp[0]; pl.y = sp[1]; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30;
+      for (const [sh, r, x, y, sc, shd, fl] of D) {
         const img = sheets[sh];
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
-        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
+        objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
       }
       objs.push(...buildWalls(sheets[2]));
       const npcSheet = keyOut(npcImg, MUTE.vat, false);
@@ -872,9 +965,9 @@
         const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      for (const b of PLACED) BLOCK.push([b[0], b[1], b[2] * 0.75]);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
