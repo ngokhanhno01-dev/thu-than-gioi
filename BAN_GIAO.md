@@ -58,34 +58,23 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 5. Đứng yên mà nhân vật nhích qua trái/phải.
 6. Đồ vẽ bóng, màu lạc tông so với thân và map.
 
-## ẢNH MỚI (người dùng chốt đổi 05/12/2026, chờ làm tiếp)
-**Người dùng chuyển sang GÓC NHÌN CAO HƠN (top-down xiên, giống game tham khảo): nhân vật nhỏ, đầu to, chỉ thấy đỉnh đầu + mắt + tai.** Ảnh mới đã thay ảnh cũ trong `assets/nhan-vat/` (ảnh gốc nền xanh lá, có logo Gemini góc dưới phải, cần xoá khi cắt):
-- `goc-than.png` = **thân trần mới** (THAY thân C1 cũ): 2 hàng (trên NAM, dưới NỮ) x 4 hướng (trước, nghiêng phải, sau, chéo 3/4 trước).
-- `goc-toc.png` = bảng tóc (M1-M4 nam, F4-F6 nữ; **F7 sọ thú và F8 mặt nạ là MŨ**, tách sang lớp mũ). Mỗi kiểu 4 hướng; đầu để trống, cỡ đầu nhỏ hơn đầu thân mới nên phải thu cho khớp. Nhãn bị lặp (M2/M3/M4/F6) nên đặt lại tên khi cắt.
-- `goc-giap-1.png`, `goc-giap-2.png` = bảng giáp (M1-M8, F1-F12 có trùng nhãn). **Vẽ ở góc thấp hơn thân mới, kèm da tay chân**, sẽ lệch: nên nhờ AI vẽ lại giáp TRỰC TIẾP trên thân mới, chỉ vẽ phần đồ.
-- **`tools/cat_than.py` và `tools/rig_chay.py` còn viết cho thân CŨ** (2 hình nam/nữ nằm ngang, toạ độ vùng chân/tay). Phải viết lại cho thân mới. Sheet `than-nam.png`, `than-nu.png`, `goc-run-*` trong repo vẫn là của thân CŨ (game vẫn chạy bằng chúng cho tới khi làm lại).
-- Chưa quyết: cỡ nhân vật 44 hay 52 px thế giới; dùng 4 hướng hay chỉ nghiêng + lật gương. Map/nhà/NPC hiện vẽ ở góc thấp, nếu đổi góc cả game thì phải vẽ lại.
+## HƯỚNG MỚI (người dùng chốt 05/12/2026): GÓC NHÌN CAO, THÂN MỚI
+**Nhân vật chuyển sang góc nhìn cao hơn (top-down xiên, giống game tham khảo): nhỏ, đầu to, thấy đỉnh đầu + mắt + tai.** Thân C1 cũ (dáng 3/4 thấp) đã BỎ, `than-nam.png`/`than-nu.png` đã làm lại, tool cũ (`cat_than.py`, `rig_chay.py`) và `goc-run-*` đã xoá. Ảnh gốc trong `assets/nhan-vat/` (nền xanh lá, có logo Gemini góc dưới phải, cần xoá khi cắt):
+- `goc-than.png` = **thân trần mới**: 2 hàng (trên NAM, dưới NỮ) x 4 hướng (trước, nghiêng phải, sau, chéo 3/4 trước; chéo 3/4 chưa dùng).
+- `goc-toc.png` = bảng tóc (M1-M4 nam, F4-F6 nữ; **F7 sọ thú và F8 mặt nạ là MŨ**, tách sang lớp mũ). Mỗi kiểu 4 hướng; đầu để trống, cỡ đầu nhỏ hơn đầu thân mới nên phải thu cho khớp. Nhãn bị lặp (M2/M3/M4/F6) nên đặt lại tên khi cắt. **Chưa ghép.**
+- `goc-giap-1.png`, `goc-giap-2.png` = bảng giáp (M1-M8, F1-F12 có trùng nhãn). **Vẽ ở góc thấp hơn thân mới, kèm da tay chân**, sẽ lệch: nên nhờ AI vẽ lại giáp TRỰC TIẾP trên thân mới, chỉ vẽ phần đồ. **Chưa ghép.**
+- Map/nhà/NPC hiện vẫn vẽ ở góc thấp (nhân vật mới nhỏ hơn NPC nhiều). Nếu người dùng muốn đổi góc cả game thì phải vẽ lại vật thể + NPC; chưa quyết.
 
-## TIẾN ĐỘ BƯỚC C2 (05/12/2026)
-**VIỆC TIẾP THEO (cho Claude sau):** (1) hỏi người dùng đã duyệt dáng chạy chưa (biên độ ở `LEG_SQ, STRIDE, BOB, ARM_SQ` trong `tools/rig_chay.py`, có thể tăng/giảm). (2) Làm tiếp các hành động còn lại cùng kiểu co giãn nhẹ, mỗi hành động 1 lượt rồi người dùng duyệt: idle (thân nhún 2 khung) -> atk (3 khung, thân nhún/nghiêng tới) -> guard (2) -> hurt (2, nghiêng ra sau) -> death (3) -> roll (4). Viết thêm hàm tương tự `build()` trong `rig_chay.py` (hoặc tool mới) xuất `goc-<hành động>-<nam|nu>.png` (+ `.cao`), chạy `tools/cat_than.py`, thêm tên hành động vào `REAL.nam/nu` trong `game.js`. (3) Sau khi xong C2: C3 đo điểm khớp (`khop.json`), v.v. theo danh sách bước ở trên. Lúc đẩy file nhớ **dùng token trong chat với git** (mục ĐỌC ĐẦU TIÊN).
-
-- **Giữ dáng 3/4** (người dùng chốt), không vẽ lại nhìn ngang.
-- **Đã xong hạ tầng:** `tools/cat_than.py` ghép các nhóm khung thành sheet `than-nam.png`, `than-nu.png` (lưới 8 cột x 7 hàng, ô 96x140, neo giữa thân x=48, đáy chân y=138, người đứng cao 128). Thứ tự hàng: idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4 khung. Sinh luôn khuôn `assets/nhan-vat/mau-luoi.png` (ô đánh số, đường chân, đỉnh đầu) cho mọi lớp đồ sau.
-- **Cách thêm 1 nhóm:** người dùng gửi ảnh nhóm (các khung xếp 1 hàng ngang, nền xanh lá/hồng, cùng đường chân) -> lưu `assets/nhan-vat/goc-<hành động>-<nam|nu>.png` -> chạy `python3 tools/cat_than.py` (thêm `--cao roll=px` nếu nhóm không có khung đứng thẳng để đo tỉ lệ) -> thêm tên hành động vào `REAL.nam` / `REAL.nu` trong `game.js` -> xem thử, đẩy, người dùng duyệt. Nhóm chưa có thì sheet dùng khung đứng C1 và game dùng hiệu ứng tạm (nảy, xoay lăn, nằm chết).
-- `game.js`: `ANIM` (hàng, số khung, khung/giây, lặp), `REAL`, `plAnim()`. Khung chạm đất để tung bụi: `FOOT_FRAMES = 4` (mặc định, chỉnh theo khung chạm đất thật khi có nhóm run). Ngoài ra atk1 và atk2 dùng chung hàng atk; vệt chém tạm sẽ thay bằng vũ khí ở C6.
-- **Hướng làm mới (người dùng chốt 05/12/2026): KHÔNG nhờ AI vẽ từng khung, KHÔNG cắt rời xoay tay chân (đã thử, thấy cứng và để hở). Dùng CO GIÃN NHẸ đoạn chân/tay, đỉnh đoạn giữ nguyên (không có mối nối), "vừa đủ thấy nhúc nhích".** Tay làm sao cũng được.
-- `tools/rig_chay.py` tạo `goc-run-nam.png`, `goc-run-nu.png` (+ `.cao`); `cat_than.py` cắt vào sheet. Chạy: `cd tools && python3 rig_chay.py && cd .. && python3 tools/cat_than.py`. Biên độ ở hằng `LEG_SQ, STRIDE, BOB, ARM_AMP` (đã TĂNG 05/12/2026: chân nhấc co 32%, đáy chân lệch 22 px ảnh gốc, thân nhún 12 px, tay đưa lên/xuống 16 px). **Sửa vết cắt (05/12/2026):** chân chồng lên thân `OV`=8 px và nhoè dần mép; đỉnh chân đi theo thân khi nhún (bàn chân bám đất); **tay không cắt rời nữa mà biến dạng mềm (`warp_arms`, cv2.remap)** nên không còn khe ở vai/gấu váy khi phóng to. CFG: vùng chân/tay đo trên `goc-than.png` (toạ độ crop). **REAL.nam/nu = ['run'] (xong, chờ duyệt).** Vệt mảnh ở gấu váy nam đã hết.
-- Còn lại làm theo cùng kiểu co giãn nhẹ (hoặc vẽ nếu cần): idle, atk, guard, hurt, death, roll. Thứ tự đề xuất: idle (thân nhún) -> atk -> guard -> hurt -> death -> roll.
-- Giáp: vì không cắt rời nên giáp vẫn cần khớp từng khung; có thể áp CÙNG phép co giãn lên lớp giáp (cùng vùng chân/tay) nên chỉ vẽ 1 ảnh giáp đứng rồi game/tool tự co giãn theo khung. Chưa thử; quyết ở C5.
+## TIẾN ĐỘ BƯỚC C2 (05/12/2026, thân mới)
+**VIỆC TIẾP THEO (cho Claude sau):** (1) hỏi người dùng đã duyệt dáng CHẠY NƯỚC RÚT chưa (cho xem trong game, 4 hướng). (2) Làm các hành động còn lại cùng kiểu biến dạng mềm, mỗi hành động 1 lượt rồi người dùng duyệt: atk (3 khung, thân chúi tới) -> guard (2) -> hurt (2, ngả ra sau) -> death (3) -> roll (4). Hiện các hàng này tạm lặp khung idle.
+- **`tools/tao_than.py`** (thay cat_than.py + rig_chay.py): tách 8 hình từ `goc-than.png`, tạo `than-nam.png`, `than-nu.png`, `mau-luoi.png`. Chạy: `python3 tools/tao_than.py` (thêm `--xem` để ghi /tmp/xem_*.png xem khung chạy).
+- **Lưới:** 8 cột x **21 hàng**, ô **128x144**, neo giữa thân x=64, đáy chân y=140, người đứng cao 104 px (vẽ ở tỉ lệ 0,5 => **cao 52 px thế giới**; SIZES 0.4/0.5/0.6). 21 hàng = **3 hướng** (0 xuống/mặt trước, 1 ngang quay PHẢI, 2 lên/lưng) x 7 hành động (idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4). Hướng trái = lật gương hướng ngang (chỉ lật khi nhìn ngang). Hàng trong game: `(pl.dir * DIR_ROWS + ANIM[name][0])`.
+- **Kỹ thuật chuyển động: MỘT phép biến dạng mềm (cv2.remap) trên cả hình, KHÔNG cắt rời bộ phận** (cắt rời thì tay/chân bị khe hở khi phóng to, đã thử): nhún thân, nhấc chân, bước dài (hướng ngang nhân đôi bàn chân để có 2 chân bước), chúi người, đưa tay. Biên độ ở bảng `AMP` trong `tao_than.py` (px ảnh gốc ~300 cao). Có thể áp CÙNG phép biến dạng lên lớp giáp/tóc sau này (chưa thử).
+- **CHẠY NƯỚC RÚT, KHÔNG LƯỚT:** khung chạy tính theo QUÃNG ĐƯỜNG đã đi chứ không theo thời gian: `RUN_STEP_PX = 7` trong `game.js` (mỗi khung = 7 px thế giới, 8 khung = 56 px/vòng, mỗi bước 28 px ~ nửa thân, ở tốc độ 200 px/s là ~29 khung/giây). Bụi tung ở khung 1 và 5 (`FOOT_FRAMES = 4`). Muốn bước ngắn/nhanh hơn thì giảm `RUN_STEP_PX`. Người dùng yêu cầu: nhịp phải nhanh như chạy nước rút để không thấy nhân vật lướt.
+- **Hướng nhìn:** `setDir()` chọn xuống/ngang/lên theo cần điều khiển, có trễ 1,3 lần để đi chéo không giật; đánh và lăn cũng đặt hướng theo cần.
+- Mới vẽ thật `idle` + `run` (`REAL = ['idle','run']`). Nhóm chưa vẽ thì game dùng khung idle + hiệu ứng tạm (lăn xoay, chết nằm ngang, đánh có vệt chém, sẽ thay bằng vũ khí ở C6).
 - Xong C2 khi: đi/chạy/lăn/đánh/đỡ mượt, chân đứng im khi đứng, không nhích.
 
-## KẾT QUẢ BƯỚC C1 (05/12/2026)
-- Người dùng nhờ ChatGPT vẽ; ảnh "thân trần" bị chặn nên chọn **thân mặc đồ da thô sơ + quấn chân** (đầu trọc, mắt to, pixel art, nền **xanh lá** chứ không hồng). Ảnh gốc `assets/nhan-vat/goc-than.png` có 2 hình: trái = **NAM** (áo da vắt 1 vai), phải = **NỮ** (áo yếm). **Người dùng chốt: 2 thân (nam, nữ)** thay vì 1 thân chung.
-- Tool C1 (`tach_than_c1.py`) đã bỏ, thay bằng `cat_than.py`; khung đứng C1 vẫn lấy từ `goc-than.png` làm khung tạm.
-- Thân **đã mặc sẵn đồ da**, không xoá được bằng code: đồ/giáp sau này phải **che kín** bộ này (xem C5/C7).
-- Hình đang quay **hơi chéo 3/4 sang phải**, chưa nhìn ngang hẳn; lật gương cho hướng trái. Nếu khi chạy thấy lạ thì nhờ AI vẽ lại nhìn ngang ở C2.
-- Trong `game.js`: hằng `SIZES = [0.4, 0.5, 0.6]` (mặc định 0,5 => cao ~64 px thế giới, `sizeI = 1`), `SPR` (neo), `muteImg` hạ màu theo `MUTE.vat`. **Nút tạm Thân (phím U) và Cỡ (phím I)** ở góc phải trên để người dùng chọn nam/nữ và cỡ, nhớ bằng localStorage. Nút tạm này bỏ/đổi khi có màn tạo nhân vật (C8). Hoạt hình tạm: đứng nhún nhẹ, chạy nảy, lăn xoay cả thân, chết nằm ngang, đánh có vệt chém. Chờ C2 làm khung thật.
-- Cỡ NPC: ~130 px thế giới (cao gấp đôi nhân vật). Nếu người dùng muốn nhân vật cao hơn thì tăng `sizeI`/`SIZES`.
 
 ## CÁC BƯỚC LÀM LẠI NHÂN VẬT (làm tuần tự, mỗi bước người dùng duyệt)
 **Bước C0. Dọn nhân vật cũ. ✅ XONG 05/12/2026 (chờ duyệt).** Xoá hệ nhân vật cũ (xem "Việc dọn" cuối file). Game vẫn chạy bản xem map, nhân vật tạm là hình tròn đơn giản để test đi lại và va chạm. *Xong khi:* game mở được, không lỗi, không còn file nhân vật cũ.
@@ -112,7 +101,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 1. **Quảng trường trung tâm** ← xong.
 2. **Thêm vật vào quảng trường** ← xong, đã làm lại lớn hơn. Tường bao liền khối (05/12/2026).
 3. **Thêm NPC đứng yên** ← xong (05/12/2026), có nhịp thở, chưa có chức năng thật.
-4. **Làm lại nhân vật theo hướng chibi** ← **C0, C1 xong. Đang ở Bước C2 (người dùng chốt GIỮ dáng 3/4, 05/12/2026): hạ tầng đã xong, đang chờ người dùng gửi từng nhóm khung vẽ.** Toàn bộ nhân vật cũ (thân chi tiết, thân nữ, nút Tóc/Đầu/Thân) đã xoá.
+4. **Làm lại nhân vật theo hướng chibi** ← **C0, C1 xong. Đang ở Bước C2 với THÂN MỚI GÓC CAO (05/12/2026): đã có sheet thân nam/nữ 3 hướng với idle + chạy nước rút; còn atk, guard, hurt, death, roll.** Tóc và giáp mới đã có ảnh gốc, chưa ghép.
 
 ## Trạng thái bước 1-2 (làm lại lần 2, 05/12/2026)
 - `index.html`, `style.css`, `game.js`: bản xem map. Kéo 1 ngón để đi, 2 ngón hoặc cuộn chuột để zoom (0,5–1,5), WASD/mũi tên để đi. **Vào game mặc định zoom 0,5** (góc nhìn người dùng đã chọn 05/12/2026, giữ nguyên).

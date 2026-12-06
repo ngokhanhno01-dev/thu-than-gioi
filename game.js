@@ -495,17 +495,18 @@
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
 
-  // ===== Nhân vật (Bước C2): thân chibi nam/nữ theo lưới khung chung (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/cat_than.py) =====
-  // Lưới 8 cột x 7 hàng, ô 96x140, quay mặt PHẢI (quay trái = lật gương). Neo: giữa thân x = 48, đáy chân y = 138. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ.
+  // ===== Nhân vật (Bước C2): thân chibi góc cao nam/nữ theo lưới khung chung (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/tao_than.py) =====
+  // Lưới 8 cột x 21 hàng, ô 128x144. 21 hàng = 3 hướng (0 xuống, 1 ngang quay mặt PHẢI - quay trái = lật gương, 2 lên) x 7 hành động. Neo: giữa thân x = 64, đáy chân y = 140.
+  // Người đứng cao 104 px trong ô => ở tỉ lệ 0,5 cao 52 px thế giới. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ.
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính vệt chém
-  const SHEET = { cw: 96, ch: 140, ax: 48, ay: 138 };
+  const SHEET = { cw: 128, ch: 144, ax: 64, ay: 140 }, DIR_ROWS = 7;   // DIR_ROWS = số hàng mỗi hướng
   const BODY_KEYS = ['nam', 'nu'];
   // Hành động đã có khung VẼ THẬT trong sheet (cập nhật khi thêm nhóm khung ở C2). Chưa có thì sheet dùng khung đứng tạm và game thêm hiệu ứng tạm.
-  const REAL = { nam: ['run'], nu: ['run'] };
+  const REAL = { nam: ['idle', 'run'], nu: ['idle', 'run'] };
   // [hàng trong lưới, số khung, khung/giây, lặp]; atk dùng chung cho atk1 và atk2
   const ANIM = { idle: [0, 2, 2, 1], run: [1, 8, 14, 1], atk: [2, 3, 3 / 0.31, 0], guard: [3, 2, 5, 1], hurt: [4, 2, 2 / 0.3, 0], death: [5, 3, 6, 0], roll: [6, 4, 4 / 0.34, 0] };
-  const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao ~64 px thế giới
+  const BODY_NAMES = ['Nam', 'Nữ'], SIZES = [0.4, 0.5, 0.6];  // tỉ lệ vẽ: 0,5 => thân cao 52 px thế giới
   let bodyI = 0, sizeI = 1;
   const bodySprites = [];
   try { bodyI = parseInt(localStorage.getItem('than') || '0', 10) % 2; sizeI = Math.min(2, Math.max(0, parseInt(localStorage.getItem('co') || '1', 10))); } catch (e) {}
@@ -524,13 +525,14 @@
     g.putImageData(id, 0, 0); return c;
   }
   const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
-  const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (mỗi 4 khung) để tung bụi; chỉnh theo khung chạm đất thật
+  const RUN_STEP_PX = 7;                                      // CHẠY NƯỚC RÚT: mỗi khung hình ứng với 7 px thế giới đã đi => 8 khung = 56 px/vòng, mỗi bước 28 px (~nửa thân người), chân luôn khớp quãng đường nên không bị lướt. Nhỏ hơn = bước ngắn, nhanh hơn
+  const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (khung 1 và 5) để tung bụi
   const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
-    buf: null, bufT: 0, dustT: 0, foot: -1, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
+    buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
   const BLOCK = [];                                           // vòng chặn [x, y, r] lấy từ vật đã đặt (chưa gồm vật nhỏ rải ngẫu nhiên)
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
@@ -566,15 +568,20 @@
   // --- Hành động ---
   const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
   const guardHeld = () => btnHeld.size > 0 || keys.has('l');
+  function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 ngang, 2 lên; chuyển khi lệch hẳn 1 trục (trễ 1,3 lần để đi chéo không giật)
+    const ax = Math.abs(vx), ay = Math.abs(vy);
+    if (pl.dir === 1) { if (ay > ax * 1.3) pl.dir = vy > 0 ? 0 : 2; }
+    else if (ax > ay * 1.3) pl.dir = 1; else if (ay > 0.01) pl.dir = vy > 0 ? 0 : 2;
+  }
   function startAct(name) {
     const inp = dirInput(); pl.act = name; pl.at = 0; pl.buf = null;
     if (name === 'roll') {                                    // lăn theo hướng cần; không đẩy cần thì lăn LÙI (giữ mặt, quay ngược chiều)
-      if (inp.l > 0.2) { pl.rx = inp.vx / inp.l; pl.ry = inp.vy / inp.l; pl.rback = false; if (Math.abs(pl.rx) > 0.2) pl.face = pl.rx > 0 ? 1 : -1; }
+      if (inp.l > 0.2) { pl.rx = inp.vx / inp.l; pl.ry = inp.vy / inp.l; pl.rback = false; if (Math.abs(pl.rx) > 0.2) pl.face = pl.rx > 0 ? 1 : -1; setDir(pl.rx, pl.ry); }
       else { pl.rx = -pl.face; pl.ry = 0; pl.rback = true; }
       pl.rollCd = ROLL_CD;
       for (let i = -1; i <= 1; i++) puff(pl.x - pl.rx * 8, pl.y + 1 - pl.ry * 8 + i * 4, 38, 0.4, -pl.rx * 70 + i * pl.ry * 40, -pl.ry * 70 - i * pl.rx * 40);  // đạp đất lấy đà
     } else if (name === 'atk1' || name === 'atk2') {          // đánh theo hướng cần, không đẩy cần thì đánh theo hướng đang quay
-      if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; }
+      if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; setDir(pl.ax, pl.ay); }
       else { pl.ax = pl.face; pl.ay = 0; }
     }
   }
@@ -696,14 +703,16 @@
     } else if (a !== 'death') {
       if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; }
       else if (!guardHeld() && a === 'guard') { pl.act = null; pl.at = 0; }
-      pl.moving = inp.l > 0.05;
+      const wasMoving = pl.prevMoving; pl.moving = inp.l > 0.05; pl.prevMoving = pl.moving;
+      if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
         const step = PL_SPEED * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
+        pl.dist += went; setDir(inp.vx, inp.vy);
         if (went > step * 0.3 && pl.act !== 'guard') {
-          const foot = Math.floor(pl.t * ANIM.run[2] / FOOT_FRAMES);    // 2 lần chạm đất mỗi vòng chạy
+          const foot = Math.floor(pl.dist / (RUN_STEP_PX * FOOT_FRAMES));    // 2 lần chạm đất mỗi vòng chạy, tính theo quãng đường
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
         }
         if (Math.abs(inp.vx) > 0.2) pl.face = inp.vx > 0 ? 1 : -1;       // chỉ đổi hướng khi thật sự đi ngang
@@ -718,7 +727,8 @@
   function plAnim() {                                         // [tên hành động, khung đang hiển thị]
     const a = pl.act, name = !a ? (pl.moving ? 'run' : 'idle') : (a === 'atk1' || a === 'atk2') ? 'atk' : a, m = ANIM[name], n = m[1];
     if (name === 'roll') { const i = Math.min(n - 1, Math.floor(pl.at / ROLL_T * n)); return [name, pl.rback ? n - 1 - i : i]; }
-    const t = (name === 'idle' || name === 'run') ? pl.t : pl.at;
+    if (name === 'run') return [name, Math.floor(pl.dist / RUN_STEP_PX) % n];   // chân bước theo quãng đường đã đi (không theo thời gian) => không lướt
+    const t = name === 'idle' ? pl.t : pl.at;
     return [name, m[3] ? Math.floor(t * m[2]) % n : Math.min(n - 1, Math.floor(t * m[2]))];
   }
   function drawPlayer() {
@@ -729,7 +739,7 @@
     const [name, fi] = plAnim(), real = REAL[BODY_KEYS[bodyI]].includes(name), hh = SHEET.ch * S;
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    if (pl.face < 0) ctx.scale(-1, 1);
+    if (pl.face < 0 && pl.dir === 1) ctx.scale(-1, 1);       // lật gương chỉ cho hướng ngang
     if (!real) {                                              // hiệu ứng tạm cho hành động chưa có khung vẽ thật
       if (name === 'run') ctx.translate(0, -Math.abs(Math.sin(pl.t * 14)) * 3);
       else if (name === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
@@ -737,7 +747,7 @@
       else if (name === 'idle') ctx.scale(1, 1 + 0.02 * Math.sin(pl.t * 2 * Math.PI / BREATH_T));
     }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(spr, fi * SHEET.cw, ANIM[name][0] * SHEET.ch, SHEET.cw, SHEET.ch, -SHEET.ax * S, -SHEET.ay * S, SHEET.cw * S, SHEET.ch * S);
+    ctx.drawImage(spr, fi * SHEET.cw, (pl.dir * DIR_ROWS + ANIM[name][0]) * SHEET.ch, SHEET.cw, SHEET.ch, -SHEET.ax * S, -SHEET.ay * S, SHEET.cw * S, SHEET.ch * S);
     ctx.restore();
     if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh (vũ khí thật làm ở C6)
       const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
