@@ -21,6 +21,12 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## 🚧 LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN (người dùng báo 06/12/2026, các Claude trước lặp lại nhiều lần)
+**Lỗi:** làm tế đàn mới (rừng, đầm lầy, sa mạc, núi tuyết, núi lửa) mà chỉ đặt vài "chân chặn" nhỏ ở chân vật (kiểu `ALT2`) thì nhân vật đi xuyên được thân/nền/cột của tế đàn. Rừng rậm đã sửa (khối B1 + T, `THIET_KE_MAP.md` mục 2e), đầm lầy bị lại.
+**CÁCH LÀM ĐÚNG (người dùng chỉ: làm giống cái bục ở quảng trường):** KHÔNG gom các chân chặn nhỏ rời rạc. Dùng MẶT NẠ theo toạ độ ảnh như `platBlocked()` (đầu mục va chạm trong `game.js`): đặt 1 hay vài elip/chữ nhật phủ KÍN toàn bộ phần "cứng" của tế đàn (nền tròn + vạc + cột + nấm + đá), chỉ chừa lối vào cố ý (nếu có). Sau khi làm PHẢI kiểm: đi vòng quanh tế đàn từ mọi phía (trước, hai bên, sau, chéo) và đi thẳng vào giữa bằng `window.__g.blocked` / Playwright, không được lọt vào đâu ngoài lối chừa. Đừng chỉ tin số đo chân.
+**Làm cho MỖI VÙNG MỚI (sa mạc, núi tuyết, núi lửa...):** sau khi đặt tế đàn, dùng cùng cơ chế mặt nạ này + test BFS/dò điểm trước khi báo xong.
+**TRẠNG THÁI SỬA ĐẦM LẦY (cập nhật mỗi lần đẩy):** [06/12/2026] CHƯA LÀM GÌ, mới ghi chú. Kế hoạch: viết hàm `altar2Blocked(x, y)` (mặt nạ elip nền tròn + khối cột tô-tem) cho 4 `TEDAN2`, gọi trong `blocked()` cạnh `platBlocked`, bỏ/giảm `ALT2`; đẩy lên; rồi test.
+
 ## 🗺️ QUY HOẠCH VÙNG: VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; MAP 540 + ĐỒNG CỎ VÒNG 54-89 ĐÃ LÀM, CHỜ DUYỆT TRONG GAME; ĐỌC TRƯỚC KHI LÀM RỪNG RẬM)
 - Các vùng xếp **vòng tròn đồng tâm quanh quảng trường**, từ trong ra ngoài: quảng trường, đồng cỏ, rừng rậm, đầm lầy, sa mạc, núi tuyết, núi lửa. 4 con đường từ 4 cổng chạy xuyên qua mọi vòng. Người dùng dặn các vòng phải **cân đo bằng nhau** (đã chọn bề dày bằng nhau, 35 ô mỗi vòng). Quảng trường giữ nguyên cỡ hiện tại (người dùng bảo ổn).
 - Từ rừng rậm trở ra, **mỗi vùng có 4 chỗ spawn boss** (20 chỗ), đặt ở 4 hướng chéo. Ảnh boss người dùng sẽ đẩy lên sau.
