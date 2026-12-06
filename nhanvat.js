@@ -119,7 +119,7 @@
         const n = Math.floor(this.phase * 2);
         if (n !== this.stepN) {                                   // CHÂN CHẠM ĐẤT -> thân phản ứng -> đầu/tay văng sau
           this.stepN = n; const sd = clamp(spd, 0, 1);
-          s.sq.kick(10 * sd); s.by.kick(60 * sd); s.hy.kick(-18 * sd); s.aA.kick(((n & 1) ? 1 : -1) * 2.5); s.aB.kick(((n & 1) ? -1 : 1) * 2.5);
+          s.sq.kick(5 * sd); s.by.kick(34 * sd); s.hy.kick(-10 * sd); s.aA.kick(((n & 1) ? 1 : -1) * 2.5); s.aB.kick(((n & 1) ? -1 : 1) * 2.5);
           this.events.push({ type: 'step', foot: n & 1 });
         }
         this.phase %= 1; if (this.stepN >= 2) this.stepN %= 2;
@@ -133,10 +133,10 @@
       // ---- CHẠY NƯỚC RÚT
       const stepT = (ph * 2) % 1;                                  // 0 = chạm đất, ~0.46 = nhấc chân, bay tới 1
       const parity = Math.floor(ph * 2) & 1;                       // bước chẵn/lẻ
-      T.by += spd * (3.2 + 4.2 * kf(stepT, [[0, 0], [0.22, 1, E.easeOutQuad], [0.62, -0.75, E.easeInOutQuad], [1, 0, E.easeInQuad]]));
-      T.sq += spd * kf(stepT, [[0, 0.1], [0.22, 0.55, E.easeOutQuad], [0.62, -0.32, E.easeInOutQuad], [1, 0.1, E.easeInQuad]]);
+      T.by += spd * (1.4 + 2.6 * kf(stepT, [[0, 0], [0.22, 1, E.easeOutQuad], [0.62, -0.75, E.easeInOutQuad], [1, 0, E.easeInQuad]]));   // nhún nhẹ (trước 3.2+4.2 làm cả người lùn xuống)
+      T.sq += spd * kf(stepT, [[0, 0.04], [0.22, 0.3, E.easeOutQuad], [0.62, -0.2, E.easeInOutQuad], [1, 0.04, E.easeInQuad]]);
       const sway = kf(ph, [[0, -1], [0.5, 1, E.easeInOutCubic], [1, -1, E.easeInOutCubic]]);
-      if (sv) { T.lean = face * 11 * D2R * spd; T.skew = -face * 0.15 * spd; T.hrot = -face * 9 * D2R * spd; T.hx = face * 2.5 * spd; T.hy = -2.5 * spd; }
+      if (sv) { T.lean = face * 8 * D2R * spd; T.skew = -face * 0.10 * spd; T.hrot = -face * 5 * D2R * spd; T.hx = -face * 6 * spd; T.hy = -3.5 * spd; }   // thân ngả ít hơn; đầu kéo ngược lại để vẫn nằm trên thân, mặt không gục xuống
       else { T.rot = sway * 4.5 * D2R * spd; T.bx = -sway * 2.2 * spd; T.hrot = -sway * 3 * D2R * spd; T.lean = 0; T.hy = -2 * spd; }
       // tay đánh chéo: dừng ở điểm cao nhất (hold), đổi chiều dứt khoát
       const armCurve = f => kf(f, [[0, -1], [0.1, -1], [0.5, 1, E.easeInOutCubic], [0.6, 1], [1, -1, E.easeInOutCubic]]);
