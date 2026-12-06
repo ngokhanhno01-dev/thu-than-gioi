@@ -198,7 +198,7 @@
         this.atkKick = false; this.prevAct = act;
       }
       const atk = act === 'atk1' || act === 'atk2';
-      s.aA.k = s.aB.k = atk ? 380 : 150; s.aA.c = s.aB.c = atk ? 19 : 9;
+      s.aA.k = s.aB.k = atk ? (dir === 2 ? 1100 : 380) : 150; s.aA.c = s.aB.c = atk ? (dir === 2 ? 44 : 19) : 9;   // CHỈ nhìn sau: tay bám sát nhịp đòn (lò xo cứng) để thấy rõ nắm đấm đúng lúc ra đòn
       if (atk) {
         const p = clamp(at / (inp.atkT || 0.31), 0, 1), second = act === 'atk2';
         let sw, ln, sqT, lg;
@@ -341,7 +341,7 @@
           const f = clamp(sw, -1, 1.3), fw = Math.max(0, f), bk = Math.max(0, -f);
           const fs = Math.max(0, fw - 0.25) / 1.05;                   // chỉ tay ra đòn (fw lớn) mới đấm hẳn; tay kia (fw nhỏ) chỉ hơi nhích
           if (P.sgn > 0) { rot = out * 14 * D2R * fs - out * 30 * D2R * bk; sy = 1 - 0.36 * fs - 0.28 * bk; sx = 1 + 0.55 * fs - 0.1 * bk; ax -= out * 5 * fs; ay += -5 * bk + 8 * fs; }
-          else { rot = out * 14 * D2R * fs - out * 26 * D2R * bk; sy = 1 - 0.4 * fs + 0.08 * bk; sx = 1 - 0.2 * fs + 0.14 * bk; ax -= out * 5 * fs; ay += -9 * fs + 6 * bk; }
+          else { rot = -out * 52 * D2R * fs - out * 20 * D2R * bk; sy = 1 - 0.1 * fs + 0.08 * bk; sx = 1 + 0.1 * fs + 0.14 * bk; ax += out * 1 * fs; ay += -2 * fs + 6 * bk; }   // nhìn sau: tay ra đòn giơ chếch ra ngoài ngang vai (thấy rõ nắm đấm bên hông), lấy đà thì hạ thấp/lùi về phía camera
           return { name: nm, x: ax, y: ay, rot, sy, sx, ax: 0.5, ay: 0.10 };
         }
         return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6 + gy * GD, rot, sy, sx, ax: 0.5, ay: 0.10 };
