@@ -115,7 +115,8 @@ class Fig:
             rgb0 = np.asarray(self.img).astype(np.float32)[..., :3]
             skin = mm & (rgb0[..., 0] > 150) & (rgb0.mean(axis=2) > 125) & (rgb0[..., 0] > rgb0[..., 2] + 30)
             core = cv2.dilate(skin.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
-            mm &= core                                           # chỉ tách phần da (cánh tay/bàn tay) + nét viền; vải áo/váy trong vòng khoanh ở lại với thân
+            # tách cả tay áo: da + vải sát da (trong 12 px quanh da); vải xa da (gấu áo/váy) ở lại thân
+            mm &= cv2.dilate(skin.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0
             ys, xs = np.where(mm)
             if len(xs) == 0: continue
             lay = self.pm * mm[..., None]
@@ -151,7 +152,9 @@ class Fig:
                     elif up or dn: l, r = (up or dn)
                     else: l, r = 0, ww
                     clip[y, int(max(0, l - 1)):int(min(ww, r + 2))] = True
-            F = hole & closed & near & clip                        # phần thân nằm sau tay: tô màu áo
+            closed2 = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)), borderType=cv2.BORDER_CONSTANT, borderValue=0) > 0
+            near2 = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (75, 75))) > 0
+            F = hole & ((closed & near) | (closed2 & near2)) & clip                        # phần thân nằm sau tay: tô màu áo
             F = cv2.morphologyEx(F.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)) > 0   # bỏ vệt mảnh sót ngoài rìa
             edge = F & ~cv2.erode((F | (solid > 0)).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
             col = fill.copy(); col[edge] = (58, 38, 30)             # nét viền tối ở mép ngoài
@@ -210,7 +213,7 @@ class Fig:
             if v == 1:                                                    # ngang: bước dài, chúi tới; tay gần vung trước-sau, tay xa vung ngược
                 P.update(strides=[-A['STRIDE'] * c, 0], lean=A['LEAN'], back=(L * max(0, -s), A['STRIDE'] * c))
                 P['arm'] = {'N': (A['ARM_X'] * c, -A['ARM_UP'] * c, 1.0)}
-                P['far'] = (-A['ARM_X'] * c, A['ARM_UP'] * c, 1.0)
+                P['far'] = None
             else:                                                         # xuống/lên: 2 chân so le, thân lắc, 2 tay quơ lên xuống ngược nhau
                 P.update(strides=[-3 * s, 3 * s], lean=A['SWAY'] * s)
                 P['arm'] = {'L': (0, A['ARM_Y'] * s, 1.0), 'R': (0, -A['ARM_Y'] * s, 1.0)}
@@ -231,8 +234,8 @@ class Fig:
             k = i
             if v == 1:
                 P.update(lean=[-10, -20][k], up=[9, 17][k], strides=[[14, 22][k], 0], back=(0, [-10, -18][k]))
-                P['arm'] = {'N': [(46, -34, 1.1), (74, -50, 1.18)][k]}
-                P['far'] = [(40, -52, 1.05), (64, -70, 1.1)][k]
+                P['arm'] = {'N': [(28, -20, 1.0), (42, -30, 1.04)][k]}
+                P['far'] = None
             else:
                 P.update(up=[9, 17][k], z=[-0.04, -0.08][k], strides=[[-6, -10][k], [6, 10][k]])
                 if v == 0:                                                # che trước ngực/mặt: 2 tay vào giữa, giơ lên, to hơn (gần camera)
