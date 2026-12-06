@@ -2,7 +2,7 @@
   'use strict';
 
   // ===== Cấu hình =====
-  const TILE = 64, COLS = 200, WORLD = TILE * COLS;  // map 200x200 ô (quảng trường 80 ô ở giữa + đồng cỏ quanh), mỗi ô 64 px thế giới
+  const TILE = 64, COLS = 540, WORLD = TILE * COLS;  // map 540x540 ô (vùng xếp vòng tròn đồng tâm quanh quảng trường, xem THIET_KE_MAP.md mục 4a), mỗi ô 64 px thế giới
   const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
   const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
   const CORE = 19;                 // nửa cạnh lõi đá lát ở giữa (ô)
@@ -57,7 +57,12 @@
   // Bản đồ lưu loại nền ở các ĐỈNH lưới (V x V). Mỗi ô vẽ pha trộn từ 4 đỉnh góc của nó
   // nên mép giữa các loại nền thành đường cong mềm, không lộ bậc thang ô vuông.
   // Ao (tâm x, tâm y, bán kính x, bán kính y) tính bằng ô so với tâm map
-  const PONDS = [[62, -58, 10, 6.5], [-70, 48, 12, 7], [-42, -80, 8, 5.5], [76, 68, 9, 6], [14, 86, 7, 4.5], [-84, -30, 6.5, 4.5]];
+  // 6 ao nằm trong vòng đồng cỏ (r 54 -> 89 ô từ tâm), tránh 4 con đường (trục) và tường quảng trường
+  const PONDS = [[62, 30, 9, 6], [30, 63, 7, 5], [-32, 62, 8, 5.5], [-64, -24, 8.5, 5.5], [-30, -64, 7, 5], [54, -44, 9, 6]];
+  // Bờ ngoài của đồng cỏ (vòng 2): ~84 ô từ tâm, uốn bằng nhiễu (81..87). Ngoài bờ là nước, chặn đi.
+  // Chỗ đó sau này là dải nước ranh giới + vùng rừng rậm (r 89 -> 124); chưa làm nên tạm là biển.
+  const R_MEADOW = 89;
+  const shoreR = (tx, ty) => R_MEADOW - 5 + (vnoise(tx * 0.05 + 41, ty * 0.05 + 7) - 0.5) * 6;
   // Đường ra khỏi 4 cổng uốn lượn dần khi đi xa tường (gần cổng vẫn thẳng); d = khoảng cách dọc trục
   const roadOff = (d, seed) => { const t = Math.min(1, Math.max(0, (d - HALF - 6) / 14)); return (vnoise(d * 0.06 + seed * 17, seed * 5) - 0.5) * 18 * t * t * (3 - 2 * t); };
   const roadDist = (tx, ty) => Math.min(Math.abs(ty) > HALF ? Math.abs(tx - roadOff(Math.abs(ty), 1)) : 1e9, Math.abs(tx) > HALF ? Math.abs(ty - roadOff(Math.abs(tx), 2)) : 1e9);
@@ -71,7 +76,8 @@
     for (let r = 0; r < V; r++) {
       for (let c = 0; c < V; c++) {
         const dx = c - cx, dy = r - cy, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay);
-        const wob = (vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
+        if (dx * dx + dy * dy > 100 * 100) { map[r * V + c] = WATER; continue; }                 // xa hơn đồng cỏ: biển (bỏ qua tính toán cho nhanh)
+        const wob =(vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
         const inside = m < HALF + 0.5;
         let t = GRASS;
         if (inside) {
@@ -91,6 +97,8 @@
           else if (t === GRASS && m > HALF + 3 && vnoise(c * 0.07 + 90, r * 0.07 + 30) > 0.74) t = DIRT;      // mảng đất trống giữa đồng cỏ
           const q = pondQ(dx + (vnoise(c * 0.4, r * 0.4) - 0.5) * 0.5, dy + (vnoise(c * 0.4 + 9, r * 0.4) - 0.5) * 0.5);
           if (q < 1) t = WATER; else if (q < 1.55 && t !== WATER) t = DIRT;                                   // ao + bờ đất
+          const sr = shoreR(dx, dy), dd = Math.hypot(dx, dy);
+          if (dd > sr) t = WATER; else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                            // biển ngoài đồng cỏ + bờ đất
         }
         map[r * V + c] = t;
       }
@@ -495,7 +503,7 @@
   // ===== Đồng cỏ quanh làng (ngoài tường): rừng nhỏ, bụi, đồng hoa, nấm, đá, cỏ cao quanh ao, vài điểm nhấn dân dã =====
   // Theo "mật độ" từ nhiễu: chỗ có rừng thì cây dày, chỗ có đồng hoa thì hoa mọc thành đám cùng màu, đá mọc thành cụm.
   (function meadow() {
-    const R = k => hash(k, 177), half = COLS / 2, GR = 96, grid = new Map();
+    const R = k => hash(k, 177), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
     const gFree = (x, y, r) => {
@@ -506,9 +514,9 @@
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
     const forest = (tx, ty) => fld(tx, ty, 1, 0.045) * 0.7 + fld(tx, ty, 2, 0.13) * 0.3;
-    const ok = (tx, ty, minM, road) => {               // chỗ hợp lệ: ngoài tường, không đè đường/ao, trong map
+    const ok = (tx, ty, minM, road) => {               // chỗ hợp lệ: ngoài tường, trong bờ đồng cỏ, không đè đường/ao
       const m = Math.max(Math.abs(tx), Math.abs(ty));
-      return m >= minM && m < half - 1.2 && roadDist(tx, ty) > road && pondQ(tx, ty) > 1.7;
+      return m >= minM && Math.hypot(tx, ty) < shoreR(tx, ty) - 1.5 && roadDist(tx, ty) > road && pondQ(tx, ty) > 1.7;
     };
     // d: thêm 1 vật; rad: bán kính chiếm chỗ (px); sh0: không bóng
     const drop = (r, x, y, sc, flip, rad, sh0) => {
@@ -519,24 +527,25 @@
       return true;
     };
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
-    const lim = half - 2;
+    // Chỉ rải trong ô vuông ±90 quanh tâm (đủ phủ vòng đồng cỏ r <= 87); số lần thử co theo diện tích so với bản map 200 (lim 98) để mật độ giữ nguyên
+    const lim = 90, SC = (lim * lim) / (98 * 98);
     let i = 0;
     // chọn có trọng số: mỗi phần tử [khung, tỉ lệ, bán kính chiếm chỗ, trọng số, không bóng?]
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     // 1) Cây: rừng dày ở chỗ "forest" cao, thưa ở chỗ khác; viền map là một dải rừng liền
     const TREES = [[R3.cay1, 0.50, 0, 26], [R3.cay2, 0.50, 0, 28], [R3.cay3, 0.56, 0, 26], [R3.cay4, 0.64, 0, 20]];
-    for (let k = 0; k < 11000; k++, i++) {
+    for (let k = 0; k < 11000 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 7, 5.5)) continue;
-      const m = Math.max(Math.abs(tx), Math.abs(ty)), f = forest(tx, ty), edge = m > half - 7;
-      const p = edge ? 0.95 : Math.min(0.85, Math.max(0, (f - 0.5) * 4.2)) + 0.012;
+      const f = forest(tx, ty), edge = Math.hypot(tx, ty) > shoreR(tx, ty) - 6;       // dải cây dày vừa sát bờ nước
+      const p = edge ? 0.6 : Math.min(0.85, Math.max(0, (f - 0.5) * 4.2)) + 0.012;
       if (R(i * 5 + 2) > p) continue;
       const [r, sc0] = wp(TREES, R(i * 5 + 3)), [x, y] = P(tx, ty), sc = sc0 + R(i * 5 + 4) * 0.12;
       drop(r, x, y, sc, R(i * 5 + 4) < 0.5, r[2] * sc * 0.28);
     }
     // 2) Bụi: rải khắp nơi, nhiều hơn ở rìa rừng; thỉnh thoảng là bụi quả hoặc cụm cỏ
     const BUSH = [[R3.bui1, 0.62, 34, 30], [R3.bui2, 0.66, 28, 26], [R3.buiQua, 0.60, 26, 12], [R3.quaXanh, 0.55, 24, 8, true], [R3.quaDo, 0.55, 24, 8, true], [R3.co2, 0.60, 16, 8, true], [R3.co1, 0.65, 16, 8, true]];
-    for (let k = 0; k < 6000; k++, i++) {
+    for (let k = 0; k < 6000 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 4, 3.5)) continue;
       const f = forest(tx, ty);
@@ -547,7 +556,7 @@
     // 3) Đồng hoa: mỗi đám hầu hết cùng 1 nhóm màu, vài bông màu khác
     const FG = [[R3.hoaDo, R3.boDo, R3.hoaDo], [R3.hoaTim, R3.huong, R3.huongNho, R3.boTim], [R3.hoaTrang, R3.boTrang, R3.bo1, R3.hoaLy, R3.bo2], [R3.hoaVang, R3.boVang, R3.hoaVang], [R3.hoaHong, R3.hoaHong, R3.hoaTrang]];
     const FALL = FG.flat();
-    for (let k = 0; k < 2600; k++, i++) {
+    for (let k = 0; k < 2600 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 4, 3.2) || fld(tx, ty, 3, 0.07) < 0.58 || forest(tx, ty) > 0.62) continue;
       const main = FG[Math.floor(R(i * 5 + 2) * FG.length)], n = 4 + Math.floor(R(i * 5 + 3) * 5), [bx, by] = P(tx, ty);
@@ -558,7 +567,7 @@
     }
     // 4) Dưới tán rừng: gốc cây có nấm, nấm, cỏ, bụi hoa nhỏ, đá nhỏ
     const FLOOR = [[R3.goc, 0.50, 30, 3], [R3.namDo, 0.50, 18, 3, true], [R3.namDo, 0.42, 16, 2, true], [R3.co1, 0.60, 16, 2, true], [R3.co2, 0.60, 16, 2, true], [R3.bo2, 0.50, 24, 1, true], [R3.da4, 0.80, 14, 1]];
-    for (let k = 0; k < 4200; k++, i++) {
+    for (let k = 0; k < 4200 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 5, 3.5) || forest(tx, ty) < 0.5 || R(i * 5 + 2) > 0.2) continue;
       const [bx, by] = P(tx, ty), n = 1 + Math.floor(R(i * 5 + 3) * 3);
@@ -569,7 +578,7 @@
     }
     // 5) Cụm đá: đá to ở giữa, đá nhỏ và đá phủ rêu xung quanh
     const AROUND = [[R3.da3, 0.85], [R3.da4, 0.85], [R3.daRem2, 0.62], [R3.co1, 0.6]];
-    for (let k = 0; k < 1400; k++, i++) {
+    for (let k = 0; k < 1400 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 5, 4.5) || fld(tx, ty, 4, 0.06) < 0.64 || R(i * 5 + 2) > 0.35) continue;
       const [bx, by] = P(tx, ty);
@@ -587,16 +596,16 @@
     PONDS.forEach(([px, py, rx, ry], pi) => {
       for (let j = 0; j < 26; j++) {
         const a = R(pi * 997 + j * 3) * Math.PI * 2, k2 = 1.12 + R(pi * 991 + j) * 0.3, tx = px + Math.cos(a) * rx * k2, ty = py + Math.sin(a) * ry * k2;
-        if (Math.max(Math.abs(tx), Math.abs(ty)) > half - 3 || roadDist(tx, ty) < 3) continue;
+        if (Math.hypot(tx, ty) > shoreR(tx, ty) - 3 || roadDist(tx, ty) < 3) continue;
         const [x, y] = P(tx, ty);
         if (R(pi * 983 + j) < 0.78) { const [r, sc, rad, , ns] = wp(SHORE, R(pi * 961 + j)); drop(r, x, y, sc + R(pi * 977 + j) * 0.15, R(pi * 971 + j) < 0.5, rad, ns); }
         else drop(R3.da2, x, y, 0.8, R(pi * 971 + j) < 0.5, 20);
       }
     });
     // 7) Điểm nhấn hiếm, rải xa làng: giếng làng, trại xe rơm, cổng vòm đèn lồng + biển chỉ đường
-    for (let k = 0; k < 400; k++, i++) {
+    for (let k = 0; k < 400 * SC; k++, i++) {
       const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
-      if (!ok(tx, ty, HALF + 20, 6) || R(i * 5 + 2) > 0.03) continue;
+      if (!ok(tx, ty, HALF + 14, 6) || R(i * 5 + 2) > 0.05) continue;       // vòng đồng cỏ nhỏ hơn map cũ nên nới xác suất + gần tường hơn để vẫn có vài điểm nhấn
       const [bx, by] = P(tx, ty), kind = Math.floor(R(i * 5 + 3) * 3), fl = R(i * 9) < 0.5;
       if (kind === 0) {                                         // giếng làng
         drop(R3.gieng, bx, by, 0.5, fl, 60); drop(R3.thung, bx + 95, by + 22, 0.5, false, 20); drop(R3.rom2, bx - 100, by + 28, 0.5, fl, 22, true);
@@ -767,7 +776,8 @@
       if (o.k === 'e') { const dx = (x - o.x) / (o.hw + PL_R), dy = (y - o.cy) / (o.d / 2 + 5); if (dx * dx + dy * dy < 1) return true; }
       else if (Math.abs(x - o.x) < o.hw + PL_R && y > o.y - o.d - 5 && y < o.y + 5) return true;
     }
-    { const q = pondQ((x - mid) / TILE, (y - mid) / TILE); if (q < 0.78) return true; }                  // mặt ao (nước)
+    { const q = pondQ(tx, ty); if (q < 0.78) return true; }                                              // mặt ao (nước)
+    if (Math.hypot(tx, ty) > shoreR(tx, ty) - 0.7) return true;                                          // ngoài bờ đồng cỏ (biển)
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
   }
