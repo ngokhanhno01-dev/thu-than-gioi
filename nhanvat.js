@@ -55,12 +55,15 @@
   const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
   const HEAD_TILT = 0.07;                    // nhìn ngang: đầu cúi nhẹ về phía trước (radian, dương = cúi xuống)
   const HEAD_BACK = -0.03;                   // đầu nhìn ngang lệch so với cổ (tỉ lệ bề ngang đầu): càng âm đầu càng lùi sau
+  // Thứ tự các loại trang bị khi bấm nút thử (id = hậu tố tên file ảnh). Loại mới ngoài danh sách tự nối vào cuối.
+  const EQ_ORDER = ['da', 'la', 'xuong', 'dong', 'sat', 'vang', 'lucbao', 'kimcuong', 'osidan', 'dungnham'];
   const CM_Y = -58;                          // tâm khối (đơn vị) quanh đó xoay khi lăn
 
   class Rig {
     constructor(atlas, cut, gender) {
       this.atlas = atlas; this.cut = cut; this.cache = new Map();
       this.setGender(gender || 'nam');
+      this.eq = { giap: null, mu: null }; this.eqImg = null; this.eqCut = {}; this.eqTune = {};   // KHUÔN TRANG BỊ (xem setTrangBi / equip)
       this.dir = 0; this.face = 1; this.phase = 0; this.stepN = 0; this.t = 0; this.events = [];
       this.pxu = 0.34;                        // px thế giới / 1 đơn vị
       this.fT = 99; this.prevAt = 0; this.roll = null; this.wasMoving = false; this.prevAct = null; this.fallBase = 0; this.dLand = false; this.atkKick = false;
@@ -80,13 +83,33 @@
     }
     setGender(g) { this.g = g; this.c = CFG[g]; }
 
+    // ---------- KHUÔN TRANG BỊ ----------
+    // Giáp THAY thân, mũ THAY đầu (ảnh mũ đã gồm cả mặt). Tay/chân/vai/cổ giữ nguyên nên đổi đồ là đổi ngay.
+    // setTrangBi(img, cat, chinh): nạp atlas tạo bởi tools/nv_trang_bi.py (cat = trang-bi-cat.json, chinh = trang-bi-chinh.json hoặc {}).
+    // equip('giap' | 'mu', 'da' | null): mặc / cởi.   Món mới KHÔNG cần sửa code: chỉ cần ảnh + chạy lại tool.
+    setTrangBi(img, cat, chinh) { this.eqImg = img; this.eqCut = cat.cut || {}; this.eqTune = chinh || {}; this.cache.clear(); }
+    equip(slot, id) { this.eq[slot] = id && this.eqCut[slot + '_' + id + '_' + this.g + '_truoc'] ? id : null; }
+    equipList(slot) {
+      const found = new Set(); for (const k in this.eqCut) { const m = k.match(/^([a-z]+)_(.+)_(nam|nu)_[a-z]+$/); if (m && m[1] === slot) found.add(m[2]); }
+      return [...EQ_ORDER.filter(i => found.has(i)), ...[...found].filter(i => !EQ_ORDER.includes(i))];
+    }
+    equipNext(slot) { const l = this.equipList(slot), i = l.indexOf(this.eq[slot]); this.eq[slot] = i + 1 < l.length ? l[i + 1] : null; return this.eq[slot]; }
+    // Tên khung + hệ số vừa khít: ảnh trang bị được co/giãn cho VỪA KHÍT khung đầu/thân gốc (cùng giới, cùng góc nhìn), rồi chỉnh tay thêm bằng sc/dx/dy
+    // trong trang-bi-chinh.json (khoá "giap_da_nam_truoc": {sc, dx, dy}; dx/dy tính theo bề ngang/cao của khung gốc).
+    fitEq(slot, baseName, baseS, vn) {
+      const id = this.eq[slot]; if (!id) return null;
+      const name = slot + '_' + id + '_' + this.g + '_' + vn, r = this.eqCut[name], b = this.cut[baseName]; if (!r || !b) return null;
+      const T = this.eqTune[name] || {}, bw = b[2] * baseS, bh = b[3] * baseS;
+      return { name, s: Math.min(bw / r[2], bh / r[3]) * (T.sc || 1), dx: (T.dx || 0) * bw, dy: (T.dy || 0) * bh };
+    }
+
     // ---------- texture (thu nhỏ nhiều bậc cho nét pixel không rỗ) ----------
     tex(name, dark, k, fl) {
       fl = fl | 0;
       const lvl = k < 0.5 ? Math.min(4, Math.floor(Math.log2(1 / k))) : 0, key = name + '|' + (dark ? 1 : 0) + '|' + lvl + '|' + fl;
       let t = this.cache.get(key); if (t) return t;
-      const r = this.cut[name]; let c = document.createElement('canvas'); c.width = r[2]; c.height = r[3];
-      let g = c.getContext('2d'); g.drawImage(this.atlas, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      const own = this.cut[name], r = own || this.eqCut[name], src = own ? this.atlas : this.eqImg; let c = document.createElement('canvas'); c.width = r[2]; c.height = r[3];
+      let g = c.getContext('2d'); g.drawImage(src, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
       for (let i = 0; i < lvl; i++) {
         const n = document.createElement('canvas'); n.width = Math.max(1, c.width >> 1); n.height = Math.max(1, c.height >> 1);
         const ng = n.getContext('2d'); ng.imageSmoothingQuality = 'high'; ng.drawImage(c, 0, 0, n.width, n.height); c = n;
@@ -342,13 +365,17 @@
       const drawArms = () => { if (v === 1) drawN(ARM_A, sArm); else { drawN(ARM_A, sArm); drawN(ARM_B, sArm); } };
       if (armsBehind) drawArms();
       // thân
-      part('than_' + g + '_' + vn, c.sB, 0.5, 1, { x: bAx, y: bAy, rot: brot, sk: P.skew, sx: sqx, sy: sqy, flip: v === 1 ? fa : 1 });
+      const fG = this.fitEq('giap', 'than_' + g + '_' + vn, c.sB, vn);          // giáp (nếu có) thay thân
+      if (fG) part(fG.name, fG.s, 0.5, 1, { x: bAx + fG.dx, y: bAy + fG.dy, rot: brot, sk: P.skew, sx: sqx, sy: sqy, flip: v === 1 ? fa : 1 });
+      else part('than_' + g + '_' + vn, c.sB, 0.5, 1, { x: bAx, y: bAy, rot: brot, sk: P.skew, sx: sqx, sy: sqy, flip: v === 1 ? fa : 1 });
       // tay đè lên thân (che hốc vai)
       if (!armsBehind && !armsAfterHead) drawArms();
       // đầu: gắn cổ, lệch về phía trước khi nghiêng 3/4, trễ + văng theo lò xo; đáy cằm phủ lên cổ áo
       const hs = c.sH, hh = head[3] * hs, hw = head[2] * hs;
       const shift = v === 1 ? HEAD_BACK * hw * fa : 0;     // nhìn ngang: đầu THỤT về phía sau (âm = lùi), mặt chỉ nhô khỏi ngực một chút
-      part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + (v === 1 ? HEAD_TILT * fa : 0) + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
+      const fM = this.fitEq('mu', 'dau_' + g + '_' + vn, hs, vn);                // mũ (nếu có) thay đầu
+      const hopt = { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + (v === 1 ? HEAD_TILT * fa : 0) + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 };
+      if (fM) { hopt.x += fM.dx; hopt.y += fM.dy; part(fM.name, fM.s, 0.5, c.hAy, hopt); } else part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, hopt);
       if (armsAfterHead) { if (v === 1) drawN(ARM_B, sArm); drawArms(); }
       ctx.restore();
     }

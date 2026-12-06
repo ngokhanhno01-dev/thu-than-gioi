@@ -19,30 +19,17 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
-## 🔜 VIỆC TIẾP THEO (ghi 06/12/2026, Claude trước hết quota nên Claude này soạn lại): GIÁP + MŨ + KHUÔN GẮN VÀO
-**Người dùng đã tự đẩy ảnh lên repo (commit `8a43455`, `67858a4`, nhánh `the-gioi-mo`). KHÔNG cần xin lại ảnh.** Việc của Claude sau là làm khuôn để gắn giáp và mũ vào nhân vật.
-
-### 1. Ảnh đã có trong repo (nền xanh lá #00FF00, cần tách nền như `tools/nv_key.py`)
-- `assets/giap-nam/giap-<loại>-nam.jpg` (10 ảnh, **đuôi .jpg**) và `assets/giap-nu/giap-<loại>-nu.jpg` (10 ảnh). Mỗi ảnh là **1 hàng 3 góc: nhìn trước, nhìn ngang, nhìn sau**.
-- `assets/mu/mu-<loại>.png` (10 ảnh, 1536x1024). Mỗi ảnh là **lưới 2 hàng x 3 cột**: cột 1 nhìn trước, cột 2 nhìn sau, cột 3 nhìn ngang chếch (hàng trên và dưới có vẻ là nam/nữ: **mở ảnh ra xem kỹ rồi hãy chốt**, đừng đoán).
-- 10 loại (hậu tố tên file): `da` (da), `dong` (đồng), `sat` (sắt), `vang` (vàng), `xuong` (xương), `la` (lá), `lucbao` (lục bảo), `kimcuong` (kim cương), `osidan` (obsidian), `dungnham` (dung nham). Thứ tự đồ từ thô sơ đến xịn cần hỏi người dùng nếu cần.
-- **Kích thước không đồng đều:** hầu hết giáp 1264x843, nhưng `giap-la-nam.jpg` là 896x1200, còn `giap-dong-nu`, `giap-dungnham-nu`, `giap-kimcuong-nu`, `giap-osidan-nu` chỉ cao ~340-380 (đã cắt sát). Vị trí và cỡ giáp trong từng ảnh cũng khác nhau, nên **phải dò khung từng ảnh bằng code (tìm vùng không phải xanh) rồi tách 3 góc**, không hard-code toạ độ chung.
-- Có thể còn logo ngôi sao Gemini ở góc phải dưới một số ảnh (như lần làm atlas nhân vật): xoá đi.
-- 2 file rác 1 byte `assets/giap-nu/Huhu` và `assets/mu/Hiha` (người dùng tạo để có thư mục): xoá khi commit tới, kèm commit của việc này.
-
-### 2. Cảnh báo quan trọng của người dùng
-- **Ảnh giáp và mũ có kích cỡ hơi lệch so với đầu và thân hiện tại** (đầu/thân trong `nhan-vat.png`). Khi gắn vào sẽ thấy lệch tí, nên **phải chỉnh lại cho vừa** (tỉ lệ, vị trí neo vào cổ/vai/đầu theo từng góc nhìn, từng loại nếu cần).
-- Người dùng nói cụ thể: **làm sẵn "khuôn" (khung gắn) để chỉ cần ráp ảnh vào, đừng sửa code lại nhiều lần mỗi khi có giáp hoặc mũ mới.** Tức là:
-  - Dữ liệu theo từng món (JSON hoặc bảng trong `nhanvat.js`): tên, khung cắt 3 góc, điểm neo, tỉ lệ riêng, độ lệch nhỏ (`dx`, `dy`, `sc`). Thêm món mới = thêm 1 dòng dữ liệu, không đụng logic vẽ.
-  - Một hàm vẽ chung trong `NV.Rig`: giáp vẽ đè lên thân (không phải tay/chân), mũ vẽ đè lên đầu, theo cùng hướng 0/1/2 và cùng `face`, cùng nhún/nén/ngả như thân và đầu thật.
-  - Thân giáp cần che đúng thân và để lộ tay/chân; mũ che đầu (mũ trùm có thể che cả mặt/tóc, xem ảnh).
-  - Công cụ đóng gói atlas riêng (kiểu `tools/nv_dong_goi.py`): chạy 1 lệnh tạo atlas giáp/mũ + JSON khung, tái dùng được khi người dùng gửi thêm ảnh.
-- Giữ quy ước cũ: **mỗi bước người dùng duyệt trong game rồi mới sang bước sau**, không làm gộp. Gợi ý chia: (a) dựng khuôn + gắn 1 giáp + 1 mũ (ví dụ `da`) cho nam rồi nữ, chụp cho người dùng duyệt; (b) nhập hết 10 loại; (c) nút/menu đổi giáp, mũ trong `index.html` để thử.
-- Chưa duyệt: đầu mới, thân nhỏ, chân ngắn bước (xem các mục dưới). Nếu người dùng nói chân vẫn lệch thì chỉnh `STRIDE_PX`, `restX`, `tkX`.
-
-### 3. Mốc code hiện tại
-- Commit chân ngắn mới nhất: `f4c5429` (`STRIDE_PX` 46 -> 30, cho cả nam và nữ; đã đẩy). Người dùng nhận xét "hoàn hảo" nên coi như đã duyệt bước chân. Chưa kiểm tra chạy hướng sau, lăn, đỡ ở mức mới.
-- Phần chân dùng chung 2 giới nên không cần sửa riêng cho nữ.
+## ✅ KHUÔN TRANG BỊ (giáp + mũ): ĐÃ LÀM 06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME
+**Ý người dùng:** giáp = "thân", mũ = "đầu". Làm khuôn sẵn để sau này người chơi mặc đồ là THAY NGAY, không sửa code vẽ.
+- **Cơ chế (`nhanvat.js`, class `Rig`):** giáp THAY sprite thân, mũ THAY sprite đầu (ảnh mũ đã gồm cả mặt). Tay/chân/vai/cổ giữ nguyên. API: `rig.setTrangBi(img, cat, chinh)` (game.js gọi lúc tải), `rig.equip('giap'|'mu', 'da'|null)`, `rig.equipList(slot)`, `rig.equipNext(slot)` (đổi tuần tự để thử). Đổi giới (nam/nữ) thì đồ tự đổi theo vì tên khung có giới.
+- **Tự vừa khít:** ảnh trang bị được co/giãn cho vừa khung đầu/thân gốc (cùng giới, cùng góc nhìn) rồi vẽ qua đúng ma trận nén/xoay/nhún của thân/đầu, nên chạy/lăn/đỡ/thương/chết đều ăn theo. Hàm `fitEq`.
+- **Chỉnh tay từng món (không đụng code):** `assets/trang-bi/trang-bi-chinh.json`, khoá `"giap_da_nam_truoc": {"sc":1.0, "dx":0, "dy":0}` (sc = nhân tỉ lệ; dx/dy tính theo bề ngang/cao khung gốc). Hiện là `{}` vì chưa thấy món nào lệch rõ.
+- **Đóng gói:** `python3 tools/nv_trang_bi.py` (chạy ở gốc repo) đọc `assets/giap-nam|giap-nu/giap-<loai>-<nam|nu>.jpg` + `assets/mu/mu-<loai>.png`, tách nền xanh, thu 50%, ghi `assets/trang-bi/trang-bi.png` + `trang-bi-cat.json` (120 khung = 10 loại x 2 giới x 3 góc x 2 slot). **Thêm loại mới = bỏ ảnh đúng tên + chạy lại tool**; tool báo `!! CẦN XEM LẠI` nếu ảnh không tách đủ 3 góc. Mũ: hàng trên = nam, hàng dưới = nữ; cột = trước, sau, ngang. Giáp: trước, ngang, sau. Hướng nhìn ngang của ảnh trang bị trùng ảnh gốc nên không cần lật.
+- **Nút thử trong game:** nút `Giáp`, `Mũ` (cột phải, dưới nút Nam/Nữ) bấm để đổi tuần tự 10 loại rồi về trần; phím `H` = giáp, `M` = mũ. Số trên nút = thứ tự. Thứ tự thử là `EQ_ORDER` trong `nhanvat.js` (da, la, xuong, dong, sat, vang, lucbao, kimcuong, osidan, dungnham): **đoán theo tên, chưa hỏi người dùng thứ tự đồ thật**; loại mới ngoài danh sách tự nối cuối.
+- **Đã thử (Playwright):** bộ 1 (da), 2 (lá), 7 (theo thứ tự thử), nam + nữ, 3 hướng đứng yên: vừa, không lỗi console. CHƯA thử kỹ: chạy, lăn, đỡ, chết, nháy đỏ khi mặc đồ; 7 loại còn lại; giáp vai rộng (vai tay vẫn gắn theo thân gốc `SK1`/`SOCK`, có thể lệch lỗ tay áo nhìn ngang).
+- **Việc tiếp theo:** người dùng duyệt trong game; chỉnh `trang-bi-chinh.json` món nào lệch; nếu vai giáp lệch thì thêm điểm gắn vai theo món; sau đó mới nối với hệ thống đồ/kho thật (người chơi mặc đồ -> gọi `rig.equip`).
+- 2 file rác 1 byte `assets/giap-nu/Huhu` và `assets/mu/Hiha` (người dùng tạo để có thư mục): xoá khi tiện.
+- Ảnh gốc 20 giáp + 10 mũ vẫn nằm trong `assets/giap-*`, `assets/mu` (~16MB, game KHÔNG tải, chỉ tool dùng). Cân nhắc dời ra ngoài khi đẩy bản chạy thật.
 
 
 ## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): LÀM LẠI THEO HƯỚNG MODULAR (người dùng yêu cầu rõ trong chat)
