@@ -59,10 +59,10 @@
   // Ao (tâm x, tâm y, bán kính x, bán kính y) tính bằng ô so với tâm map
   // 6 ao nằm trong vòng đồng cỏ (r 54 -> 89 ô từ tâm), tránh 4 con đường (trục) và tường quảng trường
   const PONDS = [[62, 30, 9, 6], [30, 63, 7, 5], [-32, 62, 8, 5.5], [-64, -24, 8.5, 5.5], [-30, -64, 7, 5], [54, -44, 9, 6]];
-  // Bờ ngoài của đồng cỏ (vòng 2): ~84 ô từ tâm, uốn bằng nhiễu (81..87). Ngoài bờ là nước, chặn đi.
+  // Bờ ngoài của đồng cỏ (vòng 2): ~87 ô từ tâm, uốn bằng nhiễu (85..89), tức đi từ tường (38) ra bờ 47-51 ô. Ngoài bờ là nước, chặn đi.
   // Chỗ đó sau này là dải nước ranh giới + vùng rừng rậm (r 89 -> 124); chưa làm nên tạm là biển.
   const R_MEADOW = 89;
-  const shoreR = (tx, ty) => R_MEADOW - 5 + (vnoise(tx * 0.05 + 41, ty * 0.05 + 7) - 0.5) * 6;
+  const shoreR = (tx, ty) => R_MEADOW - 2 + (vnoise(tx * 0.05 + 41, ty * 0.05 + 7) - 0.5) * 4;
   // Đường ra khỏi 4 cổng uốn lượn dần khi đi xa tường (gần cổng vẫn thẳng); d = khoảng cách dọc trục
   const roadOff = (d, seed) => { const t = Math.min(1, Math.max(0, (d - HALF - 6) / 14)); return (vnoise(d * 0.06 + seed * 17, seed * 5) - 0.5) * 18 * t * t * (3 - 2 * t); };
   const roadDist = (tx, ty) => Math.min(Math.abs(ty) > HALF ? Math.abs(tx - roadOff(Math.abs(ty), 1)) : 1e9, Math.abs(tx) > HALF ? Math.abs(ty - roadOff(Math.abs(tx), 2)) : 1e9);
