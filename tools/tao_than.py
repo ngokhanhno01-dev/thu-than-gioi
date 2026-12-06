@@ -254,14 +254,9 @@ class Fig:
                 P['strides'] = [-4 * (1 - k), 4 * (1 - k)]
                 t = [(-18, -30, 1.0), (-8, -12, 1.0)][k]
                 P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
-        elif kind == 'death':                                             # 3 khung: giật ra sau -> ngả -> nằm (xoay làm ở frame())
+        elif kind == 'death':                                             # 3 khung: nghiêng ra sau -> sụp -> bẹp (co giãn làm ở frame()); tay buông thả, không kéo giãn cho khỏi nhọn
             k = i
-            P.update(lean=[-30, -12, 0][k], up=[4, 0, 0][k])
-            if v == 1:
-                P['arm'] = {'N': [(-22, -40, 1.0), (-30, -30, 1.0), (-34, -10, 1.0)][k]}; P['far'] = [(-12, -50, 1.0), (-22, -34, 1.0), (-26, -8, 1.0)][k]
-            else:
-                t = [(-20, -34, 1.0), (-26, -22, 1.0), (-30, -6, 1.0)][k]
-                P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
+            P.update(lean=[-14, -6, 0][k], up=[4, 2, 0][k])
         elif kind == 'roll':                                              # 4 khung: cuộn tròn, tay co sát người
             P.update(up=10, lifts=[10, 10])
             if v == 1:
@@ -321,13 +316,13 @@ class Fig:
                 sx, sy = sx * zz, sy * zz
                 M = np.float32([[sx, 0, self.cx * (1 - sx)], [0, sy, cy * (1 - sy)]])
             main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-        elif kind == 'death':                                             # ngã ra sau rồi nằm: xoay quanh giữa thân, đáy luôn chạm đất
-            h, w = main.shape[:2]; cy = self.y0 + self.H * 0.50
-            ang = [22, 62, 90][i]
-            M = cv2.getRotationMatrix2D((float(self.cx), float(cy)), ang, 1.0)
+        elif kind == 'death':                                             # kiểu người gấu: nghiêng nhẹ ra sau rồi SỤP THẤP, nằm bẹp tại chỗ (không xoay 90°)
+            h, w = main.shape[:2]; cx, gy = float(self.cx), float(self.ground)
+            ang = [8, 5, 3][i]; sy = [0.86, 0.60, 0.40][i]; sx = [1.03, 1.14, 1.26][i]
+            R = cv2.getRotationMatrix2D((cx, gy), ang, 1.0)               # nghiêng quanh bàn chân
+            S = np.float32([[sx, 0, cx * (1 - sx)], [0, sy, gy * (1 - sy)]])
+            M = (np.vstack([S, [0, 0, 1]]) @ np.vstack([R, [0, 0, 1]]))[:2].astype(np.float32)
             main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-            ys = np.where(main[..., 3] > 40)[0]
-            if len(ys): main = cv2.warpAffine(main, np.float32([[1, 0, 0], [0, 1, self.ground - 2 - ys.max()]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
         return self.to_img(main)
 
 
