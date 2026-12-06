@@ -317,6 +317,7 @@
   const putNoBlock = (sh, r, tx, ty, sc, shadow, flip) => D.push([sh, r, mid + tx * TILE, mid + ty * TILE, sc, shadow, !!flip]);
   const NOSHADOW = 0;
   // add: đặt 1 vật (tự biết tấm ảnh). o.f = lật ngang, o.sh = bóng, o.nb = không chặn đường
+  const RING_LUA_SC = 0.24;                                   // đống củi nằm trong vòng đá (vòng đá che đống củi, lửa vẽ riêng ở giữa lòng vòng)
   const add = (r, tx, ty, sc, o = {}) => (o.nb ? putNoBlock : put)(SHEET.get(r), r, tx, ty, sc, o.sh, o.f);
   // nhóm đồ lặt vặt (thùng, bình, hộp, cỏ khô, quặng...) mỗi nhóm khác nhau, cố định theo hạt giống
   const GOODS = [[R2.thungBinh, .55], [R2.binh, .5], [R2.hop1, .52], [R2.hop2, .5], [R2.co, .5], [R1.thung, .28], [R1.hop, .28], [R2.daDong, .5]];
@@ -375,7 +376,7 @@
   (function market() {
     add(R1.quan, 13, -31, 0.45); add(R2.ren1, 22.5, -31.5, 0.68, { f: true }); add(R1.quan, 31.5, -31, 0.45, { f: true });
     add(R2.giaDa, 10.8, -25, 0.65, { f: true }); add(R1.quan, 27.5, -24.3, 0.45, { f: true }); add(R2.giaTreo, 34.2, -24.6, 0.62);
-    add(R1.lua, 17.5, -21.4, 0.24, { sh: 0 }); add(R2.vongDa, 17.5, -21, 0.95, { sh: 0 });
+    add(R1.lua, 17.5, -21.4, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, 17.5, -21, 0.95, { sh: 0 });
     add(R1.ghe1, 13.2, -21.6, 0.25); add(R1.ghe2, 21.8, -20.6, 0.25, { f: true });
     add(R2.xeCo, 20.5, -14.3, 0.55); add(R2.xeGo, 26.3, -14.6, 0.55, { f: true });
     add(R1.quan, 14.2, -15.4, 0.42, { f: true }); add(R1.quan, 32.8, -15, 0.42);
@@ -887,11 +888,11 @@
   // Chỗ phát hiệu ứng trên từng vật, tính theo tỉ lệ khung vật (ox, oy từ góc trên trái), r = cỡ hiệu ứng so với tỉ lệ vật
   // fire: lửa; smoke: khói (dy = lệch dọc theo px/tỉ lệ vật, rise = độ bốc lên px/tỉ lệ vật, life = giây mỗi cụm khói)
   const EMIT = new Map([
-    [R1.duoc1, [{ k: 'fire', ox: 0.496, oy: 0.122, r: 0.62 }]],
-    [R1.duoc2, [{ k: 'fire', ox: 0.48, oy: 0.122, r: 0.62 }]],
+    [R1.duoc1, [{ k: 'fire', ox: 0.496, oy: 0.122, r: 0.62 }, { k: 'smoke', ox: 0.496, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
+    [R1.duoc2, [{ k: 'fire', ox: 0.48, oy: 0.122, r: 0.62 }, { k: 'smoke', ox: 0.48, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
     [R1.lua, [{ k: 'fire', ox: 0.495, oy: 0.405, r: 1.45 }, { k: 'smoke', ox: 0.495, oy: 0.405, dy: -285, r: 1.1, rise: 380, life: 3.2 }]],
-    [R2.lo1, [{ k: 'smoke', ox: 0.509, oy: 0.05, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.5, oy: 0.714, r: 0.30 }]],
-    [R2.lo2, [{ k: 'smoke', ox: 0.586, oy: 0.04, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.598, oy: 0.68, r: 0.30 }]],
+    [R2.lo1, [{ k: 'smoke', ox: 0.509, oy: 0.05, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.52, oy: 0.77, r: 0.23 }]],
+    [R2.lo2, [{ k: 'smoke', ox: 0.586, oy: 0.04, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.59, oy: 0.77, r: 0.23 }]],
     [R2.leu, [{ k: 'smoke', ox: 0.504, oy: 0.15, r: 0.30, rise: 110, life: 4.2 }]]
   ]);
   const fxObjs = [];                                          // vật hiệu ứng, nhập vào objs để xếp theo y cùng các vật khác
@@ -907,7 +908,7 @@
     const w = r[2] * sc, h = r[3] * sc, top = y - h;
     for (const e of em) {
       const ex = x + (flip ? -(e.ox - 0.5) : (e.ox - 0.5)) * w, ey = top + e.oy * h + (e.dy || 0) * sc;
-      if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 0.5); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
+      if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 3); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
     }
   }
   function buildFx(img) {
@@ -1437,7 +1438,9 @@
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
         objs.push({ img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd });
-        addEmitters(r, x, y, sc, fl);                       // lửa/khói trên đuốc, đống lửa, lò, lều
+        if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
+          addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
+        } else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
       for (const [ix, iy] of [[327, 292], [1212, 292], [468, 572], [1068, 572]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);

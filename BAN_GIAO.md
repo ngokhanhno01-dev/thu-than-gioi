@@ -21,6 +21,9 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ Sửa lửa quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- Lỗi người dùng báo: lửa đống củi trong vòng đá nằm lệch ra ngoài vòng; lò chưa thấy lửa. Nguyên nhân: lửa vẽ trước vật chứa nên bị che. Đã sửa z, đặt lửa giữa lòng vòng đá (riêng cho `RING_LUA_SC`), lửa đúng đáy hốc lò, thêm khói đuốc. Chi tiết ở `THIET_KE_MAP.md` mục 2c ("Sửa lỗi"). Đã chụp thử bằng Playwright (vòng đá, lò, đuốc), không lỗi console; chưa xem trên điện thoại.
+
 ## ✅ VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Dùng `assets/map/dong-co/vfx.png`. Code ở `game.js` mục "VFX đồng cỏ" (`MDB`, `updateMeadow`, `updateFauna`, `drawFauna`, `drawGust`); chi tiết hành vi và chỗ chỉnh số ở `THIET_KE_MAP.md` mục 2d. Chỉ chạy khi người chơi ở ngoài tường quảng trường.
 - Chim sẻ mổ đất/nhảy rồi bay đi khi người chơi lại gần; thỏ ngồi/nhảy, thấy người thì chạy; bướm bay lượn; gió quét ngang màn hình mỗi 14-28 giây.
