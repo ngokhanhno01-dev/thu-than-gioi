@@ -6,7 +6,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const src0 = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const marker = "addEventListener('resize'";
 if (!src0.includes(marker)) throw new Error('không thấy điểm chèn');
-const EXPORTS = ['blocked', 'SOL', 'D', 'TEDAN', 'TEDAN2', 'map', 'V', 'COLS', 'TILE', 'WORLD', 'mid', 'roadDist', 'shoreR', 'shoreR2', 'shoreR3', 'trailDist', 'trailDist2', 'swWet', 'POOLS', 'EYEB', 'HALF', 'DOCKS', 'onDock', 'FLATZ', 'RIVER_W', 'FORD_HALF', 'LAKE_T', 'lakeN', 'altar2Blocked', 'R7', 'TED2_SC', 'altar1Blocked', 'R5', 'TEDAN_SC', 'TEDAN3', 'OASES', 'oasisQ', 'shoreR4', 'trailDist3'];
+const EXPORTS = ['blocked', 'SOL', 'D', 'TEDAN', 'TEDAN2', 'map', 'V', 'COLS', 'TILE', 'WORLD', 'mid', 'roadDist', 'shoreR', 'shoreR2', 'shoreR3', 'trailDist', 'trailDist2', 'swWet', 'POOLS', 'EYEB', 'HALF', 'DOCKS', 'onDock', 'FLATZ', 'RIVER_W', 'FORD_HALF', 'LAKE_T', 'lakeN', 'altar2Blocked', 'R7', 'TED2_SC', 'altar1Blocked', 'R5', 'TEDAN_SC', 'R8', 'TEDAN3', 'OASES', 'oasisQ', 'shoreR4', 'trailDist3'];
 const inject = 'globalThis.__T = {' + EXPORTS.map(n => `get ${n}() { try { return ${n}; } catch (e) { return undefined; } }`).join(', ') + '};\n  ';
 const src = src0.replace(marker, inject + marker);
 const fake = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : fake(), set: () => true, apply: () => fake() });
