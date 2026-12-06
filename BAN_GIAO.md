@@ -19,6 +19,32 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## 🔜 VIỆC TIẾP THEO (ghi 06/12/2026, Claude trước hết quota nên Claude này soạn lại): GIÁP + MŨ + KHUÔN GẮN VÀO
+**Người dùng đã tự đẩy ảnh lên repo (commit `8a43455`, `67858a4`, nhánh `the-gioi-mo`). KHÔNG cần xin lại ảnh.** Việc của Claude sau là làm khuôn để gắn giáp và mũ vào nhân vật.
+
+### 1. Ảnh đã có trong repo (nền xanh lá #00FF00, cần tách nền như `tools/nv_key.py`)
+- `assets/giap-nam/giap-<loại>-nam.jpg` (10 ảnh, **đuôi .jpg**) và `assets/giap-nu/giap-<loại>-nu.jpg` (10 ảnh). Mỗi ảnh là **1 hàng 3 góc: nhìn trước, nhìn ngang, nhìn sau**.
+- `assets/mu/mu-<loại>.png` (10 ảnh, 1536x1024). Mỗi ảnh là **lưới 2 hàng x 3 cột**: cột 1 nhìn trước, cột 2 nhìn sau, cột 3 nhìn ngang chếch (hàng trên và dưới có vẻ là nam/nữ: **mở ảnh ra xem kỹ rồi hãy chốt**, đừng đoán).
+- 10 loại (hậu tố tên file): `da` (da), `dong` (đồng), `sat` (sắt), `vang` (vàng), `xuong` (xương), `la` (lá), `lucbao` (lục bảo), `kimcuong` (kim cương), `osidan` (obsidian), `dungnham` (dung nham). Thứ tự đồ từ thô sơ đến xịn cần hỏi người dùng nếu cần.
+- **Kích thước không đồng đều:** hầu hết giáp 1264x843, nhưng `giap-la-nam.jpg` là 896x1200, còn `giap-dong-nu`, `giap-dungnham-nu`, `giap-kimcuong-nu`, `giap-osidan-nu` chỉ cao ~340-380 (đã cắt sát). Vị trí và cỡ giáp trong từng ảnh cũng khác nhau, nên **phải dò khung từng ảnh bằng code (tìm vùng không phải xanh) rồi tách 3 góc**, không hard-code toạ độ chung.
+- Có thể còn logo ngôi sao Gemini ở góc phải dưới một số ảnh (như lần làm atlas nhân vật): xoá đi.
+- 2 file rác 1 byte `assets/giap-nu/Huhu` và `assets/mu/Hiha` (người dùng tạo để có thư mục): xoá khi commit tới, kèm commit của việc này.
+
+### 2. Cảnh báo quan trọng của người dùng
+- **Ảnh giáp và mũ có kích cỡ hơi lệch so với đầu và thân hiện tại** (đầu/thân trong `nhan-vat.png`). Khi gắn vào sẽ thấy lệch tí, nên **phải chỉnh lại cho vừa** (tỉ lệ, vị trí neo vào cổ/vai/đầu theo từng góc nhìn, từng loại nếu cần).
+- Người dùng nói cụ thể: **làm sẵn "khuôn" (khung gắn) để chỉ cần ráp ảnh vào, đừng sửa code lại nhiều lần mỗi khi có giáp hoặc mũ mới.** Tức là:
+  - Dữ liệu theo từng món (JSON hoặc bảng trong `nhanvat.js`): tên, khung cắt 3 góc, điểm neo, tỉ lệ riêng, độ lệch nhỏ (`dx`, `dy`, `sc`). Thêm món mới = thêm 1 dòng dữ liệu, không đụng logic vẽ.
+  - Một hàm vẽ chung trong `NV.Rig`: giáp vẽ đè lên thân (không phải tay/chân), mũ vẽ đè lên đầu, theo cùng hướng 0/1/2 và cùng `face`, cùng nhún/nén/ngả như thân và đầu thật.
+  - Thân giáp cần che đúng thân và để lộ tay/chân; mũ che đầu (mũ trùm có thể che cả mặt/tóc, xem ảnh).
+  - Công cụ đóng gói atlas riêng (kiểu `tools/nv_dong_goi.py`): chạy 1 lệnh tạo atlas giáp/mũ + JSON khung, tái dùng được khi người dùng gửi thêm ảnh.
+- Giữ quy ước cũ: **mỗi bước người dùng duyệt trong game rồi mới sang bước sau**, không làm gộp. Gợi ý chia: (a) dựng khuôn + gắn 1 giáp + 1 mũ (ví dụ `da`) cho nam rồi nữ, chụp cho người dùng duyệt; (b) nhập hết 10 loại; (c) nút/menu đổi giáp, mũ trong `index.html` để thử.
+- Chưa duyệt: đầu mới, thân nhỏ, chân ngắn bước (xem các mục dưới). Nếu người dùng nói chân vẫn lệch thì chỉnh `STRIDE_PX`, `restX`, `tkX`.
+
+### 3. Mốc code hiện tại
+- Commit chân ngắn mới nhất: `f4c5429` (`STRIDE_PX` 46 -> 30, cho cả nam và nữ; đã đẩy). Người dùng nhận xét "hoàn hảo" nên coi như đã duyệt bước chân. Chưa kiểm tra chạy hướng sau, lăn, đỡ ở mức mới.
+- Phần chân dùng chung 2 giới nên không cần sửa riêng cho nữ.
+
+
 ## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): LÀM LẠI THEO HƯỚNG MODULAR (người dùng yêu cầu rõ trong chat)
 Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu nam/nữ, Thân nam/nữ không tay, Tay trần, Chân trần), yêu cầu ghép bằng code và diễn hoạt bằng lò xo/easing (không cứng như cắt giấy). Lần này hướng ghép modular là THEO Ý NGƯỜI DÙNG (khác ghi chú cũ "bỏ hướng ghép").
 - **Atlas:** `assets/nhan-vat/nhan-vat.png` + `nhan-vat-cat.json` (tên bộ phận -> [x,y,w,h]), đã tách nền xanh, khử viền xanh, xoá logo ngôi sao Gemini. Tạo bằng `tools/nv_key.py`, `nv_cat.py`, `nv_dong_goi.py` (cần ảnh gốc người dùng gửi). Tay/chân dùng hàng 1 của ảnh (hàng 2 giống hệt). Chưa dùng cột 4 (góc 3/4) của tay/chân.
