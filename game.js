@@ -1271,7 +1271,7 @@
   })();
 
   // ===== NÚI TUYẾT (vùng 6, r 194 -> 229): vật rải (bước 2, 07/12/2026) =====
-  const ARENA4_R = 8.8;
+  const ARENA4_R = 8.8, SNOW_CRY = [];                                 // SNOW_CRY: vị trí pha lê băng [x, y, rộng, cao] để rải tia lấp lánh (VFX)
   (function snow() {
     const R = k => hash(k, 947), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
@@ -1306,6 +1306,7 @@
     const drop = (r, x, y, sc, flip, rad, sh0) => {
       if (!gFree(x, y, rad)) return false;
       D.push([10, r, x, y, sc, sh0 ? NOSHADOW : undefined, flip]);
+      if (r === R10.phaLeLon || r === R10.phaLe1 || r === R10.phaLe2 || r === R10.phaLe3 || r === R10.phaLeCum) SNOW_CRY.push([x, y, r[2] * sc, r[3] * sc]);
       gAdd(x, y, rad);
       const f = FP.get(r); if (f) solid(r, x, y, sc, f);
       return true;
@@ -1843,6 +1844,24 @@
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
     }
+    if (e.k === 'icirc') {                                     // sàn bông tuyết tế đàn núi tuyết: quầng sáng xanh băng nhấp nháy + tia lấp lánh + hạt tuyết bay lên (ánh sáng cộng)
+      const pu = 0.5 + 0.5 * Math.sin(t * 1.5 + e.ph * 6);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.20 + 0.12 * pu;
+      ctx.drawImage(icGlow, e.x - e.rx * 1.7, e.y - e.ry * 1.9, e.rx * 3.4, e.ry * 3.8);
+      for (let i = 0; i < 5; i++) {
+        const u = t / 1.9 + e.ph + i / 5, cyc = Math.floor(u), tt = u - cyc, hs = hash(cyc * 5 + i, e.sd);
+        const an = hash(cyc * 5 + i, e.sd + 1) * 6.283, rr = Math.sqrt(hash(cyc * 5 + i, e.sd + 2));
+        const f = SN.sp[Math.min(5, Math.floor(tt * 6))], s = 0.16 + 0.12 * hs;
+        ctx.globalAlpha = 0.9; ctx.drawImage(snSheet, f[0], f[1], f[2], f[3], e.x + Math.cos(an) * rr * e.rx * 0.85 - f[2] * s / 2, e.y + Math.sin(an) * rr * e.ry * 0.85 - tt * 12 - f[3] * s / 2, f[2] * s, f[3] * s);
+      }
+      for (let i = 0; i < 7; i++) {
+        const u = t / 3.2 + e.ph + i / 7, cyc = Math.floor(u), tt = u - cyc, hs = hash(cyc * 7 + i, e.sd + 5);
+        const an = hash(cyc * 7 + i, e.sd + 6) * 6.283, rr = Math.sqrt(hash(cyc * 7 + i, e.sd + 7));
+        const px = e.x + Math.cos(an) * rr * e.rx * 0.9 + Math.sin(tt * 5 + hs * 9) * 4, py = e.y + Math.sin(an) * rr * e.ry * 0.9 - tt * 60, sz = hs > 0.6 ? 3 : 2;
+        ctx.globalAlpha = Math.sin(Math.PI * tt) * 0.9; ctx.fillStyle = hs > 0.4 ? 'rgb(215,240,255)' : 'rgb(150,210,255)'; ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
+    }
     if (e.k === 'mote') {                                      // bào tử xanh xoáy ở cửa hang tế đàn (ánh sáng cộng)
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 2; i++) {
@@ -1977,7 +1996,7 @@
   }
   function updateFx(dt) {
     for (let i = auras.length - 1; i >= 0; i--) { auras[i].age += dt; if (auras[i].age >= AURA_T) auras.splice(i, 1); }
-    updateDove(dt); updateMeadow(dt); updateJungle(dt); updateSwamp(dt); updateDesert(dt);
+    updateDove(dt); updateMeadow(dt); updateJungle(dt); updateSwamp(dt); updateDesert(dt); updateSnowFx(dt);
   }
 
   // ===== VFX rừng rậm (map/rung-ram/vfx.png, nền hồng): hàng 1 đom đóm (6 khung chớp sáng), 2 lá rụng, 3 bào tử xanh xoáy, 4 bụi mắt đỏ =====
@@ -2147,6 +2166,100 @@
       ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgb(60,35,15)'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2, f[2] * s * 0.42, f[2] * s * 0.1, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = a; ctx.save(); ctx.translate(e.x, e.y); if (e.face < 0) ctx.scale(-1, 1);
       ctx.drawImage(dsSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
+    }
+  }
+  // ===== VFX núi tuyết (map/nui-tuyet/vfx.png, nền hồng, 6 khung/hàng; khung đo bằng bbox từng ô 256 px 07/12/2026, CHƯA xem trong game) =====
+  // Hàng 0 lốc tuyết (0-1 hình thành, 2-4 xoáy to, 5 tan), hàng 1 bông tuyết (0-4 năm kiểu bông, 5 tan thành hạt), hàng 2 tia lấp lánh (6 khung sáng dần rồi tắt), hàng 3 sương băng (6 khung: cụm bọt -> mây -> tan).
+  // Chỉ chạy khi người chơi ở núi tuyết (r > R_DESERT + 1): bông tuyết rơi nghiêng theo gió khắp màn hình, lốc tuyết thỉnh thoảng nổi lên rồi tan, sương băng trôi ngang, tia lấp lánh nhấp nháy trên pha lê băng trong màn hình.
+  // Sàn bông tuyết 4 tế đàn luôn có quầng sáng xanh băng nhấp nháy + lấp lánh + hạt tuyết bay lên (fx 'icirc' trong drawFx, gắn ở `a.circle` của TEDAN4).
+  const SN = {
+    sw: [[67, 99, 127, 112], [291, 74, 170, 147], [522, 50, 214, 194], [774, 28, 248, 221], [1053, 52, 213, 190], [1325, 53, 167, 184]],
+    fl: [[51, 307, 84, 96], [298, 330, 145, 116], [576, 346, 108, 113], [831, 358, 135, 113], [1107, 375, 109, 100], [1364, 381, 109, 94]],
+    sp: [[119, 608, 23, 23], [335, 586, 84, 81], [574, 562, 123, 129], [809, 531, 183, 191], [1107, 579, 106, 99], [1404, 608, 27, 29]],
+    mi: [[72, 816, 98, 78], [291, 797, 181, 127], [533, 788, 204, 139], [797, 766, 218, 172], [1068, 785, 192, 145], [1349, 795, 146, 139]]
+  };
+  const SW_S = 0.55, FL_S = 0.24, SP_S = 0.34, MI_S = 0.6, SN_WIND = [1, 0.12], FL_N = 30;
+  let snSheet = null, icGlow = null;
+  const snfx = []; const snT = { sw: 5, sp: 0, mi: 2 }; let snInit = false;
+  function buildSn(img) {
+    snSheet = keyOut(img, [0.95, 0.99], false);
+    icGlow = document.createElement('canvas'); icGlow.width = icGlow.height = 128;                       // quầng sáng xanh băng quanh bông tuyết tế đàn
+    const g = icGlow.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(150,220,255,0.75)'); gr.addColorStop(0.45, 'rgba(90,170,255,0.28)'); gr.addColorStop(1, 'rgba(70,140,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  const inSnowZone = () => { const d = Math.hypot(pl.x - mid, pl.y - mid); return d > (R_DESERT + 1) * TILE && d < (R_SNOW + 3) * TILE; };
+  const snOK = (x, y) => { const d = Math.hypot(x - mid, y - mid) / TILE; return d > R_DESERT + 5 && d < R_SNOW - 3 && !blocked(x, y); };
+  function spawnSnow(k, x, y) {                                // k: 'sw' lốc tuyết, 'fl' bông tuyết, 'sp' lấp lánh, 'mi' sương băng (cũng dùng để kiểm thử: window.__g.spawnSnow)
+    const e = { k, x, y, age: 0, a: 0, out: false, ph: Math.random(), s: 0.9 + Math.random() * 0.25 };
+    if (k === 'sw') { e.L = 5.5 + Math.random() * 2.5; e.vx = 14 + Math.random() * 10; }
+    else if (k === 'fl') { e.fr = Math.floor(Math.random() * 5); e.vy = 52 + Math.random() * 46; e.sway = 10 + Math.random() * 14; e.life = 20; e.air = true; e.s = 0.7 + Math.random() * 0.6; }
+    else if (k === 'sp') { e.life = 0.7 + Math.random() * 0.4; e.air = true; e.a = 1; e.s = 0.7 + Math.random() * 0.6; }
+    else if (k === 'mi') { e.life = 5 + Math.random() * 2; e.vx = 30 + Math.random() * 20; e.air = true; e.a = 1; }
+    snfx.push(e); return e;
+  }
+  function updateSnowFx(dt) {
+    const inS = inSnowZone(), vw = W / cam.zoom, vh = H / cam.zoom;
+    if (!inS) snInit = false;
+    for (let i = snfx.length - 1; i >= 0; i--) {
+      const e = snfx[i]; e.age += dt;
+      if (e.k === 'sp') { if (e.age > e.life || !inS) snfx.splice(i, 1); continue; }
+      if (e.k === 'mi') { e.x += e.vx * dt; if (e.age > e.life || !inS) snfx.splice(i, 1); continue; }
+      if (e.k === 'fl') {
+        e.x += (SN_WIND[0] * 18 + Math.sin(e.age * 1.3 + e.ph * 6) * e.sway) * dt; e.y += e.vy * dt;
+        if (!inS || e.y > cam.y + vh * 0.62 || e.age > e.life || Math.abs(e.x - cam.x) > vw * 0.75) e.out = true;
+        e.a = Math.min(1, Math.max(0, e.a + (e.out ? -2 : 1.4) * dt));
+        if (e.out && e.a <= 0) snfx.splice(i, 1);
+        continue;
+      }
+      if (e.k === 'sw') {
+        e.x += e.vx * SN_WIND[0] * dt; e.y += e.vx * SN_WIND[1] * dt * 0.5;
+        if (!inS || Math.abs(e.x - cam.x) > vw * 0.95 + 200 || Math.abs(e.y - cam.y) > vh * 0.95 + 200) e.out = true;
+        if (e.age > e.L) e.out = true;
+        if (e.out && e.age > e.L + 0.5) snfx.splice(i, 1);
+      }
+    }
+    for (const k in snT) snT[k] -= dt;
+    if (!inS) return;
+    const cnt = k => snfx.reduce((m, e) => m + (e.k === k && !e.out ? 1 : 0), 0);
+    let nf = cnt('fl');
+    if (!snInit) { snInit = true; for (; nf < FL_N; nf++) { const e = spawnSnow('fl', cam.x + (Math.random() - 0.5) * vw * 1.1, cam.y + (Math.random() - 0.6) * vh * 1.1); e.a = 0.6; } }   // vào núi tuyết: tuyết đã rơi sẵn khắp màn hình
+    for (let n = 0; n < 2 && nf < FL_N; n++, nf++) spawnSnow('fl', cam.x + (Math.random() - 0.5) * vw * 1.1, cam.y - vh * 0.55 - Math.random() * 40);
+    const pick = (fx, fy, minD, tries = 14) => {
+      for (let n = 0; n < tries; n++) {
+        const x = cam.x + fx(vw), y = cam.y + fy(vh);
+        if (snOK(x, y) && Math.hypot(x - pl.x, y - pl.y) >= minD) return [x, y];
+      }
+      return null;
+    };
+    if (snT.sw <= 0) { snT.sw = 16 + Math.random() * 14; if (cnt('sw') < 1) { const p = pick(w => (Math.random() - 0.5) * w * 0.9, h => (Math.random() - 0.5) * h * 0.8, 220); if (p) spawnSnow('sw', p[0], p[1]); } }
+    if (snT.mi <= 0) { snT.mi = 4 + Math.random() * 4; if (cnt('mi') < 3) { const e = spawnSnow('mi', cam.x - vw * 0.6, cam.y + (Math.random() - 0.3) * vh * 0.7); e.s = 0.9 + Math.random() * 0.5; } }
+    if (snT.sp <= 0) {
+      snT.sp = 0.18 + Math.random() * 0.3;
+      if (cnt('sp') < 12) {
+        const vis = SNOW_CRY.filter(c => Math.abs(c[0] - cam.x) < vw * 0.55 && Math.abs(c[1] - 0.5 * c[3] - cam.y) < vh * 0.55);
+        if (vis.length) { const c = vis[Math.floor(Math.random() * vis.length)]; spawnSnow('sp', c[0] + (Math.random() - 0.5) * c[2] * 0.55, c[1] - c[3] * (0.25 + Math.random() * 0.6)); }
+        else { const p = pick(w => (Math.random() - 0.5) * w, h => (Math.random() - 0.5) * h, 0); if (p) { const e = spawnSnow('sp', p[0], p[1]); e.s *= 0.6; } }   // không có pha lê trong màn hình: lấp lánh nhỏ trên tuyết
+      }
+    }
+  }
+  function drawSnfx(e) {
+    if (e.k === 'fl') {                                         // bông tuyết rơi: lắc nhẹ, mờ hai đầu
+      const f = SN.fl[e.fr], s = FL_S * e.s;
+      ctx.globalAlpha = e.a * 0.9; ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(Math.sin(e.age * 1.1 + e.ph * 6) * 0.5);
+      ctx.drawImage(snSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
+    } else if (e.k === 'sw') {                                  // lốc tuyết: hình thành (0,1) -> xoáy (2,3,4,3) -> tan (5, 0); neo giữa đáy
+      const age = e.age, L = e.L, fi = age < 0.4 ? 0 : age < 0.8 ? 1 : age < L - 0.9 ? [2, 3, 4, 3][Math.floor(age * 7) % 4] : age < L - 0.4 ? 5 : 0;
+      const f = SN.sw[fi], s = SW_S * e.s, al = Math.min(1, age / 0.4) * Math.min(1, Math.max(0, (L + 0.5 - age) / 0.5));
+      ctx.globalAlpha = al * 0.88; ctx.drawImage(snSheet, f[0], f[1], f[2], f[3], e.x + Math.sin(age * 2.1 + e.ph * 6) * 5 - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s); ctx.globalAlpha = 1;
+    } else if (e.k === 'sp') {                                  // tia lấp lánh: 6 khung theo tuổi, ánh sáng cộng
+      const u = Math.min(1, e.age / e.life), f = SN.sp[Math.min(5, Math.floor(u * 6))], s = SP_S * e.s;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.95;
+      ctx.drawImage(snSheet, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s / 2, f[2] * s, f[3] * s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    } else if (e.k === 'mi') {                                  // sương băng trôi ngang (6 khung theo tuổi), mờ hai đầu
+      const u = Math.min(1, e.age / e.life), f = SN.mi[Math.min(5, Math.floor(u * 6))], s = MI_S * e.s;
+      ctx.globalAlpha = Math.sin(Math.PI * u) * 0.5;
+      ctx.drawImage(snSheet, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s); ctx.globalAlpha = 1;
     }
   }
   const FF_S = 0.30, LEAF_S = 0.30, EYE_S = 0.50;
@@ -2528,6 +2641,7 @@
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
     for (const e of sfx) dyn.push({ z: 1e9 - 2, f: () => drawSfx(e) });   // chuồn chuồn trong đầm lầy: vẽ trên mọi vật
     for (const e of dfx) dyn.push({ z: e.air ? 1e9 - 3 : e.y, f: () => drawDfx(e) });   // sa mạc: cỏ lăn, lốc cát, bọ cạp xếp theo y; bụi cát bay vẽ trên mọi vật
+    for (const e of snfx) dyn.push({ z: e.k === 'sw' ? e.y : 1e9 - 3, f: () => drawSnfx(e) });   // núi tuyết: lốc tuyết xếp theo y; bông tuyết, lấp lánh, sương băng vẽ trên mọi vật
     for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
     dyn.sort((a, b) => a.z - b.z);
@@ -2620,10 +2734,10 @@
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
-               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted]) => {
+               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx);
+      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
@@ -2677,6 +2791,7 @@
       }
       for (const a of TEDAN2) fxObjs.push({ fx: { k: 'swp', x: a.caul.x, y: a.caul.y, rx: R7.tedan[2] * TED2_SC * 0.09, ry: R7.tedan[3] * TED2_SC * 0.03, kind: 2, n: 3, gas: true, gs: 1.1, s: 0.30, ph: a.id * 0.31, sd: a.id * 17 }, x: a.caul.x, y: a.y + 2, z: a.y + 2, w: 360, h: R7.tedan[3] * TED2_SC + 160 });   // vạc độc: bong bóng tím/xanh + khí
       for (const a of TEDAN3) { const c = a.circle; fxObjs.push({ fx: { k: 'circ', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 }); }   // vòng ma pháp 4 tế đàn sa mạc: quầng sáng đỏ vàng + tàn lửa (z = mép dưới vòng: vẽ sau các dải tế đàn chứa vòng)
+      for (const a of TEDAN4) { const c = a.circle; fxObjs.push({ fx: { k: 'icirc', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 }); }   // sàn bông tuyết 4 tế đàn núi tuyết: quầng sáng xanh băng + lấp lánh + hạt tuyết (z = mép dưới sàn: vẽ sau các dải tế đàn chứa sàn)
       for (const [x, y, ph] of EYEB) fxObjs.push({ fx: { k: 'eyes', x, y, s: EYE_S, ph }, x, y, w: 110, h: 90 });                                                                       // bụi mắt đỏ
       objs.push(...fxObjs);
       objs.push(...buildWalls(sheets[2]));
@@ -2687,7 +2802,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
