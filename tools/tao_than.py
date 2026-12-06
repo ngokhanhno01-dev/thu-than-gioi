@@ -2,7 +2,7 @@
 Vào : goc-than.png = 2 hàng (trên NAM, dưới NỮ) x 4 hướng: trước(nhìn xuống), nghiêng phải, sau(nhìn lên), chéo 3/4 (không dùng).
 Ra  : assets/nhan-vat/than-nam.png, than-nu.png  (lưới 8 cột x 21 hàng, ô 128x144, neo giữa thân x=64, đáy chân y=140)
       21 hàng = 3 hướng (0 xuống, 1 ngang, 2 lên) x 7 hành động (idle 2, run 8, atk 3, guard 2, hurt 2, death 3, roll 4 khung).
-      Hiện đã vẽ thật idle, run, atk, guard, roll; hurt/death tạm lặp khung idle.
+      Đã vẽ thật idle, run, atk, guard, hurt, death, roll.
       assets/nhan-vat/mau-luoi.png (khuôn trống đánh số ô cho mọi lớp tóc/đồ sau này).
 Cỡ  : người đứng cao 104 px trong ô, game vẽ ở tỉ lệ 0,5 => cao 52 px thế giới.
 Chuyển động chạy nước rút làm bằng MỘT phép biến dạng mềm (cv2.remap) trên cả hình: nhún thân, nhấc chân, bước dài, nghiêng người,
@@ -18,7 +18,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'nh
 CW, CH, AX, AY, COLS = 128, 144, 64, 140, 8
 H_CHAR = 104
 ACTIONS = [('idle', 2), ('run', 8), ('atk', 3), ('guard', 2), ('hurt', 2), ('death', 3), ('roll', 4)]
-REAL_ACTS = ['run', 'atk', 'guard', 'roll']    # hành động đã vẽ thật (còn lại tạm lặp khung idle)
+REAL_ACTS = ['run', 'atk', 'guard', 'hurt', 'death', 'roll']    # hành động đã vẽ thật (còn lại tạm lặp khung idle)
 DIRS = ['xuong', 'ngang', 'len']             # thứ tự hàng; nguồn: cột 0, 1, 2 của goc-than.png
 # Biên độ (px ảnh gốc ~300 cao). Chạy nước rút: nhún mạnh, nhấc chân cao, bước dài, người chúi tới.
 AMP = dict(BOB=18, LIFT=15, LIFT_FB=22, BOB_FB=22, STRIDE=46, LEAN=16, SWAY=8, ARM_Y=26, ARM_X=32, ARM_UP=10, IDLE_BOB=4)
@@ -241,6 +241,24 @@ class Fig:
                 else:                                                     # nhìn từ sau: tay ở phía trước nên chỉ thấy khuỷu nhô lên hai bên
                     t = [(14, -28, 0.9), (24, -44, 0.85)][k]
                     P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
+        elif kind == 'hurt':                                              # 2 khung: giật người ra sau, tay vung lên -> loạng choạng thu về
+            k = i
+            P.update(lean=[-58, -22][k], up=[10, 4][k], z=[-0.05, -0.015][k])
+            if v == 1:
+                P['strides'] = [[-10, -4][k], 0]; P['back'] = (0, [10, 4][k])
+                P['arm'] = {'N': [(-26, -30, 1.0), (-10, -12, 1.0)][k]}; P['far'] = [(-18, -38, 1.0), (-6, -16, 1.0)][k]
+            else:
+                P['strides'] = [-4 * (1 - k), 4 * (1 - k)]
+                t = [(-18, -30, 1.0), (-8, -12, 1.0)][k]
+                P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
+        elif kind == 'death':                                             # 3 khung: giật ra sau -> ngả -> nằm (xoay làm ở frame())
+            k = i
+            P.update(lean=[-30, -12, 0][k], up=[4, 0, 0][k])
+            if v == 1:
+                P['arm'] = {'N': [(-22, -40, 1.0), (-30, -30, 1.0), (-34, -10, 1.0)][k]}; P['far'] = [(-12, -50, 1.0), (-22, -34, 1.0), (-26, -8, 1.0)][k]
+            else:
+                t = [(-20, -34, 1.0), (-26, -22, 1.0), (-30, -6, 1.0)][k]
+                P['arm'] = {'L': t, 'R': (-t[0], t[1], t[2])}
         elif kind == 'roll':                                              # 4 khung: cuộn tròn, tay co sát người
             P.update(up=10, lifts=[10, 10])
             if v == 1:
@@ -295,6 +313,13 @@ class Fig:
                 sx, sy = sx * zz, sy * zz
                 M = np.float32([[sx, 0, self.cx * (1 - sx)], [0, sy, cy * (1 - sy)]])
             main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        elif kind == 'death':                                             # ngã ra sau rồi nằm: xoay quanh giữa thân, đáy luôn chạm đất
+            h, w = main.shape[:2]; cy = self.y0 + self.H * 0.50
+            ang = [22, 62, 90][i]
+            M = cv2.getRotationMatrix2D((float(self.cx), float(cy)), ang, 1.0)
+            main = cv2.warpAffine(main, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            ys = np.where(main[..., 3] > 40)[0]
+            if len(ys): main = cv2.warpAffine(main, np.float32([[1, 0, 0], [0, 1, self.ground - 2 - ys.max()]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
         return self.to_img(main)
 
 
