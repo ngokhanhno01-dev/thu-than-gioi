@@ -509,15 +509,15 @@
   };
   const R7 = { tedan: [16, 15, 1504, 990] };      // map/dam-lay/tedan.png: TẾ ĐÀN ĐẦM LẦY = nền tròn có vạc độc, 3 cột tô-tem, xương, nấm khổng lồ (chỗ spawn boss, 4 cái)
   const R9 = { tedan: [11, 10, 1513, 1000] };     // map/sa-mac/tedan.png: TẾ ĐÀN SA MẠC = sọ + sừng + xương sườn khổng lồ, vòng ma pháp đỏ, 5 bia chữ, bậc thang phía Nam (chỗ spawn boss, 4 cái)
-  const R10 = { // map/nui-tuyet/vat.png (núi tuyết, 28 vật, đo bằng tách vùng liền nhau 07/12/2026)
+  const R10 = { // map/nui-tuyet/vat-gon.png (núi tuyết, 28 vật, đóng gói lại từ vat.png cho khung cắt không dính vật bên cạnh, 07/12/2026)
     // thông tuyết (3), cây trụi (2), pha lê băng lớn
-    thong1: [13, 9, 319, 419], thong2: [342, 17, 255, 413], thong3: [606, 21, 231, 406], cayTrui1: [823, 23, 265, 408], cayTrui2: [1086, 26, 284, 403], phaLeLon: [1342, 85, 181, 341],
+    thong1: [10, 10, 319, 419], thong2: [339, 10, 255, 413], thong3: [604, 10, 231, 406], cayTrui1: [845, 10, 265, 408], cayTrui2: [1120, 10, 284, 403], phaLeLon: [10, 439, 181, 341],
     // bụi tuyết, pha lê, đá phủ tuyết, bụi quả đỏ
-    buiTuyet1: [594, 441, 188, 163], phaLe1: [1011, 441, 167, 166], daTo: [13, 446, 226, 161], phaLe2: [1194, 447, 130, 156], buiQua: [1340, 447, 183, 156], daVua: [400, 466, 183, 137], buiTuyet2: [796, 467, 200, 136], daNho: [257, 506, 131, 95],
+    buiTuyet1: [201, 439, 188, 163], phaLe1: [399, 439, 167, 166], daTo: [576, 439, 226, 161], phaLe2: [812, 439, 130, 156], buiQua: [952, 439, 183, 156], daVua: [1145, 439, 183, 137], buiTuyet2: [10, 790, 200, 136], daNho: [220, 790, 131, 95],
     // biển chỉ đường, pha lê, khúc gỗ, đống tuyết
-    bien3: [456, 616, 154, 183], phaLe3: [1348, 616, 177, 176], bien2: [633, 626, 125, 162], gocLon: [758, 641, 320, 154], goc2: [1094, 652, 245, 138], dongTuyet1: [13, 654, 241, 117], dongTuyet2: [263, 679, 197, 86],
+    bien3: [361, 790, 154, 183], phaLe3: [525, 790, 177, 176], bien2: [712, 790, 125, 162], gocLon: [847, 790, 320, 154], goc2: [1177, 790, 245, 138], dongTuyet1: [10, 983, 241, 117], dongTuyet2: [261, 983, 197, 86],
     // cỏ băng, cụm pha lê, bụi lớn, cành trụi, tháp đá, đá lớn
-    coBang1: [284, 800, 204, 195], phaLeCum: [687, 801, 205, 192], buiLon: [13, 807, 265, 188], canhTrui: [501, 811, 174, 184], thapDa: [1361, 812, 162, 181], coBang2: [900, 813, 205, 179], daLon: [1114, 827, 238, 169]
+    coBang1: [468, 983, 204, 195], phaLeCum: [682, 983, 205, 192], buiLon: [897, 983, 265, 188], canhTrui: [1172, 983, 174, 184], thapDa: [1356, 983, 162, 181], coBang2: [10, 1188, 205, 179], daLon: [225, 1188, 238, 169]
   };
   const EYEB = [];                                // vị trí bụi mắt đỏ (hiệu ứng, dựng lúc nạp ảnh)
 
@@ -2583,7 +2583,7 @@
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
-               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat.png')])
+               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png')])
     .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx);
