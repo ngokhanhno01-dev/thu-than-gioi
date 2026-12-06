@@ -1,4 +1,4 @@
-# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026
+# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026 (đã thêm VFX quảng trường + bộ vật đồng cỏ mới)
 
 File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, trạng thái công việc ở `BAN_GIAO.md`.
 
@@ -6,6 +6,8 @@ File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, tr�
 - **Map 200x200 ô** (`COLS` trong `game.js`), mỗi ô 64 px => 12.800 x 12.800 px. Chỉ nâng vừa đủ làm đồng cỏ; khi làm vùng mới thì nâng tiếp.
 - **Quảng trường** 76x76 ô trong tường bao (tâm map), 4 cổng Bắc/Nam/Đông/Tây, bục trung tâm có bãi cát + cầu thang Nam (spawn giữa bãi cát), 4 khu (chợ ĐB, lò rèn TB, dân cư TN, công cộng ĐN), 4 NPC đứng yên.
 - **Đồng cỏ (vùng 1)** bao quanh tường, rộng ~60 ô mỗi phía: đường đất uốn lượn từ 4 cổng, 6 cái ao (`PONDS`), rừng nhỏ, bụi, đồng hoa, nấm, cụm đá, lau sậy, vài tàn tích xa làng.
+- **Bộ vật đồng cỏ mới (06/12/2026):** ảnh `assets/map/dong-co/vat.png` đã thay bộ cũ (44 vật: 4 cây, 3 bụi, hoa 5 màu + oải hương + hoa huệ, bụi quả, bụi hoa, đá/đá rêu, cỏ, rào, cổng vòm đèn lồng, biển chỉ đường, rơm, giếng, chuồng, 2 xe, thùng, gốc cây có nấm, nấm). Không còn: cây khô, lau sậy, khúc gỗ, cành, xương, tàn tích (đã bỏ khỏi code). Quanh ao giờ là cỏ cao + oải hương + hoa huệ. Điểm nhấn hiếm xa làng là 3 kiểu dân dã: giếng làng, trại xe rơm, cổng vòm + biển chỉ đường.
+- **VFX quảng trường (06/12/2026):** lửa + quầng sáng trên đuốc (đường chính + quanh bục) và 4 chậu lửa trên bục, đống lửa (kèm khói), miệng lò rèn (lửa nhỏ) + khói ống khói, khói trên đỉnh lều; hào quang khi nhân vật xuất hiện; bồ câu thỉnh thoảng bay xuống. Chi tiết ở mục 3 bên dưới.
 - Chưa có: thú, ranh giới giữa các vùng, vùng 2 trở đi.
 
 ## 2. Cách map được dựng (để làm vùng mới không phải đoán)
@@ -17,7 +19,8 @@ File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, tr�
 | Ao | Danh sách `PONDS` (tâm x, tâm y, bán kính x, y; đơn vị ô so với tâm). Nền nước + bờ đất; mặt nước chặn đường (`pondQ`). | `PONDS`, `blocked` |
 | Vật | Khung cắt từng vật trong tấm ảnh (`R1`, `R2`, `R3`), đặt bằng `add(...)`/`drop(...)`, xếp theo y (vật phía nam che vật phía bắc), có thể lật ngang. | mục "Bố cục thế giới", `meadow()` |
 | Va chạm | Mỗi vật có "chân" (`FP`: bề ngang, độ sâu, hình elip/chữ nhật/vòm). `blocked(x, y)` kiểm tra tường, bục, chân vật, mặt ao. Đi từng đoạn 10 px nên lăn nhanh không xuyên. | `FP`, `SOL`, `blocked`, `tryMove` |
-| Rải vật tự động | Theo mật độ nhiễu (rừng, đồng hoa, cụm đá), cố định theo hạt giống, dùng lưới không gian để vật không đè nhau. | `meadow()` |
+| Rải vật tự động | Theo mật độ nhiễu (rừng, đồng hoa, cụm đá), cố định theo hạt giống, dùng lưới không gian để vật không đè nhau. Chọn vật có trọng số bằng `wp(list, u)`, mỗi phần tử `[khung, tỉ lệ, bán kính chiếm chỗ, trọng số, không bóng?]`. | `meadow()` |
+| VFX | Ảnh `vfx.png` (nền hồng, 4 hàng x 6 khung). Lửa/khói gắn vào vật qua bảng `EMIT`; hào quang + bồ câu là vật động xếp theo y cùng nhân vật (`dyn` trong `render`). | mục "VFX quảng trường" trong `game.js` |
 
 Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật. Tone dịu, không chói (xem `THIET_KE.md`).
 
@@ -25,8 +28,8 @@ Quy ước: toạ độ vật tính bằng Ô so với tâm map (x sang phải, 
 ```
 assets/
   map/
-    quang-truong/  nen.png, vat.png, vat-2.png, diem-nhan.png
-    dong-co/       nen.png, vat.png
+    quang-truong/  nen.png, vat.png, vat-2.png, diem-nhan.png, vfx.png
+    dong-co/       nen.png, vat.png, vfx.png (chim sẻ, bướm, thỏ, gió: CHƯA DÙNG, chờ làm thú/sinh vật đồng cỏ)
   npc/             dan-lang.png
   hieu-ung/        bui-chay.png
   nhan-vat/        nhan-vat.png, nhan-vat-cat.json, dau.png (ảnh gốc đầu)
@@ -35,6 +38,21 @@ assets/
   vu-khi/          vu-khi.png (chưa dùng)
 ```
 Vùng mới = thêm thư mục `assets/map/<ten-vung>/` với `nen.png`, `vat.png`..., rồi nạp bằng `loadImg('map/<ten-vung>/nen.png')` trong `game.js`.
+
+## 2c. VFX quảng trường (06/12/2026, chờ người dùng duyệt trong game)
+Ảnh `assets/map/quang-truong/vfx.png` (1536x1024, nền hồng): hàng 1 = lửa (6 khung), hàng 2 = khói (6), hàng 3 = hào quang spawn (6), hàng 4 = bồ câu (6: 0 đứng, 1 cúi mổ/đáp, 2 vỗ cánh giữa, 3 cánh giương cao, 4 cánh hạ, 5 lượn). Khung cắt khai báo ở `FXB` trong `game.js`, neo = giữa đáy khung. Lửa/khói/bồ câu tách nền hồng bằng `keyOut`; hào quang là ÁNH SÁNG nên lấy độ sáng từ kênh xanh lục rồi tô vàng, vẽ chế độ cộng (`lighter`) (hàm `buildFx`).
+
+| Hiệu ứng | Cách làm | Chỗ chỉnh |
+|---|---|---|
+| Lửa đuốc, đống lửa, miệng lò | Bảng `EMIT`: mỗi vật (khung R1/R2) có danh sách chỗ phát `{k:'fire'\|'smoke', ox, oy, r}`; `ox, oy` = vị trí trên khung vật (0..1 từ góc trên trái), `r` = cỡ so với tỉ lệ vật. Tự lật theo vật lật ngang. Thêm lửa lên vật mới = thêm 1 dòng vào `EMIT` (vật phải được `add(...)`), không sửa chỗ khác. Lửa chạy 6 khung ~8 khung/giây, lệch pha từng cái, kèm quầng sáng cam (cộng) nhấp nháy. | `EMIT`, `addEmitters`, `addFire` |
+| 4 chậu lửa trên bục | Đặt theo toạ độ ảnh gốc `diem-nhan.png` (327/1212,292 và 468/1068,572), xếp z để vành chậu phía trước che chân lửa. | trong `.then` (tìm "4 chậu lửa") |
+| Khói | 3 cụm lệch pha mỗi chỗ phát, mỗi cụm đi khung 1 -> 6 (đặc -> tan), bốc lên, trôi nhẹ sang phải, to dần, mờ hai đầu. Không giữ trạng thái (tính theo thời gian) nên không tốn bộ nhớ. Có ở: đống lửa, ống khói 2 loại lò, đỉnh lều. Vẽ trên mọi vật (`SMOKE_Z`). | `drawFx`, `EMIT` (`rise`, `life`) |
+| Hào quang spawn | `spawnAura(x, y, cỡ)`: 1,8 giây, 6 khung, cộng sáng, mờ dần. Gọi lúc vào game; **sau này người chơi khác vào online thì gọi lại hàm này ở chỗ họ xuất hiện**. Vẽ dưới nhân vật (cùng y). | `spawnAura`, `drawAura`, `AURA_T`, `AURA_S` |
+| Bồ câu | Chỉ trong quảng trường, mỗi 18-36 giây (lần đầu 8 giây). Chọn chỗ đáp trong màn hình, không vướng vật cản, không trên bục, cách người chơi >110 px. Bay vào 1,6s (có bóng dưới đất) -> đáp, nhảy 4-5 bước + mổ đất ~4s -> bay đi 1,7s: tổng ~7-8 giây. Người chơi lại gần < 80 px thì bay đi sớm. Lúc bay vẽ trên mọi vật, lúc đứng xếp theo y. Nhìn sang phải mặc định, tự lật. | `updateDove`, `drawDove`, `DOVE_*` |
+
+Vật động (nhân vật, hào quang, bồ câu) giờ xếp theo y cùng vật tĩnh bằng danh sách `dyn` trong `render()` (trước đây chỉ có nhân vật). Muốn thêm vật động khác (thú, người chơi khác) thì thêm 1 phần tử `{z, f}` vào `dyn`.
+Kiểm thử: mở `index.html?dbg`, `window.__g.startDove()` gọi bồ câu ngay, `window.__g.spawnAura(x, y)` gọi hào quang.
+**Chưa test kỹ trong game** (hết quota): vị trí lửa trong miệng lò, cỡ bồ câu (`DOVE_S` 0.25), độ đậm của khói. Chỉnh bằng các số ở trên.
 
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
@@ -66,7 +84,7 @@ Vị trí các vùng so với làng, và thứ tự làm: **chưa chốt** (đã
 
 ## 5. Quy trình thêm 1 vùng mới
 1. Chốt hướng + kích thước vùng, nâng `COLS` vừa đủ (làm cho `mid`/toạ độ vẫn quanh tâm map; quảng trường đã neo ở `WORLD / 2`).
-2. Thêm ảnh nền + ảnh vật vào `assets/map/<ten-vung>/` (`nen.png`, `vat.png`, ...), đo khung vật (tách vùng liền nhau bằng Python như đã làm cho `R3`), khai báo bảng `R4`... và `SHEET`/`FP`.
+2. Thêm ảnh nền + ảnh vật + ảnh VFX vào `assets/map/<ten-vung>/` (`nen.png`, `vat.png`, `vfx.png`), đo khung vật (tách vùng liền nhau bằng Python như đã làm cho `R3`), khai báo bảng `R4`... và `SHEET`/`FP`; VFX thì khai báo `FXB` + `EMIT` như mục 2c.
 3. Mở rộng `buildMap` (loại nền, ranh giới nước), viết `meadow()` tương tự cho vùng mới (mật độ nhiễu + `drop`).
 4. Kiểm tra bằng Playwright (mở `index.html?dbg`): lỗi console, chụp từng khu, dò đường đi (BFS bằng `window.__g.blocked`).
 5. Cập nhật `BAN_GIAO.md`, đẩy bằng git (xem mục đầu `BAN_GIAO.md`), chờ người dùng duyệt trong game rồi mới sang bước sau.

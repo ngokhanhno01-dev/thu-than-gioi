@@ -21,6 +21,13 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ Vật đồng cỏ mới + VFX quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME, CHƯA TEST KỸ)
+- **Gom assets** vào thư mục (`assets/map/quang-truong|dong-co`, `npc`, `hieu-ung`, `nhan-vat/dau.png`, `vu-khi`); xem sơ đồ ở `THIET_KE_MAP.md` mục 2b. Người dùng tự đẩy ảnh map vào `assets/map/...`.
+- **Vật đồng cỏ mới:** `assets/map/dong-co/vat.png` thay cũ (44 vật). Đã đo lại khung `R3` (đổi tên vật: `cay1-4, bui1-2, buiQua, hoaDo/Tim/Trang/Vang/Hong, co1-2, huong, huongNho, hoaLy, quaXanh, quaDo, daRem1-2, da2-4, rao1-2, congVom, bienChi, rom1-2, gieng, chuong, xeHong, xeRom, thung, goc, namDo, bo1-2, boQua, boTim, boVang, boDo, boTrang`), chân vật `FP`, viết lại `meadow()` (chọn có trọng số `wp`). Bỏ cây khô, lau sậy, khúc gỗ, cành, xương, tàn tích vì ảnh mới không có.
+- **VFX quảng trường:** `assets/map/quang-truong/vfx.png`. Lửa + khói + hào quang spawn + bồ câu, chi tiết ở `THIET_KE_MAP.md` mục 2c. Vật động giờ xếp theo y bằng `dyn` trong `render()`.
+- **`assets/map/dong-co/vfx.png`** (chim sẻ, bướm, thỏ, gió) người dùng đã đẩy nhưng CHƯA dùng, chờ người dùng nói khi nào làm.
+- **Chưa test trong trình duyệt sau khi thêm bồ câu/hào quang** (hết quota): đã chạy 1 lần, không lỗi console, thấy hào quang, lửa đuốc/chậu lửa, khói lò + đống lửa, bồ câu bay vào/đậu/bay đi đúng pha. Chưa xem kỹ: lửa trong miệng lò, bồ câu đậu ở khu khác, cảnh đồng cỏ có điểm nhấn dân dã (giếng/trại xe/cổng vòm). Người dùng duyệt trong game rồi chỉnh số.
+
 ## ✅ Đồng cỏ quanh làng + nâng map (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - **Map nâng 104 -> 200x200 ô** (`COLS`; 12.800 px). Quảng trường 80 ô vẫn ở tâm, đồng cỏ rộng ~60 ô mỗi phía. Người dùng bảo chỉ nâng vừa đủ làm đồng cỏ, khi nào làm thêm vùng mới nâng tiếp. Zoom tối thiểu/mở đầu 0.55.
 - **Nền:** cỏ + nước lấy từ `assets/map/dong-co/nen.png` (hàng 0 cỏ, hàng 2 nước, cắt 60% trên để không dính bờ cát), đất + đá lát vẫn từ `assets/map/quang-truong/nen.png`. Loại nền thêm `WATER = 3`. Ô nền giờ dựng LAZY (`buildCells` trả hàm `(r, c)`), không dựng sẵn cả map.
