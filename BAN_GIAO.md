@@ -113,7 +113,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 
 **Bước C3. Đo điểm khớp một lần.** Tạo `khop.json` cho từng khung (tâm đầu, bàn tay, bụng). Viết tool vẽ điểm lên ảnh để kiểm tra bằng mắt. *Xong khi:* người dùng thấy điểm khớp đúng trên mọi khung.
 
-**Bước C4. Đầu + tóc.** Dùng lại `assets/dau.png` và `assets/toc.png` (đầu to hợp chibi) nếu cỡ vừa; nếu không thì vẽ đầu/tóc mới theo thân chibi. Đầu và tóc đọc `khop.json`. Giữ nút Tóc (T), Đầu (Y) để test. Tóc dài tách phần sau lưng và phần trước vai (nếu cần). *Xong khi:* đổi tóc/đầu không lệch ở mọi khung.
+**Bước C4. Đầu + tóc.** Dùng bộ tóc/mũ mới trong `assets/nhan-vat/` (xem mục VIỆC TIẾP THEO). Đầu và tóc đọc `khop.json`. Giữ nút Tóc (T), Đầu (Y) để test. Tóc dài tách phần sau lưng và phần trước vai (nếu cần). *Xong khi:* đổi tóc/đầu không lệch ở mọi khung.
 
 **Bước C5. Hệ lớp đồ + 1 bộ thử.** Game vẽ nhiều lớp theo thứ tự ở trên, cùng lưới, mỗi lớp 1 sheet. Thử 1 áo, 1 quần/váy, 1 giày làm trên `mau-luoi.png`. Đổi màu bằng tint. *Xong khi:* 3 món ráp đúng ở mọi khung và thêm món thứ 4 không phải sửa code.
 
@@ -165,9 +165,9 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 
 ## Việc dọn (Bước C0, ĐÃ LÀM 05/12/2026)
 - Đã xoá: toàn bộ `assets/nhan-vat/`, `assets/parts/`, 7 tool cũ trong `tools/` (thư mục `tools/` hiện trống). `game.js` đã bỏ ANIM/HAIRS/HEADS/BODIES/set*/nút Tóc-Đầu-Thân/POSES/PL_BELLY; nhân vật tạm là **hình tròn** (hàm `drawPlayer`), giữ nguyên di chuyển, va chạm, đánh/lăn/đỡ, bụi. Hằng mới: `ATK_T` (0,31s), `HURT_T`, `RUN_FPS`/`FOOT_FRAMES` (nhịp bụi chân, chỉnh lại ở C2), `PL_BODY_R`.
-- Giữ lại, chưa xoá: `assets/dau.png`, `assets/toc.png`, `mat.png`, `giap.png`, `non.png`, `vu-khi.png` (đợi C4/C5).
+- Giữ lại, chưa xoá: `assets/dau.png`, `vu-khi.png`. (`assets/toc.png`, `giap.png`, `non.png` cũ đã xoá 06/12/2026.)
 - Danh sách xoá gốc (tham khảo):
 - **Xoá nhân vật cũ:** `assets/nhan-vat/` (than.png, than-nu.png, dau-*.png, toc-*.png, dau-neo.json, troc-sheet.png, goc.png), `tools/cat_nhan_vat.py`, `tools/cat_dau.py`, `tools/cat_toc.py`, `tools/tao_than_nu.py`, các ảnh gốc `troc.png`/`troc-chay.jpg`/`troc-lan.png` nếu còn. Trong `game.js` bỏ `ANIM`, `HAIRS`/`HEADS`/`BODIES`, `setHair`/`setHead`/`setBody`, nút Tóc/Đầu/Thân, `POSES`, `PL_BELLY`... (giữ cơ chế di chuyển, va chạm, đánh/lăn/đỡ, bụi).
-- **Chưa dùng được, đợi quyết định:** `assets/dau.png`, `assets/toc.png` (đầu 4 kiểu, tóc 36 kiểu: có thể dùng lại ở C4 nếu đầu to hợp chibi, nên giữ lại), `mat.png`, `giap.png`, `non.png`, `vu-khi.png` (ảnh AI cũ, không khớp, xoá khi có đồ mới).
+- **Chưa dùng được, đợi quyết định:** `assets/dau.png`, `vu-khi.png` (ảnh AI cũ).
 - `assets/parts/nho/parts.js`, `tools/cat_atlas.py`, `tools/tach_lop.py`, `tools/xu_ly_parts.py` là của hệ ráp nhân vật cũ (game không còn dùng): xoá.
 - `assets/nen-dong-co.png`, `assets/vat-dong-co.png` chưa dùng (để dành cho vùng đồng cỏ).
