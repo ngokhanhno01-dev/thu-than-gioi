@@ -703,19 +703,30 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  function drawPlayer() {                                     // nhân vật tạm: hình tròn (chưa có ảnh nhân vật)
+  // ===== Nhân vật modular (nhanvat.js): lò xo + easing. Mới có Chạy nước rút + Lăn; Đỡ/Thương/Chết/Đánh còn tạm. Phím G đổi nam/nữ =====
+  let rig = null, rigPX = pl.x, rigPY = pl.y;
+  const RIG_PXU = 0.30;
+  addEventListener('keydown', e => { if (rig && e.key.toLowerCase() === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); });
+  function updateRig(dt) {
+    if (!rig) return;
+    const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;
+    rig.pxu = RIG_PXU;
+    if (pl.act === 'roll' && !rig.roll) { rig.dir = pl.dir; rig.face = pl.face; rig.startRoll(ROLL_T); }
+    rig.update(dt, { moving: pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' ? 0 : went, dir: pl.dir, face: pl.face });
+    rig.events.length = 0;                                    // bụi chân đã do game xử lý
+  }
+  function drawPlayer() {
     const a = pl.act, dead = a === 'death', hh = PL_H;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, dead ? 27 : 18, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    if (pl.invuln) ctx.globalAlpha = 0.65;
-    ctx.fillStyle = '#c9b98a'; ctx.strokeStyle = '#2a261a'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (dead) ctx.ellipse(pl.x, pl.y - 8, PL_BODY_R * 1.5, PL_BODY_R * 0.6, 0, 0, Math.PI * 2);
-    else ctx.arc(pl.x, pl.y - PL_BODY_R - 2, PL_BODY_R, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    if (!dead) { ctx.fillStyle = '#2a261a'; ctx.beginPath(); ctx.arc(pl.x + pl.face * 6, pl.y - PL_BODY_R - 4, 2.5, 0, Math.PI * 2); ctx.fill(); }   // chấm chỉ hướng nhìn
-    ctx.restore();
+    const lf = rig && rig.pose ? rig.pose.lift : 0;
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * (1 - lf * 0.01), 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (rig) {
+      ctx.save();
+      if (pl.invuln && a !== 'roll') ctx.globalAlpha = 0.65;
+      if (dead) { ctx.translate(pl.x, pl.y); ctx.rotate(Math.PI / 2 * pl.face); ctx.translate(-pl.x, -pl.y); }   // chết: tạm ngã ngang (làm đúng ở bước sau)
+      rig.draw(ctx, pl.x, pl.y, { px: RIG_PXU * cam.zoom * dpr });
+      ctx.restore();
+    }
     if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh (vũ khí thật làm ở C6)
       const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
       ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
@@ -823,7 +834,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    updatePlayer(dt); updateDust(dt);
+    updatePlayer(dt); updateRig(dt); updateDust(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
@@ -836,9 +847,10 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('nen-quan-truong.png'), loadImg('diem-nhan-quang-truong.png'),
-               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg]) => {
+               loadImg('vat-quang-truong.png'), loadImg('vat-quang-truong-2.png'), loadImg('npc-dan-lang.png'), loadImg('bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json())])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut]) => {
       dustImg = buildDust(buiImg);
+      rig = new NV.Rig(nvImg, nvCut, 'nam');
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(nen, 2, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da)]);
       const center = keyOut(diem, MUTE.diemNhan);

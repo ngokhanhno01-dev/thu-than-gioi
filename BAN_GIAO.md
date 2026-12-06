@@ -23,7 +23,8 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu nam/nữ, Thân nam/nữ không tay, Tay trần, Chân trần), yêu cầu ghép bằng code và diễn hoạt bằng lò xo/easing (không cứng như cắt giấy). Lần này hướng ghép modular là THEO Ý NGƯỜI DÙNG (khác ghi chú cũ "bỏ hướng ghép").
 - **Atlas:** `assets/nhan-vat/nhan-vat.png` + `nhan-vat-cat.json` (tên bộ phận -> [x,y,w,h]), đã tách nền xanh, khử viền xanh, xoá logo ngôi sao Gemini. Tạo bằng `tools/nv_key.py`, `nv_cat.py`, `nv_dong_goi.py` (cần ảnh gốc người dùng gửi). Tay/chân dùng hàng 1 của ảnh (hàng 2 giống hệt). Chưa dùng cột 4 (góc 3/4) của tay/chân.
 - **`nhanvat.js`:** module `NV` (Spring, Easing, kf, Rig). 3 hướng (0 trước, 1 ngang, 2 sau; ngang lật bằng `face`). Chạy nước rút + Lăn đã làm; **đỡ/bị thương/chết CHƯA làm** (người dùng bảo làm từng bước).
-- **`thu-nhan-vat.html`:** trang thử riêng (chưa gắn vào game.js). Có zoom, thanh "Tốc độ phát" để xem chậm, nút Chạy mẫu, hook `__tick/__roll` để kiểm thử xác định bằng Playwright.
+- **Đã gắn vào `game.js`** (hàm `updateRig`/`drawPlayer`, phím G đổi nam/nữ, lăn = K/Shift, `RIG_PXU` = cỡ nhân vật). Đánh/Đỡ/Thương/Chết vẫn là tạm.
+- **`thu-nhan-vat.html`:** trang thử riêng để xem chậm. Có zoom, thanh "Tốc độ phát" để xem chậm, nút Chạy mẫu, hook `__tick/__roll` để kiểm thử xác định bằng Playwright.
 - **Việc tiếp theo:** chờ người dùng duyệt độ mềm của Sprint/Lăn trong trang thử, chỉnh theo ý, rồi mới gắn vào `game.js` (thay `drawPlayer`, đồng bộ `ROLL_T`, bụi chân theo `rig.events`), sau đó làm Đỡ/Thương/Chết.
 - Chỉnh tỉ lệ đầu/thân/tay/chân ở `CFG` đầu `nhanvat.js`; nhịp bước `STRIDE_PX`; điểm gắn vai/cổ trong hàm `draw` (`SOCK`).
 
