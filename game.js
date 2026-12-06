@@ -2094,6 +2094,15 @@
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
+        if (r === R5.tedan || r === R7.tedan) {              // TẾ ĐÀN: cắt DẢI NGANG như bục quảng trường (chống lún chân): mỗi dải tự xếp độ sâu, z = đỉnh dải - 8 nên dải chứa chân người vẫn vẽ TRƯỚC người
+          const y0 = y + PAD * sc - sh2 * sc, STR = 12;     // y0 = đỉnh ảnh trong thế giới
+          objs.push({ img, sx, sy, sw, sh: 1, x, y: y + PAD * sc, w: sw * sc, h: 0, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd, z: y0 - 9 });   // chỉ để vẽ bóng dưới chân (vẽ trước mọi dải)
+          for (let k = 0; k < sh2; k += STR) {
+            const s1 = Math.min(STR, sh2 - k), over = k + s1 < sh2 ? 1 : 0;   // chồng 1 px xuống dải dưới để không hở đường nối
+            objs.push({ img, sx, sy: sy + k, sw, sh: s1 + over, x, y: y0 + (k + s1 + over) * sc, w: sw * sc, h: (s1 + over) * sc, flip: fl, shadow: 0, z: y0 + k * sc - 8 });
+          }
+          continue;
+        }
         const oo = { img, sx, sy, sw, sh: sh2, x, y: y + PAD * sc, w: sw * sc, h: sh2 * sc, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd }; const fz = FLATZ.get(r); if (fz) oo.z = y - sh2 * sc * fz;   // vật dẹt sát đất (vũng độc, sen, bến gỗ): z = đỉnh vật nên nhân vật quanh/trên nó vẽ sau
         objs.push(oo);
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
