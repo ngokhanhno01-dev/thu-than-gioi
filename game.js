@@ -227,8 +227,9 @@
     return best;
   };
   // Hồ dung nham: nhiễu > LAVA_T, chỉ nằm giữa sông ranh giới và bờ ngoài, cách đường >= 4,5 ô, lối mòn >= 3,5 ô, sân tế đàn >= 3,5 ô. CHẶN đi (`lavaBlocked`: lấn ra ngoài mép nhìn thấy 0,015 để nhân vật không đứng lên dung nham).
-  const LAVA_T = 0.72;
-  const lavaF = (tx, ty) => vnoise(tx * 0.07 + 1300, ty * 0.07 + 900) * 0.8 + vnoise(tx * 0.19 + 1700, ty * 0.19 + 1100) * 0.2;
+  const LAVA_T = 0.69;
+  const lavaF = (tx, ty) => { const u = tx + (vnoise(tx * 0.05 + 50, ty * 0.05 + 70) - 0.5) * 16, v = ty + (vnoise(tx * 0.05 + 90, ty * 0.05 + 30) - 0.5) * 16;   // méo toạ độ để mép hồ cong, không lộ ô lưới nhiễu
+    return vnoise(u * 0.07 + 1300, v * 0.07 + 900) * 0.8 + vnoise(u * 0.19 + 1700, v * 0.19 + 1100) * 0.2; };
   const lavaOK = (tx, ty) => { const d = Math.hypot(tx, ty); return d > shoreR5(tx, ty) + RIVER_W + 3 && d < shoreR6(tx, ty) - 3 && roadDist(tx, ty) > 4.5 && trailDist5(tx, ty) > 3.5 && awayAltar5(tx, ty, ARENA5_R + 3.5); };
   const lavaWet = (tx, ty) => lavaOK(tx, ty) && lavaF(tx, ty) > LAVA_T;
   const lavaBlocked = (tx, ty) => lavaOK(tx, ty) && lavaF(tx, ty) > LAVA_T - 0.015;
@@ -2794,7 +2795,7 @@
         groundTex(snen, 0, MUTE.dam), groundTex(snen, 1, MUTE.damNuoc, 1, 1), groundTex(snen, 2, MUTE.doc, 1, 0), groundTex(snen, 2, MUTE.doc, 1, 1),
         groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43]),
         groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55]),
-        groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 1, [0.22, 0.22, 0.78, 0.64])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 1 (dung nham) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
+        groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 0, [0.54, 0.15, 0.94, 0.55])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 0 (dung nham, vùng không có đá) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false)];
       const PAD = 1;
