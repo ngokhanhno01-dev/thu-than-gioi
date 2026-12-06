@@ -45,15 +45,16 @@
   // ===== Cấu hình hình học (đơn vị: bề ngang thân chính diện ~100) =====
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
-    nam: { sB: 0.353, sH: 0.292, sA: 0.30, sF: 0.30, hAy: 0.94 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
-    nu:  { sB: 0.439, sH: 0.250, sA: 0.30, sF: 0.30, hAy: 0.94 },
+    nam: { sB: 0.353, sH: 0.292, sA: 0.30, sF: 0.30, hAy: 0.91 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
+    nu:  { sB: 0.439, sH: 0.250, sA: 0.30, sF: 0.30, hAy: 0.91 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
   const STRIDE_PX = 64;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
   const STANCE = 0.46;                       // tỉ lệ thời gian chân chạm đất trong 1 chu kỳ chân (<0.5 => có pha bay)
   const ROLL_A = 0.17, ROLL_R = 0.80;        // lăn: [0,A] lấy đà cúi, [A,R] bung xoay 360 trên không, [R,1] tiếp đất nén + bật dậy
   const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
-  const HEAD_BACK = -0.08;                   // đầu nhìn ngang lệch so với cổ (tỉ lệ bề ngang đầu): càng âm đầu càng lùi sau
+  const HEAD_TILT = 0.07;                    // nhìn ngang: đầu cúi nhẹ về phía trước (radian, dương = cúi xuống)
+  const HEAD_BACK = -0.03;                   // đầu nhìn ngang lệch so với cổ (tỉ lệ bề ngang đầu): càng âm đầu càng lùi sau
   const CM_Y = -58;                          // tâm khối (đơn vị) quanh đó xoay khi lăn
 
   class Rig {
@@ -347,7 +348,7 @@
       // đầu: gắn cổ, lệch về phía trước khi nghiêng 3/4, trễ + văng theo lò xo; đáy cằm phủ lên cổ áo
       const hs = c.sH, hh = head[3] * hs, hw = head[2] * hs;
       const shift = v === 1 ? HEAD_BACK * hw * fa : 0;     // nhìn ngang: đầu THỤT về phía sau (âm = lùi), mặt chỉ nhô khỏi ngực một chút
-      part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
+      part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + (v === 1 ? HEAD_TILT * fa : 0) + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 });
       if (armsAfterHead) { if (v === 1) drawN(ARM_B, sArm); drawArms(); }
       ctx.restore();
     }
