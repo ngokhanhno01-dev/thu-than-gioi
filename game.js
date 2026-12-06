@@ -940,8 +940,14 @@
       if (!okSide(lx, ty) || !okSide(rx2, ty)) continue;
       const [x, y] = P(tx, ty);
       if (!gFree(x, y, 150)) continue;
+      // nối mặt bến với đất: từ giữa mặt bến đi về phía đất tới chỗ không còn chặn; nếu cách > 70 px sau mép bến thì bỏ, còn không thì kéo dài mặt bến tới đó
+      const sd = bl ? -1 : 1, yd = y - h * 0.37;
+      let uLand = -1;
+      for (let u = 0; u <= w / 2 + 90; u += 6) if (!swBlocked((x + sd * u - mid) / TILE, (yd - mid) / TILE)) { uLand = u; break; }
+      if (uLand < 0 || uLand > w * 0.5 + 70) continue;
+      const ext = Math.max(w * 0.40, uLand + 12);
       D.push([6, r, x, y, sc, NOSHADOW, bl]);                                                              // lật để đầu bến quay về phía hồ (chưa kiểm hướng trong game)
-      DOCKS.push([x - w * 0.40, y - h * 0.62, x + w * 0.40, y - h * 0.12]);
+      DOCKS.push([x - (bl ? ext : w * 0.40), y - h * 0.62, x + (bl ? w * 0.40 : ext), y - h * 0.12]);
       FLATZ.set(r, 0.72); gAdd(x, y, 150); nDock++;
     }
     // 4) Quanh sân tế đàn: đá, nấm tím/xanh, hoa tím, sậy
