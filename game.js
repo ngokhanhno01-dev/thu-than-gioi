@@ -1091,8 +1091,16 @@
     }
     return false;
   }
+  // Nhịp đập cánh chim: ảnh không có khung cánh HẠ nên dùng khung cánh xếp (3) làm nhịp hạ.
+  // Chu kỳ khung [4 cánh giương, 5 cánh giữa, 3 cánh hạ, 5 cánh giữa]; thân nâng lên + co dọc khi cánh hạ, hạ xuống + giãn dọc khi cánh giương.
+  const WING_FPS = 12;
+  function birdWing(e, amp) {
+    const ph = (e.age * WING_FPS / 4) % 1, c = 0.5 - 0.5 * Math.cos(ph * Math.PI * 2);   // c: 0 cánh giương, 1 cánh hạ
+    e.wb = c * amp; e.sy = 1.04 - 0.14 * c;
+    return [4, 5, 3, 5][Math.floor((ph + 0.125) * 4) % 4];
+  }
   function updateFauna(e, dt) {
-    e.age += dt; e.t += dt;
+    e.age += dt; e.t += dt; e.wb = 0; e.sy = 1;
     const vw = W / cam.zoom, vh = H / cam.zoom, d = Math.hypot(e.x - pl.x, e.y - pl.y);
     if (!e.out && (Math.abs(e.x - cam.x) > vw * 0.95 + 160 || Math.abs(e.y - cam.y) > vh * 0.95 + 160)) e.out = true;
     e.a = Math.min(1, Math.max(0, e.a + (e.out ? -1.6 : 1.6) * dt));
@@ -1112,7 +1120,7 @@
         }
         const mv = e.sub === 'hop' || e.sub === 'glide';
         if (mv) { const p = Math.min(1, e.t / e.dur); e.x = e.x0 + (e.x1 - e.x0) * p; e.y = e.y0 + (e.y1 - e.y0) * p; e.h = Math.sin(p * Math.PI) * (e.sub === 'glide' ? 42 : 11); }
-        else e.h = e.sub === 'flap' ? Math.abs(Math.sin(e.t * 14)) * 3 : 0;
+        else e.h = 0;
         if (e.t >= e.dur) {
           if (mv) { e.x = e.x1; e.y = e.y1; e.h = 0; }
           e.t = 0; const r = Math.random();
@@ -1123,12 +1131,12 @@
           else { e.sub = 'stand'; e.dur = rnd(0.5, 1.3); if (Math.random() < 0.3) e.face = -e.face; }
         }
         if (e.sub === 'peck') e.fr = 2;
-        else if (e.sub === 'hop') e.fr = [0, 4, 5][Math.min(2, Math.floor(e.t / e.dur * 3))];
-        else if (e.sub === 'glide') e.fr = e.t / e.dur > 0.86 ? 4 : [0, 5, 4, 5][Math.floor(e.age * 14) % 4];
-        else if (e.sub === 'flap') e.fr = [4, 5, 0, 5][Math.floor(e.age * 14) % 4];
+        else if (e.sub === 'hop') e.fr = [4, 5, 3][Math.min(2, Math.floor(e.t / e.dur * 3))];
+        else if (e.sub === 'glide') e.fr = e.t / e.dur > 0.86 ? 4 : birdWing(e, 3.5);
+        else if (e.sub === 'flap') e.fr = birdWing(e, 2.5);
         else e.fr = 1;
       } else {
-        e.x += e.vx * dt; e.y += e.vy * dt; e.h += (70 + e.t * 60) * dt; e.fr = [0, 5, 4, 5][Math.floor(e.age * 14) % 4];
+        e.x += e.vx * dt; e.y += e.vy * dt; e.h += (70 + e.t * 60) * dt; e.fr = birdWing(e, 3.5);
         if (e.t > 2.4) e.out = true;
       }
       return;
@@ -1168,8 +1176,9 @@
     ctx.globalAlpha = e.a;
     ctx.fillStyle = 'rgba(25,22,12,' + (0.2 * (1 - up * 0.6)).toFixed(3) + ')';
     ctx.beginPath(); ctx.ellipse(e.x, e.y - 1, (e.k === 'rab' ? 16 : e.k === 'bird' ? 10 : 7) * (1 - up * 0.4), (e.k === 'rab' ? 4.5 : 3) * (1 - up * 0.3), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(e.x, e.y - e.h);
+    ctx.save(); ctx.translate(e.x, e.y - e.h - (e.wb || 0));
     if (e.k !== 'fly' && e.face < 0) ctx.scale(-1, 1);       // ảnh gốc nhìn sang phải
+    if (e.k === 'bird' && e.sy !== 1) ctx.scale(1, e.sy);    // co/giãn dọc theo nhịp cánh (neo ở chân)
     ctx.drawImage(mdSheet, f[0], f[1], f[2], f[3], -w / 2, e.k === 'fly' ? -h / 2 : -h, w, h);
     ctx.restore(); ctx.globalAlpha = 1;
   }

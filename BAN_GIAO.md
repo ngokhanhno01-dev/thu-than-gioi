@@ -24,6 +24,10 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 ## ✅ Sửa lửa quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Lỗi người dùng báo: lửa đống củi trong vòng đá nằm lệch ra ngoài vòng; lò chưa thấy lửa. Nguyên nhân: lửa vẽ trước vật chứa nên bị che. Đã sửa z, đặt lửa giữa lòng vòng đá (riêng cho `RING_LUA_SC`), lửa đúng đáy hốc lò, thêm khói đuốc. Chi tiết ở `THIET_KE_MAP.md` mục 2c ("Sửa lỗi"). Đã chụp thử bằng Playwright (vòng đá, lò, đuốc), không lỗi console; chưa xem trên điện thoại.
 
+## 🐦 Sửa nhịp đập cánh chim sẻ (07/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- Lỗi: chim bay chỉ giơ cánh lên chứ không đập xuống vì `vfx.png` hàng 1 không có khung cánh hạ (khung 0, 4, 5 đều cánh lên; 1, 3 chim đứng; 2 mổ đất). Cách sửa không cần ảnh mới: hàm `birdWing` trong `game.js` dùng khung cánh xếp (3) làm nhịp "cánh hạ", chu kỳ [4, 5, 3, 5] ở 12 khung/giây, kèm thân nâng lên + co dọc (0,90) lúc cánh hạ. Chỉ sửa chim, không đụng thỏ/bướm/gió/lửa. Chi tiết ở `THIET_KE_MAP.md` mục 2d.
+- Nếu người dùng thấy vẫn chưa giống đập cánh: làm thêm 2-3 khung chim CÁNH HẠ (cùng kiểu pixel, nền hồng) thêm vào `vfx.png` rồi đo lại khung `MDB.bird`, đưa khung mới vào chu kỳ trong `birdWing`.
+
 ## ✅ VFX đồng cỏ: chim sẻ, bướm, thỏ, gió (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Dùng `assets/map/dong-co/vfx.png`. Code ở `game.js` mục "VFX đồng cỏ" (`MDB`, `updateMeadow`, `updateFauna`, `drawFauna`, `drawGust`); chi tiết hành vi và chỗ chỉnh số ở `THIET_KE_MAP.md` mục 2d. Chỉ chạy khi người chơi ở ngoài tường quảng trường.
 - Chim sẻ mổ đất/nhảy rồi bay đi khi người chơi lại gần; thỏ ngồi/nhảy, thấy người thì chạy; bướm bay lượn; gió quét ngang màn hình mỗi 14-28 giây.
