@@ -703,6 +703,11 @@
       const hw = tw * 0.175, gx = tw * 0.11;
       SOL.push({ k: 'r', x: a.x - gx - hw, y: a.y, hw, d: th * 0.2 }, { k: 'r', x: a.x + gx + hw, y: a.y, hw, d: th * 0.2 });
       SOL.push({ k: 'r', x: a.x, y: a.y - th * 0.14, hw: gx, d: th * 0.12 });
+      // sửa lỗi đi xuyên tế đàn: trước đây chỉ chặn dải rễ dưới chân (~95/476 px), thân cây phía trên + rễ/đá lớn hai bên đi xuyên được.
+      // Thêm 2 khối: (B1) vùng rễ + đá lớn cao 0,21-0,40 chiều cao, (T) thân cây từ 0,40 lên tới ngọn. Số đo theo ảnh (lệch tâm +, lật theo hướng tế đàn).
+      const sg = a.tx < 0 ? -1 : 1;
+      SOL.push({ k: 'r', x: a.x + sg * tw * 0.042, y: a.y - th * 0.21, hw: tw * 0.354, d: th * 0.19 },
+               { k: 'r', x: a.x + sg * tw * 0.014, y: a.y - th * 0.40, hw: tw * 0.177, d: th * 0.60 });
       a.spawn = { x: a.x, y: a.y - th * 0.05 };                // chỗ boss xuất hiện: miệng hang
       a.arena = { x: a.x, y: a.y - TILE, r: ARENA_R * TILE };  // sân đá lát rêu (tâm, bán kính px)
     }
