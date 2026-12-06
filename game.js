@@ -77,9 +77,9 @@
   // Tế đàn: bục spawn boss, 4 cái ở 4 hướng chéo (±75, ±75) = giữa bề dày vòng rừng (r ~106), không đè 4 con đường. Sân tế đàn là nền đá lát rêu bán kính ARENA_R quanh (tx, ty - 1).
   const ARENA_R = 7.5, TEDAN_SC = 0.48;
   const TEDAN = [[-75, -75], [75, -75], [-75, 75], [75, 75]].map(([tx, ty], i) => ({ id: i + 1, tx, ty }));   // x, y, spawn gán lúc dựng vật (xem jungle())
-  // Lối mòn từ 2 con đường gần nhất (đi theo vòng cung r 96 -> 106) tới mỗi tế đàn, để người chơi có đường đi tới sân boss
+  // Lối mòn từ 2 con đường gần nhất (đi theo vòng cung r 102 -> 106, gợn ±9 ô) tới mỗi tế đàn, để người chơi có đường đi tới sân boss
   const angD = (a, b) => ((a - b + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-  const ROAD_ANG = (() => { const o2 = roadOff(96, 2), o1 = roadOff(96, 1); return [Math.atan2(o2, 96), Math.atan2(96, o1), Math.atan2(o2, -96), Math.atan2(-96, o1)]; })();   // góc nơi đường Đông, Nam, Tây, Bắc vào rừng
+  const ROAD_ANG = (() => { const o2 = roadOff(102, 2), o1 = roadOff(102, 1); return [Math.atan2(o2, 102), Math.atan2(102, o1), Math.atan2(o2, -102), Math.atan2(-102, o1)]; })();   // góc nơi đường Đông, Nam, Tây, Bắc vào rừng
   const axesOf = (ax, ay) => ax > 0 ? (ay > 0 ? [0, 1] : [0, 3]) : (ay > 0 ? [2, 1] : [2, 3]);
   const trailDist = (tx, ty) => {
     const ph = Math.atan2(ty, tx), r = Math.hypot(tx, ty); let best = 1e9;
@@ -88,7 +88,7 @@
       for (const k of axesOf(a.tx, a.ty)) {
         const s = angD(ph, ROAD_ANG[k]) / angD(pa, ROAD_ANG[k]);
         if (s < -0.03 || s > 1.03) continue;
-        const sc = Math.min(1, Math.max(0, s)), rt = 96 + 10.07 * sc + (vnoise(sc * 3.4 + a.id * 9 + k * 31, 5.3) - 0.5) * 12 * Math.sin(Math.PI * sc);
+        const sc = Math.min(1, Math.max(0, s)), rt = 102 + 4.07 * sc + (vnoise(sc * 3.4 + a.id * 9 + k * 31, 5.3) - 0.5) * 18 * Math.sin(Math.PI * sc);
         best = Math.min(best, Math.abs(r - rt));
       }
     }
@@ -131,13 +131,13 @@
             if (dd > fr) t = WATER;                                                                          // biển ngoài rừng (tạm)
             else {
               t = FGRASS;
-              if (vnoise(c * 0.055 + 120, r * 0.055 + 60) > 0.64) t = FDIRT;                                // mảng đất mục có rễ
+              if (vnoise(c * 0.085 + 120, r * 0.085 + 60) > 0.70) t = FDIRT;                                // mảng đất mục có rễ
               if (vnoise(c * 0.08 + 300, r * 0.08 + 200) > 0.76) t = FMUD;                                  // vũng bùn
               if (rd <= 2) t = FDIRT; else if (rd <= 3.2 && t === FGRASS && vnoise(c * 0.5, r * 0.5) > 0.35) t = FDIRT;   // 4 con đường đất xuyên rừng
               const td = trailDist(dx, dy);                                                                  // lối mòn tới tế đàn
-              if (td <= 1.4) t = FDIRT; else if (td <= 2.4 && t === FGRASS && vnoise(c * 0.5 + 5, r * 0.5) > 0.4) t = FDIRT;
+              if (td <= 1.2) t = FDIRT; else if (td <= 2.0 && t === FGRASS && vnoise(c * 0.5 + 5, r * 0.5) > 0.4) t = FDIRT;
               for (const a of TEDAN) if (Math.hypot(dx - a.tx, dy - a.ty + 1) < ARENA_R + (vnoise(c * 0.4, r * 0.4) - 0.5) * 1.6) t = FMOSS;   // sân tế đàn lát đá rêu
-              if ((dd < sr + RIVER_W + 2 || dd > fr - 2.2) && (t === FGRASS || t === FMUD)) t = FDIRT;       // bờ đất hai mép
+              if ((dd < sr + RIVER_W + 1.6 || dd > fr - 1.8) && (t === FGRASS || t === FMUD)) t = FDIRT;       // bờ đất hai mép
             }
           } else if (dd > sr) t = rd <= 2.6 ? FMOSS : WATER;                                                 // dải sông ranh giới; bến cạn bằng đá rêu ở chỗ đường cắt qua
           else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                                                   // bờ đất phía đồng cỏ                            // biển ngoài đồng cỏ + bờ đất
@@ -740,10 +740,10 @@
     // 3) Cây to: rậm ở chỗ "dense" cao, thưa ở khoảng trống; chừa đường, sân tế đàn, lối mòn
     const TREES = [[R4.cay1, 0.70, 0, 26], [R4.cay2, 0.70, 0, 26], [R4.cay3, 0.72, 0, 26], [R4.cayCo, 0.74, 0, 16], [R4.cay4, 0.78, 0, 22]];
     let nTree = 0;
-    for (let k = 0; k < 7000 && nTree < 2800; k++, i++) {
+    for (let k = 0; k < 14000 && nTree < 3200; k++, i++) {
       const [tx, ty] = samp(i);
-      if (!okJ(tx, ty, 5.5, 4.5)) continue;
-      const p = Math.min(0.9, Math.max(0.05, (dense(tx, ty) - 0.32) * 2.6));
+      if (!okJ(tx, ty, 5, 3.2)) continue;
+      const p = Math.min(0.9, Math.max(0.05, (dense(tx, ty) - 0.28) * 2.8));
       if (R(i * 5 + 2) > p) continue;
       const [r, sc0] = wp(TREES, R(i * 5 + 3)), [x, y] = P(tx, ty), sc = sc0 + R(i * 5 + 4) * 0.14;
       if (drop(r, x, y, sc, R(i * 5 + 4) < 0.5, r[2] * sc * 0.27)) nTree++;
@@ -752,9 +752,9 @@
     const PLANTS = [[R4.duong1, 0.62, 34, 14, true], [R4.hoaDoLa, 0.56, 30, 7, true], [R4.duong2, 0.62, 32, 14, true], [R4.laTo, 0.60, 30, 12, true], [R4.duong3, 0.60, 34, 14, true],
       [R4.duong4, 0.64, 34, 12, true], [R4.co1, 0.60, 26, 8, true], [R4.hoaDo2, 0.55, 28, 5, true], [R4.hoaTrang, 0.55, 26, 5, true], [R4.hoaTim, 0.50, 22, 5, true]];
     let nPlant = 0;
-    for (let k = 0; k < 12000 && nPlant < 3800; k++, i++) {
+    for (let k = 0; k < 16000 && nPlant < 4500; k++, i++) {
       const [tx, ty] = samp(i);
-      if (!okJ(tx, ty, 3.2, 3.2) || R(i * 5 + 2) > 0.22 + dense(tx, ty) * 0.5) continue;
+      if (!okJ(tx, ty, 2.8, 2.2) || R(i * 5 + 2) > 0.22 + dense(tx, ty) * 0.5) continue;
       const [r, sc, rad, , ns] = wp(PLANTS, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.25), R(i * 5 + 4) < 0.5, rad, ns)) nPlant++;
     }
@@ -764,7 +764,7 @@
     let nObst = 0;
     for (let k = 0; k < 3600 && nObst < 480; k++, i++) {
       const [tx, ty] = samp(i);
-      if (!okJ(tx, ty, 4, 3.5) || R(i * 5 + 2) > 0.24) continue;
+      if (!okJ(tx, ty, 3.5, 2.4) || R(i * 5 + 2) > 0.24) continue;
       const [r, sc, rad] = wp(OBST, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad)) nObst++;
     }
@@ -772,7 +772,7 @@
     const ACC = [[R4.namTo, 0.46, 22, 6, true], [R4.namNho, 0.55, 16, 8, true], [R4.soTrau, 0.55, 40, 1], [R4.xuongSuon, 0.55, 40, 1], [R4.ao, 0.60, 50, 2, true]];
     for (let k = 0; k < 3000; k++, i++) {
       const [tx, ty] = samp(i);
-      if (!okJ(tx, ty, 3.5, 3.5) || R(i * 5 + 2) > 0.2) continue;
+      if (!okJ(tx, ty, 3, 2.4) || R(i * 5 + 2) > 0.2) continue;
       const [bx, by] = P(tx, ty), n = 1 + Math.floor(R(i * 5 + 3) * 3);
       for (let j = 0; j < n; j++) {
         const [r, sc, rad, , ns] = wp(ACC, R(i * 31 + j * 11)), a = R(i * 29 + j) * Math.PI * 2, d = j ? 20 + R(i * 17 + j) * 30 : 0;
@@ -783,7 +783,7 @@
     let nEye = 0;
     for (let k = 0; k < 2500 && nEye < 56; k++, i++) {
       const [tx, ty] = samp(i);
-      if (!okJ(tx, ty, 6, 5) || R(i * 5 + 2) > 0.1) continue;
+      if (!okJ(tx, ty, 6, 3.5) || R(i * 5 + 2) > 0.1) continue;
       const [x, y] = P(tx, ty);
       if (!gFree(x, y, 46)) continue;
       gAdd(x, y, 46); EYEB.push([x, y, R(i * 5 + 3)]); nEye++;

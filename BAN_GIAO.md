@@ -29,6 +29,13 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - Việc tiếp theo khi làm rừng rậm: xem "Bước tiếp theo khi làm rừng rậm" trong mục 4a (thay biển bằng nền rừng, dải nước ranh giới + bến cạn ở 4 đường, chỗ boss ±75).
 - Người dùng có vẽ sơ đồ tạm (hình tròn đồng tâm + 2 trục vàng) để minh hoạ cơ chế, không đúng tỉ lệ. Các số bán kính là đề xuất của Claude, người dùng đồng ý hướng chung (vòng tròn, bề dày bằng nhau, nâng map sẵn), chưa duyệt từng con số, nên người dùng đổi số thì sửa mục 4a.
 
+## 🌲 RỪNG RẬM + 4 TẾ ĐÀN (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- **Quy trình người dùng dặn: ĐẨY LÊN GITHUB TRƯỚC, TEST SAU.** Đợt này làm đúng vậy (commit `06d9900` đẩy trước, rồi test Playwright, rồi chỉnh + đẩy lần 2).
+- **Tế đàn = bục để spawn boss, mỗi vùng 4 boss = 4 tế đàn** (người dùng giải thích). Rừng rậm: 4 gốc cây khổng lồ có hang ở (±75, ±75) ô. `TEDAN[i]` có `x, y, spawn, arena` để code boss dùng. Ảnh boss người dùng sẽ đẩy sau. Các vùng sau (đầm lầy, sa mạc, núi tuyết, núi lửa) đã có sẵn `assets/map/<vung>/tedan.png`, làm tương tự (toạ độ ở `THIET_KE_MAP.md` mục 4a).
+- Làm xong: vòng rừng r 89 -> 124 (nền 4 loại mới, vật `R4` 32 loại, VFX đom đóm/lá rụng/bào tử xanh/bụi mắt đỏ), dải sông ranh giới 5 ô + bến cạn ở 4 đường, lối mòn tới tế đàn, `blocked` dùng lưới không gian. **Chi tiết, chỗ chỉnh số, kết quả test: `THIET_KE_MAP.md` mục 2e.**
+- Test: không lỗi console, ~57-60 FPS, BFS toàn bộ ô đi được nối liền, 4 tế đàn tới được, sông chặn đúng. CHƯA test: điện thoại thật, chạy lâu, cảm giác đi bộ ~78 ô từ đường tới tế đàn.
+- Việc kế tiếp gợi ý: người dùng duyệt rừng trong game; rồi thú lao thẳng + boss ở tế đàn (cần ảnh), hoặc đầm lầy (vùng 3, r 124 -> 159) theo cùng khuôn: thay biển r ~121 bằng dải sông + bến cạn, nền mới, `tedan` (±100, ±100).
+
 ## ✅ Sửa lửa quảng trường (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - Lỗi người dùng báo: lửa đống củi trong vòng đá nằm lệch ra ngoài vòng; lò chưa thấy lửa. Nguyên nhân: lửa vẽ trước vật chứa nên bị che. Đã sửa z, đặt lửa giữa lòng vòng đá (riêng cho `RING_LUA_SC`), lửa đúng đáy hốc lò, thêm khói đuốc. Chi tiết ở `THIET_KE_MAP.md` mục 2c ("Sửa lỗi"). Đã chụp thử bằng Playwright (vòng đá, lò, đuốc), không lỗi console; chưa xem trên điện thoại.
 

@@ -1,4 +1,4 @@
-# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026 (đã chốt quy hoạch vùng vòng tròn đồng tâm, mục 4a)
+# THIẾT KẾ MAP (nhánh `the-gioi-mo`) - cập nhật 06/12/2026 (quy hoạch vòng tròn đồng tâm mục 4a; ĐÃ LÀM RỪNG RẬM + 4 TẾ ĐÀN, mục 2e)
 
 File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, trạng thái công việc ở `BAN_GIAO.md`.
 
@@ -8,7 +8,8 @@ File riêng về làm map. Thiết kế chung của game ở `THIET_KE.md`, tr�
 - **Đồng cỏ (vùng 1)** là vòng tròn bao quanh tường, r 54 -> 89 ô từ tâm; bờ nước ngoài ở ~87 ô (uốn 85..89, `shoreR`), nên đi từ tường ra bờ 47-51 ô (người dùng bảo "nâng lên 47", 06/12/2026; trước đó bờ ở 81..87, chỉ 43-49 ô): đường đất uốn lượn từ 4 cổng chạy ra tới bờ, 6 cái ao (`PONDS`, đều nằm trong vòng), rừng nhỏ, bụi, đồng hoa, nấm, cụm đá, cỏ cao quanh ao, vài điểm nhấn dân dã. (Bản cũ 200x200 rộng ~60 ô mỗi phía, có dải rừng viền map: đã bỏ.)
 - **Bộ vật đồng cỏ mới (06/12/2026):** ảnh `assets/map/dong-co/vat.png` đã thay bộ cũ (44 vật: 4 cây, 3 bụi, hoa 5 màu + oải hương + hoa huệ, bụi quả, bụi hoa, đá/đá rêu, cỏ, rào, cổng vòm đèn lồng, biển chỉ đường, rơm, giếng, chuồng, 2 xe, thùng, gốc cây có nấm, nấm). Không còn: cây khô, lau sậy, khúc gỗ, cành, xương, tàn tích (đã bỏ khỏi code). Quanh ao giờ là cỏ cao + oải hương + hoa huệ. Điểm nhấn hiếm xa làng là 3 kiểu dân dã: giếng làng, trại xe rơm, cổng vòm + biển chỉ đường.
 - **VFX quảng trường (06/12/2026):** lửa + quầng sáng trên đuốc (đường chính + quanh bục) và 4 chậu lửa trên bục, đống lửa (kèm khói), miệng lò rèn (lửa nhỏ) + khói ống khói, khói trên đỉnh lều; hào quang khi nhân vật xuất hiện; bồ câu thỉnh thoảng bay xuống. Chi tiết ở mục 3 bên dưới.
-- Chưa có: thú, ranh giới giữa các vùng, vùng 2 trở đi.
+- **Rừng rậm (vùng 2) + 4 tế đàn (06/12/2026, chờ duyệt trong game):** vòng r 89 -> 124, ngăn với đồng cỏ bằng dải sông 5 ô có bến cạn ở 4 con đường. Chi tiết mục 2e.
+- Chưa có: thú, vùng 3 trở đi (đầm lầy, sa mạc, núi tuyết, núi lửa), nước nông làm chậm.
 
 ## 2. Cách map được dựng (để làm vùng mới không phải đoán)
 | Lớp | Cách làm | Chỗ trong code |
@@ -71,6 +72,26 @@ Chỉ chạy khi người chơi ở NGOÀI tường quảng trường (vào qu�
 Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` trong `render()`); đang bay thì vẽ trên mọi vật. Kiểm thử: mở `index.html?dbg`, `window.__g.spawnFauna('bird'|'rab'|'fly')`, `window.__g.startGust()`, `window.__g.fauna` xem danh sách.
 **Chưa duyệt trong game**: cỡ từng loài (`*_S`), mật độ (`MD_N`), tốc độ chạy của thỏ, độ đậm của gió. Chưa làm: thú to hơn, sinh vật gần ao (cá, ếch), gió làm lay cỏ.
 
+## 2e. RỪNG RẬM + TẾ ĐÀN (06/12/2026, đã đẩy trước rồi test, chờ người dùng duyệt trong game)
+**Tế đàn là gì (người dùng giải thích):** bục để SPAWN BOSS. Mỗi vùng (từ rừng rậm trở ra) có 4 boss = 4 tế đàn. Ảnh `assets/map/<vung>/tedan.png`. Rừng rậm: gốc cây khổng lồ có hang, boss sẽ bước ra từ miệng hang.
+
+**Ảnh dùng:** `assets/map/rung-ram/` `nen.png` (lưới 4x3: hàng 0 cỏ rừng, hàng 1 đất mục có rễ, hàng 2 đá lát rêu + bùn), `vat.png` (32 vật, bảng `R4`), `tedan.png` (1 vật khổng lồ, `R5.tedan`), `vfx.png` (hàng 1 đom đóm, 2 lá rụng, 3 bào tử xanh, 4 bụi mắt đỏ).
+
+| Phần | Cách làm | Chỗ chỉnh trong `game.js` |
+|---|---|---|
+| Nền | 4 loại mới: `FGRASS 4` cỏ rừng, `FDIRT 5` đất mục, `FMOSS 6` đá lát rêu (sân tế đàn + bến cạn), `FMUD 7` bùn. Màu hạ mạnh hơn đồng cỏ (`MUTE.rung*`). `groundTex` có thêm tham số cột (bùn = hàng 2 cột 2). | `buildMap` (nhánh `dd > sr + RIVER_W`), `groundTex`, `MUTE` |
+| Sông ranh giới | Dải nước rộng `RIVER_W` = 5 ô chạy theo bờ đồng cỏ (`shoreR`, 85-89). BẾN CẠN = nền đá rêu ở chỗ 4 con đường cắt qua (đỉnh nền `rd <= 2.6`); va chạm cho qua khi `roadDist <= FORD_HALF` (2,2). Ngoài bến cạn là nước sâu, chặn. CHƯA có nước nông chậm/vòng gợn (mục 3). | `RIVER_W`, `FORD_HALF`, `blocked` |
+| Bờ ngoài | Rừng kết thúc ở `shoreR2` (~121 ô, `R_FOREST` 124), ngoài là biển, chặn đi. Khi làm đầm lầy thì đổi thành dải sông + bến cạn như trên. | `shoreR2`, `blocked` |
+| 4 tế đàn | `TEDAN` = (±75, ±75) ô so với tâm (r ~106, giữa vòng, không đè đường). Vẽ `R5.tedan` tỉ lệ `TEDAN_SC` 0,48 (~11,5 x 7,7 ô), tây thì lật ngang. Sân tế đàn = nền đá rêu bán kính `ARENA_R` 7,5 ô quanh (tx, ty-1), có vòng đá/nấm/hoa tím + 3 bụi mắt đỏ quanh sân. Mỗi tế đàn có `x, y` (chân), `spawn` (miệng hang: chỗ boss xuất hiện), `arena` (tâm + bán kính px) để code boss dùng sau. Chân chặn: 2 mảng rễ/đá hai bên cửa hang + 1 mảng chắn trong hang (bước vào cửa ~60 px rồi dừng). Bào tử xanh xoáy ở miệng hang. | `TEDAN`, `jungle()` mục 1, `window.__g.TEDAN` |
+| Lối mòn tới tế đàn | Từ 2 con đường gần nhất đi theo vòng cung r 102 -> 106 (gợn ±9 ô) tới mỗi tế đàn (8 lối). Nền đất hẹp (~2,4 ô), vật rải chừa ~2,2-3,2 ô. Vì tế đàn nằm chéo cách đường 75 ô nên có lối này để người chơi tới sân boss. | `trailDist`, `ROAD_ANG`, `axesOf` |
+| Vật rải | `jungle()` rải theo vành 90-122 ô: cây to (`TREES`, chặn ở rễ), tầng thấp dương xỉ/lá/hoa (đi xuyên), vật cản (đá, thân gỗ đổ, gốc rỗng, bụi gai), điểm nhấn (nấm, xương, ao nhỏ phủ rêu), bụi mắt đỏ. Độ rậm theo nhiễu `dense`. Chưa dùng ảnh `day` (dây leo treo, khung `R4.day`). | `jungle()`, `R4`, `FP` |
+| VFX | Đom đóm bay lượn + lá rụng (chỉ khi người chơi trong rừng, vẽ trên mọi vật); bào tử xanh xoáy ở 4 cửa hang; bụi mắt đỏ lóe mắt mỗi ~7 giây (`EYE_SEQ`). Trong rừng, chim sẻ/thỏ/bướm của đồng cỏ tan dần. Quầng sáng đom đóm + bào tử lấy độ sáng từ kênh xanh lục, vẽ chế độ cộng (như hào quang spawn). | `buildRj`, `updateJungle`, `drawJfx`, `drawFx` (`mote`, `eyes`), `RJ` |
+| Va chạm nhanh | `blocked` giờ tra LƯỚI không gian 128 px (`solGrid`, dựng lười lần đầu gọi) thay vì quét hết `SOL` (rừng có ~2.500 chân vật). Nếu sau này thêm `SOL` lúc chạy thì gọi lại `buildSolGrid()`. | `buildSolGrid`, `blocked` |
+
+**Kết quả test (Playwright, `index.html?dbg`, đẩy trước rồi test):** không lỗi console; ~5.700 vật (1.236 cây to, 1.148 cây thấp, 57 vật cản, 20 bụi mắt đỏ rải + bụi quanh sân), `SOL` ~2.500; ~57-60 FPS giữa rừng dày (headless, chỉ để so sánh); BFS bước 96 px từ cổng Đông: toàn bộ ô đi được trong rừng nối liền (6.853/6.853), toàn bộ đồng cỏ nối liền, cả 4 tế đàn tới được (cả sân phía trước lẫn miệng hang); sông chặn ở mọi hướng thử (20°, 50°, 75°, 110°, 200°, 290°), chỉ qua ở bến cạn; bờ ngoài chặn; chân rễ tế đàn chặn, bước vào miệng hang được, chui sâu thì chặn. Đã chụp bến cạn Đông, rừng, sân tế đàn ĐN và sân tế đàn TB.
+**Chưa kiểm:** điện thoại thật, chạy lâu vài phút, độ dài đường đi từ đường tới tế đàn (~78 ô quanh vòng cung) so với tốc độ chạy, nền đất mục lặp họa tiết rễ hơi lộ ở mảng lớn, khung `R4.cayCo`/`R4.cay4` chồng nhau 16 px (có thể sót vài pixel lá cây bên cạnh), mật độ cây (chỉnh `TREES` + số lần thử + `okJ`).
+**Chưa làm:** boss/thú ở tế đàn (người dùng sẽ đẩy ảnh boss), nước nông chậm ở bến cạn, dây leo `day`, nhịp ngày đêm cho đom đóm.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
@@ -91,7 +112,7 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 | Vùng | Bán kính từ tâm (ô) | Nền / vật cần | Trạng thái |
 |---|---|---|---|
 | 1. Đồng cỏ (thú hiền) | 54 -> 89 | cỏ, nước, cây, hoa... | xong theo vòng r 54 -> 89 (06/12/2026), chờ duyệt trong game |
-| 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | chưa có ảnh, chờ người dùng gửi |
+| 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn, xem mục 2e; chờ duyệt trong game |
 | 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | chưa |
 | 4. Sa mạc / vách đá (đòn vòng tròn lớn) | 159 -> 194 | cát, đá đỏ, xương | chưa |
 | 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | chưa |
