@@ -630,10 +630,11 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' },
-      hurt: { x: W - 48, y: 48, r: 26, t: 'Thương' }, sex: { x: W - 48, y: 168, r: 26, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
-      giap: { x: W - 48, y: 228, r: 26, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
-      mu: { x: W - 48, y: 288, r: 26, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
-      die: { x: W - 48, y: 108, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
+      // 5 nút thử xếp 1 hàng ngang trên cùng, canh phải (từ phải sang trái: Thương, Chết, Nam/Nữ, Giáp, Mũ)
+      hurt: { x: W - 36, y: 36, r: 24, t: 'Thương' }, die: { x: W - 92, y: 36, r: 24, t: pl.act === 'death' ? 'Sống' : 'Chết' },
+      sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
+      giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
+      mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' } };   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
@@ -709,7 +710,7 @@
   // ===== Nhân vật modular (nhanvat.js): lò xo + easing. Đã có Chạy nước rút, Lăn, Đánh, Thương (nháy đỏ), Đỡ, Chết. Phím G đổi nam/nữ =====
   let rig = null, rigPX = pl.x, rigPY = pl.y;
   const RIG_PXU = 0.30;
-  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'h') rig.equipNext('giap'); else if (k === 'm') rig.equipNext('mu'); });
+  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); });
   function updateRig(dt) {
     if (!rig) return;
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;
@@ -813,7 +814,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | cần trái: đi | phím: J đánh, K lăn, L đỡ, H bị thương, X chết, R hồi', 10, 8);
+    ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | J đánh, K lăn, L đỡ, H thương, X chết, G nam/nữ, U giáp, I mũ', 10, 8);
     drawStick(); drawButtons();
   }
 
