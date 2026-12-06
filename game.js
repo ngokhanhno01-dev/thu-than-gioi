@@ -1632,6 +1632,19 @@
   }
   function drawFx(e) {
     const t = fxT;
+    if (e.k === 'circ') {                                      // vòng ma pháp tế đàn sa mạc: quầng sáng đỏ vàng nhấp nháy + tàn lửa bay lên (ánh sáng cộng)
+      const pu = 0.5 + 0.5 * Math.sin(t * 1.7 + e.ph * 6);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.14 + 0.10 * pu;
+      ctx.drawImage(glowSpr, e.x - e.rx * 1.7, e.y - e.ry * 1.9, e.rx * 3.4, e.ry * 3.8);
+      for (let i = 0; i < 8; i++) {
+        const u = t / 2.8 + e.ph + i / 8, cyc = Math.floor(u), tt = u - cyc, hs = hash(cyc * 8 + i, e.sd);
+        const an = hash(cyc * 8 + i, e.sd + 1) * 6.283, rr = Math.sqrt(hash(cyc * 8 + i, e.sd + 2));
+        const px = e.x + Math.cos(an) * rr * e.rx * 0.9 + Math.sin(tt * 6 + hs * 9) * 5, py = e.y + Math.sin(an) * rr * e.ry * 0.9 - tt * 70, sz = hs > 0.7 ? 3 : 2;
+        ctx.globalAlpha = Math.sin(Math.PI * tt) * 0.9; ctx.fillStyle = hs > 0.5 ? 'rgb(255,190,80)' : 'rgb(255,120,50)';
+        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
+    }
     if (e.k === 'mote') {                                      // bào tử xanh xoáy ở cửa hang tế đàn (ánh sáng cộng)
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 2; i++) {
@@ -1766,7 +1779,7 @@
   }
   function updateFx(dt) {
     for (let i = auras.length - 1; i >= 0; i--) { auras[i].age += dt; if (auras[i].age >= AURA_T) auras.splice(i, 1); }
-    updateDove(dt); updateMeadow(dt); updateJungle(dt); updateSwamp(dt);
+    updateDove(dt); updateMeadow(dt); updateJungle(dt); updateSwamp(dt); updateDesert(dt);
   }
 
   // ===== VFX rừng rậm (map/rung-ram/vfx.png, nền hồng): hàng 1 đom đóm (6 khung chớp sáng), 2 lá rụng, 3 bào tử xanh xoáy, 4 bụi mắt đỏ =====
@@ -1831,8 +1844,115 @@
     ctx.globalAlpha = e.a; ctx.save(); ctx.translate(e.x, e.y - e.h0 - e.hy); if (dash && e.face < 0) ctx.scale(-1, 1);
     ctx.drawImage(svSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
   }
+  // ===== VFX sa mạc (map/sa-mac/vfx.png, nền hồng, 6 khung/hàng; khung đo bằng tách vùng 07/12/2026, CHƯA xem trong game) =====
+  // Hàng 0 cỏ lăn (6 khung xoay), hàng 1 lốc cát (0 vòng cát hình thành, 1-4 xoáy to dần, 5 tan), hàng 2 bụi cát bay (6 khung: cụm bụi -> vệt gió -> tan), hàng 3 bọ cạp (6 khung bò, nhìn sang phải).
+  // Chỉ chạy khi người chơi ở sa mạc (r > R_SWAMP + 1): cỏ lăn lăn theo gió (trái sang phải) và nảy trên cát (chạm đất thì tung bụi nhỏ), lốc cát thỉnh thoảng nổi lên rồi tan, bụi cát bay ngang màn hình, bọ cạp bò rồi chạy khi người lại gần.
+  // Vòng ma pháp 4 tế đàn luôn có quầng sáng đỏ vàng nhấp nháy + tàn lửa bay lên (fx 'circ' trong drawFx, gắn ở `a.circle` của TEDAN3).
+  const DS = {
+    tw: [[56, 66, 155, 142], [308, 65, 158, 143], [556, 63, 182, 145], [823, 55, 156, 158], [1063, 63, 176, 153], [1322, 60, 178, 156]],
+    wh: [[49, 376, 174, 89], [305, 327, 164, 145], [559, 292, 167, 182], [808, 269, 190, 213], [1075, 292, 167, 182], [1323, 335, 170, 139]],
+    du: [[36, 590, 187, 77], [259, 588, 218, 81], [514, 577, 221, 95], [771, 560, 239, 112], [1059, 577, 194, 91], [1315, 579, 184, 87]],
+    sc: [[44, 758, 178, 150], [295, 758, 185, 146], [542, 766, 198, 144], [822, 766, 190, 144], [1058, 762, 210, 148], [1321, 758, 178, 150]]
+  };
+  const TW_S = 0.30, WH_S = 0.55, DU_S = 0.42, SC_S = 0.24, DS_WIND = [1, 0.16], SC_FLEE = 170;
+  let dsSheet = null;
+  const dfx = []; const dsT = { tw: 2, wh: 6, du: 3, sc: 1 };
+  function buildDs(img) { dsSheet = keyOut(img, [0.95, 0.99], false); }
+  const inDesertZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_SWAMP + 1) * TILE;
+  const dsOK = (x, y) => { const d = Math.hypot(x - mid, y - mid) / TILE; return d > R_SWAMP + 4 && d < R_DESERT - 4 && !blocked(x, y); };
+  function spawnDesert(k, x, y) {                              // k: 'tw' cỏ lăn, 'wh' lốc cát, 'du' bụi bay, 'sc' bọ cạp (cũng dùng để kiểm thử: window.__g.spawnDesert)
+    const e = { k, x, y, age: 0, a: 0, out: false, ph: Math.random(), s: 0.9 + Math.random() * 0.25, face: 1 };
+    if (k === 'tw') { e.sp = 80 + Math.random() * 50; e.ang = 0; e.hop = 0; e.pp = 1; }
+    else if (k === 'wh') { e.L = 5.5 + Math.random() * 2.5; e.vx = 14 + Math.random() * 10; }
+    else if (k === 'du') { e.life = 2.2; e.air = true; e.vx = 120; e.a = 1; }
+    else if (k === 'sc') { e.st = 'idle'; e.t = 0.5 + Math.random() * 1.5; e.wf = 0; e.tx = x; e.ty = y; }
+    dfx.push(e); return e;
+  }
+  function addDsPuff(x, y) { const e = spawnDesert('du', x, y); e.s = 0.5; e.life = 0.9; e.air = false; e.vx = 26; e.small = true; }   // bụi nhỏ ở đất (cỏ lăn chạm đất)
+  function updateDesert(dt) {
+    const inD = inDesertZone(), vw = W / cam.zoom, vh = H / cam.zoom;
+    for (let i = dfx.length - 1; i >= 0; i--) {
+      const e = dfx[i]; e.age += dt;
+      if (e.k === 'du') { e.x += e.vx * dt; if (e.age > e.life || !inD) dfx.splice(i, 1); continue; }
+      if (!inD || Math.abs(e.x - cam.x) > vw * 0.95 + 200 || Math.abs(e.y - cam.y) > vh * 0.95 + 200) e.out = true;
+      if (e.k === 'tw') {
+        const nx = e.x + DS_WIND[0] * e.sp * dt, ny = e.y + DS_WIND[1] * e.sp * dt + Math.sin(e.age * 0.9 + e.ph * 6) * 12 * dt;
+        if (blocked(nx, ny) || Math.hypot(nx - mid, ny - mid) / TILE > R_DESERT - 3) e.out = true; else { e.x = nx; e.y = ny; }
+        e.ang += e.sp * dt / 22;
+        const hp = e.age * 4.2 + e.ph * 6, p = hp - Math.floor(hp);   // nhịp nảy: 0 = chạm đất, 0,5 = lên cao nhất
+        if (p < e.pp && !e.out && e.a > 0.5) addDsPuff(e.x - 8, e.y);
+        e.pp = p; e.hop = Math.sin(Math.PI * p) * 24;
+      } else if (e.k === 'wh') {
+        e.x += e.vx * DS_WIND[0] * dt; e.y += e.vx * DS_WIND[1] * dt * 0.5;
+        if (e.age > e.L) e.out = true;
+      } else if (e.k === 'sc') {
+        const dxp = e.x - pl.x, dyp = e.y - pl.y, dp = Math.hypot(dxp, dyp) || 1;
+        if (dp < SC_FLEE) e.st = 'flee'; else if (e.st === 'flee' && dp > SC_FLEE * 1.9) { e.st = 'idle'; e.t = 1 + Math.random() * 2; }
+        let vx = 0, vy = 0;
+        if (e.st === 'flee') { vx = dxp / dp * 105; vy = dyp / dp * 84; }
+        else if (e.st === 'walk') {
+          const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
+          e.t -= dt;
+          if (d < 6 || e.t <= 0) { e.st = 'idle'; e.t = 1.2 + Math.random() * 2.5; } else { vx = dx / d * 38; vy = dy / d * 38; }
+        } else {
+          e.t -= dt;
+          if (e.t <= 0) {
+            const a = Math.random() * 6.28, r = 50 + Math.random() * 110; e.tx = e.x + Math.cos(a) * r; e.ty = e.y + Math.sin(a) * r * 0.7;
+            if (dsOK(e.tx, e.ty)) { e.st = 'walk'; e.t = 5; } else e.t = 0.3;
+          }
+        }
+        if (vx || vy) {
+          const nx = e.x + vx * dt, ny = e.y + vy * dt, okp = (x, y) => !blocked(x, y) && Math.hypot(x - mid, y - mid) / TILE < R_DESERT - 3;
+          if (okp(nx, ny)) { e.x = nx; e.y = ny; }
+          else if (e.st === 'walk') { e.st = 'idle'; e.t = 0.6; }
+          else if (okp(nx, e.y)) e.x = nx; else if (okp(e.x, ny)) e.y = ny;      // chạy trốn bị chặn: trượt dọc vật cản
+          if (Math.abs(vx) > 2) e.face = vx > 0 ? 1 : -1;
+          e.wf += dt * (e.st === 'flee' ? 15 : 9);
+        }
+        if (e.age > 50 && dp > 400) e.out = true;
+      }
+      if (e.k !== 'wh') e.a = Math.min(1, Math.max(0, e.a + (e.out ? -1.8 : 1.8) * dt));
+      if (e.out && (e.k === 'wh' ? e.age > e.L + 0.5 : e.a <= 0)) dfx.splice(i, 1);
+    }
+    for (const k in dsT) dsT[k] -= dt;
+    if (!inD) return;
+    const cnt = k => dfx.reduce((m, e) => m + (e.k === k && !e.out && !e.small ? 1 : 0), 0);
+    const pick = (fx, fy, minD, tries = 14) => {                // chọn chỗ trong màn hình, đi được, cách người chơi >= minD
+      for (let n = 0; n < tries; n++) {
+        const x = cam.x + fx(vw), y = cam.y + fy(vh);
+        if (dsOK(x, y) && Math.hypot(x - pl.x, y - pl.y) >= minD) return [x, y];
+      }
+      return null;
+    };
+    if (dsT.tw <= 0) { dsT.tw = 7 + Math.random() * 8; if (cnt('tw') < 2) { const p = pick(w => -w * 0.55 - 40, h => (Math.random() - 0.5) * h * 0.8, 0); if (p) spawnDesert('tw', p[0], p[1]); } }
+    if (dsT.wh <= 0) { dsT.wh = 16 + Math.random() * 14; if (cnt('wh') < 1) { const p = pick(w => (Math.random() - 0.5) * w * 0.9, h => (Math.random() - 0.5) * h * 0.8, 220); if (p) spawnDesert('wh', p[0], p[1]); } }
+    if (dsT.du <= 0) { dsT.du = 3 + Math.random() * 3; if (cnt('du') < 3) { const x = cam.x - vw * 0.6, y = cam.y + (Math.random() - 0.5) * vh * 0.8; const e = spawnDesert('du', x, y); e.s = 0.9 + Math.random() * 0.4; } }
+    if (dsT.sc <= 0) { dsT.sc = 5 + Math.random() * 4; if (cnt('sc') < 3) { const p = pick(w => (Math.random() - 0.5) * w * 1.0, h => (Math.random() - 0.5) * h * 1.0, 240); if (p) spawnDesert('sc', p[0], p[1]); } }
+  }
+  function drawDfx(e) {
+    const a = e.a;
+    if (e.k === 'tw') {                                         // cỏ lăn: xoay + nảy, bóng dưới đất co lại khi nảy cao
+      const f = DS.tw[Math.floor(e.age * 9) % 6], s = TW_S * e.s, r = f[3] * s / 2;
+      ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgb(60,35,15)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.95 * (1 - e.hop / 90), r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a; ctx.save(); ctx.translate(e.x, e.y - r - e.hop); ctx.rotate(e.ang);
+      ctx.drawImage(dsSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s / 2, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
+    } else if (e.k === 'wh') {                                  // lốc cát: hình thành (0,1) -> xoáy (2,3,4,3) -> tan (5, 0); neo giữa đáy
+      const age = e.age, L = e.L, fi = age < 0.4 ? 0 : age < 0.8 ? 1 : age < L - 0.9 ? [2, 3, 4, 3][Math.floor(age * 7) % 4] : age < L - 0.4 ? 5 : 0;
+      const f = DS.wh[fi], s = WH_S * e.s, al = Math.min(1, age / 0.4) * Math.min(1, Math.max(0, (L + 0.5 - age) / 0.5));
+      ctx.globalAlpha = al * 0.88; ctx.drawImage(dsSheet, f[0], f[1], f[2], f[3], e.x + Math.sin(age * 2.1 + e.ph * 6) * 5 - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s); ctx.globalAlpha = 1;
+    } else if (e.k === 'du') {                                  // bụi cát bay ngang theo gió (6 khung theo tuổi), mờ hai đầu
+      const u = Math.min(1, e.age / e.life), f = DS.du[Math.min(5, Math.floor(u * 6))], s = DU_S * e.s;
+      ctx.globalAlpha = Math.sin(Math.PI * u) * (e.small ? 0.8 : 0.6);
+      ctx.drawImage(dsSheet, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s); ctx.globalAlpha = 1;
+    } else if (e.k === 'sc') {                                  // bọ cạp: đứng (thỉnh thoảng giật càng) / bò / chạy; ảnh gốc nhìn sang phải
+      const mv = e.st !== 'idle', f = DS.sc[mv ? Math.floor(e.wf) % 6 : [0, 0, 0, 5, 0, 0, 1, 0][Math.floor(e.age * 2 + e.ph * 8) % 8]], s = SC_S * e.s;
+      ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgb(60,35,15)'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2, f[2] * s * 0.42, f[2] * s * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a; ctx.save(); ctx.translate(e.x, e.y); if (e.face < 0) ctx.scale(-1, 1);
+      ctx.drawImage(dsSheet, f[0], f[1], f[2], f[3], -f[2] * s / 2, -f[3] * s, f[2] * s, f[3] * s); ctx.restore(); ctx.globalAlpha = 1;
+    }
+  }
   const FF_S = 0.30, LEAF_S = 0.30, EYE_S = 0.50;
-  const EYE_SEQ = [3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 4, 5, 3];    // nhịp mở mắt trong 7 giây: ngủ lâu rồi lóe sáng
+  const EYE_SEQ =[3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 4, 5, 3];    // nhịp mở mắt trong 7 giây: ngủ lâu rồi lóe sáng
   let rjSheet = null, rjGlow = null;
   const jfx = []; let jfxT = 0;
   function buildRj(img) {
@@ -2209,6 +2329,7 @@
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
     for (const e of sfx) dyn.push({ z: 1e9 - 2, f: () => drawSfx(e) });   // chuồn chuồn trong đầm lầy: vẽ trên mọi vật
+    for (const e of dfx) dyn.push({ z: e.air ? 1e9 - 3 : e.y, f: () => drawDfx(e) });   // sa mạc: cỏ lăn, lốc cát, bọ cạp xếp theo y; bụi cát bay vẽ trên mọi vật
     for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
     dyn.sort((a, b) => a.z - b.z);
@@ -2300,10 +2421,10 @@
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
-               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated]) => {
+               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx);
+      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
@@ -2355,6 +2476,7 @@
         fxObjs.push({ fx: { k: 'swp', x, y, rx: rx * TILE * 0.7, ry: ry * TILE * 0.6, kind: kd, n: 3, gas: !!kd, gs: 1, s: SV_BUB, ph: hash(px * 3 + py, 7), sd: Math.round(px * 5 + py * 11) }, x, y: y + ry * TILE * 0.5, z: y + ry * TILE * 0.5, w: rx * TILE * 3.2, h: ry * TILE * 2 + 220 });
       }
       for (const a of TEDAN2) fxObjs.push({ fx: { k: 'swp', x: a.caul.x, y: a.caul.y, rx: R7.tedan[2] * TED2_SC * 0.09, ry: R7.tedan[3] * TED2_SC * 0.03, kind: 2, n: 3, gas: true, gs: 1.1, s: 0.30, ph: a.id * 0.31, sd: a.id * 17 }, x: a.caul.x, y: a.y + 2, z: a.y + 2, w: 360, h: R7.tedan[3] * TED2_SC + 160 });   // vạc độc: bong bóng tím/xanh + khí
+      for (const a of TEDAN3) { const c = a.circle; fxObjs.push({ fx: { k: 'circ', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 }); }   // vòng ma pháp 4 tế đàn sa mạc: quầng sáng đỏ vàng + tàn lửa (z = mép dưới vòng: vẽ sau các dải tế đàn chứa vòng)
       for (const [x, y, ph] of EYEB) fxObjs.push({ fx: { k: 'eyes', x, y, s: EYE_S, ph }, x, y, w: 110, h: 90 });                                                                       // bụi mắt đỏ
       objs.push(...fxObjs);
       objs.push(...buildWalls(sheets[2]));
@@ -2365,7 +2487,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3 };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
