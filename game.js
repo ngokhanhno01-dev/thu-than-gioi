@@ -9,13 +9,15 @@
   const ZOOM_MIN = 0.55, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
-  const MUTE = { nuoc: [0.78, 0.95], da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96] };
+  const MUTE = { nuoc: [0.78, 0.95], da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96],
+    rung: [0.72, 0.86], rungDat: [0.72, 0.88], rungDa: [0.74, 0.90] };   // nền rừng rậm: hạ màu mạnh hơn cho dịu, tối hơn đồng cỏ
   const SEAM_F = 0.35;             // độ rộng vùng làm ô nền liền mạch
   const TEX = 256, CELL = 128;     // ô nền nguồn 256 px phủ 2x2 ô map; mỗi ô map lấy 128 px nguồn
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
   const EDGE_NOISE = 0.32;         // độ gợn của mép
   const CENTER_W = 20 * TILE;      // bề ngang điểm nhấn trung tâm (bục có bãi cát để chạy)
   const GRASS = 0, DIRT = 1, STONE = 2, WATER = 3; // số lớn hơn thì "lấn" sang ô số nhỏ khi pha trộn
+  const FGRASS = 4, FDIRT = 5, FMOSS = 6, FMUD = 7;  // nền rừng rậm: cỏ rừng, đất mục có rễ, đá lát rêu (sân tế đàn + bến cạn), bùn
   const BG = '#1e221e';
 
   const canvas = document.getElementById('gameCanvas');
@@ -67,6 +69,32 @@
   const roadOff = (d, seed) => { const t = Math.min(1, Math.max(0, (d - HALF - 6) / 14)); return (vnoise(d * 0.06 + seed * 17, seed * 5) - 0.5) * 18 * t * t * (3 - 2 * t); };
   const roadDist = (tx, ty) => Math.min(Math.abs(ty) > HALF ? Math.abs(tx - roadOff(Math.abs(ty), 1)) : 1e9, Math.abs(tx) > HALF ? Math.abs(ty - roadOff(Math.abs(tx), 2)) : 1e9);
   const pondQ = (tx, ty) => { let q = 1e9; for (const [px, py, rx, ry] of PONDS) q = Math.min(q, ((tx - px) / rx) ** 2 + ((ty - py) / ry) ** 2); return q; };
+  // ----- Rừng rậm (vòng 3: r 89 -> 124 ô) + 4 TẾ ĐÀN (06/12/2026) -----
+  // Ranh giới đồng cỏ / rừng là DẢI SÔNG rộng RIVER_W ô chạy theo bờ đồng cỏ (shoreR); chỉ qua được ở BẾN CẠN (đá rêu) nơi 4 con đường cắt qua (rộng 2*FORD_HALF).
+  // Rừng kéo từ sông tới bờ ngoài shoreR2 (~121 ô); ngoài đó tạm là biển (đầm lầy chưa làm), chặn đi.
+  const RIVER_W = 5, FORD_HALF = 2.2, R_FOREST = 124;
+  const shoreR2 = (tx, ty) => R_FOREST - 3 + (vnoise(tx * 0.05 + 77, ty * 0.05 + 19) - 0.5) * 4;
+  // Tế đàn: bục spawn boss, 4 cái ở 4 hướng chéo (±75, ±75) = giữa bề dày vòng rừng (r ~106), không đè 4 con đường. Sân tế đàn là nền đá lát rêu bán kính ARENA_R quanh (tx, ty - 1).
+  const ARENA_R = 7.5, TEDAN_SC = 0.48;
+  const TEDAN = [[-75, -75], [75, -75], [-75, 75], [75, 75]].map(([tx, ty], i) => ({ id: i + 1, tx, ty }));   // x, y, spawn gán lúc dựng vật (xem jungle())
+  // Lối mòn từ 2 con đường gần nhất (đi theo vòng cung r 96 -> 106) tới mỗi tế đàn, để người chơi có đường đi tới sân boss
+  const angD = (a, b) => ((a - b + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const ROAD_ANG = (() => { const o2 = roadOff(96, 2), o1 = roadOff(96, 1); return [Math.atan2(o2, 96), Math.atan2(96, o1), Math.atan2(o2, -96), Math.atan2(-96, o1)]; })();   // góc nơi đường Đông, Nam, Tây, Bắc vào rừng
+  const axesOf = (ax, ay) => ax > 0 ? (ay > 0 ? [0, 1] : [0, 3]) : (ay > 0 ? [2, 1] : [2, 3]);
+  const trailDist = (tx, ty) => {
+    const ph = Math.atan2(ty, tx), r = Math.hypot(tx, ty); let best = 1e9;
+    for (const a of TEDAN) {
+      const pa = Math.atan2(a.ty, a.tx);
+      for (const k of axesOf(a.tx, a.ty)) {
+        const s = angD(ph, ROAD_ANG[k]) / angD(pa, ROAD_ANG[k]);
+        if (s < -0.03 || s > 1.03) continue;
+        const sc = Math.min(1, Math.max(0, s)), rt = 96 + 10.07 * sc + (vnoise(sc * 3.4 + a.id * 9 + k * 31, 5.3) - 0.5) * 12 * Math.sin(Math.PI * sc);
+        best = Math.min(best, Math.abs(r - rt));
+      }
+    }
+    return best;
+  };
+
   const V = COLS + 1;
   const map = new Uint8Array(V * V);
   // Sân đá (lát đá) phụ: [tâm x, tâm y, nửa rộng, nửa cao] tính bằng ô so với tâm map.
@@ -76,7 +104,7 @@
     for (let r = 0; r < V; r++) {
       for (let c = 0; c < V; c++) {
         const dx = c - cx, dy = r - cy, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay);
-        if (dx * dx + dy * dy > 100 * 100) { map[r * V + c] = WATER; continue; }                 // xa hơn đồng cỏ: biển (bỏ qua tính toán cho nhanh)
+        if (dx * dx + dy * dy > 130 * 130) { map[r * V + c] = WATER; continue; }                 // xa hơn đồng cỏ: biển (bỏ qua tính toán cho nhanh)
         const wob =(vnoise(c * 0.35, r * 0.35) - 0.5) * 0.3 + (vnoise(c * 0.9 + 40, r * 0.9) - 0.5) * 0.1;
         const inside = m < HALF + 0.5;
         let t = GRASS;
@@ -98,7 +126,21 @@
           const q = pondQ(dx + (vnoise(c * 0.4, r * 0.4) - 0.5) * 0.5, dy + (vnoise(c * 0.4 + 9, r * 0.4) - 0.5) * 0.5);
           if (q < 1) t = WATER; else if (q < 1.55 && t !== WATER) t = DIRT;                                   // ao + bờ đất
           const sr = shoreR(dx, dy), dd = Math.hypot(dx, dy);
-          if (dd > sr) t = WATER; else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                            // biển ngoài đồng cỏ + bờ đất
+          if (dd > sr + RIVER_W) {                                                                              // RỪNG RẬM (r 89 -> 124)
+            const fr = shoreR2(dx, dy);
+            if (dd > fr) t = WATER;                                                                          // biển ngoài rừng (tạm)
+            else {
+              t = FGRASS;
+              if (vnoise(c * 0.055 + 120, r * 0.055 + 60) > 0.64) t = FDIRT;                                // mảng đất mục có rễ
+              if (vnoise(c * 0.08 + 300, r * 0.08 + 200) > 0.76) t = FMUD;                                  // vũng bùn
+              if (rd <= 2) t = FDIRT; else if (rd <= 3.2 && t === FGRASS && vnoise(c * 0.5, r * 0.5) > 0.35) t = FDIRT;   // 4 con đường đất xuyên rừng
+              const td = trailDist(dx, dy);                                                                  // lối mòn tới tế đàn
+              if (td <= 1.4) t = FDIRT; else if (td <= 2.4 && t === FGRASS && vnoise(c * 0.5 + 5, r * 0.5) > 0.4) t = FDIRT;
+              for (const a of TEDAN) if (Math.hypot(dx - a.tx, dy - a.ty + 1) < ARENA_R + (vnoise(c * 0.4, r * 0.4) - 0.5) * 1.6) t = FMOSS;   // sân tế đàn lát đá rêu
+              if ((dd < sr + RIVER_W + 2 || dd > fr - 2.2) && (t === FGRASS || t === FMUD)) t = FDIRT;       // bờ đất hai mép
+            }
+          } else if (dd > sr) t = rd <= 2.6 ? FMOSS : WATER;                                                 // dải sông ranh giới; bến cạn bằng đá rêu ở chỗ đường cắt qua
+          else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                                                   // bờ đất phía đồng cỏ                            // biển ngoài đồng cỏ + bờ đất
         }
         map[r * V + c] = t;
       }
@@ -115,13 +157,13 @@
 
   // Cắt 1 loại nền (hàng row của lưới 4x3, ô đầu) -> ô 256x256 liền mạch, đã hạ màu. Trả mảng RGBA.
   // Ô gốc cao hơn rộng nên ép về vuông; chỉ dùng ô đầu vì ghép lẫn các biến thể sẽ lộ đường nối.
-  function groundTex(img, row, mute, frac = 1) {
+  function groundTex(img, row, mute, frac = 1, col = 0) {
     const cw = img.width / 4, ch = img.height / 3;
     const c = document.createElement('canvas'); c.width = c.height = TEX;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high';
     const y0 = Math.round(row * ch) + 3, y1 = Math.round((row + frac) * ch) - 3;
-    g.drawImage(img, 3, y0, Math.round(cw) - 6, y1 - y0, 0, 0, TEX, TEX);
+    g.drawImage(img, Math.round(col * cw) + 3, y0, Math.round(cw) - 6, y1 - y0, 0, 0, TEX, TEX);
     const a = g.getImageData(0, 0, TEX, TEX).data, out = new Uint8ClampedArray(a.length), H = TEX / 2;
     const wgt = i => { const t = (i + 0.5) / TEX, d = Math.min(t, 1 - t) / SEAM_F; return smoothstep(d); };
     for (let y = 0; y < TEX; y++) {
@@ -281,6 +323,21 @@
     bo1: [18, 873, 169, 126], bo2: [198, 865, 154, 131], boQua: [364, 862, 169, 134], boTim: [546, 870, 167, 131], boVang: [726, 866, 150, 132], boDo: [893, 866, 149, 135], boTrang: [1058, 871, 154, 125], daRem2: [1225, 899, 170, 100], co2: [1409, 874, 114, 121]
   };
 
+  const R4 = { // map/rung-ram/vat.png (rừng rậm, 32 vật, đo bằng tách vùng liền nhau 06/12/2026)
+    // cây to
+    cay1: [8, 10, 332, 370], cay2: [345, 8, 321, 384], cay3: [669, 10, 336, 385], cayCo: [1006, 34, 177, 350], cay4: [1164, 61, 219, 320], day: [1389, 44, 138, 349],
+    // đá, rễ, thân gỗ, gốc
+    daTo: [8, 390, 239, 171], daNho: [264, 435, 168, 125], daNhon: [447, 407, 172, 152], reCay: [631, 396, 291, 165], thanGo: [937, 402, 318, 158], goc: [1270, 394, 257, 166],
+    // dương xỉ, lá to, hoa, bụi gai
+    duong1: [8, 577, 243, 152], hoaDoLa: [260, 568, 217, 159], duong2: [496, 577, 197, 149], gai: [703, 573, 208, 158], hoaTrang: [925, 579, 199, 148], laTo: [1136, 568, 207, 154], hoaDo2: [1352, 568, 174, 153],
+    // nấm, gốc rỗng, đá rêu, xương
+    thanNam: [13, 741, 261, 121], namTo: [304, 743, 143, 119], namNho: [474, 783, 123, 78], gocRong: [617, 746, 167, 125], daRem: [807, 755, 218, 116], soTrau: [1040, 728, 231, 127], xuongSuon: [1292, 744, 229, 106],
+    // dương xỉ, cỏ, ao nhỏ, thân gỗ, đá ếch, hoa tím, đá cao
+    duong3: [8, 869, 220, 143], co1: [240, 868, 160, 143], ao: [414, 894, 200, 116], thanGo2: [630, 880, 193, 126], daEch: [838, 889, 173, 118], hoaTim: [1029, 882, 145, 128], duong4: [1184, 857, 188, 153], daCao: [1377, 854, 145, 157]
+  };
+  const R5 = { tedan: [32, 12, 1473, 991] };      // map/rung-ram/tedan.png: TẾ ĐÀN = gốc cây khổng lồ có hang, chỗ spawn boss (mỗi vùng 4 cái)
+  const EYEB = [];                                // vị trí bụi mắt đỏ (hiệu ứng, dựng lúc nạp ảnh)
+
   // ----- Bố cục thế giới: toạ độ tính bằng Ô so với tâm map (x sang phải, y xuống), y = chân vật -----
   const D = [];                                   // [sheet, khung, x px, y px, tỉ lệ, bóng(tùy chọn), lật ngang]
   const place = [];                               // vòng chiếm chỗ [x, y, r] để rải vật nhỏ không đè lên nhau
@@ -290,6 +347,8 @@
   for (const k in R1) SHEET.set(R1[k], 1);
   for (const k in R2) SHEET.set(R2[k], 2);
   for (const k in R3) SHEET.set(R3[k], 3);
+  for (const k in R4) SHEET.set(R4[k], 4);
+  SHEET.set(R5.tedan, 5);
 
   // Chân vật (va chạm): [bề ngang so với ảnh, độ sâu so với chiều cao ảnh, hình 'e' elip | 'r' chữ nhật | 'a' vòm 2 chân]
   // Nhân vật chỉ bị chặn ở phần CHÂN vật (đi sau vật thì vật che, đi trước vật thì vật không che).
@@ -311,6 +370,11 @@
   fp(R3.rao1, 0.95, 0.28, 'r'); fp(R3.rao2, 0.95, 0.28, 'r'); fp(R3.congVom, 1, 1, 'a'); fp(R3.bienChi, 0.30, 0.12);
   fp(R3.rom1, 0.80, 0.45); fp(R3.rom2, 0.80, 0.45); fp(R3.gieng, 0.70, 0.45); fp(R3.chuong, 0.88, 0.40, 'r');
   fp(R3.xeHong, 0.85, 0.55, 'r'); fp(R3.xeRom, 0.85, 0.55, 'r'); fp(R3.thung, 0.80, 0.50); fp(R3.goc, 0.55, 0.40);
+  // rừng rậm: gốc cây to chặn ở phần rễ, đá/thân gỗ/gốc/bụi gai chặn; dương xỉ, hoa, nấm, xương đi xuyên được
+  fp(R4.cay1, 0.26, 0.09); fp(R4.cay2, 0.25, 0.09); fp(R4.cay3, 0.30, 0.09); fp(R4.cayCo, 0.22, 0.07); fp(R4.cay4, 0.24, 0.09);
+  fp(R4.daTo, 0.75, 0.50); fp(R4.daNho, 0.75, 0.50); fp(R4.daNhon, 0.55, 0.40); fp(R4.reCay, 0.60, 0.30); fp(R4.thanGo, 0.85, 0.34, 'r');
+  fp(R4.goc, 0.50, 0.40); fp(R4.gai, 0.80, 0.45); fp(R4.thanNam, 0.85, 0.34, 'r'); fp(R4.gocRong, 0.50, 0.40); fp(R4.daRem, 0.82, 0.50);
+  fp(R4.thanGo2, 0.85, 0.34, 'r'); fp(R4.daEch, 0.80, 0.50); fp(R4.daCao, 0.55, 0.40);
   function solid(r, x, y, sc, [wf, df, k]) {
     const w = r[2] * sc, d = r[3] * sc * df;
     if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
@@ -620,6 +684,113 @@
     }
   })();
 
+  // ===== Rừng rậm (r 89 -> 124 ô) + 4 tế đàn (06/12/2026) =====
+  (function jungle() {
+    const R = k => hash(k, 233), GR = 96, grid = new Map();
+    const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
+    const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
+    const gFree = (x, y, r) => {
+      const cx = Math.floor(x / GR), cy = Math.floor(y / GR);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = grid.get(gk(cx + i, cy + j)); if (a) for (const p of a) if (Math.hypot(p[0] - x, p[1] - y) < p[2] + r) return false; }
+      return true;
+    };
+    // 1) 4 tế đàn: gốc cây khổng lồ, cửa hang quay về phía Nam (ảnh nhìn chính diện), tây thì lật ngang cho đỡ giống nhau
+    const tw = R5.tedan[2] * TEDAN_SC, th = R5.tedan[3] * TEDAN_SC;
+    for (const a of TEDAN) {
+      a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
+      add(R5.tedan, a.tx, a.ty, TEDAN_SC, { f: a.tx < 0, sh: 0.4, nb: true });
+      // chân chặn: 2 mảng rễ/đá hai bên cửa hang + 1 mảng chắn sâu trong hang (bước vào cửa được ~60 px rồi dừng, không chui ra phía sau)
+      const hw = tw * 0.175, gx = tw * 0.11;
+      SOL.push({ k: 'r', x: a.x - gx - hw, y: a.y, hw, d: th * 0.2 }, { k: 'r', x: a.x + gx + hw, y: a.y, hw, d: th * 0.2 });
+      SOL.push({ k: 'r', x: a.x, y: a.y - th * 0.14, hw: gx, d: th * 0.12 });
+      a.spawn = { x: a.x, y: a.y - th * 0.05 };                // chỗ boss xuất hiện: miệng hang
+      a.arena = { x: a.x, y: a.y - TILE, r: ARENA_R * TILE };  // sân đá lát rêu (tâm, bán kính px)
+    }
+    for (const p of place) gAdd(p[0], p[1], p[2]);
+    const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
+    const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
+    const dense = (tx, ty) => fld(tx, ty, 5, 0.05) * 0.6 + fld(tx, ty, 6, 0.14) * 0.4;           // độ rậm của rừng (thấp = khoảng trống/ đồng trống)
+    const awayAltar = (tx, ty, r) => { for (const a of TEDAN) if (Math.hypot(tx - a.tx, ty - a.ty + 1) < r) return false; return true; };
+    // chỗ hợp lệ: trong rừng (cách sông >= 3 ô, cách bờ ngoài >= 3 ô), không đè đường, sân tế đàn, lối mòn
+    const okJ = (tx, ty, road, trail) => { const d = Math.hypot(tx, ty); return d > shoreR(tx, ty) + RIVER_W + 3 && d < shoreR2(tx, ty) - 3 && roadDist(tx, ty) > road && awayAltar(tx, ty, ARENA_R + 3) && trailDist(tx, ty) > trail; };
+    const drop = (r, x, y, sc, flip, rad, sh0) => {
+      if (!gFree(x, y, rad)) return false;
+      D.push([4, r, x, y, sc, sh0 ? NOSHADOW : undefined, flip]);
+      gAdd(x, y, rad);
+      const f = FP.get(r); if (f) solid(r, x, y, sc, f);
+      return true;
+    };
+    const RIN = 90, ROUT = 122;                                                                    // lấy điểm đều theo diện tích trong vành 90..122 ô
+    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
+    let i = 0;
+    // 2) Quanh sân tế đàn: vòng đá, nấm, hoa tím, 3 bụi mắt đỏ rình
+    const RIM = [[R4.daTo, 0.55, 44, 3], [R4.daNhon, 0.55, 40, 3], [R4.daCao, 0.55, 36, 3], [R4.daNho, 0.62, 34, 3], [R4.namTo, 0.5, 22, 3, true], [R4.namNho, 0.58, 18, 3, true], [R4.hoaTim, 0.5, 22, 2, true]];
+    for (const a of TEDAN) {
+      for (let j = 0; j < 16; j++) {
+        const ang = R(a.id * 100 + j) * Math.PI * 2, rr = ARENA_R + 0.5 + R(a.id * 100 + 50 + j) * 1.6;
+        const [r, sc, rad, , ns] = wp(RIM, R(a.id * 100 + 80 + j)), [x, y] = P(a.tx + Math.cos(ang) * rr, a.ty - 1 + Math.sin(ang) * rr * 0.85);
+        drop(r, x, y, sc * (0.9 + R(a.id * 100 + 20 + j) * 0.2), R(a.id * 100 + 30 + j) < 0.5, rad, ns);
+      }
+      for (let j = 0; j < 3; j++) {
+        const ang = Math.PI * (0.15 + 0.7 * j / 2) + R(a.id * 7 + j) * 0.3, [x, y] = P(a.tx + Math.cos(ang) * (ARENA_R + 3), a.ty - 1 + Math.sin(ang) * (ARENA_R + 2.4) * 0.9);
+        if (gFree(x, y, 46)) { gAdd(x, y, 46); EYEB.push([x, y, R(a.id * 11 + j)]); }
+      }
+    }
+    // 3) Cây to: rậm ở chỗ "dense" cao, thưa ở khoảng trống; chừa đường, sân tế đàn, lối mòn
+    const TREES = [[R4.cay1, 0.70, 0, 26], [R4.cay2, 0.70, 0, 26], [R4.cay3, 0.72, 0, 26], [R4.cayCo, 0.74, 0, 16], [R4.cay4, 0.78, 0, 22]];
+    let nTree = 0;
+    for (let k = 0; k < 7000 && nTree < 2800; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okJ(tx, ty, 5.5, 4.5)) continue;
+      const p = Math.min(0.9, Math.max(0.05, (dense(tx, ty) - 0.32) * 2.6));
+      if (R(i * 5 + 2) > p) continue;
+      const [r, sc0] = wp(TREES, R(i * 5 + 3)), [x, y] = P(tx, ty), sc = sc0 + R(i * 5 + 4) * 0.14;
+      if (drop(r, x, y, sc, R(i * 5 + 4) < 0.5, r[2] * sc * 0.27)) nTree++;
+    }
+    // 4) Tầng thấp: dương xỉ, lá to, hoa rừng, cỏ (đi xuyên được)
+    const PLANTS = [[R4.duong1, 0.62, 34, 14, true], [R4.hoaDoLa, 0.56, 30, 7, true], [R4.duong2, 0.62, 32, 14, true], [R4.laTo, 0.60, 30, 12, true], [R4.duong3, 0.60, 34, 14, true],
+      [R4.duong4, 0.64, 34, 12, true], [R4.co1, 0.60, 26, 8, true], [R4.hoaDo2, 0.55, 28, 5, true], [R4.hoaTrang, 0.55, 26, 5, true], [R4.hoaTim, 0.50, 22, 5, true]];
+    let nPlant = 0;
+    for (let k = 0; k < 12000 && nPlant < 3800; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okJ(tx, ty, 3.2, 3.2) || R(i * 5 + 2) > 0.22 + dense(tx, ty) * 0.5) continue;
+      const [r, sc, rad, , ns] = wp(PLANTS, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.25), R(i * 5 + 4) < 0.5, rad, ns)) nPlant++;
+    }
+    // 5) Vật cản thấp: đá, thân gỗ đổ, gốc rỗng, bụi gai (chặn đường, tạo ngõ ngách)
+    const OBST = [[R4.daTo, 0.62, 40, 6], [R4.daNhon, 0.60, 36, 6], [R4.daNho, 0.70, 34, 6], [R4.daCao, 0.60, 34, 5], [R4.daRem, 0.62, 44, 6], [R4.daEch, 0.60, 40, 4], [R4.thanGo, 0.62, 56, 6],
+      [R4.thanGo2, 0.62, 50, 6], [R4.thanNam, 0.60, 56, 4], [R4.reCay, 0.64, 48, 6], [R4.goc, 0.60, 36, 5], [R4.gocRong, 0.60, 34, 5], [R4.gai, 0.60, 42, 5]];
+    let nObst = 0;
+    for (let k = 0; k < 3600 && nObst < 480; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okJ(tx, ty, 4, 3.5) || R(i * 5 + 2) > 0.24) continue;
+      const [r, sc, rad] = wp(OBST, R(i * 5 + 3)), [x, y] = P(tx, ty);
+      if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad)) nObst++;
+    }
+    // 6) Điểm nhấn: cụm nấm, xương thú, ao nhỏ phủ rêu
+    const ACC = [[R4.namTo, 0.46, 22, 6, true], [R4.namNho, 0.55, 16, 8, true], [R4.soTrau, 0.55, 40, 1], [R4.xuongSuon, 0.55, 40, 1], [R4.ao, 0.60, 50, 2, true]];
+    for (let k = 0; k < 3000; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okJ(tx, ty, 3.5, 3.5) || R(i * 5 + 2) > 0.2) continue;
+      const [bx, by] = P(tx, ty), n = 1 + Math.floor(R(i * 5 + 3) * 3);
+      for (let j = 0; j < n; j++) {
+        const [r, sc, rad, , ns] = wp(ACC, R(i * 31 + j * 11)), a = R(i * 29 + j) * Math.PI * 2, d = j ? 20 + R(i * 17 + j) * 30 : 0;
+        drop(r, bx + Math.cos(a) * d, by + Math.sin(a) * d * 0.7, sc * (0.9 + R(i * 43 + j) * 0.2), R(i * 47 + j) < 0.5, rad, ns);
+      }
+    }
+    // 7) Bụi mắt đỏ: bụi rình thú (hiệu ứng, đi xuyên được; sau này thú lao thẳng nấp ở đây)
+    let nEye = 0;
+    for (let k = 0; k < 2500 && nEye < 56; k++, i++) {
+      const [tx, ty] = samp(i);
+      if (!okJ(tx, ty, 6, 5) || R(i * 5 + 2) > 0.1) continue;
+      const [x, y] = P(tx, ty);
+      if (!gFree(x, y, 46)) continue;
+      gAdd(x, y, 46); EYEB.push([x, y, R(i * 5 + 3)]); nEye++;
+    }
+    if (location.search.includes('dbg')) window.__jungleStat = { nTree, nPlant, nObst, nEye: EYEB.length };
+  })();
+
   // ===== Tường bao liền khối =====
   // Không đặt từng mảnh rời nữa: ghép các "nhịp" tường (cột gỗ tới cột gỗ) thành MỘT dải liên tục.
   // Bắc/Nam: nhìn chính diện. Đông/Tây: xoay dải 90° (đỉnh tường hướng ra ngoài), bỏ lá cờ, vẽ như mặt đất dưới tháp.
@@ -764,6 +935,17 @@
     return true;                                                // vành đá, cột, sừng, xương, đá tảng: không đi vào được
   }
   const GATE_OPEN = GATE + 1.45 - 1.0;                        // nửa bề ngang chỗ qua được ở mỗi cửa (ô)
+  // Lưới không gian cho chân vật (rừng có hàng nghìn vật, quét hết SOL mỗi lần kiểm tra sẽ chậm): ô 128 px, mỗi chân vật nằm trong mọi ô nó phủ (đã nới PL_R)
+  let solGrid = null; const SG = 128, NOSOL = [];
+  function buildSolGrid() {
+    solGrid = new Map();
+    for (const o of SOL) {
+      const e = o.k === 'e', x0 = o.x - o.hw - PL_R, x1 = o.x + o.hw + PL_R, y0 = e ? o.cy - o.d / 2 - 5 : o.y - o.d - 5, y1 = e ? o.cy + o.d / 2 + 5 : o.y + 5;
+      for (let cx = Math.floor(x0 / SG); cx <= Math.floor(x1 / SG); cx++) for (let cy = Math.floor(y0 / SG); cy <= Math.floor(y1 / SG); cy++) {
+        const k = cx * 100003 + cy; let a = solGrid.get(k); if (!a) solGrid.set(k, a = []); a.push(o);
+      }
+    }
+  }
   function blocked(x, y) {
     if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return true;
     const tx = (x - mid) / TILE, ty = (y - mid) / TILE, wt = 0.55;         // wt: nửa dày tường (ô)
@@ -772,12 +954,20 @@
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
     if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
-    for (const o of SOL) {                                                 // chân các vật (nhà, sạp, thùng, đá...)
+    if (!solGrid) buildSolGrid();
+    const nearSol = solGrid.get(Math.floor(x / SG) * 100003 + Math.floor(y / SG)) || NOSOL;
+    for (const o of nearSol) {                                                 // chân các vật (nhà, sạp, thùng, đá...)
       if (o.k === 'e') { const dx = (x - o.x) / (o.hw + PL_R), dy = (y - o.cy) / (o.d / 2 + 5); if (dx * dx + dy * dy < 1) return true; }
       else if (Math.abs(x - o.x) < o.hw + PL_R && y > o.y - o.d - 5 && y < o.y + 5) return true;
     }
     { const q = pondQ(tx, ty); if (q < 0.78) return true; }                                              // mặt ao (nước)
-    if (Math.hypot(tx, ty) > shoreR(tx, ty) - 0.7) return true;                                          // ngoài bờ đồng cỏ (biển)
+    {
+      const dr = Math.hypot(tx, ty), sr0 = shoreR(tx, ty);
+      if (dr > sr0 - 0.7) {
+        if (dr < sr0 + RIVER_W + 0.7) { if (roadDist(tx, ty) > FORD_HALF) return true; }                 // dải sông: chỉ qua ở bến cạn (đường đất)
+        else if (dr > shoreR2(tx, ty) - 0.7) return true;                                                 // ngoài bờ rừng (biển)
+      }
+    }                                          // ngoài bờ đồng cỏ (biển)
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
   }
@@ -941,6 +1131,21 @@
   }
   function drawFx(e) {
     const t = fxT;
+    if (e.k === 'mote') {                                      // bào tử xanh xoáy ở cửa hang tế đàn (ánh sáng cộng)
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 2; i++) {
+        const f = RJ.mote[(Math.floor(t * 6 + e.ph * 6) + i * 3) % 6], s = e.s * (i ? 0.62 : 1);
+        ctx.globalAlpha = (i ? 0.55 : 0.8) * (0.8 + 0.2 * Math.sin(t * 2.3 + e.ph * 9 + i));
+        ctx.drawImage(rjGlow, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s / 2 - i * 14 * e.s, f[2] * s, f[3] * s);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
+    }
+    if (e.k === 'eyes') {                                      // bụi rình: ngủ lâu, thỉnh thoảng lóe mắt đỏ
+      const f = RJ.eyes[EYE_SEQ[Math.floor(((t / 7 + e.ph) % 1) * EYE_SEQ.length)]], s = e.s;
+      ctx.fillStyle = 'rgba(15,20,10,0.22)'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2, f[2] * s * 0.42, f[2] * s * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(rjSheet, f[0], f[1], f[2], f[3], e.x - f[2] * s / 2, e.y - f[3] * s, f[2] * s, f[3] * s);
+      return;
+    }
     if (e.k === 'fire') {
       const f = FXB.fire[Math.floor(t * 8 + e.ph * 6) % 6], s = e.s, R = e.s * 420, fl = 0.85 + 0.15 * Math.sin(t * 9 + e.ph * 20);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 * fl;
@@ -1042,7 +1247,90 @@
   }
   function updateFx(dt) {
     for (let i = auras.length - 1; i >= 0; i--) { auras[i].age += dt; if (auras[i].age >= AURA_T) auras.splice(i, 1); }
-    updateDove(dt); updateMeadow(dt);
+    updateDove(dt); updateMeadow(dt); updateJungle(dt);
+  }
+
+  // ===== VFX rừng rậm (map/rung-ram/vfx.png, nền hồng): hàng 1 đom đóm (6 khung chớp sáng), 2 lá rụng, 3 bào tử xanh xoáy, 4 bụi mắt đỏ =====
+  // Đom đóm + lá rụng chỉ chạy khi người chơi ở trong rừng; bào tử xanh luôn xoáy ở cửa hang 4 tế đàn; bụi mắt đỏ rải trong rừng (EYEB).
+  const RJ = {
+    ff:   [[101, 129, 71, 66]],                                                                                                          // thân đom đóm (khung 0, chưa sáng)
+    ffg:  [[102, 130, 69, 64], [330, 130, 89, 94], [566, 74, 144, 168], [788, 43, 197, 219], [1072, 77, 133, 163], [1350, 129, 74, 83]],   // 6 khung quầng sáng (chỉ lấy độ sáng)
+    leaf: [[98, 324, 105, 92], [330, 345, 130, 64], [601, 335, 103, 95], [835, 354, 120, 83], [1102, 354, 111, 70], [1326, 384, 146, 56]],
+    mote: [[10, 480, 236, 240], [266, 480, 236, 240], [522, 480, 236, 240], [778, 480, 236, 240], [1034, 480, 236, 240], [1290, 480, 236, 240]],   // bào tử xanh (chỉ lấy độ sáng)
+    eyes: [[31, 760, 212, 155], [285, 764, 211, 151], [537, 761, 210, 154], [789, 761, 212, 153], [1042, 763, 211, 152], [1296, 769, 209, 145]]
+  };
+  const FF_S = 0.30, LEAF_S = 0.30, EYE_S = 0.50;
+  const EYE_SEQ = [3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 4, 5, 3];    // nhịp mở mắt trong 7 giây: ngủ lâu rồi lóe sáng
+  let rjSheet = null, rjGlow = null;
+  const jfx = []; let jfxT = 0;
+  function buildRj(img) {
+    rjSheet = keyOut(img, [0.95, 0.99], false);                  // thân đom đóm, lá, bụi mắt đỏ: tách nền hồng như vật thường
+    // quầng sáng đom đóm (vàng lục) và bào tử (xanh lam) là ÁNH SÁNG cộng lên nền hồng: lấy độ sáng từ kênh xanh lục (nền hồng ~3), vẽ chế độ cộng
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height), p = id.data;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4;
+      const ff = y >= 40 && y <= 300, mo = y >= 470 && y <= 720;
+      if (!ff && !mo) { p[i + 3] = 0; continue; }
+      const a = Math.min(1, Math.max(0, (p[i + 1] - 20) / 200));
+      if (ff) { p[i] = 215; p[i + 1] = 255; p[i + 2] = 60 + 110 * a * a; }
+      else { p[i] = 95 + 110 * a; p[i + 1] = 165 + 90 * a; p[i + 2] = 255; }
+      p[i + 3] = Math.round(255 * Math.pow(a, 0.9));
+    }
+    g.putImageData(id, 0, 0); rjGlow = c;
+  }
+  const inForestZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_MEADOW + 3) * TILE;
+  function spawnJfx(kind) {
+    const vw = W / cam.zoom, vh = H / cam.zoom;
+    for (let k = 0; k < 20; k++) {
+      const x = cam.x + (Math.random() - 0.5) * vw * 1.3, y = cam.y + (Math.random() - 0.5) * vh * 1.3, d = Math.hypot(x - mid, y - mid);
+      if (d < (R_MEADOW + 5) * TILE || d > (R_FOREST - 4) * TILE) continue;
+      const e = { k: kind, x, y, age: 0, a: 0, out: false, ph: Math.random() };
+      if (kind === 'ff') Object.assign(e, { h0: rnd(25, 80), h: 40, ang: Math.random() * 6.28, sp: rnd(14, 28), face: 1 });
+      else Object.assign(e, { h: rnd(160, 300), vx: rnd(8, 22), sw: Math.random() * 6.28 });
+      jfx.push(e); return true;
+    }
+    return false;
+  }
+  function updateJungle(dt) {
+    const inF = inForestZone(), vw = W / cam.zoom, vh = H / cam.zoom;
+    for (let i = jfx.length - 1; i >= 0; i--) {
+      const e = jfx[i]; e.age += dt;
+      if (!inF) e.out = true;
+      if (!e.out && (Math.abs(e.x - cam.x) > vw * 0.95 + 160 || Math.abs(e.y - cam.y) > vh * 0.95 + 160)) e.out = true;
+      if (e.k === 'ff') {                                           // đom đóm: bay lượn chậm quanh màn hình
+        e.ang += Math.sin(e.age * 0.8 + e.ph * 6) * dt * 1.5 + (Math.random() - 0.5) * dt * 3;
+        if (Math.abs(e.x - cam.x) > vw * 0.6 || Math.abs(e.y - cam.y) > vh * 0.6) e.ang += Math.sin(Math.atan2(cam.y - e.y, cam.x - e.x) - e.ang) * dt * 2.2;
+        e.x += Math.cos(e.ang) * e.sp * dt; e.y += Math.sin(e.ang) * e.sp * dt * 0.6;
+        e.h = e.h0 + Math.sin(e.age * 1.7 + e.ph * 6) * 10; e.face = Math.cos(e.ang) < 0 ? -1 : 1;
+      } else {                                                      // lá rụng: rơi từ tán xuống, đung đưa, chạm đất thì tan
+        e.h -= 34 * dt; e.x += (e.vx + Math.sin(e.age * 1.6 + e.sw) * 18) * dt;
+        if (e.h <= 0) { e.h = 0; e.out = true; }
+      }
+      e.a = Math.min(1, Math.max(0, e.a + (e.out ? -1.6 : 1.6) * dt));
+      if (e.out && e.a <= 0) jfx.splice(i, 1);
+    }
+    if (!inF) return;
+    jfxT -= dt;
+    if (jfxT <= 0) {
+      jfxT = 0.6;
+      for (const [k, n] of [['ff', 10], ['leaf', 6]]) if (jfx.reduce((m, e) => m + (e.k === k && !e.out ? 1 : 0), 0) < n) spawnJfx(k);
+    }
+  }
+  function drawJfx(e) {
+    if (e.k === 'ff') {
+      const fi = Math.min(5, Math.floor(((e.age * 0.7 + e.ph) % 1) * 6)), x = e.x, y = e.y - e.h, b = RJ.ff[0], w = b[2] * FF_S, h = b[3] * FF_S;
+      ctx.globalAlpha = e.a;
+      ctx.save(); ctx.translate(x, y); if (e.face < 0) ctx.scale(-1, 1); ctx.drawImage(rjSheet, b[0], b[1], b[2], b[3], -w / 2, -h / 2, w, h); ctx.restore();
+      const g = RJ.ffg[fi], gs = FF_S * 1.15;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.a * 0.9;
+      ctx.drawImage(rjGlow, g[0], g[1], g[2], g[3], x - g[2] * gs / 2, y - g[3] * gs / 2, g[2] * gs, g[3] * gs);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      return;
+    }
+    const f = RJ.leaf[Math.floor(e.age * 3 + e.ph * 6) % 6], w = f[2] * LEAF_S, h = f[3] * LEAF_S;
+    ctx.globalAlpha = e.a * 0.95; ctx.drawImage(rjSheet, f[0], f[1], f[2], f[3], e.x - w / 2, e.y - e.h - h / 2, w, h); ctx.globalAlpha = 1;
   }
 
   // ===== VFX đồng cỏ (map/dong-co/vfx.png, nền hồng): hàng 1 chim sẻ, 2 bướm, 3 thỏ, 4 gió; mỗi hàng 6 khung =====
@@ -1170,9 +1458,10 @@
   function updateMeadow(dt) {
     const out = Math.abs(pl.x - mid) > HALF * TILE - 100 || Math.abs(pl.y - mid) > HALF * TILE - 100;   // người chơi đã ra ngoài tường quảng trường
     if (!out) { fauna.length = 0; gust = null; return; }
-    for (let i = fauna.length - 1; i >= 0; i--) { updateFauna(fauna[i], dt); if (fauna[i].out && fauna[i].a <= 0) fauna.splice(i, 1); }
+    const inF = inForestZone();                                  // vào rừng rậm: chim sẻ/thỏ/bướm đồng cỏ tan dần, thay bằng đom đóm + lá rụng (updateJungle)
+    for (let i = fauna.length - 1; i >= 0; i--) { if (inF) fauna[i].out = true; updateFauna(fauna[i], dt); if (fauna[i].out && fauna[i].a <= 0) fauna.splice(i, 1); }
     faunaT -= dt;
-    if (faunaT <= 0) {
+    if (faunaT <= 0 && !inF) {
       faunaT = 1.2;
       for (const k of ['fly', 'bird', 'rab']) if (fauna.reduce((n, e) => n + (e.k === k && !e.out ? 1 : 0), 0) < MD_N[k]) spawnFauna(k);
     }
@@ -1347,6 +1636,7 @@
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
+    for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
     dyn.sort((a, b) => a.z - b.z);
     let di = 0;
@@ -1434,16 +1724,18 @@
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
                loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json()),
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
-               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg]) => {
+               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
+               loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png')])
+    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg); buildMd(mvfxImg);
+      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx);
       rig = new NV.Rig(nvImg, nvCut, 'nam');
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
-      cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6)]);   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
+      cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
+        groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2)]);   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
-      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false)];
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false)];
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
       // trước vành sau và cột sau, nhưng sau vành trước (đúng chiều sâu); đi lên cầu thang thì ở trước các dải phía trên
@@ -1470,6 +1762,8 @@
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
       for (const [ix, iy] of [[327, 292], [1212, 292], [468, 572], [1068, 572]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
+      for (const a of TEDAN) fxObjs.push({ fx: { k: 'mote', x: a.spawn.x, y: a.spawn.y - 8, s: 0.62, ph: a.id * 0.37 }, x: a.spawn.x, y: a.spawn.y + 4, z: a.y + 4, w: 300, h: 300 });   // bào tử xanh ở cửa hang tế đàn
+      for (const [x, y, ph] of EYEB) fxObjs.push({ fx: { k: 'eyes', x, y, s: EYE_S, ph }, x, y, w: 110, h: 90 });                                                                       // bụi mắt đỏ
       objs.push(...fxObjs);
       objs.push(...buildWalls(sheets[2]));
       const npcSheet = keyOut(npcImg, MUTE.vat, false);
@@ -1479,7 +1773,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
