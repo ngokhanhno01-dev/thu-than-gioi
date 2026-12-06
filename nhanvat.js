@@ -49,7 +49,7 @@
     nu:  { sB: 0.31, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 0.91 },
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
-  const STRIDE_PX = 64;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
+  const STRIDE_PX = 46;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
   const STANCE = 0.46;                       // tỉ lệ thời gian chân chạm đất trong 1 chu kỳ chân (<0.5 => có pha bay)
   const ROLL_A = 0.17, ROLL_R = 0.80;        // lăn: [0,A] lấy đà cúi, [A,R] bung xoay 360 trên không, [R,1] tiếp đất nén + bật dậy
   const FLASH_LV = 5, FLASH_T = 0.42;        // nháy đỏ: 5 bậc đậm nhạt (cache texture), kéo dài 0,42s
@@ -231,7 +231,7 @@
         const v = (f - STANCE) / (1 - STANCE);
         const x = -Sx / 2 + Sx * E.easeOutBack(E.easeInOutCubic(v), 0.9);        // vươn quá nhẹ rồi hạ đúng điểm chạm
         const lf = v < 0.55 ? E.easeOutCubic(v / 0.55) : 1 - E.easeInCubic((v - 0.55) / 0.45);
-        return { x, y: -13 * lf, rot: (v < 0.5 ? 1 : -1) * 0.35 * Math.sin(Math.PI * v) , st: false };
+        return { x, y: -10 * lf, rot: (v < 0.5 ? 1 : -1) * 0.35 * Math.sin(Math.PI * v) , st: false };
       };
       const fA = foot(ph), fB = foot((ph + 0.5) % 1);
       this.pose = { spd, bY, bX, bR, sq, lean, skew, hY, hX, hR, aA, aB, tk, fA, fB, ang: T.ang, lift: T.lift, face, dir, sv, sgn, ph, Sx, fall: fallAng, atk, gd: gdv, flash };
@@ -311,18 +311,18 @@
         return { name: nm, x: ax, y: ay + 5.5 * d + 9 * pk - tkk * 6 + gy * GD, rot, sy, sx, ax: 0.5, ay: 0.10 };
       };
       // --- chân
-      const restX = v === 1 ? 7 : 19, tkX = v === 1 ? 4 : 11;
+      const restX = v === 1 ? 5 : 14, tkX = v === 1 ? 3 : 8;
       const footNode = (f, side, near) => {                       // side: -1 trái / +1 phải (trước/sau); near: chân gần (ngang)
         const w = this.cut[v === 1 ? 'chan_ngang' : ('chan_' + vn + '_' + (side < 0 ? 'a' : 'b'))];
         const spd = P.spd, tkk = P.tk;
         let ox, oy, rot = 0, sc = 1;
         if (v === 1) {
-          ox = lerp((near ? 1 : -1) * (5 + 7 * GD), f.x, spd); oy = lerp(0, f.y, spd);
+          ox = lerp((near ? 1 : -1) * (4 + 5 * GD), f.x, spd); oy = lerp(0, f.y, spd);
           ox = lerp(ox, (near ? 1 : -1) * tkX, tkk); oy = lerp(oy, -22, tkk);
           return { name: 'chan_ngang', x: ox * fa, y: -2 + oy, rot: rot, flip: fa, dark: !near, ax: 0.5, ay: 1, w: w, z: near ? 1 : 0, sc: 1 };
         }
         const D = clamp(f.x / (Sx / 2), -1, 1) * spd * P.sgn;     // chiều sâu: bước tới = lại gần camera (nhìn thẳng) hoặc đi xa (nhìn sau)
-        ox = side * (restX + 7 * GD); oy = 8.5 * D + f.y * spd; sc = 1 + 0.13 * D;
+        ox = side * (restX + 5 * GD); oy = 6.5 * D + f.y * spd; sc = 1 + 0.13 * D;
         ox = lerp(ox, side * tkX, tkk); oy = lerp(oy, -22, tkk);
         return { name: 'chan_' + vn + '_' + (side < 0 ? 'a' : 'b'), x: ox, y: -2 + oy, rot: 0, sy: sc, sx: sc, dark: false, ax: 0.5, ay: 1, z: D };
       };
