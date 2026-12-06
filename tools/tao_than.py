@@ -116,7 +116,7 @@ class Fig:
     PAD = 70
 
     def __init__(self, im, view, masks=None, feet34=None, hair=None):
-        self.view = view; W, H = im.size; P = self.PAD
+        self.view = view; W, H = im.size; P = self.PAD; self.im_crop = im
         self.W, self.H = W, H
         self.img = Image.new('RGBA', (W + 2 * P, H + 2 * P), (0, 0, 0, 0)); self.img.paste(im, (P, P))
         a = np.asarray(im.getchannel('A')) > 40
@@ -245,6 +245,23 @@ class Fig:
         x0, y0, x1, y1 = max(0, x), max(0, y), min(ww, x + w), min(hh, y + h)
         sub = sp[y0 - y:y1 - y, x0 - x:x1 - x]
         base[y0:y1, x0:x1] = sub + base[y0:y1, x0:x1] * (1 - sub[..., 3:4] / 255.0)
+
+    PART_NAMES = {1: 'dau', 2: 'tay', 3: 'than', 4: 'chan'}
+    PART_RGB = {1: (110, 110, 215), 2: (245, 85, 70), 3: (205, 165, 40), 4: (175, 60, 205)}
+
+    def part_labels(self):
+        """Phân loại từng điểm ảnh của hình NGUỒN (đầu trọc gốc) thành 1 đầu / 2 tay / 3 thân / 4 chân (0 = trống), trong toạ độ ảnh đệm.
+        Mọi lớp đồ (tóc, mũ, giáp, găng, giày) thay đúng vùng của mình TRONG KHÔNG GIAN NGUỒN rồi cả hình mới qua cùng một phép biến dạng => khớp tuyệt đối mọi khung."""
+        P = self.PAD; al = self.pm[..., 3] > 40
+        lab = np.zeros(al.shape, np.uint8); lab[al] = 3                            # mặc định: thân
+        for (c, hw, r0) in self.feet:                                              # chân: dưới hàng bắt đầu bàn chân, trong cửa sổ của chân
+            y = int(self.y0 + r0 * self.H)
+            lab[y:, int(c - hw):int(c + hw) + 1][al[y:, int(c - hw):int(c + hw) + 1]] = 4
+        for a in self.arm:                                                         # tay (da + tay áo, theo nét khoanh)
+            lab[a['mask'] & al] = 2
+        hm = head_metrics(self.im_crop)
+        lab[:P + hm['chin'] + 5][al[:P + hm['chin'] + 5]] = 1                      # đầu: từ cằm trở lên
+        return lab
 
     def arm_key(self, tag):                                       # 'L','R' = tay trái/phải trên màn hình -> chỉ số lớp tay
         if not self.arm: return None
@@ -427,6 +444,9 @@ def to_cell(img, fig, sc):                    # ảnh đệm -> ô 128x144 (neo 
     return cell
 
 
+CLASS = {}
+
+
 def main():
     src = key_out(Image.open(os.path.join(D, 'goc-than.png')))
     figs = split_figures(src)
@@ -441,6 +461,10 @@ def main():
             f = Fig(figs[gi][SRC[v]][0], v, arm_masks(lab, figs, gi, v), FEET34[gi] if v == 1 else None, hair=(sp, sc_front if v == 2 else None))
             if v == 0: sc_front = f.hair_scale                  # hướng sau dùng cùng tỉ lệ với hướng trước
             view_figs.append(f)
+        for v, f in enumerate(view_figs):                                        # bản phân loại để người dùng duyệt vùng cắt
+            lb = f.part_labels(); rgb = np.zeros(lb.shape + (4,), np.uint8)
+            for k, col in Fig.PART_RGB.items(): rgb[lb == k] = (*col, 255)
+            ys, xs = np.where(lb > 0); CLASS.setdefault(gi, {})[v] = Image.fromarray(rgb, 'RGBA').crop((xs.min() - 4, ys.min() - 4, xs.max() + 5, ys.max() + 5))
         sc = H_CHAR / view_figs[0].H                              # cùng tỉ lệ cho cả 3 hướng của 1 giới
         sheet = Image.new('RGBA', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (0, 0, 0, 0))
         prev = Image.new('RGBA', (8 * CW, 3 * len(REAL_ACTS) * CH), (60, 70, 55, 255)) if xem else None
@@ -459,6 +483,11 @@ def main():
         sheet.save(os.path.join(D, f'than-{g}.png'))
         print(f'than-{g}.png: {sheet.size}, tỉ lệ {sc:.3f}')
         if xem: prev.save(f'/tmp/xem_{g}.png')
+    cw_ = max(im.width for g in CLASS.values() for im in g.values()) + 16; ch_ = max(im.height for g in CLASS.values() for im in g.values()) + 16
+    cl = Image.new('RGBA', (3 * cw_, 2 * ch_), (20, 230, 20, 255))
+    for gi in CLASS:
+        for v, im in CLASS[gi].items(): cl.alpha_composite(im, (v * cw_ + (cw_ - im.width) // 2, gi * ch_ + (ch_ - im.height) // 2))
+    cl.save(os.path.join(D, 'phan-loai.png')); print('phan-loai.png: xong (đầu xanh dương, tay đỏ, thân vàng, chân tím)')
     t = Image.new('RGB', (COLS * CW, len(DIRS) * len(ACTIONS) * CH), (238, 238, 232)); d = ImageDraw.Draw(t)
     for di, dn in enumerate(DIRS):
         for ri, (act, n) in enumerate(ACTIONS):
