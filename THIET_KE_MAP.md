@@ -108,6 +108,9 @@ Chim/thỏ đứng dưới đất xếp theo y cùng vật tĩnh (qua `dyn` tron
 ## 2g. Tế đàn vẽ theo DẢI NGANG (07/12/2026, chống "lún chân")
 Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ảnh (nhân vật đứng bên hông/trong hang bị cả cây trùm lên). Giống bục quảng trường (`fc94155`): ảnh cắt thành dải ngang 12 px (chồng 1 px xuống dải dưới cho khỏi hở), mỗi dải xếp độ sâu `z = đỉnh dải - 8` nên dải chứa chân người vẫn vẽ trước người; bóng đổ là 1 vật riêng chỉ-vẽ-bóng vẽ trước mọi dải. Code: nhánh `r === R5.tedan || r === R7.tedan` trong vòng lặp `D`. Vùng mới thêm khung tế đàn vào cùng nhánh. Kết hợp với mặt nạ va chạm (mục 2e, 2f) là bộ đôi "hoàn hảo như bục": mặt nạ chặn đúng chỗ, dải lo hiển thị đúng chiều sâu.
 
+## 2h. NÚI TUYẾT (vùng 6, r 194 -> 229) + 4 TẾ ĐÀN (07/12/2026, đã đẩy trước rồi test; chờ người dùng duyệt trong game)
+Ảnh `assets/map/nui-tuyet/`: `nen.png` (tuyết / đá lộ / băng), `vat-gon.png` (28 vật, bảng `R10`; ảnh gốc `vat.png` có khung dính nhau nên đã đóng gói lại), `tedan.png` (`R11.tedan`: sàn tròn bông tuyết phát sáng, 9 bia đá, khối pha lê băng khổng lồ, bậc thang phía Nam), `vfx.png` (bảng `SN`). Cách làm giống sa mạc (mục 2f/2g): nền (`NSNOW/NROCK/NICE`, sông ranh giới có bến cạn băng, bờ ngoài `shoreR5`), vật rải bằng `snow()` (thông, cây trụi, pha lê, đá, bụi, điểm nhấn), 4 tế đàn `TEDAN4` (±149) với mặt nạ `altar4Blocked` (chừa bậc thang + sàn bông tuyết cho boss) và vẽ dải ngang 12 px, VFX chỉ chạy trong vòng núi tuyết (`inSnowZone`) + quầng sáng `'icirc'` ở 4 sàn bông tuyết. Số liệu test ở `BAN_GIAO.md`.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
@@ -131,7 +134,7 @@ Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ả
 | 2. Rừng rậm (thú lao thẳng) | 89 -> 124 | nền cỏ rừng tối, đất mục; cây to, rễ, dây leo, nấm lớn | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn, xem mục 2e; chờ duyệt trong game |
 | 3. Đầm lầy / bờ nước (vùng độc) | 124 -> 159 | bùn, nước đục, lau sậy, cây chết | XONG (06/12/2026) kèm sông ranh giới + 4 tế đàn (±100) + VFX, xem mục 2f; chờ duyệt trong game |
 | 4. Sa mạc / vách đá (đòn vòng tròn lớn) | 159 -> 194 | cát, đá đỏ, xương | XONG (07/12/2026): 4 bước NỀN, VẬT, TẾ ĐÀN (4 tế đàn ±124, mặt nạ + dải ngang), VFX (cỏ lăn, lốc cát, bụi cát bay, bọ cạp, quầng sáng vòng ma pháp) đều đã đẩy + đã test (60 FPS, không lỗi); chờ duyệt trong game; chi tiết ở `BAN_GIAO.md` mục SA MẠC |
-| 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | ĐANG LÀM (07/12/2026): bước 1 NỀN đã đẩy, chưa test; tiến độ chi tiết ở `BAN_GIAO.md` mục NÚI TUYẾT |
+| 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | XONG (07/12/2026): 4 bước NỀN, VẬT (28 vật `R10`, `snow()`), TẾ ĐÀN (4 tế đàn ±149, mặt nạ `altar4Blocked` + dải ngang), VFX (bông tuyết, lốc tuyết, lấp lánh pha lê, sương băng + quầng sáng bông tuyết 4 tế đàn) đều đã đẩy + đã test (60 FPS, không lỗi); chờ duyệt trong game; chi tiết ở `BAN_GIAO.md` mục NÚI TUYẾT |
 | 6. Núi lửa / tàn tích (boss) | 229 -> 264 | đá đen, dung nham đỏ nâu sẫm (không lẫn vòng cảnh báo đỏ) | chưa |
 
 ## 4a. QUY HOẠCH VÙNG THEO VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; map 540 + đồng cỏ vòng 54-89 ĐÃ LÀM, các vùng sau CHƯA)
