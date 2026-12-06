@@ -566,7 +566,7 @@
   }
 
   // --- Hành động ---
-  const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
+  const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
   const guardHeld = () => btnHeld.size > 0 || keys.has('l');
   function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 ngang, 2 lên; chuyển khi lệch hẳn 1 trục (trễ 1,3 lần để đi chéo không giật)
     const ax = Math.abs(vx), ay = Math.abs(vy);
@@ -651,13 +651,14 @@
   }
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] } };
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' }, body: { x: W - 48, y: 48, r: 26, t: BODY_NAMES[bodyI] }, size: { x: W - 48, y: 108, r: 26, t: 'Cỡ ' + SIZES[sizeI] },
+      hurt: { x: W - 48, y: 168, r: 26, t: 'Thương' }, die: { x: W - 48, y: 228, r: 26, t: pl.act === 'death' ? 'Sống' : 'Chết' } };   // 2 nút thử bị thương / chết (bấm lại để hồi sinh)
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'body') nextBody(); else if (k === 'size') nextSize(); else if (k === 'hurt') hurtPlayer(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
