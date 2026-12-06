@@ -30,7 +30,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - `goc-than.png`: thân gốc (có cả hướng chéo 3/4 ở cột 4).
 
 **Thứ tự làm (mỗi bước người dùng duyệt):**
-1. Đổi `tools/tao_than.py` + `game.js` từ hướng ngang sang 3/4 (phải khoanh lại vùng tay cho hình 3/4 trong `khoanh-tay.png`).
+1. ✅ Làm xong 06/12/2026, CHỜ DUYỆT: đổi hướng ngang sang 3/4. `SRC=[0,3,2]`, tay dùng nhãn 6,7 / 13,14 trong `khoanh-tay.png`, 2 chân 3/4 khai ở `FEET34`. `setDir` trong `game.js`: đi ngang và chéo xuống = 3/4, gần thẳng xuống = trước, đi lên (cả chéo lên) = sau. Còn hạn chế: chỗ vá sườn áo sau tay gần hơi lộ vệt thắc lưng ở khung đánh/đỡ/lăn. Các mô tả "hướng ngang" ở mục tiến độ C2 bên dưới là cũ.
 2. Tool cắt đầu từ các bảng tóc/mũ; **thay cả lớp đầu** (không cần khoét mặt hay canh mắt). Neo theo cằm + tâm đầu, thu theo bề rộng đầu gốc. Da mặt ảnh mới hơi khác tông thân: kiểm tra, chỉnh nhẹ nếu lộ.
 3. Cắt giáp, mặc lên thân: khi mặc giáp thì ẩn áo cũ và tay áo, chỉ giữ bàn tay, bàn chân.
 4. Áp cùng chuyển động của thân cho đầu và giáp (idle, run, atk, guard, hurt, death, roll).

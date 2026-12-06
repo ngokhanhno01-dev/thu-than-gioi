@@ -496,7 +496,7 @@
   addEventListener('blur', () => keys.clear());
 
   // ===== Nhân vật (Bước C2): thân chibi góc cao nam/nữ theo lưới khung chung (assets/nhan-vat/than-nam.png, than-nu.png, tạo bởi tools/tao_than.py) =====
-  // Lưới 8 cột x 21 hàng, ô 128x144. 21 hàng = 3 hướng (0 xuống, 1 ngang quay mặt PHẢI - quay trái = lật gương, 2 lên) x 7 hành động. Neo: giữa thân x = 64, đáy chân y = 140.
+  // Lưới 8 cột x 21 hàng, ô 128x144. 21 hàng = 3 hướng (0 xuống, 1 chéo 3/4 quay mặt PHẢI - quay trái = lật gương, 2 lên) x 7 hành động. Neo: giữa thân x = 64, đáy chân y = 140.
   // Người đứng cao 104 px trong ô => ở tỉ lệ 0,5 cao 52 px thế giới. Nút Thân (phím U) đổi nam/nữ, nút Cỡ (phím I) đổi cỡ.
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính vệt chém
@@ -568,10 +568,12 @@
   // --- Hành động ---
   const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
   const guardHeld = () => btnHeld.size > 0 || keys.has('l');
-  function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 ngang, 2 lên; chuyển khi lệch hẳn 1 trục (trễ 1,3 lần để đi chéo không giật)
+  function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 chéo 3/4 (đi ngang và chéo xuống), 2 lên; có vùng trễ để không giật ở ranh giới
     const ax = Math.abs(vx), ay = Math.abs(vy);
-    if (pl.dir === 1) { if (ay > ax * 1.3) pl.dir = vy > 0 ? 0 : 2; }
-    else if (ax > ay * 1.3) pl.dir = 1; else if (ay > 0.01) pl.dir = vy > 0 ? 0 : 2;
+    if (ax + ay < 0.01) return;
+    const t = Math.atan2(vy, ax) * 180 / Math.PI;             // -90 = thẳng lên, 0 = ngang, 90 = thẳng xuống
+    const down = pl.dir === 0 ? 62 : 70, up = pl.dir === 2 ? -28 : -36;
+    pl.dir = t > down ? 0 : t < up ? 2 : 1;
   }
   function startAct(name) {
     const inp = dirInput(); pl.act = name; pl.at = 0; pl.buf = null;
@@ -741,7 +743,7 @@
     const [name, fi] = plAnim(), real = REAL[BODY_KEYS[bodyI]].includes(name), hh = SHEET.ch * S;
     ctx.save(); ctx.translate(pl.x, pl.y);
     if (pl.invuln) ctx.globalAlpha = 0.65;
-    if (pl.face < 0 && pl.dir === 1) ctx.scale(-1, 1);       // lật gương chỉ cho hướng ngang
+    if (pl.face < 0 && pl.dir === 1) ctx.scale(-1, 1);       // lật gương chỉ cho hướng 3/4
     if (!real) {                                              // hiệu ứng tạm cho hành động chưa có khung vẽ thật
       if (name === 'run') ctx.translate(0, -Math.abs(Math.sin(pl.t * 14)) * 3);
       else if (name === 'roll') { const p = Math.min(1, pl.at / ROLL_T); ctx.translate(0, -hh * 0.35); ctx.rotate((pl.rback ? -1 : 1) * p * Math.PI * 2); ctx.translate(0, hh * 0.35); }
