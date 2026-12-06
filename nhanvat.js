@@ -46,7 +46,7 @@
   // s*: hệ số đổi px ảnh gốc -> đơn vị. Chỉnh ở đây nếu tỉ lệ đầu/thân/tay/chân chưa ưng.
   const CFG = {
     nam: { sB: 0.25, sH: 0.292, sA: 0.20, sF: 0.22, hAy: 1.00 },   // hAy: điểm neo đầu theo chiều cao đầu (0.8 cũ = cằm đè xuống ngực; càng gần 1 đầu càng cao)
-    nu:  { sB: 0.30, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 1.00 },   // 06/12/2026: cho nữ giống nam (đầu không lún xuống thân, thân gọn: sB 0.31 -> 0.30, hAy 0.91 -> 1.00)
+    nu:  { sB: 0.30, sH: 0.250, sA: 0.20, sF: 0.22, hAy: 1.00, hSy: 4.5 },   // hSy: hạ đầu khi NHÌN NGANG (đơn vị, dương = xuống) để hết khe hở giữa cằm và thân nữ. 06/12/2026: cho nữ giống nam (đầu không lún xuống thân, thân gọn: sB 0.31 -> 0.30, hAy 0.91 -> 1.00)
   };
   const FOOT_H = 26, BODY_BOTTOM = -16;      // chân cao ~26, đáy thân cao hơn đất 16 (gấu áo phủ lên mu chân)
   const STRIDE_PX = 30;                      // chạy nước rút: quãng đường thế giới cho 1 vòng (2 bước)
@@ -375,6 +375,7 @@
       const shift = v === 1 ? HEAD_BACK * hw * fa : 0;     // nhìn ngang: đầu THỤT về phía sau (âm = lùi), mặt chỉ nhô khỏi ngực một chút
       const fM = this.fitEq('mu', 'dau_' + g + '_' + vn, hs, vn);                // mũ (nếu có) thay đầu
       const hopt = { x: neck[0] + P.hX + shift, y: neck[1] + P.hY + 3 + (P.tk * 8), rot: brot * 0.5 + P.hR + (v === 1 ? HEAD_TILT * fa : 0) + P.tk * (v === 1 ? 0.35 * fa : 0), sx: 1 + (sqx - 1) * 0.5, sy: 1 + (sqy - 1) * 0.6, flip: v === 1 ? fa : 1 };
+      if (v === 1 && c.hSy) hopt.y += c.hSy;                                    // nhìn ngang: hạ đầu cho khít thân (chỉ nữ)
       if (fM) { hopt.x += fM.dx; hopt.y += fM.dy; part(fM.name, fM.s, 0.5, c.hAy, hopt); } else part('dau_' + g + '_' + vn, hs, 0.5, c.hAy, hopt);
       if (armsAfterHead) { if (v === 1) drawN(ARM_B, sArm); drawArms(); }
       ctx.restore();

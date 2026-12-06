@@ -32,7 +32,7 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 - Ảnh gốc 20 giáp + 10 mũ vẫn nằm trong `assets/giap-*`, `assets/mu` (~16MB, game KHÔNG tải, chỉ tool dùng). Cân nhắc dời ra ngoài khi đẩy bản chạy thật.
 
 
-- **Nữ giống nam (06/12/2026, người dùng yêu cầu sau khi thấy giáp + mũ):** nữ nhìn béo, đầu lún xuống thân. Đã đổi `CFG.nu`: `hAy` 0.91 -> 1.00, `sB` 0.31 -> 0.30. Nam/nữ giờ cùng tỉ lệ. Ghi chú cũ "nữ giữ 0.91" ở dưới không còn đúng. Chờ duyệt.
+- **Nữ giống nam (06/12/2026, người dùng yêu cầu sau khi thấy giáp + mũ):** nữ nhìn béo, đầu lún xuống thân. Đã đổi `CFG.nu`: `hAy` 0.91 -> 1.00, `sB` 0.31 -> 0.30. Nam/nữ giờ cùng tỉ lệ. Ghi chú cũ "nữ giữ 0.91" ở dưới không còn đúng. Chờ duyệt. **Khe hở nhìn ngang (người dùng báo 06/12/2026):** nữ nhìn ngang có khe giữa cằm và thân, đã thêm `CFG.nu.hSy = 4.5` (hạ đầu CHỈ khi nhìn ngang, đơn vị, dương = xuống; nam không có). Nếu mặc mũ/giáp thấy vẫn hở/chồng thì chỉnh số này hoặc `dy` trong `trang-bi-chinh.json`.
 
 ## ⭐ TRẠNG THÁI NHÂN VẬT (06/12/2026): LÀM LẠI THEO HƯỚNG MODULAR (người dùng yêu cầu rõ trong chat)
 Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu nam/nữ, Thân nam/nữ không tay, Tay trần, Chân trần), yêu cầu ghép bằng code và diễn hoạt bằng lò xo/easing (không cứng như cắt giấy). Lần này hướng ghép modular là THEO Ý NGƯỜI DÙNG (khác ghi chú cũ "bỏ hướng ghép").
