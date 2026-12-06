@@ -19,6 +19,14 @@ git fetch -q origin the-gioi-mo && git log --oneline origin/the-gioi-mo -1     #
 6. Khuyên người dùng thu hồi (revoke) token cũ và tạo token mới sau mỗi đợt làm, vì token đã nằm trong chat.
 
 
+## ✅ Đồng cỏ quanh làng + nâng map (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
+- **Map nâng 104 -> 200x200 ô** (`COLS`; 12.800 px). Quảng trường 80 ô vẫn ở tâm, đồng cỏ rộng ~60 ô mỗi phía. Người dùng bảo chỉ nâng vừa đủ làm đồng cỏ, khi nào làm thêm vùng mới nâng tiếp. Zoom tối thiểu/mở đầu 0.55.
+- **Nền:** cỏ + nước lấy từ `nen-dong-co.png` (hàng 0 cỏ, hàng 2 nước, cắt 60% trên để không dính bờ cát), đất + đá lát vẫn từ `nen-quan-truong.png`. Loại nền thêm `WATER = 3`. Ô nền giờ dựng LAZY (`buildCells` trả hàm `(r, c)`), không dựng sẵn cả map.
+- **Đường ra 4 cổng uốn lượn** khi đi xa tường (`roadOff`, `roadDist`), gần cổng vẫn thẳng. **6 cái ao** (`PONDS`, toạ độ ô so với tâm: tâm x, tâm y, bán kính x, y) có bờ đất; mặt ao chặn nhân vật (`pondQ < 0.78` trong `blocked`). Có mảng đất trống rải trong đồng cỏ.
+- **Vật đồng cỏ:** `R3` = khung 32 vật trong `vat-dong-co.png` (tấm số 3; cây to/nhỏ/khô, bụi, bụi quả, hoa 5 màu, nấm, đá, đá rêu, lau sậy, khúc gỗ, gốc cây, cành, xương, sọ, tàn tích). Hàm `meadow()` rải theo mật độ nhiễu: rừng dày ở nơi `forest()` cao + dải rừng viền map; bụi nhiều ở rìa rừng; đồng hoa mỗi đám 1 màu; nấm/khúc gỗ/cành dưới tán rừng; cụm đá (to ở giữa, nhỏ + đá rêu quanh); lau sậy quanh ao; vài tàn tích đá + xương xa làng. Dùng lưới không gian (`gFree`) để vật không đè nhau. Cây/đá/gốc/khúc gỗ chặn đường (chân vật `FP`), bụi/hoa/nấm đi xuyên được.
+- Rải vật cũ của quảng trường (`scatter`) giờ chỉ nằm TRONG tường.
+- Việc tiếp theo: chờ duyệt; sau đó đặt thú hiền ở đồng cỏ (chưa làm). Nếu cần thêm loại nền (đầm lầy, núi...) thì thêm số loại nền + hàng ảnh nền tương ứng.
+
 ## ✅ Quảng trường làm lại vật + va chạm + bục trung tâm (06/12/2026, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME)
 - **Không còn xuyên vật:** mỗi vật có "chân" riêng (bảng `FP` trong `game.js`: bề ngang, độ sâu, hình elip/chữ nhật/vòm 2 chân). `put/add` tự đẩy vào `SOL`, `blocked()` kiểm tra `SOL` (trước đây chỉ có vòng tròn nhỏ quanh vài vật). Vật rải ngẫu nhiên loại đá/gốc cây/thùng cũng chặn; bụi cây, xương thì đi xuyên được. Vòm đá chỉ chặn 2 chân, đi lọt giữa. Vẫn dùng chân vật nên đi SAU vật thì vật che người, đi TRƯỚC thì không che.
 - **Bục trung tâm (điểm nhấn):** phóng to `CENTER_W` 12 -> 20 ô. Người chơi KHÔNG đi vào vành đá/cột/sừng/xương, chỉ đi được: cầu thang phía Nam (lên/xuống) + bãi cát giữa bục. Mặt nạ `platBlocked()` tính theo toạ độ ảnh gốc 1536x1024 (elip chân bục (768,615,665,372); bãi cát elip (768,462,316,134); lối thang x 652-883 mở rộng dần tới 627-915 ở chân thang). `keyOut` giờ gắn `ox/oy` (điểm cắt) vào canvas để đổi toạ độ. **Chỉnh bục/thang: sửa các số trong `platBlocked`.**
