@@ -160,7 +160,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 |---|---|
 | A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A1 dưới bảng) |
 | A2. Cưỡi lên/xuống + người ngồi trên thú | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A2 dưới bảng) |
-| A3. Di chuyển khi cưỡi | CHƯA LÀM |
+| A3. Di chuyển khi cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY (commit `684a940`), CHƯA TEST** (xem ghi chú A3 dưới bảng) |
 | A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
 | A5. Hoàn thiện thú cưỡi | CHƯA LÀM |
 | B0. Nền móng thú vùng (lõi thú, đánh/chết/hồi sinh, nút Gọi thú) | CHƯA LÀM |
@@ -211,3 +211,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 - Người ngồi luôn nhìn ngang (kể cả khi đi lên/xuống), đúng như thiết kế A2.
 **Việc kế tiếp:** người dùng duyệt A2 rồi mới làm A3 (tốc độ theo thú, nhịp chạy, bụi chân, va chạm thú to). Không gộp bước.
 
+### Ghi chú A2 sửa + A3 (cập nhật 07/12/2026, Claude phiên 2; người dùng chọn "sửa A2 trước rồi làm A3")
+**ĐÃ LÀM + ĐÃ ĐẨY (commit `684a940`) - TRẠNG THÁI: CHƯA TEST (đang test, xem mục kết quả bên dưới nếu có):**
+- Sửa A2: người ngồi nhỏ lại (`sc` trong `assets/thu-cuoi/thu-cuoi-chinh.json`: 0,72; thú to như T-Rex/Bronto/Chim khủng bố/VIP lớn 0,8) và thú to lên (`h` trong bảng `MOUNTS` tăng ~30%, Bronto 98). Điểm yên `sx, sy` giữ nguyên (đo theo cao thân nên không đổi khi đổi `h`).
+- A3 trong `game.js`: tốc độ khi cưỡi = `PL_SPEED * (1 + toc)`; khung chạy tính theo quãng đường `pl.dist / MOUNT_STEP_PX` (28 px/khung) nên nhanh hơn thì nhịp nhanh hơn, không lướt; bụi chân thú 2 lần mỗi vòng 6 khung (kích cỡ theo `h`), bỏ bụi người khi cưỡi; va chạm: hàm `mountBlocked` kiểm thêm 4 điểm quanh chân với nửa rộng thêm `pl.mountE = max(0, 0,2*h - PL_R)`; nếu đang kẹt sẵn lúc lên thú thì dùng chặn thường để thoát ra.
