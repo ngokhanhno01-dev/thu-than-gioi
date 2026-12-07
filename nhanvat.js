@@ -270,6 +270,7 @@
       let flipY = 1;
       if (this.roll && !P.sv) { const cs = Math.cos(P.ang); if (cs < 0) { v = view === 0 ? 2 : 0; } flipY = Math.max(0.28, Math.abs(cs)) * (cs < 0 ? -1 : 1); if (Math.abs(cs) < 0.28) flipY = 0.28 * (cs < 0 ? -1 : 1); }
       const vn = ['truoc', 'ngang', 'sau'][v], fa = P.face;
+      const sit = !!(opts && opts.sit);                          // ngồi trên thú cưỡi: không vẽ chân
       const body = this.cut['than_' + g + '_' + vn], head = this.cut['dau_' + g + '_' + vn];
       const bw = body[2] * c.sB, bh = body[3] * c.sB;
       ctx.save();
@@ -369,9 +370,9 @@
       if (v === 1) {
         const near = ARM_A, far = ARM_B; far.dark = true; near.dark = false;
         if (GD <= 0.45) drawN(far, sArm);
-        drawN(FOOT_B, sFoot); drawN(FOOT_A, sFoot);
+        if (!sit) { drawN(FOOT_B, sFoot); drawN(FOOT_A, sFoot); }
       } else {
-        const fs = [FOOT_A, FOOT_B].sort((a, b) => a.z - b.z); fs.forEach(f => drawN(f, sFoot));
+        if (!sit) { const fs = [FOOT_A, FOOT_B].sort((a, b) => a.z - b.z); fs.forEach(f => drawN(f, sFoot)); }
       }
       // ĐỠ: nhìn trước/nghiêng thì tay vẽ SAU đầu (chắn trước mặt/ngực); nhìn sau thì tay vẽ TRƯỚC thân (khuất sau thân)
       const gOn = GD > 0.45, vaiBehind = !!(VAI && VAI.behind) && !gOn && !P.atk, armsBehind = (gOn && v === 2) || (vaiBehind && v !== 1), armsAfterHead = gOn && v !== 2;

@@ -1695,7 +1695,7 @@
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
-    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false };
+    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null };   // mount: id thú đang cưỡi (A2)
   // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
   let PLAT = null;
   function platBlocked(x, y) {
@@ -1900,7 +1900,7 @@
 
   // --- Hành động ---
   const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0, sex: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
-  const guardHeld = () => btnHeld.size > 0 || keys.has('l');
+  const guardHeld = () => !pl.mount && (btnHeld.size > 0 || keys.has('l'));   // đang cưỡi: khoá Đỡ (A2)
   function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 chéo 3/4 (đi ngang và chéo xuống), 2 lên; có vùng trễ để không giật ở ranh giới
     const ax = Math.abs(vx), ay = Math.abs(vy);
     if (ax + ay < 0.01) return;
@@ -1927,12 +1927,12 @@
   }
   function pressAttack() {
     const a = pl.act;
-    if (a === 'death' || a === 'hurt') return;
+    if (a === 'death' || a === 'hurt' || pl.mount) return;       // đang cưỡi: khoá Đánh (A2)
     if (a === 'roll' || a === 'atk1' || a === 'atk2') { pl.buf = 'atk'; pl.bufT = BUF_T; return; }   // đang bận: nhớ lệnh
     startAct(pl.comboT > 0 && pl.lastAtk === 'atk1' ? 'atk2' : 'atk1');
   }
   function pressRoll() {
-    if (pl.act === 'death' || pl.act === 'hurt') return;
+    if (pl.act === 'death' || pl.act === 'hurt' || pl.mount) return;   // đang cưỡi: khoá Lăn (A2)
     if (pl.rollCd > 0) { if (pl.rollCd <= BUF_T) { pl.buf = 'roll'; pl.bufT = BUF_T; } return; }       // còn hồi: chỉ nhớ lệnh nếu sắp hết
     startAct('roll');                                         // lăn cắt được đòn đánh/đỡ
   }
@@ -2799,13 +2799,13 @@
       sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
       giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
       mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
-      thu: { x: W - 316, y: 36, r: 24, t: tMountI >= 0 ? 'Thú ' + (tMountI + 1) : 'Thú' } };   // nút thử thú cưỡi (A1): mỗi lần bấm đổi sang thú kế (15 con) rồi tắt; A2 sẽ thành nút Cưỡi   // bấm lại Chết để hồi sinh
+      cuoi: { x: W - 316, y: 36, r: 24, t: pl.mount ? 'Cưỡi ' + (mountIdx() + 1) : 'Cưỡi' } };   // nút thử cưỡi (A2): mỗi lần bấm cưỡi thú kế (15 con) rồi xuống; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu') { if (rig) rig.equipNext(k); } else if (k === 'thu') testMountNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -2814,7 +2814,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const [k, b] of Object.entries(btnLayout())) {
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld());
-      ctx.globalAlpha = on ? 0.8 : 0.45;
+      ctx.globalAlpha = pl.mount && (k === 'atk' || k === 'roll' || k === 'guard') ? 0.15 : on ? 0.8 : 0.45;   // cưỡi: Đánh/Lăn/Đỡ mờ
       ctx.fillStyle = 'rgba(20,18,12,0.55)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
@@ -2881,11 +2881,12 @@
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;
     rig.pxu = RIG_PXU;
     if (pl.act === 'roll' && !rig.roll) { rig.dir = pl.dir; rig.face = pl.face; rig.startRoll(ROLL_T); }
-    rig.update(dt, { moving: pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' ? 0 : went, dir: pl.dir, face: pl.face, act: pl.act, at: pl.at, atkT: ATK_T, hurtT: HURT_T });
+    rig.update(dt, { moving: !pl.mount && pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' || pl.mount ? 0 : went, dir: pl.mount ? 1 : pl.dir, face: pl.face, act: pl.act, at: pl.at, atkT: ATK_T, hurtT: HURT_T });
     rig.events.length = 0;                                    // bụi chân đã do game xử lý
   }
   function drawPlayer() {
     const a = pl.act, dead = a === 'death', hh = PL_H;
+    if (pl.mount && !dead && drawMounted()) return;           // đang cưỡi: vẽ thú + người ngồi (A2)
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     const lf = rig && rig.pose ? rig.pose.lift : 0;
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * (1 - lf * 0.01), 5, 0, 0, Math.PI * 2); ctx.fill();
@@ -2940,29 +2941,45 @@
     }
     return m;
   }
-  // thú cưỡi THỬ (chưa cưỡi): đứng yên cạnh người chơi, tự đổi đứng 3 giây / chạy tại chỗ 3 giây để xem đủ 6 khung mỗi hàng
-  let tMount = null, tMountI = -1;                            // tMount = { id, x, y, face, t0, anim }
-  function setTestMount(id, anim) {                           // window.__g.mount('parasaur') / mount('parasaur', 'chay') / mount(null) để bỏ
-    if (!id) { tMount = null; tMountI = -1; return null; }
-    if (!MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
-    mountSheet(id); tMountI = MOUNTS.findIndex(m => m.id === id);
-    tMount = { id, x: pl.x + 78 * pl.face, y: pl.y + 6, face: pl.face, t0: performance.now() / 1000, anim: anim || null };
-    return tMount;
+  // ===== CƯỠI (bước A2): nút Cưỡi / phím M đổi tuần tự 15 thú (9 thường -> 6 VIP) rồi xuống thú. pl.mount = id thú đang cưỡi hoặc null =====
+  // Điểm yên từng thú ở assets/thu-cuoi/thu-cuoi-chinh.json (sx, sy theo cao thân hn; sc = cỡ người ngồi) => chỉnh từng con không sửa code.
+  // Thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang; đi lên/xuống giữ hướng ngang gần nhất (người ngồi luôn nhìn ngang).
+  // Đang cưỡi: khoá Đánh / Lăn / Đỡ (nút mờ). CHƯA LÀM: tốc độ theo thú, bụi + va chạm thú to (A3), gầm + dấu chân VIP (A4), tinh chỉnh (A5).
+  let SADDLE = {};
+  fetch(ASSET + 'thu-cuoi/thu-cuoi-chinh.json').then(r => r.json()).then(j => { SADDLE = j; }).catch(e => console.warn('không nạp được điểm yên', e));
+  const mountIdx = () => pl.mount ? MOUNTS.findIndex(m => m.id === pl.mount) : -1;
+  function setMount(id) {                                     // window.__g.mount('parasaur') cưỡi; mount(null) xuống
+    if (id && !MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
+    if (pl.act === 'death') return null;
+    const was = pl.mount; pl.mount = id || null;
+    if (pl.mount) { mountSheet(pl.mount); if (pl.act === 'roll' || pl.act === 'atk1' || pl.act === 'atk2' || pl.act === 'guard') { pl.act = null; pl.at = 0; } pl.buf = null; }
+    if (!!was !== !!pl.mount) for (let i = -1; i <= 1; i++) puff(pl.x + i * 12, pl.y + 1, 36, 0.38, i * 40, -14);   // bụi lúc lên / xuống
+    return pl.mount;
   }
-  function testMountNext() { const i = tMountI + 1 >= MOUNTS.length ? -1 : tMountI + 1; setTestMount(i < 0 ? null : MOUNTS[i].id); }
-  function drawTestMount() {
-    const t = tMount, d = MOUNT_BY_ID[t.id], m = mountSheet(t.id);
-    if (m.st !== 'ok') { ctx.fillStyle = 'rgba(25,22,12,0.18)'; ctx.beginPath(); ctx.ellipse(t.x, t.y - 2, 26, 6, 0, 0, Math.PI * 2); ctx.fill(); return; }   // đang nạp: chỉ có bóng
-    const now = performance.now() / 1000 - t.t0, anim = t.anim || (Math.floor(now / 3) % 2 ? 'chay' : 'dung');
-    const row = m.meta.rows[anim]; if (!row) return;
-    const fr = row[Math.floor(now * (anim === 'chay' ? 11 : 6)) % row.length]; if (!fr) return;
-    const k = d.h / m.meta.hn;
+  function rideNext() { const i = mountIdx() + 1; setMount(i >= MOUNTS.length ? null : MOUNTS[i].id); }
+  addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'm') rideNext(); });
+  function drawMounted() {                                    // trả true nếu đã vẽ (ảnh thú nạp xong); chưa nạp xong thì vẽ người đứng như thường
+    const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
+    if (m.st !== 'ok') return false;
+    const sad = SADDLE[pl.mount] || { sx: 0, sy: 0.55, sc: 1 }, k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
+    const anim = pl.moving && pl.act !== 'death' ? 'chay' : 'dung', row = m.meta.rows[anim];
+    const seq = anim === 'dung' && d.loai === 'vip' ? [0, 1, 4, 5] : [0, 1, 2, 3, 4, 5];   // VIP: bỏ khung gầm (3-4) khỏi vòng thở, gầm riêng 1 lần làm ở A4
+    const fr = row[seq[Math.floor(now * (anim === 'chay' ? 11 : 6)) % seq.length]]; if (!fr) return false;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    ctx.beginPath(); ctx.ellipse(t.x, t.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
-    if (t.face < 0) { ctx.translate(t.x, 0); ctx.scale(-1, 1); ctx.translate(-t.x, 0); }   // ảnh thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang quanh điểm neo
-    ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], t.x + fr[4] * k, t.y + fr[5] * k, fr[2] * k, fr[3] * k);
+    if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
+    ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
     ctx.restore();
+    if (rig) {                                                // người ngồi: chân ẩn, đáy thân hạ xuống yên (đáy thân cao hơn điểm vẽ 16 đơn vị rig)
+      const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + 16 * u + 2;
+      ctx.save();
+      if (pl.invuln) ctx.globalAlpha = 0.65;
+      rig.pxu = u; rig.draw(ctx, sx, sy, { px: u * cam.zoom * dpr, sit: true });
+      rig.pxu = RIG_PXU;
+      ctx.restore();
+    }
+    return true;
   }
 
   // ===== Vẽ =====
@@ -2994,7 +3011,6 @@
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     const dyn = [{ z: pl.y, f: drawPlayerLayer }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
-    if (tMount) dyn.push({ z: tMount.y, f: drawTestMount });    // thú cưỡi thử (A1): xếp theo y cùng người và vật
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
     for (const e of sfx) dyn.push({ z: 1e9 - 2, f: () => drawSfx(e) });   // chuồn chuồn trong đầm lầy: vẽ trên mọi vật
@@ -3058,7 +3074,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | J đánh, K lăn, L đỡ, H thương, X chết, G nam/nữ, U giáp, I mũ', 10, 8);
-    if (tMount) { const d = MOUNT_BY_ID[tMount.id]; ctx.fillText('Thú ' + (tMountI + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
+    if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi ' + (mountIdx() + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy; tốc độ thật làm ở A3)', 10, 24); }
     drawStick(); drawButtons();
   }
 
@@ -3172,7 +3188,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setTestMount, mounts: MOUNTS, mountSheet };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setMount, mounts: MOUNTS, mountSheet };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });

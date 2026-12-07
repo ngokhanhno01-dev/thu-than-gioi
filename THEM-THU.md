@@ -159,7 +159,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 | Bước | Trạng thái |
 |---|---|
 | A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A1 dưới bảng) |
-| A2. Cưỡi lên/xuống + người ngồi trên thú | CHƯA LÀM |
+| A2. Cưỡi lên/xuống + người ngồi trên thú | **ĐÃ LÀM + ĐÃ ĐẨY (07/12/2026), CHƯA TEST** (xem ghi chú A2 dưới bảng) |
 | A3. Di chuyển khi cưỡi | CHƯA LÀM |
 | A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
 | A5. Hoàn thiện thú cưỡi | CHƯA LÀM |
@@ -195,3 +195,12 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 - Chưa có yên/cưỡi/di chuyển (A2-A5). Dấu chân VIP (hàng `dauchan`) mới xử lý ảnh (đã nhìn thấy đẹp trên nền màu), chưa vẽ trong game (A4).
 - Chưa soi từng khung ở độ phóng đại cao cho cả 15 con (mới soi T-Rex, Fenrir, Ankylo, Shadowmane).
 **Việc kế tiếp:** người dùng duyệt A1 trong game (cỡ + hình từng con) rồi mới làm A2 (Cưỡi lên/xuống + người ngồi trên thú). Không gộp bước.
+
+### Ghi chú A2 (cập nhật 07/12/2026, Claude phiên 1; người dùng bảo "Làm tiếp A2" sau khi A1 xong)
+**ĐÃ LÀM (đẩy trước, chưa test):**
+- Nút "Thú" của A1 đổi thành **nút Cưỡi** (cạnh nút Mũ) + phím `M`: bấm cưỡi thú kế (1..15, 9 thường -> 6 VIP), bấm sau con 15 thì xuống. Bỏ code thú đứng thử của A1. Console: `window.__g.mount('parasaur')`, `mount(null)`; trạng thái `pl.mount`.
+- Người ngồi: `nhanvat.js` thêm tuỳ chọn `draw(..., {sit: true})` = không vẽ chân; `game.js` `drawMounted()` vẽ thú (bóng + khung) rồi người đè lên, đáy thân hạ xuống điểm yên. Người ngồi luôn nhìn ngang (dir=1), thú lật ngang khi nhìn trái.
+- Điểm yên: `assets/thu-cuoi/thu-cuoi-chinh.json` (`sx`, `sy` theo cao thân `hn`, `sc` cỡ người). Giá trị là mình ước bằng mắt trên lưới 10x10 của khung đứng số 1, CHƯA chỉnh thật => nhiều con có thể ngồi lệch, sửa thẳng file JSON.
+- Khoá Đánh/Lăn/Đỡ khi cưỡi (nút mờ). Lên thú thì huỷ đòn đang làm.
+- Có làm sớm 1 chút của A3 để hình không vỡ: đứng yên phát hàng `dung`, đang đi phát hàng `chay` (11 khung/giây cố định). Tốc độ theo thú, nhịp theo tốc độ, bụi chân, va chạm thú to VẪN CHƯA LÀM (A3). Thú VIP bỏ khung gầm (3-4) khỏi vòng thở.
+

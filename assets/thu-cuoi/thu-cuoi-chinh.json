@@ -1,0 +1,79 @@
+{
+ "_ghi_chu": "Điểm yên từng thú cưỡi. sx = lệch ngang so với điểm neo chân, sy = độ cao so với mặt đất, cả hai tính theo CAO THÂN lúc đứng (hn) khi thú quay mặt sang phải (nhìn trái thì game tự lật). sc = hệ số cỡ người ngồi (1 = bình thường). Chỉnh file này để dời người ngồi từng con, không cần sửa code.",
+ "_vi_du": "sx +0.1 = dời người về phía đầu thú; sy +0.1 = nâng người lên",
+ "parasaur": {
+  "sx": -0.028,
+  "sy": 0.569,
+  "sc": 1.0
+ },
+ "styraco": {
+  "sx": -0.194,
+  "sy": 0.672,
+  "sc": 1.0
+ },
+ "ankylo": {
+  "sx": -0.004,
+  "sy": 0.707,
+  "sc": 1.0
+ },
+ "pachy": {
+  "sx": -0.08,
+  "sy": 0.633,
+  "sc": 1.0
+ },
+ "terror": {
+  "sx": -0.015,
+  "sy": 0.68,
+  "sc": 1.0
+ },
+ "smilodon": {
+  "sx": -0.214,
+  "sy": 0.681,
+  "sc": 1.0
+ },
+ "velociraptor": {
+  "sx": -0.022,
+  "sy": 0.658,
+  "sc": 1.0
+ },
+ "trex": {
+  "sx": -0.022,
+  "sy": 0.69,
+  "sc": 1.0
+ },
+ "bronto": {
+  "sx": 0.054,
+  "sy": 0.585,
+  "sc": 1.0
+ },
+ "magmasaur": {
+  "sx": -0.034,
+  "sy": 0.679,
+  "sc": 1.0
+ },
+ "shadowmane": {
+  "sx": -0.101,
+  "sy": 0.634,
+  "sc": 1.0
+ },
+ "rockdrake": {
+  "sx": -0.081,
+  "sy": 0.629,
+  "sc": 1.0
+ },
+ "fenrir": {
+  "sx": -0.024,
+  "sy": 0.656,
+  "sc": 1.0
+ },
+ "maewing": {
+  "sx": -0.171,
+  "sy": 0.688,
+  "sc": 1.0
+ },
+ "andrewsarchus": {
+  "sx": -0.073,
+  "sy": 0.675,
+  "sc": 1.0
+ }
+}
