@@ -49,8 +49,9 @@
     draw(ctx, x, y, opts) {
       const o = opts || {}, px = o.px || this.pxu * 2, sit = !!o.sit, inp = this.inp || {}, act = inp.act, f = this.face;
       const cw = Math.ceil(CW * px), ch = Math.ceil(CHH * px);
-      if (this.off.width !== cw || this.off.height !== ch) { this.off.width = cw; this.off.height = ch; } else this.og.clearRect(0, 0, cw, ch);
-      const g = this.og; g.setTransform(px, 0, 0, px, CW / 2 * px, FY * px); g.imageSmoothingEnabled = true;
+      if (this.off.width !== cw || this.off.height !== ch) { this.off.width = cw; this.off.height = ch; }
+      const g = this.og; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cw, ch);   // xoá TRƯỚC khi đặt phép biến đổi (lỗi cũ: để lại bóng mờ)
+      g.setTransform(px, 0, 0, px, CW / 2 * px, FY * px); g.imageSmoothingEnabled = true;
       // ----- tư thế (đơn vị / rad) -----
       let hop = 0, bodyRot = 0, bsx = 1, bsy = 1, dx = 0, lift = 0;
       let aL = 12 * D2R, aR = -12 * D2R, aLy = 0, aRy = 0;       // góc tay (dương = tay trái dang ra; tay phải ngược dấu)
