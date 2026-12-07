@@ -11,8 +11,20 @@
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
   const eo = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3), ei = t => { t = clamp(t, 0, 1); return t * t; }, eio = t => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
   const K = 173 / 853;                      // đơn vị rig / px ảnh gốc: người cao ~173 đơn vị (như rig cũ, RIG_PXU 0,30 => ~52 px thế giới)
-  const STRIDE_PX = 44;                     // quãng đường thế giới cho 1 vòng chạy (2 bước)
+  const STRIDE_PX = 150;                     // quãng đường thế giới cho 1 vòng chạy (2 bước)
   const HIP_L = [445, 1003], HIP_R = [715, 1003], SH_L = [390, 765], SH_R = [772, 768], NECK = [575, 702], WAIST = [585, 990];
+  // 8 khung chạy (lấy từ video quay chậm; chạy sang phải thì ph tăng; aL>0 = tay trái dang ra, aR<0 = tay phải dang ra)
+  // A: bè ra trước, 1 tay giơ cao 1 tay thấp | B: nhún lên, chân nhấc | C: thân HẸP có nét chấm, chân SẢI rộng | D: hẹp, chân sải vừa. 4 khung sau = đối xứng (đổi tay/chân)
+  const RUN = [
+    { hop: 0, bsx: 1.00, seam: false, aL: 58, aR: -100, aLy: 0, aRy: -3, lLx: -6, lRx: 6, lLy: 0, lRy: -2, lLr: 0, lRr: 0, lean: 0.05 * 57, hx: 3, hr: 6, hy: 0 },
+    { hop: 4, bsx: 0.96, seam: false, aL: 34, aR: -62, aLy: 0, aRy: 0, lLx: -3, lRx: 4, lLy: -6, lRy: 0, lLr: 0, lRr: 0, lean: 0.04 * 57, hx: 3, hr: 6, hy: -1 },
+    { hop: 0, bsx: 0.72, seam: true, aL: 8, aR: -8, aLy: 0, aRy: 0, lLx: -10, lRx: 10, lLy: 0, lRy: 0, lLr: 22, lRr: -22, lean: 0.10 * 57, hx: 6, hr: 9, hy: 1 },
+    { hop: 2, bsx: 0.78, seam: true, aL: 10, aR: -10, aLy: 0, aRy: 0, lLx: -5, lRx: 5, lLy: -2, lRy: 0, lLr: 12, lRr: -12, lean: 0.08 * 57, hx: 5, hr: 8, hy: 0 },
+    { hop: 0, bsx: 1.00, seam: false, aL: 100, aR: -58, aLy: -3, aRy: 0, lLx: -6, lRx: 6, lLy: -2, lRy: 0, lLr: 0, lRr: 0, lean: 0.05 * 57, hx: 3, hr: 6, hy: 0 },
+    { hop: 4, bsx: 0.96, seam: false, aL: 62, aR: -34, aLy: 0, aRy: 0, lLx: -4, lRx: 3, lLy: 0, lRy: -6, lLr: 0, lRr: 0, lean: 0.04 * 57, hx: 3, hr: 6, hy: -1 },
+    { hop: 0, bsx: 0.72, seam: true, aL: 8, aR: -8, aLy: 0, aRy: 0, lLx: -10, lRx: 10, lLy: 0, lRy: 0, lLr: 22, lRr: -22, lean: 0.10 * 57, hx: 6, hr: 9, hy: 1 },
+    { hop: 2, bsx: 0.78, seam: true, aL: 10, aR: -10, aLy: 0, aRy: 0, lLx: -5, lRx: 5, lLy: 0, lRy: -2, lLr: 12, lRr: -12, lean: 0.08 * 57, hx: 5, hr: 8, hy: 0 },
+  ];
   const CW = 240, CHH = 240, FY = 200;      // bản vẽ tạm: rộng/cao (đơn vị), đất cách đỉnh FY
 
   class Rig {
@@ -56,33 +68,30 @@
       let hop = 0, bodyRot = 0, bsx = 1, bsy = 1, dx = 0, lift = 0;
       let aL = 12 * D2R, aR = -12 * D2R, aLy = 0, aRy = 0;       // góc tay (dương = tay trái dang ra; tay phải ngược dấu)
       let lLy = 0, lRy = 0, lLx = 0, lRx = 0, lLr = 0, lRr = 0;
-      let headX = 0, headY = 0, headR = 0, flash = 0, rotAll = 0, rotCy = -70, fall = 0;
+      let headX = 0, headY = 0, headR = 0, flash = 0, rotAll = 0, rotCy = -70, fall = 0, seam = false, legK = 1;
       const mv = this.mv, p = this.ph * TAU, s = Math.sin(p), c2 = Math.cos(p);
       const br = 0.5 + 0.5 * Math.sin(this.t * 2.6);              // thở
       // đứng thở
       headY = -0.8 * br; bsy = 1 + 0.012 * br; aL += 3 * D2R * br; aR -= 3 * D2R * br;
-      if (mv > 0.01 && !sit && act !== 'roll' && act !== 'death') {  // chạy: xoắn thân + dang tay + nhún
-        const tw = 0.5 + 0.5 * Math.cos(2 * p);                   // 1 = bè ra trước (tay dang), 0 = hẹp lại (tay khép, chân sải)
-        hop = Math.abs(s) * 5.5 * mv;
-        bsx = lerp(1, 0.80 + 0.20 * tw, mv);
-        aL = lerp(aL, (16 + 40 * tw * (0.62 + 0.38 * s)) * D2R, mv);
-        aR = lerp(aR, -(16 + 40 * tw * (0.62 - 0.38 * s)) * D2R, mv);
-        lLy = -Math.max(0, s) * 7 * mv; lRy = -Math.max(0, -s) * 7 * mv;
-        lLx = (-2 + 3.5 * s) * mv; lRx = (2 + 3.5 * s) * mv; lLr = -0.22 * s * mv; lRr = -0.22 * s * mv;
-        bodyRot = this.lean * 0.07 * mv; headX = this.lean * 3.5 * mv; headR = this.lean * 0.10 * mv; headY += -hop * 0.35 + Math.sin(2 * p) * 0.8 * mv;
+      if (mv > 0.3 && !sit && act !== 'roll' && act !== 'death') {  // CHẠY: 8 khung rời (giữ nguyên từng khung, không làm mượt) đọc từ video mẫu quay chậm
+        const P = RUN[Math.floor(this.ph * 8) % 8], L = this.lean;
+        hop = P.hop; bsx = P.bsx; seam = P.seam; aL = P.aL * D2R; aR = P.aR * D2R; aLy = P.aLy; aRy = P.aRy;
+        lLx = P.lLx; lRx = P.lRx; lLy = P.lLy; lRy = P.lRy; lLr = P.lLr * D2R; lRr = P.lRr * D2R;
+        bodyRot = L * P.lean * D2R; headX = L * P.hx; headR = L * P.hr * D2R; headY += P.hy;
       } else if (mv > 0.01 && sit) { hop = 0; }
       const at = inp.at || 0, atkT = inp.atkT || 0.31, hurtT = inp.hurtT || 0.3;
-      if (act === 'atk1' || act === 'atk2') {                      // ĐÁ: ngả ra sau -> đá chân phía trước -> thu về
-        const q = clamp(at / atkT, 0, 1);
-        const wind = eo(q / 0.32), strike = q < 0.32 ? 0 : eo((q - 0.32) / 0.2), back = q < 0.55 ? 0 : eio((q - 0.55) / 0.45);
-        const kick = strike * (1 - back), prep = wind * (1 - strike);
-        const hi = act === 'atk2' ? 1.18 : 1;
-        bodyRot = -f * (0.16 * prep - 0.10 * kick) * 1.0; dx = f * (-3 * prep + 7 * kick); hop = 3 * kick;
-        headX = -f * 2 * prep + f * 3 * kick; headR = f * (-0.10 * prep + 0.08 * kick);
-        aL = (30 + 28 * kick) * D2R; aR = -(30 + 28 * kick) * D2R; aLy = aRy = -3 * kick;
-        const swing = f * -1 * (1.15 * kick + 0.35 * prep) * hi, sw = swing, upL = -6 * kick * hi;   // chân đá quay về phía trước (góc âm = hướng +x)
-        if (f > 0) { lRr = sw; lRy = upL - 2 * prep; lRx = 4 * kick; lLy = 0; } else { lLr = sw; lLy = upL - 2 * prep; lLx = -4 * kick; lRy = 0; }
-        if (act === 'atk2') { bodyRot *= 1.2; }
+      if (act === 'atk1' || act === 'atk2') {                      // ĐÁ (như đạp đất ở game mẫu): 3 khung rời theo thời gian đòn
+        const q = clamp(at / atkT, 0, 1), hi = act === 'atk2' ? 1.15 : 1;
+        if (q < 0.30) {                                            // lấy đà: thân hẹp, ngả ra sau, chân sau co lên
+          bsx = 0.78; seam = true; bodyRot = -f * 0.20; headX = -f * 3; headR = -f * 0.12; dx = -f * 3; aL = 12 * D2R; aR = -12 * D2R;
+          if (f > 0) { lRr = 28 * D2R; lRy = -4; lRx = -3; } else { lLr = -28 * D2R; lLy = -4; lLx = 3; }
+        } else if (q < 0.66) {                                     // đá: chân duỗi hẳn ra trước, người ngả lùi, hai tay dang rộng
+          bsx = 1; bodyRot = -f * 0.17; headX = -f * 1; headR = -f * 0.10; dx = f * 5; hop = 2; aL = 62 * D2R; aR = -62 * D2R; aLy = aRy = -3;
+          legK = 1.35 * hi;
+          if (f > 0) { lRr = -f * 80 * D2R * hi; lRy = -7 * hi; lRx = 5; } else { lLr = -f * 80 * D2R * hi; lLy = -7 * hi; lLx = -5; }
+        } else {                                                   // thu về: đứng thẳng, hai tay buông ngắn
+          bsx = 0.97; bodyRot = 0; aL = 18 * D2R; aR = -18 * D2R; dx = f * 1;
+        }
       } else if (act === 'hurt') {
         const q = clamp(at / hurtT, 0, 1), k = Math.sin(q * PI);
         bodyRot = -f * 0.30 * k; dx = -f * 5 * k; headR = -f * 0.18 * k; headX = -f * 3 * k; bsy = 1 - 0.07 * k; bsx = 1 + 0.06 * k;
@@ -106,13 +115,14 @@
       if (rotAll) { g.translate(0, rotCy); g.rotate(rotAll); g.translate(0, -rotCy); }
       g.translate(dx, -hop);
       if (!sit) {
-        this.part(g, 'chanT', HIP_L, lLx, lLy, lLr, 1, 1);
-        this.part(g, 'chanP', HIP_R, lRx, lRy, lRr, 1, 1);
+        this.part(g, 'chanT', HIP_L, lLx, lLy, lLr, 1, Math.abs(lLr) > 0.9 ? legK : 1);
+        this.part(g, 'chanP', HIP_R, lRx, lRy, lRr, 1, Math.abs(lRr) > 0.9 ? legK : 1);
       }
       // thân (xoay quanh eo, co giãn ngang để "xoắn")
       g.save();
       g.translate((WAIST[0] - this.c.xc) * K, (WAIST[1] - this.c.yFoot) * K); if (bodyRot) g.rotate(bodyRot); g.scale(bsx, bsy); g.translate(-(WAIST[0] - this.c.xc) * K, -(WAIST[1] - this.c.yFoot) * K);
       this.part(g, 'than', WAIST, 0, 0, 0, 1, 1);
+      if (seam) { g.fillStyle = '#0d0905'; for (let k = 0; k < 4; k++) g.fillRect((560 - this.c.xc) * K - 1.2, (775 + k * 55 - this.c.yFoot) * K, 2.4, 3.2); }   // nét chấm dọc thân khi xoay hẹp (như video)
       this.part(g, 'tayT', SH_L, 0, aLy, aL, 1, 1);
       this.part(g, 'tayP', SH_R, 0, aRy, aR, 1, 1);
       this.part(g, 'dau', NECK, headX, headY, headR, 1, 1);
