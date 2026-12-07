@@ -2981,7 +2981,7 @@
     ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
     ctx.restore();
     if (rig) {                                                // người ngồi: chân ẩn, đáy thân hạ xuống yên (đáy thân cao hơn điểm vẽ 16 đơn vị rig)
-      const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + 16 * u + 2;
+      const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
       rig.pxu = u; rig.draw(ctx, sx, sy, { px: u * cam.zoom * dpr, sit: true });
@@ -3113,7 +3113,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nhan-vat.png'), fetch(ASSET + 'nhan-vat/nhan-vat-cat.json').then(r => r.json()),
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nv-moi.png'), fetch(ASSET + 'nhan-vat/nv-moi.json').then(r => r.json()),   // NHÂN VẬT MỚI (07/12/2026): chibi trọc 1 kiểu, xem nhanvat.js
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
