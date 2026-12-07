@@ -158,7 +158,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 ## 6. BẢNG TRẠNG THÁI (cập nhật mỗi lần đẩy: đã làm / chưa test / chưa làm)
 | Bước | Trạng thái |
 |---|---|
-| A1. Xử lý ảnh + khai báo thú cưỡi | CHƯA LÀM |
+| A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY (07/12/2026), CHƯA TEST** (xem ghi chú A1 dưới bảng) |
 | A2. Cưỡi lên/xuống + người ngồi trên thú | CHƯA LÀM |
 | A3. Di chuyển khi cưỡi | CHƯA LÀM |
 | A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
@@ -176,3 +176,18 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 | Núi Tuyết - bước 2 | CHƯA LÀM |
 | Núi Lửa - bước 1 | CHƯA LÀM |
 | Núi Lửa - bước 2 | CHƯA LÀM |
+
+### Ghi chú A1 (cập nhật 07/12/2026, Claude phiên 1)
+**ĐÃ LÀM (đẩy trước, chưa test gì trong game):**
+- `tools/xu_ly_thu.py` (dùng chung mọi nhóm thú; hiện có nhóm `cuoi`). Chạy: `python3 tools/xu_ly_thu.py cuoi` (hoặc thêm id 1 con). Đọc `assets/thu-cuoi/` (giữ nguyên) -> ghi `assets/thu-game/cuoi/<id>.webp` + `<id>.json`. Mỗi con 97-258 KB, tổng 15 con ~2,4 MB.
+  - Tách nền xám theo màu 4 góc, chỉ xoá nền nối với mép; viền mờ nhẹ + gỡ ám xám; xoá bóng xám AI vẽ sẵn dưới chân (T-Rex, Fenrir...) để game tự vẽ bóng; xoá đốm nhiễu ở xa thân; hàng VFX dấu chân (VIP hàng 3) tính độ trong theo độ lệch so với nền.
+  - JSON: `rows.dung/chay/dauchan` = danh sách 6 khung `[x,y,w,h,ox,oy]`; `ox,oy` = góc trên-trái khung so với điểm neo hàng (neo = giữa thân + mặt đất, trung vị các khung => chân không nhảy); `hn` = cao thân lúc đứng.
+  - Đã nhìn bằng mắt cả 15 atlas trên nền hồng/xanh/vàng: sạch viền xám. Chưa soi từng khung ở độ phóng đại cao.
+- `game.js`: bảng `MOUNTS` (15 con: id, tên, loai thuong/vip, toc, file, h = cao thân trong thế giới, đang là số ước lượng), nạp lười `mountSheet(id)`, vẽ thử `drawTestMount` xếp theo y, bóng dưới chân, lật ngang khi nhìn trái.
+- **Nút thử mới "Thú"** (hàng nút thử trên cùng, bên trái nút Mũ): mỗi lần bấm hiện con kế tiếp cạnh người chơi (Thú 1..15) rồi tắt; con thử tự đổi 3 giây đứng / 3 giây chạy tại chỗ; HUD góc trái hiện tên + tốc độ. Mình thêm nút này để người dùng xem được trên điện thoại (kế hoạch chỉ ghi `window.__g.mount`). A2 sẽ biến nó thành nút Cưỡi.
+- Console (`?dbg`): `window.__g.mount('parasaur')`, `mount('parasaur','chay')`, `mount(null)`, `window.__g.mounts`. Node: `tools/kiem_thu_node.js` xuất thêm `MOUNTS`.
+**CHƯA LÀM / CHƯA TEST (Claude sau đọc kỹ):**
+- Chưa chạy game trong trình duyệt: chưa biết ảnh có nạp được không, có lỗi console không, cỡ `h` từng con đã cân với người chưa.
+- Chưa chỉnh cỡ vẽ thú, chưa có yên, chưa cưỡi, chưa di chuyển (A2-A5). Dấu chân VIP (hàng `dauchan`) mới xử lý ảnh, chưa vẽ.
+- Chưa xem ảnh phóng to từng khung: có thể còn vài điểm xám lẻ ở viền hoặc mảnh bụi dính chân (bụi baked trong hàng chạy của Magmasaur, Fenrir, T-Rex...; sẽ trùng với bụi chân game ở A3, cân nhắc khi duyệt).
+

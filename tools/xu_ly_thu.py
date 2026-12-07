@@ -1,0 +1,176 @@
+"""Xử lý ảnh THÚ thành ảnh nhẹ cho game (dùng chung mọi nhóm thú; hiện có nhóm 'cuoi' = thú cưỡi).
+Chạy ở gốc repo:   python3 tools/xu_ly_thu.py            (xử lý hết các nhóm đã khai báo)
+                   python3 tools/xu_ly_thu.py cuoi        (chỉ nhóm thú cưỡi)
+                   python3 tools/xu_ly_thu.py cuoi parasaur   (chỉ 1 con, để thử)
+Đọc  assets/thu-cuoi/<file gốc>  (GIỮ NGUYÊN, game không tải thẳng vì nặng ~2 MB/ảnh)
+Ghi  assets/thu-game/cuoi/<id>.webp  (atlas WebP có alpha, chỉ chứa các khung đã cắt sát vật)
+     assets/thu-game/cuoi/<id>.json  (toạ độ từng khung + điểm neo chân)
+Cách làm (bài học `nv_trang_bi.py`): lấy màu nền xám THẬT từ 4 góc, chỉ xoá phần nền NỐI VỚI MÉP ảnh (flood fill), nên thân thú màu xám
+không bị ăn mất; viền răng cưa được làm mờ nhẹ + gỡ ám xám (unmix). Hàng VFX (dấu chân: quầng sáng, khói bán trong suốt) tính độ trong
+từ độ lệch so với nền thay vì tách cứng.
+JSON:  {"id","w","h","ss","rows":{"<hàng>":[[x,y,w,h,ox,oy],...]}, "hn": cao thân (px ảnh đã thu) lúc đứng}
+  - [x,y,w,h]: khung trong atlas. [ox,oy]: góc trên-trái của khung so với ĐIỂM NEO của hàng đó (px ảnh đã thu).
+  - Điểm neo hàng thân thú (đứng/chạy...) = giữa thân theo chiều ngang (trung vị tâm các khung) + mặt đất (trung vị đáy các khung)
+    => vẽ ở (x + ox*k, y + oy*k) thì chân chạm đúng (x, y), các khung không bị nhảy.
+  - Hàng dấu chân/VFX: điểm neo = tâm (trung vị) của vệt.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+
+SS = 0.6            # thu nhỏ khi xuất (ảnh gốc khung ~256 px; trong game vẽ ~50-100 px)
+T_BG = 34           # khoảng cách màu (RGB) tới nền coi là nền
+COLS = 6
+PAD = 2             # đệm trong suốt giữa các khung trong atlas (chống lem khi vẽ co giãn)
+OUT = 'assets/thu-game'
+
+# ---- Khai báo nhóm thú cưỡi: id -> (file gốc, số hàng, tên các hàng; hàng VFX gắn cờ 'vfx') ----
+ROWS_THUONG = [('dung', 0), ('chay', 0)]                       # 2x6: đứng/thở, chạy
+ROWS_VIP = [('dung', 0), ('chay', 0), ('dauchan', 1)]          # 3x6: đứng + gầm, chạy, VFX dấu chân
+CUOI = {
+    'parasaur': ('parasaur.png', ROWS_THUONG), 'styraco': ('styraco.png', ROWS_THUONG), 'ankylo': ('ankylo.png', ROWS_THUONG),
+    'pachy': ('pachy.png', ROWS_THUONG), 'terror': ('terror.webp', ROWS_THUONG), 'smilodon': ('smilodon.webp', ROWS_THUONG),
+    'velociraptor': ('velociraptor.webp', ROWS_THUONG), 'trex': ('t-rex.png', ROWS_THUONG), 'bronto': ('bronto.webp', ROWS_THUONG),
+    'magmasaur': ('magmasaur.png', ROWS_VIP), 'shadowmane': ('shadowmane.png', ROWS_VIP), 'rockdrake': ('rockdrake.png', ROWS_VIP),
+    'fenrir': ('fenrir.png', ROWS_VIP), 'maewing': ('maewing.png', ROWS_VIP), 'andrewsarchus': ('andrewsarchus.png', ROWS_VIP),
+}
+GROUPS = {'cuoi': ('assets/thu-cuoi', CUOI)}
+
+
+def bg_color(im):
+    c = np.concatenate([im[:12, :12].reshape(-1, 3), im[:12, -12:].reshape(-1, 3), im[-12:, :12].reshape(-1, 3), im[-12:, -12:].reshape(-1, 3)])
+    return np.median(c, axis=0)
+
+
+def bong_xam(im, bg):
+    """Bóng xám AI vẽ sẵn dưới chân (T-Rex, Fenrir...): mảng DÀY, trung tính (ít màu), hơi tối hơn nền, sát nền. Xoá để game tự vẽ bóng.
+    Chỉ nhận mảng dày (mở hình thái bán kính 2) nên viền đen/xám mảnh quanh thú không bị ảnh hưởng; mảng nhỏ (< 150 px) bỏ qua."""
+    mx, mn, lum = im.max(-1), im.min(-1), im.mean(-1)
+    cand = ((mx - mn) < 14) & (lum > 84) & (lum < 128) & ~bg
+    thick = ndi.binary_opening(cand, structure=np.ones((3, 3)), iterations=2)
+    lab, n = ndi.label(thick)
+    if n == 0: return np.zeros_like(bg)
+    near = ndi.binary_dilation(bg, iterations=3)
+    out = np.zeros_like(bg)
+    for i in range(1, n + 1):
+        m = lab == i
+        if m.sum() >= 150 and (m & near).any(): out |= m
+    # nới ra phần mép mềm của bóng (cũng trung tính, cùng dải sáng)
+    return ndi.binary_dilation(out, structure=np.ones((3, 3)), iterations=3) & cand | out
+
+
+def key_body(im):
+    """Tách nền cho hàng thân thú: chỉ nền nối với mép (hoặc mảng rất lớn); viền mờ nhẹ + gỡ ám xám. Trả RGBA uint8."""
+    bgc = bg_color(im)
+    dist = np.sqrt(((im - bgc) ** 2).sum(-1))
+    bg0 = dist < T_BG
+    lab, n = ndi.label(bg0)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    sizes = ndi.sum(bg0, lab, range(n + 1))
+    keep = np.zeros(n + 1, bool)
+    for i in range(1, n + 1):
+        if i in edge or sizes[i] > 6000: keep[i] = True
+    bg = keep[lab]
+    bg = bg | bong_xam(im, bg)
+    # nền bị bao kín trong khung (giữa chân, dưới bụng) nhưng vẫn là mảng lớn: giữ như nền ở trên; mảng nhỏ bao kín trong thân thì giữ lại
+    ring = ndi.binary_dilation(bg, iterations=2) & ~bg                 # lớp viền sát nền: làm mờ + gỡ ám xám
+    a = np.where(bg, 0.0, 1.0)
+    ar = np.clip((dist - 22) / 44, 0, 1)
+    a = np.where(ring, np.maximum(ar, 0.0), a)
+    af = np.maximum(a, 1e-3)[..., None]
+    fg = np.where(ring[..., None], np.clip((im - (1 - af) * bgc) / af, 0, 255), im)
+    a = ndi.binary_opening(a > 0.05, iterations=1) * a                 # bỏ điểm lẻ 1 px
+    return np.dstack([fg, a * 255]).astype(np.uint8)
+
+
+def key_vfx(im):
+    """Hàng VFX (dấu chân): độ trong theo độ lệch so với nền (giữ khói/quầng sáng bán trong suốt)."""
+    bgc = bg_color(im)
+    d = im - bgc
+    dist = np.sqrt((d ** 2).sum(-1))
+    a = np.clip((dist - 8) / 80, 0, 1)
+    af = np.maximum(a, 0.05)[..., None]
+    fg = np.clip(bgc + d / af, 0, 255)
+    fg = np.where((a >= 1)[..., None], im, fg)
+    return np.dstack([fg, a * 255]).astype(np.uint8)
+
+
+def shrink(rgba):
+    im = Image.fromarray(rgba, 'RGBA').convert('RGBa')                 # nhân trước alpha khi thu nhỏ để không lem viền
+    w, h = max(1, round(im.width * SS)), max(1, round(im.height * SS))
+    return np.array(im.resize((w, h), Image.LANCZOS).convert('RGBA'))
+
+
+def process(grp, bid, src, rows):
+    path = os.path.join(GROUPS[grp][0], src)
+    im = np.array(Image.open(path).convert('RGB')).astype(float)
+    H, W = im.shape[:2]
+    nrows = len(rows)
+    body, vfx = key_body(im), None
+    if any(v for _, v in rows): vfx = key_vfx(im)
+    frames = {}                                                        # hàng -> list (mảng RGBA đã thu nhỏ, bbox gốc trong khung)
+    for r, (name, is_vfx) in enumerate(rows):
+        y0, y1 = round(r * H / nrows), round((r + 1) * H / nrows)
+        lst = []
+        for c in range(COLS):
+            x0, x1 = round(c * W / COLS), round((c + 1) * W / COLS)
+            cell = (vfx if is_vfx else body)[y0:y1, x0:x1]
+            ys, xs = np.where(cell[..., 3] > 10)
+            if len(ys) == 0: print('!!', bid, name, 'khung', c + 1, 'trống'); lst.append(None); continue
+            mb = None
+            if not is_vfx:                                             # THÂN thú = cụm lớn nhất: dùng để tính neo chân; đốm nhỏ ở XA thân (nhiễu, mép khung bên cạnh) bị xoá
+                cell = cell.copy(); op = cell[..., 3] > 10
+                lab, n = ndi.label(ndi.binary_dilation(op, iterations=4))
+                ar = ndi.sum(op, lab, range(1, n + 1)); big = 1 + int(np.argmax(ar))
+                my, mx = np.where((lab == big) & op)
+                mb = (mx.min(), my.min(), mx.max() + 1, my.max() + 1)
+                for i in range(1, n + 1):
+                    if i == big or ar[i - 1] >= 150: continue
+                    yy, xx = np.where((lab == i) & op)
+                    gap = max(mb[0] - xx.max(), xx.min() - mb[2], mb[1] - yy.max(), yy.min() - mb[3], 0)
+                    if gap > 24: cell[(lab == i)] = 0
+                ys, xs = np.where(cell[..., 3] > 10)
+            bx = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)      # bbox trong khung (px gốc), gồm cả tàn lửa/bụi gần thân
+            if mb is None: mb = bx
+            lst.append((shrink(cell[bx[1]:bx[3], bx[0]:bx[2]]), bx, mb))
+        frames[name] = (lst, is_vfx)
+    # điểm neo từng hàng + vị trí trong atlas
+    out_rows, atlas_w, y = {}, 0, PAD
+    place = []
+    for name, (lst, is_vfx) in frames.items():
+        ok = [f for f in lst if f]
+        if is_vfx:
+            gx = float(np.median([(f[2][0] + f[2][2]) / 2 for f in ok])); gy = float(np.median([(f[2][1] + f[2][3]) / 2 for f in ok]))
+        else:
+            gx = float(np.median([(f[2][0] + f[2][2]) / 2 for f in ok])); gy = float(np.median([f[2][3] for f in ok]))
+        x, rowh, rec = PAD, 0, []
+        for f in lst:
+            if f is None: rec.append(None); continue
+            a, bx, mb = f
+            h, w = a.shape[:2]
+            ox, oy = (bx[0] - gx) * SS, (bx[1] - gy) * SS
+            rec.append([x, y, w, h, round(ox, 1), round(oy, 1)]); place.append((a, x, y))
+            x += w + PAD; rowh = max(rowh, h)
+        out_rows[name] = rec; atlas_w = max(atlas_w, x); y += rowh + PAD
+    atlas = np.zeros((y, atlas_w, 4), np.uint8)
+    for a, x, yy in place: atlas[yy:yy + a.shape[0], x:x + a.shape[1]] = a
+    os.makedirs(os.path.join(OUT, grp), exist_ok=True)
+    wp = os.path.join(OUT, grp, bid + '.webp')
+    Image.fromarray(atlas, 'RGBA').save(wp, 'WEBP', quality=88, alpha_quality=100, method=6)
+    hn = int(np.median([(f[2][3] - f[2][1]) * SS for f in frames[rows[0][0]][0] if f]))   # cao thân lúc đứng (px ảnh đã thu), để game tính tỉ lệ vẽ
+    meta = {'id': bid, 'w': atlas_w, 'h': y, 'ss': SS, 'hn': hn, 'rows': out_rows}
+    json.dump(meta, open(os.path.join(OUT, grp, bid + '.json'), 'w'), separators=(',', ':'))
+    return os.path.getsize(wp) // 1024, atlas_w, y
+
+
+if __name__ == '__main__':
+    grps = [a for a in sys.argv[1:] if a in GROUPS] or list(GROUPS)
+    only = [a for a in sys.argv[1:] if a not in GROUPS]
+    for g in grps:
+        tot = 0
+        for bid, (src, rows) in GROUPS[g][1].items():
+            if only and bid not in only: continue
+            kb, w, h = process(g, bid, src, rows); tot += kb
+            print(f'{g}/{bid}: {w}x{h}  {kb} KB')
+        print(f'== {g}: tổng {tot} KB')

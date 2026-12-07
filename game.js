@@ -2798,13 +2798,14 @@
       hurt: { x: W - 36, y: 36, r: 24, t: 'Thương' }, die: { x: W - 92, y: 36, r: 24, t: pl.act === 'death' ? 'Sống' : 'Chết' },
       sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
       giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
-      mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' } };   // bấm lại Chết để hồi sinh
+      mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
+      thu: { x: W - 316, y: 36, r: 24, t: tMountI >= 0 ? 'Thú ' + (tMountI + 1) : 'Thú' } };   // nút thử thú cưỡi (A1): mỗi lần bấm đổi sang thú kế (15 con) rồi tắt; A2 sẽ thành nút Cưỡi   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu') { if (rig) rig.equipNext(k); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu') { if (rig) rig.equipNext(k); } else if (k === 'thu') testMountNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -2903,6 +2904,67 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
+  // ===== THÚ CƯỠI (bước A1: khai báo 15 thú + nạp ảnh + vẽ thử 1 con đứng cạnh người chơi; CƯỠI THẬT làm ở A2) =====
+  // Ảnh nhẹ do `python3 tools/xu_ly_thu.py cuoi` tạo từ assets/thu-cuoi/ (ảnh gốc giữ nguyên, game không tải thẳng):
+  //   assets/thu-game/cuoi/<file>.webp (atlas có alpha) + <file>.json (khung từng hàng + điểm neo chân). NẠP LƯỜI: chỉ nạp con nào được gọi.
+  // Hàng ảnh: dung (đứng/thở; VIP có thêm khung gầm 3-4), chay (chạy, 6 khung), dauchan (chỉ VIP: VFX dấu chân, làm ở A4).
+  // toc = cộng thêm vào tốc độ chạy (0,20 = +20%); VIP đều +100%. h = chiều cao thân lúc đứng trong thế giới (px; người cao ~52): CHỈNH Ở ĐÂY (A5 tinh chỉnh).
+  const MOUNT_DIR = 'thu-game/cuoi/';
+  const MOUNTS = [
+    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 46 },
+    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 48 },
+    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 46 },
+    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 50 },
+    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 62 },
+    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 52 },
+    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 54 },
+    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 64 },
+    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 78 },
+    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 58 },
+    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 60 },
+    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 62 },
+    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 60 },
+    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 52 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
+    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 62 },
+  ];
+  const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
+  const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
+  function mountSheet(id) {                                   // trả bản ghi nạp ảnh của 1 thú; lần đầu gọi thì bắt đầu nạp
+    let m = mountCache.get(id);
+    if (!m) {
+      m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
+      const d = MOUNT_BY_ID[id];
+      Promise.all([loadImg(MOUNT_DIR + d.file + '.webp'), fetch(ASSET + MOUNT_DIR + d.file + '.json').then(r => r.json())])
+        .then(([img, meta]) => { m.img = img; m.meta = meta; m.st = 'ok'; })
+        .catch(e => { m.st = 'err'; console.error(e); });
+    }
+    return m;
+  }
+  // thú cưỡi THỬ (chưa cưỡi): đứng yên cạnh người chơi, tự đổi đứng 3 giây / chạy tại chỗ 3 giây để xem đủ 6 khung mỗi hàng
+  let tMount = null, tMountI = -1;                            // tMount = { id, x, y, face, t0, anim }
+  function setTestMount(id, anim) {                           // window.__g.mount('parasaur') / mount('parasaur', 'chay') / mount(null) để bỏ
+    if (!id) { tMount = null; tMountI = -1; return null; }
+    if (!MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
+    mountSheet(id); tMountI = MOUNTS.findIndex(m => m.id === id);
+    tMount = { id, x: pl.x + 78 * pl.face, y: pl.y + 6, face: pl.face, t0: performance.now() / 1000, anim: anim || null };
+    return tMount;
+  }
+  function testMountNext() { const i = tMountI + 1 >= MOUNTS.length ? -1 : tMountI + 1; setTestMount(i < 0 ? null : MOUNTS[i].id); }
+  function drawTestMount() {
+    const t = tMount, d = MOUNT_BY_ID[t.id], m = mountSheet(t.id);
+    if (m.st !== 'ok') { ctx.fillStyle = 'rgba(25,22,12,0.18)'; ctx.beginPath(); ctx.ellipse(t.x, t.y - 2, 26, 6, 0, 0, Math.PI * 2); ctx.fill(); return; }   // đang nạp: chỉ có bóng
+    const now = performance.now() / 1000 - t.t0, anim = t.anim || (Math.floor(now / 3) % 2 ? 'chay' : 'dung');
+    const row = m.meta.rows[anim]; if (!row) return;
+    const fr = row[Math.floor(now * (anim === 'chay' ? 11 : 6)) % row.length]; if (!fr) return;
+    const k = d.h / m.meta.hn;
+    ctx.fillStyle = 'rgba(25,22,12,0.18)';
+    ctx.beginPath(); ctx.ellipse(t.x, t.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    if (t.face < 0) { ctx.translate(t.x, 0); ctx.scale(-1, 1); ctx.translate(-t.x, 0); }   // ảnh thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang quanh điểm neo
+    ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], t.x + fr[4] * k, t.y + fr[5] * k, fr[2] * k, fr[3] * k);
+    ctx.restore();
+  }
+
   // ===== Vẽ =====
   let cells = null;
   function drawGround(left, top, right, bottom) {
@@ -2932,6 +2994,7 @@
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     const dyn = [{ z: pl.y, f: drawPlayerLayer }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
+    if (tMount) dyn.push({ z: tMount.y, f: drawTestMount });    // thú cưỡi thử (A1): xếp theo y cùng người và vật
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
     for (const e of sfx) dyn.push({ z: 1e9 - 2, f: () => drawSfx(e) });   // chuồn chuồn trong đầm lầy: vẽ trên mọi vật
@@ -2995,6 +3058,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | J đánh, K lăn, L đỡ, H thương, X chết, G nam/nữ, U giáp, I mũ', 10, 8);
+    if (tMount) { const d = MOUNT_BY_ID[tMount.id]; ctx.fillText('Thú ' + (tMountI + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     drawStick(); drawButtons();
   }
 
@@ -3108,7 +3172,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setTestMount, mounts: MOUNTS, mountSheet };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });

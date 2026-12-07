@@ -2,6 +2,8 @@
 
 > **Làm map: đọc thêm `THIET_KE_MAP.md`** (hiện trạng map, cách dựng, ý tưởng ranh giới bằng nước, kế hoạch các vùng, **mục 4a: quy hoạch vùng vòng tròn đồng tâm đã chốt**).
 
+> **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") đã làm + đã đẩy, trạng thái test xem bảng trong `THEM-THU.md`. Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
+
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
 **Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**
 1. Người dùng sẽ **gửi token GitHub (`github_pat_...`) trong tin nhắn chat**. **Dùng token đó với `git` trong bash.** Nếu chưa thấy token trong chat thì **hỏi người dùng xin token trước**, đừng tự đẩy bằng MCP.
