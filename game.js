@@ -83,6 +83,7 @@
   const RIVER_W = 5, FORD_HALF = 2.2, R_FOREST = 124;
   const shoreR2 = (tx, ty) => R_FOREST - 3 + (vnoise(tx * 0.05 + 77, ty * 0.05 + 19) - 0.5) * 4;
   // Tế đàn: bục spawn boss, 4 cái ở 4 hướng chéo (±75, ±75) = giữa bề dày vòng rừng (r ~106), không đè 4 con đường. Sân tế đàn là nền đá lát rêu bán kính ARENA_R quanh (tx, ty - 1).
+  const ALT_SINK = 9;                                         // TẾ ĐÀN LÚN XUỐNG NỀN (px thế giới, cả 5 vùng): vẽ dịch xuống ALT_SINK và cắt phần đáy ảnh thừa ra, để chân tế đàn hòa vào nền không lơ lửng; mặt nạ va chạm + chỗ VFX/spawn đã cộng cùng độ lún
   const ARENA_R = 7.5, TEDAN_SC = 0.48;
   const TEDAN = [[-75, -75], [75, -75], [-75, 75], [75, 75]].map(([tx, ty], i) => ({ id: i + 1, tx, ty }));   // x, y, spawn gán lúc dựng vật (xem jungle())
   // Lối mòn từ 2 con đường gần nhất (đi theo vòng cung r 102 -> 106, gợn ±9 ô) tới mỗi tế đàn, để người chơi có đường đi tới sân boss
@@ -972,7 +973,7 @@
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R5.tedan, a.tx, a.ty, TEDAN_SC, { f: a.tx < 0, sh: 0.4, nb: true });
       // CHÂN CHẶN: dùng mặt nạ `altar1Blocked` (cạnh `platBlocked`), phủ kín cả gốc cây, chừa lối vào hang. KHÔNG dùng chân nhỏ rời rạc (lỗi đi xuyên).
-      a.spawn = { x: a.x, y: a.y - th * 0.05 };                // chỗ boss xuất hiện: miệng hang
+      a.spawn = { x: a.x, y: a.y + ALT_SINK - th * 0.05 };                // chỗ boss xuất hiện: miệng hang
       a.arena = { x: a.x, y: a.y - TILE, r: ARENA_R * TILE };  // sân đá lát rêu (tâm, bán kính px)
     }
     for (const p of place) gAdd(p[0], p[1], p[2]);
@@ -1081,8 +1082,8 @@
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R7.tedan, a.tx, a.ty, TED2_SC, { f: a.tx < 0, sh: 0.4, nb: true });
       const sg = a.tx < 0 ? -1 : 1;
-      a.caul = { x: a.x + sg * -0.0015 * tw, y: a.y - 0.47 * th };   // mặt vạc độc (chỗ bong bóng + khí bốc lên)
-      a.spawn = { x: a.x, y: a.y - th * 0.12 };                      // chỗ boss xuất hiện: bậc thềm phía trước vạc (CHƯA chỉnh trong game)
+      a.caul = { x: a.x + sg * -0.0015 * tw, y: a.y + ALT_SINK - 0.47 * th };   // mặt vạc độc (chỗ bong bóng + khí bốc lên)
+      a.spawn = { x: a.x, y: a.y + ALT_SINK - th * 0.12 };                      // chỗ boss xuất hiện: bậc thềm phía trước vạc (CHƯA chỉnh trong game)
       a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA2_R * TILE }; // sân (tâm, bán kính px)
     }
     for (const p of place) gAdd(p[0], p[1], p[2]);
@@ -1217,7 +1218,7 @@
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
     // 0) 4 tế đàn sa mạc (nền tròn lát đá có vòng ma pháp đỏ, sọ + xương sườn khổng lồ). Tây thì lật ngang. Va chạm = mặt nạ `altar3Blocked`, vẽ = dải ngang 12 px (nhánh tế đàn trong vòng lặp D).
     const tw = R9.tedan[2] * TED3_SC, th = R9.tedan[3] * TED3_SC;
-    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R9.tedan[2] / 2 - R9.tedan[0]) * TED3_SC, a.y - (R9.tedan[3] + R9.tedan[1] - iy) * TED3_SC];   // toạ độ ảnh -> thế giới
+    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R9.tedan[2] / 2 - R9.tedan[0]) * TED3_SC, a.y + ALT_SINK - (R9.tedan[3] + R9.tedan[1] - iy) * TED3_SC];   // toạ độ ảnh -> thế giới
     for (const a of TEDAN3) {
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R9.tedan, a.tx, a.ty, TED3_SC, { f: a.tx < 0, sh: 0.4, nb: true });
@@ -1352,7 +1353,7 @@
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
     // 0) 4 tế đàn núi tuyết (nền tròn lát đá có bông tuyết phát sáng, bia đá, khối pha lê băng khổng lồ). Tây thì lật ngang. Va chạm = mặt nạ `altar4Blocked`, vẽ = dải ngang 12 px (nhánh tế đàn trong vòng lặp D).
     const tw = R11.tedan[2] * TED4_SC, th = R11.tedan[3] * TED4_SC;
-    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R11.tedan[2] / 2 - R11.tedan[0]) * TED4_SC, a.y - (R11.tedan[3] + R11.tedan[1] - iy) * TED4_SC];   // toạ độ ảnh -> thế giới
+    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R11.tedan[2] / 2 - R11.tedan[0]) * TED4_SC, a.y + ALT_SINK - (R11.tedan[3] + R11.tedan[1] - iy) * TED4_SC];   // toạ độ ảnh -> thế giới
     for (const a of TEDAN4) {
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R11.tedan, a.tx, a.ty, TED4_SC, { f: a.tx < 0, sh: 0.4, nb: true });
@@ -1468,7 +1469,7 @@
     };
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
     // 0) 4 tế đàn núi lửa (sàn tròn có vòng ma pháp, 3 bia khổng lồ có sừng + xích, chậu lửa, sọ thú). Tây thì lật ngang. Va chạm = mặt nạ `altar5Blocked`, vẽ = dải ngang 12 px (nhánh tế đàn trong vòng lặp D).
-    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R13.tedan[2] / 2 - R13.tedan[0]) * TED5_SC, a.y - (R13.tedan[3] + R13.tedan[1] - iy) * TED5_SC];   // toạ độ ảnh -> thế giới
+    const iw = (a, ix, iy) => [a.x + (a.tx < 0 ? -1 : 1) * (ix - R13.tedan[2] / 2 - R13.tedan[0]) * TED5_SC, a.y + ALT_SINK - (R13.tedan[3] + R13.tedan[1] - iy) * TED5_SC];   // toạ độ ảnh -> thế giới
     for (const a of TEDAN5) {
       a.x = mid + a.tx * TILE; a.y = mid + a.ty * TILE;
       add(R13.tedan, a.tx, a.ty, TED5_SC, { f: a.tx < 0, sh: 0.4, nb: true });
@@ -1718,7 +1719,7 @@
   function altar1Blocked(x, y) {
     for (const a of TEDAN) {
       if (a.x === undefined) continue;
-      const dx = x - a.x, dy = a.y - y;
+      const dx = x - a.x, dy = a.y + ALT_SINK - y;
       if (Math.abs(dx) > R5.tedan[2] * TEDAN_SC * 0.5 + 40 || dy < -40 || dy > R5.tedan[3] * TEDAN_SC + 40) continue;
       const ix = (a.tx < 0 ? -dx : dx) / TEDAN_SC + R5.tedan[2] / 2 + R5.tedan[0], iy = R5.tedan[3] - dy / TEDAN_SC + R5.tedan[1];
       if (ix > CAVE_X0 && ix < CAVE_X1 && iy >= CAVE_Y) continue;   // lối vào hang: đi được
@@ -1741,7 +1742,7 @@
   function altar2Blocked(x, y) {
     for (const a of TEDAN2) {
       if (a.x === undefined) continue;
-      const dx = x - a.x, dy = a.y - y;
+      const dx = x - a.x, dy = a.y + ALT_SINK - y;
       if (Math.abs(dx) > R7.tedan[2] * TED2_SC * 0.5 + 40 || dy < -40 || dy > R7.tedan[3] * TED2_SC + 40) continue;
       const ix = (a.tx < 0 ? -dx : dx) / TED2_SC + R7.tedan[2] / 2 + R7.tedan[0], iy = R7.tedan[3] - dy / TED2_SC + R7.tedan[1];
       const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT2_M)) ** 2 + ((iy - cy) / (ry + ALT2_M)) ** 2 < 1;
@@ -1763,7 +1764,7 @@
   function altar3Blocked(x, y) {
     for (const a of TEDAN3) {
       if (a.x === undefined) continue;
-      const dx = x - a.x, dy = a.y - y;
+      const dx = x - a.x, dy = a.y + ALT_SINK - y;
       if (Math.abs(dx) > R9.tedan[2] * TED3_SC * 0.5 + 40 || dy < -40 || dy > R9.tedan[3] * TED3_SC + 40) continue;
       const ix = (a.tx < 0 ? -dx : dx) / TED3_SC + R9.tedan[2] / 2 + R9.tedan[0], iy = R9.tedan[3] - dy / TED3_SC + R9.tedan[1];
       const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT3_M)) ** 2 + ((iy - cy) / (ry + ALT3_M)) ** 2 < 1;
@@ -1786,7 +1787,7 @@
   function altar4Blocked(x, y) {
     for (const a of TEDAN4) {
       if (a.x === undefined) continue;
-      const dx = x - a.x, dy = a.y - y;
+      const dx = x - a.x, dy = a.y + ALT_SINK - y;
       if (Math.abs(dx) > R11.tedan[2] * TED4_SC * 0.5 + 40 || dy < -40 || dy > R11.tedan[3] * TED4_SC + 40) continue;
       const ix = (a.tx < 0 ? -dx : dx) / TED4_SC + R11.tedan[2] / 2 + R11.tedan[0], iy = R11.tedan[3] - dy / TED4_SC + R11.tedan[1];
       const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT4_M)) ** 2 + ((iy - cy) / (ry + ALT4_M)) ** 2 < 1;
@@ -1811,7 +1812,7 @@
   function altar5Blocked(x, y) {
     for (const a of TEDAN5) {
       if (a.x === undefined) continue;
-      const dx = x - a.x, dy = a.y - y;
+      const dx = x - a.x, dy = a.y + ALT_SINK - y;
       if (Math.abs(dx) > R13.tedan[2] * TED5_SC * 0.5 + 40 || dy < -40 || dy > R13.tedan[3] * TED5_SC + 40) continue;
       const ix = (a.tx < 0 ? -dx : dx) / TED5_SC + R13.tedan[2] / 2 + R13.tedan[0], iy = R13.tedan[3] - dy / TED5_SC + R13.tedan[1];
       const e = (cx, cy, rx, ry) => ((ix - cx) / (rx + ALT5_M)) ** 2 + ((iy - cy) / (ry + ALT5_M)) ** 2 < 1;
@@ -3065,10 +3066,10 @@
         const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
         if (r === R5.tedan || r === R7.tedan || r === R9.tedan || r === R11.tedan || r === R13.tedan) {              // TẾ ĐÀN: cắt DẢI NGANG như bục quảng trường (chống lún chân): mỗi dải tự xếp độ sâu, z = đỉnh dải - 8 nên dải chứa chân người vẫn vẽ TRƯỚC người
-          const y0 = y + PAD * sc - sh2 * sc, STR = 12;     // y0 = đỉnh ảnh trong thế giới
+          const y0 = y + PAD * sc - sh2 * sc + ALT_SINK, STR = 12, shC = sh2 - Math.ceil(ALT_SINK / sc);     // y0 = đỉnh ảnh trong thế giới (đã lún ALT_SINK); shC = số hàng ảnh còn vẽ (cắt đáy thừa để chân vẫn chạm đúng mốc cũ)
           objs.push({ img, sx, sy, sw, sh: 1, x, y: y + PAD * sc, w: sw * sc, h: 0, flip: fl, shadow: shd === undefined ? r[2] * sc * 0.0016 + 0.36 : shd, z: y0 - 9 });   // chỉ để vẽ bóng dưới chân (vẽ trước mọi dải)
-          for (let k = 0; k < sh2; k += STR) {
-            const s1 = Math.min(STR, sh2 - k), over = k + s1 < sh2 ? 1 : 0;   // chồng 1 px xuống dải dưới để không hở đường nối
+          for (let k = 0; k < shC; k += STR) {
+            const s1 = Math.min(STR, shC - k), over = k + s1 < shC ? 1 : 0;   // chồng 1 px xuống dải dưới để không hở đường nối
             objs.push({ img, sx, sy: sy + k, sw, sh: s1 + over, x, y: y0 + (k + s1 + over) * sc, w: sw * sc, h: (s1 + over) * sc, flip: fl, shadow: 0, z: y0 + k * sc - 8 });
           }
           continue;
