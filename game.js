@@ -1883,10 +1883,15 @@
   }
   function tryMove(dx, dy) {                                  // đi từng đoạn ngắn (lăn nhanh không xuyên tường), thử từng trục để trượt dọc vật cản
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10)), sx = dx / n, sy = dy / n;
+    const bk = pl.mountE > 0 && !mountBlocked(pl.x, pl.y) ? mountBlocked : blocked;   // cưỡi thú to: chặn rộng hơn người; đang kẹt sẵn thì dùng chặn thường để thoát ra
     for (let i = 0; i < n; i++) {
-      if (!blocked(pl.x + sx, pl.y)) pl.x += sx;
-      if (!blocked(pl.x, pl.y + sy)) pl.y += sy;
+      if (!bk(pl.x + sx, pl.y)) pl.x += sx;
+      if (!bk(pl.x, pl.y + sy)) pl.y += sy;
     }
+  }
+  function mountBlocked(x, y) {                               // A3: thú to hơn người: kiểm thêm điểm hai bên (đầu/đuôi) + trước/sau; pl.mountE = nửa rộng thêm so với chân người
+    const e = pl.mountE;
+    return blocked(x, y) || blocked(x + e, y) || blocked(x - e, y) || blocked(x, y - e * 0.4) || blocked(x, y + e * 0.4);
   }
   function dirInput() {                                       // hướng đang đẩy cần/phím (độ dài <= 1)
     let vx = stick.dx, vy = stick.dy;
@@ -2854,12 +2859,15 @@
       const wasMoving = pl.prevMoving; pl.moving = inp.l > 0.05; pl.prevMoving = pl.moving;
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
-        const step = PL_SPEED * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;
+        const step = PL_SPEED * (pl.mount ? 1 + MOUNT_BY_ID[pl.mount].toc : 1) * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;   // cưỡi: tốc độ gốc x (1 + % của thú) (A3)
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         pl.dist += went; setDir(inp.vx, inp.vy);
-        if (went > step * 0.3 && pl.act !== 'guard') {
+        if (went > step * 0.3 && pl.mount) {                  // A3: bụi chân thú, 2 lần chạm đất mỗi vòng 6 khung
+          const d = MOUNT_BY_ID[pl.mount], foot = Math.floor(pl.dist / (MOUNT_STEP_PX * 3));
+          if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * d.h * 0.3, pl.y + 1 - inp.vy / inp.l * 8, 22 + d.h * 0.28, 0.42, -inp.vx * 34, -inp.vy * 34 - 8); }
+        } else if (went > step * 0.3 && pl.act !== 'guard') {
           const foot = Math.floor(pl.dist / (RUN_STEP_PX * FOOT_FRAMES));    // 2 lần chạm đất mỗi vòng chạy, tính theo quãng đường
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
         }
@@ -2911,22 +2919,23 @@
   // Hàng ảnh: dung (đứng/thở; VIP có thêm khung gầm 3-4), chay (chạy, 6 khung), dauchan (chỉ VIP: VFX dấu chân, làm ở A4).
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%); VIP đều +100%. h = chiều cao thân lúc đứng trong thế giới (px; người cao ~52): CHỈNH Ở ĐÂY (A5 tinh chỉnh).
   const MOUNT_DIR = 'thu-game/cuoi/';
+  const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
   const MOUNTS = [
-    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 46 },
-    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 48 },
-    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 46 },
-    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 50 },
-    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 62 },
-    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 52 },
-    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 54 },
-    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 64 },
-    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 78 },
-    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 58 },
-    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 60 },
-    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 62 },
-    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 60 },
-    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 52 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
-    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 62 },
+    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 62 },
+    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 64 },
+    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 60 },
+    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 66 },
+    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 78 },
+    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 66 },
+    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 68 },
+    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 80 },
+    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 98 },
+    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 72 },
+    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 76 },
+    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 78 },
+    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 76 },
+    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 68 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
+    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 78 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2951,7 +2960,7 @@
   function setMount(id) {                                     // window.__g.mount('parasaur') cưỡi; mount(null) xuống
     if (id && !MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
     if (pl.act === 'death') return null;
-    const was = pl.mount; pl.mount = id || null;
+    const was = pl.mount; pl.mount = id || null; pl.mountE = pl.mount ? Math.max(0, 0.2 * MOUNT_BY_ID[pl.mount].h - PL_R) : 0; pl.dist = 0; pl.foot = 0;   // A3: nửa rộng thêm cho va chạm
     if (pl.mount) { mountSheet(pl.mount); if (pl.act === 'roll' || pl.act === 'atk1' || pl.act === 'atk2' || pl.act === 'guard') { pl.act = null; pl.at = 0; } pl.buf = null; }
     if (!!was !== !!pl.mount) for (let i = -1; i <= 1; i++) puff(pl.x + i * 12, pl.y + 1, 36, 0.38, i * 40, -14);   // bụi lúc lên / xuống
     return pl.mount;
@@ -2964,7 +2973,7 @@
     const sad = SADDLE[pl.mount] || { sx: 0, sy: 0.55, sc: 1 }, k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
     const anim = pl.moving && pl.act !== 'death' ? 'chay' : 'dung', row = m.meta.rows[anim];
     const seq = anim === 'dung' && d.loai === 'vip' ? [0, 1, 4, 5] : [0, 1, 2, 3, 4, 5];   // VIP: bỏ khung gầm (3-4) khỏi vòng thở, gầm riêng 1 lần làm ở A4
-    const fr = row[seq[Math.floor(now * (anim === 'chay' ? 11 : 6)) % seq.length]]; if (!fr) return false;
+    const fr = row[seq[(anim === 'chay' ? Math.floor(pl.dist / MOUNT_STEP_PX) : Math.floor(now * 6)) % seq.length]]; if (!fr) return false;   // chạy: khung theo quãng đường (A3) => nhanh hơn thì nhịp nhanh hơn, không lướt
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
@@ -3074,7 +3083,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | J đánh, K lăn, L đỡ, H thương, X chết, G nam/nữ, U giáp, I mũ', 10, 8);
-    if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi ' + (mountIdx() + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy; tốc độ thật làm ở A3)', 10, 24); }
+    if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi ' + (mountIdx() + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     drawStick(); drawButtons();
   }
 
