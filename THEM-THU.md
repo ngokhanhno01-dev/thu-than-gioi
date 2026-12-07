@@ -1,0 +1,178 @@
+# THÊM THÚ VÀO GAME (nhánh `the-gioi-mo`) - kế hoạch từng bước, lập 07/12/2026
+
+File này chia việc thêm thú thành các bước nhỏ để người dùng duyệt trong game từng bước một.
+Thiết kế thú (chỉ số, kỹ năng, quy tắc rải đàn) ở **`THIET_KE_THU.md`**. Map ở `THIET_KE_MAP.md`. Trạng thái chung ở `BAN_GIAO.md`.
+
+## ⚠️ ĐỌC TRƯỚC KHI LÀM
+1. Đọc `CLAUDE.md` + `BAN_GIAO.md` (mục "CÁCH ĐẨY FILE LÊN GITHUB": dùng `git` trong bash với token người dùng gửi trong chat, KHÔNG đẩy từng file bằng công cụ GitHub MCP). Chưa có token thì xin người dùng.
+2. **Quy trình mỗi bước:** ĐẨY LÊN TRƯỚC, TEST SAU (Playwright `index.html?dbg` + `node tools/kiem_thu_node.js`), rồi CẬP NHẬT bảng trạng thái ở cuối file này (đã làm / chưa test / chưa làm), rồi mới báo người dùng. **Người dùng duyệt trong game xong mới sang bước kế.** Không gộp nhiều bước.
+3. Người dùng làm trên điện thoại, hay hết quota: trả lời tiếng Việt, ngắn gọn, làm đúng yêu cầu, không tự đổi hướng.
+4. Ảnh gốc (`assets/thu-cuoi/`, `assets/thu-vung/<vùng>/`) GIỮ NGUYÊN, game không tải thẳng (nặng ~2-3 MB mỗi ảnh). Dùng tool xử lý ra ảnh nhẹ (mục 2).
+
+## 0. HẰNG SỐ TEST CHUNG (đặt ở đầu file code thú, chỉnh 1 chỗ)
+Người dùng muốn **toàn bộ thú đều 50 HP và 0 sát thương** để test VFX và test giết thú.
+| Hằng số | Giá trị | Ý nghĩa |
+|---|---|---|
+| `THU_HP_TEST` | 50 | máu mọi thú thường + boss |
+| `THU_DAME_TEST` | 0 | thú đánh/tung skill chỉ phát animation + VFX, KHÔNG trừ máu người chơi |
+| `NGUOI_DAME_TEST` | 10 (đề xuất) | mỗi đòn của người chơi trừ 10 máu thú => 5 đòn giết 1 con; chỉnh nếu muốn nhanh/chậm |
+| `THU_HOI_SINH_S` | 20 (đề xuất) | thú chết sau 20 giây hồi sinh ở chỗ cũ để test lặp lại |
+| `BOSS_HOI_SINH_S` | 30 (đề xuất) | boss hồi sinh ở tế đàn |
+Các số "đề xuất" chưa được người dùng chốt, hỏi lại nếu cần.
+**Kỹ năng thật (làm chậm, đẩy lùi, đóng băng, hồi máu, khiên...) CHƯA làm.** Thú chỉ phát hàng "Dùng kỹ năng" + hàng VFX kỹ năng cho đúng hình ảnh.
+
+## 1. KHO ẢNH (đã đẩy lên `the-gioi-mo`)
+Cấu trúc sheet: nghiêng 3/4, mặt sang phải, 6 cột, nền xám `#808080` (hơi loang). Chi tiết ở `THIET_KE_THU.md` mục "QUY ƯỚC CẤU TRÚC SPRITE SHEET".
+- Thú cưỡi thường (`_2x6`): hàng 1 đứng/thở, hàng 2 chạy.
+- Thú cưỡi VIP (`_3x6`): hàng 1 đứng + gầm thị uy, hàng 2 chạy, hàng 3 VFX dấu chân.
+- Thú vùng thường (`_4x6`): hàng 1 chạy, hàng 2 đánh thường, hàng 3 dùng kỹ năng, hàng 4 VFX kỹ năng.
+- Boss (`_5x6`): hàng 1 chạy, hàng 2 đánh 1, hàng 3 đánh 2, hàng 4 dùng kỹ năng, hàng 5 VFX kỹ năng.
+
+**Thú cưỡi** (`assets/thu-cuoi/`; tên file người dùng đặt, tốc độ theo thiết kế):
+| Thường | File | Tốc chạy | VIP (+100%, có dấu chân) | File |
+|---|---|---|---|---|
+| Parasaur | `parasaur.png` | +20% | Magmasaur | `magmasaur.png` |
+| Styracosaurus | `styraco.png` | +28% | Shadowmane | `shadowmane.png` |
+| Ankylosaurus | `ankylo.png` | +36% | Rock Drake | `rockdrake.png` |
+| Pachycephalosaurus | `pachy.png` | +45% | Fenrir | `fenrir.png` |
+| Chim khủng bố | `terror.webp` | +54% | Maewing (hình vịt mỏ dẹt có cánh, khác mô tả "Sư Tử Có Cánh") | `maewing.png` |
+| Smilodon | `smilodon.webp` | +63% | Andrewsarchus | `andrewsarchus.png` |
+| Velociraptor | `velociraptor.webp` | +72% | | |
+| T-Rex | `t-rex.png` | +81% | | |
+| Brontosaurus | `bronto.webp` | +90% | | |
+
+**Thú vùng** (`assets/thu-vung/<vùng>/`, theo thứ tự trong `THIET_KE_THU.md`):
+| Vùng | Thú thường | Boss (theo thứ tự id tế đàn nhỏ -> lớn) |
+|---|---|---|
+| `dong-co` (3) | `naisungxanh`, `cuubong`, `slime` | không có |
+| `rung-ram` (4+4) | `heorung`, `raptor`, `baoden`, `soixam` | `boss-gaucodai`, `boss-horankiem`, `boss-mangxa`, `boss-tinhlinhcothu` |
+| `dam-lay` (5+4) | `cockhonglo`, `ruada`, `slimedoc`, `chuongchuong`, `hoaanthit` | `boss-casau`, `boss-retdoc`, `boss-vuanam`, `boss-hydra` |
+| `sa-mac` (6+4) | `lacda`, `thanlan`, `dadieu`, `bocap`, `slimecat`, `ranhomang` | `boss-giuncat`, `boss-nhansu`, `boss-bohung`, `boss-daibang` |
+| `nui-tuyet` (7+4) | `soituyet`, `voimamut`, `tuanloc`, `slimephale`, `cutuyet`, `caotuyet`, `tinhlinhtuyet` | `boss-rongbang`, `boss-gautuyet`, `boss-yeti`, `boss-phuonghoang` |
+| `nui-lua` (8+4) | `chienma`, `khunglongbasung`, `tegiac`, `thanglanbay`, `slimedungnham`, `kynhong`, `chosan`, `doilua` | `boss-hoalong`, `boss-golem`, `boss-trex`, `boss-tinhlinhhoaphuong` |
+Boss gán cho tế đàn theo thứ tự id (rừng 1-4, đầm lầy 5-8, sa mạc 9-12, núi tuyết 13-16, núi lửa 17-20). Thứ tự này là đề xuất, người dùng đổi được.
+
+## 2. XỬ LÝ ẢNH (tool dùng chung cho mọi bước)
+Tạo `tools/xu_ly_thu.py` (chạy ở gốc repo): đọc ảnh gốc, ghi ảnh nhẹ vào thư mục riêng (đề xuất `assets/thu-game/<nhóm>/`, giữ ảnh gốc nguyên) + 1 file JSON khung cho mỗi thú. Việc cần làm:
+- Chia lưới theo số hàng x 6 cột. Với khổ không chia tròn thì cắt làm tròn (xem "ảnh có khổ riêng" bên dưới).
+- **Tách nền xám:** lấy màu nền thật từ 4 góc ảnh, chỉ xoá phần nền NỐI VỚI MÉP khung (flood fill từ mép) rồi xử lý viền, giống `tools/nv_trang_bi.py` (bài học: xoá mọi pixel gần màu nền sẽ ăn mất thân thú màu xám như rùa đá, nhân sư, golem, sói xám).
+- Cắt sát vật (bbox từng khung), lưu **neo chân** (giữa đáy khung gốc) để các khung không bị nhảy.
+- Hàng VFX (quầng sáng, bóng bán trong suốt): nếu tách nền làm đục/mất thì tính độ trong từ độ lệch so với nền và vẽ chế độ cộng sáng (`lighter`) như hào quang spawn quảng trường.
+- Xuất WebP có alpha, mục tiêu **≤ ~400 KB mỗi thú**; tổng 15 thú cưỡi + 53 thú vùng không được làm game nạp chậm: **chỉ nạp thú của vùng người chơi đang ở + vùng kế bên** (nạp lười), không nạp hết lúc vào game.
+**Ảnh có khổ riêng / lỗi đã biết (xử lý khi gặp):**
+- Boss 5 hàng khổ 1536x1024: mỗi hàng cao 204,8 px (không tròn), cắt làm tròn; `boss-retdoc.png` là 1374x1145 (khung vuông 229).
+- `dadieu.png` là 1774x887 (khung ~295,7 x 221,8).
+- `thanlan.png` hàng 3 (Ẩn Mình Trong Cát) có khung thằn lằn mờ trong suốt: giữ độ mờ, đừng tách sạch.
+- `boss-mangxa.png` có vệt hồng nhạt phía trên khung 1 và 3 hàng 1: làm sạch.
+- Thú cưỡi 2x6 (khung 256x512) và 3x6 (khung ~256x341): thú nằm ở nửa trên khung, cắt theo bbox.
+- 5 ảnh thú cưỡi là `.webp`, còn lại `.png` (đọc được cả hai).
+
+## 3. PHẦN A - THÚ CƯỠI (làm TRƯỚC, người dùng tự test, CHƯA có NPC bán ở quảng trường)
+Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải, cạnh Thương/Chết/Nam-Nữ/Giáp/Mũ), thêm nút **Cưỡi**: bấm đổi tuần tự 15 thú (9 thường -> 6 VIP) rồi về không cưỡi; phím `M`. Sau này NPC bán sẽ gọi cùng hàm cưỡi. Kiểm thử bằng Playwright: `window.__g.mount(id)`, `window.__g.mounts`.
+
+### A1. Xử lý ảnh + khai báo 15 thú cưỡi
+- Làm `tools/xu_ly_thu.py` (mục 2) cho nhóm thú cưỡi. Khai báo bảng 15 thú: id, tên, loại (thường/VIP), tốc chạy %, file, cỡ vẽ.
+- Nạp ảnh, chưa cần cưỡi: vẽ thử 1 con đứng cạnh người chơi bằng `window.__g.mount`.
+- Xong khi: thấy từng con trong game đúng hình, không viền xám, đứng/chạy đủ 6 khung.
+
+### A2. Cưỡi lên / xuống + vẽ người ngồi trên thú
+- Nút Cưỡi + phím `M`. Thú vẽ dưới, nhân vật ngồi trên yên. Thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang, đi lên/xuống giữ hướng ngang gần nhất.
+- Nhân vật khi ngồi: dùng rig hiện có, ẩn chân, hạ thân xuống yên, tay giữ nguyên. Điểm yên mỗi thú khai báo trong `assets/thu-cuoi/thu-cuoi-chinh.json` (dạng `"parasaur": {"sx": 0.45, "sy": 0.20, "sc": 1.0}`, như `trang-bi-chinh.json`) để chỉnh từng con không sửa code.
+- Xếp độ sâu theo y đúng (đi sau cây thì cây che, đi trước thì không che), có bóng dưới thú.
+- Khi cưỡi: **tạm khoá Đánh, Lăn, Đỡ** (chưa thiết kế cưỡi + chiến đấu), nút vẫn hiện nhưng mờ. Hỏi người dùng nếu muốn khác.
+
+### A3. Di chuyển khi cưỡi
+- Tốc độ = tốc độ gốc x (1 + % của thú). Đứng yên thì phát hàng đứng (thở), đi thì hàng chạy, nhịp chạy tỉ lệ với tốc độ.
+- Bụi chân theo nhịp chạm đất (dùng `puff()` sẵn có), thú không đi xuyên vật cản (dùng `blocked()` như người, chân chặn đủ rộng cho thú to như Brontosaurus).
+- Kiểm tra: đi qua cổng quảng trường, bến cạn, giữa cây ở rừng không bị kẹt vì thú to hơn người.
+
+### A4. Thú VIP: gầm + dấu chân
+- Lúc lên VIP phát khung gầm thị uy (hàng 1 khung 3-4) 1 lần.
+- Khi chạy để lại **dấu chân** (hàng 3, 6 khung, mỗi sải một dấu) vẽ DƯỚI mọi vật, mờ dần ~1 giây rồi biến mất, giới hạn số dấu cùng lúc (~12) để nhẹ máy.
+- Mỗi VIP một màu dấu chân đúng như ảnh (dung nham, xanh tím, lục lam, băng...). Chế độ vẽ cộng sáng nếu dấu bị đục.
+
+### A5. Hoàn thiện thú cưỡi
+- Chỉnh cỡ từng thú cho cân với người (thường thú cưỡi cao hơn người ~0,8-1,2 lần), chỉnh điểm yên thú nào ngồi lệch.
+- Kiểm tra cả 15 con: lên, chạy, xuống, đổi nam/nữ, mặc giáp/mũ khi cưỡi, không lỗi console, 60 FPS (thử cả khu rừng dày).
+- Cập nhật `THIET_KE_THU.md`/`BAN_GIAO.md` nếu có thay đổi so với thiết kế.
+
+## 4. PHẦN B - THÚ VÙNG
+**Thứ tự vùng:** Đồng Cỏ -> Rừng Rậm -> Đầm Lầy -> Sa Mạc -> Núi Tuyết -> Núi Lửa. Mỗi vùng đúng 2 bước (bước 1 thêm thú vào, bước 2 rải thú theo đàn), người dùng duyệt xong bước này mới sang bước kế.
+
+### B0. NỀN MÓNG DÙNG CHUNG (làm 1 lần, ngay trước Đồng Cỏ, người dùng đã chia vùng nên mình tách riêng để khỏi phình bước 1 của Đồng Cỏ; nếu muốn gộp thì bảo)
+- **Lõi thú** (`game.js` hoặc file mới `thu.js` nạp trước game): danh sách thú đang sống, mỗi con có `id loài, x, y, hướng, hp, trạng thái`. Trạng thái: đứng / đi lang thang quanh tâm đàn / đánh thường / dùng kỹ năng / chết / chờ hồi sinh.
+- **Hành vi (chỉ để test VFX, không có sát thương):** thú lang thang chậm quanh điểm đàn (không đi vào chỗ `blocked`). Người chơi lại gần < ~140 px thì quay về phía người, **chạy hàng đánh thường** theo nhịp ~2 giây một đòn, và **tung kỹ năng** (hàng kỹ năng + hàng VFX) theo thời gian hồi (CD) trong `THIET_KE_THU.md` (rút gọn nếu quá lâu để test cho nhanh). Mọi đòn gây `THU_DAME_TEST` = 0, không đẩy lùi người chơi. Thú không đuổi theo xa (chỉ quay về chỗ cũ khi người đi xa).
+- **Người chơi đánh thú:** đòn **Đánh** hiện có tính vùng đánh hình quạt phía trước (bán kính `HIT_R` đề xuất ~70 px thế giới, chỉnh được), trúng thì trừ `NGUOI_DAME_TEST`. Mỗi đòn chỉ trúng một thú một lần.
+- **Phản hồi trúng đòn:** nháy trắng, đẩy lùi nhẹ, số sát thương bay lên (`-10`), thanh máu nhỏ trên đầu hiện khi bị đánh và tự ẩn sau vài giây. VFX chạm (dùng hiệu ứng đòn đánh sẵn có nếu có).
+- **Chết:** hết máu thì nháy trắng, co lại + mờ dần + bụi, biến mất; sau `THU_HOI_SINH_S` hồi sinh ở chỗ cũ đầy máu. **Rớt trứng/rớt đồ CHƯA làm.**
+- **Vẽ:** xếp theo y cùng vật tĩnh và nhân vật (`dyn` trong `render()`), có bóng dưới chân. Cỡ mỗi loài khai báo trong bảng (nhỏ ~0,6 người, vừa ~1, lớn ~1,5, boss ~2-3 lần người; chỉnh sau khi nhìn). Hàng VFX vẽ ở đúng vị trí thú (quầng sáng thì chế độ cộng sáng).
+- **Hiệu năng:** có ~430 thú trên map nên chỉ **cập nhật + vẽ thú trong và quanh màn hình** (lưới không gian, thú xa "ngủ"), nạp ảnh lười theo vùng (mục 2). Không cấp phát đối tượng mỗi khung.
+- **Công cụ test:** nút thử **Gọi thú** (hàng nút thử trên cùng): bấm gọi con kế tiếp trong vùng đang làm đứng trước mặt người chơi; `window.__g.spawnBeast(id, x, y)`, `window.__g.beasts`, `window.__g.killAll()`. Tool Node `tools/kiem_thu_node.js` thêm xuất `BEASTS` để dò.
+- Xong khi (chưa cần thú nào cụ thể): gọi 1 con mẫu thấy đứng/đi/đánh/skill, đánh 5 lần thì chết, hồi sinh, không lỗi console.
+- B0 làm xong cùng LÚC thêm thú Đồng Cỏ để có con để thử (xem Đồng Cỏ bước 1), nhưng ghi mục trạng thái riêng.
+
+### KHUÔN CHUNG CỦA MỖI VÙNG
+**Bước 1 - THÊM THÚ VÀO:**
+- Chạy `tools/xu_ly_thu.py` cho ảnh của vùng, khai báo từng loài trong bảng thú (id, tên, loại tầm gần/tầm xa/hỗ trợ, cỡ, file, hàng ảnh, tên kỹ năng, CD).
+- Mỗi loài phát được: chạy/đi, đánh thường, tung kỹ năng + VFX (đúng hàng ảnh), trúng đòn, chết, hồi sinh (nhờ B0).
+- Boss (từ Rừng Rậm): khai báo thêm 2 đòn đánh (hàng 2, 3), cỡ lớn, `THU_HP_TEST` vẫn 50. **Chưa đặt boss ở tế đàn (để bước 2).**
+- Test: nút **Gọi thú** của vùng, gọi từng loài (+ từng boss), đánh chết, xem VFX kỹ năng, không viền xám/hồng, không lỗi console, FPS. Người dùng duyệt từng con: cỡ, hướng, VFX, tốc độ hành vi.
+**Bước 2 - RẢI THÚ THEO ĐÀN:**
+- Theo quy tắc `THIET_KE_THU.md` ("QUY TẮC RẢI THÚ THEO ĐÀN"): mỗi đàn 4-5 con cùng loài; Đồng Cỏ 2 đàn/loài, vùng khác 3 đàn/loài; ~1 đàn/2.000 ô; chia đều 4 góc, các loài trộn đều.
+- Khoảng cách (đề xuất, chỉnh khi test): tâm 2 đàn >= 35 ô, 2 đàn cùng loài >= 60 ô, cách đường đất >= 8 ô, cách sân tế đàn >= 20 ô, không rải trên nước/vật cản/bến cạn/dung nham. Vị trí cố định theo hạt giống (mỗi lần vào game như nhau), kiểm bằng `blocked()`.
+- Mỗi thú trong đàn có điểm "nhà" riêng quanh tâm đàn (bán kính ~6-10 ô) và lang thang quanh đó.
+- **Đặt 4 boss ở 4 tế đàn của vùng** (đứng ở `TEDAN*[i].spawn`, hồi sinh sau `BOSS_HOI_SINH_S`). Đồng Cỏ không có boss.
+- Test: tổng số đàn/con đúng bảng, BFS/dò không có thú trong chỗ bị chặn, chụp vài khu thấy mật độ vừa phải (không khít, không thưa), 60 FPS khi đứng giữa vùng đông thú, xa thì thú không chạy ("ngủ"), boss ở đúng tế đàn và đánh được.
+
+### VÙNG 1 - ĐỒNG CỎ (`dong-co`, r 54-89, 3 loài, 0 boss) - rải 6 đàn = 24-30 con
+- Lưu ý bước 1: Cừu Bông là [HỖ TRỢ], skill chỉ phát VFX đệm quanh nó (chưa giảm sát thương thật). Slime Lá Xanh bắn bong bóng (VFX hàng 4). Gọi thú thử cả 3 để duyệt B0 cùng lúc.
+- Lưu ý bước 2: thú ở đây "thú hiền", tránh 6 cái ao (`PONDS`), cách đường đất và tường quảng trường. Chim/thỏ/bướm của VFX đồng cỏ vẫn chạy, không trùng chức năng.
+
+### VÙNG 2 - RỪNG RẬM (`rung-ram`, r 89-124, 4 loài + 4 boss) - rải 12 đàn = 48-60 con
+- Lưu ý bước 1: Raptor lướt xuyên (VFX, không xuyên thật), Sói Xám có bị động cộng dồn tốc đánh (chỉ ghi nhận, chưa có hiệu ứng). `boss-mangxa.png` làm sạch vệt hồng.
+- Lưu ý bước 2: tránh sông ranh giới, lối mòn tới tế đàn (8 lối, nền đất hẹp), vật cản dày; boss ở `TEDAN` (±75), bước ra từ miệng hang.
+
+### VÙNG 3 - ĐẦM LẦY (`dam-lay`, r 124-159, 5 loài + 4 boss) - rải 15 đàn = 60-75 con
+- Lưu ý bước 1: `boss-retdoc.png` khổ riêng 1374x1145. Chuồn chuồn bay (bóng cách thân, vẽ trên vật thấp), Cây Ăn Thịt gieo cây con (VFX hàng 4 là các cây con, chỉ hình).
+- Lưu ý bước 2: tránh hồ nước đục, vũng độc `POOLS`, bến gỗ `DOCKS`; boss ở `TEDAN2` (±100), `spawn` là bậc thềm trước vạc (ước lượng, chỉnh nếu lệch).
+
+### VÙNG 4 - SA MẠC (`sa-mac`, r 159-194, 6 loài + 4 boss) - rải 18 đàn = 72-90 con
+- Lưu ý bước 1: `thanlan.png` hàng 3 khung mờ (tàng hình), `dadieu.png` khổ 1774x887, bọ cạp trong game có sẵn VFX bọ cạp sa mạc (cũ) cần phân biệt để không trùng.
+- Lưu ý bước 2: tránh 9 ốc đảo (`OASES`), tàn tích; boss ở `TEDAN3` (±124), `spawn` ở vòng ma pháp.
+
+### VÙNG 5 - NÚI TUYẾT (`nui-tuyet`, r 194-229, 7 loài + 4 boss) - rải 21 đàn = 84-105 con
+- Lưu ý bước 1: toàn thú trắng/xanh nhạt, kiểm tra tách nền không ăn thân; Tinh Linh Tuyết là [HỖ TRỢ] nhưng skill là bão tuyết (VFX).
+- Lưu ý bước 2: tránh mảng băng/sông, pha lê lớn; boss ở `TEDAN4` (±149), `spawn` giữa bông tuyết.
+
+### VÙNG 6 - NÚI LỬA (`nui-lua`, r 229-264, 8 loài + 4 boss) - rải 24 đàn = 96-120 con
+- Lưu ý bước 1: nhiều hiệu ứng lửa/quầng sáng trong ảnh (kiểm cộng sáng); Thằn Lằn Bay có xích lửa (VFX).
+- Lưu ý bước 2: tránh hồ dung nham `lavaBlocked`; boss ở `TEDAN5` (±174). Sau bước này là CẢ 6 vùng có thú.
+
+## 5. CHƯA LÀM (để sau, đừng tự làm)
+- Thú rớt trứng, bắt thú, hệ chỉ số/cấp thú thật; sát thương thật của thú và của người chơi.
+- Hiệu ứng thật của kỹ năng (làm chậm, đẩy lùi, đóng băng, khiên, hồi máu, bỏng/lạnh/độc vùng).
+- Thú đuổi theo/săn người, né vật cản thông minh, các đàn **đánh nhau** (cơ chế "lâu lâu thú trong vùng đánh nhau", người dùng bảo làm sau).
+- NPC bán thú cưỡi ở Quảng Trường; lưu thú cưỡi sở hữu theo tài khoản; đánh/lăn/đỡ khi cưỡi; boss hồi sinh theo luật thật; thông báo boss xuất hiện.
+- File rác `assets/thu-cuoi/Hh` và `assets/thu-vung/*/` file giữ chỗ nếu có: xoá khi tiện.
+
+## 6. BẢNG TRẠNG THÁI (cập nhật mỗi lần đẩy: đã làm / chưa test / chưa làm)
+| Bước | Trạng thái |
+|---|---|
+| A1. Xử lý ảnh + khai báo thú cưỡi | CHƯA LÀM |
+| A2. Cưỡi lên/xuống + người ngồi trên thú | CHƯA LÀM |
+| A3. Di chuyển khi cưỡi | CHƯA LÀM |
+| A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
+| A5. Hoàn thiện thú cưỡi | CHƯA LÀM |
+| B0. Nền móng thú vùng (lõi thú, đánh/chết/hồi sinh, nút Gọi thú) | CHƯA LÀM |
+| Đồng Cỏ - bước 1 thêm thú | CHƯA LÀM |
+| Đồng Cỏ - bước 2 rải đàn | CHƯA LÀM |
+| Rừng Rậm - bước 1 thêm thú + boss | CHƯA LÀM |
+| Rừng Rậm - bước 2 rải đàn + đặt 4 boss | CHƯA LÀM |
+| Đầm Lầy - bước 1 | CHƯA LÀM |
+| Đầm Lầy - bước 2 | CHƯA LÀM |
+| Sa Mạc - bước 1 | CHƯA LÀM |
+| Sa Mạc - bước 2 | CHƯA LÀM |
+| Núi Tuyết - bước 1 | CHƯA LÀM |
+| Núi Tuyết - bước 2 | CHƯA LÀM |
+| Núi Lửa - bước 1 | CHƯA LÀM |
+| Núi Lửa - bước 2 | CHƯA LÀM |
