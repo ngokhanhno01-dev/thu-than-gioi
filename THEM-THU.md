@@ -158,7 +158,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 ## 6. BẢNG TRẠNG THÁI (cập nhật mỗi lần đẩy: đã làm / chưa test / chưa làm)
 | Bước | Trạng thái |
 |---|---|
-| A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY (07/12/2026), CHƯA TEST** (xem ghi chú A1 dưới bảng) |
+| A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A1 dưới bảng) |
 | A2. Cưỡi lên/xuống + người ngồi trên thú | CHƯA LÀM |
 | A3. Di chuyển khi cưỡi | CHƯA LÀM |
 | A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
@@ -178,7 +178,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 | Núi Lửa - bước 2 | CHƯA LÀM |
 
 ### Ghi chú A1 (cập nhật 07/12/2026, Claude phiên 1)
-**ĐÃ LÀM (đẩy trước, chưa test gì trong game):**
+**ĐÃ LÀM (đẩy trước, rồi test; commit đầu `2947681`, commit cập nhật kết quả test ngay sau):**
 - `tools/xu_ly_thu.py` (dùng chung mọi nhóm thú; hiện có nhóm `cuoi`). Chạy: `python3 tools/xu_ly_thu.py cuoi` (hoặc thêm id 1 con). Đọc `assets/thu-cuoi/` (giữ nguyên) -> ghi `assets/thu-game/cuoi/<id>.webp` + `<id>.json`. Mỗi con 97-258 KB, tổng 15 con ~2,4 MB.
   - Tách nền xám theo màu 4 góc, chỉ xoá nền nối với mép; viền mờ nhẹ + gỡ ám xám; xoá bóng xám AI vẽ sẵn dưới chân (T-Rex, Fenrir...) để game tự vẽ bóng; xoá đốm nhiễu ở xa thân; hàng VFX dấu chân (VIP hàng 3) tính độ trong theo độ lệch so với nền.
   - JSON: `rows.dung/chay/dauchan` = danh sách 6 khung `[x,y,w,h,ox,oy]`; `ox,oy` = góc trên-trái khung so với điểm neo hàng (neo = giữa thân + mặt đất, trung vị các khung => chân không nhảy); `hn` = cao thân lúc đứng.
@@ -186,8 +186,12 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 - `game.js`: bảng `MOUNTS` (15 con: id, tên, loai thuong/vip, toc, file, h = cao thân trong thế giới, đang là số ước lượng), nạp lười `mountSheet(id)`, vẽ thử `drawTestMount` xếp theo y, bóng dưới chân, lật ngang khi nhìn trái.
 - **Nút thử mới "Thú"** (hàng nút thử trên cùng, bên trái nút Mũ): mỗi lần bấm hiện con kế tiếp cạnh người chơi (Thú 1..15) rồi tắt; con thử tự đổi 3 giây đứng / 3 giây chạy tại chỗ; HUD góc trái hiện tên + tốc độ. Mình thêm nút này để người dùng xem được trên điện thoại (kế hoạch chỉ ghi `window.__g.mount`). A2 sẽ biến nó thành nút Cưỡi.
 - Console (`?dbg`): `window.__g.mount('parasaur')`, `mount('parasaur','chay')`, `mount(null)`, `window.__g.mounts`. Node: `tools/kiem_thu_node.js` xuất thêm `MOUNTS`.
-**CHƯA LÀM / CHƯA TEST (Claude sau đọc kỹ):**
-- Chưa chạy game trong trình duyệt: chưa biết ảnh có nạp được không, có lỗi console không, cỡ `h` từng con đã cân với người chưa.
-- Chưa chỉnh cỡ vẽ thú, chưa có yên, chưa cưỡi, chưa di chuyển (A2-A5). Dấu chân VIP (hàng `dauchan`) mới xử lý ảnh, chưa vẽ.
-- Chưa xem ảnh phóng to từng khung: có thể còn vài điểm xám lẻ ở viền hoặc mảnh bụi dính chân (bụi baked trong hàng chạy của Magmasaur, Fenrir, T-Rex...; sẽ trùng với bụi chân game ở A3, cân nhắc khi duyệt).
-
+**ĐÃ TEST (Playwright headless, `index.html?dbg`, DPR 1,5, zoom 1,4):**
+- Gọi `window.__g.mount(id,'dung'|'chay')` cho cả 15 con: ảnh + JSON nạp được (0 lỗi HTTP, 0 lỗi/cảnh báo console), chụp 30 ảnh (đứng + chạy mỗi con) cạnh người chơi: đúng hình, chân chạm đúng mặt đất, không viền xám, không nhảy giữa các khung. Chạm nút "Thú" như người chơi: Thú 1 -> 2 -> ... -> tắt sau 15 lần, HUD hiện đúng tên + tốc độ. Nạp lười: chỉ nạp con được gọi. Khi mở game ~60 FPS (đo 2 giây). `node tools/kiem_thu_node.js` vẫn chạy, `MOUNTS.length = 15` (6 VIP).
+**CHƯA TEST / CÒN TỒN ĐỌNG (Claude sau đọc kỹ):**
+- Chưa thử trên điện thoại thật; người dùng sẽ duyệt: cỡ vẽ `h` từng con (số ước lượng, thấy thú đang hơi bằng/nhỉnh hơn người, Bronto + T-Rex + Chim khủng bố cao nhất), hướng, tốc độ nhịp đứng (6 khung/giây) và chạy (11 khung/giây).
+- Còn sót vài điểm xấu nhỏ ở ảnh (chưa sửa): T-Rex còn mảng bóng xám nhỏ dưới bụng/chân trái ở vài khung (bóng AI vẽ sẵn nằm lọt giữa chân, tool chưa bắt được); Ankylo có 1 đốm đen nhỏ sát khung "đứng"; các hàng chạy của Magmasaur/Fenrir/T-Rex/Shadowmane có bụi vẽ sẵn dính chân, sẽ trùng với bụi chân của game ở A3, cân nhắc khi duyệt.
+- Hàng `dung` của thú VIP có khung 3-4 là GẦM thị uy: nút thử đang quay vòng cả 6 khung nên thấy thú gầm liên tục. Đúng ý thiết kế là chỉ gầm 1 lần lúc lên (A4).
+- Chưa có yên/cưỡi/di chuyển (A2-A5). Dấu chân VIP (hàng `dauchan`) mới xử lý ảnh (đã nhìn thấy đẹp trên nền màu), chưa vẽ trong game (A4).
+- Chưa soi từng khung ở độ phóng đại cao cho cả 15 con (mới soi T-Rex, Fenrir, Ankylo, Shadowmane).
+**Việc kế tiếp:** người dùng duyệt A1 trong game (cỡ + hình từng con) rồi mới làm A2 (Cưỡi lên/xuống + người ngồi trên thú). Không gộp bước.

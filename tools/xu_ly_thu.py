@@ -51,11 +51,13 @@ def bong_xam(im, bg):
     thick = ndi.binary_opening(cand, structure=np.ones((3, 3)), iterations=2)
     lab, n = ndi.label(thick)
     if n == 0: return np.zeros_like(bg)
-    near = ndi.binary_dilation(bg, iterations=3)
+    near = ndi.binary_dilation(bg, iterations=6)
     out = np.zeros_like(bg)
     for i in range(1, n + 1):
         m = lab == i
-        if m.sum() >= 150 and (m & near).any(): out |= m
+        if m.sum() < 150: continue
+        flat = lum[m].std() < 5 and 92 < lum[m].mean() < 122      # bóng AI vẽ phẳng, đều màu; da/đá xám của thú thì có vân nên không dính
+        if (m & near).any() or flat: out |= m
     # nới ra phần mép mềm của bóng (cũng trung tính, cùng dải sáng)
     return ndi.binary_dilation(out, structure=np.ones((3, 3)), iterations=3) & cand | out
 
