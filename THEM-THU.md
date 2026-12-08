@@ -280,3 +280,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Ẩn 1 chân người ngồi: `MOUNT_HIDE_LEG = 'P'` trong `game.js` (chân phía đầu ngựa; `'T'` = chân phía đuôi, `null` = hiện cả hai). `nhanvat.js` thêm tuỳ chọn `anChan` cho `draw`.
 - Cỡ người ngồi `sc` của `ngua-thuong` giảm 0.78 -> 0.66 (`thu-cuoi-chinh.json`). Độ lún yên tự co theo `sc`.
 - Người ngồi không còn nhấp nhô thở khi ngựa đứng yên (`draw` thêm `dung: true`); khi chạy vẫn nhún theo bước ngựa (điểm neo mỗi khung).
+- (08/12/2026, lần 3) Đổi chân ẩn sang `MOUNT_HIDE_LEG = 'T'` (người dùng báo ẩn nhầm chân); `MOUNT_SEAT_SINK` 8 -> 14 (thực tế ~ +5px ở sc 0.66). Chưa test trong game.

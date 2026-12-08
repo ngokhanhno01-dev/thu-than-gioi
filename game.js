@@ -3066,8 +3066,8 @@
   const saddleAnchor = { x: 0, y: 0.55 };
   // (3) front = { x0, y0, x1, y1 } (0..1, theo khung thú quay mặt phải): vùng cổ/bờm/cánh phía trước được vẽ LẠI ĐÈ lên vai người
   //     => 3 lớp [thân thú] -> [người] -> [cổ/bờm/cánh]. Không khai báo thì thú vẽ nguyên khối dưới người.
-  const MOUNT_HIDE_LEG = 'P';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
-  const MOUNT_SEAT_SINK = 8;             // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
+  const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
+  const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
   const MOUNT_SADDLE_SHADE = true;       // bóng nhỏ ở chỗ đùi áp vào sườn thú (che chân xa, chỉ lộ 1 chân như Treasure Hunter)
   function getSaddle(id) {               // gộp mặc định + JSON của từng thú
     const c = SADDLE[id] || {}, an = c.saddleAnchor || {};
