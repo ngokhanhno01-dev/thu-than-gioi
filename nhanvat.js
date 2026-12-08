@@ -181,6 +181,8 @@
       this.buf = new Uint8Array(W * H);
       this.cm = document.createElement('canvas'); this.cm.width = W; this.cm.height = H;   // mặt nạ các ô da của tay (Đỡ / Thương mặc giáp)
       this.gm = this.cm.getContext('2d'); this.im = this.gm.createImageData(W, H);
+      this.cn = document.createElement('canvas'); this.cn.width = W; this.cn.height = H;     // lớp LÓT màu giáp dưới mọi ô da (trừ đầu): chỗ giáp ảnh lệch / hở vẫn không lộ da
+      this.gn = this.cn.getContext('2d'); this.in = this.gn.createImageData(W, H);
     }
     // o = { sit, bong, lat, flash, quayHet, nang, nga90 }
     ve(p, o) {
@@ -205,6 +207,17 @@
         to(i % W, (i / W) | 0, r, g, b, 255);
       }
       this.g.putImageData(this.img, 0, 0);
+      if (o.nen) {
+        const m = this.in.data;
+        m.fill(0);
+        for (let i = 0; i < buf.length; i++) {
+          if (!buf[i] || !laDa(buf[i]) || LOP[i] === L_DAU) continue;
+          const x = i % W, X = o.lat ? 2 * OX - 1 - x : x; if (X < 0 || X >= W) continue;
+          const c = LOP[i] === L_CHAN ? o.nen[1] : o.nen[0], q = (((i / W) | 0) * W + X) * 4;
+          m[q] = c[0]; m[q + 1] = c[1]; m[q + 2] = c[2]; m[q + 3] = 255;
+        }
+        this.gn.putImageData(this.in, 0, 0);
+      }
       if (o.maskTay) {                                                   // mặt nạ các ô DA của 2 tay (đã tính che khuất bởi đầu / thân): giáp phủ đúng chừng đó
         const m = this.im.data;
         m.fill(0);
@@ -221,6 +234,7 @@
 
   // ===== TRANG BỊ: ảnh đã đặt sẵn lên 15 dáng (tools/nv_trang_bi_khung.py), game chỉ vẽ đè =====
   const BO_TB = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham'];
+  const GIAP_NEN = {"la":[[61,135,37],[66,121,36]],"da":[[116,64,37],[95,58,38]],"xuong":[[133,112,90],[189,171,140]],"dong":[[158,87,52],[148,88,48]],"bac":[[146,148,159],[150,160,178]],"vang":[[222,162,51],[227,157,55]],"kimcuong":[[10,168,210],[56,182,245]],"ngoc":[[39,139,60],[91,145,55]],"hacdiem":[[68,55,84],[50,44,77]],"dungnham":[[94,57,51],[102,54,46]]};   // màu lót [áo, quần] từng bộ, do tools/nv_trang_bi_khung.py in ra
   const TB_O = { w: 34, h: 41, ax: 17, ay: 36, dung: 14 };              // cỡ 1 ô (hạt), điểm đứng trong ô, số ô dáng Đứng
   const tbKho = {};
   function tbAnh(ten) {                                                 // nạp lười, chỉ món đang mặc
@@ -341,14 +355,16 @@
       // Thương / Đỡ: ống tay giáp đi theo tay (thân giáp không tay + 2 ống tay rời); các dáng khác: giữ tay ở thế đứng
       const tayRoi = !!this.eq.giap && (act === 'hurt' || act === 'guard') && !this.roll && !ve.sit && !!tbAnh('tay-' + this.eq.giap);
       if (this.eq.giap) { const c = tuTheDung(0); Object.assign(p, tayRoi ? { lx: 0, rx: 0 } : { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
+      if (this.eq.giap && !ve.sit && GIAP_NEN[this.eq.giap]) ve.nen = GIAP_NEN[this.eq.giap];
       if (tayRoi) ve.maskTay = true;                                     // Tam vẽ tay như thường (viền + hình chuẩn lưới), giáp phủ lên đúng các ô da
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.tam.c, sx - OX * k, sy - OY * k, W * k, H * k);
+      if (ve.nen) ctx.drawImage(this.tam.cn, sx - OX * k, sy - OY * k, W * k, H * k);               // lót màu giáp dưới ảnh giáp
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); if (p.nhay >= 1) ctx.translate(0, -1); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
+        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); ctx.translate(Math.round(p.dx || 0), p.nhay >= 1 ? -1 : 0); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
         ctx.transform(...than);
         if (tayRoi) {
           veThanGiap(ctx, this.eq.giap);

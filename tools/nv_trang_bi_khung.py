@@ -531,7 +531,7 @@ def main():
     ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
     quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
     mu = mu_cac()
-    than0, xem = than_khong_tay(), {}
+    than0, xem, NEN = than_khong_tay(), {}, {}
     for ten, a, q, m in zip(TEN, ao, quan, mu):
         for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
             dai = Image.new('RGBA', (OW * len(DANG), OH))
@@ -541,6 +541,7 @@ def main():
                 dai.paste(lop, (OW * i, 0))
                 xem.setdefault(ten, {}).setdefault(i, []).append(lop)
             dai.save(RA + '%s-%s.webp' % (loai, ten), 'WEBP', quality=90, method=6)
+        NEN[ten] = [[int(x) for x in bang_mau(Image.fromarray(a))[1]], [int(x) for x in bang_mau(Image.fromarray(q))[1]]]
         # Đỡ / Thương: [thân giáp không tay | ống tay trái | ống tay phải]
         d14 = DANG[14]
         d14['bo'], d14['mau_gang'] = ten, bang_mau(Image.fromarray(q))
@@ -564,6 +565,7 @@ def main():
                     t.alpha_composite(l)
                 o.alpha_composite(t, (OW * (i % 5), OH * (i // 5)))
             o.save('%s/%s.png' % (sys.argv[1], ten))
+    print('GIAP_NEN =', json.dumps(NEN).replace(' ', ''))      # dán vào nhanvat.js (màu lót: [áo, quần] của từng bộ)
     print('xong', OW, OH, AX, AY)
 
 main()
