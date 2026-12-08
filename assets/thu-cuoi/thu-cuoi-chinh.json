@@ -3,7 +3,7 @@
  "_vi_du": "sx +0.1 = dời người về phía đầu thú; sy +0.1 = nâng người lên",
  "ngua-thuong": {
   "sc": 0.66,
-  "offsetX": 0
+  "offsetX": -0.05
  },
  "parasaur": {
   "sx": 0.05,
