@@ -25,12 +25,22 @@ DANG = [
  dict(t=[(-5.5,-12.5),(2,-13),(4,-6),(-6,-5.5)], tay=[(1.5,-11.5,5.5,-8,1)], chan=[(-3,-3,10),(-0.8,-2,0)]),
  dict(t=[(-5.5,-12.5),(1.5,-12.5),(3.3,-6),(-7,-5.5)], tay=[(-2.2,-11.5,-6,-6.8,1)], chan=[(-6,-2.3,40),(3.5,-2.8,-40)]),
  # ---- Đánh
- dict(t=[(-8,-12.5),(0,-12),(-1,-4),(-10.5,-6)], tay=[(-8,-12,-12.5,-14.5,0),(0.5,-12,5,-14.8,0)], chan=[(-9.3,-2.8,20),(0.8,-2.5,-20)]),
+ dict(t=[(-8,-12.5),(0,-12),(-1,-4),(-10.5,-6)], tay=[(-8,-12,-12.5,-14.5,0),(0.5,-12,5,-14.8,0)], chan=[(-9.3,-2.8,20),(0.8,-2.5,-20)],
+      # tay giơ cao: ống tay riêng (vat) + trục vai -> bàn tay (truc); tay RỜI thân nên không lấp khe (kin=0)
+      kin=0, lap=(1,), truoc_mu=(0, 1), truc=[(-9.4,-12.4,-14,-15), (0.8,-12.2,5,-14.4)],
+      vat=[[(-15.6,-17),(-12,-16.6),(-9,-14),(-7.8,-12.2),(-9.4,-11.2),(-12.4,-12),(-15.6,-13.4)],
+           [(0.9,-12.4),(1.8,-13.4),(2.8,-14.4),(3.8,-15.6),(6.6,-15.6),(6.6,-13),(3.4,-11.4),(0.9,-11.4)]]),
  dict(t=[(-7,-12.5),(0,-12.5),(1.5,-5.5),(-9,-5)], tay=[(-3,-11,-8,-6.3,1)], chan=[(-7,-2.4,25),(3.5,-3.8,-45)],
       thang=(-5.2,-11,-8.4,-4.9),      # tay chéo: mép trong kẻ THẲNG; đây là trục tay song song mép đó
       vat=[[(-3,-11.3),(-6.7,-4.2),(-10.2,-4.2),(-10.2,-11.8),(-3.2,-11.8)]]),
- dict(t=[(-6.5,-9.5),(0,-12.5),(4.2,-10.3),(-3.2,-4)], tay=[(-7.8,-10.5,-9.5,-5.5,0),(1.5,-13.3,6.5,-15,0)], chan=[(-3.2,-2,0),(6.3,-8,-70)]),
- dict(t=[(-7.8,-8.8),(-1.3,-12),(3.2,-7.9),(-5.9,-4)], tay=[(-8,-11,-11,-6.8,0),(-0.2,-12.2,6,-11,0)], chan=[(-4.2,-2.2,10),(4.6,-4.8,-55)]),
+ dict(t=[(-6.5,-9.5),(0,-12.5),(4.2,-10.3),(-3.2,-4)], tay=[(-7.8,-10.5,-9.5,-5.5,0),(1.5,-13.3,6.5,-15,0)], chan=[(-3.2,-2,0),(6.3,-8,-70)],
+      kin=0, truoc_mu=(0,), truc=[(1.6,-12.6,6.4,-15.8), (-9.8,-11,-10.6,-4.8)],
+      vat=[[(-0.4,-13),(2.4,-15.2),(3.8,-17.6),(8,-17.4),(8.2,-14.4),(5,-12.6),(3,-11),(0.4,-11)],
+           [(-12.6,-12),(-7.4,-12),(-7.4,-3.6),(-12.6,-3.6)]]),
+ dict(t=[(-7.8,-8.8),(-1.3,-12),(3.2,-7.9),(-5.9,-4)], tay=[(-8,-11,-11,-6.8,0),(-0.2,-12.2,6,-11,0)], chan=[(-4.2,-2.2,10),(4.6,-4.8,-55)],
+      kin=0, truoc_mu=(0,), truc=[(1.4,-12.8,6.4,-11.4), (-9.6,-11.4,-12,-6.2)],
+      vat=[[(-0.2,-13.2),(2,-15.2),(4.6,-14.6),(7.8,-12.6),(7.8,-10.4),(4,-10.2),(1.4,-11),(-0.2,-11.6)],
+           [(-13.8,-9),(-11,-12.6),(-7.8,-12.4),(-8.4,-10),(-9.8,-5),(-13.8,-5)]]),
  dict(t=[(-8,-12.5),(0,-12.5),(1,-5.5),(-9,-5.5)], tay=[(-8.8,-11.8,-12,-9,0),(0,-11.8,3.8,-7.8,0)], chan=[(-6.8,-2.6,0),(1.5,-2.6,0)]),
  dict(t=[(-7,-12.5),(0,-12.5),(1,-5.5),(-8.5,-5)], tay=[(-8,-12,-11,-13,0),(-0.5,-11.5,0.8,-6.5,1)], chan=[(-7.8,-2.4,15),(0.5,-2.4,-15)],
       vat=[[(-3,-12),(-0.8,-12),(0.4,-10),(1.8,-9),(1.8,-5.6),(-0.6,-5),(-1.4,-4),(-2.8,-4),(-3.6,-6.4),(-3.7,-9.6)],
@@ -149,7 +159,7 @@ def ve_ong_tay(trong, da_giac, tay, mau, thang=0):
         u = gy * v[0] - gx * v[1]
         if u[m].size:
             ngang = np.clip((u - u[m].min()) / (np.ptp(u[m]) + 1e-6), 0, 1)
-            if np.corrcoef(u[m], gx[m])[0, 1] < 0:                  # luôn sáng bên trái
+            if np.corrcoef(u[m], (gx + gy)[m])[0, 1] < 0:           # luôn sáng phía trên - trái
                 ngang = 1 - ngang
     c = np.zeros((ny, nx, 3))
     c[:] = vua
@@ -167,6 +177,14 @@ def ve_ong_tay(trong, da_giac, tay, mau, thang=0):
     lop = Image.fromarray(np.dstack([c, (m | ria) * 255]).astype(np.uint8))
     return lop.resize((round(nx * O), round(ny * O)), Image.NEAREST).crop((0, 0, OW, OH))
 
+def trong_tay(than, d, k=None):
+    """vùng được vẽ ống tay: tay dính thân thì lấp các chấm ngăn; tay rời (kin=0) giữ khe đen, trừ ống có đốm giữa tay (lap)"""
+    if d.get('kin', 1) or k in d.get('lap', ()):
+        return ruot_nguoi(than)
+    b = np.array(than)
+    da = (b[..., 3] > 128) & (b[..., :3].max(2) > 70)
+    return ndimage.binary_dilation(da, iterations=2) & (b[..., 3] > 128)
+
 def ve_ao_vat(than, d, ao, dau, chan):
     """dáng tay vắt trước thân: thân = giáp ngực liền, tay = ống tay riêng đè lên"""
     W, H = ao.size
@@ -177,7 +195,7 @@ def ve_ao_vat(than, d, ao, dau, chan):
     c = P.mean(0)
     sc = max((np.ptp(P[:, 0]) + 2.2) * S / giua.width, (np.ptp(P[:, 1]) + 2.4) * S / giua.height)
     mau = bang_mau(ao)
-    trong = ruot_nguoi(than)
+    trong = trong_tay(than, d)
     vung = mat_na(lambda dr: dr.polygon([px(*p) for p in d['t']], fill=255))
     vung = ndimage.binary_dilation(vung, iterations=round(S * 1.5)) & trong & ~dau
     nguc = Image.new('RGBA', (OW, OH), tuple(int(x) for x in mau[0]) + (255,))
@@ -186,11 +204,14 @@ def ve_ao_vat(than, d, ao, dau, chan):
     a[..., 3] = np.where(vung, 255, 0)
     nen = phu(than, ~dau & ~chan, ao)
     nen.alpha_composite(Image.fromarray(a))
-    for da_giac in d['vat']:
+    for k, da_giac in enumerate(d['vat']):
         tam = np.mean(da_giac, 0)              # ống nào đi với tay nào: vai - bàn tay gần tâm đa giác nhất
         tay = d.get('thang') or min(d['tay'], key=lambda t: np.hypot((t[0] + t[2]) / 2 - tam[0], (t[1] + t[3]) / 2 - tam[1]))
-        lop = np.array(ve_ong_tay(trong, da_giac, tay, mau, d.get('thang', 0)))
-        lop[..., 3] = np.where(dau, 0, lop[..., 3])
+        if 'truc' in d:
+            tay = d['truc'][k]
+        lop = np.array(ve_ong_tay(trong_tay(than, d, k), da_giac, tay, mau, d.get('thang', 0) or 'truc' in d))
+        if k not in d.get('lap', ()):           # ống 'lap' = tay nằm TRƯỚC đầu: lấp đốm đen, không để đầu cắt
+            lop[..., 3] = np.where(dau, 0, lop[..., 3])
         nen.alpha_composite(Image.fromarray(lop))
     return nen
 
@@ -349,6 +370,16 @@ def ve_mu(than, d, mu, dau, chan):
     # phóng sao cho lỗ mặt đủ chứa 2 mắt (~9,4 hạt) nhưng mũ không quá to
     sc = float(np.clip(9.4 * S / lo, 17.5 * S / rong, 20.5 * S / rong))
     dat(lop, mu, sc, 0, m[0] + 0.1, m[1] - 2.6, neo=(cx, tran))
+    if 'truoc_mu' in d:                        # tay giơ cao nằm TRƯỚC vành mũ: khoét mũ đúng bằng hình ống tay
+        a = np.array(lop)
+        for k in d['truoc_mu']:
+            tay = np.array(ve_ong_tay(trong_tay(than, d, k), d['vat'][k], d['truc'][k], [np.zeros(3)] * 4, True))[..., 3] > 0
+            if k not in d.get('lap', ()):
+                tay &= ~dau
+            vien = ndimage.binary_dilation(tay, structure=np.ones((3, 3)), iterations=4) & ~tay
+            a[vien & (a[..., 3] > 128)] = VIEN + (255,)               # viền liền quanh tay đè lên mũ
+            a[..., 3] = np.where(tay, 0, a[..., 3])
+        lop = Image.fromarray(a)
     return lop
 
 def main():
