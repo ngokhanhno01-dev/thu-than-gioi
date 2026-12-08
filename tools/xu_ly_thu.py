@@ -115,27 +115,44 @@ def process(grp, bid, src, rows):
     for r, (name, is_vfx) in enumerate(rows):
         y0, y1 = round(r * H / nrows), round((r + 1) * H / nrows)
         lst = []
+        strip = (vfx if is_vfx else body)[y0:y1]
+        if not is_vfx:                                                 # THÂN thú: gán từng mảng liền khối cho ĐÚNG con thú (theo tâm), kể cả phần tràn qua ô bên cạnh
+            strip = strip.copy(); op = strip[..., 3] > 10
+            lab, n = ndi.label(ndi.binary_dilation(op, iterations=3))
+            idx = range(1, n + 1)
+            ar = np.array(ndi.sum(op, lab, idx))
+            colcell = np.minimum(COLS - 1, (np.arange(W) * COLS // W))[None, :].repeat(strip.shape[0], 0)
+            share = np.zeros((n, COLS))                                # diện tích mỗi mảng nằm trong từng ô
+            for c_ in range(COLS): share[:, c_] = ndi.sum(op & (colcell == c_), lab, idx)
+            own = np.argmax(share, 1); tron = share.max(1) < 0.85 * ar   # mảng dính 2 con (đuôi chạm con kế) => cắt theo ô
         for c in range(COLS):
             x0, x1 = round(c * W / COLS), round((c + 1) * W / COLS)
-            cell = (vfx if is_vfx else body)[y0:y1, x0:x1]
+            xa = x0
+            if is_vfx:
+                cell = strip[:, x0:x1]
+            else:
+                xa, xb = max(0, x0 - 70), min(W, x1 + 70)
+                mine = [i for i in range(n) if own[i] == c or (tron[i] and share[i, c] > 40)]
+                if not mine: print('!!', bid, name, 'khung', c + 1, 'trống'); lst.append(None); continue
+                big = max(mine, key=lambda i: share[i, c])
+                keep = [i + 1 for i in mine if i == big or ar[i] >= 0.12 * ar[big]]
+                cut = np.isin(lab, [i + 1 for i in mine if tron[i]]) & (colcell != c)   # phần mảng dính thuộc ô khác thì xoá   # mảnh nhỏ rời (dấu cảm xúc, nhiễu, mép khung kế bên) bị bỏ
+                cell = strip[:, xa:xb].copy(); cell[~np.isin(lab[:, xa:xb], keep) | cut[:, xa:xb]] = 0
             ys, xs = np.where(cell[..., 3] > 10)
             if len(ys) == 0: print('!!', bid, name, 'khung', c + 1, 'trống'); lst.append(None); continue
             mb = None
-            if not is_vfx:                                             # THÂN thú = cụm lớn nhất: dùng để tính neo chân; đốm nhỏ ở XA thân (nhiễu, mép khung bên cạnh) bị xoá
-                cell = cell.copy(); op = cell[..., 3] > 10
-                lab, n = ndi.label(ndi.binary_dilation(op, iterations=4))
-                ar = ndi.sum(op, lab, range(1, n + 1)); big = 1 + int(np.argmax(ar))
-                my, mx = np.where((lab == big) & op)
+            if not is_vfx:
+                op = cell[..., 3] > 10
+                lb, k = ndi.label(ndi.binary_dilation(op, iterations=4))
+                ab = ndi.sum(op, lb, range(1, k + 1)); bg_ = 1 + int(np.argmax(ab))
+                my, mx = np.where((lb == bg_) & op)
                 mb = (mx.min(), my.min(), mx.max() + 1, my.max() + 1)
-                for i in range(1, n + 1):
-                    if i == big or ar[i - 1] >= 150: continue
-                    yy, xx = np.where((lab == i) & op)
-                    gap = max(mb[0] - xx.max(), xx.min() - mb[2], mb[1] - yy.max(), yy.min() - mb[3], 0)
-                    if gap > 24: cell[(lab == i)] = 0
-                ys, xs = np.where(cell[..., 3] > 10)
-            bx = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)      # bbox trong khung (px gốc), gồm cả tàn lửa/bụi gần thân
+                mb = (mb[0] + xa - x0, mb[1], mb[2] + xa - x0, mb[3])   # về toạ độ so với góc ô
+            bx = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+            crop = shrink(cell[bx[1]:bx[3], bx[0]:bx[2]])
+            bx = (bx[0] + xa - x0, bx[1], bx[2] + xa - x0, bx[3])        # toạ độ trong khung (px gốc), có thể âm/vượt ô nếu thú tràn
             if mb is None: mb = bx
-            lst.append((shrink(cell[bx[1]:bx[3], bx[0]:bx[2]]), bx, mb))
+            lst.append((crop, bx, mb))
         frames[name] = (lst, is_vfx)
     # điểm neo từng hàng + vị trí trong atlas
     out_rows, atlas_w, y = {}, 0, PAD
@@ -152,7 +169,15 @@ def process(grp, bid, src, rows):
             a, bx, mb = f
             h, w = a.shape[:2]
             ox, oy = (bx[0] - gx) * SS, (bx[1] - gy) * SS
-            rec.append([x, y, w, h, round(ox, 1), round(oy, 1)]); place.append((a, x, y))
+            r_ = [x, y, w, h, round(ox, 1), round(oy, 1)]
+            if not is_vfx:                                             # profile mặt lưng: NP cột, mỗi cột = y (px atlas, từ đỉnh khung) của pixel đặc đầu tiên => game đặt người ngồi bám theo lưng thật từng khung
+                al = a[..., 3] > 60; NP = 24; pr = []
+                for j in range(NP):
+                    c0, c1 = int(j * w / NP), max(int(j * w / NP) + 1, int((j + 1) * w / NP))
+                    cols = [int(np.argmax(al[:, c])) if al[:, c].any() else -1 for c in range(c0, c1)]
+                    cols = [v for v in cols if v >= 0]; pr.append(int(np.median(cols)) if cols else -1)
+                r_.append(pr)
+            rec.append(r_); place.append((a, x, y))
             x += w + PAD; rowh = max(rowh, h)
         out_rows[name] = rec; atlas_w = max(atlas_w, x); y += rowh + PAD
     atlas = np.zeros((y, atlas_w, 4), np.uint8)

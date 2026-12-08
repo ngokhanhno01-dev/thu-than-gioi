@@ -2,78 +2,78 @@
  "_ghi_chu": "Điểm yên từng thú cưỡi. sx = lệch ngang so với điểm neo chân, sy = độ cao so với mặt đất, cả hai tính theo CAO THÂN lúc đứng (hn) khi thú quay mặt sang phải (nhìn trái thì game tự lật). sc = hệ số cỡ người ngồi (1 = bình thường). Chỉnh file này để dời người ngồi từng con, không cần sửa code.",
  "_vi_du": "sx +0.1 = dời người về phía đầu thú; sy +0.1 = nâng người lên",
  "parasaur": {
-  "sx": -0.028,
-  "sy": 0.519,
-  "sc": 0.61
+  "sx": 0.05,
+  "sy": 0.46,
+  "sc": 0.5
  },
  "styraco": {
-  "sx": -0.194,
-  "sy": 0.622,
-  "sc": 0.61
+  "sx": -0.12,
+  "sy": 0.5,
+  "sc": 0.5
  },
  "ankylo": {
-  "sx": -0.004,
-  "sy": 0.657,
-  "sc": 0.61
+  "sx": -0.03,
+  "sy": 0.5,
+  "sc": 0.5
  },
  "pachy": {
-  "sx": -0.08,
-  "sy": 0.583,
-  "sc": 0.61
+  "sx": 0.0,
+  "sy": 0.44,
+  "sc": 0.5
  },
  "terror": {
-  "sx": -0.015,
-  "sy": 0.55,
-  "sc": 0.6
+  "sx": -0.02,
+  "sy": 0.52,
+  "sc": 0.46
  },
  "smilodon": {
-  "sx": -0.214,
-  "sy": 0.631,
-  "sc": 0.61
+  "sx": -0.12,
+  "sy": 0.67,
+  "sc": 0.5
  },
  "velociraptor": {
-  "sx": -0.022,
-  "sy": 0.608,
-  "sc": 0.61
+  "sx": -0.08,
+  "sy": 0.56,
+  "sc": 0.5
  },
  "trex": {
-  "sx": -0.122,
-  "sy": 0.54,
-  "sc": 0.58
+  "sx": -0.17,
+  "sy": 0.62,
+  "sc": 0.46
  },
  "bronto": {
-  "sx": -0.066,
-  "sy": 0.435,
-  "sc": 0.55
+  "sx": -0.02,
+  "sy": 0.52,
+  "sc": 0.46
  },
  "magmasaur": {
-  "sx": -0.034,
-  "sy": 0.599,
-  "sc": 0.6
+  "sx": 0.02,
+  "sy": 0.44,
+  "sc": 0.5
  },
  "shadowmane": {
-  "sx": -0.111,
-  "sy": 0.504,
-  "sc": 0.55
+  "sx": 0.04,
+  "sy": 0.46,
+  "sc": 0.46
  },
  "rockdrake": {
-  "sx": -0.141,
-  "sy": 0.499,
-  "sc": 0.55
+  "sx": 0.0,
+  "sy": 0.5,
+  "sc": 0.46
  },
  "fenrir": {
-  "sx": -0.084,
-  "sy": 0.526,
-  "sc": 0.55
+  "sx": 0.0,
+  "sy": 0.46,
+  "sc": 0.46
  },
  "maewing": {
-  "sx": -0.171,
-  "sy": 0.638,
-  "sc": 0.61
+  "sx": -0.02,
+  "sy": 0.44,
+  "sc": 0.5
  },
  "andrewsarchus": {
-  "sx": -0.073,
-  "sy": 0.595,
-  "sc": 0.6
+  "sx": 0.04,
+  "sy": 0.46,
+  "sc": 0.46
  }
 }

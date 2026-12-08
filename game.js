@@ -2913,21 +2913,21 @@
   const MOUNT_DIR = 'thu-game/cuoi/';
   const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
   const MOUNTS = [
-    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 74 },
-    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 77 },
-    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 72 },
-    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 79 },
-    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 94 },
-    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 79 },
-    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 82 },
-    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 96 },
-    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 118 },
-    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 86 },
-    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 91 },
-    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 94 },
-    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 91 },
-    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 82 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
-    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 94 },
+    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 85 },
+    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 89 },
+    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 83 },
+    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 91 },
+    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 108 },
+    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 91 },
+    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 94 },
+    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 110 },
+    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 136 },
+    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 99 },
+    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 105 },
+    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 108 },
+    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 105 },
+    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 94 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
+    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 108 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2972,8 +2972,12 @@
     if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
     ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
     ctx.restore();
-    if (rig) {                                                // người ngồi: thò 1 chân, đáy thân hạ xuống yên (đáy thân cao hơn điểm vẽ 16 đơn vị rig)
-      const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + rig.bodyBottom * u + 2;
+    if (rig) {                                                // người ngồi: bám theo MẶT LƯNG THẬT của từng khung thú (profile `fr[6]`) nên người nhún theo thú, không như ảnh dán đứng yên
+      const sc = sad.sc || 1, u = RIG_PXU * sc, hn = m.meta.hn, ref = m.meta.rows.dung[0];
+      const surf = (F) => { const P = F[6]; if (!P) return null; const lx = sad.sx * hn - F[4], j = Math.max(0, Math.min(P.length - 1, Math.round(lx / F[2] * P.length - 0.5))); return P[j] < 0 ? null : F[5] + P[j]; };
+      const s0 = surf(ref), s1 = surf(fr);
+      const seatY = pl.y - sad.sy * hn * k + (s0 != null && s1 != null ? Math.max(-0.06 * hn, Math.min(0.06 * hn, s1 - s0)) * k : 0);
+      const sx = pl.x + f * sad.sx * hn * k, sy = seatY + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
       rig.pxu = u; rig.draw(ctx, sx, sy, { sit: true });
