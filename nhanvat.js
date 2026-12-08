@@ -220,6 +220,18 @@
       if ((x > 0 && buf[i - 1]) || (x < W - 1 && buf[i + 1]) || (y > 0 && buf[i - W]) || (y < H - 1 && buf[i + W])) vien.push(i);
     }
     for (const i of vien) buf[i] = VIEN;
+    // NÉT THEO ẢNH MẪU (người dùng khoanh xanh / vàng), đặt sau cùng; chỉ khi thân thẳng và tay đang buông
+    if (!o.nga90 && !o.quayHet && !p.nga && !p.tr && p.tx > 0.93) {
+      const o_ = (u, v) => { const c = diem(than, u + 0.5, v + 0.5); return (Math.floor(c[1]) + OY) * W + Math.floor(c[0]) + OX; };
+      const to = (c, ds) => { for (const [u, v] of ds) buf[o_(u, v)] = c; };
+      if (!p.vL && p.aL > 8 && p.aL < 35) {                               // xanh: góc trong bàn tay khuyết lên, mép thân đi thẳng xuống
+        to(DA, [[-6, -5]]); to(VIEN, [[-8, -7], [-7, -5], [-6, -4]]); to(0, [[-8, -6]]);
+      }
+      if (!p.vR && p.aR < -8 && p.aR > -35) {                             // vàng: nét chéo bậc thang tách tay sau + chấm ở vai
+        to(DA, [[4, -10], [5, -10], [6, -10], [5, -9], [6, -9], [6, -8]]);
+        to(VIEN, [[2, -13], [3, -10], [4, -9], [5, -8], [6, -7]]);
+      }
+    }
     return than;
   }
 
