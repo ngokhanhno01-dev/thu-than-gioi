@@ -116,13 +116,66 @@ def main():
                 mau[i] = mau_k[k == i].mean(0)
 
     anh, meta = [], []
+    OUT = 0  # chỉ số màu viền trong bảng màu
     for ten, a, b, c, m, neo in ds:
         k = ((c[..., None, :] - mau) ** 2).sum(3).argmin(2)
-        rgba = np.dstack([mau[k], m * 255]).astype(np.uint8)
-        ys, xs = np.nonzero(m)
+        # MẮT: hai thanh tối nằm lọt trong mặt -> vẽ lại thành 2 hình chữ nhật y hệt nhau, cùng độ cao
+        sau = ndimage.binary_erosion(m, iterations=9)
+        toi = sau & (c.sum(2) < 330)
+        lab, n = ndimage.label(ndimage.binary_dilation(toi, iterations=2))
+        mat = []
+        for i in range(1, n + 1):
+            ys_, xs_ = np.nonzero(toi & (lab == i))
+            ymin_, ymax_ = np.nonzero(m)[0].min(), np.nonzero(m)[0].max()
+            dai = ys_.max() - ys_.min() + 1
+            rong = xs_.max() - xs_.min() + 1
+            if len(ys_) > 30 and 14 <= dai <= 70 and rong <= 34 and ymin_ + 0.2 * (ymax_ - ymin_) < ys_.mean() < ymin_ + 0.62 * (ymax_ - ymin_):
+                mat.append((len(ys_), xs_.mean(), ys_.mean(), ys_.min(), ys_.max()))
+        cap = [(p, q) for i, p in enumerate(mat) for q in mat[i + 1:]
+               if abs(p[2] - q[2]) < 10 and 40 < abs(p[1] - q[1]) < 70]
+        if cap:
+            mat = sorted(max(cap, key=lambda pq: pq[0][0] + pq[1][0]), key=lambda e: e[1])
+        elif mat:                                  # chỉ thấy 1 mắt -> dựng mắt kia đối xứng (khoảng cách mắt 52 px Z)
+            e = max((e for e in mat if 110 < e[2] < 170), key=lambda e: e[0], default=None)
+            if e is not None:
+                mat = [e, (e[0], e[1] + 52, e[2], e[3], e[4])] if e[1] < 240 else [(e[0], e[1] - 52, e[2], e[3], e[4]), e]
+            else:
+                mat = []
+        if len(mat) == 2:
+            cy = (mat[0][2] + mat[1][2]) / 2
+            hh = (np.mean([e[4] - e[3] for e in mat]) + 1) / 2
+            ww = 1.6 * Z / 2                          # nửa bề ngang mắt (px Z)
+            y0e, y1e = int(cy - hh - 8), int(cy + hh + 9)
+            k[y0e:y1e][(k[y0e:y1e] == OUT) & sau[y0e:y1e]] = 2   # xoá mọi vệt tối cũ trong dải mắt
+            for e in mat:
+                k[int(round(cy - hh)):int(round(cy + hh)) + 1, int(round(e[1] - ww)):int(round(e[1] + ww)) + 1] = 6
+        # đổi về màu: chỉ số 6 = nâu đậm của mắt
+        pal = np.vstack([mau, [[44, 26, 14]]])
+        # hạ mẫu bằng đa số (không trộn màu) + mặt nạ cắt dứt khoát => nét sắc, không nhoè
+        f = RA / Z
+        W2, H2 = round(k.shape[1] * f), round(k.shape[0] * f)
+        phieu = []
+        for i in range(len(pal)):
+            ch = Image.fromarray(((k == i) & m).astype(np.float32), 'F').resize((W2, H2), Image.BOX)
+            phieu.append(np.array(ch))
+        phieu = np.stack(phieu)
+        phieu[OUT] *= 2.4
+        phieu[6] *= 1.6
+        kk = phieu.argmax(0)
+        al = np.array(Image.fromarray(m.astype(np.float32), 'F').resize((W2, H2), Image.BOX)) >= 0.5
+        al = ndimage.binary_closing(ndimage.binary_opening(al, np.ones((2, 2))), np.ones((2, 2)))  # bỏ răng cưa lẻ
+        T = 3   # 1 hạt viền (px ảnh lưu), dạng chữ thập => liền nét, góc bậc thang
+        chu = np.zeros((2 * T + 1, 2 * T + 1), bool)
+        chu[T, :] = True
+        chu[:, T] = True
+        vien = al & ~ndimage.binary_erosion(np.pad(al, T), chu)[T:-T, T:-T]
+        vien |= al & ~ndimage.binary_erosion(np.pad(al, 2), np.ones((3, 3), bool), iterations=2)[2:-2, 2:-2]   # mép ngoài luôn là viền, hết vệt da lòi ra
+        kk = np.where(vien | (kk == OUT), OUT, kk)
+        rgba = np.dstack([pal[kk], al * 255]).astype(np.uint8)
+        ys, xs = np.nonzero(al)
         x0, y0 = xs.min(), ys.min()
         p = Image.fromarray(rgba[y0:ys.max() + 1, x0:xs.max() + 1], 'RGBA')
-        p = p.resize((round(p.width * RA / Z), round(p.height * RA / Z)), Image.LANCZOS)
+        x0, y0 = x0 / f, y0 / f
         anh.append(p)
         meta.append(dict(bo=ten, tu=a, den=b, ox=round(float(x0 / Z - neo[0]) * RA, 1), oy=round(float(y0 / Z - neo[1]) * RA, 1),
                          bong=round(float(neo[2]) / HAT, 1), lech=1.5 if ten == 'danh' else 0))

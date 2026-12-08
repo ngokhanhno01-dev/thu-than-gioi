@@ -14,6 +14,7 @@
   - **Mục 1 XONG, ĐÃ DUYỆT (08/12/2026):** 4 dáng (Đi 5-13, Đánh 2-5, 16-19) vẽ ống tay riêng có viền (`ve_ao_vat`, đa giác `vat` trong bảng `DANG`). Sửa thêm theo người dùng: Đánh 2-5 tay trái bị cong -> mép trong kẻ thẳng (`thang`). 11 dáng kia không đổi. index.html?dbg không lỗi console.
   - **Mục 2 XONG, ĐÃ DUYỆT (08/12/2026):** Đánh 1, 6, 7-10 vẽ ống tay riêng (`truc` = trục vai-bàn tay, `kin=0` tay rời thân); tay giơ cao nằm TRƯỚC vành mũ (`truoc_mu` khoét mũ, nên file `mu-*.webp` cũng đổi ở 3 dáng này).
   - **Mục 3 XONG, CHỜ DUYỆT (08/12/2026):** găng + ủng vẽ bằng code, ôm đúng bàn tay / chân trên hình gốc (bảng `GANG`, `CHAN_O`, màu nhấn `NHAN`; màu nền lấy từ quần). Cả 15 dáng nay đều dùng ống tay riêng, bỏ hẳn kiểu dán giáp vai + dán ảnh ủng cũ. Kiểm tra 15 dáng x 10 bộ: không lộ da.
+  - **Mục 4 XONG, CHỜ DUYỆT (08/12/2026):** sửa trong `tools/nv_cat_khung.py` (dáng vẫn là hình nguyên cắt từ ảnh mẫu, không xoay/co). Mắt: dò 2 thanh tối, vẽ lại thành 2 hình chữ nhật y hệt nhau, cùng độ cao (dáng chỉ thấy 1 mắt thì dựng mắt kia đối xứng). Viền: hạ mẫu bằng ĐA SỐ màu + cắt mặt nạ dứt khoát (không LANCZOS trộn màu nữa), gỡ răng cưa lẻ, mép ngoài luôn là viền đen. Đã chạy lại `nv_xuat_dung.js` + `nv_trang_bi_khung.py` (giáp ăn khớp, không lộ da). index.html?dbg không lỗi console. Còn nhỏ: Đánh 2 có 1 đốm da sáng ở bàn tay.
   - Thấy thêm, chưa sửa: mũ đồng (`dong`) che một phần mắt trái (mũ kim cương chạm nhẹ ở Đi 18-22, Đánh 11-15).
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
