@@ -4,12 +4,12 @@
 
 > **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** **Phiên 2 (07/12/2026): đã sửa cỡ người/thú của A2 và làm A3 (tốc độ theo thú, nhịp chạy, bụi, va chạm), ĐÃ ĐẨY (commit `684a940`), xem ghi chú cuối `THEM-THU.md` để biết đã test tới đâu.** Bước A2 (cưỡi lên/xuống, người ngồi trên thú, nút Cưỡi + phím M) ĐÃ LÀM + ĐÃ TEST bằng Playwright, chờ người dùng duyệt; việc còn tồn đọng (cỡ người/thú, điểm yên) ở ghi chú A2 trong `THEM-THU.md`. Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") ĐÃ LÀM + ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT trong game; chi tiết + việc còn tồn đọng ở `THEM-THU.md` (ghi chú A1). Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
 
-## 🧍 NHÂN VẬT PIXEL BẰNG CODE (08/12/2026) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
-**Người dùng yêu cầu:** chibi pixel art vẽ HOÀN TOÀN bằng code; KHÔNG cắt ảnh; bộ phận KHÔNG viền đen riêng, chỉ viền 1 px quanh cả khối; hạt pixel đều, nearest-neighbor; Di chuyển + Đánh mỗi thứ 24 khung theo 2 dải ảnh mẫu.
-- `nhanvat.js`: 7 bộ phận là lưới ký tự; `CFG` (tốc độ, nhún, góc...); bảng tư thế `DI` / `DANH`. Tay đè trên thân tách bằng màu bóng (`netNach: true` để có nét chấm đen như mẫu).
-- `test-nhan-vat.html`: trang xem thử trên điện thoại (người dùng yêu cầu lại ngày 08/12, giữ file này).
-- `game.js`: `ATK_T` = `NV.CFG.danhGiay` = 1,0 s (trước 0,31 s); bóng + vệt chém do rig vẽ; bỏ nạp `nv-moi.png` (đã xoá cùng `tools/nv_moi_cat.py`).
-- Đã test Chromium: đứng, chạy, đánh, đỡ, thương, chết, cưỡi, không lỗi console. CHƯA test: điện thoại thật, lăn mới chụp được một phần.
+## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 2) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
+**Người dùng chốt:** ĐỪNG tự vẽ pixel bằng tay (xấu). Dùng THẲNG ảnh tấm 7 bộ phận `assets/nhan-vat/bo-phan-goc.jpeg`: cắt tự động, bỏ chữ, nền trắng -> trong suốt, bỏ viền đen các bộ phận (mắt giữ), viền 1 px vẽ quanh cả người lúc render.
+- `python3 tools/nv_tach_manh.py` -> `assets/nhan-vat/bo-phan.js` (game nạp, trước `nhanvat.js`) + `bo-phan.png` (xem lại). Ảnh nằm trên lưới 12 px/hạt; cỡ ghép từng mảnh ở `CO` trong tool (đầu 1,0; thân/chân 0,8; tay 0,75 theo ảnh ghép mẫu người dùng gửi).
+- `nhanvat.js`: khớp ở `KHOP`, tham số ở `CFG`, tư thế 24 khung ở `DI` / `DANH`. `netNach: true` = nét đen ngăn tay/chân với thân như ảnh ghép mẫu.
+- `test-nhan-vat.html`: trang xem thử trên điện thoại (giữ file này). `ATK_T` trong game = `NV.CFG.danhGiay` = 1,0 s.
+- Đã test Chromium: đứng, chạy, đánh, đỡ, thương, chết, cưỡi, không lỗi console. CHƯA test điện thoại thật.
 - Chưa có: giáp / mũ / nam-nữ cho nhân vật này (nút còn đó nhưng không đổi gì).
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)

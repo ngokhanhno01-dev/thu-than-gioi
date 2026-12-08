@@ -41,7 +41,7 @@
     <button id="bLat">Đổi hướng</button>
     <button data-bat="vetChem">Vệt chém</button>
     <button data-bat="kiem">Kiếm</button>
-    <button data-bat="netNach">Nét chấm nách</button>
+    <button data-bat="netNach">Nét ngăn tay chân</button>
   </div>
   <h2>Chỉnh thông số</h2>
   <div id="thanh"></div>
@@ -51,6 +51,7 @@
   <h2>24 khung Đánh</h2>
   <div class="dai" id="dDanh"></div>
 </main>
+<script src="assets/nhan-vat/bo-phan.js"></script>
 <script src="nhanvat.js"></script>
 <script>
 (function () {
@@ -66,8 +67,8 @@
     const k = cv.width / CAT.w;
     g.drawImage(tam.c, CAT.x, CAT.y, CAT.w, CAT.h, 0, 0, CAT.w * k, CAT.h * k);
   }
-  // màn lớn: cắt hẹp 40 x 44 cho nhân vật to trên điện thoại
-  const LON = { x: 16, y: 14, w: 40, h: 44 };
+  // màn lớn: cắt hẹp 46 x 44 cho nhân vật to trên điện thoại
+  const LON = { x: 12, y: 15, w: 46, h: 44 };
   function veLon(cv, p) {
     const k = Math.max(1, Math.floor(cv.clientWidth * devicePixelRatio / LON.w));
     if (cv.width !== LON.w * k) { cv.width = LON.w * k; cv.height = LON.h * k; }
