@@ -2,7 +2,7 @@
 
 > **Làm map: đọc thêm `THIET_KE_MAP.md`** (hiện trạng map, cách dựng, ý tưởng ranh giới bằng nước, kế hoạch các vùng, **mục 4a: quy hoạch vùng vòng tròn đồng tâm đã chốt**).
 
-> **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** **Phiên 2 (07/12/2026): đã sửa cỡ người/thú của A2 và làm A3 (tốc độ theo thú, nhịp chạy, bụi, va chạm), ĐÃ ĐẨY (commit `684a940`), xem ghi chú cuối `THEM-THU.md` để biết đã test tới đâu.** Bước A2 (cưỡi lên/xuống, người ngồi trên thú, nút Cưỡi + phím M) ĐÃ LÀM + ĐÃ TEST bằng Playwright, chờ người dùng duyệt; việc còn tồn đọng (cỡ người/thú, điểm yên) ở ghi chú A2 trong `THEM-THU.md`. Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") ĐÃ LÀM + ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT trong game; chi tiết + việc còn tồn đọng ở `THEM-THU.md` (ghi chú A1). Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
+> **THÊM THÚ: đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** Thú cưỡi hiện chỉ còn Ngựa thường (08/12/2026 đã xoá các con khác).
 
 ## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 9) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
 **Người dùng yêu cầu:** Di chuyển + Đánh giống 2 dải ảnh gốc; chuyển động nhưng từng bộ phận NGUYÊN VẸN, không bóp méo. => KHÔNG xoay / co bộ phận nữa.

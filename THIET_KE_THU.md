@@ -5,9 +5,8 @@ TỔNG HỢP PHÂN BỔ THÚ VÙNG & BOSS TRÊN BẢN ĐỒ (540x540 Ô) - BẢN
 QUY TẮC CHUNG (đã sửa)
 - Thú vùng (thú thường + boss) KHÔNG còn cưỡi được. Chỉ có tấn công / hỗ trợ.
 - Thú vùng rớt trứng (thú thường). Boss ở 4 tế đàn của mỗi vùng (trừ Đồng Cỏ).
-- Thú CƯỠI chỉ còn 2 nhóm bán ở Quảng Trường: 9 thú cưỡi thường + 6 thú cưỡi VIP ARK (xem cuối file).
+- Thú CƯỠI hiện chỉ có Ngựa thường (xem cuối file).
 - Phân loại thú vùng: [CÔNG TẦM GẦN], [CÔNG TẦM XA], [HỖ TRỢ]. Boss: [BOSS TẦM GẦN], [BOSS TẦM XA].
-- Thú cưỡi bán ở Quảng Trường được phép trùng loài với thú vùng (cố ý).
 - Mọi dòng "Nội tại: tăng tốc chạy khi cưỡi / miễn nhiễm debuff vùng" của thú vùng cũ đã bỏ vì gắn với việc cưỡi.
 - Kỹ năng ghi "(đã chỉnh)" = bản cũ gắn với cưỡi/di chuyển nên đã đổi sang kiểu chiến đấu; số liệu mới là TẠM, cần cân lại.
 
@@ -189,23 +188,17 @@ QUY ƯỚC CẤU TRÚC SPRITE SHEET (2D CHIBI PIXEL ART)
 - Số cột mặc định: 6 cột (6 frames mượt cho mỗi hành động).
 ==================================================
 
-1. CẤU TRÚC ẢNH THÚ CƯỠI THƯỜNG - bán ở Quảng Trường (Đuôi file: _2x6.png - 2 Hàng x 6 Cột)
-   * Hàng 1: Sprite Đứng Yên / Thở (Idle Breathing).
-   * Hàng 2: Sprite Chạy (Grounded Run Cycle - có yên cương sẵn trên lưng).
+1. CẤU TRÚC ẢNH NGỰA THƯỜNG (3 Hàng x 5 Cột, nền trắng)
+   * Hàng 1: Đứng. Hàng 2: Chạy. Hàng 3: Bụi + Dấu Chân.
 
-2. CẤU TRÚC ẢNH THÚ CƯỠI VIP ARK - bán ở Quảng Trường (Đuôi file: _3x6.png - 3 Hàng x 6 Cột)
-   * Hàng 1: Sprite Đứng Yên & Gầm Thị Uy (Idle Breathing & Roar).
-   * Hàng 2: Sprite Chạy (Grounded Run Cycle - có yên cương sẵn trên lưng).
-   * Hàng 3: Sprite Hiệu Ứng Dấu Chân (Standalone Footprint VFX - tách rời không dính thú).
-
-3. CẤU TRÚC ẢNH THÚ VÙNG - thú thường (Đuôi file: _4x6.png - 4 Hàng x 6 Cột)
+2. CẤU TRÚC ẢNH THÚ VÙNG - thú thường (Đuôi file: _4x6.png - 4 Hàng x 6 Cột)
    * Hàng 1: Sprite Chạy (Run Cycle).
    * Hàng 2: Sprite Đánh Thường (Basic Attack 1 - đòn đánh đơn giản).
    * Hàng 3: Sprite Dùng Kỹ Năng (Skill Cast - động tác thi triển chiêu).
    * Hàng 4: Sprite Hiệu Ứng Kỹ Năng (Standalone Skill VFX - tách rời không dính thú).
    (Thú vùng không còn cưỡi nên không cần yên cương.)
 
-4. CẤU TRÚC ẢNH BOSS VÙNG (Đuôi file: _5x6.png - 5 Hàng x 6 Cột)
+3. CẤU TRÚC ẢNH BOSS VÙNG (Đuôi file: _5x6.png - 5 Hàng x 6 Cột)
    * Hàng 1: Sprite Chạy (Heavy Run Cycle).
    * Hàng 2: Sprite Đánh Thường 1 (Basic Attack 1 - đòn đánh đơn giản).
    * Hàng 3: Sprite Đánh Thường 2 (Basic Attack 2 - đòn đánh nặng có lực).
@@ -213,30 +206,7 @@ QUY ƯỚC CẤU TRÚC SPRITE SHEET (2D CHIBI PIXEL ART)
    * Hàng 5: Sprite Hiệu Ứng Kỹ Năng (Standalone Skill VFX - tách rời không dính Boss).
 
 ==================================================
-DANH SÁCH 9 THÚ CƯỠI KHỦNG LONG THƯỜNG (MUA/MỞ KHÓA TẠI QUẢNG TRƯỜNG)
-- Tác dụng: Tăng tốc độ di chuyển (Không tham gia chiến đấu, không có dấu chân VFX).
-- Định dạng: 2 hàng x 6 cột (_2x6.png).
-- Được phép trùng loài với thú vùng (cố ý).
+THÚ CƯỠI
 ==================================================
-1. Khủng Long Mỏ Vịt Parasaur (mount_01_parasaur_2x6.png) - Tăng 20% tốc độ chạy.
-2. Khủng Long Sừng Mũi Styraco (mount_02_styracosaurus_2x6.png) - Tăng 28% tốc độ chạy.
-3. Khủng Long Bọc Giáp Ankylo (mount_03_ankylosaurus_2x6.png) - Tăng 36% tốc độ chạy.
-4. Khủng Long Đầu Cứng Pachy (mount_04_pachycephalosaurus_2x6.png) - Tăng 45% tốc độ chạy.
-5. Chim Khủng Bố Tiền Sử (mount_05_terror_bird_2x6.png) - Tăng 54% tốc độ chạy.
-6. Hổ Răng Kiếm Smilodon (mount_06_smilodon_2x6.png) - Tăng 63% tốc độ chạy.
-7. Khủng Long Lông Vũ Raptor (mount_07_velociraptor_2x6.png) - Tăng 72% tốc độ chạy.
-8. Khủng Long Bạo Chúa T-Rex (mount_08_trex_2x6.png) - Tăng 81% tốc độ chạy.
-9. Khủng Long Cổ Dài Bronto (mount_09_brontosaurus_2x6.png) - Tăng 90% tốc độ chạy.
-
-==================================================
-DANH SÁCH 6 THÚ CƯỠI VIP ARK (MUA/MỞ KHÓA TẠI QUẢNG TRƯỜNG - ĐỒNG LOẠT +100% TỐC ĐỘ CHẠY)
-- Tác dụng: Tăng 100% tốc độ di chuyển + Để lại hiệu ứng dấu chân đặc trưng trên mặt đất.
-- Định dạng: 3 hàng x 6 cột (_3x6.png).
-==================================================
-1. Rồng Đá Magmasaur (mount_vip_01_magmasaur_3x6.png) - Tăng 100% tốc chạy | Dấu chân dung nham rực lửa.
-2. Sư Tử Bóng Đêm Shadowmane (mount_vip_02_shadowmane_3x6.png) - Tăng 100% tốc chạy | Dấu chân móng vuốt phát quang xanh tím.
-3. Rồng Đá Rock Drake (mount_vip_03_rock_drake_3x6.png) - Tăng 100% tốc chạy | Dấu chân vuốt rồng lục lam kèm gió lướt.
-4. Sói Băng Fenrir (mount_vip_04_fenrir_3x6.png) - Tăng 100% tốc chạy | Dấu chân băng giá nở hoa tuyết.
-5. Sư Tử Có Cánh Maewing (mount_vip_05_maewing_3x6.png) - Tăng 100% tốc chạy | Dấu chân cầu vồng kèm sóng gió siêu thanh.
-6. Lợn Khổng Lồ Thiết Giáp Andrewsarchus (mount_vip_06_andrewsarchus_3x6.png) - Tăng 100% tốc chạy | Dấu chân chấn động nứt đất vàng kim.
+1. Ngựa thường (ngua-thuong) - Tăng 20% tốc độ chạy. Không tham gia chiến đấu.
 ==================================================

@@ -1,10 +1,7 @@
-"""Xử lý ảnh THÚ thành ảnh nhẹ cho game (dùng chung mọi nhóm thú; hiện có nhóm 'cuoi' = thú cưỡi).
-Chạy ở gốc repo:   python3 tools/xu_ly_thu.py            (xử lý hết các nhóm đã khai báo)
-                   python3 tools/xu_ly_thu.py cuoi        (chỉ nhóm thú cưỡi)
-                   python3 tools/xu_ly_thu.py cuoi parasaur   (chỉ 1 con, để thử)
-Đọc  assets/thu-cuoi/<file gốc>  (GIỮ NGUYÊN, game không tải thẳng vì nặng ~2 MB/ảnh)
-Ghi  assets/thu-game/cuoi/<id>.webp  (atlas WebP có alpha, chỉ chứa các khung đã cắt sát vật)
-     assets/thu-game/cuoi/<id>.json  (toạ độ từng khung + điểm neo chân)
+"""Xử lý ảnh THÚ thành ảnh nhẹ cho game (dùng chung mọi nhóm thú; khai báo nhóm ở GROUPS).
+Chạy ở gốc repo:   python3 tools/xu_ly_thu.py [nhóm] [id]
+Đọc  <thư mục nhóm>/<file gốc>  (GIỮ NGUYÊN)
+Ghi  assets/thu-game/<nhóm>/<id>.webp  (atlas WebP có alpha) + <id>.json  (toạ độ từng khung + điểm neo chân)
 Cách làm (bài học `nv_trang_bi.py`): lấy màu nền xám THẬT từ 4 góc, chỉ xoá phần nền NỐI VỚI MÉP ảnh (flood fill), nên thân thú màu xám
 không bị ăn mất; viền răng cưa được làm mờ nhẹ + gỡ ám xám (unmix). Hàng VFX (dấu chân: quầng sáng, khói bán trong suốt) tính độ trong
 từ độ lệch so với nền thay vì tách cứng.
@@ -25,17 +22,8 @@ COLS = 6
 PAD = 2             # đệm trong suốt giữa các khung trong atlas (chống lem khi vẽ co giãn)
 OUT = 'assets/thu-game'
 
-# ---- Khai báo nhóm thú cưỡi: id -> (file gốc, số hàng, tên các hàng; hàng VFX gắn cờ 'vfx') ----
-ROWS_THUONG = [('dung', 0), ('chay', 0)]                       # 2x6: đứng/thở, chạy
-ROWS_VIP = [('dung', 0), ('chay', 0), ('dauchan', 1)]          # 3x6: đứng + gầm, chạy, VFX dấu chân
-CUOI = {
-    'parasaur': ('parasaur.png', ROWS_THUONG), 'styraco': ('styraco.png', ROWS_THUONG), 'ankylo': ('ankylo.png', ROWS_THUONG),
-    'pachy': ('pachy.png', ROWS_THUONG), 'terror': ('terror.webp', ROWS_THUONG), 'smilodon': ('smilodon.webp', ROWS_THUONG),
-    'velociraptor': ('velociraptor.webp', ROWS_THUONG), 'trex': ('t-rex.webp', ROWS_THUONG), 'bronto': ('bronto.webp', ROWS_THUONG),
-    'magmasaur': ('magmasaur.webp', ROWS_VIP), 'shadowmane': ('shadowmane.webp', ROWS_VIP), 'rockdrake': ('rockdrake.webp', ROWS_VIP),
-    'fenrir': ('fenrir.webp', ROWS_VIP), 'maewing': ('maewing.webp', ROWS_VIP), 'andrewsarchus': ('andrewsarchus.webp', ROWS_VIP),
-}
-GROUPS = {'cuoi': ('assets/thu-cuoi', CUOI)}
+# ---- Khai báo nhóm thú: GROUPS[tên nhóm] = (thư mục ảnh gốc, {id: (file gốc, [(tên hàng, 1 nếu là hàng VFX)])}). Chưa có nhóm nào. ----
+GROUPS = {}
 
 
 def bg_color(im):

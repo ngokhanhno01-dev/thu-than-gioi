@@ -2804,7 +2804,7 @@
       sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
       giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
       mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
-      cuoi: { x: W - 316, y: 36, r: 24, t: pl.mount ? 'Cưỡi ' + (mountIdx() + 1) : 'Cưỡi' } };   // nút thử cưỡi (A2): mỗi lần bấm cưỡi thú kế (15 con) rồi xuống; phím M   // bấm lại Chết để hồi sinh
+      cuoi: { x: W - 316, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' } };   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
@@ -2865,9 +2865,8 @@
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         pl.dist += went; setDir(inp.vx, inp.vy);
         if (went > step * 0.3 && pl.mount) stampPrint(inp.vx / inp.l, inp.vy / inp.l);
-        if (went > step * 0.3 && pl.mount) {                  // A3: bụi chân thú, 2 lần chạm đất mỗi vòng 6 khung
-          const d = MOUNT_BY_ID[pl.mount], foot = Math.floor(pl.dist / (MOUNT_STEP_PX * 3));
-          if (foot !== pl.foot && !d.grid) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * d.h * 0.3, pl.y + 1 - inp.vy / inp.l * 8, 22 + d.h * 0.28, 0.42, -inp.vx * 34, -inp.vy * 34 - 8); }
+        if (went > step * 0.3 && pl.mount) {
+          // đang cưỡi: bụi + dấu chân lấy từ ảnh thú, không tung bụi người
         } else if (went > step * 0.3 && pl.act !== 'guard') {
           const foot = Math.floor(pl.dist / (RUN_STEP_PX * FOOT_FRAMES));    // 2 lần chạm đất mỗi vòng chạy, tính theo quãng đường
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
@@ -2906,33 +2905,15 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI (bước A1: khai báo 15 thú + nạp ảnh + vẽ thử 1 con đứng cạnh người chơi; CƯỠI THẬT làm ở A2) =====
-  // Ảnh nhẹ do `python3 tools/xu_ly_thu.py cuoi` tạo từ assets/thu-cuoi/ (ảnh gốc giữ nguyên, game không tải thẳng):
-  //   assets/thu-game/cuoi/<file>.webp (atlas có alpha) + <file>.json (khung từng hàng + điểm neo chân). NẠP LƯỜI: chỉ nạp con nào được gọi.
-  // Hàng ảnh: dung (đứng/thở; VIP có thêm khung gầm 3-4), chay (chạy, 6 khung), dauchan (chỉ VIP: VFX dấu chân, làm ở A4).
-  // toc = cộng thêm vào tốc độ chạy (0,20 = +20%); VIP đều +100%. h = chiều cao thân lúc đứng trong thế giới (px; người cao ~52): CHỈNH Ở ĐÂY (A5 tinh chỉnh).
-  const MOUNT_DIR = 'thu-game/cuoi/';
-  const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
+  // ===== THÚ CƯỠI: hiện chỉ có Ngựa thường =====
+  // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
+  const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', loai: 'thuong', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },   // đang test, thế chỗ Parasaur
-    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 89 },
-    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 83 },
-    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 91 },
-    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 108 },
-    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 91 },
-    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 94 },
-    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 110 },
-    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 136 },
-    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 99 },
-    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 105 },
-    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 108 },
-    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 105 },
-    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 94 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
-    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 108 },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
-  // Thú có `grid`: sheet nền TRẮNG chia lưới đều, game nạp thẳng rồi tự xoá nền trên canvas (không qua tools/xu_ly_thu.py).
+  // Sheet nền TRẮNG chia lưới đều (`grid`): game nạp thẳng rồi tự xoá nền trên canvas. NẠP LƯỜI: chỉ nạp khi được gọi.
   const WHITE_T = 40;                                         // hàng ngựa: cách #FFFFFF tối đa bao nhiêu thì coi là nền (cao để sạch quầng JPG quanh viền)
   const WHITE_T_BUI = 10;                                     // hàng bụi: màu kem lệch trắng >= 14, tăng quá số đó là bụi bị rỗng
   const WHITE_HOLE = 60;                                      // mảng trắng bị bao kín (giữa chân, đuôi) từ cỡ này cũng xoá; nhỏ hơn giữ lại (đốm sáng mắt)
@@ -3031,21 +3012,19 @@
     if (!m) {
       m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
       const d = MOUNT_BY_ID[id];
-      (d.grid ? loadImg(d.file).then(img => gridSheet(img, d.grid))
-        : Promise.all([loadImg(MOUNT_DIR + d.file + '.webp'), fetch(ASSET + MOUNT_DIR + d.file + '.json').then(r => r.json())]).then(([img, meta]) => ({ img, meta })))
+      loadImg(d.file).then(img => gridSheet(img, d.grid))
         .then(({ img, meta }) => { m.img = img; m.meta = meta; m.st = 'ok'; })
         .catch(e => { m.st = 'err'; console.error(e); });
     }
     return m;
   }
-  // ===== CƯỠI (bước A2): nút Cưỡi / phím M đổi tuần tự 15 thú (9 thường -> 6 VIP) rồi xuống thú. pl.mount = id thú đang cưỡi hoặc null =====
-  // Điểm yên từng thú ở assets/thu-cuoi/thu-cuoi-chinh.json (sx, sy theo cao thân hn; sc = cỡ người ngồi) => chỉnh từng con không sửa code.
-  // Thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang; đi lên/xuống giữ hướng ngang gần nhất (người ngồi luôn nhìn ngang).
-  // Đang cưỡi: khoá Đánh / Lăn / Đỡ (nút mờ). CHƯA LÀM: tốc độ theo thú, bụi + va chạm thú to (A3), gầm + dấu chân VIP (A4), tinh chỉnh (A5).
+  // ===== CƯỠI: nút Cưỡi / phím M để lên / xuống thú. pl.mount = id thú đang cưỡi hoặc null =====
+  // Cỡ người ngồi (sc) và độ lệch ngang (offsetX) ở assets/thu-cuoi/thu-cuoi-chinh.json. Điểm ngồi lấy từ chấm xanh trong ảnh.
+  // Thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang. Đang cưỡi: khoá Đánh / Lăn / Đỡ (nút mờ).
   let SADDLE = {};
   fetch(ASSET + 'thu-cuoi/thu-cuoi-chinh.json').then(r => r.json()).then(j => { SADDLE = j; }).catch(e => console.warn('không nạp được điểm yên', e));
   const mountIdx = () => pl.mount ? MOUNTS.findIndex(m => m.id === pl.mount) : -1;
-  function setMount(id) {                                     // window.__g.mount('parasaur') cưỡi; mount(null) xuống
+  function setMount(id) {                                     // window.__g.mount('ngua-thuong') cưỡi; mount(null) xuống
     if (id && !MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
     if (pl.act === 'death') return null;
     const was = pl.mount; pl.mount = id || null; pl.mountE = pl.mount ? Math.max(0, 0.2 * MOUNT_BY_ID[pl.mount].h - PL_R) : 0; pl.dist = 0; pl.foot = 0;   // A3: nửa rộng thêm cho va chạm
@@ -3055,25 +3034,13 @@
   }
   function rideNext() { const i = mountIdx() + 1; setMount(i >= MOUNTS.length ? null : MOUNTS[i].id); }
   addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'm') rideNext(); });
-  // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ (Mount System) - TINH CHỈNH TỪNG PIXEL Ở ĐÂY =====
-  // (1) mountBobOffsets: độ lệch dọc (px thế giới, + = xuống) cộng vào Y người theo currentMountFrame (0..5 = khung hiện tại của hàng đứng/chạy).
-  //     Mặc định dùng chung cho mọi thú; muốn riêng từng con thì thêm "bob": [6 số] vào thu-cuoi-chinh.json.
-  //     Mảng ngắn hơn 6 khung thì lặp vòng (vd [0,2,-2,0] -> khung 4,5 = 0,2).
-  const mountBobOffsets = [0, 2, -2, 0, 2, -2];
-  const MOUNT_AUTO_BOB = false;          // true = ngoài mảng trên còn bám theo mặt lưng thật của khung thú (cách cũ A2); bật cả hai có thể nhún gấp đôi
-  // (2) saddleAnchor: điểm yên mặc định { x, y } theo CAO THÂN thú (hn), thú quay mặt phải. x + = về phía đầu, y + = nâng lên.
-  //     Từng thú ghi đè trong thu-cuoi-chinh.json: "parasaur": { "saddleAnchor": {"x":0.05,"y":0.46}, "sc":0.5, "offsetX":0, "front":{...}, "bob":[...] }
-  //     (vẫn đọc được kiểu cũ "sx","sy"). offsetX = tinh chỉnh ngang thêm (theo hn), TỰ ĐẢO DẤU khi thú lật trái.
-  const saddleAnchor = { x: 0, y: 0.55 };
-  // (3) front = { x0, y0, x1, y1 } (0..1, theo khung thú quay mặt phải): vùng cổ/bờm/cánh phía trước được vẽ LẠI ĐÈ lên vai người
-  //     => 3 lớp [thân thú] -> [người] -> [cổ/bờm/cánh]. Không khai báo thì thú vẽ nguyên khối dưới người.
+  // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ - TINH CHỈNH Ở ĐÂY =====
   const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
   const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
   const MOUNT_RIDER_SCALE = 2 / 1.764;   // cỡ người ngồi so với thú, giữ nguyên ở mọi mức zoom (= đúng như người dùng thấy ở zoom 0.70 trên điện thoại)
-  const MOUNT_SADDLE_SHADE = true;       // bóng nhỏ ở chỗ đùi áp vào sườn thú (che chân xa, chỉ lộ 1 chân như Treasure Hunter)
-  function getSaddle(id) {               // gộp mặc định + JSON của từng thú
-    const c = SADDLE[id] || {}, an = c.saddleAnchor || {};
-    return { x: an.x ?? c.sx ?? saddleAnchor.x, y: an.y ?? c.sy ?? saddleAnchor.y, sc: c.sc || 1, offsetX: c.offsetX || 0, front: c.front || null, bob: c.bob || mountBobOffsets, seatX: c.seatX ?? 0.45, seatY: c.seatY ?? 0.52 };
+  function getSaddle(id) {               // mặc định + JSON của thú
+    const c = SADDLE[id] || {};
+    return { sc: c.sc || 1, offsetX: c.offsetX || 0 };
   }
   // ===== Dấu chân thú sheet lưới (ngựa): in xuống đất mỗi sải, nằm yên tại chỗ rồi mờ dần. Cắt từ hàng 'bui': trái = bụi (theo chân thú), phải = dấu chân =====
   const PRINT_SPLIT = 0.445;             // ranh giới bụi / dấu chân theo bề ngang ô
@@ -3082,7 +3049,7 @@
   let printAt = null;                    // chỗ in dấu gần nhất
   function stampPrint(ux, uy) {
     const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
-    if (!d.grid || m.st !== 'ok' || !m.meta.rows.bui) return;
+    if (m.st !== 'ok' || !m.meta.rows.bui) return;
     if (printAt && Math.hypot(pl.x - printAt.x, pl.y - printAt.y) < PRINT_STEP_PX) return;
     printAt = { x: pl.x, y: pl.y };
     prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[0], k: d.h / m.meta.hn });
@@ -3098,6 +3065,7 @@
       ctx.globalAlpha = Math.min(1, 2 * (1 - (now - p.t) / PRINT_LIFE));   // rõ nửa đầu, mờ dần nửa sau
       ctx.translate(p.x, p.y); ctx.rotate(p.a);
       if (Math.cos(p.a) < 0) ctx.scale(1, -1);
+      ctx.scale(-1, 1);                                       // lật dọc theo hướng chạy (hình gốc in ra bị ngược chiều)
       const c = printCenter(p);
       ctx.drawImage(p.img, fx + cx, fy + top, w, h, -c[0] * p.k, -c[1] * p.k, w * p.k, h * p.k);
       ctx.restore();
@@ -3120,7 +3088,7 @@
     if (m.st !== 'ok') return false;
     const sad = getSaddle(pl.mount), k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
     const anim = pl.moving && pl.act !== 'death' ? 'chay' : 'dung', row = m.meta.rows[anim];
-    const seq = anim === 'dung' && d.loai === 'vip' ? [0, 1, 4, 5] : row.map((_, i) => i);   // VIP: bỏ khung gầm (3-4) khỏi vòng thở, gầm riêng 1 lần làm ở A4
+    const seq = row.map((_, i) => i);
     // Khi đứng yên: giữ khung nghỉ đầu tiên lâu, thỉnh thoảng mới phát một lượt idle chậm.
     // 7 giây đứng im + từng khung idle giữ 0,6 giây; xong trở về khung 0.
     const currentMountFrame = anim === 'chay'
@@ -3135,12 +3103,10 @@
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     const bong = (m.meta.bw || fr[2]) * k;                    // sheet lưới có lề trống nên lấy bề ngang thân, không lấy bề ngang ô
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * bong, 0.1 * bong + 2, 0, 0, Math.PI * 2); ctx.fill();
-    const drawBeast = (clip) => {                             // lật ngang quanh pl.x; clip = vùng khung (0..1) hoặc null = cả khung
+    const drawBeast = () => {                                 // lật ngang quanh pl.x
       ctx.save();
       if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
-      const bx = pl.x + fr[4] * k, by = pl.y + fr[5] * k, bw = fr[2] * k, bh = fr[3] * k;
-      if (clip) { ctx.beginPath(); ctx.rect(bx + clip.x0 * bw, by + clip.y0 * bh, (clip.x1 - clip.x0) * bw, (clip.y1 - clip.y0) * bh); ctx.clip(); }
-      ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], bx, by, bw, bh);
+      ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
       ctx.restore();
     };
     const bui = anim === 'chay' && m.meta.rows.bui;           // bụi + dấu chân: chỉ khi đang chạy, nằm dưới chân thú
@@ -3150,27 +3116,21 @@
       ctx.drawImage(m.img, b[0], b[1], b[2] * PRINT_SPLIT, b[3], b[4] * k, b[5] * k, b[2] * PRINT_SPLIT * k, b[3] * k);   // chỉ bụi; dấu chân do drawPrints in xuống đất
       ctx.restore();
     }
-    drawBeast(null);                                          // LỚP 1: thân thú phía sau
+    drawBeast();                                              // LỚP 1: thân thú
     if (rig) {                                                // LỚP 2: nhân vật GỐC của game (idle, giữ nguyên mũ/giáp/vũ khí/giới tính), chân trùng Seat Anchor
-      const sc = sad.sc, u = RIG_PXU * sc, G = m.meta.cw;
+      const u = RIG_PXU * sad.sc;
       rig.mv = false; rig.mt = 0; rig.roll = null;            // ép trạng thái idle (không chạy/lăn/đánh khi đang ngồi)
       const inp0 = rig.inp; if (inp0) rig.inp = { ...inp0, act: null, moving: false, at: 0 };
-      let sx, sy;
-      const A = G && m.meta.seat && m.meta.seat[anim] && m.meta.seat[anim][currentMountFrame];
-      if (A) {                                                // điểm ngồi bắt từ chấm xanh của khung hiện tại (nhún theo bước chạy của ngựa)
-        sx = pl.x + f * (fr[4] + (A[0] - fr[0])) * k + f * sad.offsetX * d.h;
-        sy = pl.y + (fr[5] + (A[1] - fr[1])) * k + MOUNT_SEAT_SINK * (sad.sc / 0.78);   // lún xuống lòng yên
-      } else {                                                // thú cũ chưa có chấm xanh: dùng điểm yên khai báo trong JSON
-        const bob = sad.bob[currentMountFrame % sad.bob.length] || 0;
-        sx = pl.x + f * (sad.x + sad.offsetX) * m.meta.hn * k; sy = pl.y - sad.y * m.meta.hn * k + bob;
-      }
+      // điểm ngồi bắt từ chấm xanh của khung hiện tại (nhún theo bước chạy của ngựa); khung thiếu chấm thì lấy giữa thân
+      const A = m.meta.seat[anim][currentMountFrame] || [fr[0] - fr[4], fr[1] - fr[5] - 0.55 * m.meta.hn];
+      const sx = pl.x + f * (fr[4] + (A[0] - fr[0])) * k + f * sad.offsetX * d.h;
+      const sy = pl.y + (fr[5] + (A[1] - fr[1])) * k + MOUNT_SEAT_SINK * (sad.sc / 0.78);   // lún xuống lòng yên
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
       rig.pxu = u; rig.face = f; rig.draw(ctx, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE });       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
       rig.pxu = RIG_PXU; if (inp0) rig.inp = inp0;
       ctx.restore();
     }
-    if (sad.front) drawBeast(sad.front);                      // LỚP 3: cổ / bờm / cánh phía trước đè nhẹ lên vai người
     return true;
   }
 
@@ -3267,7 +3227,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText('zoom ' + cam.zoom.toFixed(2) + ' | ' + fps + ' fps | J đánh, K lăn, L đỡ, H thương, X chết, G nam/nữ, U giáp, I mũ', 10, 8);
-    if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi ' + (mountIdx() + 1) + '/' + MOUNTS.length + ': ' + d.ten + ' (' + (d.loai === 'vip' ? 'VIP' : 'thường') + ', +' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
+    if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     drawStick(); drawButtons();
   }
 
