@@ -144,8 +144,10 @@
       const dsChan = o.sit
         ? [[CHAN_T, KHOP.hongT, -1, 1, 12], [CHAN, KHOP.hongP, 1, 1, -12]]
         : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
-      for (const [part, h, ox, oy, r] of dsChan)
+      for (const [part, h, ox, oy, r] of dsChan) {
+        if (o.anChan && part === (o.anChan === 'T' ? CHAN_T : CHAN)) continue;   // ẩn 1 chân (đang cưỡi)
         dan(buf, part, dat(goc, h[0] - part.x, h[1] - part.y, h[0] + R(ox) + dx, h[1] + R(oy) + nhac, r * D2R), L_CHAN);
+      }
     }
     const day = THAN.y + THAN.h;
     dan(buf, THAN, dat(nhan(than, quanh(0, day - THAN.h / 2, (p.tr || 0) * D2R)), -THAN.x, THAN.h, 0, day, 0, p.tx), L_THAN, { len: [L_CHAN, L_TAY], khop: khopVai });
@@ -322,7 +324,7 @@
     get khung() { return Math.floor(this.mt * CFG.fps + 1e-6) % 24 + 1; }
     draw(ctx, x, y, opts) {
       const o = opts || {}, inp = this.inp || {}, act = inp.act, f = this.face, at = inp.at || 0;
-      const ve = { sit: !!o.sit, lat: f > 0, bong: o.bong };   // o.bong === false: không vẽ bóng dưới chân (đang cưỡi thú)
+      const ve = { sit: !!o.sit, lat: f > 0, bong: o.bong, anChan: o.anChan };   // o.bong === false: không vẽ bóng dưới chân (đang cưỡi thú)
       // đưa lên màn hình: hệ số phóng SỐ NGUYÊN, toạ độ nguyên
       const hat = CFG.coHat * this.pxu / 0.30, m = ctx.getTransform();
       const k = Math.max(1, Math.round(hat * m.a));
@@ -337,7 +339,8 @@
         this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
         return;
       }
-      const p = tuTheDung(this.t);
+      const p = tuTheDung(o.dung ? 0 : this.t);                         // o.dung: đứng im, không nhấp nhô thở (đang cưỡi)
+      if (o.dung) { p.nhay = 0; p.aL = T({}).aL; p.aR = T({}).aR; }
       if (o.sit) {
         // Tư thế cưỡi riêng: hạ trọng tâm, thu vai, hai tay hướng về phía trước
         // như đang bám/giữ thăng bằng; không dùng dáng đứng thở của nhân vật.

@@ -274,3 +274,9 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 ### Ghi chú chỉnh ngồi ngựa thường (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
 - `game.js`: thêm hằng `MOUNT_SEAT_SINK = 8` (px thế giới ở `sc` 0.78, tự nhân theo `sc`): người ngồi hạ xuống so với chấm xanh để hông + chân lún vào lòng yên. Chỉnh 6-10 nếu cần.
 - Khi cưỡi: `rig.draw(..., { bong: false })` + `nhanvat.js` cho `ve.bong = o.bong` => ẩn bóng đen dưới chân người; chỉ còn bóng dưới chân thú (vẽ trong `drawMounted`).
+
+
+### Ghi chú chỉnh ngựa thường lần 2 (08/12/2026) - ĐÃ ĐẨY, ĐÃ CHỤP THỬ bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT
+- Ẩn 1 chân người ngồi: `MOUNT_HIDE_LEG = 'P'` trong `game.js` (chân phía đầu ngựa; `'T'` = chân phía đuôi, `null` = hiện cả hai). `nhanvat.js` thêm tuỳ chọn `anChan` cho `draw`.
+- Cỡ người ngồi `sc` của `ngua-thuong` giảm 0.78 -> 0.66 (`thu-cuoi-chinh.json`). Độ lún yên tự co theo `sc`.
+- Người ngồi không còn nhấp nhô thở khi ngựa đứng yên (`draw` thêm `dung: true`); khi chạy vẫn nhún theo bước ngựa (điểm neo mỗi khung).
