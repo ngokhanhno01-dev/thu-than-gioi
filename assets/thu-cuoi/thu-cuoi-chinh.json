@@ -3,5 +3,9 @@
  "ngua-thuong": {
   "sc": 0.822,
   "offsetX": -0.05
+ },
+ "ho-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
  }
 }

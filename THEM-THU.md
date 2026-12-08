@@ -26,7 +26,7 @@ Cấu trúc sheet: nghiêng 3/4, mặt sang phải, 6 cột, nền xám `#808080
 - Thú vùng thường (`_4x6`): hàng 1 chạy, hàng 2 đánh thường, hàng 3 dùng kỹ năng, hàng 4 VFX kỹ năng.
 - Boss (`_5x6`): hàng 1 chạy, hàng 2 đánh 1, hàng 3 đánh 2, hàng 4 dùng kỹ năng, hàng 5 VFX kỹ năng.
 
-**Thú cưỡi:** chỉ còn Ngựa thường (mục 3).
+**Thú cưỡi:** Ngựa thường, Hổ thường (mục 3).
 
 **Thú vùng** (`assets/thu-vung/<vùng>/`, theo thứ tự trong `THIET_KE_THU.md`):
 | Vùng | Thú thường | Boss (theo thứ tự id tế đàn nhỏ -> lớn) |
@@ -52,7 +52,7 @@ Tạo `tools/xu_ly_thu.py` (chạy ở gốc repo): đọc ảnh gốc, ghi ản
 - `thanlan.png` hàng 3 (Ẩn Mình Trong Cát) có khung thằn lằn mờ trong suốt: giữ độ mờ, đừng tách sạch.
 - `boss-mangxa.png` có vệt hồng nhạt phía trên khung 1 và 3 hàng 1: làm sạch.
 
-## 3. PHẦN A - THÚ CƯỠI: chỉ còn Ngựa thường (`ngua-thuong`)
+## 3. PHẦN A - THÚ CƯỠI: Ngựa thường (`ngua-thuong`), Hổ thường (`ho-thuong`)
 Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh game, khai báo, code riêng). Đừng thêm lại nếu người dùng không bảo.
 - Ảnh `assets/thu-cuoi/ngua-thuong.jpg` (3 hàng x 5 cột: đứng / chạy / bụi + dấu chân), chấm xanh trên yên = điểm ngồi. Chỉnh cỡ người: `assets/thu-cuoi/thu-cuoi-chinh.json`.
 - Nút Cưỡi / phím `M` lên, xuống. Console `?dbg`: `window.__g.mount('ngua-thuong')`, `mount(null)`.
@@ -181,3 +181,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (08/12/2026) Viền đen quanh ngựa thường: hàm `outlineCell` + `MOUNT_OUTLINE_PX = 3`, `MOUNT_OUTLINE_RGB = [26,26,26]` (#1a1a1a) trong `game.js`, gọi trong `gridSheet` cho hàng đứng + chạy (KHÔNG viền hàng bụi/dấu chân), chạy trước khi đo thân nên chân vẫn chạm đất đúng. Chỉ vẽ phần ngoài hình, nằm trong ô khung. ĐÃ ĐẨY (commit e4d5375), ĐÃ TEST Playwright (đứng + chạy, 0 lỗi console, bụi vẫn trắng không viền). Chưa thử điện thoại thật. Muốn viền mỏng/dày hơn: chỉnh `MOUNT_OUTLINE_PX` (2 = mỏng, 4 = dày). Chờ người dùng duyệt trong game.
 - (09/12/2026) Tốc độ ngựa thường tăng +20% -> +50% (`toc: 0.50` trong `MOUNTS`, `game.js`). Đã kiểm cú pháp, chưa test trong game, chờ người dùng duyệt.
 - (09/12/2026) Sửa viền ngựa bị 'viền đôi' (người dùng chụp trên điện thoại, zoom 1.5): ảnh gốc có vòng sáng/xám nhạt loang từ nền JPG sát mép nên viền đen nằm ngoài vòng sáng. Thêm bước gọt vòng sáng trong `outlineCell` trước khi vẽ viền (`MOUNT_HALO_PASS` = 4 lượt, `MOUNT_HALO_MIN` = 150; điểm mép sáng hoặc xám nhạt ít màu thì bỏ). Đã kiểm ảnh sau xử lý (khung đứng + chạy): viền liền một nét. Chưa test điện thoại thật, chờ người dùng duyệt.
+- (09/12/2026) Thêm Hổ thường `ho-thuong` theo mẫu ngựa (người dùng gửi ảnh): `h` 96 (cùng tỉ lệ pixel với ngựa), `toc` 0.50 (lấy theo ngựa, người dùng chưa chốt), `sc` 0.822, `offsetX` -0.05, `split` 0.41, `dau` 3 (khung lấy dấu chân), `domMin` 30 (xoá mẩu râu rời). Râu trắng mảnh bị mất do gọt viền. Phím M / nút Cưỡi: ngựa -> hổ -> xuống. Đã test Playwright (đứng, chạy 2 hướng, 0 lỗi console), chưa thử điện thoại, CHỜ NGƯỜI DÙNG DUYỆT.

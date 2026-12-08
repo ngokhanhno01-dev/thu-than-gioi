@@ -2905,11 +2905,12 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: hiện chỉ có Ngựa thường =====
+  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
     { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
+    { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2985,7 +2986,7 @@
   // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
   const MOUNT_HALO_PASS = 4, MOUNT_HALO_MIN = 150;                // gọt vòng sáng: tối đa 4 lượt; điểm mép sáng (kênh thấp nhất >= 150) hoặc xám nhạt ít màu coi là loang trắng
   const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
-  function outlineCell(canvas, x0, y0, x1, y1) {
+  function outlineCell(canvas, x0, y0, x1, y1, domMin = 0) {   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền
     const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
     const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
     for (let pass = 0; pass < MOUNT_HALO_PASS; pass++) {          // gọt vòng sáng (loang trắng JPG) sát mép: điểm mép quá sáng thì bỏ, lặp vài lượt cho hết bề dày vòng
@@ -2997,6 +2998,20 @@
       }
       if (!kill.length) break;
       for (const a of kill) p[a] = 0;
+    }
+    if (domMin) {
+      const seen = new Uint8Array(w * h);
+      for (let s0 = 0; s0 < w * h; s0++) {
+        if (seen[s0] || p[s0 * 4 + 3] < 128) continue;
+        const q = [s0]; seen[s0] = 1;
+        for (let n = 0; n < q.length; n++) {
+          const i = q[n], x = i % w, y = (i / w) | 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
+            const j = yy * w + xx; if (!seen[j] && p[j * 4 + 3] >= 128) { seen[j] = 1; q.push(j); }
+          }
+        }
+        if (q.length < domMin) for (const i of q) p[i * 4 + 3] = 0;
+      }
     }
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = Math.hypot(dx, dy); if (d <= R + 0.5 && (dx || dy)) offs.push([dx, dy, d]); }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -3017,7 +3032,7 @@
       if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch)));
     });
     grid.hang.forEach((ten, r) => {                           // viền đen cho hàng đứng + chạy (không viền hàng bụi); vẽ trước khi đo thân
-      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch));
+      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch), grid.domMin);
     });
     const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
@@ -3041,7 +3056,7 @@
     if (!m) {
       m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
       const d = MOUNT_BY_ID[id];
-      loadImg(d.file).then(img => gridSheet(img, d.grid))
+      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin }))
         .then(({ img, meta }) => { m.img = img; m.meta = meta; m.st = 'ok'; })
         .catch(e => { m.st = 'err'; console.error(e); });
     }
@@ -3081,14 +3096,14 @@
     if (m.st !== 'ok' || !m.meta.rows.bui) return;
     if (printAt && Math.hypot(pl.x - printAt.x, pl.y - printAt.y) < PRINT_STEP_PX) return;
     printAt = { x: pl.x, y: pl.y };
-    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[0], k: d.h / m.meta.hn });
+    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[d.dau || 0], split: d.split || PRINT_SPLIT, k: d.h / m.meta.hn });
     if (prints.length > PRINT_MAX) prints.shift();
   }
   function drawPrints() {                // gọi ngay sau nền => nằm dưới mọi vật
     const now = performance.now() / 1000;
     while (prints.length && now - prints[0].t >= PRINT_LIFE) prints.shift();
     for (const p of prints) {
-      const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * PRINT_SPLIT), w = fw - cx;
+      const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * p.split), w = fw - cx;
       const top = Math.round(fh * 0.6), h = fh - top;          // dấu chân nằm ở nửa dưới ô
       ctx.save();
       ctx.globalAlpha = Math.min(1, 2 * (1 - (now - p.t) / PRINT_LIFE));   // rõ nửa đầu, mờ dần nửa sau
@@ -3104,7 +3119,7 @@
   function printCenter(p) {
     let c = printCenters.get(p.img);
     if (c) return c;
-    const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * PRINT_SPLIT), top = Math.round(fh * 0.6), w = fw - cx, h = fh - top;
+    const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * p.split), top = Math.round(fh * 0.6), w = fw - cx, h = fh - top;
     const d = p.img.getContext('2d').getImageData(fx + cx, fy + top, w, h).data;
     let x0 = w, x1 = 0, y0 = h, y1 = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -3142,7 +3157,7 @@
     if (bui) {
       const b = bui[currentMountFrame];
       ctx.save(); ctx.translate(pl.x, pl.y); ctx.scale(f, 1);
-      ctx.drawImage(m.img, b[0], b[1], b[2] * PRINT_SPLIT, b[3], b[4] * k, b[5] * k, b[2] * PRINT_SPLIT * k, b[3] * k);   // chỉ bụi; dấu chân do drawPrints in xuống đất
+      ctx.drawImage(m.img, b[0], b[1], b[2] * (d.split || PRINT_SPLIT), b[3], b[4] * k, b[5] * k, b[2] * (d.split || PRINT_SPLIT) * k, b[3] * k);   // chỉ bụi; dấu chân do drawPrints in xuống đất
       ctx.restore();
     }
     drawBeast();                                              // LỚP 1: thân thú
