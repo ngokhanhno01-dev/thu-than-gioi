@@ -135,8 +135,8 @@
       const xa = Math.abs((trai ? p.aL - KHOP.nghiT : p.aR - KHOP.nghiP)) > 25 || z === 0;
       dan(buf, xa ? (trai ? TAY_T0 : TAY_P0) : part, m, L_TAY, z > 0 && xa ? { len: z > 1 ? [L_THAN, L_DAU] : [L_THAN], khop: khopVai } : null);
     };
-    if (p.zR === 0) tay(false);
-    if (p.zL === 0) tay(true);
+    if (p.zR === 0 && !p.khongTay) tay(false);
+    if (p.zL === 0 && !p.khongTay) tay(true);
     if (!o.sit) {
       const nhac = nhay >= 1 ? -1 : 0;                                   // nhún cao thì chân nhấc theo, không hở hông
       for (const [part, h, ox, oy, r] of [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]])
@@ -144,8 +144,8 @@
     }
     const day = THAN.y + THAN.h;
     dan(buf, THAN, dat(nhan(than, quanh(0, day - THAN.h / 2, (p.tr || 0) * D2R)), -THAN.x, THAN.h, 0, day, 0, p.tx), L_THAN, { len: [L_CHAN, L_TAY], khop: khopVai });
-    if (p.zR === 1) tay(false);
-    if (p.zL === 1) tay(true);
+    if (p.zR === 1 && !p.khongTay) tay(false);
+    if (p.zL === 1 && !p.khongTay) tay(true);
     const dau = nhan(than, doi(DAU.x + R(p.hx), DAU.y));
     dan(buf, DAU, dau, L_DAU);
     const mat = R(p.mat), nghieng = mat <= -2;
@@ -156,8 +156,8 @@
       const c = diem(dau, u + 0.5, v + MATX.h / 2);
       dan(buf, MATX, doi(Math.floor(c[0]), Math.round(c[1] - MATX.h / 2)), L_DAU);
     });
-    if (p.zR === 2) tay(false);
-    if (p.zL === 2) tay(true);
+    if (p.zR === 2 && !p.khongTay) tay(false);
+    if (p.zL === 2 && !p.khongTay) tay(true);
     // dọn hạt lẻ do xoay (ô chỉ dính 1 cạnh)
     const le = [];
     for (let i = W; i < W * (H - 1); i++) if (laDa(buf[i]) && LOP[i] !== L_CHAN && !!buf[i - 1] + !!buf[i + 1] + !!buf[i - W] + !!buf[i + W] <= 1) le.push(i);
@@ -179,6 +179,8 @@
       this.c = document.createElement('canvas'); this.c.width = W; this.c.height = H;
       this.g = this.c.getContext('2d'); this.img = this.g.createImageData(W, H);
       this.buf = new Uint8Array(W * H);
+      this.cm = document.createElement('canvas'); this.cm.width = W; this.cm.height = H;   // mặt nạ các ô da của tay (Đỡ / Thương mặc giáp)
+      this.gm = this.cm.getContext('2d'); this.im = this.gm.createImageData(W, H);
     }
     // o = { sit, bong, lat, flash, quayHet, nang, nga90 }
     ve(p, o) {
@@ -203,6 +205,16 @@
         to(i % W, (i / W) | 0, r, g, b, 255);
       }
       this.g.putImageData(this.img, 0, 0);
+      if (o.maskTay) {                                                   // mặt nạ các ô DA của 2 tay (đã tính che khuất bởi đầu / thân): giáp phủ đúng chừng đó
+        const m = this.im.data;
+        m.fill(0);
+        for (let i = 0; i < buf.length; i++) {
+          if (!buf[i] || !laDa(buf[i]) || LOP[i] !== L_TAY) continue;
+          const x = i % W, X = o.lat ? 2 * OX - 1 - x : x; if (X < 0 || X >= W) continue;
+          m[(((i / W) | 0) * W + X) * 4 + 3] = 255;
+        }
+        this.gm.putImageData(this.im, 0, 0);
+      }
       return than;
     }
   }
@@ -222,6 +234,24 @@
     const w = a.naturalWidth / 15;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, i * w, 0, w, a.naturalHeight, -TB_O.ax, -TB_O.ay, TB_O.w, TB_O.h);
+  }
+  // Đỡ / Thương: giáp = thân (không ống tay) + họa tiết ống tay đi theo tay (tools/nv_trang_bi_khung.py -> tay-<bộ>.webp = [thân | tay trái | tay phải])
+  const TAY_HOP = [[-12, -13, 11, 11], [1, -13, 11, 11]];               // hộp (x, y, rộng, cao; hạt) của 2 ống tay ở dáng Đứng, khớp HOP trong tool
+  function veThanGiap(ctx, ten) {                                       // thân giáp không tay; ctx đang ở hệ của `than`
+    const a = tbAnh('tay-' + ten); if (!a) return false;
+    const s = a.naturalHeight / TB_O.h;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, 0, 0, Math.round(TB_O.w * s), a.naturalHeight, -TB_O.ax, -TB_O.ay, TB_O.w, TB_O.h);
+    return true;
+  }
+  function veOngTay(ctx, ten, than, p, trai) {                          // ống tay đi theo đúng ma trận của tay da (matTay)
+    const a = tbAnh('tay-' + ten); if (!a) return;
+    const s = a.naturalHeight / TB_O.h, k = trai ? 0 : 1, h = TAY_HOP[k], part = trai ? TAY_T : TAY_P;
+    const bw = Math.round(h[2] * s), sx = Math.round(TB_O.w * s) + k * bw;
+    ctx.save(); ctx.transform(...matTay(than, p, trai));
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, sx, 0, bw, Math.round(h[3] * s), h[0] - part.x, h[1] - part.y, h[2], h[3]);
+    ctx.restore();
   }
 
   // Vẽ 1 dáng nguyên: (x, y) = điểm đứng, k = số px canvas cho 1 hạt nhân vật
@@ -308,7 +338,10 @@
         Object.assign(p, { aL: 45, aR: -45, lun: 2, nhay: 0 });
       }
       // mặc giáp: giữ tay ở thế đứng để giáp luôn khớp, không lộ da (ảnh giáp đặt sẵn theo thế đứng)
-      if (this.eq.giap) { const c = tuTheDung(0); Object.assign(p, { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
+      // Thương / Đỡ: ống tay giáp đi theo tay (thân giáp không tay + 2 ống tay rời); các dáng khác: giữ tay ở thế đứng
+      const tayRoi = !!this.eq.giap && (act === 'hurt' || act === 'guard') && !this.roll && !ve.sit && !!tbAnh('tay-' + this.eq.giap);
+      if (this.eq.giap) { const c = tuTheDung(0); Object.assign(p, tayRoi ? { lx: 0, rx: 0 } : { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
+      if (tayRoi) ve.maskTay = true;                                     // Tam vẽ tay như thường (viền + hình chuẩn lưới), giáp phủ lên đúng các ô da
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
@@ -317,7 +350,17 @@
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); if (p.nhay >= 1) ctx.translate(0, -1); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
         ctx.transform(...than);
-        if (this.eq.giap) veMon(ctx, 'ao-' + this.eq.giap, TB_O.dung);
+        if (tayRoi) {
+          veThanGiap(ctx, this.eq.giap);
+          const oc = this.ong || (this.ong = document.createElement('canvas')), og = oc.getContext('2d');
+          if (oc.width !== W * k || oc.height !== H * k) { oc.width = W * k; oc.height = H * k; } else og.clearRect(0, 0, oc.width, oc.height);
+          og.setTransform(1, 0, 0, 1, OX * k, OY * k); if (ve.lat) og.scale(-1, 1); og.scale(k, k);
+          for (const trai of [false, true]) veOngTay(og, this.eq.giap, than, p, trai);
+          og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'destination-in'; og.imageSmoothingEnabled = false;
+          og.drawImage(this.tam.cm, 0, 0, W * k, H * k); og.globalCompositeOperation = 'source-over';   // chỉ giữ phần trùng ô da của tay
+          ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(oc, sx - OX * k, sy - OY * k);
+          ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k); ctx.transform(...than);
+        } else if (this.eq.giap) veMon(ctx, 'ao-' + this.eq.giap, TB_O.dung);
         if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);
       }
       ctx.restore();

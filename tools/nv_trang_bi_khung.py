@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cắt 10 mũ / áo / quần (assets/trang-bi-goc/) và đặt sẵn lên 15 dáng nhân vật
 -> assets/trang-bi/{ao,quan,mu}-<tên>.webp : dải 15 ô (6 Di, 8 Đánh, 1 Đứng), game chỉ việc vẽ đè.
-Chạy ở gốc repo: python3 tools/nv_trang_bi_khung.py [thư mục xem thử]
+Chạy ở gốc repo (sau node tools/nv_xuat_dung.js): python3 tools/nv_trang_bi_khung.py [thư mục xem thử]
+Ngoài ra xuất tay-<tên>.webp: thân giáp không tay + họa tiết 2 tay cho Đỡ / Thương (game xoay theo tay).
 Món KHÔNG bị kéo giãn: chỉ phóng đều + xoay. Vị trí khai ở bảng DANG (đơn vị HẠT, gốc = điểm đứng, y âm = lên)."""
 import json, os, sys
 import numpy as np
@@ -335,6 +336,69 @@ def ve_gang(than, i, k, mau, nhan):
     c, al = ve_mon_nho(m, t + 1.3, mau, nhan)                  # cổ găng thẳng
     return to_lop(c, al)
 
+
+# ---------- Đỡ / Thương: thân giáp (không ống tay) + 2 ống tay giáp rời, game xoay ống tay theo tay ----------
+HOP = [(-12, -13, 11, 11), (1, -13, 11, 11)]      # hộp (x, y, rộng, cao; hạt) quanh tay trái / phải ở dáng Đứng; đổi thì sửa TAY_HOP trong nhanvat.js
+
+def than_khong_tay():
+    s = Image.open('assets/nhan-vat/dung-luoi-khong-tay.png').convert('RGBA').resize((round(72 * S), round(64 * S)), Image.NEAREST)
+    o = Image.new('RGBA', (OW, OH))
+    o.paste(s.crop((round(36 * S - AX), round(52 * S - AY), round(36 * S - AX) + OW, round(52 * S - AY) + OH)), (0, 0))
+    return o
+
+def ve_ao_than(than0, d, ao, dau, chan):
+    """thân giáp dáng Đứng KHÔNG tay (người không tay), chưa có ống tay / găng"""
+    giua = ruot(ao.crop((round(ao.width * 0.19), 0, round(ao.width * 0.81), ao.height)))
+    P = np.array(d['t'], float)
+    v = P[2] - P[3]
+    goc = float(np.degrees(np.arctan2(v[1], v[0])))
+    c = P.mean(0)
+    sc = max((np.ptp(P[:, 0]) + 2.2) * S / giua.width, (np.ptp(P[:, 1]) + 2.4) * S / giua.height)
+    mau = bang_mau(ao)
+    trong = ruot_nguoi(than0)
+    vung = mat_na(lambda dr: dr.polygon([px(*p) for p in d['t']], fill=255))
+    vung = ndimage.binary_dilation(vung, iterations=round(S * 1.5)) & trong & ~dau
+    nguc = Image.new('RGBA', (OW, OH), tuple(int(x) for x in mau[0]) + (255,))
+    dat(nguc, giua, sc, goc, c[0], c[1])
+    a = np.array(nguc)
+    a[..., 3] = np.where(vung, 255, 0)
+    nen = phu(than0, ~dau & ~chan, ao)
+    nen.alpha_composite(Image.fromarray(a))
+    return nen
+
+PART = [(-8, -11, 4, 6), (3, -10, 5, 5)]           # ô da của tay trái / phải ở dáng Đứng (hạt), = TAY_T / TAY_P trong nhanvat.js
+TRUC_TAY = [(-6.2, -11.2, -7.2, -4.8), (4.2, -10.2, 7.0, -4.8)]     # trục vai -> đầu bàn tay của 2 tay (hạt)
+
+def ve_ong_roi(d, ao, k):
+    """họa tiết ống tay thứ k (0 trái, 1 phải): vai sáng, thân tay 1 màu + mép sáng / tối, cổ găng màu nhấn, găng. Tay Thương / Đỡ chỉ dày 2-3 hạt nên giữ ĐƠN GIẢN.
+    Phủ kín hình chữ nhật của tay (nới 1 hạt), cắt trong hộp HOP[k]. Game xoay họa tiết theo tay rồi chỉ giữ phần trùng các ô da => viền + hình tay vẫn là lưới hạt chuẩn."""
+    toi, vua, sang, choi = bang_mau(ao)
+    gt, gv, gs, _ = d['mau_gang']
+    nhan = np.array(NHAN[d['bo']], float)
+    X, Y = luoi_diem()
+    gx, gy = (X - AX) / S, (Y - AY) / S
+    sx, sy, hx, hy = TRUC_TAY[k]
+    v = np.array([hx - sx, hy - sy]); dai = np.linalg.norm(v); v /= dai
+    t = (gx - sx) * v[0] + (gy - sy) * v[1]                  # dọc tay: 0 = vai, dai = đầu bàn tay
+    u = (gy - sy) * v[0] - (gx - sx) * v[1]                  # ngang tay (đơn vị hạt), 0 = trục
+    c = np.zeros(X.shape + (3,))
+    c[:] = vua
+    c[u < -0.35] = sang                                       # mép sáng phía trên - trái
+    c[u > 0.55] = toi                                         # mép tối phía dưới - phải
+    c[t < 1.5] = sang                                         # giáp vai
+    c[(t >= 1.5) & (t < 1.9)] = toi * 0.55                    # bóng dưới giáp vai
+    c[(t >= 1.0) & (t < 1.5) & (u < 0.2) & (u > -1.0)] = choi
+    g = t >= dai - 2.1                                        # găng: cổ găng màu nhấn rồi găng cùng màu ủng
+    c[g] = np.array(gv)
+    c[g & (u < -0.35)] = np.array(gs)
+    c[g & (u > 0.55)] = np.array(gt)
+    c[g & (t < dai - 1.6)] = nhan
+    x, y, w, h = PART[k]
+    m = (gx >= x - 1) & (gx <= x + w + 1) & (gy >= y - 1) & (gy <= y + h + 1)
+    nen = to_lop(c, m)
+    x, y, w, h = HOP[k]
+    return nen.crop((round(AX + x * S), round(AY + y * S), round(AX + (x + w) * S), round(AY + (y + h) * S)))
+
 # ---------- đặt lên dáng ----------
 def dat(nen, im, scale, goc, cx, cy, neo=None):
     """dán `im` (phóng đều `scale`, xoay `goc` độ theo kim đồng hồ) sao cho điểm neo nằm ở (cx, cy) hạt"""
@@ -467,7 +531,7 @@ def main():
     ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
     quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
     mu = mu_cac()
-    xem = {}
+    than0, xem = than_khong_tay(), {}
     for ten, a, q, m in zip(TEN, ao, quan, mu):
         for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
             dai = Image.new('RGBA', (OW * len(DANG), OH))
@@ -477,6 +541,18 @@ def main():
                 dai.paste(lop, (OW * i, 0))
                 xem.setdefault(ten, {}).setdefault(i, []).append(lop)
             dai.save(RA + '%s-%s.webp' % (loai, ten), 'WEBP', quality=90, method=6)
+        # Đỡ / Thương: [thân giáp không tay | ống tay trái | ống tay phải]
+        d14 = DANG[14]
+        d14['bo'], d14['mau_gang'] = ten, bang_mau(Image.fromarray(q))
+        pa = Image.fromarray(a)
+        than_a = ve_ao_than(than0, d14, pa, *che[14])
+        bw, bh = round(HOP[0][2] * S), round(HOP[0][3] * S)
+        dai = Image.new('RGBA', (OW + 2 * bw, OH))
+        dai.paste(than_a, (0, 0))
+        ong = [ve_ong_roi(d14, pa, k) for k in (0, 1)]
+        for k, o in enumerate(ong):
+            dai.paste(o, (OW + k * bw, 0))
+        dai.save(RA + 'tay-%s.webp' % ten, 'WEBP', quality=90, method=6)
     if len(sys.argv) > 1:                      # ảnh xem thử: mặc cả bộ
         os.makedirs(sys.argv[1], exist_ok=True)
         for ten, v in xem.items():
