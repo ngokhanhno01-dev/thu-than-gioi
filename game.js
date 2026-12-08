@@ -2864,6 +2864,7 @@
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         pl.dist += went; setDir(inp.vx, inp.vy);
+        if (went > step * 0.3 && pl.mount) stampPrint(inp.vx / inp.l, inp.vy / inp.l);
         if (went > step * 0.3 && pl.mount) {                  // A3: bụi chân thú, 2 lần chạm đất mỗi vòng 6 khung
           const d = MOUNT_BY_ID[pl.mount], foot = Math.floor(pl.dist / (MOUNT_STEP_PX * 3));
           if (foot !== pl.foot && !d.grid) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * d.h * 0.3, pl.y + 1 - inp.vy / inp.l * 8, 22 + d.h * 0.28, 0.42, -inp.vx * 34, -inp.vy * 34 - 8); }
@@ -3074,6 +3075,46 @@
     const c = SADDLE[id] || {}, an = c.saddleAnchor || {};
     return { x: an.x ?? c.sx ?? saddleAnchor.x, y: an.y ?? c.sy ?? saddleAnchor.y, sc: c.sc || 1, offsetX: c.offsetX || 0, front: c.front || null, bob: c.bob || mountBobOffsets, seatX: c.seatX ?? 0.45, seatY: c.seatY ?? 0.52 };
   }
+  // ===== Dấu chân thú sheet lưới (ngựa): in xuống đất mỗi sải, nằm yên tại chỗ rồi mờ dần. Cắt từ hàng 'bui': trái = bụi (theo chân thú), phải = dấu chân =====
+  const PRINT_SPLIT = 0.445;             // ranh giới bụi / dấu chân theo bề ngang ô
+  const PRINT_STEP_PX = 56, PRINT_LIFE = 1.6, PRINT_MAX = 12;   // khoảng cách giữa 2 dấu (px), thời gian tồn tại (giây), số dấu tối đa
+  const prints = [];
+  let printAt = null;                    // chỗ in dấu gần nhất
+  function stampPrint(ux, uy) {
+    const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
+    if (!d.grid || m.st !== 'ok' || !m.meta.rows.bui) return;
+    if (printAt && Math.hypot(pl.x - printAt.x, pl.y - printAt.y) < PRINT_STEP_PX) return;
+    printAt = { x: pl.x, y: pl.y };
+    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[0], k: d.h / m.meta.hn });
+    if (prints.length > PRINT_MAX) prints.shift();
+  }
+  function drawPrints() {                // gọi ngay sau nền => nằm dưới mọi vật
+    const now = performance.now() / 1000;
+    while (prints.length && now - prints[0].t >= PRINT_LIFE) prints.shift();
+    for (const p of prints) {
+      const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * PRINT_SPLIT), w = fw - cx;
+      const top = Math.round(fh * 0.6), h = fh - top;          // dấu chân nằm ở nửa dưới ô
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, 2 * (1 - (now - p.t) / PRINT_LIFE));   // rõ nửa đầu, mờ dần nửa sau
+      ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      if (Math.cos(p.a) < 0) ctx.scale(1, -1);
+      const c = printCenter(p);
+      ctx.drawImage(p.img, fx + cx, fy + top, w, h, -c[0] * p.k, -c[1] * p.k, w * p.k, h * p.k);
+      ctx.restore();
+    }
+  }
+  const printCenters = new Map();        // ảnh -> tâm của cụm dấu chân trong vùng cắt (để xoay quanh đúng tâm)
+  function printCenter(p) {
+    let c = printCenters.get(p.img);
+    if (c) return c;
+    const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * PRINT_SPLIT), top = Math.round(fh * 0.6), w = fw - cx, h = fh - top;
+    const d = p.img.getContext('2d').getImageData(fx + cx, fy + top, w, h).data;
+    let x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    c = x1 >= x0 ? [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2] : [w / 2, h / 2];
+    printCenters.set(p.img, c);
+    return c;
+  }
   function drawMounted() {                                    // trả true nếu đã vẽ (ảnh thú nạp xong); chưa nạp xong thì vẽ người đứng như thường
     const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
     if (m.st !== 'ok') return false;
@@ -3106,7 +3147,7 @@
     if (bui) {
       const b = bui[currentMountFrame];
       ctx.save(); ctx.translate(pl.x, pl.y); ctx.scale(f, 1);
-      ctx.drawImage(m.img, b[0], b[1], b[2], b[3], b[4] * k, b[5] * k, b[2] * k, b[3] * k);
+      ctx.drawImage(m.img, b[0], b[1], b[2] * PRINT_SPLIT, b[3], b[4] * k, b[5] * k, b[2] * PRINT_SPLIT * k, b[3] * k);   // chỉ bụi; dấu chân do drawPrints in xuống đất
       ctx.restore();
     }
     drawBeast(null);                                          // LỚP 1: thân thú phía sau
@@ -3160,6 +3201,7 @@
     // vật rời / điểm nhấn: vẽ theo toạ độ thế giới, xếp theo y (vật phía nam che vật phía bắc)
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
+    drawPrints();
     const dyn = [{ z: pl.y, f: drawPlayerLayer }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });

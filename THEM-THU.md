@@ -288,3 +288,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (08/12/2026, lần 8) Phóng cả cụm ngựa thường + người ngồi 1.45 lần: `h` 80 -> 116 (`MOUNTS`), `sc` 0.60 -> 0.87 (`thu-cuoi-chinh.json`). Camera xa nhất / lúc vào game 0.60 -> 0.55. Chờ người dùng duyệt trong game.
 - Đã test lần 8 (Playwright, zoom 0.55, DPR 2 và 1.5): 0 lỗi console. Người đi bộ bị làm tròn cỡ pixel theo máy (`Rig.draw`, khi không có `muot`) nên ở DPR 2 người cưỡi to hơn người đi bộ ~14%, DPR 1.5 nhỏ hơn ~15%. Chưa sửa, chờ người dùng quyết. Chưa thử điện thoại thật, chưa thử va chạm với ngựa to.
 - (08/12/2026, lần 9) Người dùng chỉnh mức phóng cụm ngựa thường 1.45 -> 1.37 so với ban đầu: `h` 109.6, `sc` 0.822. Chờ duyệt trong game.
+- (08/12/2026) VFX dấu chân ngựa thường: dấu in xuống đất mỗi 56 px, nằm dưới mọi vật, mờ dần trong 1.6 giây, tối đa 12 (`PRINT_*` trong `game.js`); bụi vẫn theo chân ngựa. Chờ duyệt trong game.
