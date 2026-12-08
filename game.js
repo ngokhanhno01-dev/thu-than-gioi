@@ -6,7 +6,7 @@
   const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
   const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
   const CORE = 19;                 // nửa cạnh lõi đá lát ở giữa (ô)
-  const ZOOM_MIN = 0.60, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
+  const ZOOM_MIN = 0.55, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
   const MUTE = { nuoc: [0.78, 0.95], da: [0.80, 0.95], dat: [0.68, 0.92], co: [0.60, 0.90], diemNhan: [0.82, 0.96], vat: [0.82, 0.96],
@@ -2913,7 +2913,7 @@
   const MOUNT_DIR = 'thu-game/cuoi/';
   const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', loai: 'thuong', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 80, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },   // đang test, thế chỗ Parasaur
+    { id: 'ngua-thuong', ten: 'Ngựa thường', loai: 'thuong', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 116, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },   // đang test, thế chỗ Parasaur
     { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 89 },
     { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 83 },
     { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 91 },
