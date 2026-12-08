@@ -2983,10 +2983,21 @@
     return best ? [x0 + best.cx + 0.5, y0 + best.cy + 0.5] : null;
   }
   // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
+  const MOUNT_HALO_PASS = 4, MOUNT_HALO_MIN = 150;                // gọt vòng sáng: tối đa 4 lượt; điểm mép sáng (kênh thấp nhất >= 150) hoặc xám nhạt ít màu coi là loang trắng
   const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
   function outlineCell(canvas, x0, y0, x1, y1) {
     const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
     const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
+    for (let pass = 0; pass < MOUNT_HALO_PASS; pass++) {          // gọt vòng sáng (loang trắng JPG) sát mép: điểm mép quá sáng thì bỏ, lặp vài lượt cho hết bề dày vòng
+      const kill = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x, a = i * 4; if (p[a + 3] < 128) continue;
+        const edge = !x || !y || x === w - 1 || y === h - 1 || p[(i - 1) * 4 + 3] < 128 || p[(i + 1) * 4 + 3] < 128 || p[(i - w) * 4 + 3] < 128 || p[(i + w) * 4 + 3] < 128;
+        if (edge) { const mn = Math.min(p[a], p[a + 1], p[a + 2]), mx = Math.max(p[a], p[a + 1], p[a + 2]); if (mn >= MOUNT_HALO_MIN || (mn >= 85 && mx - mn <= 45)) kill.push(a + 3); }   // quá sáng, hoặc xám nhạt ít màu
+      }
+      if (!kill.length) break;
+      for (const a of kill) p[a] = 0;
+    }
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = Math.hypot(dx, dy); if (d <= R + 0.5 && (dx || dy)) offs.push([dx, dy, d]); }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x; if (p[i * 4 + 3] >= 128) continue;       // chỉ xét điểm trống
