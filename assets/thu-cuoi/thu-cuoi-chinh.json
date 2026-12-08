@@ -7,5 +7,13 @@
  "ho-thuong": {
   "sc": 0.822,
   "offsetX": -0.05
+ },
+ "voi-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
+ },
+ "soi-tuyet-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
  }
 }

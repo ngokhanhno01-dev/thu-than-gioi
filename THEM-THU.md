@@ -26,7 +26,7 @@ Cấu trúc sheet: nghiêng 3/4, mặt sang phải, 6 cột, nền xám `#808080
 - Thú vùng thường (`_4x6`): hàng 1 chạy, hàng 2 đánh thường, hàng 3 dùng kỹ năng, hàng 4 VFX kỹ năng.
 - Boss (`_5x6`): hàng 1 chạy, hàng 2 đánh 1, hàng 3 đánh 2, hàng 4 dùng kỹ năng, hàng 5 VFX kỹ năng.
 
-**Thú cưỡi:** Ngựa thường, Hổ thường (mục 3).
+**Thú cưỡi:** Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường (mục 3).
 
 **Thú vùng** (`assets/thu-vung/<vùng>/`, theo thứ tự trong `THIET_KE_THU.md`):
 | Vùng | Thú thường | Boss (theo thứ tự id tế đàn nhỏ -> lớn) |
@@ -52,7 +52,7 @@ Tạo `tools/xu_ly_thu.py` (chạy ở gốc repo): đọc ảnh gốc, ghi ản
 - `thanlan.png` hàng 3 (Ẩn Mình Trong Cát) có khung thằn lằn mờ trong suốt: giữ độ mờ, đừng tách sạch.
 - `boss-mangxa.png` có vệt hồng nhạt phía trên khung 1 và 3 hàng 1: làm sạch.
 
-## 3. PHẦN A - THÚ CƯỠI: Ngựa thường (`ngua-thuong`), Hổ thường (`ho-thuong`)
+## 3. PHẦN A - THÚ CƯỠI: Ngựa thường (`ngua-thuong`), Hổ thường (`ho-thuong`), Voi thường (`voi-thuong`), Sói tuyết thường (`soi-tuyet-thuong`)
 Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh game, khai báo, code riêng). Đừng thêm lại nếu người dùng không bảo.
 - Ảnh `assets/thu-cuoi/ngua-thuong.jpg` (3 hàng x 5 cột: đứng / chạy / bụi + dấu chân), chấm xanh trên yên = điểm ngồi. Chỉnh cỡ người: `assets/thu-cuoi/thu-cuoi-chinh.json`.
 - Nút Cưỡi / phím `M` lên, xuống. Console `?dbg`: `window.__g.mount('ngua-thuong')`, `mount(null)`.
@@ -182,3 +182,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (09/12/2026) Tốc độ ngựa thường tăng +20% -> +50% (`toc: 0.50` trong `MOUNTS`, `game.js`). Đã kiểm cú pháp, chưa test trong game, chờ người dùng duyệt.
 - (09/12/2026) Sửa viền ngựa bị 'viền đôi' (người dùng chụp trên điện thoại, zoom 1.5): ảnh gốc có vòng sáng/xám nhạt loang từ nền JPG sát mép nên viền đen nằm ngoài vòng sáng. Thêm bước gọt vòng sáng trong `outlineCell` trước khi vẽ viền (`MOUNT_HALO_PASS` = 4 lượt, `MOUNT_HALO_MIN` = 150; điểm mép sáng hoặc xám nhạt ít màu thì bỏ). Đã kiểm ảnh sau xử lý (khung đứng + chạy): viền liền một nét. Chưa test điện thoại thật, chờ người dùng duyệt.
 - (09/12/2026) Thêm Hổ thường `ho-thuong` theo mẫu ngựa (người dùng gửi ảnh): `h` 96 (cùng tỉ lệ pixel với ngựa), `toc` 0.50 (lấy theo ngựa, người dùng chưa chốt), `sc` 0.822, `offsetX` -0.05, `split` 0.41, `dau` 3 (khung lấy dấu chân), `domMin` 30 (xoá mẩu râu rời). Râu trắng mảnh bị mất do gọt viền. Phím M / nút Cưỡi: ngựa -> hổ -> xuống. Đã test Playwright (đứng, chạy 2 hướng, 0 lỗi console), chưa thử điện thoại, CHỜ NGƯỜI DÙNG DUYỆT.
+- (09/12/2026) Thêm Voi thường `voi-thuong` và Sói tuyết thường `soi-tuyet-thuong` theo mẫu ngựa/hổ (người dùng gửi ảnh `voi-thuong.jpg`, `soi-tuyet-thuong.jpg`, khổ 1279x768, lưới 3x5, chấm xanh yên). Cùng tỉ lệ pixel với ngựa/hổ (~0,726): voi `h` 107.4, sói `h` 117.6; `toc` 0.50, `sc` 0.822, `offsetX` -0.05 (lấy theo ngựa, người dùng chưa chốt), `domMin` 30, `dau` 0. Ranh bụi/dấu chân `split`: voi 0.477, sói 0.36 (đo từ khoảng trống cột trong hàng 3). Phím M / nút Cưỡi: ngựa -> hổ -> voi -> sói -> xuống. Console: `__g.mount('voi-thuong')`, `__g.mount('soi-tuyet-thuong')`. ĐÃ ĐẨY, đang test Playwright, CHỜ NGƯỜI DÙNG DUYỆT.

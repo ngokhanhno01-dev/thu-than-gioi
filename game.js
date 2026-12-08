@@ -2905,12 +2905,14 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường =====
+  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
     { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
+    { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 107.4, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.477, dau: 0, domMin: 30 },
+    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 117.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.36, dau: 0, domMin: 30 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
