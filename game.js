@@ -2905,19 +2905,11 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường, Tê giác thường, Gấu thường, Ankylo thường, Bronto thường, Trike thường =====
+  // ===== THÚ CƯỠI: Ngựa thường (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } }, step: 38, soloEdge: true, haloMin: 235, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
-    { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
-    { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
-    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
-    { id: 'te-giac-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/te-giac-thuong.jpg', h: 98.2, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.46, dau: 1, domMin: 30 },
-    { id: 'gau-thuong', ten: 'Gấu thường', toc: 0.50, file: 'thu-cuoi/gau-thuong.jpg', h: 107.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 0, domMin: 30 },
-    { id: 'ankylo-thuong', ten: 'Ankylo thường', toc: 0.50, file: 'thu-cuoi/ankylo-thuong.jpg', h: 100.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.47, dau: 3, domMin: 30 },
-    { id: 'bronto-thuong', ten: 'Bronto thường', toc: 0.50, file: 'thu-cuoi/bronto-thuong.jpg', h: 121.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.505, dau: 4, domMin: 30 },
-    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.jpg', h: 104.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.47, dau: 3, domMin: 30 },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2993,13 +2985,26 @@
   // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
   const MOUNT_HALO_PASS = 4, MOUNT_HALO_MIN = 150;                // gọt vòng sáng: tối đa 4 lượt; điểm mép sáng (kênh thấp nhất >= 150) hoặc xám nhạt ít màu coi là loang trắng
   const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
-  function outlineCell(canvas, x0, y0, x1, y1, domMin = 0, haloMin = 0) {   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền; haloMin > 0: chế độ nhẹ cho thú lông sáng (chỉ gọt điểm mép gần trắng, không gọt xám nhạt)
+  function outlineCell(canvas, x0, y0, x1, y1, domMin = 0, haloMin = 0, puffMax = 0) {   // puffMax > 0: cụm rời nhỏ hơn số px này (khói thở) KHÔNG bị gọt vòng sáng   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền; haloMin > 0: chế độ nhẹ cho thú lông sáng (chỉ gọt điểm mép gần trắng, không gọt xám nhạt)
     const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
     const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
+    const prot = new Uint8Array(w * h);
+    if (puffMax) {                                                // đánh dấu các cụm rời nhỏ (khói) để khỏi gọt
+      const seen = new Uint8Array(w * h);
+      for (let s0 = 0; s0 < w * h; s0++) {
+        if (seen[s0] || p[s0 * 4 + 3] < 128) continue;
+        const q = [s0]; seen[s0] = 1;
+        for (let n = 0; n < q.length; n++) {
+          const i = q[n], x = i % w, y = (i / w) | 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) { const j = yy * w + xx; if (!seen[j] && p[j * 4 + 3] >= 128) { seen[j] = 1; q.push(j); } }
+        }
+        if (q.length < puffMax) for (const i of q) prot[i] = 1;
+      }
+    }
     for (let pass = 0; pass < MOUNT_HALO_PASS; pass++) {          // gọt vòng sáng (loang trắng JPG) sát mép: điểm mép quá sáng thì bỏ, lặp vài lượt cho hết bề dày vòng
       const kill = [];
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = y * w + x, a = i * 4; if (p[a + 3] < 128) continue;
+        const i = y * w + x, a = i * 4; if (p[a + 3] < 128 || prot[i]) continue;
         const edge = !x || !y || x === w - 1 || y === h - 1 || p[(i - 1) * 4 + 3] < 128 || p[(i + 1) * 4 + 3] < 128 || p[(i - w) * 4 + 3] < 128 || p[(i + w) * 4 + 3] < 128;
         if (edge) { const mn = Math.min(p[a], p[a + 1], p[a + 2]), mx = Math.max(p[a], p[a + 1], p[a + 2]); if (haloMin ? mn >= haloMin : (mn >= MOUNT_HALO_MIN || (mn >= 85 && mx - mn <= 45))) kill.push(a + 3); }   // quá sáng, hoặc xám nhạt ít màu
       }
@@ -3040,7 +3045,7 @@
       if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, ex(ten, col)[0], Math.round(r * ch), ex(ten, col)[1], Math.round((r + 1) * ch)));
     });
     grid.hang.forEach((ten, r) => {                           // viền đen cho hàng đứng + chạy (không viền hàng bụi); vẽ trước khi đo thân
-      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, ex(ten, col)[0], Math.round(r * ch), ex(ten, col)[1], Math.round((r + 1) * ch), grid.domMin, grid.haloMin);
+      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, ex(ten, col)[0], Math.round(r * ch), ex(ten, col)[1], Math.round((r + 1) * ch), grid.domMin, grid.haloMin, grid.puffMax);
     });
     const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
@@ -3064,7 +3069,7 @@
     if (!m) {
       m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
       const d = MOUNT_BY_ID[id];
-      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin, haloMin: d.haloMin, soloEdge: d.soloEdge }))
+      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin, haloMin: d.haloMin, soloEdge: d.soloEdge, puffMax: d.puffMax }))
         .then(({ img, meta }) => { m.img = img; m.meta = meta; m.st = 'ok'; })
         .catch(e => { m.st = 'err'; console.error(e); });
     }

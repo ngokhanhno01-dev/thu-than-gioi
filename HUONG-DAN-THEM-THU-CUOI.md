@@ -1,46 +1,61 @@
-# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (làm nhanh theo mẫu ngựa/hổ/voi/sói) - viết 09/12/2026
+# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là ngựa thường) - viết lại 09/12/2026
 
-Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây, khoảng 10-15 phút, không cần viết code mới.
+Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây (khoảng 10-15 phút, gần như không cần viết code).
 Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `THEM-THU.md`) xem `CLAUDE.md`, `BAN_GIAO.md`, `THEM-THU.md`.
 
-## ✅ Dấu chân (đã sửa 09/12/2026)
-Hình gốc dấu chân hổ/voi/sói/tê giác/gấu có ngón quay sang phải (đúng chiều chạy) nên KHÔNG lật; chỉ dấu móng ngựa cần lật (`dauLat: true` trong `MOUNTS`). Thú mới: nhìn hàng 3, ngón quay sang phải thì không thêm `dauLat`; ngược lại thì thêm. Dò bằng `window.__g.prints` (`?dbg`).
+**Hiện trong game chỉ có 1 thú cưỡi: Ngựa thường (`ngua-thuong`) theo KIỂU MỚI.** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
 
-## 1. Ảnh đầu vào (người dùng gửi)
-Sprite sheet nền trắng, **3 hàng x 5 cột**: hàng 1 đứng (thở/idle), hàng 2 chạy, hàng 3 bụi + dấu chân. Thú quay mặt sang phải. Có **chấm tròn xanh lá trên yên** ở mỗi khung hàng 1 và 2 = điểm ngồi (game tự đọc, xem `findSeatAnchors`). Khổ cũ 1279x768, bản vẽ lại có thể khổ khác (vd 1344x756): luôn đo lại, đừng copy số của thú trước.
-Lưu `assets/thu-cuoi/<id>.jpg` (id kiểu `voi-thuong`, `soi-tuyet-thuong`). Ảnh người dùng gửi ở `/mnt/user-data/uploads/`, chép nguyên file, KHÔNG nén lại. Game nạp thẳng, tự xoá nền trắng trên canvas (`keyWhite`), không qua `tools/xu_ly_thu.py`.
+## 1. Ảnh đầu vào (kiểu mới)
+Sprite sheet nền trắng, vuông ~1254x1254 (PNG), **4 cột x 4 hàng**, thú quay mặt sang phải:
+1. Hàng 1 `dung`: đứng/idle (4 khung; có thể có hiệu ứng nhỏ như dấu `!`, vạch rung).
+2. Hàng 2 `chay`: chạy (4 khung; có thể có khói thở ở mũi).
+3. Hàng 3 `bui`: bụi chạy, 4 khung, nằm trọn trong khung (to cỡ thân thú).
+4. Hàng 4 `dau`: MỘT dấu chân/móng ở mỗi khung, 4 mức từ nguyên vẹn tới vỡ dần (game đổi khung theo tuổi dấu).
+**Chấm tròn xanh lá** (vòng rỗng) trên yên ở mỗi khung hàng 1 và 2 = điểm ngồi (game tự đọc, `findSeatAnchors`); thiếu/lệch chấm thì người nhảy: nhờ người dùng vẽ lại.
+Lưu `assets/thu-cuoi/<id>.png` (id kiểu `ngua-thuong`). Ảnh người dùng gửi ở `/mnt/user-data/uploads/`, chép nguyên file, KHÔNG nén lại. Game nạp thẳng, tự xoá nền trắng trên canvas (`keyWhite`), không qua `tools/xu_ly_thu.py`.
+Ảnh kiểu mới nặng (ngựa 1,27 MB PNG): nếu làm cả bộ nên đổi sang WebP/JPG chất lượng cao (cần sửa nạp ảnh + test lại), hỏi người dùng.
+Nếu người dùng gửi ảnh KHÁC bố cục (vd 3 hàng x 5 cột kiểu cũ, hàng bụi chung dấu chân): hỏi lại / báo là kiểu cũ đã bỏ. Code cũ vẫn còn (nhánh `split`/`dau` số khi sheet không có hàng `dau`) nhưng không còn thú nào dùng, chưa kiểm lại.
+Sheet có vạch kẻ xám giữa các khung: tô trắng đúng dòng vạch trước khi chép vào repo (bài học từ ankylo; dò theo CHIỀU DÀI vạch, đừng dò theo độ tối vì thân thú cũng tối: từng xoá nhầm cả thân).
 
 ## 2. Các bước
-1. Clone nhánh `the-gioi-mo` bằng git + token (xem `BAN_GIAO.md`). Chép ảnh vào `assets/thu-cuoi/`.
-2. Đo: `python3 tools/do_thu_cuoi.py assets/thu-cuoi/<id>.jpg` -> in `h` gợi ý + khoảng cột hàng bụi và lưu `/tmp/<id>-bui.png` (hàng 3 có vạch split thử). **Mở ảnh đó xem bằng mắt** để chọn `split`: bụi nằm bên trái vạch, dấu chân bên phải vạch. Bụi và dấu chân hay chồng nhau theo chiều ngang nên số đo không đủ.
-3. Thêm 1 dòng vào mảng `MOUNTS` (`game.js`, tìm `const MOUNTS`) và 1 mục trong `assets/thu-cuoi/thu-cuoi-chinh.json` (mục "ngua-thuong" làm mẫu: `sc` 0.822, `offsetX` -0.05). Cập nhật chú thích đầu khối `// ===== THÚ CƯỠI: ... =====`.
+1. Clone nhánh `the-gioi-mo` bằng git + token. Chép ảnh vào `assets/thu-cuoi/`.
+2. Đo: `python3 tools/do_thu_cuoi.py assets/thu-cuoi/<id>.png` -> in `h` gợi ý (giữ cùng bề ngang thế giới với ngựa), khung thiếu chấm xanh, và cảnh báo **hình tràn qua biên cột** (khói, đuôi...) để đặt `edges`.
+3. Thêm 1 dòng vào mảng `MOUNTS` (`game.js`, tìm `const MOUNTS`) theo dòng ngựa, và 1 mục trong `assets/thu-cuoi/thu-cuoi-chinh.json` (`sc` 0.822, `offsetX` 0.02 theo ngựa). Cập nhật chú thích đầu khối `// ===== THÚ CƯỠI: ... =====`.
 4. `node --check game.js`, ghi `THEM-THU.md` (mục 3 + 1 dòng ghi chú có ngày), commit 1 lần, đẩy.
-5. Test: `python3 tools/test_thu_cuoi.py <id> ...` (tự bật máy chủ, chụp ảnh vào `/tmp`). Xem ảnh bằng `view`: người ngồi đúng yên, viền đen liền nét, không lỗ trong thân, bụi/dấu chân hợp lý, phím M quay đủ vòng, 0 lỗi console. Sai thì chỉnh, đẩy lại.
-6. Báo người dùng (ngắn): đã làm gì, bảng thông số, cái gì họ cần xem trong game (cỡ, tốc độ, vị trí ngồi, dấu chân), chưa thử điện thoại thật; nhắc họ thu hồi token.
+5. Test: `python3 tools/test_thu_cuoi.py <id>` (tự bật máy chủ, chụp ảnh vào `/tmp`; xem bằng `view`) + xuất hàng đứng/chạy SAU xử lý lên nền màu tối để soi viền, khói (xem mục 4). Người ngồi đúng yên, viền đen liền nét không còn vòng sáng, khói/bụi/dấu hợp lý, phím M quay đủ vòng, 0 lỗi console.
+6. Báo người dùng (ngắn): đã làm gì, bảng thông số, cái cần xem trong game (cỡ, tốc độ, ngồi, bụi, dấu móng), chưa thử điện thoại thật; nhắc họ thu hồi token.
 
-## 3. Dòng khai báo trong `MOUNTS` (ý nghĩa từng khoá)
+## 3. Dòng khai báo trong `MOUNTS` (ý nghĩa từng khoá), mẫu ngựa
 ```
-{ id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1,
-  grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
+{ id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6,
+  grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } },
+  step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },
 ```
 | Khoá | Ý nghĩa | Cách chọn |
 |---|---|---|
-| `toc` | cộng thêm vào tốc độ chạy (0.50 = +50%) | lấy theo ngựa, người dùng chưa chốt |
-| `h` | chiều cao thân thú lúc đứng, px thế giới | **cùng tỉ lệ pixel với ngựa/hổ: ~0,726 x chiều cao thân trong ảnh** (ngựa 109.6, hổ 96, voi 111.1, sói 107.3). Đuôi dựng cao làm số đo lệch, chỉnh theo mắt |
-| `grid.hang` | thứ tự hàng ảnh | luôn `['dung','chay','bui']` |
-| `split` | ranh bụi / dấu chân theo bề ngang khung (0..1). Mặc định `PRINT_SPLIT` 0.445 | xem ảnh vạch: ngựa 0.445, hổ 0.41, voi 0.44, sói 0.50 |
-| `dau` | khung (cột) của hàng bụi dùng làm dấu chân in xuống đất | chọn khung dấu chân sạch, ít mẩu bụi lẫn (voi 0, sói 1, hổ 3) |
-| `domMin` | xoá đốm rời nhỏ hơn số px này trước khi viền (mẩu râu còn sót) | 30 |
-| `haloMin` | (tuỳ chọn) chế độ gọt vòng sáng nhẹ: chỉ bỏ điểm mép gần trắng, không gọt xám nhạt | **thú lông trắng/xanh nhạt: 235** (sói) |
-| `soloEdge` | (tuỳ chọn) `keyWhite` chỉ xoá nền NỐI VỚI MÉP ảnh, không xoá mảng trắng bị bao kín | **thú lông trắng: `true`** (sói) |
-`sc` (cỡ người ngồi) và `offsetX` (nhích người dọc thân thú) nằm trong `thu-cuoi-chinh.json`, không nằm trong `MOUNTS`.
+| `toc` | cộng thêm vào tốc độ chạy (0.50 = +50%) | theo ngựa, người dùng chưa chốt |
+| `h` | chiều cao thân thú lúc đứng, px thế giới | chạy `do_thu_cuoi.py` (giữ cùng bề ngang thế giới ~139 px); ngựa mới 109.6 |
+| `grid.cot/hang` | số cột, thứ tự hàng | kiểu mới: `cot: 4`, `['dung','chay','bui','dau']` |
+| `grid.edges` | (tuỳ chọn) dời biên cột của một hàng khi hình tràn sang ô bên cạnh, vd `chay: [0,314,627,960,1254]`; tâm ô danh nghĩa giữ nguyên nên thân thú không xê dịch | đặt biên vào khe trống giữa 2 hình (tool cảnh báo) |
+| `step` | px thế giới đi được mỗi khung chạy (mặc định 28; **càng lớn chạy khung càng chậm**) | ngựa 38 (28 bị người dùng báo quá nhanh) |
+| `soloEdge` | `keyWhite` chỉ xoá nền NỐI VỚI MÉP ảnh | **bật** khi có phần trắng bị bao kín cần giữ (khói thở, lông trắng) |
+| `puffMax` | cụm rời nhỏ hơn số px này (khói) KHÔNG bị gọt vòng sáng | 6000 cho ngựa; dùng cùng `soloEdge` |
+| `haloMin` | (tuỳ chọn) gọt vòng sáng chế độ nhẹ, chỉ bỏ điểm gần trắng | chỉ khi thân thú trắng/xanh nhạt. **Đừng bật cho thú thường**: vòng sáng xám nhạt còn lại, viền đen chồng lên viền sáng (lỗi đã gặp ở ngựa mới) |
+| `domMin` | xoá đốm rời nhỏ hơn số px này trước khi viền | thêm (30) khi sót mẩu râu rời; ngựa không cần |
+| `split` | bề rộng phần bụi được vẽ (0..1 theo khung) | kiểu mới: 1 (cả khung) |
+| `buiK` / `buiX` | thu nhỏ bụi quanh chân (ngựa 0.55) / lùi bụi ra sau theo bề ngang ô (ngựa -0.30) | ước lượng, chỉnh theo mắt trong game |
+| `dauK` | thu nhỏ dấu móng (ngựa 0.45) | chỉnh theo mắt |
+| `dauRot` | xoay thêm dấu móng (radian, mặc định `Math.PI / 2`) | dấu bị ngược/ngang thì thử `-1.5708` hoặc `0` |
+`sc` (cỡ người ngồi) và `offsetX` (nhích người dọc thân thú, + = về phía đầu) nằm trong `thu-cuoi-chinh.json`.
 
 ## 4. BÀI HỌC ĐÃ TRẢ GIÁ (đừng lặp lại)
-- **Thú lông trắng bị thủng mõm/ngực/tai:** mặc định, bước gọt vòng sáng (`MOUNT_HALO_*`) và `keyWhite` (xoá mảng trắng bị bao kín từ `WHITE_HOLE` = 60 px) coi lông trắng là nền. Dùng `haloMin: 235` + `soloEdge: true`. Thú màu sẫm (ngựa nâu, voi nâu, hổ) không cần.
-- **Ảnh bản vẽ lại khổ khác:** `split`/`dau` cũ sai. Đo lại, nhìn ảnh vạch.
-- **Bụi trải giữa khung (sói):** bụi và dấu chân chồng nhau theo x, đuôi bụi bị cắt mất một chút ở `split`: chấp nhận được, chỉ cần chọn `dau` là khung ít mẩu bụi lẫn.
-- **Máy chủ `http.server` chạy nền bị tắt giữa các lệnh bash:** `tools/test_thu_cuoi.py` tự bật/tắt máy chủ, dùng script đó.
-- **Chụp thử cần Chromium của Playwright:** `python3 -m playwright install chromium` nếu chưa có (đã có sẵn trong phiên trước).
-- **Không ghi token vào file/commit.** Clone bằng URL chứa token thì sau đó đặt lại `git remote set-url origin https://github.com/ngokhanhno01-dev/thu-than-gioi.git`.
-- Điểm ngồi lấy từ chấm xanh: nếu chấm xanh lệch/thiếu ở vài khung thì người ngồi nhảy; yêu cầu người dùng vẽ lại ảnh thay vì chỉnh code.
+- **Viền đen chồng lên viền sáng/trắng:** ảnh gốc có vòng sáng loang quanh mép; `outlineCell` mặc định gọt vòng đó (`MOUNT_HALO_*`) rồi mới vẽ viền đen. Đừng bật `haloMin` cho thú màu sẫm. Khói/đốm rời cần giữ thì dùng `puffMax`, không tắt gọt vòng sáng cả khung.
+- **Khói thở (trắng, bao kín) bị mất:** `keyWhite` coi mảng trắng bị bao kín ≥ 60 px là lỗ nền. Bật `soloEdge: true`.
+- **Hình tràn qua biên cột** (khói của khung này nằm sang ô khung bên cạnh): bị cắt + mẩu thừa sang khung sau. Dùng `grid.edges`.
+- **Chạy quá nhanh:** chỉnh `step` riêng từng thú, không sửa `MOUNT_STEP_PX` chung.
+- **Kiểm viền/khói chính xác:** trong Playwright, lấy `window.__g.mountSheet(id).img` (canvas sau xử lý), vẽ lên nền màu tối rồi lưu PNG và xem phóng 2x. Ảnh chụp game ở zoom nhỏ không thấy rõ. `window.__g.prints` cho biết đã in dấu chưa (dấu chỉ sống 1,6 giây).
+- **`hn` (cao thân) đo từ cả hàng đứng**, gồm cả hiệu ứng nhỏ (dấu `!`) nên có thể lệch vài %; chỉnh `h` theo mắt.
+- **Thú lông trắng/xanh nhạt:** dùng `haloMin: 235` + `soloEdge: true`, kiểm không thủng mõm/ngực.
+- **Máy chủ `http.server` chạy nền bị tắt giữa các lệnh bash:** `tools/test_thu_cuoi.py` tự bật/tắt máy chủ, dùng script đó. Chụp thử cần `python3 -m playwright install chromium` nếu chưa có.
+- **Không ghi token vào file/commit.** Clone/đẩy bằng URL chứa token xong thì đặt lại `git remote set-url origin https://github.com/ngokhanhno01-dev/thu-than-gioi.git`.
 - Thêm thú xong, phím `M` / nút Cưỡi tự xoay theo thứ tự trong `MOUNTS`, không cần sửa gì thêm. Console `?dbg`: `window.__g.mount('<id>')`, `mount(null)`.

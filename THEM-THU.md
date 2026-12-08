@@ -26,7 +26,7 @@ Cấu trúc sheet: nghiêng 3/4, mặt sang phải, 6 cột, nền xám `#808080
 - Thú vùng thường (`_4x6`): hàng 1 chạy, hàng 2 đánh thường, hàng 3 dùng kỹ năng, hàng 4 VFX kỹ năng.
 - Boss (`_5x6`): hàng 1 chạy, hàng 2 đánh 1, hàng 3 đánh 2, hàng 4 dùng kỹ năng, hàng 5 VFX kỹ năng.
 
-**Thú cưỡi:** Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường (mục 3).
+**Thú cưỡi:** Ngựa thường kiểu mới (mục 3).
 
 **Thú vùng** (`assets/thu-vung/<vùng>/`, theo thứ tự trong `THIET_KE_THU.md`):
 | Vùng | Thú thường | Boss (theo thứ tự id tế đàn nhỏ -> lớn) |
@@ -52,7 +52,7 @@ Tạo `tools/xu_ly_thu.py` (chạy ở gốc repo): đọc ảnh gốc, ghi ản
 - `thanlan.png` hàng 3 (Ẩn Mình Trong Cát) có khung thằn lằn mờ trong suốt: giữ độ mờ, đừng tách sạch.
 - `boss-mangxa.png` có vệt hồng nhạt phía trên khung 1 và 3 hàng 1: làm sạch.
 
-## 3. PHẦN A - THÚ CƯỠI (CÁCH THÊM NHANH: xem `HUONG-DAN-THEM-THU-CUOI.md`; dấu chân hổ/voi/sói đã sửa 09/12/2026): Ngựa thường (`ngua-thuong`), Hổ thường (`ho-thuong`), Voi thường (`voi-thuong`), Sói tuyết thường (`soi-tuyet-thuong`), Tê giác thường (`te-giac-thuong`), Gấu thường (`gau-thuong`), Ankylo thường, Bronto thường, Trike thường
+## 3. PHẦN A - THÚ CƯỠI (CÁCH THÊM: xem `HUONG-DAN-THEM-THU-CUOI.md`, kiểu mới 4x4). Hiện chỉ có Ngựa thường (`ngua-thuong`); 8 thú cưỡi kiểu cũ đã xoá 09/12/2026 theo yêu cầu người dùng
 Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh game, khai báo, code riêng). Đừng thêm lại nếu người dùng không bảo.
 - Ảnh `assets/thu-cuoi/ngua-thuong.jpg` (3 hàng x 5 cột: đứng / chạy / bụi + dấu chân), chấm xanh trên yên = điểm ngồi. Chỉnh cỡ người: `assets/thu-cuoi/thu-cuoi-chinh.json`.
 - Nút Cưỡi / phím `M` lên, xuống. Console `?dbg`: `window.__g.mount('ngua-thuong')`, `mount(null)`.
@@ -192,3 +192,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (09/12/2026) THAY sprite sheet ngựa thường bằng bản thử mới `assets/thu-cuoi/ngua-thuong.png` (1254x1254, **4 cột x 4 hàng**: đứng / chạy / bụi cả khung / dấu móng 4 mức mờ dần; ảnh `.jpg` cũ đã xoá, còn trong git). Code hỗ trợ thêm: hàng `dau` riêng (`stampPrint`/`drawPrints` chọn khung theo tuổi dấu, in nguyên khung, xoay theo hướng chạy + `dauRot`), `buiK` (thu nhỏ bụi) + `buiX` (lùi bụi ra sau) trong `MOUNTS`. Ngựa: `h` 109.6 (đo giữ cùng bề ngang), `buiK` 0.55, `buiX` -0.30, `dauK` 0.45 (các số này ước lượng, CHƯA TEST, chờ người dùng chỉnh). Khung đứng có dấu `!` và vạch rung ở khung 2, 4 (đúng ảnh gốc). Thú khác không đổi.
 - (09/12/2026) Chỉnh ngựa sheet mới theo người dùng: (1) khói thở khung chạy 3 tràn sang ô 4 nên bị cắt: thêm `grid.edges` (dời biên cột theo hàng, tâm ô danh nghĩa giữ nguyên) = `chay: [0,314,627,960,1254]`; (2) chạy quá nhanh: thêm `step` riêng cho từng thú (px đi được mỗi khung, mặc định `MOUNT_STEP_PX` 28), ngựa `step: 38`; (3) người ngồi tiến về phía đầu: `offsetX` ngựa -0.05 -> 0.02. ĐÃ ĐẨY, chờ người dùng duyệt.
 - (09/12/2026) Sửa khói thở ở mũi ngựa (hàng chạy khung 3, 4) bị mất: khói trắng bị `keyWhite` coi là lỗ nền bao kín. Ngựa bật `soloEdge: true` + `haloMin: 235` (như sói). Đã xuất hàng chạy sau xử lý để kiểm: khung 3 khói đủ; khung 4 khói rất nhạt chỉ còn viền vòng (khá mờ, chấp nhận). Khung `grid.edges` vẫn giữ. ĐÃ ĐẨY, chờ người dùng duyệt.
+- (09/12/2026) Người dùng chọn GIỮ KIỂU MỚI cho thú cưỡi và bảo xoá 8 con kiểu cũ: đã xoá hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike (khai báo `MOUNTS`, mục `thu-cuoi-chinh.json`, ảnh `.jpg`). Các ghi chú cũ về chúng ở trên chỉ còn giá trị lịch sử. Sửa viền ngựa: bỏ `haloMin: 235` (làm sót vòng sáng, viền đen chồng lên viền sáng), thêm `puffMax: 6000` (bảo vệ khói thở rời khỏi bước gọt vòng sáng). Đã soi ảnh sau xử lý: viền liền, khói khung 3 còn trắng; khung 4 chỉ còn vòng viền mờ. Viết lại `HUONG-DAN-THEM-THU-CUOI.md` cho kiểu mới, viết lại `tools/do_thu_cuoi.py` cho bố cục 4x4 (báo hình tràn biên cột). ĐÃ ĐẨY, chờ người dùng duyệt trong game.

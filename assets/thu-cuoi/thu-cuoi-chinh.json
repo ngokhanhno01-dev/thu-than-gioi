@@ -3,37 +3,5 @@
  "ngua-thuong": {
   "sc": 0.822,
   "offsetX": 0.02
- },
- "ho-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "voi-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "soi-tuyet-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "te-giac-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "gau-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "ankylo-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "bronto-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
- },
- "trike-thuong": {
-  "sc": 0.822,
-  "offsetX": -0.05
  }
 }

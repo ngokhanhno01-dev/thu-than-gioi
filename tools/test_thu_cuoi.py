@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test thú cưỡi bằng Playwright (python). Chạy ở gốc repo:
-   python3 tools/test_thu_cuoi.py voi-thuong soi-tuyet-thuong
+   python3 tools/test_thu_cuoi.py ngua-thuong
 Tự bật http.server cổng 8123 (nếu máy chủ cũ bị tắt giữa các lệnh bash, chạy luôn script này là xong).
 Chụp /tmp/<id>-dung.png, -chay-p.png (chạy phải), -chay-t.png (chạy trái), -zoom.png (phóng 2x khung chạy);
 in thứ tự phím M và lỗi console. Xem ảnh bằng công cụ view."""

@@ -1,41 +1,36 @@
 #!/usr/bin/env python3
-"""Đo thông số cho thú cưỡi mới từ sprite sheet (3 hàng x 5 cột: đứng / chạy / bụi+dấu chân).
-Chạy ở gốc repo:  python3 tools/do_thu_cuoi.py assets/thu-cuoi/<ten>.jpg
-In ra: khổ ảnh, cỡ h gợi ý (cùng tỉ lệ pixel với ngựa), khoảng trống cột hàng bụi (để chọn split),
-và lưu <ten>-bui.png (hàng 3 có vạch split thử 0.30..0.55) vào /tmp để XEM BẰNG MẮT trước khi chốt.
-Số đo chỉ là gợi ý: bụi và dấu chân hay chồng nhau theo chiều ngang, luôn nhìn ảnh vạch."""
+"""Đo thông số cho thú cưỡi mới từ sprite sheet KIỂU MỚI (4 cột x 4 hàng: đứng / chạy / bụi / dấu móng).
+Chạy ở gốc repo:  python3 tools/do_thu_cuoi.py assets/thu-cuoi/<ten>.png [cot] [hang]   (mặc định 4 x 4)
+In ra: khổ ảnh, h gợi ý (giữ cùng bề ngang thế giới với ngựa mới), khung nào có chấm xanh yên,
+và các khung hàng đứng/chạy có hình TRÀN qua biên cột (khói, đuôi...) kèm biên `edges` gợi ý.
+Số đo chỉ là gợi ý, luôn xem ảnh bằng mắt."""
 import sys, os
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
-RATIO = 0.726   # thế giới / pixel: ngựa 109.6/150.8, hổ 96/132.4 (cùng tỉ lệ pixel)
-path = sys.argv[1]
+path = sys.argv[1]; cot = int(sys.argv[2]) if len(sys.argv) > 2 else 4; hang = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 im = Image.open(path).convert('RGB'); W, H = im.size
-a = np.array(im).astype(int); cw, ch = W / 5, H / 3
-print(f'{os.path.basename(path)}: {W}x{H}, khung {cw:.1f}x{ch:.1f}', '(chuẩn cũ 1279x768)' if (W, H) == (1279, 768) else '(KHỔ KHÁC bản cũ: bắt buộc đo lại split)')
+a = np.array(im).astype(int); cw, ch = W / cot, H / hang
+print(f'{os.path.basename(path)}: {W}x{H}, khung {cw:.1f}x{ch:.1f}, {cot} cột x {hang} hàng')
 
+def green(cell): return (cell[:, :, 1] > 170) & (cell[:, :, 1] > cell[:, :, 0] + 40) & (cell[:, :, 1] > cell[:, :, 2] + 40)
 hs, ws = [], []
-for c in range(5):
-    cell = a[0:int(ch), int(c*cw):int((c+1)*cw)]
-    green = (cell[:, :, 1] > 170) & (cell[:, :, 1] > cell[:, :, 0] + 40) & (cell[:, :, 1] > cell[:, :, 2] + 40)   # bỏ chấm xanh yên
-    ink = (cell.min(axis=2) < 200) & ~green
-    ys = np.where(ink.any(axis=1))[0]; xs = np.where(ink.any(axis=0))[0]
-    hs.append(ys[-1]-ys[0]+1); ws.append(xs[-1]-xs[0]+1)
-print(f'hàng đứng: cao TB {np.mean(hs):.1f}px, rộng TB {np.mean(ws):.1f}px  => h gợi ý = {np.mean(hs)*RATIO:.1f} (chỉnh theo cảm giác; đuôi dựng cao làm số đo lệch)')
-
-print('hàng bụi: các đoạn cột có mực (x trong khung):')
-for c in range(5):
-    cell = a[int(2*ch):int(3*ch), int(c*cw):int((c+1)*cw)]
-    occ = (cell.min(axis=2) < 225).any(axis=0); segs = []; s = None
-    for i, v in enumerate(occ):
-        if v and s is None: s = i
-        if not v and s is not None: segs.append((s, i-1)); s = None
-    if s is not None: segs.append((s, len(occ)-1))
-    print(f'  khung {c}: {segs}')
-
-row = im.crop((0, int(2*ch), W, int(3*ch))); d = ImageDraw.Draw(row)
-for c in range(5):
-    for sp, col in zip((0.30, 0.36, 0.40, 0.44, 0.50, 0.55), ('red', 'blue', 'green', 'orange', 'purple', 'black')):
-        d.line([(c*cw + sp*cw, 0), (c*cw + sp*cw, ch)], fill=col)
-out = '/tmp/' + os.path.splitext(os.path.basename(path))[0] + '-bui.png'
-row.save(out); print('vạch split thử: đỏ .30, xanh dương .36, xanh lá .40, cam .44, tím .50, đen .55 ->', out)
+for r, ten in enumerate(['đứng', 'chạy']):
+    for c in range(cot):
+        cell = a[int(r*ch):int((r+1)*ch), int(c*cw):int((c+1)*cw)]
+        g = green(cell); ink = (cell.min(axis=2) < 200) & ~g
+        ys = np.where(ink.any(axis=1))[0]; xs = np.where(ink.any(axis=0))[0]
+        if r == 0: hs.append(ys[-1]-ys[0]+1); ws.append(xs[-1]-xs[0]+1)
+        print(f'  {ten} khung {c}: chấm xanh {"CÓ" if g.sum() > 20 else "THIẾU"}, mực x {xs[0]}..{xs[-1]} / {int(cw)}')
+hn, w = np.mean(hs), np.mean(ws)
+print(f'hàng đứng: cao TB {hn:.1f}px, rộng TB {w:.1f}px => h gợi ý (giữ cùng bề ngang như ngựa) = {hn * 139.0 / w:.1f}  (ngựa mới: 109.6)')
+for r, ten in enumerate(['đứng', 'chạy']):
+    ink = (255 - a[int(r*ch):int((r+1)*ch)].min(axis=2) > 12).any(axis=0); segs = []; s0 = None
+    for x, v in enumerate(ink):
+        if v and s0 is None: s0 = x
+        if not v and s0 is not None: segs.append((s0, x-1)); s0 = None
+    if s0 is not None: segs.append((s0, W-1))
+    bien = [round(i*cw) for i in range(1, cot)]
+    for b in bien:
+        for (x0, x1) in segs:
+            if x0 < b <= x1: print(f'  ⚠ hàng {ten}: hình ({x0}..{x1}) TRÀN qua biên cột {b} => dời biên bằng grid.edges (đặt giữa khe trống)')
