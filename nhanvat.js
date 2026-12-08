@@ -137,9 +137,11 @@
     };
     if (p.zR === 0 && !p.khongTay) tay(false);
     if (p.zL === 0 && !p.khongTay) tay(true);
-    if (!o.sit) {
+    {
       const nhac = nhay >= 1 ? -1 : 0;                                   // nhún cao thì chân nhấc theo, không hở hông
-      for (const [part, h, ox, oy, r] of [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]])
+      // ngồi trên thú (nhìn ngang): chỉ thò ra 1 chân (chân gần camera) buông thẳng xuống hông thú, chân kia bị thân thú che
+      const dsChan = o.sit ? [[CHAN, KHOP.hongP, 0, 0, 0]] : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
+      for (const [part, h, ox, oy, r] of dsChan)
         dan(buf, part, dat(goc, h[0] - part.x, h[1] - part.y, h[0] + R(ox) + dx, h[1] + R(oy) + nhac, r * D2R), L_CHAN);
     }
     const day = THAN.y + THAN.h;

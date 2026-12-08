@@ -2972,7 +2972,7 @@
     if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
     ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
     ctx.restore();
-    if (rig) {                                                // người ngồi: chân ẩn, đáy thân hạ xuống yên (đáy thân cao hơn điểm vẽ 16 đơn vị rig)
+    if (rig) {                                                // người ngồi: thò 1 chân, đáy thân hạ xuống yên (đáy thân cao hơn điểm vẽ 16 đơn vị rig)
       const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
