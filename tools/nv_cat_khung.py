@@ -115,6 +115,9 @@ def main():
             if (k == i).any():
                 mau[i] = mau_k[k == i].mean(0)
 
+    # ĐỒNG BỘ MÀU DA với dáng Đứng (bo-phan.js: a, b, d, c theo độ sáng giảm dần); chỉ đổi màu, cụm điểm ảnh giữ nguyên
+    mau[2:6] = [[252, 232, 197], [234, 200, 160], [222, 182, 142], [209, 164, 122]]
+
     anh, meta = [], []
     OUT = 0  # chỉ số màu viền trong bảng màu
     for ten, a, b, c, m, neo in ds:
