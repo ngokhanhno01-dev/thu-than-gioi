@@ -307,13 +307,15 @@
         ve.quayHet = -e * PI * 2; ve.nang = lift;
         Object.assign(p, { aL: 45, aR: -45, lun: 2, nhay: 0 });
       }
+      // mặc giáp: giữ tay ở thế đứng để giáp luôn khớp, không lộ da (ảnh giáp đặt sẵn theo thế đứng)
+      if (this.eq.giap) { const c = tuTheDung(0); Object.assign(p, { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.tam.c, sx - OX * k, sy - OY * k, W * k, H * k);
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
+        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); if (p.nhay >= 1) ctx.translate(0, -1); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
         ctx.transform(...than);
         if (this.eq.giap) veMon(ctx, 'ao-' + this.eq.giap, TB_O.dung);
         if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);

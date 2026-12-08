@@ -140,7 +140,38 @@ def dau_mask(m):
     cx, cy = m[0] + 2, m[1] - 1.5
     return mat_na(lambda d: d.ellipse([*px(cx - 7.6, cy - 7.5), *px(cx + 7.6, cy + 6.6)], fill=255))
 
-def ve_ao(than, d, ao):
+# ---------- phủ kín da ----------
+def dau_that(nguoi, i):
+    """mặt nạ ĐÚNG hình đầu: đầu mọi dáng giống nhau => lấy đầu dáng số 4 rồi dời theo 2 mắt (dáng Đứng lấy theo chính nó)"""
+    if i == 14:
+        m = np.array(nguoi[14])[..., 3] > 128
+        m[round(AY - 11.4 * S):] = False
+        return m
+    goc = np.array(nguoi[4])[..., 3] > 128
+    goc[round(AY - 13.2 * S):] = False
+    a, b = mat(nguoi[4]), mat(nguoi[i])
+    m = ndimage.shift(goc.astype(float), ((b[1] - a[1]) * S, (b[0] - a[0]) * S), order=1) > 0.5
+    m = ndimage.binary_dilation(m, iterations=2)
+    m[round(AY + (b[1] + 3.6) * S):, round(AX + (b[0] + 5) * S):] = False    # góc dưới sau tai là vai, không phải đầu
+    return m
+
+def phu(than, vung, mau):
+    """tô chất liệu `mau` lên mọi pixel da trong `vung`, giữ đậm nhạt + nét đen của thân người"""
+    b = np.array(than).astype(float)
+    da = (b[..., 3] > 128) & (b[..., :3].max(2) > 70)
+    da = ndimage.binary_dilation(da, iterations=2) & (b[..., 3] > 60) & vung
+    W, H = mau.size
+    o = ruot(mau).convert('RGB')
+    o = o.crop((o.width // 5, o.height // 6, o.width * 4 // 5, o.height * 5 // 6))
+    k = 6 * S / o.width
+    o = np.array(o.resize((round(o.width * k), max(1, round(o.height * k))), Image.LANCZOS))
+    o = np.concatenate([o, o[:, ::-1]], 1)
+    o = np.concatenate([o, o[::-1]], 0)                                       # lát gương cho liền mạch
+    o = np.tile(o, (OH // o.shape[0] + 1, OW // o.shape[1] + 1, 1))[:OH, :OW].astype(float)
+    sang = np.clip(b[..., :3].mean(2) / 222.0, 0, 1)[..., None]
+    return Image.fromarray(np.dstack([o * sang, da * 255]).astype(np.uint8))
+
+def ve_ao(than, d, ao, dau, chan):
     W, H = ao.size
     giua = ruot(ao.crop((round(W * 0.19), 0, round(W * 0.81), H)))
     tay_t = ao.crop((0, 0, round(W * 0.22), round(H * 0.8)))
@@ -180,17 +211,21 @@ def ve_ao(than, d, ao):
         f = min(0.42, 2.0 / max(dai, 0.1))
         dat(lop, phan, 4.4 * S / phan.width, g, sx + (hx - sx) * f, sy + (hy - sy) * f)
     a = np.array(lop)
-    a[..., 3] = np.where(dau_mask(mat(than)), 0, a[..., 3])                    # đầu luôn che áo
-    return Image.fromarray(a)
+    a[..., 3] = np.where(dau, 0, a[..., 3])                                    # đầu luôn che áo
+    nen = phu(than, ~dau & ~chan, ao)                                          # lót kín tay + thân
+    nen.alpha_composite(Image.fromarray(a))
+    return nen
 
-def ve_quan(than, d, quan):
+def ve_quan(than, d, quan, dau, chan):
     W, H = quan.size
     hai = [cat(np.array(quan.crop((0, round(H * 0.08), round(W * 0.34), H)))),
            cat(np.array(quan.crop((round(W * 0.66), round(H * 0.08), W, H))))]
     lop = Image.new('RGBA', (OW, OH))
     for (x, y, goc), p in zip(d['chan'], hai):
-        dat(lop, p, 3.7 * S / p.width, goc, x, y)
-    return lop
+        dat(lop, p, 3.9 * S / p.width, goc, x, y)
+    nen = phu(than, chan & ~dau, quan)                                         # lót kín chân
+    nen.alpha_composite(lop)
+    return nen
 
 def do_mu(mu):
     """mép dưới chóp mũ (trán) + tâm lỗ mặt, tính theo px ảnh mũ"""
@@ -212,7 +247,7 @@ def do_mu(mu):
         tran.append(y)
     return cx, float(np.percentile(tran, 40)), phai - trai, len(khe)
 
-def ve_mu(than, d, mu):
+def ve_mu(than, d, mu, dau, chan):
     m = mat(than)
     cx, tran, rong, lo = do_mu(mu)
     lop = Image.new('RGBA', (OW, OH))
@@ -225,6 +260,16 @@ def main():
     os.makedirs(RA, exist_ok=True)
     nguoi = than_nguoi()
     assert len(nguoi) == len(DANG)
+    che = []
+    for i, d in enumerate(DANG):
+        day = max(p[1] for p in d['t'])
+        def ve_chan(dr, d=d):
+            for x, y, g in d['chan']:
+                dr.ellipse([*px(x - 2.6, y - 2.4), *px(x + 2.6, y + 2.4)], fill=255)
+        chan = mat_na(ve_chan)
+        chan[:round(AY + (day - 0.5) * S) if i not in (8, 9) else 0] = False  # dáng đá: chân giơ cao hơn đáy thân
+        chan[round(AY + min(day + 0.6, -2.5) * S):] = True
+        che.append((dau_that(nguoi, i), chan))
     ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
     quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
     mu = mu_cac()
@@ -233,7 +278,7 @@ def main():
         for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
             dai = Image.new('RGBA', (OW * len(DANG), OH))
             for i, (than, d) in enumerate(zip(nguoi, DANG)):
-                lop = ve(than, d, Image.fromarray(im))
+                lop = ve(than, d, Image.fromarray(im), *che[i])
                 dai.paste(lop, (OW * i, 0))
                 xem.setdefault(ten, {}).setdefault(i, []).append(lop)
             dai.save(RA + '%s-%s.webp' % (loai, ten), 'WEBP', quality=90, method=6)
