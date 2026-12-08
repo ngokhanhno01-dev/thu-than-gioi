@@ -381,6 +381,10 @@
       if (ve.nen) ctx.drawImage(this.tam.cn, sx - OX * k, sy - OY * k, W * k, H * k);               // lót màu giáp dưới ảnh giáp
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        if (ve.anChan) {                                                 // đang cưỡi: cắt cả ống quần / giáp bên chân đã ẩn (từ đáy thân trở xuống)
+          const hong = THAN.y + THAN.h;
+          ctx.beginPath(); ctx.rect(-OX, -OY, W, H); ctx.rect(ve.anChan === 'T' ? -OX : 0, hong, OX, H - OY - hong); ctx.clip('evenodd');
+        }
         if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); ctx.translate(Math.round(p.dx || 0), p.nhay >= 1 ? -1 : 0); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
         ctx.transform(...than);
         if (tayRoi) {

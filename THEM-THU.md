@@ -283,3 +283,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (08/12/2026, lần 3) Đổi chân ẩn sang `MOUNT_HIDE_LEG = 'T'` (người dùng báo ẩn nhầm chân); `MOUNT_SEAT_SINK` 8 -> 14 (thực tế ~ +5px ở sc 0.66). Chưa test trong game.
 - (08/12/2026, lần 4) Người ngồi lùi về phía đuôi: `offsetX` ngựa thường 0 -> -0.05 (~4px, tự đảo khi ngựa quay trái). Chưa test.
 - (08/12/2026, lần 5) `sc` ngựa thường 0.66 -> 0.60 (người nhỏ lại). Độ lún yên cũng co theo sc (~10.8px). Chưa test.
+- (08/12/2026, lần 6) Mặc giáp khi cưỡi vẫn thấy 2 chân (ảnh quần là lớp riêng): `nhanvat.js` cắt ảnh quần/áo bên chân bị ẩn (`anChan`) từ đáy thân trở xuống. Áp dụng cho mọi thú cưỡi. Chờ người dùng duyệt trong game.
