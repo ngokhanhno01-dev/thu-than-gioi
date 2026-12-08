@@ -282,3 +282,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Người ngồi không còn nhấp nhô thở khi ngựa đứng yên (`draw` thêm `dung: true`); khi chạy vẫn nhún theo bước ngựa (điểm neo mỗi khung).
 - (08/12/2026, lần 3) Đổi chân ẩn sang `MOUNT_HIDE_LEG = 'T'` (người dùng báo ẩn nhầm chân); `MOUNT_SEAT_SINK` 8 -> 14 (thực tế ~ +5px ở sc 0.66). Chưa test trong game.
 - (08/12/2026, lần 4) Người ngồi lùi về phía đuôi: `offsetX` ngựa thường 0 -> -0.05 (~4px, tự đảo khi ngựa quay trái). Chưa test.
+- (08/12/2026, lần 5) `sc` ngựa thường 0.66 -> 0.60 (người nhỏ lại). Độ lún yên cũng co theo sc (~10.8px). Chưa test.
