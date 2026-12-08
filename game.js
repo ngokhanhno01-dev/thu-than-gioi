@@ -2913,7 +2913,7 @@
   const MOUNT_DIR = 'thu-game/cuoi/';
   const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', loai: 'thuong', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 116, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },   // đang test, thế chỗ Parasaur
+    { id: 'ngua-thuong', ten: 'Ngựa thường', loai: 'thuong', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },   // đang test, thế chỗ Parasaur
     { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 89 },
     { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 83 },
     { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 91 },
