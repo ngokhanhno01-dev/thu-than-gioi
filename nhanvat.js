@@ -2,6 +2,7 @@
    DI CHUYỂN + ĐÁNH: dáng NGUYÊN cắt từ 2 dải ảnh mẫu (assets/nhan-vat/khung.js, tạo bằng tools/nv_cat_khung.py).
      KHÔNG xoay / co / ghép bộ phận (người dùng yêu cầu giữ nguyên vẹn từng bộ phận, không bóp méo).
    ĐỨNG, Lăn, Đỡ, Thương, Chết, ngồi thú: vẫn ghép 7 bộ phận (bo-phan.js) như trước.
+   TRANG BỊ: 10 bộ, assets/trang-bi/ (tools/nv_xuat_dung.js rồi tools/nv_trang_bi_khung.py).
    Hình gốc quay mặt sang TRÁI (tai bên phải); nhìn sang phải thì lật.
    Phải nạp bo-phan.js + khung.js TRƯỚC file này.
    game.js gọi: new NV.Rig(); rig.update(dt, inp); rig.draw(ctx, x, y, {sit}); rig.startRoll(dur);
@@ -109,14 +110,19 @@
     return dat(than, v[0] - part.x, v[1] - part.y, v[0] + dich, v[1] - Math.round(cao * 6), (a - (trai ? KHOP.nghiT : KHOP.nghiP)) * D2R);
   }
 
+  // biến đổi chung cả người (ngã khi chết, quay khi lăn)
+  function gocNguoi(o) {
+    if (o.quayHet) return nhan(doi(0, -(o.nang || 0)), quanh(0, -14, o.quayHet));
+    if (o.nga90) return nhan(doi(0, -Math.abs(Math.sin(o.nga90)) * 7), xoay(o.nga90));
+    return I;
+  }
+
   // ===== GHÉP 1 KHUNG VÀO LƯỚI =====
   // p = tư thế; o = { sit, quayHet (rad, xoay cả người quanh giữa), nang, nga90 (rad, ngã quanh chân) }
   function ghep(buf, p, o) {
     buf.fill(0); LOP.fill(0);
     const R = Math.round;
-    let goc = I;
-    if (o.nga90) goc = nhan(doi(0, -Math.abs(Math.sin(o.nga90)) * 7), xoay(o.nga90));
-    if (o.quayHet) goc = nhan(doi(0, -(o.nang || 0)), quanh(0, -14, o.quayHet));
+    const goc = gocNguoi(o);
     const dx = R(p.dx || 0), nhay = R(p.nhay || 0), len = R(p.lun || 0) - nhay;   // dịch của phần thân trên
     const than = nhan(goc, nhan(doi(dx, len), quanh(0, -4, (p.nga || 0) * D2R)));
     const khopVai = [KHOP.vaiT, KHOP.vaiP].map(v => diem(than, v[0], v[1]));
@@ -201,6 +207,23 @@
     }
   }
 
+  // ===== TRANG BỊ: ảnh đã đặt sẵn lên 15 dáng (tools/nv_trang_bi_khung.py), game chỉ vẽ đè =====
+  const BO_TB = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham'];
+  const TB_O = { w: 34, h: 41, ax: 17, ay: 36, dung: 14 };              // cỡ 1 ô (hạt), điểm đứng trong ô, số ô dáng Đứng
+  const tbKho = {};
+  function tbAnh(ten) {                                                 // nạp lười, chỉ món đang mặc
+    let a = tbKho[ten];
+    if (!a) { a = tbKho[ten] = new Image(); a.src = 'assets/trang-bi/' + ten + '.webp'; }
+    return a.complete && a.naturalWidth ? a : null;
+  }
+  // vẽ 1 món lên dáng số i; ctx đang ở đơn vị HẠT, gốc = điểm đứng, đã lật sẵn
+  function veMon(ctx, ten, i) {
+    const a = tbAnh(ten); if (!a) return;
+    const w = a.naturalWidth / 15;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, i * w, 0, w, a.naturalHeight, -TB_O.ax, -TB_O.ay, TB_O.w, TB_O.h);
+  }
+
   // Vẽ 1 dáng nguyên: (x, y) = điểm đứng, k = số px canvas cho 1 hạt nhân vật
   function veDang(ctx, d, x, y, k, o) {
     o = o || {};
@@ -213,6 +236,13 @@
     }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
+    const eq = o.eq;
+    if (eq) {
+      const i = K.dang.indexOf(d);
+      ctx.scale(k, k);
+      if (eq.giap) { veMon(ctx, 'quan-' + eq.giap, i); veMon(ctx, 'ao-' + eq.giap, i); }
+      if (eq.mu) veMon(ctx, 'mu-' + eq.mu, i);
+    }
     ctx.restore();
   }
 
@@ -225,7 +255,10 @@
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
       this.t = 0; this.mt = 0; this.mv = false; this.tam = new Tam(); this.socket = { x: 0, y: 0 };
     }
-    setGender() {} equipNext() {} equip() {} setTrangBi() {} equipList() { return []; }   // trang bị: chưa làm cho nhân vật mới
+    setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
+    equipList() { return BO_TB; }
+    equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ
+    equipNext(loai) { this.eq[loai] = BO_TB[BO_TB.indexOf(this.eq[loai]) + 1] || null; }
     startRoll(dur) { this.roll = { t: 0, dur }; }
     update(dt, inp) {
       this.t += dt; this.face = inp.face || 1; this.inp = inp;
@@ -251,7 +284,7 @@
         : this.mv && act !== 'death' && act !== 'hurt' && act !== 'guard' ? tuTheDi(this.khung) : null;
       if (dang) {
         this.pose.lift = 0;
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0 }); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq }); ctx.restore();
         this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
         return;
       }
@@ -278,6 +311,13 @@
       const than = this.tam.ve(p, ve);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.tam.c, sx - OX * k, sy - OY * k, W * k, H * k);
+      if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
+        ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
+        ctx.transform(...than);
+        if (this.eq.giap) veMon(ctx, 'ao-' + this.eq.giap, TB_O.dung);
+        if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);
+      }
       ctx.restore();
       const cam = diem(matTay(than, p, true), KHOP.tayCamT[0] - TAY_T.x, KHOP.tayCamT[1] - TAY_T.y);                  // ổ cắm vũ khí ở bàn tay trước (toạ độ thế giới)
       this.socket.x = x + (f > 0 ? -cam[0] : cam[0]) * hat; this.socket.y = y + cam[1] * hat;

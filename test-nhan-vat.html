@@ -39,6 +39,8 @@
     <button id="bLui">◀ khung</button>
     <button id="bToi">khung ▶</button>
     <button id="bLat">Đổi hướng</button>
+    <button id="bGiap">Giáp: không</button>
+    <button id="bMu">Mũ: không</button>
   </div>
   <h2>Chỉnh thông số</h2>
   <div id="thanh"></div>
@@ -55,17 +57,17 @@
 (function () {
   const C = NV.CFG, $ = id => document.getElementById(id);
   const CAT = { x: 4, y: 16, w: 64, h: 44 };                   // vùng lưới đem ra xem
-  const tam = new NV.Tam();
+  const rig = new NV.Rig(), eq = rig.eq;
   let lat = false, dung = false, tDi = 0, tDanh = 0, last = performance.now();
 
   function veVao(cv, d) {
     const g = cv.getContext('2d'), k = cv.width / 46;
     g.clearRect(0, 0, cv.width, cv.height);
-    NV.veDang(g, d, cv.width / 2, cv.height * 0.86, k, { lat });
+    NV.veDang(g, d, cv.width / 2, cv.height * 0.9, k, { lat, eq });
   }
   function veLon(cv, d) {
     const k = Math.max(1, Math.floor(cv.clientWidth * devicePixelRatio / 46));
-    if (cv.width !== 46 * k) { cv.width = 46 * k; cv.height = 40 * k; }
+    if (cv.width !== 46 * k) { cv.width = 46 * k; cv.height = 45 * k; }
     veVao(cv, d);
   }
 
@@ -74,7 +76,7 @@
     dai[id] = [];
     for (let f = 1; f <= 24; f++) {
       const o = document.createElement('div'); o.className = 'o';
-      const c = document.createElement('canvas'); c.width = 138; c.height = 120;
+      const c = document.createElement('canvas'); c.width = 138; c.height = 135;
       const s = document.createElement('span'); s.textContent = f;
       o.append(c, s); $(id).append(o); dai[id].push([c, fn, f]);
     }
@@ -96,6 +98,9 @@
     if (!dung) $('bDung').onclick();
     tDi = ((Math.floor(tDi * C.fps + 1e-6) + n + 24) % 24) / C.fps;
     tDanh = ((Math.floor(tDanh / C.danhGiay * 24 + 1e-6) + n + 24) % 24) / 24 * C.danhGiay;
+  };
+  for (const [id, loai, ten] of [['bGiap', 'giap', 'Giáp'], ['bMu', 'mu', 'Mũ']]) $(id).onclick = () => {
+    rig.equipNext(loai); $(id).textContent = ten + ': ' + (eq[loai] || 'không'); veDai(); setTimeout(veDai, 600);
   };
   $('bLui').onclick = () => buoc(-1);
   $('bToi').onclick = () => buoc(1);

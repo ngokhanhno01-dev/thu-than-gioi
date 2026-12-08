@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Cắt 10 mũ / áo / quần (assets/trang-bi-goc/) và đặt sẵn lên 15 dáng nhân vật
+-> assets/trang-bi/{ao,quan,mu}-<tên>.webp : dải 15 ô (6 Di, 8 Đánh, 1 Đứng), game chỉ việc vẽ đè.
+Chạy ở gốc repo: python3 tools/nv_trang_bi_khung.py [thư mục xem thử]
+Món KHÔNG bị kéo giãn: chỉ phóng đều + xoay. Vị trí khai ở bảng DANG (đơn vị HẠT, gốc = điểm đứng, y âm = lên)."""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+TEN = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham']
+GOC = 'assets/trang-bi-goc/'
+RA = 'assets/trang-bi/'
+
+# t = vùng thân; tay = (vai x, vai y, bàn tay x, bàn tay y, che_thân); chan = (x, y, độ nghiêng, chiều kim đồng hồ là dương)
+DANG = [
+ # ---- Di chuyển
+ dict(t=[(-5.5,-12),(2.5,-12.5),(4,-5),(-6,-4.2)], tay=[(-5.5,-11,-9.5,-7.5,0),(2.5,-11.5,9,-9.8,0)], chan=[(-3,-2,30),(1.5,-3,-30)]),
+ dict(t=[(-5.5,-12.5),(2,-13),(3.8,-6),(-6.8,-5.5)], tay=[(-5,-11.5,-5.2,-7,1),(1.5,-11.5,1.8,-7,1)], chan=[(-5.8,-2.4,35),(2.2,-2.6,-35)]),
+ dict(t=[(-5,-12.5),(1.5,-13),(2,-6),(-6,-5.8)], tay=[(0,-11.5,1.5,-8,1)], chan=[(-5,-2.6,5),(-2.2,-3.4,0)]),
+ dict(t=[(-5,-12),(3,-12.5),(4.2,-4.8),(-6,-4)], tay=[(-5.5,-10.5,-10.5,-7.5,0),(3,-11.8,10,-11.6,0)], chan=[(-4,-2,35),(3.8,-3,-70)]),
+ dict(t=[(-5.5,-12.5),(2,-13),(4,-6),(-6,-5.5)], tay=[(1.5,-11.5,5.5,-8,1)], chan=[(-3,-3,10),(-0.8,-2,0)]),
+ dict(t=[(-5.5,-12.5),(1.5,-12.5),(3.3,-6),(-7,-5.5)], tay=[(-2.2,-11.5,-6,-6.8,1)], chan=[(-6,-2.3,40),(3.5,-2.8,-40)]),
+ # ---- Đánh
+ dict(t=[(-8,-12.5),(0,-12),(-1,-4),(-10.5,-6)], tay=[(-8,-12,-12.5,-14.5,0),(0.5,-12,5,-14.8,0)], chan=[(-9.3,-2.8,20),(0.8,-2.5,-20)]),
+ dict(t=[(-7,-12.5),(0,-12.5),(1.5,-5.5),(-9,-5)], tay=[(-3,-11,-8,-6.3,1)], chan=[(-7,-2.4,25),(3.5,-3.8,-45)]),
+ dict(t=[(-6.5,-9.5),(0,-12.5),(4.2,-10.3),(-3.2,-4)], tay=[(-7.8,-10.5,-9.5,-5.5,0),(1.5,-13.3,6.5,-15,0)], chan=[(-3.2,-2,0),(6.3,-8,-70)]),
+ dict(t=[(-7.8,-8.8),(-1.3,-12),(3.2,-7.9),(-5.9,-4)], tay=[(-8,-11,-11,-6.8,0),(-0.2,-12.2,6,-11,0)], chan=[(-4.2,-2.2,10),(4.6,-4.8,-55)]),
+ dict(t=[(-8,-12.5),(0,-12.5),(1,-5.5),(-9,-5.5)], tay=[(-8.8,-11.8,-12,-9,0),(0,-11.8,3.8,-7.8,0)], chan=[(-6.8,-2.6,0),(1.5,-2.6,0)]),
+ dict(t=[(-7,-12.5),(0,-12.5),(1,-5.5),(-8.5,-5)], tay=[(-8,-12,-11,-13,0),(-0.5,-11.5,0.8,-6.5,1)], chan=[(-7.8,-2.4,15),(0.5,-2.4,-15)]),
+ dict(t=[(-7,-12.5),(0,-12.5),(0,-4.5),(-9.5,-6)], tay=[(-5,-11.2,-11.5,-12,1)], chan=[(-8.8,-3,20),(1,-2.2,-15)]),
+ dict(t=[(-6.5,-12.5),(0,-12.5),(1.3,-5),(-8,-5)], tay=[(-3.8,-11,-9.3,-6.8,1)], chan=[(-7.5,-2.3,35),(3,-3.4,-50)]),
+ # ---- Đứng (dáng ghép mảnh)
+ dict(t=[(-5,-11),(5,-11),(5,-3),(-5,-3)], tay=[(-5,-10,-7.5,-6,0),(4.5,-10,7.5,-6,0)], chan=[(-3.5,-1.2,0),(4,-1.2,0)]),
+]
+
+js = open('assets/nhan-vat/khung.js').read()
+K = json.loads(js[js.index('{'):js.rindex('}') + 1])
+S = K['hat']                                   # px / 1 hạt
+OW, OH, AX, AY = round(34 * S), round(41 * S), 17 * S, 36 * S          # đổi thì sửa cả TB_O trong nhanvat.js
+
+def than_nguoi():
+    """15 dáng thân người đặt vào ô chuẩn"""
+    tam = Image.open('assets/nhan-vat/khung.png').convert('RGBA')
+    ds = []
+    for d in K['dang']:
+        o = Image.new('RGBA', (OW, OH))
+        o.alpha_composite(tam.crop((d['x'], d['y'], d['x'] + d['w'], d['y'] + d['h'])), (round(AX + d['ox']), round(AY + d['oy'])))
+        ds.append(o)
+    # dáng đứng: lưới 72 x 64, điểm chân (36, 52) - tools/nv_xuat_dung.js
+    s = Image.open('assets/nhan-vat/dung-luoi.png').convert('RGBA')
+    s = s.resize((round(72 * S), round(64 * S)), Image.NEAREST)
+    o = Image.new('RGBA', (OW, OH))
+    o.paste(s.crop((round(36 * S - AX), round(52 * S - AY), round(36 * S - AX) + OW, round(52 * S - AY) + OH)), (0, 0))
+    ds.append(o)
+    return ds
+
+# ---------- cắt món từ ảnh gốc ----------
+def cat(a):
+    ys, xs = np.nonzero(a[..., 3] > 128)
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+
+def cum(file, so):
+    """tách ảnh nhiều món (nền trong) thành `so` món, thứ tự trái->phải, trên->dưới"""
+    a = np.array(Image.open(GOC + file).convert('RGBA'))
+    lab, n = ndimage.label(ndimage.binary_dilation(a[..., 3] > 128, iterations=6))
+    co = ndimage.sum(a[..., 3] > 128, lab, range(1, n + 1))
+    chon = np.argsort(co)[::-1][:so]
+    obj = ndimage.find_objects(lab)
+    chon = sorted(chon, key=lambda i: ((obj[i][0].start + obj[i][0].stop) // 2 // 250, obj[i][1].start))
+    ra = []
+    for i in chon:
+        b = a[obj[i]].copy()
+        b[..., 3] = np.where(lab[obj[i]] == i + 1, b[..., 3], 0)
+        ra.append(np.array(cat(b)))
+    return ra
+
+def mu_cac():
+    """mũ: nền xám -> trong suốt (chỉ xoá nền NỐI với mép, giữ phần xám bên trong mũ bạc)"""
+    a = np.array(Image.open(GOC + 'mu.webp').convert('RGB'), int)
+    nen = np.abs(a - a[3, 3]).max(2) < 20
+    lab, n = ndimage.label(nen)
+    ngoai = lab == lab[3, 3]
+    vat = ndimage.binary_opening(~ngoai, iterations=1)
+    rgba = np.dstack([a, vat * 255]).astype(np.uint8)
+    lab, n = ndimage.label(ndimage.binary_dilation(vat, iterations=3))
+    co = ndimage.sum(vat, lab, range(1, n + 1))
+    obj = ndimage.find_objects(lab)
+    chon = sorted(np.argsort(co)[::-1][:10], key=lambda i: (obj[i][0].start > 450, obj[i][1].start))
+    ra = []
+    for i in chon:
+        b = rgba[obj[i]].copy()
+        b[..., 3] = np.where(lab[obj[i]] == i + 1, b[..., 3], 0)
+        ra.append(np.array(cat(b)))
+    return ra
+
+def ruot(im):
+    """cắt bỏ viền đen ngoài của áo (để phủ kín thân; viền thân người đã có sẵn)"""
+    a = np.array(im)
+    mau = (a[..., 3] > 128) & (a[..., :3].max(2) > 45)
+    ys, xs = np.nonzero(mau)
+    return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+# ---------- đặt lên dáng ----------
+def dat(nen, im, scale, goc, cx, cy, neo=None):
+    """dán `im` (phóng đều `scale`, xoay `goc` độ theo kim đồng hồ) sao cho điểm neo nằm ở (cx, cy) hạt"""
+    w, h = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+    p = im.resize((w, h), Image.LANCZOS)
+    nx, ny = (w / 2, h / 2) if neo is None else (neo[0] * scale, neo[1] * scale)
+    lop = Image.new('RGBA', (OW, OH))
+    to = Image.new('RGBA', (OW * 3, OH * 3))
+    X, Y = OW + AX + cx * S, OH + AY + cy * S
+    to.paste(p, (round(X - nx), round(Y - ny)))
+    to = to.rotate(-goc, resample=Image.BICUBIC, center=(X, Y))
+    lop.paste(to.crop((OW, OH, OW * 2, OH * 2)))
+    nen.alpha_composite(lop)
+
+def px(x, y):
+    return (AX + x * S, AY + y * S)
+
+def mat_na(ve):
+    m = Image.new('L', (OW, OH))
+    ve(ImageDraw.Draw(m))
+    return np.array(m) > 0
+
+def mat(than):
+    """điểm giữa 2 mắt (hạt)"""
+    a = np.array(than).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = (a[..., 3] > 200) & (r > 30) & (r < 130) & (r > g + 10) & (g > b + 8)
+    m[:max(0, int(AY - 23 * S))] = False
+    m[int(AY - 13.5 * S):] = False
+    lab, n = ndimage.label(m)
+    co = ndimage.sum(m, lab, range(1, n + 1))
+    hai = np.argsort(co)[::-1][:2]
+    c = np.array(ndimage.center_of_mass(m, lab, [i + 1 for i in hai]))
+    return (c[:, 1].mean() - AX) / S, (c[:, 0].mean() - AY) / S
+
+def dau_mask(m):
+    cx, cy = m[0] + 2, m[1] - 1.5
+    return mat_na(lambda d: d.ellipse([*px(cx - 7.6, cy - 7.5), *px(cx + 7.6, cy + 6.6)], fill=255))
+
+def ve_ao(than, d, ao):
+    W, H = ao.size
+    giua = ruot(ao.crop((round(W * 0.19), 0, round(W * 0.81), H)))
+    tay_t = ao.crop((0, 0, round(W * 0.22), round(H * 0.8)))
+    tay_p = ao.crop((round(W * 0.78), 0, W, round(H * 0.8)))
+    P = np.array(d['t'], float)
+    tren, duoi = P[P[:, 1] <= np.median(P[:, 1])], P[P[:, 1] > np.median(P[:, 1])]
+    # nghiêng theo cạnh dưới của thân
+    if len(P) == 4:
+        v = P[2] - P[3]
+        goc = float(np.degrees(np.arctan2(v[1], v[0])))
+    else:
+        goc = 0
+    c = P.mean(0)
+    r = np.radians(-goc)
+    Q = (P - c) @ np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
+    rong, cao = np.ptp(Q[:, 0]), np.ptp(Q[:, 1])
+    sc = max((rong + 2.2) * S / giua.width, (cao + 2.4) * S / giua.height)     # phóng ĐỀU cho phủ kín
+    lop = Image.new('RGBA', (OW, OH))
+    dat(lop, giua, sc, goc, c[0], c[1])
+    a = np.array(lop)
+    b = np.array(than).astype(int)
+    da = (b[..., 3] > 128) & (b[..., :3].max(2) > 70)                          # chỉ phủ lên da, chừa nét đen của người
+    vung = mat_na(lambda dr: dr.polygon([px(*p) for p in d['t']], fill=255))
+    vung = ndimage.binary_dilation(vung, iterations=round(S * 1.5))
+    giu = vung & da
+    for sx, sy, hx, hy, che in d['tay']:
+        if che:                                                                 # tay đưa ra trước thân: không phủ áo lên bàn tay
+            giu &= ~mat_na(lambda dr: dr.line([px(sx + (hx - sx) * 0.45, sy + (hy - sy) * 0.45), px(hx, hy)], fill=255, width=round(3 * S)))
+    a[..., 3] = np.where(giu, a[..., 3], 0)
+    lop = Image.fromarray(a)
+    # giáp vai / tay áo: xoay theo hướng cánh tay
+    for sx, sy, hx, hy, che in d['tay']:
+        trai = hx < sx if abs(hx - sx) > 0.8 else sx < c[0]
+        phan, truc = (tay_t, 118) if trai else (tay_p, 62)                      # hướng cánh tay vẽ sẵn trong ảnh (độ)
+        g = float(np.degrees(np.arctan2(hy - sy, hx - sx))) - truc
+        dai = np.hypot(hx - sx, hy - sy)
+        f = min(0.42, 2.0 / max(dai, 0.1))
+        dat(lop, phan, 4.4 * S / phan.width, g, sx + (hx - sx) * f, sy + (hy - sy) * f)
+    a = np.array(lop)
+    a[..., 3] = np.where(dau_mask(mat(than)), 0, a[..., 3])                    # đầu luôn che áo
+    return Image.fromarray(a)
+
+def ve_quan(than, d, quan):
+    W, H = quan.size
+    hai = [cat(np.array(quan.crop((0, round(H * 0.08), round(W * 0.34), H)))),
+           cat(np.array(quan.crop((round(W * 0.66), round(H * 0.08), W, H))))]
+    lop = Image.new('RGBA', (OW, OH))
+    for (x, y, goc), p in zip(d['chan'], hai):
+        dat(lop, p, 3.7 * S / p.width, goc, x, y)
+    return lop
+
+def do_mu(mu):
+    """mép dưới chóp mũ (trán) + tâm lỗ mặt, tính theo px ảnh mũ"""
+    a = np.array(mu)[..., 3] > 128
+    H, W = a.shape
+    hang = a[int(H * 0.8)]
+    xs = np.nonzero(hang)[0]
+    trai, phai = xs.min(), xs.max()
+    giua = (trai + phai) // 2
+    trong = np.nonzero(~hang[trai:phai])[0] + trai
+    khe = np.split(trong, np.nonzero(np.diff(trong) > 1)[0] + 1)
+    khe = max(khe, key=len)
+    cx = (khe[0] + khe[-1]) / 2
+    tran = []
+    for x in range(int(cx - len(khe) * 0.3), int(cx + len(khe) * 0.3)):
+        y = int(H * 0.8)
+        while y > 0 and not a[y, x]:
+            y -= 1
+        tran.append(y)
+    return cx, float(np.percentile(tran, 40)), phai - trai, len(khe)
+
+def ve_mu(than, d, mu):
+    m = mat(than)
+    cx, tran, rong, lo = do_mu(mu)
+    lop = Image.new('RGBA', (OW, OH))
+    # phóng sao cho lỗ mặt đủ chứa 2 mắt (~9,4 hạt) nhưng mũ không quá to
+    sc = float(np.clip(9.4 * S / lo, 17.5 * S / rong, 20.5 * S / rong))
+    dat(lop, mu, sc, 0, m[0] + 0.1, m[1] - 2.6, neo=(cx, tran))
+    return lop
+
+def main():
+    os.makedirs(RA, exist_ok=True)
+    nguoi = than_nguoi()
+    assert len(nguoi) == len(DANG)
+    ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
+    quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
+    mu = mu_cac()
+    xem = {}
+    for ten, a, q, m in zip(TEN, ao, quan, mu):
+        for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
+            dai = Image.new('RGBA', (OW * len(DANG), OH))
+            for i, (than, d) in enumerate(zip(nguoi, DANG)):
+                lop = ve(than, d, Image.fromarray(im))
+                dai.paste(lop, (OW * i, 0))
+                xem.setdefault(ten, {}).setdefault(i, []).append(lop)
+            dai.save(RA + '%s-%s.webp' % (loai, ten), 'WEBP', quality=90, method=6)
+    if len(sys.argv) > 1:                      # ảnh xem thử: mặc cả bộ
+        os.makedirs(sys.argv[1], exist_ok=True)
+        for ten, v in xem.items():
+            o = Image.new('RGBA', (OW * 5, OH * 3), (59, 116, 72, 255))
+            for i, than in enumerate(nguoi):
+                t = than.copy()
+                ao_, quan_, mu_ = v[i]
+                for l in (quan_, ao_, mu_):
+                    t.alpha_composite(l)
+                o.alpha_composite(t, (OW * (i % 5), OH * (i // 5)))
+            o.save('%s/%s.png' % (sys.argv[1], ten))
+    print('xong', OW, OH, AX, AY)
+
+main()
