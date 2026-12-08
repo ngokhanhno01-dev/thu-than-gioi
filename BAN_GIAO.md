@@ -14,7 +14,7 @@
 - **[08/12/2026, lần 4] Thêm NÉT VAI GẦN** (người dùng khoanh: chữ L ở vai trái, để ra dáng nghiêng 3/4, không bị như nhìn thẳng). Nằm trong `ghep()` của `nhanvat.js`, chỉ vẽ khi tay trái buông (không lăn / ngã / giơ tay). Đã đẩy, chờ duyệt.
 - **[08/12/2026, lần 5]** Theo ảnh khoanh xanh / vàng: mép thân dưới tay trái đi thẳng + góc trong bàn tay khuyết; nét chéo bậc thang tách tay phải + chấm vai. Đặt cuối `ghep()` (ô cố định, chỉ khi thân thẳng và tay đang buông). Chờ duyệt.
 - **[08/12/2026, lần 6]** Người dùng chê tay phải to: dáng Đứng ép tay phải vào 1 hạt (`vR = 1` trong `tuTheDung`). Chờ duyệt.
-- **[08/12/2026, lần 7]** Màu da đổi theo ảnh mẫu (`DA_MAU` trong `tools/nv_tach_manh.py`); mắt rộng 2 hạt (`MAT_CO`, trước là 1; mẫu nằm giữa 1 và 2). Chờ duyệt.
+- **[08/12/2026, lần 7]** Màu da đổi theo ảnh mẫu (`DA_MAU` trong `tools/nv_tach_manh.py`); mắt giữ 1 hạt (đã thử 2 hạt, người dùng bảo trả về cũ). Chờ duyệt.
 - Chưa có: giáp / mũ / nam-nữ cho nhân vật này (nút còn đó nhưng không đổi gì).
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)

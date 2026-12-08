@@ -14,7 +14,7 @@ HAT = 12.0                                   # 1 hạt pixel trong ảnh gốc =
 TEN = [['dau', 'matT', 'matP', 'than'], ['tayT', 'tayP', 'chanT', 'chanP']]
 # cỡ khi ghép so với ảnh gốc (1.0 = giữ nguyên từng hạt). Thân/tay/chân thu lại cho đúng dáng mẫu ghép
 CO = {'dau': 1.0, 'than': 0.80, 'tayT': 0.75, 'tayP': 0.75, 'chanT': 0.80, 'chanP': 0.80}
-MAT_CO = (2, 4)                              # mắt: rộng x cao (hạt)
+MAT_CO = (1, 4)                              # mắt: rộng x cao (hạt)
 # màu đo từ ảnh nhân vật mẫu người dùng gửi (da sáng, bóng chuyển, bóng; mảng bóng lớn trong mẫu là 234,200,160); ảnh tấm 7 mảnh cho màu đậm hơn
 DA_MAU = [[252, 232, 197], [240, 212, 176], [233, 199, 160]]
 
