@@ -2912,7 +2912,7 @@
     { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
     { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 107.4, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.477, dau: 0, domMin: 30 },
-    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 117.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.36, dau: 0, domMin: 30 },
+    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 117.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.36, dau: 0, domMin: 30, haloMin: 235, soloEdge: true },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2920,7 +2920,7 @@
   const WHITE_T = 40;                                         // hàng ngựa: cách #FFFFFF tối đa bao nhiêu thì coi là nền (cao để sạch quầng JPG quanh viền)
   const WHITE_T_BUI = 10;                                     // hàng bụi: màu kem lệch trắng >= 14, tăng quá số đó là bụi bị rỗng
   const WHITE_HOLE = 60;                                      // mảng trắng bị bao kín (giữa chân, đuôi) từ cỡ này cũng xoá; nhỏ hơn giữ lại (đốm sáng mắt)
-  function keyWhite(img, yBui) {                              // yBui = dòng bắt đầu hàng bụi
+  function keyWhite(img, yBui, soloEdge = false) {   // soloEdge: chỉ xoá nền NỐI VỚI MÉP ảnh (thú lông trắng: mảng trắng trong thân không bị coi là lỗ nền)                              // yBui = dòng bắt đầu hàng bụi
     const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
     const id = g.getImageData(0, 0, W, H), p = id.data, N = W * H;
@@ -2936,7 +2936,7 @@
         for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
           if (j >= 0 && j < N && !seen[j] && nen(j)) { seen[j] = 1; q[tail++] = j; }
       }
-      if (edge || tail >= WHITE_HOLE) for (let n = 0; n < tail; n++) bg[q[n]] = 1;
+      if (edge || (!soloEdge && tail >= WHITE_HOLE)) for (let n = 0; n < tail; n++) bg[q[n]] = 1;
     }
     for (let i = 0; i < N; i++) {                             // nền trong suốt; viền sát nền làm mờ theo độ trắng để không còn quầng
       if (bg[i]) { p[i * 4 + 3] = 0; continue; }
@@ -2988,7 +2988,7 @@
   // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
   const MOUNT_HALO_PASS = 4, MOUNT_HALO_MIN = 150;                // gọt vòng sáng: tối đa 4 lượt; điểm mép sáng (kênh thấp nhất >= 150) hoặc xám nhạt ít màu coi là loang trắng
   const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
-  function outlineCell(canvas, x0, y0, x1, y1, domMin = 0) {   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền
+  function outlineCell(canvas, x0, y0, x1, y1, domMin = 0, haloMin = 0) {   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền; haloMin > 0: chế độ nhẹ cho thú lông sáng (chỉ gọt điểm mép gần trắng, không gọt xám nhạt)
     const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
     const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
     for (let pass = 0; pass < MOUNT_HALO_PASS; pass++) {          // gọt vòng sáng (loang trắng JPG) sát mép: điểm mép quá sáng thì bỏ, lặp vài lượt cho hết bề dày vòng
@@ -2996,7 +2996,7 @@
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = y * w + x, a = i * 4; if (p[a + 3] < 128) continue;
         const edge = !x || !y || x === w - 1 || y === h - 1 || p[(i - 1) * 4 + 3] < 128 || p[(i + 1) * 4 + 3] < 128 || p[(i - w) * 4 + 3] < 128 || p[(i + w) * 4 + 3] < 128;
-        if (edge) { const mn = Math.min(p[a], p[a + 1], p[a + 2]), mx = Math.max(p[a], p[a + 1], p[a + 2]); if (mn >= MOUNT_HALO_MIN || (mn >= 85 && mx - mn <= 45)) kill.push(a + 3); }   // quá sáng, hoặc xám nhạt ít màu
+        if (edge) { const mn = Math.min(p[a], p[a + 1], p[a + 2]), mx = Math.max(p[a], p[a + 1], p[a + 2]); if (haloMin ? mn >= haloMin : (mn >= MOUNT_HALO_MIN || (mn >= 85 && mx - mn <= 45))) kill.push(a + 3); }   // quá sáng, hoặc xám nhạt ít màu
       }
       if (!kill.length) break;
       for (const a of kill) p[a] = 0;
@@ -3028,13 +3028,13 @@
   // Cắt lưới đều. Điểm neo (pivot) = giữa cạnh dưới: ngang = giữa ô, dọc = đáy hình thấp nhất của HÀNG đó (giữ được cú bật nhảy).
   function gridSheet(img, grid) {
     const ch = img.height / grid.hang.length, b = grid.hang.indexOf('bui');
-    const { canvas } = keyWhite(img, Math.round((b < 0 ? grid.hang.length : b) * ch)), W = canvas.width, cw = W / grid.cot;
+    const { canvas } = keyWhite(img, Math.round((b < 0 ? grid.hang.length : b) * ch), grid.soloEdge), W = canvas.width, cw = W / grid.cot;
     const rows = {}, seat = {}; let hn = 0, bw = 0;
     grid.hang.forEach((ten, r) => {                           // quét chấm xanh + xoá TRƯỚC khi đo thân thú (hàng đứng + hàng chạy)
       if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch)));
     });
     grid.hang.forEach((ten, r) => {                           // viền đen cho hàng đứng + chạy (không viền hàng bụi); vẽ trước khi đo thân
-      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch), grid.domMin);
+      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch), grid.domMin, grid.haloMin);
     });
     const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
@@ -3058,7 +3058,7 @@
     if (!m) {
       m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
       const d = MOUNT_BY_ID[id];
-      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin }))
+      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin, haloMin: d.haloMin, soloEdge: d.soloEdge }))
         .then(({ img, meta }) => { m.img = img; m.meta = meta; m.st = 'ok'; })
         .catch(e => { m.st = 'err'; console.error(e); });
     }
