@@ -199,6 +199,15 @@
     }
     if (p.zR === 2) tay(false);
     if (p.zL === 2) tay(true);
+    // NÉT VAI GẦN (người dùng khoanh): hình chữ L tách tay trước khỏi thân => nhìn ra dáng nghiêng 3/4.
+    // Chỉ khi tay trái đang buông (không giơ cao / vắt ngang); không vẽ lúc lăn / ngã
+    if (!o.nga90 && !o.quayHet && !p.vL && p.aL > -15 && p.aL < 60) {
+      const x0 = -6 + R((1 - p.tx) * 6);
+      for (const [u, v] of [[x0 - 2, -13], [x0 - 1, -13], [x0, -13], [x0, -12], [x0, -11]]) {
+        const c = diem(than, u + 0.5, v + 0.5), i = (Math.floor(c[1]) + OY) * W + Math.floor(c[0]) + OX;
+        if (laDa(buf[i])) buf[i] = VIEN;
+      }
+    }
     // dọn hạt lẻ do xoay (ô chỉ dính 1 cạnh)
     const le = [];
     for (let i = W; i < W * (H - 1); i++) if (laDa(buf[i]) && !!buf[i - 1] + !!buf[i + 1] + !!buf[i - W] + !!buf[i + W] <= 1) le.push(i);

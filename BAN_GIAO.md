@@ -11,6 +11,7 @@
 - `test-nhan-vat.html`: trang xem thử trên điện thoại (giữ file này). `ATK_T` trong game = `NV.CFG.danhGiay` = 1,0 s.
 - Đã test Chromium: đứng, chạy, đánh, đỡ, thương, chết, cưỡi, không lỗi console. CHƯA test điện thoại thật.
 - **[08/12/2026, lần 3] Sửa ĐÁNH theo 24 khung mẫu (gốc), chờ người dùng duyệt.** Bảng `DANH` làm lại 8 tư thế, giật từng tư thế (không trộn `muot`), tắt vệt chém; thêm tham số tư thế `tr` (nghiêng riêng thân), `vL`/`vR` (kéo khớp vai vào). Đã test: so khung cạnh mẫu, đánh trong index.html không lỗi console. CHƯA test điện thoại. Di chuyển còn khác mẫu (tay ngắn, chân bè, bóng vuông cạnh, da đậm hơn): CHỜ duyệt Đánh rồi mới sửa.
+- **[08/12/2026, lần 4] Thêm NÉT VAI GẦN** (người dùng khoanh: chữ L ở vai trái, để ra dáng nghiêng 3/4, không bị như nhìn thẳng). Nằm trong `ghep()` của `nhanvat.js`, chỉ vẽ khi tay trái buông (không lăn / ngã / giơ tay). Đã đẩy, chờ duyệt.
 - Chưa có: giáp / mũ / nam-nữ cho nhân vật này (nút còn đó nhưng không đổi gì).
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
