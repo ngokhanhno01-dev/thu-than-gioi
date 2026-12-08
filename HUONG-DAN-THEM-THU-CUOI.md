@@ -3,11 +3,8 @@
 Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây, khoảng 10-15 phút, không cần viết code mới.
 Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `THEM-THU.md`) xem `CLAUDE.md`, `BAN_GIAO.md`, `THEM-THU.md`.
 
-## ⚠️ LỖI CHƯA SỬA: DẤU CHÂN CỦA HỔ, VOI, SÓI BỊ NGƯỢC (người dùng báo 09/12/2026)
-- Ngựa thường đã được người dùng duyệt là ĐÚNG. **Hổ thường, Voi thường, Sói tuyết thường đều bị ngược dấu chân.** Người dùng sẽ nhờ Claude phiên sau sửa. Nếu bạn là Claude đó: sửa lỗi này TRƯỚC khi thêm thú cưỡi khác, và khi thêm thú mới nhớ kiểm tra dấu chân ngay từ đầu.
-- Code dấu chân nằm trong `game.js`, hàm `stampPrint` + `drawPrints` + `printCenter` (tìm `PRINT_SPLIT`). `drawPrints` xoay theo hướng chạy (`ctx.rotate(p.a)`), rồi `if (Math.cos(p.a) < 0) ctx.scale(1, -1)`, rồi **`ctx.scale(-1, 1)` cố định cho mọi thú** ("lật cho hết ngược", thêm ở commit `8ecc660` khi chỉnh cho riêng ngựa). Rất có thể phép lật cố định này chỉ hợp với hình dấu chân của ngựa; dấu chân hổ/voi/sói vẽ khác (chiều ngón, vị trí dấu trước/sau, chỗ bụi so với dấu) nên bị ngược. ĐÂY LÀ SUY ĐOÁN, CHƯA KIỂM CHỨNG.
-- Cách kiểm: chạy `python3 tools/test_thu_cuoi.py ngua-thuong ho-thuong voi-thuong soi-tuyet-thuong`, nhưng dấu chân chỉ sống 1,6 giây nên chụp ngay lúc đang chạy rồi PHÓNG TO vùng dưới chân (script đã chụp `-zoom.png`). So từng thú với ngựa theo CẢ 4 hướng (trái, phải, lên, xuống), vì lật theo `cos(a)` có thể đúng ở trái/phải mà sai ở lên/xuống.
-- Hướng sửa đề xuất: thêm cờ riêng cho từng thú trong `MOUNTS` (vd `dauLat: true/false`), đọc ở `drawPrints` thay cho `ctx.scale(-1, 1)` cứng; chỉnh từng thú tới khi giống ngựa; ghi vào `THEM-THU.md`. Không đổi hành vi ngựa (đã duyệt). Nhớ cache `printCenters` đang khoá theo ảnh (mỗi thú một ảnh nên ổn).
+## ✅ Dấu chân (đã sửa 09/12/2026)
+Hình gốc dấu chân hổ/voi/sói/tê giác/gấu có ngón quay sang phải (đúng chiều chạy) nên KHÔNG lật; chỉ dấu móng ngựa cần lật (`dauLat: true` trong `MOUNTS`). Thú mới: nhìn hàng 3, ngón quay sang phải thì không thêm `dauLat`; ngược lại thì thêm. Dò bằng `window.__g.prints` (`?dbg`).
 
 ## 1. Ảnh đầu vào (người dùng gửi)
 Sprite sheet nền trắng, **3 hàng x 5 cột**: hàng 1 đứng (thở/idle), hàng 2 chạy, hàng 3 bụi + dấu chân. Thú quay mặt sang phải. Có **chấm tròn xanh lá trên yên** ở mỗi khung hàng 1 và 2 = điểm ngồi (game tự đọc, xem `findSeatAnchors`). Khổ cũ 1279x768, bản vẽ lại có thể khổ khác (vd 1344x756): luôn đo lại, đừng copy số của thú trước.
