@@ -2,10 +2,8 @@
  "_ghi_chu": "Điểm yên từng thú cưỡi. sx = lệch ngang so với điểm neo chân, sy = độ cao so với mặt đất, cả hai tính theo CAO THÂN lúc đứng (hn) khi thú quay mặt sang phải (nhìn trái thì game tự lật). sc = hệ số cỡ người ngồi (1 = bình thường). Chỉnh file này để dời người ngồi từng con, không cần sửa code.",
  "_vi_du": "sx +0.1 = dời người về phía đầu thú; sy +0.1 = nâng người lên",
  "ngua-thuong": {
-  "seatX": 0.45,
-  "seatY": 0.52,
-  "sc": 0.5,
-  "bob": [0, -3, -6, -3, 0]
+  "sc": 0.78,
+  "offsetX": 0
  },
  "parasaur": {
   "sx": 0.05,

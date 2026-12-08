@@ -260,3 +260,12 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Ngựa dùng bụi trong ảnh nên không tung thêm bụi `puff()` khi chạy. Đứng yên giữ nhịp idle cũ (nghỉ 7 giây rồi mới cử động). Đánh/Lăn/Đỡ khi cưỡi vẫn khoá như cũ.
 - Đã test: đứng + chạy hai hướng, bấm J/K khi cưỡi không ra đòn, phím M quay hết vòng, 0 lỗi console. Chưa thử điện thoại thật.
 - `node tools/kiem_thu_node.js` đang lỗi sẵn (`NV` giả trong tool thiếu `CFG`), chưa sửa.
+
+
+### Ghi chú ngựa thường: bắt điểm ngồi bằng chấm xanh + dùng nhân vật gốc (08/12/2026) - ĐÃ ĐẨY, ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT
+- Ảnh `assets/thu-cuoi/ngua-thuong.jpg` thay bằng bản có chấm tròn xanh lá trên yên (hàng 1 + hàng 2). Lưới 3x5, hàng 3 bụi/dấu chân.
+- `game.js` `findSeatAnchors()` (gọi trong `gridSheet`): quét từng khung hàng đứng + hàng chạy, lấy tâm cụm xanh lớn nhất (G>=170, G hơn R và B >=50) làm Seat Anchor từng khung -> `meta.seat.dung/chay[khung] = [x, y]` (toạ độ ảnh). Sau đó xoá (alpha 0) mọi pixel xanh, viền JPG và lõi trắng trong chấm, cả đốm xanh lạc ở góc ảnh. Nền trắng vẫn tự xoá bằng `keyWhite`.
+- `drawMounted()`: bỏ hẳn tư thế ngồi tạm (`sit`, bóng đùi, nhún tay `bob` cho ngựa). Gọi thẳng `rig.draw()` của nhân vật gốc ở trạng thái idle (giữ mũ/giáp/giới tính), giữa-đáy chân trùng Seat Anchor của khung hiện tại, vẽ đè lên ngựa, cỡ `sc: 0.78` (`thu-cuoi-chinh.json`, mục `ngua-thuong`). Người nhún theo bước chạy vì điểm neo mỗi khung khác nhau. Ngựa quay trái thì lật ngang cả ngựa, điểm ngồi và hướng mặt người.
+- Các thú khác (chưa có chấm xanh) vẫn dùng điểm yên `sx, sy` trong JSON nhưng giờ cũng vẽ nhân vật gốc idle, không còn tư thế `sit` (`sit` trong `nhanvat.js` còn đó, chưa ai gọi).
+- Chưa thử điện thoại thật. Chỉnh cỡ người: `sc`; nhích ngang: `offsetX` (theo cao thân ngựa).
+

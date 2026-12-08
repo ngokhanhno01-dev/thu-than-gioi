@@ -2964,11 +2964,51 @@
     g.putImageData(id, 0, 0);
     return { canvas: c, data: p };
   }
+  // Chấm điểm ngồi: tròn xanh lá sáng (G cao, R và B thấp) vẽ sẵn trên yên. Quét từng ô, lấy tâm cụm xanh lớn nhất làm Seat Anchor,
+  // rồi xoá (alpha 0) toàn bộ pixel xanh + viền JPG + lõi trắng bên trong chấm để không lộ trên yên khi vào game.
+  const GREEN_G = 170, GREEN_D = 50;                          // cụm chặt (chọn tâm): G >= 170, G hơn R và B >= 50
+  const GREEN_D2 = 20, GREEN_MIN = 12;                        // cụm lỏng (để xoá viền): G hơn R,B >= 20; cụm nhỏ hơn GREEN_MIN px thì không tính là điểm ngồi
+  function findSeatAnchors(canvas, x0, y0, x1, y1) {          // trả [ax, ay] theo toạ độ ảnh, hoặc null nếu ô không có chấm
+    const g = canvas.getContext('2d', { willReadFrequently: true }), W = canvas.width, w = x1 - x0, h = y1 - y0;
+    const id = g.getImageData(x0, y0, w, h), p = id.data, N = w * h;
+    const loose = i => p[i * 4 + 3] > 0 && p[i * 4 + 1] - p[i * 4] >= GREEN_D2 && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D2;
+    const strict = i => loose(i) && p[i * 4 + 1] >= GREEN_G && p[i * 4 + 1] - p[i * 4] >= GREEN_D && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D;
+    const seen = new Uint8Array(N), q = new Int32Array(N); let best = null;
+    const comps = [];
+    for (let s0 = 0; s0 < N; s0++) {
+      if (seen[s0] || !loose(s0)) continue;
+      let head = 0, tail = 0, sx = 0, sy = 0, sn = 0, mnx = w, mxx = 0, mny = h, mxy = 0; q[tail++] = s0; seen[s0] = 1;
+      while (head < tail) {
+        const i = q[head++], x = i % w, y = (i / w) | 0;
+        if (strict(i)) { sn++; mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
+        for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y ? i - w : -1, y < h - 1 ? i + w : -1])
+          if (j >= 0 && !seen[j] && loose(j)) { seen[j] = 1; q[tail++] = j; }
+      }
+      const c = { idx: Array.from(q.subarray(0, tail)), n: sn, cx: (mnx + mxx) / 2, cy: (mny + mxy) / 2, r: Math.max(mxx - mnx, mxy - mny) / 2 };
+      comps.push(c); if (c.n >= GREEN_MIN && (!best || c.n > best.n)) best = c;
+    }
+    if (!comps.length) return null;
+    for (const c of comps) for (const i of c.idx) p[i * 4 + 3] = 0;                  // xoá mọi cụm xanh (cả đốm lạc)
+    if (best) {                                                                       // lõi trắng/viền sáng bên trong và quanh chấm: xoá trong đĩa bán kính r + 2
+      const R = best.r + 2.5;
+      for (let y = Math.max(0, Math.floor(best.cy - R)); y <= Math.min(h - 1, Math.ceil(best.cy + R)); y++)
+        for (let x = Math.max(0, Math.floor(best.cx - R)); x <= Math.min(w - 1, Math.ceil(best.cx + R)); x++) {
+          const i = y * w + x, d = Math.hypot(x - best.cx, y - best.cy);
+          if (d <= R && (Math.min(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) > 190 || (d <= R - 1 && p[i * 4 + 1] - p[i * 4] >= 8 && p[i * 4 + 1] - p[i * 4 + 2] >= 8))) p[i * 4 + 3] = 0;
+        }
+    }
+    g.putImageData(id, x0, y0);
+    return best ? [x0 + best.cx + 0.5, y0 + best.cy + 0.5] : null;
+  }
   // Cắt lưới đều. Điểm neo (pivot) = giữa cạnh dưới: ngang = giữa ô, dọc = đáy hình thấp nhất của HÀNG đó (giữ được cú bật nhảy).
   function gridSheet(img, grid) {
     const ch = img.height / grid.hang.length, b = grid.hang.indexOf('bui');
-    const { canvas, data } = keyWhite(img, Math.round((b < 0 ? grid.hang.length : b) * ch)), W = canvas.width, cw = W / grid.cot;
-    const rows = {}; let hn = 0, bw = 0;
+    const { canvas } = keyWhite(img, Math.round((b < 0 ? grid.hang.length : b) * ch)), W = canvas.width, cw = W / grid.cot;
+    const rows = {}, seat = {}; let hn = 0, bw = 0;
+    grid.hang.forEach((ten, r) => {                           // quét chấm xanh + xoá TRƯỚC khi đo thân thú (hàng đứng + hàng chạy)
+      if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch)));
+    });
+    const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
       const y0 = Math.round(r * ch), y1 = Math.round((r + 1) * ch), cells = [];
       let ground = 0, top = y1 - y0, left = W, right = 0;
@@ -2983,7 +3023,7 @@
       rows[ten] = cells.map(f => [...f, -f[2] / 2, -ground]);
       if (!r) { hn = ground - top; bw = right - left; }
     });
-    return { img: canvas, meta: { hn, bw, cw, ch, rows } };
+    return { img: canvas, meta: { hn, bw, cw, ch, rows, seat } };
   }
   function mountSheet(id) {                                   // trả bản ghi nạp ảnh của 1 thú; lần đầu gọi thì bắt đầu nạp
     let m = mountCache.get(id);
@@ -3067,31 +3107,24 @@
       ctx.restore();
     }
     drawBeast(null);                                          // LỚP 1: thân thú phía sau
-    if (rig) {                                                // LỚP 2: người ngồi
-      const sc = sad.sc, u = RIG_PXU * sc, hn = m.meta.hn, ref = m.meta.rows.dung[0];
-      const G = m.meta.cw;                                      // có = sheet lưới (ngựa)
-      // (1) khoá dáng ngồi: ngắt hẳn animation đi/chạy/đánh của người, chỉ còn dáng ngồi (sit = chỉ 1 chân áp sườn thú)
-      rig.mv = false; rig.mt = 0; rig.roll = null;
-      const bob = G && anim !== 'chay' ? 0 : sad.bob[currentMountFrame % sad.bob.length] || 0;   // (2) nhún theo từng bước chân thú
-      let auto = 0;
-      if (MOUNT_AUTO_BOB) {
-        const surf = (F) => { const P = F[6]; if (!P) return null; const lx = sad.x * hn - F[4], j = Math.max(0, Math.min(P.length - 1, Math.round(lx / F[2] * P.length - 0.5))); return P[j] < 0 ? null : F[5] + P[j]; };
-        const s0 = surf(ref), s1 = surf(fr);
-        if (s0 != null && s1 != null) auto = Math.max(-0.06 * hn, Math.min(0.06 * hn, s1 - s0)) * k;
+    if (rig) {                                                // LỚP 2: nhân vật GỐC của game (idle, giữ nguyên mũ/giáp/vũ khí/giới tính), chân trùng Seat Anchor
+      const sc = sad.sc, u = RIG_PXU * sc, G = m.meta.cw;
+      rig.mv = false; rig.mt = 0; rig.roll = null;            // ép trạng thái idle (không chạy/lăn/đánh khi đang ngồi)
+      const inp0 = rig.inp; if (inp0) rig.inp = { ...inp0, act: null, moving: false, at: 0 };
+      let sx, sy;
+      const A = G && m.meta.seat && m.meta.seat[anim] && m.meta.seat[anim][currentMountFrame];
+      if (A) {                                                // điểm ngồi bắt từ chấm xanh của khung hiện tại (nhún theo bước chạy của ngựa)
+        sx = pl.x + f * (fr[4] + (A[0] - fr[0])) * k + f * sad.offsetX * d.h;
+        sy = pl.y + (fr[5] + (A[1] - fr[1])) * k;
+      } else {                                                // thú cũ chưa có chấm xanh: dùng điểm yên khai báo trong JSON
+        const bob = sad.bob[currentMountFrame % sad.bob.length] || 0;
+        sx = pl.x + f * (sad.x + sad.offsetX) * m.meta.hn * k; sy = pl.y - sad.y * m.meta.hn * k + bob;
       }
-      // Sheet lưới: điểm yên là toạ độ chuẩn hoá trên Ô khung (seatX, seatY từ góc trên-trái, thú quay phải)
-      const seatY = (G ? pl.y + (fr[5] + sad.seatY * m.meta.ch) * k : pl.y - sad.y * hn * k) + auto + bob;
-      // (4) lật hướng: f = +1/-1 nhân cả điểm yên lẫn offsetX => người trượt theo đúng điểm yên khi thú quay trái/phải
-      const sx = pl.x + f * (G ? (sad.seatX - 0.5) * G + sad.offsetX * hn : (sad.x + sad.offsetX) * hn) * k, sy = seatY + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
-      rig.pxu = u; rig.draw(ctx, sx, sy, { sit: true });
-      rig.pxu = RIG_PXU;
+      rig.pxu = u; rig.face = f; rig.draw(ctx, sx, sy);       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
+      rig.pxu = RIG_PXU; if (inp0) rig.inp = inp0;
       ctx.restore();
-      if (MOUNT_SADDLE_SHADE) {                               // bóng yên: đùi áp vào sườn thú, che phần chân xa
-        ctx.save(); ctx.fillStyle = 'rgba(30,20,10,0.26)';
-        ctx.beginPath(); ctx.ellipse(sx + f * 1.5, sy + 1, 9 * sad.sc + 2, 3.5 * sad.sc + 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();   // cỡ bóng theo sc của thú
-      }
     }
     if (sad.front) drawBeast(sad.front);                      // LỚP 3: cổ / bờm / cánh phía trước đè nhẹ lên vai người
     return true;
