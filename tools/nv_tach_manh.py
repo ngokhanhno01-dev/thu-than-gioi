@@ -14,7 +14,9 @@ HAT = 12.0                                   # 1 hạt pixel trong ảnh gốc =
 TEN = [['dau', 'matT', 'matP', 'than'], ['tayT', 'tayP', 'chanT', 'chanP']]
 # cỡ khi ghép so với ảnh gốc (1.0 = giữ nguyên từng hạt). Thân/tay/chân thu lại cho đúng dáng mẫu ghép
 CO = {'dau': 1.0, 'than': 0.80, 'tayT': 0.75, 'tayP': 0.75, 'chanT': 0.80, 'chanP': 0.80}
-MAT_CO = (1, 4)                              # mắt: rộng x cao (hạt)
+MAT_CO = (2, 4)                              # mắt: rộng x cao (hạt)
+# màu đo từ ảnh nhân vật mẫu người dùng gửi (da sáng, bóng chuyển, bóng; mảng bóng lớn trong mẫu là 234,200,160); ảnh tấm 7 mảnh cho màu đậm hơn
+DA_MAU = [[252, 232, 197], [240, 212, 176], [233, 199, 160]]
 
 
 def doan(v, khe):
@@ -103,15 +105,16 @@ def main():
     a = np.array(Image.open(NGUON).convert('RGB'))
     vung = tim_vung(a)
     manh = {n: lay_manh(a, vung[n], CO[n]) for n in CO}
-    mau = bang_mau([m[g] for g, m in manh.values()])
+    mau = bang_mau([m[g] for g, m in manh.values()])    # dùng để phân mỗi hạt vào 1 trong 3 sắc độ
+    sac_do = mau
     x0, y0, x1, y1 = vung['matT']
     m = a[y0:y1, x0:x1].reshape(-1, 3)
     mau_mat = np.median(m[m.sum(1) < 200], 0)
-    mau = [[int(round(float(v))) for v in c] for c in list(mau) + [mau_mat]]
+    mau = [[int(round(float(v))) for v in c] for c in DA_MAU + [mau_mat]]
     ky = 'abc'
     ra = {}
     for n, (giu, m) in manh.items():
-        gan = ((m[..., None, :] - np.array(mau[:3])[None, None]) ** 2).sum(3).argmin(2)
+        gan = ((m[..., None, :] - sac_do[None, None]) ** 2).sum(3).argmin(2)
         ra[n] = [''.join(ky[gan[j, i]] if giu[j, i] else '.' for i in range(giu.shape[1])) for j in range(giu.shape[0])]
     ra['mat'] = ['m' * MAT_CO[0]] * MAT_CO[1]
     with open(RA_JS, 'w', encoding='utf-8') as f:
