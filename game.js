@@ -2905,14 +2905,16 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường =====
+  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường, Tê giác thường, Gấu thường =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, dauLat: true },   // dauLat: true = lật ngang hình dấu chân (chỉ dấu móng ngựa, vì hình gốc vẽ ngược chiều); thú khác ngón đã quay sang phải, không lật
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
     { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
     { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
+    { id: 'te-giac-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/te-giac-thuong.jpg', h: 98.2, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.46, dau: 1, domMin: 30 },
+    { id: 'gau-thuong', ten: 'Gấu thường', toc: 0.50, file: 'thu-cuoi/gau-thuong.jpg', h: 107.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 0, domMin: 30 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -3098,7 +3100,7 @@
     if (m.st !== 'ok' || !m.meta.rows.bui) return;
     if (printAt && Math.hypot(pl.x - printAt.x, pl.y - printAt.y) < PRINT_STEP_PX) return;
     printAt = { x: pl.x, y: pl.y };
-    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[d.dau || 0], split: d.split || PRINT_SPLIT, k: d.h / m.meta.hn });
+    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[d.dau || 0], split: d.split || PRINT_SPLIT, k: d.h / m.meta.hn, lat: !!d.dauLat });
     if (prints.length > PRINT_MAX) prints.shift();
   }
   function drawPrints() {                // gọi ngay sau nền => nằm dưới mọi vật
@@ -3111,7 +3113,7 @@
       ctx.globalAlpha = Math.min(1, 2 * (1 - (now - p.t) / PRINT_LIFE));   // rõ nửa đầu, mờ dần nửa sau
       ctx.translate(p.x, p.y); ctx.rotate(p.a);
       if (Math.cos(p.a) < 0) ctx.scale(1, -1);
-      ctx.scale(-1, 1);                                       // lật dọc theo hướng chạy (hình gốc in ra bị ngược chiều)
+      if (p.lat) ctx.scale(-1, 1);                            // chỉ ngựa: hình móng gốc vẽ ngược chiều nên lật; hổ/voi/sói/tê giác/gấu ngón đã quay sang phải => không lật
       const c = printCenter(p);
       ctx.drawImage(p.img, fx + cx, fy + top, w, h, -c[0] * p.k, -c[1] * p.k, w * p.k, h * p.k);
       ctx.restore();

@@ -15,5 +15,13 @@
  "soi-tuyet-thuong": {
   "sc": 0.822,
   "offsetX": -0.05
+ },
+ "te-giac-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
+ },
+ "gau-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
  }
 }
