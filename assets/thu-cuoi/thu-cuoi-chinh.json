@@ -3,7 +3,7 @@
  "_vi_du": "sx +0.1 = dời người về phía đầu thú; sy +0.1 = nâng người lên",
  "parasaur": {
   "sx": 0.05,
-  "sy": 0.68,
+  "sy": 0.55,
   "sc": 0.5
  },
  "styraco": {
