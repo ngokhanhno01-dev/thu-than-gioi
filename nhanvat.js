@@ -322,7 +322,7 @@
     get khung() { return Math.floor(this.mt * CFG.fps + 1e-6) % 24 + 1; }
     draw(ctx, x, y, opts) {
       const o = opts || {}, inp = this.inp || {}, act = inp.act, f = this.face, at = inp.at || 0;
-      const ve = { sit: !!o.sit, lat: f > 0 };
+      const ve = { sit: !!o.sit, lat: f > 0, bong: o.bong };   // o.bong === false: không vẽ bóng dưới chân (đang cưỡi thú)
       // đưa lên màn hình: hệ số phóng SỐ NGUYÊN, toạ độ nguyên
       const hat = CFG.coHat * this.pxu / 0.30, m = ctx.getTransform();
       const k = Math.max(1, Math.round(hat * m.a));

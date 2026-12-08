@@ -269,3 +269,8 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Các thú khác (chưa có chấm xanh) vẫn dùng điểm yên `sx, sy` trong JSON nhưng giờ cũng vẽ nhân vật gốc idle, không còn tư thế `sit` (`sit` trong `nhanvat.js` còn đó, chưa ai gọi).
 - Chưa thử điện thoại thật. Chỉnh cỡ người: `sc`; nhích ngang: `offsetX` (theo cao thân ngựa).
 
+
+
+### Ghi chú chỉnh ngồi ngựa thường (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
+- `game.js`: thêm hằng `MOUNT_SEAT_SINK = 8` (px thế giới ở `sc` 0.78, tự nhân theo `sc`): người ngồi hạ xuống so với chấm xanh để hông + chân lún vào lòng yên. Chỉnh 6-10 nếu cần.
+- Khi cưỡi: `rig.draw(..., { bong: false })` + `nhanvat.js` cho `ve.bong = o.bong` => ẩn bóng đen dưới chân người; chỉ còn bóng dưới chân thú (vẽ trong `drawMounted`).
