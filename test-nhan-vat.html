@@ -107,7 +107,7 @@
   $('bLat').onclick = () => { lat = !lat; veDai(); };
 
   function lap(now) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;   // khung đầu có thể ra số âm
     if (!dung) { tDi += dt; tDanh += dt; }
     const a = Math.floor(tDi * C.fps + 1e-6) % 24 + 1, b = Math.floor((tDanh % C.danhGiay) / C.danhGiay * 24 + 1e-6) % 24 + 1;
     $('kDi').textContent = a; $('kDanh').textContent = b;
