@@ -3068,6 +3068,7 @@
   //     => 3 lớp [thân thú] -> [người] -> [cổ/bờm/cánh]. Không khai báo thì thú vẽ nguyên khối dưới người.
   const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
   const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
+  const MOUNT_RIDER_SCALE = 2 / 1.764;   // cỡ người ngồi so với thú, giữ nguyên ở mọi mức zoom (= đúng như người dùng thấy ở zoom 0.70 trên điện thoại)
   const MOUNT_SADDLE_SHADE = true;       // bóng nhỏ ở chỗ đùi áp vào sườn thú (che chân xa, chỉ lộ 1 chân như Treasure Hunter)
   function getSaddle(id) {               // gộp mặc định + JSON của từng thú
     const c = SADDLE[id] || {}, an = c.saddleAnchor || {};
@@ -3124,7 +3125,7 @@
       }
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
-      rig.pxu = u; rig.face = f; rig.draw(ctx, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG });       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
+      rig.pxu = u; rig.face = f; rig.draw(ctx, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE });       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
       rig.pxu = RIG_PXU; if (inp0) rig.inp = inp0;
       ctx.restore();
     }

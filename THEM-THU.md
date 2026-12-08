@@ -284,3 +284,4 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (08/12/2026, lần 4) Người ngồi lùi về phía đuôi: `offsetX` ngựa thường 0 -> -0.05 (~4px, tự đảo khi ngựa quay trái). Chưa test.
 - (08/12/2026, lần 5) `sc` ngựa thường 0.66 -> 0.60 (người nhỏ lại). Độ lún yên cũng co theo sc (~10.8px). Chưa test.
 - (08/12/2026, lần 6) Mặc giáp khi cưỡi vẫn thấy 2 chân (ảnh quần là lớp riêng): `nhanvat.js` cắt ảnh quần/áo bên chân bị ẩn (`anChan`) từ đáy thân trở xuống. Áp dụng cho mọi thú cưỡi. Chờ người dùng duyệt trong game.
+- (08/12/2026, lần 7) Cỡ người ngồi không đổi theo zoom nữa: trước đây hệ số phóng bị làm tròn số nguyên nên zoom 0.55 người nhỏ xíu. Giờ khi cưỡi phóng mượt cùng thú (`draw` thêm `muot`), cỡ = như ở zoom 0.70 (`MOUNT_RIDER_SCALE` trong `game.js`). Chờ người dùng duyệt.

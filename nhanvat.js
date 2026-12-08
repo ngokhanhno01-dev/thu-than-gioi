@@ -327,7 +327,8 @@
       const ve = { sit: !!o.sit, lat: f > 0, bong: o.bong, anChan: o.anChan };   // o.bong === false: không vẽ bóng dưới chân (đang cưỡi thú)
       // đưa lên màn hình: hệ số phóng SỐ NGUYÊN, toạ độ nguyên
       const hat = CFG.coHat * this.pxu / 0.30, m = ctx.getTransform();
-      const k = Math.max(1, Math.round(hat * m.a));
+      // o.muot (đang cưỡi): KHÔNG làm tròn số nguyên, người phóng đúng theo camera như thú; giá trị = hệ số cỡ
+      const k = o.muot ? hat * o.muot * m.a : Math.max(1, Math.round(hat * m.a));
       const sx = Math.round(m.a * x + m.c * y + m.e), sy = Math.round(m.b * x + m.d * y + m.f);
       // Đánh và Di chuyển: vẽ thẳng dáng nguyên
       const dang = this.roll || o.sit ? null
@@ -377,8 +378,16 @@
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(this.tam.c, sx - OX * k, sy - OY * k, W * k, H * k);
-      if (ve.nen) ctx.drawImage(this.tam.cn, sx - OX * k, sy - OY * k, W * k, H * k);               // lót màu giáp dưới ảnh giáp
+      const dua = src => {                                               // đưa lưới nhân vật lên màn hình
+        if (!o.muot) { ctx.drawImage(src, sx - OX * k, sy - OY * k, W * k, H * k); return; }
+        // cỡ lẻ: phóng số nguyên (giữ nét) rồi thu mượt về đúng cỡ, hạt pixel không bị to nhỏ lệch nhau
+        const n = Math.ceil(k), c = this.to || (this.to = document.createElement('canvas')), g = c.getContext('2d');
+        if (c.width !== W * n || c.height !== H * n) { c.width = W * n; c.height = H * n; } else g.clearRect(0, 0, c.width, c.height);
+        g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, W * n, H * n);
+        ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(c, sx - OX * k, sy - OY * k, W * k, H * k); ctx.restore();
+      };
+      dua(this.tam.c);
+      if (ve.nen) dua(this.tam.cn);                                      // lót màu giáp dưới ảnh giáp
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         if (ve.anChan) {                                                 // đang cưỡi: cắt cả ống quần / giáp bên chân đã ẩn (từ đáy thân trở xuống)
