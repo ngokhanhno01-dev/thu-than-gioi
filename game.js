@@ -2913,21 +2913,21 @@
   const MOUNT_DIR = 'thu-game/cuoi/';
   const MOUNT_STEP_PX = 28;                                   // A3: mỗi khung chạy của thú ứng 28 px đã đi (thường ~8-14 khung/giây, VIP ~14)
   const MOUNTS = [
-    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 62 },
-    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 64 },
-    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 60 },
-    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 66 },
-    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 78 },
-    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 66 },
-    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 68 },
-    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 80 },
-    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 98 },
-    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 72 },
-    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 76 },
-    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 78 },
-    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 76 },
-    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 68 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
-    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 78 },
+    { id: 'parasaur', ten: 'Parasaur', loai: 'thuong', toc: 0.20, file: 'parasaur', h: 74 },
+    { id: 'styraco', ten: 'Styracosaurus', loai: 'thuong', toc: 0.28, file: 'styraco', h: 77 },
+    { id: 'ankylo', ten: 'Ankylosaurus', loai: 'thuong', toc: 0.36, file: 'ankylo', h: 72 },
+    { id: 'pachy', ten: 'Pachycephalosaurus', loai: 'thuong', toc: 0.45, file: 'pachy', h: 79 },
+    { id: 'terror', ten: 'Chim khủng bố', loai: 'thuong', toc: 0.54, file: 'terror', h: 94 },
+    { id: 'smilodon', ten: 'Smilodon', loai: 'thuong', toc: 0.63, file: 'smilodon', h: 79 },
+    { id: 'velociraptor', ten: 'Velociraptor', loai: 'thuong', toc: 0.72, file: 'velociraptor', h: 82 },
+    { id: 'trex', ten: 'T-Rex', loai: 'thuong', toc: 0.81, file: 'trex', h: 96 },
+    { id: 'bronto', ten: 'Brontosaurus', loai: 'thuong', toc: 0.90, file: 'bronto', h: 118 },
+    { id: 'magmasaur', ten: 'Magmasaur', loai: 'vip', toc: 1.0, file: 'magmasaur', h: 86 },
+    { id: 'shadowmane', ten: 'Shadowmane', loai: 'vip', toc: 1.0, file: 'shadowmane', h: 91 },
+    { id: 'rockdrake', ten: 'Rock Drake', loai: 'vip', toc: 1.0, file: 'rockdrake', h: 94 },
+    { id: 'fenrir', ten: 'Fenrir', loai: 'vip', toc: 1.0, file: 'fenrir', h: 91 },
+    { id: 'maewing', ten: 'Maewing', loai: 'vip', toc: 1.0, file: 'maewing', h: 82 },     // ảnh là hình vịt mỏ dẹt có cánh (khác mô tả "Sư Tử Có Cánh" trong THIET_KE_THU.md)
+    { id: 'andrewsarchus', ten: 'Andrewsarchus', loai: 'vip', toc: 1.0, file: 'andrewsarchus', h: 94 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
