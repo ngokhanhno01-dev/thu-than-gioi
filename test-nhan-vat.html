@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thử nhân vật</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 16px 32px; background: #1e221e; color: #e8dfc4; font: 14px system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 4px 0 12px; }
+  h2 { font-size: 14px; margin: 16px 0 6px; }
+  .doi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  figure { margin: 0; background: #3b7447; border-radius: 8px; overflow: hidden; text-align: center; }
+  figcaption { background: #151815; padding: 6px; font-weight: 600; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .hang { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button { background: #33402f; color: inherit; border: 1px solid #66745a; border-radius: 8px; padding: 10px 12px; font: inherit; }
+  button[aria-pressed="true"] { background: #8a6a2c; border-color: #d8b25a; }
+  label { display: grid; grid-template-columns: 120px 1fr 44px; gap: 8px; align-items: center; margin: 6px 0; }
+  input[type=range] { width: 100%; min-height: 28px; }
+  output { text-align: right; font-variant-numeric: tabular-nums; }
+  .dai { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .o { position: relative; background: #3b7447; }
+  .o span { position: absolute; top: 1px; left: 3px; font-size: 10px; color: #ffe94d; }
+  pre { white-space: pre-wrap; background: #151815; padding: 10px; border-radius: 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thử nhân vật pixel</h1>
+  <div class="doi">
+    <figure><figcaption>Di chuyển <span id="kDi"></span></figcaption><canvas id="cDi"></canvas></figure>
+    <figure><figcaption>Đánh <span id="kDanh"></span></figcaption><canvas id="cDanh"></canvas></figure>
+  </div>
+  <div class="hang">
+    <button id="bDung">Tạm dừng</button>
+    <button id="bLui">◀ khung</button>
+    <button id="bToi">khung ▶</button>
+    <button id="bLat">Đổi hướng</button>
+    <button data-bat="vetChem">Vệt chém</button>
+    <button data-bat="kiem">Kiếm</button>
+    <button data-bat="netNach">Nét chấm nách</button>
+  </div>
+  <h2>Chỉnh thông số</h2>
+  <div id="thanh"></div>
+  <pre id="so"></pre>
+  <h2>24 khung Di chuyển</h2>
+  <div class="dai" id="dDi"></div>
+  <h2>24 khung Đánh</h2>
+  <div class="dai" id="dDanh"></div>
+</main>
+<script src="nhanvat.js"></script>
+<script>
+(function () {
+  const C = NV.CFG, $ = id => document.getElementById(id);
+  const CAT = { x: 4, y: 16, w: 64, h: 44 };                   // vùng lưới đem ra xem
+  const tam = new NV.Tam();
+  let lat = false, dung = false, tDi = 0, tDanh = 0, last = performance.now();
+
+  function veVao(cv, p) {
+    tam.ve(p, { lat });
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
+    const k = cv.width / CAT.w;
+    g.drawImage(tam.c, CAT.x, CAT.y, CAT.w, CAT.h, 0, 0, CAT.w * k, CAT.h * k);
+  }
+  // màn lớn: cắt hẹp 40 x 44 cho nhân vật to trên điện thoại
+  const LON = { x: 16, y: 14, w: 40, h: 44 };
+  function veLon(cv, p) {
+    const k = Math.max(1, Math.floor(cv.clientWidth * devicePixelRatio / LON.w));
+    if (cv.width !== LON.w * k) { cv.width = LON.w * k; cv.height = LON.h * k; }
+    tam.ve(p, { lat });
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
+    g.drawImage(tam.c, LON.x, LON.y, LON.w, LON.h, 0, 0, cv.width, cv.height);
+  }
+
+  const dai = {};
+  for (const [id, fn] of [['dDi', NV.tuTheDi], ['dDanh', NV.tuTheDanh]]) {
+    dai[id] = [];
+    for (let f = 1; f <= 24; f++) {
+      const o = document.createElement('div'); o.className = 'o';
+      const c = document.createElement('canvas'); c.width = CAT.w * 3; c.height = CAT.h * 3;
+      const s = document.createElement('span'); s.textContent = f;
+      o.append(c, s); $(id).append(o); dai[id].push([c, fn, f]);
+    }
+  }
+  const veDai = () => { for (const id in dai) for (const [c, fn, f] of dai[id]) veVao(c, fn(f)); };
+
+  const THANH = [
+    ['fps', 'Tốc độ đi (fps)', 6, 48, 1], ['danhGiay', 'Một đòn (giây)', 0.3, 1.6, 0.05],
+    ['nhun', 'Biên độ nhún', 0, 3, 0.5], ['lacTay', 'Lắc tay (độ)', 0, 30, 1], ['muot', 'Khung chuyển', 0, 3, 1],
+    ['gioTay', 'Giơ tay (độ)', 60, 170, 5], ['ngaNguoi', 'Ngả người (độ)', 0, 35, 1], ['daChan', 'Nhấc chân (độ)', 0, 110, 5],
+  ];
+  const inSo = () => { $('so').textContent = THANH.map(t => t[0] + ': ' + C[t[0]]).join(', '); };
+  for (const [k, ten, min, max, buoc] of THANH) {
+    const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output');
+    Object.assign(i, { type: 'range', min, max, step: buoc, value: C[k] }); o.textContent = C[k];
+    i.oninput = () => { C[k] = +i.value; o.textContent = C[k]; inSo(); veDai(); };
+    l.append(ten, i, o); $('thanh').append(l);
+  }
+  for (const b of document.querySelectorAll('[data-bat]')) {
+    const k = b.dataset.bat;
+    b.setAttribute('aria-pressed', C[k]);
+    b.onclick = () => { C[k] = !C[k]; b.setAttribute('aria-pressed', C[k]); veDai(); };
+  }
+  $('bDung').onclick = () => { dung = !dung; $('bDung').textContent = dung ? 'Chạy tiếp' : 'Tạm dừng'; };
+  const buoc = n => {
+    if (!dung) $('bDung').onclick();
+    tDi = ((Math.floor(tDi * C.fps + 1e-6) + n + 24) % 24) / C.fps;
+    tDanh = ((Math.floor(tDanh / C.danhGiay * 24 + 1e-6) + n + 24) % 24) / 24 * C.danhGiay;
+  };
+  $('bLui').onclick = () => buoc(-1);
+  $('bToi').onclick = () => buoc(1);
+  $('bLat').onclick = () => { lat = !lat; veDai(); };
+
+  function lap(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!dung) { tDi += dt; tDanh += dt; }
+    const a = Math.floor(tDi * C.fps + 1e-6) % 24 + 1, b = Math.floor((tDanh % C.danhGiay) / C.danhGiay * 24 + 1e-6) % 24 + 1;
+    $('kDi').textContent = a; $('kDanh').textContent = b;
+    veLon($('cDi'), NV.tuTheDi(a)); veLon($('cDanh'), NV.tuTheDanh(b));
+    requestAnimationFrame(lap);
+  }
+  inSo(); veDai(); requestAnimationFrame(lap);
+})();
+</script>
+</body>
+</html>

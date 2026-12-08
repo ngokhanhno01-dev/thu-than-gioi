@@ -4,6 +4,14 @@
 
 > **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** **Phiên 2 (07/12/2026): đã sửa cỡ người/thú của A2 và làm A3 (tốc độ theo thú, nhịp chạy, bụi, va chạm), ĐÃ ĐẨY (commit `684a940`), xem ghi chú cuối `THEM-THU.md` để biết đã test tới đâu.** Bước A2 (cưỡi lên/xuống, người ngồi trên thú, nút Cưỡi + phím M) ĐÃ LÀM + ĐÃ TEST bằng Playwright, chờ người dùng duyệt; việc còn tồn đọng (cỡ người/thú, điểm yên) ở ghi chú A2 trong `THEM-THU.md`. Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") ĐÃ LÀM + ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT trong game; chi tiết + việc còn tồn đọng ở `THEM-THU.md` (ghi chú A1). Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
 
+## 🧍 NHÂN VẬT PIXEL BẰNG CODE (08/12/2026) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
+**Người dùng yêu cầu:** chibi pixel art vẽ HOÀN TOÀN bằng code; KHÔNG cắt ảnh; bộ phận KHÔNG viền đen riêng, chỉ viền 1 px quanh cả khối; hạt pixel đều, nearest-neighbor; Di chuyển + Đánh mỗi thứ 24 khung theo 2 dải ảnh mẫu.
+- `nhanvat.js`: 7 bộ phận là lưới ký tự; `CFG` (tốc độ, nhún, góc...); bảng tư thế `DI` / `DANH`. Tay đè trên thân tách bằng màu bóng (`netNach: true` để có nét chấm đen như mẫu).
+- `test-nhan-vat.html`: trang xem thử trên điện thoại (người dùng yêu cầu lại ngày 08/12, giữ file này).
+- `game.js`: `ATK_T` = `NV.CFG.danhGiay` = 1,0 s (trước 0,31 s); bóng + vệt chém do rig vẽ; bỏ nạp `nv-moi.png` (đã xoá cùng `tools/nv_moi_cat.py`).
+- Đã test Chromium: đứng, chạy, đánh, đỡ, thương, chết, cưỡi, không lỗi console. CHƯA test: điện thoại thật, lăn mới chụp được một phần.
+- Chưa có: giáp / mũ / nam-nữ cho nhân vật này (nút còn đó nhưng không đổi gì).
+
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
 **Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**
 1. Người dùng sẽ **gửi token GitHub (`github_pat_...`) trong tin nhắn chat**. **Dùng token đó với `git` trong bash.** Nếu chưa thấy token trong chat thì **hỏi người dùng xin token trước**, đừng tự đẩy bằng MCP.

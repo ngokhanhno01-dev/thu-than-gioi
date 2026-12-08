@@ -1686,10 +1686,10 @@
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
   const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
-  const ATK_T = 0.31, HURT_T = 0.3;                           // thời gian mỗi đòn đánh, thời gian bị thương
+  const ATK_T = NV.CFG.danhGiay, HURT_T = 0.3;                // thời gian mỗi đòn đánh (24 khung, chỉnh ở nhanvat.js), thời gian bị thương
   const RUN_STEP_PX = 7;                                      // CHẠY NƯỚC RÚT: mỗi khung hình ứng với 7 px thế giới đã đi => 8 khung = 56 px/vòng, mỗi bước 28 px (~nửa thân người), chân luôn khớp quãng đường nên không bị lướt. Nhỏ hơn = bước ngắn, nhanh hơn
   const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (khung 1 và 5) để tung bụi
-  const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khoảng 15%-60% đòn)
+  const ATK_LUNGE = 90;                                       // lao tới khi đánh (px/giây, ở khung 6-10 của đòn)
   const GUARD_SLOW = 0.45;                                    // đang đỡ thì đi chậm còn 45%
   const ROLL_T = 0.34, ROLL_DIST = 250, ROLL_CD = 1.5, BUF_T = 0.4; // lăn: 0,34s, ~2,5 thân người, hồi 1,5s; lệnh bấm sớm được nhớ 0,4s
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
@@ -2848,7 +2848,7 @@
       if (p >= 1) { endAct(); puff(pl.x + pl.rx * 6, pl.y + 2, 38, 0.38, pl.rx * 25, -6); }    // bật dậy
     } else if (a === 'atk1' || a === 'atk2') {
       const dur = ATK_T, p = pl.at / dur;
-      if (pl.lunge && p > 0.15 && p < 0.6) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
+      if (pl.lunge && p > 5 / 24 && p < 10 / 24) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);
@@ -2880,7 +2880,7 @@
       else if (pl.buf === 'atk' && pl.act !== 'roll' && pl.act !== 'atk1' && pl.act !== 'atk2') { pl.buf = null; pressAttack(); }
     }
   }
-  // ===== Nhân vật modular (nhanvat.js): lò xo + easing. Đã có Chạy nước rút, Lăn, Đánh, Thương (nháy đỏ), Đỡ, Chết. Phím G đổi nam/nữ =====
+  // ===== Nhân vật pixel vẽ bằng code (nhanvat.js): Di chuyển, Đánh, Lăn, Đỡ, Thương (nháy đỏ), Chết. Bóng + vệt chém do rig tự vẽ =====
   let rig = null, rigPX = pl.x, rigPY = pl.y;
   const RIG_PXU = 0.30;
   addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); });
@@ -2893,21 +2893,13 @@
     rig.events.length = 0;                                    // bụi chân đã do game xử lý
   }
   function drawPlayer() {
-    const a = pl.act, dead = a === 'death', hh = PL_H;
+    const a = pl.act, dead = a === 'death';
     if (pl.mount && !dead && drawMounted()) return;           // đang cưỡi: vẽ thú + người ngồi (A2)
-    ctx.fillStyle = 'rgba(25,22,12,0.18)';
-    const lf = rig && rig.pose ? rig.pose.lift : 0;
-    ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, (dead ? 27 : 18) * (1 - lf * 0.01), 5, 0, 0, Math.PI * 2); ctx.fill();
     if (rig) {
       ctx.save();
       if (pl.invuln && a !== 'roll') ctx.globalAlpha = 0.65;
-      rig.draw(ctx, pl.x, pl.y, { px: RIG_PXU * cam.zoom * dpr });
+      rig.draw(ctx, pl.x, pl.y);
       ctx.restore();
-    }
-    if (a === 'atk1' || a === 'atk2') {                         // vệt chém tạm theo hướng đánh (vũ khí thật làm ở C6)
-      const p = Math.min(1, pl.at / ATK_T), ang = Math.atan2(pl.ay, pl.ax) + (a === 'atk1' ? -1 : 1) * (1.0 - 2.0 * p), cy = pl.y - hh * 0.3;
-      ctx.strokeStyle = 'rgba(235,228,205,0.85)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(pl.x, cy, PL_BODY_R + 22, ang - 0.4, ang + 0.4); ctx.stroke();
     }
   }
 
@@ -2984,7 +2976,7 @@
       const sc = sad.sc || 1, u = RIG_PXU * sc, sx = pl.x + f * sad.sx * d.h, sy = pl.y - sad.sy * d.h + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
-      rig.pxu = u; rig.draw(ctx, sx, sy, { px: u * cam.zoom * dpr, sit: true });
+      rig.pxu = u; rig.draw(ctx, sx, sy, { sit: true });
       rig.pxu = RIG_PXU;
       ctx.restore();
     }
@@ -3113,7 +3105,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), loadImg('nhan-vat/nv-moi.png'), fetch(ASSET + 'nhan-vat/nv-moi.json').then(r => r.json()),   // NHÂN VẬT MỚI (07/12/2026): chibi trọc 1 kiểu, xem nhanvat.js
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
@@ -3121,10 +3113,10 @@
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
                loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png')])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, nvImg, nvCut, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg]) => {
+    .then(([nen, diem, v1, v2, npcImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
-      rig = new NV.Rig(nvImg, nvCut, 'nam');
+      rig = new NV.Rig();
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
