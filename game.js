@@ -2911,8 +2911,8 @@
   const MOUNTS = [
     { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
-    { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 107.4, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.477, dau: 0, domMin: 30 },
-    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 117.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.36, dau: 0, domMin: 30, haloMin: 235, soloEdge: true },
+    { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
+    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
