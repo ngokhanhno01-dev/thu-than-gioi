@@ -12,18 +12,28 @@ TEN = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem'
 GOC = 'assets/trang-bi-goc/'
 RA = 'assets/trang-bi/'
 
-# t = vùng thân; tay = (vai x, vai y, bàn tay x, bàn tay y, che_thân); chan = (x, y, độ nghiêng, chiều kim đồng hồ là dương)
+# t = vùng thân; vat = đa giác từng ống tay; truc = (vai x, y, bàn tay x, y) của ống; kin / lap / dac: xem trong_tay(); tay, chan = số đo cũ (chan còn dùng làm vùng chân)
 DANG = [
  # ---- Di chuyển
- dict(t=[(-5.5,-12),(2.5,-12.5),(4,-5),(-6,-4.2)], tay=[(-5.5,-11,-9.5,-7.5,0),(2.5,-11.5,9,-9.8,0)], chan=[(-3,-2,30),(1.5,-3,-30)]),
+ dict(t=[(-5.5,-12),(2.5,-12.5),(4,-5),(-6,-4.2)], tay=[(-5.5,-11,-9.5,-7.5,0),(2.5,-11.5,9,-9.8,0)], chan=[(-3,-2,30),(1.5,-3,-30)],
+      kin=0, truc=[(-6.8,-10,-9.8,-7.4), (3,-12,8.4,-10.6)],
+      vat=[[(-11.8,-11),(-8,-11.6),(-6.2,-10),(-6.4,-8),(-8,-5.4),(-11.8,-5.4)],
+           [(2.8,-13.8),(5,-13.8),(10.4,-11),(10.4,-8),(5,-8.8),(2.8,-9.8)]]),
  dict(t=[(-5.5,-12.5),(2,-13),(3.8,-6),(-6.8,-5.5)], tay=[(-5,-11.5,-5.2,-7,1),(1.5,-11.5,1.8,-7,1)], chan=[(-5.8,-2.4,35),(2.2,-2.6,-35)],
       vat=[[(-7.6,-11.6),(-5.2,-11.8),(-4.2,-10),(-4.1,-6.6),(-4.8,-4.8),(-7.6,-4.8)],
            [(-1,-12.6),(2.2,-12.6),(4.4,-10.6),(4.4,-5.4),(-0.3,-5.4),(-0.6,-7),(-0.6,-10.6)]]),
  dict(t=[(-5,-12.5),(1.5,-13),(2,-6),(-6,-5.8)], tay=[(0,-11.5,1.5,-8,1)], chan=[(-5,-2.6,5),(-2.2,-3.4,0)],
       vat=[[(-1.2,-12.2),(1,-12),(2.2,-10),(4.2,-9.2),(4.2,-7.6),(2.6,-6.8),(2,-5.4),(-0.3,-5.4),(-1,-7.8),(-1.8,-10.2)]]),
- dict(t=[(-5,-12),(3,-12.5),(4.2,-4.8),(-6,-4)], tay=[(-5.5,-10.5,-10.5,-7.5,0),(3,-11.8,10,-11.6,0)], chan=[(-4,-2,35),(3.8,-3,-70)]),
- dict(t=[(-5.5,-12.5),(2,-13),(4,-6),(-6,-5.5)], tay=[(1.5,-11.5,5.5,-8,1)], chan=[(-3,-3,10),(-0.8,-2,0)]),
- dict(t=[(-5.5,-12.5),(1.5,-12.5),(3.3,-6),(-7,-5.5)], tay=[(-2.2,-11.5,-6,-6.8,1)], chan=[(-6,-2.3,40),(3.5,-2.8,-40)]),
+ dict(t=[(-5,-12),(3,-12.5),(4.2,-4.8),(-6,-4)], tay=[(-5.5,-10.5,-10.5,-7.5,0),(3,-11.8,10,-11.6,0)], chan=[(-4,-2,35),(3.8,-3,-70)],
+      kin=0, truc=[(-6.8,-10,-11,-7.2), (3.2,-11.4,9,-11.6)],
+      vat=[[(-13,-10.6),(-8,-11),(-6.4,-10),(-6.6,-8),(-9,-5.4),(-13,-5.4)],
+           [(3,-13.6),(10.4,-13.6),(10.4,-9.2),(3,-9.2)]]),
+ dict(t=[(-5.5,-12.5),(2,-13),(4,-6),(-6,-5.5)], tay=[(1.5,-11.5,5.5,-8,1)], chan=[(-3,-3,10),(-0.8,-2,0)],
+      truc=[(2,-12,5.8,-8.2)],
+      vat=[[(0.8,-12.8),(4,-13),(7.4,-10.4),(7.4,-6.4),(4.4,-6.8),(1.4,-10)]]),
+ dict(t=[(-5.5,-12.5),(1.5,-12.5),(3.3,-6),(-7,-5.5)], tay=[(-2.2,-11.5,-6,-6.8,1)], chan=[(-6,-2.3,40),(3.5,-2.8,-40)],
+      truc=[(-4.4,-11,-7,-5.8)],
+      vat=[[(-2.2,-11.6),(-5.8,-4.8),(-9.4,-4.8),(-9.4,-11.6)]]),
  # ---- Đánh
  dict(t=[(-8,-12.5),(0,-12),(-1,-4),(-10.5,-6)], tay=[(-8,-12,-12.5,-14.5,0),(0.5,-12,5,-14.8,0)], chan=[(-9.3,-2.8,20),(0.8,-2.5,-20)],
       # tay giơ cao: ống tay riêng (vat) + trục vai -> bàn tay (truc); tay RỜI thân nên không lấp khe (kin=0)
@@ -41,14 +51,24 @@ DANG = [
       kin=0, truoc_mu=(0,), truc=[(1.4,-12.8,6.4,-11.4), (-9.6,-11.4,-12,-6.2)],
       vat=[[(-0.2,-13.2),(2,-15.2),(4.6,-14.6),(7.8,-12.6),(7.8,-10.4),(4,-10.2),(1.4,-11),(-0.2,-11.6)],
            [(-13.8,-9),(-11,-12.6),(-7.8,-12.4),(-8.4,-10),(-9.8,-5),(-13.8,-5)]]),
- dict(t=[(-8,-12.5),(0,-12.5),(1,-5.5),(-9,-5.5)], tay=[(-8.8,-11.8,-12,-9,0),(0,-11.8,3.8,-7.8,0)], chan=[(-6.8,-2.6,0),(1.5,-2.6,0)]),
+ dict(t=[(-8,-12.5),(0,-12.5),(1,-5.5),(-9,-5.5)], tay=[(-8.8,-11.8,-12,-9,0),(0,-11.8,3.8,-7.8,0)], chan=[(-6.8,-2.6,0),(1.5,-2.6,0)],
+      kin=0, dac=(1,), truc=[(-9.8,-12.4,-12.4,-9.4), (0,-12,3.2,-8.4)],
+      vat=[[(-15,-14.2),(-9.6,-14.2),(-9,-12),(-10.2,-9),(-11,-7.4),(-15,-7.4)],
+           [(-1.4,-13),(1.8,-12.6),(5,-9.4),(5,-6.6),(2,-6.8),(-0.8,-10.4)]]),
  dict(t=[(-7,-12.5),(0,-12.5),(1,-5.5),(-8.5,-5)], tay=[(-8,-12,-11,-13,0),(-0.5,-11.5,0.8,-6.5,1)], chan=[(-7.8,-2.4,15),(0.5,-2.4,-15)],
       vat=[[(-3,-12),(-0.8,-12),(0.4,-10),(1.8,-9),(1.8,-5.6),(-0.6,-5),(-1.4,-4),(-2.8,-4),(-3.6,-6.4),(-3.7,-9.6)],
            [(-13,-13.8),(-10.2,-13.4),(-8,-12.4),(-7.6,-10.6),(-9.4,-10.4),(-12.8,-11)]]),
- dict(t=[(-7,-12.5),(0,-12.5),(0,-4.5),(-9.5,-6)], tay=[(-5,-11.2,-11.5,-12,1)], chan=[(-8.8,-3,20),(1,-2.2,-15)]),
- dict(t=[(-6.5,-12.5),(0,-12.5),(1.3,-5),(-8,-5)], tay=[(-3.8,-11,-9.3,-6.8,1)], chan=[(-7.5,-2.3,35),(3,-3.4,-50)]),
+ dict(t=[(-7,-12.5),(0,-12.5),(0,-4.5),(-9.5,-6)], tay=[(-5,-11.2,-11.5,-12,1)], chan=[(-8.8,-3,20),(1,-2.2,-15)],
+      kin=0, truc=[(-8,-12,-13,-11.8)],
+      vat=[[(-15,-13.8),(-9.4,-14),(-7.4,-11.4),(-9.6,-9.6),(-15,-9.8)]]),
+ dict(t=[(-6.5,-12.5),(0,-12.5),(1.3,-5),(-8,-5)], tay=[(-3.8,-11,-9.3,-6.8,1)], chan=[(-7.5,-2.3,35),(3,-3.4,-50)],
+      truc=[(-5.4,-11,-10,-6.4)],
+      vat=[[(-3.4,-11.6),(-3.6,-10.6),(-9,-5.6),(-11.4,-5),(-11.4,-11.6)]]),
  # ---- Đứng (dáng ghép mảnh)
- dict(t=[(-5,-11),(5,-11),(5,-3),(-5,-3)], tay=[(-5,-10,-7.5,-6,0),(4.5,-10,7.5,-6,0)], chan=[(-3.5,-1.2,0),(4,-1.2,0)]),
+ dict(t=[(-5,-11),(5,-11),(5,-3),(-5,-3)], tay=[(-5,-10,-7.5,-6,0),(4.5,-10,7.5,-6,0)], chan=[(-3.5,-1.2,0),(4,-1.2,0)],
+      truc=[(-5.8,-10,-7,-6), (4,-10,7,-6)],
+      vat=[[(-9.4,-11.4),(-5.6,-11.4),(-5.4,-4),(-9.4,-4)],
+           [(2.6,-11),(6,-10.6),(9.4,-7),(9.4,-4.4),(5.6,-4.4),(2.6,-9)]]),
 ]
 
 js = open('assets/nhan-vat/khung.js').read()
@@ -118,7 +138,7 @@ def ruot(im):
     ys, xs = np.nonzero(mau)
     return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
-# ---------- tay vắt trước thân: vẽ ống tay gọn, có viền, theo màu từng bộ ----------
+# ---------- ống tay: gọn, có viền, theo màu từng bộ ----------
 O = S / 2                                      # cỡ 1 điểm giáp = nửa hạt
 VIEN = (10, 7, 5)
 
@@ -179,14 +199,14 @@ def ve_ong_tay(trong, da_giac, tay, mau, thang=0):
 
 def trong_tay(than, d, k=None):
     """vùng được vẽ ống tay: tay dính thân thì lấp các chấm ngăn; tay rời (kin=0) giữ khe đen, trừ ống có đốm giữa tay (lap)"""
-    if d.get('kin', 1) or k in d.get('lap', ()):
+    if d.get('kin', 1) or k in d.get('lap', ()) + d.get('dac', ()):
         return ruot_nguoi(than)
     b = np.array(than)
     da = (b[..., 3] > 128) & (b[..., :3].max(2) > 70)
     return ndimage.binary_dilation(da, iterations=2) & (b[..., 3] > 128)
 
-def ve_ao_vat(than, d, ao, dau, chan):
-    """dáng tay vắt trước thân: thân = giáp ngực liền, tay = ống tay riêng đè lên"""
+def ve_ao(than, d, ao, dau, chan):
+    """thân = giáp ngực liền; mỗi tay = ống tay riêng đè lên; đầu tay = găng"""
     W, H = ao.size
     giua = ruot(ao.crop((round(W * 0.19), 0, round(W * 0.81), H)))
     P = np.array(d['t'], float)
@@ -213,7 +233,107 @@ def ve_ao_vat(than, d, ao, dau, chan):
         if k not in d.get('lap', ()):           # ống 'lap' = tay nằm TRƯỚC đầu: lấp đốm đen, không để đầu cắt
             lop[..., 3] = np.where(dau, 0, lop[..., 3])
         nen.alpha_composite(Image.fromarray(lop))
+    i = DANG.index(d)
+    ung = np.array(ve_ung(than, d, i, d['mau_gang'], NHAN[d['bo']]))[..., 3] > 0     # áo không đè nét lên ủng
+    a = np.array(nen)
+    a[..., 3] = np.where(ung, 0, a[..., 3])
+    nen = Image.fromarray(a)
+    for k in range(len(GANG[i])):
+        nen.alpha_composite(ve_gang(than, i, k, d['mau_gang'], NHAN[d['bo']]))
     return nen
+
+# ---------- găng + ủng: ôm đúng bàn tay / bàn chân trên hình gốc ----------
+# bàn tay (x, y, hướng x, hướng y: từ cánh tay ra đầu ngón), bàn chân (x, y) của 15 dáng, đơn vị hạt
+GANG = [
+ [(-9.4,-7.8,-.8,.6), (8,-10.8,1,.4)], [(-5.6,-6,0,1), (1.8,-6.6,0,1)], [(1.2,-7,.2,1)],
+ [(-10.6,-7.4,-.9,.5), (8.2,-11.4,1,0)], [(5.6,-8.4,.5,.9)], [(-6.8,-6.2,-.5,.85), (3.5,-11.6,.3,-1)],
+ [(-13.4,-14.6,-1,-.5), (4.6,-14,1,-.5)], [(-7.8,-5.8,-.5,.85)], [(6.4,-15.4,.8,-.6), (-9.8,-5.4,0,1)],
+ [(5.8,-11.4,1,.3), (-11.4,-7,-.4,.9)], [(-12.2,-9.8,-.5,.85), (3.4,-8.2,.5,.85)], [(-1.6,-5.6,.1,1), (-11.4,-12.6,-1,-.4)],
+ [(-12.8,-11.8,-1,-.1)], [(-9.6,-6.6,-.8,.6)], [(-7,-6.2,-.2,1), (6.8,-6.2,.2,1)],
+]
+CHAN_O = [
+ [(-2.9,-2),(1.6,-2.9)], [(-5.9,-2.7),(2.8,-3.1)], [(-5,-2.8),(-2.1,-3.6)], [(-4.3,-1.8),(4.9,-3.1)], [(-3.4,-3.5),(-.6,-2.6)],
+ [(-6.1,-2.5),(3.8,-3.2)], [(-9.6,-3.2),(.7,-2.3)], [(-7.3,-1.8),(3.6,-3.3)], [(-2.9,-1.8),(6.5,-8.1)], [(-4.6,-2),(4.8,-5.4)],
+ [(-6.6,-2.6),(1.7,-2.7)], [(-7.9,-2.6),(.9,-2.2)], [(-9.2,-3.3),(.8,-2.1)], [(-7.8,-2.2),(3.2,-3.2)], [(-3.9,-1.1),(4.1,-1.1)],
+]
+NHAN = dict(la=(176, 128, 62), da=(232, 176, 70), xuong=(128, 84, 52), dong=(132, 66, 42), bac=(104, 124, 160),
+            vang=(60, 165, 235), kimcuong=(30, 104, 196), ngoc=(244, 192, 48), hacdiem=(176, 76, 236), dungnham=(255, 156, 24))
+
+def luoi_diem():
+    """toạ độ ảnh của tâm từng điểm giáp (nửa hạt)"""
+    nx, ny = int(np.ceil(OW / O)), int(np.ceil(OH / O))
+    yy, xx = np.mgrid[0:ny, 0:nx]
+    return np.minimum(((xx + 0.5) * O).astype(int), OW - 1), np.minimum(((yy + 0.5) * O).astype(int), OH - 1)
+
+def to_lop(c, m):
+    ny, nx = m.shape
+    lop = Image.fromarray(np.dstack([c, m * 255]).astype(np.uint8))
+    return lop.resize((round(nx * O), round(ny * O)), Image.NEAREST).crop((0, 0, OW, OH))
+
+def ve_mon_nho(m, doc, mau, nhan):
+    """tô 1 chiếc găng / ủng: m = hình (lưới điểm), doc = toạ độ dọc (0 = miệng, tăng dần ra mũi)"""
+    toi, vua, sang, choi = mau
+    c = np.zeros(m.shape + (3,))
+    c[:] = vua
+    c[m & ~np.roll(np.roll(m, 2, 0), 2, 1)] = sang          # sáng phía trên - trái
+    c[m & ~np.roll(np.roll(m, -1, 0), -1, 1)] = toi         # tối phía dưới - phải
+    c[m & (doc < 0.7)] = nhan                               # cổ găng / cổ ủng: màu nhấn của bộ
+    c[m & (doc >= 0.7) & (doc < 1.2)] = toi * 0.45
+    loi = ndimage.binary_erosion(m) & (doc >= 1.4)
+    if loi.any():                                           # 1 điểm bắt sáng
+        ys, xs = np.nonzero(loi)
+        i = np.argmin(xs + ys)
+        c[ys[i], xs[i]] = choi
+    ria = ndimage.binary_dilation(m) & ~m
+    c[ria] = VIEN
+    return c, m | ria
+
+def hinh_chan(than, ds, k):
+    """các mảng da rời (không dính thân) của bàn chân thứ k: mảng nào gần chân nào thì thuộc chân đó"""
+    a = np.array(than)
+    da = (a[..., 3] > 128) & (a[..., :3].max(2) > 120)
+    lab, n = ndimage.label(da)
+    co = ndimage.sum(da, lab, range(1, n + 1))
+    lon = 1 + int(np.argmax(co))
+    chon = []
+    for j, (cy, cx) in enumerate(ndimage.center_of_mass(da, lab, range(1, n + 1)), 1):
+        cach = [np.hypot((cx - AX) / S - x, (cy - AY) / S - y) for x, y in ds]
+        if j != lon and co[j - 1] > 20 and cach[k] < 2.3 and int(np.argmin(cach)) == k:
+            chon.append(j)
+    assert chon, 'không thấy bàn chân %s' % (ds[k],)
+    return np.isin(lab, chon)
+
+def ve_ung(than, d, i, mau, nhan):
+    X, Y = luoi_diem()
+    nen = Image.new('RGBA', (OW, OH))
+    hong = np.mean(d['t'], 0)
+    for k, (x, y) in enumerate(CHAN_O[i]):
+        m = ndimage.binary_dilation(hinh_chan(than, CHAN_O[i], k), structure=np.ones((3, 3)), iterations=3)[Y, X]
+        m = ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(m, 3), iterations=1)[3:-3, 3:-3])
+        v = np.array([x - hong[0], (y - hong[1]) * 2.0])      # ống chân chúc xuống là chính
+        v /= np.linalg.norm(v)
+        t = ((X - AX) / S) * v[0] + ((Y - AY) / S) * v[1]
+        c, al = ve_mon_nho(m, t - t[m].min(), mau, nhan)
+        nen.alpha_composite(to_lop(c, al))
+    return nen
+
+def ve_gang(than, i, k, mau, nhan):
+    """chiếc găng thứ k của dáng i"""
+    x, y, vx, vy = GANG[i][k]
+    v = np.array([vx, vy], float)
+    v /= np.linalg.norm(v)
+    X, Y = luoi_diem()
+    gx, gy = (X - AX) / S - x, (Y - AY) / S - y
+    t, u = gx * v[0] + gy * v[1], gy * v[0] - gx * v[1]
+    b = np.array(than)
+    da = (b[..., 3] > 128) & (b[..., :3].max(2) > 120)
+    da = ndimage.binary_closing(np.pad(da, 8), iterations=3)[8:-8, 8:-8]
+    m = ndimage.binary_dilation(da, iterations=2)[Y, X] & (((t + 0.1) / 1.6) ** 4 + (u / 1.45) ** 4 <= 1)         # ô vuông bo góc
+    m = ndimage.binary_opening(m)
+    if not m.any():
+        return Image.new('RGBA', (OW, OH))
+    c, al = ve_mon_nho(m, t + 1.3, mau, nhan)                  # cổ găng thẳng
+    return to_lop(c, al)
 
 # ---------- đặt lên dáng ----------
 def dat(nen, im, scale, goc, cx, cy, neo=None):
@@ -285,62 +405,10 @@ def phu(than, vung, mau):
     sang = np.clip(b[..., :3].mean(2) / 222.0, 0, 1)[..., None]
     return Image.fromarray(np.dstack([o * sang, da * 255]).astype(np.uint8))
 
-def ve_ao(than, d, ao, dau, chan):
-    if 'vat' in d:
-        return ve_ao_vat(than, d, ao, dau, chan)
-    W, H = ao.size
-    giua = ruot(ao.crop((round(W * 0.19), 0, round(W * 0.81), H)))
-    tay_t = ao.crop((0, 0, round(W * 0.22), round(H * 0.8)))
-    tay_p = ao.crop((round(W * 0.78), 0, W, round(H * 0.8)))
-    P = np.array(d['t'], float)
-    tren, duoi = P[P[:, 1] <= np.median(P[:, 1])], P[P[:, 1] > np.median(P[:, 1])]
-    # nghiêng theo cạnh dưới của thân
-    if len(P) == 4:
-        v = P[2] - P[3]
-        goc = float(np.degrees(np.arctan2(v[1], v[0])))
-    else:
-        goc = 0
-    c = P.mean(0)
-    r = np.radians(-goc)
-    Q = (P - c) @ np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
-    rong, cao = np.ptp(Q[:, 0]), np.ptp(Q[:, 1])
-    sc = max((rong + 2.2) * S / giua.width, (cao + 2.4) * S / giua.height)     # phóng ĐỀU cho phủ kín
-    lop = Image.new('RGBA', (OW, OH))
-    dat(lop, giua, sc, goc, c[0], c[1])
-    a = np.array(lop)
-    b = np.array(than).astype(int)
-    da = (b[..., 3] > 128) & (b[..., :3].max(2) > 70)                          # chỉ phủ lên da, chừa nét đen của người
-    vung = mat_na(lambda dr: dr.polygon([px(*p) for p in d['t']], fill=255))
-    vung = ndimage.binary_dilation(vung, iterations=round(S * 1.5))
-    giu = vung & da
-    for sx, sy, hx, hy, che in d['tay']:
-        if che:                                                                 # tay đưa ra trước thân: không phủ áo lên bàn tay
-            giu &= ~mat_na(lambda dr: dr.line([px(sx + (hx - sx) * 0.45, sy + (hy - sy) * 0.45), px(hx, hy)], fill=255, width=round(3 * S)))
-    a[..., 3] = np.where(giu, a[..., 3], 0)
-    lop = Image.fromarray(a)
-    # giáp vai / tay áo: xoay theo hướng cánh tay
-    for sx, sy, hx, hy, che in d['tay']:
-        trai = hx < sx if abs(hx - sx) > 0.8 else sx < c[0]
-        phan, truc = (tay_t, 118) if trai else (tay_p, 62)                      # hướng cánh tay vẽ sẵn trong ảnh (độ)
-        g = float(np.degrees(np.arctan2(hy - sy, hx - sx))) - truc
-        dai = np.hypot(hx - sx, hy - sy)
-        f = min(0.42, 2.0 / max(dai, 0.1))
-        dat(lop, phan, 4.4 * S / phan.width, g, sx + (hx - sx) * f, sy + (hy - sy) * f)
-    a = np.array(lop)
-    a[..., 3] = np.where(dau, 0, a[..., 3])                                    # đầu luôn che áo
-    nen = phu(than, ~dau & ~chan, ao)                                          # lót kín tay + thân
-    nen.alpha_composite(Image.fromarray(a))
-    return nen
-
 def ve_quan(than, d, quan, dau, chan):
-    W, H = quan.size
-    hai = [cat(np.array(quan.crop((0, round(H * 0.08), round(W * 0.34), H)))),
-           cat(np.array(quan.crop((round(W * 0.66), round(H * 0.08), W, H))))]
-    lop = Image.new('RGBA', (OW, OH))
-    for (x, y, goc), p in zip(d['chan'], hai):
-        dat(lop, p, 3.9 * S / p.width, goc, x, y)
+    i = DANG.index(d)
     nen = phu(than, chan & ~dau, quan)                                         # lót kín chân
-    nen.alpha_composite(lop)
+    nen.alpha_composite(ve_ung(than, d, i, bang_mau(quan), NHAN[d['bo']]))
     return nen
 
 def do_mu(mu):
@@ -404,6 +472,7 @@ def main():
         for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
             dai = Image.new('RGBA', (OW * len(DANG), OH))
             for i, (than, d) in enumerate(zip(nguoi, DANG)):
+                d['bo'], d['mau_gang'] = ten, bang_mau(Image.fromarray(q))    # găng cùng màu với ủng
                 lop = ve(than, d, Image.fromarray(im), *che[i])
                 dai.paste(lop, (OW * i, 0))
                 xem.setdefault(ten, {}).setdefault(i, []).append(lop)
