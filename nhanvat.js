@@ -17,10 +17,10 @@
     nhun: 1.5,             // biên độ nhún khi di chuyển (pixel nhân vật, 0..3)
     lacTay: 8,             // tay đung đưa thêm khi di chuyển (độ)
     muot: 1,               // số khung chuyển tiếp giữa 2 tư thế (0 = giật từng tư thế như mẫu)
-    gioTay: 135,           // góc giơ tay lúc lấy đà (độ; 90 = ngang vai)
-    ngaNguoi: 18,          // góc ngả người lúc ra đòn (độ)
+    gioTay: 115,           // góc giơ tay lúc lấy đà (độ; 90 = ngang vai)
+    ngaNguoi: 30,          // góc nghiêng thân lúc ra đòn (độ)
     daChan: 75,            // góc chân nhấc lúc ra đòn (độ)
-    vetChem: true,         // vệt chém khi đánh
+    vetChem: false,        // vệt chém khi đánh (ảnh mẫu không có)
     kiem: false,           // cầm kiếm (gắn ở bàn tay)
     netNach: true,         // nét đen ngăn tay / chân với thân (giống ảnh ghép mẫu); false = chỉ viền ngoài, tay tách bằng màu bóng
     coHat: 1.75,           // 1 pixel nhân vật = bao nhiêu px thế giới trong game (ở pxu 0,30)
@@ -90,7 +90,7 @@
   // aL/aR: góc tay trái/phải trên màn hình (độ). aL dương = dang ra trái; aR âm = dang ra phải
   // zL/zR: 0 = sau thân, 1 = trước thân, 2 = trước cả đầu.  mat: 0 giữa mặt, -2 nhìn nghiêng, 1 nghiêng ngược lại
   // lx/ly/lr = chân trái (dịch x, dịch y, góc), rx/ry/rr = chân phải.  tx = bề ngang thân.  hx = dịch đầu
-  const CHUAN = { aL: 20, aR: -20, zL: 0, zR: 0, mat: 0, hx: 0, tx: 1, lx: 0, ly: 0, lr: 0, rx: 0, ry: 0, rr: 0, nga: 0, dx: 0, lun: 0 };
+  const CHUAN = { aL: 20, aR: -20, zL: 0, zR: 0, mat: 0, hx: 0, tx: 1, lx: 0, ly: 0, lr: 0, rx: 0, ry: 0, rr: 0, nga: 0, dx: 0, lun: 0, tr: 0, vL: 0, vR: 0 };
   const T = o => Object.assign({}, CHUAN, o);
 
   // DI CHUYỂN: [khung bắt đầu, tư thế] theo dải 24 khung mẫu
@@ -103,40 +103,42 @@
     [18, T({ aL: 12, aR: 42, zR: 1, mat: 1, tx: 0.9, lx: 1, rx: -1, ry: -1 })],                    // 18-22: xoay sang phía ngược lại
     [23, T({ aL: -34, aR: -8, zL: 1, mat: 0, hx: -1, tx: 0.9, lx: -1, lr: 40, rx: 1, rr: -40 })],  // 23-24: chuyển về đầu vòng
   ];
-  // ĐÁNH: góc lấy theo CFG nên là hàm
+  // ĐÁNH: theo 24 khung ảnh mẫu, giật từng tư thế (không trộn). Góc lấy theo CFG nên là hàm
+  // tr = nghiêng riêng thân (độ, âm = hất bên phải lên); vL / vR = kéo khớp vai vào trong (px)
   const DANH = () => {
     const g = CFG.gioTay, n = CFG.ngaNguoi, c = CFG.daChan;
+    const NGHIENG = { aL: 42, vL: 3, zL: 1, aR: -5, mat: -1, hx: -1, tx: 0.85, lun: -1 };
     return [
-      [1,  T({ aL: g * 0.7, aR: -g * 0.7, lx: -1, lr: 12, rx: 1, rr: -25, lun: 1 })],
-      [3,  T({ aL: g, aR: -g, mat: -1, lx: -1, lr: 20, rx: 1, rr: -35, lun: 2, nga: 4 })],   // giơ cao, nhún dồn lực
-      [6,  T({ aL: 100, aR: -45, zL: 2, mat: -1, dx: -2, nga: n, lr: 5, rx: 1, ry: -3, rr: -c })],         // lao tới, ngả người, nhấc chân
-      [8,  T({ aL: 72, aR: -35, zL: 2, mat: -1, dx: -3, nga: n, lr: 8, rx: 1, ry: -3, rr: -c })],
-      [11, T({ aL: 20, aR: -20, zL: 1, mat: -1, dx: -1, nga: n * 0.3, rr: -12 })],                                  // thu thế
-      [13, T({ aL: 8, aR: -8, zL: 1, mat: -1 })],
-      [18, T({ aL: 18, aR: -18, tx: 0.95 })],                                                              // hồi phục
-      [21, T({})],
+      [1,  T({ aL: g, aR: -g, zL: 1, tr: 10, lx: -1, lr: 25, rx: 1, rr: -30, lun: -1 })],              // 1: hai tay vung cao
+      [2,  T({ ...NGHIENG, lx: 1, lr: 35, rx: 0, ry: -1, rr: -50 })],                                         // 2-5: nghiêng người, tay chéo trước, chân sau đá ra
+      [6,  T({ aL: 5, vL: -1, zL: 1, aR: -112, tr: -n, mat: -1, lx: 3, rx: 0, ry: -3, rr: -c, lun: -1 })],       // 6: thân nghiêng mạnh, chân hất cao
+      [7,  T({ aL: 28, zL: 1, aR: -70, zR: 1, tr: -n * 0.65, mat: -1, lx: 2, rx: 0, ry: -2, rr: -c * 0.65, lun: -1 })], // 7-10: chân sau duỗi
+      [11, T({ aL: 42, zL: 1, aR: -35, zR: 1, mat: -1, lx: -1, rx: 1, lun: -1 })],                     // 11-15: đứng lại, hai tay hơi dang
+      [16, T({ aL: 100, zL: 1, aR: 8, vR: 2, zR: 1, mat: -1, tx: 0.85, lx: -1, rx: 1, lun: -1 })],     // 16-19: tay trước co cao, tay sau đè trước thân
+      [20, T({ aL: 82, zL: 1, aR: -8, tr: 12, mat: -1, hx: -1, lx: -1, lr: 22, rx: 1, rr: -25, lun: -1 })], // 20-23: tay đưa ra trước
+      [24, T({ ...NGHIENG, lx: -1, lr: 35, rx: 1, ry: -1, rr: -50 })],                                        // 24: bước chân rộng
     ];
   };
 
   // lấy tư thế ở khung f (1..24), trộn mượt CFG.muot khung đầu mỗi đoạn
-  function theoBang(bang, f) {
+  function theoBang(bang, f, muot) {
     let i = 0; while (i + 1 < bang.length && f >= bang[i + 1][0]) i++;
     const [bd, P] = bang[i], truoc = bang[(i + bang.length - 1) % bang.length][1];
-    const t = clamp((f - bd + 1) / (Math.max(0, CFG.muot) + 1), 0, 1);
+    const t = clamp((f - bd + 1) / (Math.max(0, muot) + 1), 0, 1);
     if (t >= 1) return Object.assign({}, P);
     const o = {};
     for (const k in P) o[k] = k === 'zL' || k === 'zR' ? (t < 0.5 ? truoc[k] : P[k]) : lerp(truoc[k], P[k], t);
     return o;
   }
   function tuTheDi(f) {
-    const p = theoBang(DI, f), pha = (f - 9.5) / 24 * PI * 2;            // 2 lần chạm đất mỗi vòng: thấp nhất quanh khung 9-10 và 21-22
+    const p = theoBang(DI, f, CFG.muot), pha = (f - 9.5) / 24 * PI * 2;            // 2 lần chạm đất mỗi vòng: thấp nhất quanh khung 9-10 và 21-22
     p.nhay = Math.round(Math.abs(Math.sin(pha)) * CFG.nhun);
     const s = Math.sin((f - 1) / 12 * PI * 2) * CFG.lacTay;
     p.aL += s; p.aR += s;
     return p;
   }
   function tuTheDanh(f) {
-    const p = theoBang(DANH(), f);
+    const p = theoBang(DANH(), f, 0);
     p.nhay = 0;
     if (f >= 6 && f <= 10) p.chem = [[0, 0.55], [0, 1], [0.15, 1], [0.45, 1], [0.75, 1]][f - 6];
     return p;
@@ -150,7 +152,7 @@
   // khớp vai: tay dang ngang thì đẩy ra 1 px, giơ quá vai thì nâng khớp lên cho bàn tay tới ngang đầu (vẫn đè lên đầu/thân nên không hở)
   function vai(p, trai) {
     const a = Math.abs(trai ? p.aL : p.aR), cao = clamp((a - 90) / 60, 0, 1);
-    const ra = KHOP.vaiX - Math.round((1 - p.tx) * 6) + Math.round(Math.max(0, Math.sin(a * D2R)) * 1.4 + cao * 3);
+    const ra = KHOP.vaiX - Math.round((1 - p.tx) * 6) + Math.round(Math.max(0, Math.sin(a * D2R)) * 1.4 + cao * 3) - Math.round((trai ? p.vL : p.vR) || 0);
     return { x: (trai ? -1 : 1) * ra, y: KHOP.vaiY - Math.round(cao * 8) };
   }
 
@@ -183,7 +185,7 @@
       dan(buf, CHAN, dat(goc, 2, 0, KHOP.hongX + R(p.rx) + dx, KHOP.hongY + R(p.ry) + nhac, p.rr * D2R), L_CHAN);
       dan(buf, CHAN_T, dat(goc, 3, 0, -KHOP.hongX + R(p.lx) + dx, KHOP.hongY + R(p.ly) + nhac, p.lr * D2R), L_CHAN);
     }
-    dan(buf, THAN, dat(than, 6, THAN.h, 0, KHOP.thanY, 0, p.tx), L_THAN, { len: [L_CHAN, L_TAY], khop: khopVai });
+    dan(buf, THAN, dat(nhan(than, quanh(0, KHOP.thanY - THAN.h / 2, (p.tr || 0) * D2R)), 6, THAN.h, 0, KHOP.thanY, 0, p.tx), L_THAN, { len: [L_CHAN, L_TAY], khop: khopVai });
     if (p.zR === 1) tay(false);
     if (p.zL === 1) tay(true);
     const dau = dat(than, 9, DAU.h, R(p.hx), KHOP.coY, 0);
