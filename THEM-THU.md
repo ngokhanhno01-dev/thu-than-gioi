@@ -233,3 +233,9 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Chỉnh chân gần camera gập nhẹ và áp về phía sườn thú; chân xa vẫn được thân thú che theo góc nhìn 3/4.
 - Sửa nhánh mặc giáp không ghi đè tư thế tay khi đang ngồi, tránh mặc giáp là tay trở về dáng đứng.
 - Không thay đổi `game.js`, `thu-cuoi-chinh.json`, ảnh gốc, di chuyển, va chạm hoặc các nhánh khác. Chưa chạy Playwright/điện thoại; cần người dùng kiểm tra hình ảnh thực tế trước khi chỉnh tiếp điểm yên/cỡ từng thú.
+
+
+### Ghi chú căn lại Parasaur (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
+- `assets/thu-cuoi/thu-cuoi-chinh.json`: nâng điểm ngồi Parasaur bằng cách đổi `sy` từ `0.46` lên `0.68`; giữ nguyên `sx: 0.05` và `sc: 0.5`. Mục tiêu đưa đáy người ngồi lên sát đường sống lưng thay vì lọt sâu vào thân thú.
+- Chỉ chỉnh Parasaur theo ảnh người dùng gửi; không đổi điểm yên các thú khác, không sửa `game.js` hay rig nhân vật.
+- Cần người dùng tải lại game và kiểm tra Parasaur ở cả hướng trái/phải, đứng/chạy. Đây là lần căn chỉnh theo ảnh chụp, chưa có kiểm thử trực tiếp trong trình duyệt/điện thoại.
