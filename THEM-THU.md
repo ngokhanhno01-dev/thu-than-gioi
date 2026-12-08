@@ -159,7 +159,7 @@ Cách test: **nút thử trong game** (hàng nút thử trên cùng, canh phải
 | Bước | Trạng thái |
 |---|---|
 | A1. Xử lý ảnh + khai báo thú cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A1 dưới bảng) |
-| A2. Cưỡi lên/xuống + người ngồi trên thú | **ĐÃ LÀM + ĐÃ ĐẨY + ĐÃ TEST bằng Playwright (07/12/2026), CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME** (xem ghi chú A2 dưới bảng) |
+| A2. Cưỡi lên/xuống + người ngồi trên thú | **ĐÃ SỬA LẠI TƯ THẾ NGỒI (08/12/2026), ĐÃ ĐẨY, CHƯA TEST LẠI** (xem ghi chú sửa A2 cuối file) |
 | A3. Di chuyển khi cưỡi | **ĐÃ LÀM + ĐÃ ĐẨY (commit `684a940`), CHƯA TEST** (xem ghi chú A3 dưới bảng) |
 | A4. Thú VIP: gầm + dấu chân | CHƯA LÀM |
 | A5. Hoàn thiện thú cưỡi | CHƯA LÀM |
@@ -226,3 +226,10 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 
 ### Ghi chú chỉnh Mount System (08/12/2026, Claude phiên 3; người dùng yêu cầu 4 điểm kỹ thuật) - CHƯA TEST TRONG GAME
 `game.js` hàm `drawMounted()` + khối cấu hình ngay trên nó: `mountBobOffsets` (nhún theo khung thú, mặc định [0,2,-2,0,2,-2], riêng từng thú bằng `"bob"` trong `thu-cuoi-chinh.json`), `MOUNT_AUTO_BOB` (false; true = bám mặt lưng thật như A2 cũ), `saddleAnchor` {x,y} mặc định + `"saddleAnchor"`/`"offsetX"` từng thú trong JSON (vẫn đọc `sx`,`sy` cũ; offsetX tự đảo dấu khi lật), `"front": {x0,y0,x1,y1}` = vùng cổ/bờm/cánh vẽ lại ĐÈ lên người (3 lớp), `MOUNT_SADDLE_SHADE` (bóng đùi áp sườn thú). Khoá dáng ngồi: `rig.mv=false`, `rig.mt=0`, `rig.roll=null` mỗi khung. Mới `node --check`, CHƯA chạy Playwright/điện thoại.
+
+
+### Ghi chú sửa tư thế A2 (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
+- `nhanvat.js`: thêm tư thế ngồi riêng trong `Rig.draw(..., {sit:true}): hạ trọng tâm, thu thân nhẹ, nghiêng thân nhẹ, đưa hai tay vào tư thế giữ thăng bằng thay vì giữ nguyên tay đứng.
+- Chỉnh chân gần camera gập nhẹ và áp về phía sườn thú; chân xa vẫn được thân thú che theo góc nhìn 3/4.
+- Sửa nhánh mặc giáp không ghi đè tư thế tay khi đang ngồi, tránh mặc giáp là tay trở về dáng đứng.
+- Không thay đổi `game.js`, `thu-cuoi-chinh.json`, ảnh gốc, di chuyển, va chạm hoặc các nhánh khác. Chưa chạy Playwright/điện thoại; cần người dùng kiểm tra hình ảnh thực tế trước khi chỉnh tiếp điểm yên/cỡ từng thú.
