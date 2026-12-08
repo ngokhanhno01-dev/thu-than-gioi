@@ -2909,7 +2909,7 @@
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } }, step: 38, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
     { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
     { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
@@ -3034,26 +3034,27 @@
   function gridSheet(img, grid) {
     const ch = img.height / grid.hang.length, b = grid.hang.indexOf('bui');
     const { canvas } = keyWhite(img, Math.round((b < 0 ? grid.hang.length : b) * ch), grid.soloEdge), W = canvas.width, cw = W / grid.cot;
+    const ex = (ten, col) => { const e = grid.edges && grid.edges[ten]; return e ? [e[col], e[col + 1]] : [Math.round(col * cw), Math.round((col + 1) * cw)]; };   // biên cột (px ảnh) của hàng; edges cho phép dời biên khi hình tràn sang ô bên cạnh (vd khói thở)
     const rows = {}, seat = {}; let hn = 0, bw = 0;
     grid.hang.forEach((ten, r) => {                           // quét chấm xanh + xoá TRƯỚC khi đo thân thú (hàng đứng + hàng chạy)
-      if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch)));
+      if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, ex(ten, col)[0], Math.round(r * ch), ex(ten, col)[1], Math.round((r + 1) * ch)));
     });
     grid.hang.forEach((ten, r) => {                           // viền đen cho hàng đứng + chạy (không viền hàng bụi); vẽ trước khi đo thân
-      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch), grid.domMin, grid.haloMin);
+      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, ex(ten, col)[0], Math.round(r * ch), ex(ten, col)[1], Math.round((r + 1) * ch), grid.domMin, grid.haloMin);
     });
     const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
       const y0 = Math.round(r * ch), y1 = Math.round((r + 1) * ch), cells = [];
       let ground = 0, top = y1 - y0, left = W, right = 0;
       for (let col = 0; col < grid.cot; col++) {
-        const x0 = Math.round(col * cw), x1 = Math.round((col + 1) * cw);
+        const [x0, x1] = ex(ten, col);
         for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (data[(y * W + x) * 4 + 3] > 128) {
           ground = Math.max(ground, y - y0 + 1); top = Math.min(top, y - y0);
           if (!col) { left = Math.min(left, x - x0); right = Math.max(right, x - x0); }
         }
-        cells.push([x0, y0, x1 - x0, y1 - y0]);
+        cells.push([x0, y0, x1 - x0, y1 - y0, (col + 0.5) * cw - x0]);
       }
-      rows[ten] = cells.map(f => [...f, -f[2] / 2, -ground]);
+      rows[ten] = cells.map(f => [f[0], f[1], f[2], f[3], -f[4], -ground]);
       if (!r) { hn = ground - top; bw = right - left; }
     });
     return { img: canvas, meta: { hn, bw, cw, ch, rows, seat } };
@@ -3159,7 +3160,7 @@
     // Khi đứng yên: giữ khung nghỉ đầu tiên lâu, thỉnh thoảng mới phát một lượt idle chậm.
     // 7 giây đứng im + từng khung idle giữ 0,6 giây; xong trở về khung 0.
     const currentMountFrame = anim === 'chay'
-      ? seq[Math.floor(pl.dist / MOUNT_STEP_PX) % seq.length]
+      ? seq[Math.floor(pl.dist / (d.step || MOUNT_STEP_PX)) % seq.length]
       : (() => {
           const idleElapsed = now % 10;
           if (idleElapsed < 7) return seq[0];
