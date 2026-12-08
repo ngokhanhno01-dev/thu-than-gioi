@@ -141,7 +141,9 @@
       const nhac = nhay >= 1 ? -1 : 0;                                   // nhún cao thì chân nhấc theo, không hở hông
       // Khi cưỡi nhìn 3/4: chỉ lộ chân gần camera; chân được gập nhẹ và áp vào sườn thú.
       // Chân còn lại nằm phía xa, được thân thú che để tránh hai chân chồng thành một khối.
-      const dsChan = o.sit ? [[CHAN, KHOP.hongP, 4, 5, -18]] : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
+      const dsChan = o.sit
+        ? [[CHAN_T, KHOP.hongT, -1, 1, 12], [CHAN, KHOP.hongP, 1, 1, -12]]
+        : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
       for (const [part, h, ox, oy, r] of dsChan)
         dan(buf, part, dat(goc, h[0] - part.x, h[1] - part.y, h[0] + R(ox) + dx, h[1] + R(oy) + nhac, r * D2R), L_CHAN);
     }
