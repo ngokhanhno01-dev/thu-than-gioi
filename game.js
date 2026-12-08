@@ -2982,7 +2982,16 @@
     const sad = getSaddle(pl.mount), k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
     const anim = pl.moving && pl.act !== 'death' ? 'chay' : 'dung', row = m.meta.rows[anim];
     const seq = anim === 'dung' && d.loai === 'vip' ? [0, 1, 4, 5] : [0, 1, 2, 3, 4, 5];   // VIP: bỏ khung gầm (3-4) khỏi vòng thở, gầm riêng 1 lần làm ở A4
-    const currentMountFrame = seq[(anim === 'chay' ? Math.floor(pl.dist / MOUNT_STEP_PX) : Math.floor(now * 6)) % seq.length];
+    // Khi đứng yên: giữ khung nghỉ đầu tiên lâu, thỉnh thoảng mới phát một lượt idle chậm.
+    // 7 giây đứng im + từng khung idle giữ 0,6 giây; xong trở về khung 0.
+    const currentMountFrame = anim === 'chay'
+      ? seq[Math.floor(pl.dist / MOUNT_STEP_PX) % seq.length]
+      : (() => {
+          const idleElapsed = now % 10;
+          if (idleElapsed < 7) return seq[0];
+          const idleStep = Math.floor((idleElapsed - 7) / 0.6) + 1;
+          return seq[Math.min(idleStep, seq.length - 1)];
+        })();
     const fr = row[currentMountFrame]; if (!fr) return false;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
