@@ -13,7 +13,7 @@ from PIL import Image
 NGUON, RA_JS, RA_PNG = 'assets/nhan-vat/mau-dung.png', 'assets/nhan-vat/bo-phan.js', 'assets/nhan-vat/bo-phan.png'
 # a = da sáng, b = bóng nhạt, d = bóng vừa, c = bóng đậm (cổ)
 MAU_DA = {'a': (252, 232, 197), 'b': (234, 200, 160), 'd': (222, 182, 142), 'c': (209, 164, 122)}
-VIEN, MAT = (16, 11, 7), (38, 19, 8)
+VIEN, MAT = (8, 6, 4), (44, 26, 14)
 
 
 def luoi_hat(a):

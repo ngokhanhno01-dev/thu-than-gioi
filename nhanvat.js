@@ -24,7 +24,7 @@
   // ===== MÀU + BỘ PHẬN (cắt từ ảnh đứng mẫu, xem assets/nhan-vat/bo-phan.js) =====
   const M = G.NV_MANH;
   const DA = 1, MAT = 4, VIEN = 5, LUOI = 6, CAN = 7, DA4 = 8;            // 1,2,3,8 = các sắc da
-  const MAU = [null, M.mau[0], M.mau[1], M.mau[2], M.mau[4], [0x10, 0x0B, 0x07], [0xD5, 0xDD, 0xE4], [0x7A, 0x52, 0x30], M.mau[3]];
+  const MAU = [null, M.mau[0], M.mau[1], M.mau[2], M.mau[4], [0x08, 0x06, 0x04], [0xD5, 0xDD, 0xE4], [0x7A, 0x52, 0x30], M.mau[3]];
   const laDa = c => (c >= 1 && c <= 3) || c === DA4;
   const KY_TU = { a: 1, b: 2, c: 3, d: DA4, m: MAT, v: VIEN, s: LUOI, h: CAN };
   const luoi = rows => ({ w: rows[0].length, h: rows.length, d: Uint8Array.from(rows.join(''), c => KY_TU[c] || 0) });
