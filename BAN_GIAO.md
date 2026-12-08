@@ -4,18 +4,12 @@
 
 > **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** **Phiên 2 (07/12/2026): đã sửa cỡ người/thú của A2 và làm A3 (tốc độ theo thú, nhịp chạy, bụi, va chạm), ĐÃ ĐẨY (commit `684a940`), xem ghi chú cuối `THEM-THU.md` để biết đã test tới đâu.** Bước A2 (cưỡi lên/xuống, người ngồi trên thú, nút Cưỡi + phím M) ĐÃ LÀM + ĐÃ TEST bằng Playwright, chờ người dùng duyệt; việc còn tồn đọng (cỡ người/thú, điểm yên) ở ghi chú A2 trong `THEM-THU.md`. Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") ĐÃ LÀM + ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT trong game; chi tiết + việc còn tồn đọng ở `THEM-THU.md` (ghi chú A1). Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
 
-## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 2) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
-**Người dùng chốt:** ĐỪNG tự vẽ pixel bằng tay (xấu). Dùng THẲNG ảnh tấm 7 bộ phận `assets/nhan-vat/bo-phan-goc.jpeg`: cắt tự động, bỏ chữ, nền trắng -> trong suốt, bỏ viền đen các bộ phận (mắt giữ), viền 1 px vẽ quanh cả người lúc render.
-- `python3 tools/nv_tach_manh.py` -> `assets/nhan-vat/bo-phan.js` (game nạp, trước `nhanvat.js`) + `bo-phan.png` (xem lại). Ảnh nằm trên lưới 12 px/hạt; cỡ ghép từng mảnh ở `CO` trong tool (đầu 1,0; thân/chân 0,8; tay 0,75 theo ảnh ghép mẫu người dùng gửi).
-- `nhanvat.js`: khớp ở `KHOP`, tham số ở `CFG`, tư thế 24 khung ở `DI` / `DANH`. `netNach: true` = nét đen ngăn tay/chân với thân như ảnh ghép mẫu.
-- `test-nhan-vat.html`: trang xem thử trên điện thoại (giữ file này). `ATK_T` trong game = `NV.CFG.danhGiay` = 1,0 s.
-- Đã test Chromium: đứng, chạy, đánh, đỡ, thương, chết, cưỡi, không lỗi console. CHƯA test điện thoại thật.
-- **[08/12/2026, lần 3] Sửa ĐÁNH theo 24 khung mẫu (gốc), chờ người dùng duyệt.** Bảng `DANH` làm lại 8 tư thế, giật từng tư thế (không trộn `muot`), tắt vệt chém; thêm tham số tư thế `tr` (nghiêng riêng thân), `vL`/`vR` (kéo khớp vai vào). Đã test: so khung cạnh mẫu, đánh trong index.html không lỗi console. CHƯA test điện thoại. Di chuyển còn khác mẫu (tay ngắn, chân bè, bóng vuông cạnh, da đậm hơn): CHỜ duyệt Đánh rồi mới sửa.
-- **[08/12/2026, lần 4] Thêm NÉT VAI GẦN** (người dùng khoanh: chữ L ở vai trái, để ra dáng nghiêng 3/4, không bị như nhìn thẳng). Nằm trong `ghep()` của `nhanvat.js`, chỉ vẽ khi tay trái buông (không lăn / ngã / giơ tay). Đã đẩy, chờ duyệt.
-- **[08/12/2026, lần 5]** Theo ảnh khoanh xanh / vàng: mép thân dưới tay trái đi thẳng + góc trong bàn tay khuyết; nét chéo bậc thang tách tay phải + chấm vai. Đặt cuối `ghep()` (ô cố định, chỉ khi thân thẳng và tay đang buông). Chờ duyệt.
-- **[08/12/2026, lần 6]** Người dùng chê tay phải to: dáng Đứng ép tay phải vào 1 hạt (`vR = 1` trong `tuTheDung`). Chờ duyệt.
-- **[08/12/2026, lần 7]** Màu da đổi theo ảnh mẫu (`DA_MAU` trong `tools/nv_tach_manh.py`); mắt giữ 1 hạt (đã thử 2 hạt, người dùng bảo trả về cũ). Chờ duyệt.
-- Chưa có: giáp / mũ / nam-nữ cho nhân vật này (nút còn đó nhưng không đổi gì).
+## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 8) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
+**Người dùng chốt:** đừng tự vẽ pixel; bộ phận CẮT TỪ ẢNH ĐỨNG MẪU `assets/nhan-vat/mau-dung.png` (thay cho ảnh tấm 7 bộ phận `bo-phan-goc.jpeg`, không còn dùng).
+- `python3 tools/nv_tach_manh.py` -> `bo-phan.js` + `bo-phan.png`. Ô của từng mảnh khai ở đầu tool (lưới 18 x 29). Không sửa tay `bo-phan.js`. Mắt 1 hạt x 3.
+- `nhanvat.js`: khớp ở `KHOP` (`nghiT/nghiP` = góc tay có sẵn trong mảnh), tư thế ở `DI` / `DANH`. Nét ngăn tay nằm sẵn trong mảnh; tay xoay xa dáng đứng thì bỏ nét đó. `coHat` 2,1 để cỡ trong game như cũ.
+- Đã test Chromium: đứng, 24 khung Di + Đánh, lăn, đỡ, thương, cưỡi, chết, không lỗi console. CHƯA test điện thoại thật; Di / Đánh với mảnh mới người dùng chưa duyệt (vài khung nét tay còn lốm đốm, chân đá ngắn).
+- `test-nhan-vat.html`: trang xem thử. Chưa có giáp / mũ / nam-nữ.
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
 **Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**

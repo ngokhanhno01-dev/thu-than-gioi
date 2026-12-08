@@ -1,143 +1,101 @@
 #!/usr/bin/env python3
-"""TÁCH 7 BỘ PHẬN NHÂN VẬT TỪ ẢNH TẤM (chạy ở gốc repo: python3 tools/nv_tach_manh.py)
-Vào : assets/nhan-vat/bo-phan-goc.jpeg  (nền trắng, 2 hàng bộ phận, chữ nhãn bên dưới mỗi hàng)
-Ra  : assets/nhan-vat/bo-phan.js   (dữ liệu pixel cho game, KHÔNG viền)
-      assets/nhan-vat/bo-phan.png  (xem lại 7 mảnh đã tách, phóng to)
-Bước: 1) tự tìm 7 vùng, bỏ chữ  2) nền trắng -> trong suốt, bỏ viền đen các bộ phận cơ thể (mắt giữ nguyên)
-      3) đưa về lưới hạt của ảnh (12 px/hạt) và cỡ ghép CO; viền đen do nhanvat.js vẽ quanh cả người."""
+"""TÁCH BỘ PHẬN NHÂN VẬT TỪ ẢNH ĐỨNG MẪU (chạy ở gốc repo: python3 tools/nv_tach_manh.py)
+Vào : assets/nhan-vat/mau-dung.png  (ảnh nhân vật đứng người dùng gửi 08/12/2026)
+Ra  : assets/nhan-vat/bo-phan.js    (dữ liệu pixel cho game)
+      assets/nhan-vat/bo-phan.png   (xem lại các mảnh)
+Bước: 1) dò lưới hạt của ảnh (x ~34,9 px, y ~32,9 px)  2) mỗi hạt lấy màu giữa, xếp về bảng màu
+      3) cắt theo bảng ô PHAN bên dưới. Toạ độ ô (cột, hàng) trên lưới 18 x 29; chân đứng ở hàng 25, giữa người ở cột 9.
+Viền đen NGOÀI do nhanvat.js vẽ; nét ngăn tay với thân nằm sẵn trong mảnh tay (ký tự 'v')."""
 import json
 import numpy as np
 from PIL import Image
 
-NGUON, RA_JS, RA_PNG = 'assets/nhan-vat/bo-phan-goc.jpeg', 'assets/nhan-vat/bo-phan.js', 'assets/nhan-vat/bo-phan.png'
-HAT = 12.0                                   # 1 hạt pixel trong ảnh gốc = 12 px
-TEN = [['dau', 'matT', 'matP', 'than'], ['tayT', 'tayP', 'chanT', 'chanP']]
-# cỡ khi ghép so với ảnh gốc (1.0 = giữ nguyên từng hạt). Thân/tay/chân thu lại cho đúng dáng mẫu ghép
-CO = {'dau': 1.0, 'than': 0.80, 'tayT': 0.75, 'tayP': 0.75, 'chanT': 0.80, 'chanP': 0.80}
-MAT_CO = (1, 4)                              # mắt: rộng x cao (hạt)
-# màu đo từ ảnh nhân vật mẫu người dùng gửi (da sáng, bóng chuyển, bóng; mảng bóng lớn trong mẫu là 234,200,160); ảnh tấm 7 mảnh cho màu đậm hơn
-DA_MAU = [[252, 232, 197], [240, 212, 176], [233, 199, 160]]
+NGUON, RA_JS, RA_PNG = 'assets/nhan-vat/mau-dung.png', 'assets/nhan-vat/bo-phan.js', 'assets/nhan-vat/bo-phan.png'
+# a = da sáng, b = bóng nhạt, d = bóng vừa, c = bóng đậm (cổ)
+MAU_DA = {'a': (252, 232, 197), 'b': (234, 200, 160), 'd': (222, 182, 142), 'c': (209, 164, 122)}
+VIEN, MAT = (16, 11, 7), (38, 19, 8)
 
 
-def doan(v, khe):
-    """các đoạn True liên tiếp, gộp nếu cách nhau <= khe"""
-    o = []
-    for i in np.flatnonzero(v):
-        if o and i - o[-1][1] <= khe + 1:
-            o[-1][1] = i
-        else:
-            o.append([i, i])
-    return [(a, b + 1) for a, b in o]
-
-
-def tim_vung(a):
-    co_mau = a.sum(2) < 690                  # khác nền trắng
-    hang = [(y0, y1) for y0, y1 in doan(co_mau.any(1), 3) if y1 - y0 > 80]   # hàng cao = bộ phận; hàng thấp (~32 px) = chữ
-    assert len(hang) == 2, f'cần 2 hàng bộ phận, thấy {hang}'
-    vung = {}
-    for (y0, y1), ten in zip(hang, TEN):
-        cot = doan(co_mau[y0:y1].any(0), 8)
-        assert len(cot) == len(ten), f'cần {len(ten)} mảnh, thấy {cot}'
-        for (x0, x1), n in zip(cot, ten):
-            ys = np.flatnonzero(co_mau[y0:y1, x0:x1].any(1))
-            vung[n] = (x0, y0 + ys[0], x1, y0 + ys[-1] + 1)
-    return vung
-
-
-def phan_loai(c):
-    """mặt nạ da kem / bóng (giữ). Nền trắng, viền đen, viền mờ xám do nén JPEG -> bỏ"""
-    c = c.astype(int)
-    r, g, b = c[..., 0], c[..., 1], c[..., 2]
-    sang = (r * 299 + g * 587 + b * 114) // 1000
-    return (r - b > 28) & (sang > 120)
-
-
-def pha_luoi(c):
-    """lệch lưới của mảnh: pha (mod HAT) mà cạnh màu rơi vào nhiều nhất"""
-    g = c.astype(float).mean(2)
+def luoi_hat(a):
+    """lưới ô: dò bước + pha theo các cạnh màu"""
     kq = []
-    for truc in (1, 0):
-        d = np.abs(np.diff(g, axis=truc))
+    for truc, lo, hi in ((1, 262, 891), (0, 255, 1207)):
+        d = np.abs(np.diff(a[235:1230, 240:915], axis=truc)).sum(2)
         d[d < 40] = 0
         p = d.sum(1 - truc)
-        z = np.sum(p * np.exp(2j * np.pi * (np.arange(len(p)) + 1) / HAT))
-        kq.append((np.angle(z) / (2 * np.pi) * HAT) % HAT)
-    return kq                                # (px, py)
+        pos = np.arange(len(p)) + (240 if truc == 1 else 235) + 1
+        tong = lambda s: np.sum(p * np.exp(2j * np.pi * pos / s))
+        buoc = max(np.arange(27, 36, 0.02), key=lambda s: abs(tong(s)))
+        pha = (np.angle(tong(buoc)) / (2 * np.pi) * buoc) % buoc
+        k0, k1 = int(np.floor((lo - pha) / buoc + 0.5)), int(np.ceil((hi - pha) / buoc - 0.5))
+        kq.append([int(round(pha + k * buoc)) for k in range(k0, k1 + 1)])
+    return kq
 
 
-def lay_manh(a, hop, co):
-    x0, y0, x1, y1 = hop
-    c = a[y0:y1, x0:x1]
-    da = phan_loai(c)
-    px, py = pha_luoi(c)
-    buoc = HAT / co                          # 1 hạt đích = bao nhiêu px nguồn
-    px, py = px - HAT, py - HAT
-    w, h = int(np.ceil((c.shape[1] - px) / buoc)) + 1, int(np.ceil((c.shape[0] - py) / buoc)) + 1
-    phu, mau = np.zeros((h, w)), np.zeros((h, w, 3))
-    for j in range(h):
-        for i in range(w):
-            xa, xb = int(round(px + i * buoc)), int(round(px + (i + 1) * buoc))
-            ya, yb = int(round(py + j * buoc)), int(round(py + (j + 1) * buoc))
-            m = da[max(ya, 0):max(yb, 0), max(xa, 0):max(xb, 0)]
-            if m.size == 0:
-                continue
-            phu[j, i] = m.sum() / ((xb - xa) * (yb - ya))
-            if m.any():
-                mau[j, i] = np.median(c[max(ya, 0):max(yb, 0), max(xa, 0):max(xb, 0)][m], 0)
-    giu = phu >= 0.5
-    ys, xs = np.flatnonzero(giu.any(1)), np.flatnonzero(giu.any(0))
-    cat = (slice(ys[0], ys[-1] + 1), slice(xs[0], xs[-1] + 1))
-    return giu[cat], mau[cat]
+def hang(r, a, b):
+    return [(c, r) for c in range(a, b + 1)]
 
 
-def bang_mau(ds, k=3):
-    """gom màu da của mọi mảnh về k màu lấy từ chính ảnh (k-means, khởi đầu theo độ sáng)"""
-    x = np.concatenate(ds)
-    s = x[np.argsort(x.sum(1))]
-    tam = np.array([s[int(len(s) * q)] for q in (0.9, 0.12, 0.04)], float)[:k]
-    for _ in range(30):
-        n = ((x[:, None] - tam[None]) ** 2).sum(2).argmin(1)
-        tam = np.array([x[n == i].mean(0) if (n == i).any() else tam[i] for i in range(k)])
-    return tam[np.argsort(-tam.sum(1))]      # sáng -> tối
+# ===== CẮT MẢNH: ô da / ô nét của từng mảnh =====
+DAU = sum([hang(r, a, b) for r, a, b in [(1, 4, 12), (2, 3, 13), (3, 3, 14), (4, 2, 15), (5, 2, 15), (6, 2, 15), (7, 2, 15),
+                                         (8, 2, 14), (9, 2, 15), (10, 2, 15), (11, 2, 14), (12, 3, 13), (13, 3, 12)]], [])
+THAN = sum([hang(r, a, b) for r, a, b in [(14, 5, 13), (15, 5, 12), (16, 4, 12), (17, 4, 12), (18, 4, 13), (19, 4, 13), (20, 4, 13), (21, 4, 13)]], [])
+THAN_NET = [(11, 14)]
+TAY_T = [(3, 15)] + hang(16, 2, 3) + hang(17, 1, 2) + hang(18, 1, 2) + hang(19, 1, 2)
+TAY_T_NET = [(3, 14), (4, 14), (4, 15), (4, 16), (3, 17), (3, 18), (3, 19)]
+TAY_P = hang(15, 13, 14) + hang(16, 13, 15) + hang(17, 13, 16) + hang(18, 14, 16) + hang(19, 15, 16)
+TAY_P_NET = [(12, 17), (13, 18), (14, 19)]
+CHAN_T = [(4, 22), (5, 22), (4, 23), (5, 23), (5, 24)]          # hàng 22 bị thân kẻ nét đè, chỉ lộ khi đá chân
+CHAN_P = [(12, 22), (13, 22), (12, 23), (13, 23), (13, 24)]
+MAT_O = [(4, 7), (9, 7)]                                        # góc trên của 2 mắt
+MAT_CAO = 3
 
 
 def main():
-    a = np.array(Image.open(NGUON).convert('RGB'))
-    vung = tim_vung(a)
-    manh = {n: lay_manh(a, vung[n], CO[n]) for n in CO}
-    mau = bang_mau([m[g] for g, m in manh.values()])    # dùng để phân mỗi hạt vào 1 trong 3 sắc độ
-    sac_do = mau
-    x0, y0, x1, y1 = vung['matT']
-    m = a[y0:y1, x0:x1].reshape(-1, 3)
-    mau_mat = np.median(m[m.sum(1) < 200], 0)
-    mau = [[int(round(float(v))) for v in c] for c in DA_MAU + [mau_mat]]
-    ky = 'abc'
-    ra = {}
-    for n, (giu, m) in manh.items():
-        gan = ((m[..., None, :] - sac_do[None, None]) ** 2).sum(3).argmin(2)
-        ra[n] = [''.join(ky[gan[j, i]] if giu[j, i] else '.' for i in range(giu.shape[1])) for j in range(giu.shape[0])]
-    ra['mat'] = ['m' * MAT_CO[0]] * MAT_CO[1]
+    a = np.array(Image.open(NGUON).convert('RGB')).astype(float)
+    X, Y = luoi_hat(a)
+
+    def ky(c, r):
+        o = a[Y[r] + 9:Y[r + 1] - 8, X[c] + 9:X[c + 1] - 8].reshape(-1, 3)
+        m = np.median(o, 0)
+        return min(MAU_DA, key=lambda k: ((m - MAU_DA[k]) ** 2).sum()) if m[0] > 150 else None
+
+    mat = {(c, r + i) for c, r in MAT_O for i in range(MAT_CAO + 1)}
+
+    def manh(da, net=(), goc_da='a'):
+        o = {}
+        for c, r in da:
+            if (c, r) in mat:
+                o[c, r] = 'a'
+            elif r >= 22:                                        # chân: da trơn như mẫu
+                o[c, r] = 'a'
+            else:
+                o[c, r] = ky(c, r) or goc_da
+        for p in net:
+            o[p] = 'v'
+        c0, r0 = min(c for c, r in o), min(r for c, r in o)
+        w, h = max(c for c, r in o) - c0 + 1, max(r for c, r in o) - r0 + 1
+        return {'x': c0 - 9, 'y': r0 - 25, 'o': [''.join(o.get((c0 + i, r0 + j), '.') for i in range(w)) for j in range(h)]}
+
+    ra = {'dau': manh(DAU), 'than': manh(THAN, THAN_NET), 'tayT': manh(TAY_T, TAY_T_NET), 'tayP': manh(TAY_P, TAY_P_NET),
+          'chanT': manh(CHAN_T), 'chanP': manh(CHAN_P)}
+    ra['mat'] = {'x': [c - 9 for c, r in MAT_O], 'y': MAT_O[0][1] - 25, 'o': ['m'] * MAT_CAO}
+    mau = [list(MAU_DA[k]) for k in 'abcd'] + [list(MAT)]
     with open(RA_JS, 'w', encoding='utf-8') as f:
-        f.write('/* TỰ SINH bởi tools/nv_tach_manh.py từ assets/nhan-vat/bo-phan-goc.jpeg. Đừng sửa tay. */\n')
+        f.write('/* TỰ SINH bởi tools/nv_tach_manh.py từ assets/nhan-vat/mau-dung.png. Đừng sửa tay. */\n')
         f.write('window.NV_MANH = ' + json.dumps({'mau': mau, **ra}, indent=1) + ';\n')
-    # ảnh xem lại
-    thu_tu = ['dau', 'mat', 'than', 'tayT', 'tayP', 'chanT', 'chanP']
-    k, le = 10, 2
-    W = sum(len(ra[n][0]) + le for n in thu_tu) + le
-    H = max(len(ra[n]) for n in thu_tu) + le * 2
-    im = Image.new('RGBA', (W, H))
-    bang = {'a': mau[0], 'b': mau[1], 'c': mau[2], 'm': mau[3]}
+    bang = {**MAU_DA, 'v': VIEN, 'm': MAT}
+    ten = ['dau', 'mat', 'than', 'tayT', 'tayP', 'chanT', 'chanP']
+    le = 2
+    im = Image.new('RGBA', (sum(len(ra[n]['o'][0]) + le for n in ten) + le, max(len(ra[n]['o']) for n in ten) + le * 2))
     x = le
-    for n in thu_tu:
-        for j, hang in enumerate(ra[n]):
-            for i, ch in enumerate(hang):
+    for n in ten:
+        for j, h in enumerate(ra[n]['o']):
+            for i, ch in enumerate(h):
                 if ch != '.':
                     im.putpixel((x + i, le + j), tuple(bang[ch]) + (255,))
-        x += len(ra[n][0]) + le
-    im.resize((W * k, H * k), Image.NEAREST).save(RA_PNG)
-    for n in thu_tu:
-        print(f'{n:6s} {len(ra[n][0])} x {len(ra[n])}', '| vùng cắt', tuple(int(v) for v in vung[n]) if n in vung else '')
-    print('bảng màu', mau)
+        x += len(ra[n]['o'][0]) + le
+    im.resize((im.width * 10, im.height * 10), Image.NEAREST).save(RA_PNG)
 
 
 if __name__ == '__main__':

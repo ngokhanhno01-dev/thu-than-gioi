@@ -1,4 +1,4 @@
-/* TỰ SINH bởi tools/nv_tach_manh.py từ assets/nhan-vat/bo-phan-goc.jpeg. Đừng sửa tay. */
+/* TỰ SINH bởi tools/nv_tach_manh.py từ assets/nhan-vat/mau-dung.png. Đừng sửa tay. */
 window.NV_MANH = {
  "mau": [
   [
@@ -7,90 +7,110 @@ window.NV_MANH = {
    197
   ],
   [
-   240,
-   212,
-   176
-  ],
-  [
-   233,
-   199,
+   234,
+   200,
    160
   ],
   [
-   41,
-   22,
-   10
+   209,
+   164,
+   122
+  ],
+  [
+   222,
+   182,
+   142
+  ],
+  [
+   38,
+   19,
+   8
   ]
  ],
- "dau": [
-  "....aaaaaaaaaab....",
-  "..aaaaaaaaaaaaac...",
-  ".aaaaaaaaaaaaaacc..",
-  "aaaaaaaaaaaaaaaacc.",
-  "aaaaaaaaaaaaaaaacc.",
-  "aaaaaaaaaaaaaaaccc.",
-  "aaaaaaaaaaaaaaaccc.",
-  "aaaaaaaaaaaaaaaccc.",
-  "aaaaaaaaaaaaaaaccc.",
-  "aaaaaaaaaaaaaaaab..",
-  "aaaaaaaaaaaaaaaaaaa",
-  "aaaaaaaaaaaaaaaaaab",
-  "aaaaaaaaaaaaaaacb..",
-  "baaaaaaaaaaaaacc...",
-  ".caaaaaaaaaaaccc...",
-  "..ccccccccccccc....",
-  "....ccccccccb......"
- ],
- "than": [
-  "..cccccccc..",
-  ".cccccccccc.",
-  "aacccccaaccc",
-  "aaaaaaaaaccc",
-  "aaaaaaaaaccc",
-  "aaaaaaaaaacc",
-  "aaaaaaaaaacc",
-  "aaaaaaaaaacc",
-  "aaaaaaaaaabc",
-  "aaaaaaaaaaac",
-  ".cccccccccc."
- ],
- "tayT": [
-  "..ac",
-  ".aab",
-  "aaab",
-  "aaac",
-  "aaac",
-  "aaac",
-  "aaac",
-  "aacc",
-  ".cc."
- ],
- "tayP": [
-  "caac.",
-  "caaa.",
-  "caaa.",
-  ".caaa",
-  ".caaa",
-  ".caaa",
-  ".caaa",
-  ".cccc"
- ],
- "chanT": [
-  "..abc",
-  ".aaac",
-  "aaacc",
-  "aabc."
- ],
- "chanP": [
-  "ca..",
-  "aaa.",
-  "baaa",
-  "cbaa"
- ],
- "mat": [
-  "m",
-  "m",
-  "m",
-  "m"
- ]
+ "dau": {
+  "x": -7,
+  "y": -24,
+  "o": [
+   "..aaaaaaaaa...",
+   ".aaaaaaaaaaa..",
+   ".aaaaaaaaaaab.",
+   "aaaaaaaaaaaabb",
+   "aaaaaaaaaaabbb",
+   "aaaaaaaaaaabbb",
+   "aaaaaaaaaaabbb",
+   "aaaaaaaaaaaaa.",
+   "aaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaa",
+   "aaaaaaaaaaabd.",
+   ".aaaaaaaaabc..",
+   ".abbbbbbbdd..."
+  ]
+ },
+ "than": {
+  "x": -5,
+  "y": -11,
+  "o": [
+   ".ddccccvdb",
+   ".bbbbbbbd.",
+   "aaabbbbad.",
+   "aaaaaaaaa.",
+   "aaaaaaaaaa",
+   "aaaaaaaaab",
+   "aaaaaaaaab",
+   "bbbbbbbbbb"
+  ]
+ },
+ "tayT": {
+  "x": -8,
+  "y": -11,
+  "o": [
+   "..vv",
+   "..av",
+   ".aav",
+   "aav.",
+   "aav.",
+   "aav."
+  ]
+ },
+ "tayP": {
+  "x": 3,
+  "y": -10,
+  "o": [
+   ".aa..",
+   ".aaa.",
+   "vaaaa",
+   ".vaaa",
+   "..vaa"
+  ]
+ },
+ "chanT": {
+  "x": -5,
+  "y": -3,
+  "o": [
+   "aa",
+   "aa",
+   ".a"
+  ]
+ },
+ "chanP": {
+  "x": 3,
+  "y": -3,
+  "o": [
+   "aa",
+   "aa",
+   ".a"
+  ]
+ },
+ "mat": {
+  "x": [
+   -5,
+   0
+  ],
+  "y": -18,
+  "o": [
+   "m",
+   "m",
+   "m"
+  ]
+ }
 };
