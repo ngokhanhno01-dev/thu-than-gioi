@@ -251,3 +251,12 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Parasaur: `assets/thu-cuoi/thu-cuoi-chinh.json` đặt `sy: 0.60` (giữ `sx: 0.05`, `sc: 0.5`).
 - `nhanvat.js`: tư thế ngồi hiện vẽ cả hai chân, dùng chân xa `CHAN_T` và chân gần `CHAN`, đưa điểm đặt sát khớp hông (`x: -1/1`, `y: 1`) và gập nhẹ ngược chiều (`12/-12` độ). Mục tiêu bám sát hai bên thân thú như ảnh mẫu, thay cho một chân bị đẩy lệch ra ngoài.
 - Chỉ chỉnh tư thế ngồi chung của rig và điểm yên Parasaur; không đổi chuyển động chạy, va chạm hay điểm yên các thú khác. Cần kiểm tra thực tế trong game để tinh chỉnh tiếp theo kích thước hiển thị.
+
+
+### Ghi chú thêm ngựa thường `ngua-thuong` (08/12/2026) - ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME
+- Ảnh `assets/thu-cuoi/ngua-thuong.jpg` (3 hàng x 5 cột, nền trắng: đứng / chạy / bụi + dấu chân). Game nạp thẳng, tự xoá nền trên canvas (`keyWhite`, `gridSheet` trong `game.js`), không qua `tools/xu_ly_thu.py`.
+- Ở vị trí đầu bảng `MOUNTS`, thế chỗ Parasaur để test (tốc +20%, `h: 80`). Ảnh và cấu hình Parasaur còn nguyên; muốn trả lại thì thêm dòng `parasaur` vào `MOUNTS`.
+- Điểm yên theo ô khung: `seatX 0.45`, `seatY 0.52`, `bob [0,-3,-6,-3,0]` (chỉ khi chạy), `sc 0.5` trong `thu-cuoi-chinh.json`. Pivot = giữa cạnh dưới (đáy hình thấp nhất của mỗi hàng).
+- Ngựa dùng bụi trong ảnh nên không tung thêm bụi `puff()` khi chạy. Đứng yên giữ nhịp idle cũ (nghỉ 7 giây rồi mới cử động). Đánh/Lăn/Đỡ khi cưỡi vẫn khoá như cũ.
+- Đã test: đứng + chạy hai hướng, bấm J/K khi cưỡi không ra đòn, phím M quay hết vòng, 0 lỗi console. Chưa thử điện thoại thật.
+- `node tools/kiem_thu_node.js` đang lỗi sẵn (`NV` giả trong tool thiếu `CFG`), chưa sửa.
