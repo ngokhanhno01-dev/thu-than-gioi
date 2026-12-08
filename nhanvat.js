@@ -139,8 +139,9 @@
     if (p.zL === 0 && !p.khongTay) tay(true);
     {
       const nhac = nhay >= 1 ? -1 : 0;                                   // nhún cao thì chân nhấc theo, không hở hông
-      // ngồi trên thú (nhìn ngang): chỉ thò ra 1 chân (chân gần camera) buông thẳng xuống hông thú, chân kia bị thân thú che
-      const dsChan = o.sit ? [[CHAN, KHOP.hongP, 3, 4, -6]] : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
+      // Khi cưỡi nhìn 3/4: chỉ lộ chân gần camera; chân được gập nhẹ và áp vào sườn thú.
+      // Chân còn lại nằm phía xa, được thân thú che để tránh hai chân chồng thành một khối.
+      const dsChan = o.sit ? [[CHAN, KHOP.hongP, 4, 5, -18]] : [[CHAN, KHOP.hongP, p.rx, p.ry, p.rr], [CHAN_T, KHOP.hongT, p.lx, p.ly, p.lr]];
       for (const [part, h, ox, oy, r] of dsChan)
         dan(buf, part, dat(goc, h[0] - part.x, h[1] - part.y, h[0] + R(ox) + dx, h[1] + R(oy) + nhac, r * D2R), L_CHAN);
     }
@@ -335,6 +336,15 @@
         return;
       }
       const p = tuTheDung(this.t);
+      if (o.sit) {
+        // Tư thế cưỡi riêng: hạ trọng tâm, thu vai, hai tay hướng về phía trước
+        // như đang bám/giữ thăng bằng; không dùng dáng đứng thở của nhân vật.
+        Object.assign(p, {
+          nhay: 0, lun: 1, tr: -4, nga: 0, tx: 0.96,
+          aL: -8, aR: 8, zL: 1, zR: 1, vL: 1, vR: 1,
+          rx: 4, ry: 5, rr: -18
+        });
+      }
       let lift = 0;
       if (act === 'hurt') {
         const q = clamp(at / (inp.hurtT || 0.3), 0, 1), k = Math.sin(q * PI);
@@ -356,7 +366,7 @@
       // mặc giáp: giữ tay ở thế đứng để giáp luôn khớp, không lộ da (ảnh giáp đặt sẵn theo thế đứng)
       // Thương / Đỡ: ống tay giáp đi theo tay (thân giáp không tay + 2 ống tay rời); các dáng khác: giữ tay ở thế đứng
       const tayRoi = !!this.eq.giap && (act === 'hurt' || act === 'guard') && !this.roll && !ve.sit && !!tbAnh('tay-' + this.eq.giap);
-      if (this.eq.giap) { const c = tuTheDung(0); Object.assign(p, tayRoi ? { lx: 0, rx: 0 } : { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
+      if (this.eq.giap && !ve.sit) { const c = tuTheDung(0); Object.assign(p, tayRoi ? { lx: 0, rx: 0 } : { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
       if (this.eq.giap && !ve.sit && GIAP_NEN[this.eq.giap]) ve.nen = GIAP_NEN[this.eq.giap];
       if (tayRoi) ve.maskTay = true;                                     // Tam vẽ tay như thường (viền + hình chuẩn lưới), giáp phủ lên đúng các ô da
       this.pose.lift = lift * CFG.coHat / 0.30;
