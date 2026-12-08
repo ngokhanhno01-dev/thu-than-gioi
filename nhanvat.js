@@ -145,7 +145,7 @@
   }
   function tuTheDung(t) {                                               // đứng thở
     const p = T({}), tho = 0.5 + 0.5 * Math.sin(t * 2.6);
-    p.nhay = tho > 0.6 ? 1 : 0; p.aL += tho * 4; p.aR -= tho * 4;
+    p.nhay = tho > 0.6 ? 1 : 0; p.aL += tho * 4; p.aR -= tho * 4; p.vR = 1;   // vR: tay phải ép vào 1 hạt cho thon như mẫu
     return p;
   }
 
@@ -227,7 +227,7 @@
       if (!p.vL && p.aL > 8 && p.aL < 35) {                               // xanh: góc trong bàn tay khuyết lên, mép thân đi thẳng xuống
         to(DA, [[-6, -5]]); to(VIEN, [[-8, -7], [-7, -5], [-6, -4]]); to(0, [[-8, -6]]);
       }
-      if (!p.vR && p.aR < -8 && p.aR > -35) {                             // vàng: nét chéo bậc thang tách tay sau + chấm ở vai
+      if (p.vR <= 1 && p.aR < -8 && p.aR > -35) {                             // vàng: nét chéo bậc thang tách tay sau + chấm ở vai
         to(DA, [[4, -10], [5, -10], [6, -10], [5, -9], [6, -9], [6, -8]]);
         to(VIEN, [[2, -13], [3, -10], [4, -9], [5, -8], [6, -7]]);
       }
