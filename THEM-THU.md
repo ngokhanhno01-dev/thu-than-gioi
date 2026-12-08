@@ -245,3 +245,9 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - `game.js`: khi thú đứng yên, giữ khung đầu tiên trong 7 giây; sau đó phát các khung idle còn lại chậm, mỗi khung 0,6 giây, rồi quay về đứng yên. Khi người chơi di chuyển, vẫn dùng hàng `chay` theo quãng đường như trước.
 - `assets/thu-cuoi/thu-cuoi-chinh.json`: Parasaur `sy` hạ từ `0.68` xuống `0.55` (giữ `sx: 0.05`, `sc: 0.5`) để hạ người cưỡi xuống mức trung gian.
 - Không thay đổi rig chân/tư thế ngồi ở lượt này để tách riêng ảnh hưởng của nhịp idle và điểm ngồi. Chưa chạy Playwright hoặc kiểm thử điện thoại; cần xem ảnh sau khi tải lại game.
+
+
+### Căn tư thế cưỡi theo ảnh mẫu (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
+- Parasaur: `assets/thu-cuoi/thu-cuoi-chinh.json` đặt `sy: 0.60` (giữ `sx: 0.05`, `sc: 0.5`).
+- `nhanvat.js`: tư thế ngồi hiện vẽ cả hai chân, dùng chân xa `CHAN_T` và chân gần `CHAN`, đưa điểm đặt sát khớp hông (`x: -1/1`, `y: 1`) và gập nhẹ ngược chiều (`12/-12` độ). Mục tiêu bám sát hai bên thân thú như ảnh mẫu, thay cho một chân bị đẩy lệch ra ngoài.
+- Chỉ chỉnh tư thế ngồi chung của rig và điểm yên Parasaur; không đổi chuyển động chạy, va chạm hay điểm yên các thú khác. Cần kiểm tra thực tế trong game để tinh chỉnh tiếp theo kích thước hiển thị.
