@@ -2905,7 +2905,7 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường, Tê giác thường, Gấu thường =====
+  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường, Tê giác thường, Gấu thường, Ankylo thường, Bronto thường, Trike thường =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
@@ -2915,6 +2915,9 @@
     { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
     { id: 'te-giac-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/te-giac-thuong.jpg', h: 98.2, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.46, dau: 1, domMin: 30 },
     { id: 'gau-thuong', ten: 'Gấu thường', toc: 0.50, file: 'thu-cuoi/gau-thuong.jpg', h: 107.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 0, domMin: 30 },
+    { id: 'ankylo-thuong', ten: 'Ankylo thường', toc: 0.50, file: 'thu-cuoi/ankylo-thuong.jpg', h: 100.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.47, dau: 3, domMin: 30 },
+    { id: 'bronto-thuong', ten: 'Bronto thường', toc: 0.50, file: 'thu-cuoi/bronto-thuong.jpg', h: 121.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.505, dau: 4, domMin: 30 },
+    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.jpg', h: 104.0, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.47, dau: 3, domMin: 30 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }

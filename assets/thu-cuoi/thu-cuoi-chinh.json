@@ -23,5 +23,17 @@
  "gau-thuong": {
   "sc": 0.822,
   "offsetX": -0.05
+ },
+ "ankylo-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
+ },
+ "bronto-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
+ },
+ "trike-thuong": {
+  "sc": 0.822,
+  "offsetX": -0.05
  }
 }
