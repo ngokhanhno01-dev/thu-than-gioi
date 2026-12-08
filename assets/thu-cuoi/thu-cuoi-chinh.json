@@ -3,5 +3,21 @@
  "ngua-thuong": {
   "sc": 0.822,
   "offsetX": 0.02
+ },
+ "ho-thuong": {
+  "sc": 0.822,
+  "offsetX": 0.02
+ },
+ "voi-thuong": {
+  "sc": 0.822,
+  "offsetX": 0.02
+ },
+ "soi-tuyet-thuong": {
+  "sc": 0.822,
+  "offsetX": 0.02
+ },
+ "trike-thuong": {
+  "sc": 0.822,
+  "offsetX": 0.02
  }
 }
