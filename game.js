@@ -2959,31 +2959,67 @@
   }
   function rideNext() { const i = mountIdx() + 1; setMount(i >= MOUNTS.length ? null : MOUNTS[i].id); }
   addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'm') rideNext(); });
+  // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ (Mount System) - TINH CHỈNH TỪNG PIXEL Ở ĐÂY =====
+  // (1) mountBobOffsets: độ lệch dọc (px thế giới, + = xuống) cộng vào Y người theo currentMountFrame (0..5 = khung hiện tại của hàng đứng/chạy).
+  //     Mặc định dùng chung cho mọi thú; muốn riêng từng con thì thêm "bob": [6 số] vào thu-cuoi-chinh.json.
+  //     Mảng ngắn hơn 6 khung thì lặp vòng (vd [0,2,-2,0] -> khung 4,5 = 0,2).
+  const mountBobOffsets = [0, 2, -2, 0, 2, -2];
+  const MOUNT_AUTO_BOB = false;          // true = ngoài mảng trên còn bám theo mặt lưng thật của khung thú (cách cũ A2); bật cả hai có thể nhún gấp đôi
+  // (2) saddleAnchor: điểm yên mặc định { x, y } theo CAO THÂN thú (hn), thú quay mặt phải. x + = về phía đầu, y + = nâng lên.
+  //     Từng thú ghi đè trong thu-cuoi-chinh.json: "parasaur": { "saddleAnchor": {"x":0.05,"y":0.46}, "sc":0.5, "offsetX":0, "front":{...}, "bob":[...] }
+  //     (vẫn đọc được kiểu cũ "sx","sy"). offsetX = tinh chỉnh ngang thêm (theo hn), TỰ ĐẢO DẤU khi thú lật trái.
+  const saddleAnchor = { x: 0, y: 0.55 };
+  // (3) front = { x0, y0, x1, y1 } (0..1, theo khung thú quay mặt phải): vùng cổ/bờm/cánh phía trước được vẽ LẠI ĐÈ lên vai người
+  //     => 3 lớp [thân thú] -> [người] -> [cổ/bờm/cánh]. Không khai báo thì thú vẽ nguyên khối dưới người.
+  const MOUNT_SADDLE_SHADE = true;       // bóng nhỏ ở chỗ đùi áp vào sườn thú (che chân xa, chỉ lộ 1 chân như Treasure Hunter)
+  function getSaddle(id) {               // gộp mặc định + JSON của từng thú
+    const c = SADDLE[id] || {}, an = c.saddleAnchor || {};
+    return { x: an.x ?? c.sx ?? saddleAnchor.x, y: an.y ?? c.sy ?? saddleAnchor.y, sc: c.sc || 1, offsetX: c.offsetX || 0, front: c.front || null, bob: c.bob || mountBobOffsets };
+  }
   function drawMounted() {                                    // trả true nếu đã vẽ (ảnh thú nạp xong); chưa nạp xong thì vẽ người đứng như thường
     const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
     if (m.st !== 'ok') return false;
-    const sad = SADDLE[pl.mount] || { sx: 0, sy: 0.55, sc: 1 }, k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
+    const sad = getSaddle(pl.mount), k = d.h / m.meta.hn, f = pl.face, now = performance.now() / 1000;
     const anim = pl.moving && pl.act !== 'death' ? 'chay' : 'dung', row = m.meta.rows[anim];
     const seq = anim === 'dung' && d.loai === 'vip' ? [0, 1, 4, 5] : [0, 1, 2, 3, 4, 5];   // VIP: bỏ khung gầm (3-4) khỏi vòng thở, gầm riêng 1 lần làm ở A4
-    const fr = row[seq[(anim === 'chay' ? Math.floor(pl.dist / MOUNT_STEP_PX) : Math.floor(now * 6)) % seq.length]]; if (!fr) return false;   // chạy: khung theo quãng đường (A3) => nhanh hơn thì nhịp nhanh hơn, không lướt
+    const currentMountFrame = seq[(anim === 'chay' ? Math.floor(pl.dist / MOUNT_STEP_PX) : Math.floor(now * 6)) % seq.length];
+    const fr = row[currentMountFrame]; if (!fr) return false;
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * fr[2] * k, 0.1 * fr[2] * k + 2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
-    ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
-    ctx.restore();
-    if (rig) {                                                // người ngồi: bám theo MẶT LƯNG THẬT của từng khung thú (profile `fr[6]`) nên người nhún theo thú, không như ảnh dán đứng yên
-      const sc = sad.sc || 1, u = RIG_PXU * sc, hn = m.meta.hn, ref = m.meta.rows.dung[0];
-      const surf = (F) => { const P = F[6]; if (!P) return null; const lx = sad.sx * hn - F[4], j = Math.max(0, Math.min(P.length - 1, Math.round(lx / F[2] * P.length - 0.5))); return P[j] < 0 ? null : F[5] + P[j]; };
-      const s0 = surf(ref), s1 = surf(fr);
-      const seatY = pl.y - sad.sy * hn * k + (s0 != null && s1 != null ? Math.max(-0.06 * hn, Math.min(0.06 * hn, s1 - s0)) * k : 0);
-      const sx = pl.x + f * sad.sx * hn * k, sy = seatY + rig.bodyBottom * u + 2;
+    const drawBeast = (clip) => {                             // lật ngang quanh pl.x; clip = vùng khung (0..1) hoặc null = cả khung
+      ctx.save();
+      if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
+      const bx = pl.x + fr[4] * k, by = pl.y + fr[5] * k, bw = fr[2] * k, bh = fr[3] * k;
+      if (clip) { ctx.beginPath(); ctx.rect(bx + clip.x0 * bw, by + clip.y0 * bh, (clip.x1 - clip.x0) * bw, (clip.y1 - clip.y0) * bh); ctx.clip(); }
+      ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], bx, by, bw, bh);
+      ctx.restore();
+    };
+    drawBeast(null);                                          // LỚP 1: thân thú phía sau
+    if (rig) {                                                // LỚP 2: người ngồi
+      const sc = sad.sc, u = RIG_PXU * sc, hn = m.meta.hn, ref = m.meta.rows.dung[0];
+      // (1) khoá dáng ngồi: ngắt hẳn animation đi/chạy/đánh của người, chỉ còn dáng ngồi (sit = chỉ 1 chân áp sườn thú)
+      rig.mv = false; rig.mt = 0; rig.roll = null;
+      const bob = sad.bob[currentMountFrame % sad.bob.length] || 0;   // (2) nhún theo từng bước chân thú
+      let auto = 0;
+      if (MOUNT_AUTO_BOB) {
+        const surf = (F) => { const P = F[6]; if (!P) return null; const lx = sad.x * hn - F[4], j = Math.max(0, Math.min(P.length - 1, Math.round(lx / F[2] * P.length - 0.5))); return P[j] < 0 ? null : F[5] + P[j]; };
+        const s0 = surf(ref), s1 = surf(fr);
+        if (s0 != null && s1 != null) auto = Math.max(-0.06 * hn, Math.min(0.06 * hn, s1 - s0)) * k;
+      }
+      const seatY = pl.y - sad.y * hn * k + auto + bob;
+      // (4) lật hướng: f = +1/-1 nhân cả điểm yên lẫn offsetX => người trượt theo đúng điểm yên khi thú quay trái/phải
+      const sx = pl.x + f * (sad.x + sad.offsetX) * hn * k, sy = seatY + rig.bodyBottom * u + 2;
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
       rig.pxu = u; rig.draw(ctx, sx, sy, { sit: true });
       rig.pxu = RIG_PXU;
       ctx.restore();
+      if (MOUNT_SADDLE_SHADE) {                               // bóng yên: đùi áp vào sườn thú, che phần chân xa
+        ctx.save(); ctx.fillStyle = 'rgba(30,20,10,0.26)';
+        ctx.beginPath(); ctx.ellipse(sx + f * 1.5, sy + 1, 9 * sad.sc + 2, 3.5 * sad.sc + 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();   // cỡ bóng theo sc của thú
+      }
     }
+    if (sad.front) drawBeast(sad.front);                      // LỚP 3: cổ / bờm / cánh phía trước đè nhẹ lên vai người
     return true;
   }
 
