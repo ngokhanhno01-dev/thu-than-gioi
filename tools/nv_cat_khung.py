@@ -9,7 +9,7 @@ from scipy import ndimage
 
 Z = 4          # phóng ảnh mẫu trước khi tách nền
 RA = 3         # cỡ lưu: 3 px ảnh = 1 px mẫu
-HAT = 3.0      # 1 hạt pixel của nhân vật = 3 px ảnh mẫu
+HAT = 2.53     # 1 hạt khi vẽ = 2,53 px ảnh mẫu => đầu to bằng đầu dáng Đứng
 # dáng -> các khung (1..24) giống nhau trong dải
 BO = {
     'di':   ('mau-di.png',   [(1, 4), (5, 10), (11, 13), (14, 17), (18, 22), (23, 24)]),
@@ -101,7 +101,7 @@ def main():
             dau.append(np.median(xs[ys < ys.min() + 14 * Z]) / Z)
         if d[0] == 'danh' and d[1] == 11:
             chan = (np.nonzero(d[4])[0].max() + 1) / Z
-    neo_danh = (np.mean(dau) + 29 / RA, chan - 1, 7.5 * HAT)
+    neo_danh = (np.mean(dau) + 29 / RA, chan - 1, 9 * HAT)
     ds = [d[:5] + (np.array(neo_danh),) if d[0] == 'danh' else d for d in ds]
 
     # bảng màu chung (k-means) => nét gọn, không lem nền
