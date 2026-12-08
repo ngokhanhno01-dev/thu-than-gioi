@@ -2982,6 +2982,21 @@
     g.putImageData(id, x0, y0);
     return best ? [x0 + best.cx + 0.5, y0 + best.cy + 0.5] : null;
   }
+  // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
+  const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
+  function outlineCell(canvas, x0, y0, x1, y1) {
+    const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
+    const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = Math.hypot(dx, dy); if (d <= R + 0.5 && (dx || dy)) offs.push([dx, dy, d]); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x; if (p[i * 4 + 3] >= 128) continue;       // chỉ xét điểm trống
+      let dm = 99;
+      for (const [dx, dy, d] of offs) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && p[(yy * w + xx) * 4 + 3] >= 128 && d < dm) dm = d; }
+      if (dm <= R + 0.5) out[i] = Math.round(Math.min(1, R + 0.5 - dm) * 255);
+    }
+    for (let i = 0; i < w * h; i++) if (out[i] > p[i * 4 + 3]) { p[i * 4] = MOUNT_OUTLINE_RGB[0]; p[i * 4 + 1] = MOUNT_OUTLINE_RGB[1]; p[i * 4 + 2] = MOUNT_OUTLINE_RGB[2]; p[i * 4 + 3] = out[i]; }
+    g.putImageData(id, x0, y0);
+  }
   // Cắt lưới đều. Điểm neo (pivot) = giữa cạnh dưới: ngang = giữa ô, dọc = đáy hình thấp nhất của HÀNG đó (giữ được cú bật nhảy).
   function gridSheet(img, grid) {
     const ch = img.height / grid.hang.length, b = grid.hang.indexOf('bui');
@@ -2989,6 +3004,9 @@
     const rows = {}, seat = {}; let hn = 0, bw = 0;
     grid.hang.forEach((ten, r) => {                           // quét chấm xanh + xoá TRƯỚC khi đo thân thú (hàng đứng + hàng chạy)
       if (ten === 'dung' || ten === 'chay') seat[ten] = Array.from({ length: grid.cot }, (_, col) => findSeatAnchors(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch)));
+    });
+    grid.hang.forEach((ten, r) => {                           // viền đen cho hàng đứng + chạy (không viền hàng bụi); vẽ trước khi đo thân
+      if (ten === 'dung' || ten === 'chay') for (let col = 0; col < grid.cot; col++) outlineCell(canvas, Math.round(col * cw), Math.round(r * ch), Math.round((col + 1) * cw), Math.round((r + 1) * ch));
     });
     const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, canvas.height).data;
     grid.hang.forEach((ten, r) => {
