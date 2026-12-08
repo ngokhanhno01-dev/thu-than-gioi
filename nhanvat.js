@@ -1,8 +1,9 @@
-/* NHÂN VẬT PIXEL (08/12/2026). 7 bộ phận lấy THẲNG từ ảnh tấm của người dùng, tách sẵn thành assets/nhan-vat/bo-phan.js
-   (tools/nv_tach_manh.py; không vẽ tay). Chuyển động tính bằng hàm theo khung.
-   Mỗi khung: ghép bộ phận không viền vào lưới W x H -> viền đen 1 px quanh CẢ KHỐI -> phóng to theo số nguyên (hạt pixel đều).
-   Hình gốc quay mặt sang TRÁI (tai bên phải); nhìn sang phải thì lật cả lưới.
-   Chỉnh chuyển động ở CFG, DI / DANH; chỉnh vị trí khớp ở KHOP. Phải nạp bo-phan.js TRƯỚC file này.
+/* NHÂN VẬT PIXEL (08/12/2026).
+   DI CHUYỂN + ĐÁNH: dáng NGUYÊN cắt từ 2 dải ảnh mẫu (assets/nhan-vat/khung.js, tạo bằng tools/nv_cat_khung.py).
+     KHÔNG xoay / co / ghép bộ phận (người dùng yêu cầu giữ nguyên vẹn từng bộ phận, không bóp méo).
+   ĐỨNG, Lăn, Đỡ, Thương, Chết, ngồi thú: vẫn ghép 7 bộ phận (bo-phan.js) như trước.
+   Hình gốc quay mặt sang TRÁI (tai bên phải); nhìn sang phải thì lật.
+   Phải nạp bo-phan.js + khung.js TRƯỚC file này.
    game.js gọi: new NV.Rig(); rig.update(dt, inp); rig.draw(ctx, x, y, {sit}); rig.startRoll(dur);
    Trang xem thử: test-nhan-vat.html */
 (function (G) {
@@ -14,13 +15,6 @@
   const CFG = {
     fps: 24,               // tốc độ khung của chu kỳ Di chuyển (24 khung = 1 giây)
     danhGiay: 1.0,         // thời gian 1 đòn đánh (giây) cho đủ 24 khung
-    nhun: 1.5,             // biên độ nhún khi di chuyển (pixel nhân vật, 0..3)
-    lacTay: 8,             // tay đung đưa thêm khi di chuyển (độ)
-    muot: 1,               // số khung chuyển tiếp giữa 2 tư thế (0 = giật từng tư thế như mẫu)
-    gioTay: 115,           // góc giơ tay lúc lấy đà (độ; 90 = ngang vai)
-    ngaNguoi: 30,          // góc nghiêng thân lúc ra đòn (độ)
-    daChan: 75,            // góc chân nhấc lúc ra đòn (độ)
-    vetChem: false,        // vệt chém khi đánh (ảnh mẫu không có)
     kiem: false,           // cầm kiếm (gắn ở bàn tay)
     netNach: true,         // nét đen ngăn tay / chân với thân (giống ảnh ghép mẫu); false = chỉ viền ngoài, tay tách bằng màu bóng
     coHat: 2.1,            // 1 pixel nhân vật = bao nhiêu px thế giới trong game (ở pxu 0,30)
@@ -96,56 +90,11 @@
   const CHUAN = { aL: 22, aR: -22, zL: 0, zR: 0, mat: 0, hx: 0, tx: 1, lx: 0, ly: 0, lr: 0, rx: 0, ry: 0, rr: 0, nga: 0, dx: 0, lun: 0, tr: 0, vL: 0, vR: 0 };
   const T = o => Object.assign({}, CHUAN, o);
 
-  // DI CHUYỂN: [khung bắt đầu, tư thế] theo dải 24 khung mẫu
-  const DI = [
-    [1,  T({ aL: 55, aR: -92, mat: 0, lx: -1, lr: 35, rr: -10, ry: -1 })],                        // 1-4: hơi hướng trước, tay vung đối nhau
-    [5,  T({ aL: 2, aR: 8, zL: 1, mat: -2, hx: -1, tx: 0.8, lx: -1, lr: 38, rx: 1, rr: -38 })],    // 5-8: xoay ngang, tay trái đè trước, chân sải
-    [9,  T({ aL: -12, aR: -4, zL: 1, mat: -2, hx: -1, tx: 0.8, lx: -1, lr: 30, rx: 1, rr: -30 })], // 9-10
-    [11, T({ aL: -20, aR: 38, zR: 1, mat: -2, hx: -1, tx: 0.85, lx: 1, ly: -1, rx: -1 })],         // 11-13: đổi tay trước, chân bắt chéo
-    [14, T({ aL: 72, aR: -90, mat: 0, lx: -1, lr: 18, rx: 1, rr: -55, ry: -1 })],                  // 14-17: quay lại hướng trước
-    [18, T({ aL: 12, aR: 42, zR: 1, mat: 1, tx: 0.9, lx: 1, rx: -1, ry: -1 })],                    // 18-22: xoay sang phía ngược lại
-    [23, T({ aL: -34, aR: -8, zL: 1, mat: 0, hx: -1, tx: 0.9, lx: -1, lr: 40, rx: 1, rr: -40 })],  // 23-24: chuyển về đầu vòng
-  ];
-  // ĐÁNH: theo 24 khung ảnh mẫu, giật từng tư thế (không trộn). Góc lấy theo CFG nên là hàm
-  // tr = nghiêng riêng thân (độ, âm = hất bên phải lên); vL / vR = kéo khớp vai vào trong (px)
-  const DANH = () => {
-    const g = CFG.gioTay, n = CFG.ngaNguoi, c = CFG.daChan;
-    const NGHIENG = { aL: 42, vL: 3, zL: 1, aR: -5, mat: -1, hx: -1, tx: 0.85, lun: -1 };
-    return [
-      [1,  T({ aL: g, aR: -g, zL: 1, tr: 10, lx: -1, lr: 25, rx: 1, rr: -30, lun: -1 })],              // 1: hai tay vung cao
-      [2,  T({ ...NGHIENG, lx: 1, lr: 35, rx: 0, ry: -1, rr: -50 })],                                         // 2-5: nghiêng người, tay chéo trước, chân sau đá ra
-      [6,  T({ aL: 5, vL: -1, zL: 1, aR: -112, tr: -n, mat: -1, lx: 3, rx: 0, ry: -3, rr: -c, lun: -1 })],       // 6: thân nghiêng mạnh, chân hất cao
-      [7,  T({ aL: 28, zL: 1, aR: -70, zR: 1, tr: -n * 0.65, mat: -1, lx: 2, rx: 0, ry: -2, rr: -c * 0.65, lun: -1 })], // 7-10: chân sau duỗi
-      [11, T({ aL: 42, zL: 1, aR: -35, zR: 1, mat: -1, lx: -1, rx: 1, lun: -1 })],                     // 11-15: đứng lại, hai tay hơi dang
-      [16, T({ aL: 100, zL: 1, aR: 8, vR: 2, zR: 1, mat: -1, tx: 0.85, lx: -1, rx: 1, lun: -1 })],     // 16-19: tay trước co cao, tay sau đè trước thân
-      [20, T({ aL: 82, zL: 1, aR: -8, tr: 12, mat: -1, hx: -1, lx: -1, lr: 22, rx: 1, rr: -25, lun: -1 })], // 20-23: tay đưa ra trước
-      [24, T({ ...NGHIENG, lx: -1, lr: 35, rx: 1, ry: -1, rr: -50 })],                                        // 24: bước chân rộng
-    ];
-  };
-
-  // lấy tư thế ở khung f (1..24), trộn mượt CFG.muot khung đầu mỗi đoạn
-  function theoBang(bang, f, muot) {
-    let i = 0; while (i + 1 < bang.length && f >= bang[i + 1][0]) i++;
-    const [bd, P] = bang[i], truoc = bang[(i + bang.length - 1) % bang.length][1];
-    const t = clamp((f - bd + 1) / (Math.max(0, muot) + 1), 0, 1);
-    if (t >= 1) return Object.assign({}, P);
-    const o = {};
-    for (const k in P) o[k] = k === 'zL' || k === 'zR' ? (t < 0.5 ? truoc[k] : P[k]) : lerp(truoc[k], P[k], t);
-    return o;
-  }
-  function tuTheDi(f) {
-    const p = theoBang(DI, f, CFG.muot), pha = (f - 9.5) / 24 * PI * 2;            // 2 lần chạm đất mỗi vòng: thấp nhất quanh khung 9-10 và 21-22
-    p.nhay = Math.round(Math.abs(Math.sin(pha)) * CFG.nhun);
-    const s = Math.sin((f - 1) / 12 * PI * 2) * CFG.lacTay;
-    p.aL += s; p.aR += s;
-    return p;
-  }
-  function tuTheDanh(f) {
-    const p = theoBang(DANH(), f, 0);
-    p.nhay = 0;
-    if (f >= 6 && f <= 10) p.chem = [[0, 0.55], [0, 1], [0.15, 1], [0.45, 1], [0.75, 1]][f - 6];
-    return p;
-  }
+  // DI CHUYỂN + ĐÁNH: dáng NGUYÊN cắt từ 2 dải ảnh mẫu (khung.js), không xoay / co / ghép bộ phận
+  const K = G.NV_KHUNG;
+  const ANH = new Image(); ANH.src = K.anh;
+  const DANG = bo => f => K.dang.find(d => d.bo === bo && f >= d.tu && f <= d.den);
+  const tuTheDi = DANG('di'), tuTheDanh = DANG('danh');                  // f = khung 1..24
   function tuTheDung(t) {                                               // đứng thở
     const p = T({ zL: 1, zR: 1 }), tho = 0.5 + 0.5 * Math.sin(t * 2.6);
     p.nhay = tho > 0.6 ? 1 : 0; if (tho > 0.85) { p.aL += 4; p.aR -= 4; }
@@ -239,7 +188,7 @@
       if (o.bong !== false && !o.sit) {                                  // bóng elip xanh rêu đậm
         const rx = 9.2 - (p.nhay || 0) * 0.4 + (o.nga90 ? 5 : 0), ry = 3.4, cx = Math.round((p.dx || 0) + (o.nga90 ? Math.sin(o.nga90) * 14 : 0));
         for (let y = -4; y <= 4; y++) for (let x = -18; x <= 18; x++)
-          if (((x + 0.5) / rx) ** 2 + ((y + 0.5) / ry) ** 2 <= 1) to(OX + cx + x, OY + y, 0x12, 0x34, 0x1C, 205);
+          if (((x + 0.5) / rx) ** 2 + ((y + 0.5) / ry) ** 2 <= 1) to(OX + cx + x, OY + y, 0, 0, 0, 125);
       }
       for (let i = 0; i < buf.length; i++) {
         const c = buf[i]; if (!c) continue;
@@ -247,17 +196,24 @@
         if (o.flash && c !== VIEN) { r = lerp(r, 255, o.flash); g = lerp(g, 40, o.flash); b = lerp(b, 40, o.flash); }
         to(i % W, (i / W) | 0, r, g, b, 255);
       }
-      if (p.chem && CFG.vetChem) {                                       // vệt chém: cung sáng trước mặt, không viền
-        const tam = diem(than, -5, -13), [a0, a1] = p.chem;
-        for (let k = 0; k <= 60; k++) {
-          const goc = (-100 - 130 * lerp(a0, a1, k / 60)) * D2R;         // từ trên đầu quét xuống phía trước
-          const day = Math.round(1 + 2 * Math.sin(k / 60 * PI));
-          for (let t = 0; t < day; t++) to(Math.round(OX + tam[0] + Math.cos(goc) * (17 - t)), Math.round(OY + tam[1] + Math.sin(goc) * (17 - t)), 255, 248, 224, t ? 170 : 240);
-        }
-      }
       this.g.putImageData(this.img, 0, 0);
       return than;
     }
+  }
+
+  // Vẽ 1 dáng nguyên: (x, y) = điểm đứng, k = số px canvas cho 1 hạt nhân vật
+  function veDang(ctx, d, x, y, k, o) {
+    o = o || {};
+    const s = k / K.hat;
+    ctx.save();
+    ctx.translate(x, y); if (o.lat) ctx.scale(-1, 1);                    // ảnh mẫu quay mặt sang trái
+    if (o.bong !== false) {
+      ctx.fillStyle = 'rgba(0,0,0,0.49)';
+      ctx.beginPath(); ctx.ellipse((d.lech || 0) * k, 0, d.bong * k, 3.2 * k, 0, 0, PI * 2); ctx.fill();
+    }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
+    ctx.restore();
   }
 
   // ===== RIG cho game =====
@@ -285,10 +241,21 @@
     draw(ctx, x, y, opts) {
       const o = opts || {}, inp = this.inp || {}, act = inp.act, f = this.face, at = inp.at || 0;
       const ve = { sit: !!o.sit, lat: f > 0 };
-      let p;
-      if (act === 'atk1' || act === 'atk2') p = tuTheDanh(clamp(Math.floor(at / (inp.atkT || CFG.danhGiay) * 24 + 1e-6) + 1, 1, 24));
-      else if (this.mv && !o.sit && act !== 'death') p = tuTheDi(this.khung);
-      else p = tuTheDung(this.t);
+      // đưa lên màn hình: hệ số phóng SỐ NGUYÊN, toạ độ nguyên
+      const hat = CFG.coHat * this.pxu / 0.30, m = ctx.getTransform();
+      const k = Math.max(1, Math.round(hat * m.a));
+      const sx = Math.round(m.a * x + m.c * y + m.e), sy = Math.round(m.b * x + m.d * y + m.f);
+      // Đánh và Di chuyển: vẽ thẳng dáng nguyên
+      const dang = this.roll || o.sit ? null
+        : act === 'atk1' || act === 'atk2' ? tuTheDanh(clamp(Math.floor(at / (inp.atkT || CFG.danhGiay) * 24 + 1e-6) + 1, 1, 24))
+        : this.mv && act !== 'death' && act !== 'hurt' && act !== 'guard' ? tuTheDi(this.khung) : null;
+      if (dang) {
+        this.pose.lift = 0;
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0 }); ctx.restore();
+        this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
+        return;
+      }
+      const p = tuTheDung(this.t);
       let lift = 0;
       if (act === 'hurt') {
         const q = clamp(at / (inp.hurtT || 0.3), 0, 1), k = Math.sin(q * PI);
@@ -309,10 +276,6 @@
       }
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
-      // đưa lên màn hình: hệ số phóng SỐ NGUYÊN, toạ độ nguyên => mọi hạt pixel bằng nhau
-      const hat = CFG.coHat * this.pxu / 0.30, m = ctx.getTransform();
-      const k = Math.max(1, Math.round(hat * m.a));
-      const sx = Math.round(m.a * x + m.c * y + m.e), sy = Math.round(m.b * x + m.d * y + m.f);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.tam.c, sx - OX * k, sy - OY * k, W * k, H * k);
       ctx.restore();
@@ -320,5 +283,5 @@
       this.socket.x = x + (f > 0 ? -cam[0] : cam[0]) * hat; this.socket.y = y + cam[1] * hat;
     }
   }
-  G.NV = { Rig, Tam, CFG, tuTheDi, tuTheDanh, tuTheDung, W, H, OX, OY };
+  G.NV = { Rig, Tam, CFG, ANH, veDang, tuTheDi, tuTheDanh, tuTheDung, W, H, OX, OY };
 })(window);

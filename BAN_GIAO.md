@@ -4,12 +4,11 @@
 
 > **THÊM THÚ (07/12/2026): đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** **Phiên 2 (07/12/2026): đã sửa cỡ người/thú của A2 và làm A3 (tốc độ theo thú, nhịp chạy, bụi, va chạm), ĐÃ ĐẨY (commit `684a940`), xem ghi chú cuối `THEM-THU.md` để biết đã test tới đâu.** Bước A2 (cưỡi lên/xuống, người ngồi trên thú, nút Cưỡi + phím M) ĐÃ LÀM + ĐÃ TEST bằng Playwright, chờ người dùng duyệt; việc còn tồn đọng (cỡ người/thú, điểm yên) ở ghi chú A2 trong `THEM-THU.md`. Bước A1 (xử lý ảnh + khai báo 15 thú cưỡi, nút thử "Thú") ĐÃ LÀM + ĐÃ TEST bằng Playwright, CHỜ NGƯỜI DÙNG DUYỆT trong game; chi tiết + việc còn tồn đọng ở `THEM-THU.md` (ghi chú A1). Tool ảnh: `tools/xu_ly_thu.py`; ảnh nhẹ: `assets/thu-game/`.
 
-## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 8) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
-**Người dùng chốt:** đừng tự vẽ pixel; bộ phận CẮT TỪ ẢNH ĐỨNG MẪU `assets/nhan-vat/mau-dung.png` (thay cho ảnh tấm 7 bộ phận `bo-phan-goc.jpeg`, không còn dùng).
-- `python3 tools/nv_tach_manh.py` -> `bo-phan.js` + `bo-phan.png`. Ô của từng mảnh khai ở đầu tool (lưới 18 x 29). Không sửa tay `bo-phan.js`. Mắt 1 hạt x 3.
-- `nhanvat.js`: khớp ở `KHOP` (`nghiT/nghiP` = góc tay có sẵn trong mảnh), tư thế ở `DI` / `DANH`. Nét ngăn tay nằm sẵn trong mảnh; tay xoay xa dáng đứng thì bỏ nét đó. `coHat` 2,1 để cỡ trong game như cũ.
-- Đã test Chromium: đứng, 24 khung Di + Đánh, lăn, đỡ, thương, cưỡi, chết, không lỗi console. CHƯA test điện thoại thật; Di / Đánh với mảnh mới người dùng chưa duyệt (vài khung nét tay còn lốm đốm, chân đá ngắn).
-- `test-nhan-vat.html`: trang xem thử. Chưa có giáp / mũ / nam-nữ.
+## 🧍 NHÂN VẬT PIXEL (08/12/2026, lần 9) - ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT (mục này THAY mọi ghi chú nhân vật cũ bên dưới)
+**Người dùng yêu cầu:** Di chuyển + Đánh giống 2 dải ảnh gốc; chuyển động nhưng từng bộ phận NGUYÊN VẸN, không bóp méo. => KHÔNG xoay / co bộ phận nữa.
+- Di chuyển (6 dáng) + Đánh (8 dáng) là hình NGUYÊN cắt từ `assets/nhan-vat/mau-di.png`, `mau-danh.png`: `python3 tools/nv_cat_khung.py` -> `khung.js` + `khung.png` (viền đen được vẽ lại 1 hạt quanh hình). Không sửa tay `khung.js`. Mỗi dáng giữ vài khung như mẫu, không trộn.
+- Đứng, lăn, đỡ, thương, chết, cưỡi: vẫn ghép 7 mảnh `bo-phan.js` (`tools/nv_tach_manh.py` từ `mau-dung.png`). Đứng người dùng đã có từ trước, chưa đổi.
+- `test-nhan-vat.html`: xem 24 khung Di + Đánh. Chưa có giáp / mũ / nam-nữ. CHƯA test điện thoại thật.
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)
 **Các Claude trước nhiều lần không nghe lời, đẩy file bằng công cụ GitHub MCP (`create_or_update_file`, `delete_file`, `push_files`) từng file một, rất chậm, tốn quota nên hết quota giữa chừng. TUYỆT ĐỐI KHÔNG làm vậy.**
