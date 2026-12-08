@@ -11,7 +11,7 @@
 - `test-nhan-vat.html`: xem 24 khung Di + Đánh. Chưa có nam-nữ. CHƯA test điện thoại thật.
 - **TRANG BỊ (08/12/2026), CHỜ DUYỆT:** 10 bộ (la, da, xuong, dong, bac, vang, kimcuong, ngoc, hacdiem, dungnham). Ảnh gốc `assets/trang-bi-goc/`. `node tools/nv_xuat_dung.js && python3 tools/nv_trang_bi_khung.py /tmp/xem` -> `assets/trang-bi/{ao,quan,mu}-<tên>.webp` (15 ô: 6 Đi, 8 Đánh, 1 Đứng). Chỉnh vị trí ở bảng `DANG` trong tool. Món chỉ phóng đều + xoay, không kéo giãn; thân người giữ nguyên. Người dùng báo lộ tay => nay PHỦ KÍN mọi da dưới đầu bằng chất liệu giáp (`phu()`); mặc giáp thì lăn/đỡ/thương/chết giữ tay thế đứng. Nút Giáp = áo + quần, nút Mũ = mũ. Đổi dáng trong `khung.js` thì phải chạy lại tool.
 - **GỌT GIÁP, làm TỪNG MỤC, người dùng duyệt mới sang mục kế** (6 mục: 1 tay vắt trước thân; 2 Đánh 1 + 6-10 giơ tay cao; 3 găng + ủng gọn; 4 nét/mắt khi Đi/Đánh; 5 viền dáng Đứng, đề xuất trước; 6 giáp theo tay khi Đỡ/Thương). Mỗi lần gửi ảnh phóng to TRƯỚC / SAU.
-  - **Mục 1 XONG, CHỜ DUYỆT (08/12/2026):** 4 dáng (Đi 5-13, Đánh 2-5, 16-19) vẽ ống tay riêng có viền (`ve_ao_vat`, đa giác `vat` trong bảng `DANG`). 11 dáng kia không đổi. index.html?dbg không lỗi console.
+  - **Mục 1 XONG, CHỜ DUYỆT (08/12/2026):** 4 dáng (Đi 5-13, Đánh 2-5, 16-19) vẽ ống tay riêng có viền (`ve_ao_vat`, đa giác `vat` trong bảng `DANG`). Sửa thêm theo người dùng: Đánh 2-5 tay trái bị cong -> mép trong kẻ thẳng (`thang`). 11 dáng kia không đổi. index.html?dbg không lỗi console.
   - Thấy thêm, chưa sửa: mũ đồng (`dong`) che mắt trái; Đi 18-24 vẫn dán giáp vai kiểu cũ.
 
 ## ⚠️ ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE LÊN GITHUB (người dùng rất bức xúc vì chuyện này)

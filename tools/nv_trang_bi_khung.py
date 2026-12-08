@@ -27,7 +27,8 @@ DANG = [
  # ---- Đánh
  dict(t=[(-8,-12.5),(0,-12),(-1,-4),(-10.5,-6)], tay=[(-8,-12,-12.5,-14.5,0),(0.5,-12,5,-14.8,0)], chan=[(-9.3,-2.8,20),(0.8,-2.5,-20)]),
  dict(t=[(-7,-12.5),(0,-12.5),(1.5,-5.5),(-9,-5)], tay=[(-3,-11,-8,-6.3,1)], chan=[(-7,-2.4,25),(3.5,-3.8,-45)],
-      vat=[[(-6.6,-11.4),(-4.6,-10.4),(-4.2,-8.2),(-5.4,-6.6),(-6.2,-4.4),(-9.8,-4.4),(-9.8,-6.8),(-8.2,-9.8)]]),
+      thang=(-5.2,-11,-8.4,-4.9),      # tay chéo: mép trong kẻ THẲNG; đây là trục tay song song mép đó
+      vat=[[(-3,-11.3),(-6.7,-4.2),(-10.2,-4.2),(-10.2,-11.8),(-3.2,-11.8)]]),
  dict(t=[(-6.5,-9.5),(0,-12.5),(4.2,-10.3),(-3.2,-4)], tay=[(-7.8,-10.5,-9.5,-5.5,0),(1.5,-13.3,6.5,-15,0)], chan=[(-3.2,-2,0),(6.3,-8,-70)]),
  dict(t=[(-7.8,-8.8),(-1.3,-12),(3.2,-7.9),(-5.9,-4)], tay=[(-8,-11,-11,-6.8,0),(-0.2,-12.2,6,-11,0)], chan=[(-4.2,-2.2,10),(4.6,-4.8,-55)]),
  dict(t=[(-8,-12.5),(0,-12.5),(1,-5.5),(-9,-5.5)], tay=[(-8.8,-11.8,-12,-9,0),(0,-11.8,3.8,-7.8,0)], chan=[(-6.8,-2.6,0),(1.5,-2.6,0)]),
@@ -126,7 +127,7 @@ def ruot_nguoi(than):
     kin = ndimage.binary_closing(np.pad(da, 12), iterations=5)[12:-12, 12:-12]
     return (da | ndimage.binary_fill_holes(kin)) & (b[..., 3] > 128)
 
-def ve_ong_tay(trong, da_giac, tay, mau):
+def ve_ong_tay(trong, da_giac, tay, mau, thang=0):
     """1 ống tay: tay = (vai x, vai y, bàn tay x, bàn tay y, _)"""
     nx, ny = int(np.ceil(OW / O)), int(np.ceil(OH / O))
     yy, xx = np.mgrid[0:ny, 0:nx]
@@ -144,11 +145,17 @@ def ve_ong_tay(trong, da_giac, tay, mau):
     for y in np.nonzero(m.any(1))[0]:
         xs = np.nonzero(m[y])[0]
         ngang[y, xs] = (xs - xs.min() + 0.5) / (xs.max() - xs.min() + 1)
+    if thang:                                  # 0..1 đo VUÔNG GÓC với trục tay => sọc sáng tối chạy thẳng theo tay
+        u = gy * v[0] - gx * v[1]
+        if u[m].size:
+            ngang = np.clip((u - u[m].min()) / (np.ptp(u[m]) + 1e-6), 0, 1)
+            if np.corrcoef(u[m], gx[m])[0, 1] < 0:                  # luôn sáng bên trái
+                ngang = 1 - ngang
     c = np.zeros((ny, nx, 3))
     c[:] = vua
     c[ngang < 0.34] = sang                     # khối tròn: sáng bên trái, tối bên phải
     c[ngang > 0.72] = toi
-    cong = 3.0 * (ngang - 0.5) ** 2            # mép giáp vai / cổ găng cong theo ống tròn
+    cong = (0 if thang else 3.0) * (ngang - 0.5) ** 2            # mép giáp vai / cổ găng cong theo ống tròn
     vai = m & (t < 2.1 - cong)                 # giáp vai nhỏ, vòm sáng
     c[vai & (ngang <= 0.72)] = sang
     c[vai & (t < 1.1) & (ngang > 0.15) & (ngang < 0.55)] = choi
@@ -181,8 +188,8 @@ def ve_ao_vat(than, d, ao, dau, chan):
     nen.alpha_composite(Image.fromarray(a))
     for da_giac in d['vat']:
         tam = np.mean(da_giac, 0)              # ống nào đi với tay nào: vai - bàn tay gần tâm đa giác nhất
-        tay = min(d['tay'], key=lambda t: np.hypot((t[0] + t[2]) / 2 - tam[0], (t[1] + t[3]) / 2 - tam[1]))
-        lop = np.array(ve_ong_tay(trong, da_giac, tay, mau))
+        tay = d.get('thang') or min(d['tay'], key=lambda t: np.hypot((t[0] + t[2]) / 2 - tam[0], (t[1] + t[3]) / 2 - tam[1]))
+        lop = np.array(ve_ong_tay(trong, da_giac, tay, mau, d.get('thang', 0)))
         lop[..., 3] = np.where(dau, 0, lop[..., 3])
         nen.alpha_composite(Image.fromarray(lop))
     return nen
