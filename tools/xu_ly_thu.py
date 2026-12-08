@@ -31,9 +31,9 @@ ROWS_VIP = [('dung', 0), ('chay', 0), ('dauchan', 1)]          # 3x6: đứng + 
 CUOI = {
     'parasaur': ('parasaur.png', ROWS_THUONG), 'styraco': ('styraco.png', ROWS_THUONG), 'ankylo': ('ankylo.png', ROWS_THUONG),
     'pachy': ('pachy.png', ROWS_THUONG), 'terror': ('terror.webp', ROWS_THUONG), 'smilodon': ('smilodon.webp', ROWS_THUONG),
-    'velociraptor': ('velociraptor.webp', ROWS_THUONG), 'trex': ('t-rex.png', ROWS_THUONG), 'bronto': ('bronto.webp', ROWS_THUONG),
-    'magmasaur': ('magmasaur.png', ROWS_VIP), 'shadowmane': ('shadowmane.png', ROWS_VIP), 'rockdrake': ('rockdrake.png', ROWS_VIP),
-    'fenrir': ('fenrir.png', ROWS_VIP), 'maewing': ('maewing.png', ROWS_VIP), 'andrewsarchus': ('andrewsarchus.png', ROWS_VIP),
+    'velociraptor': ('velociraptor.webp', ROWS_THUONG), 'trex': ('t-rex.webp', ROWS_THUONG), 'bronto': ('bronto.webp', ROWS_THUONG),
+    'magmasaur': ('magmasaur.webp', ROWS_VIP), 'shadowmane': ('shadowmane.webp', ROWS_VIP), 'rockdrake': ('rockdrake.webp', ROWS_VIP),
+    'fenrir': ('fenrir.webp', ROWS_VIP), 'maewing': ('maewing.webp', ROWS_VIP), 'andrewsarchus': ('andrewsarchus.webp', ROWS_VIP),
 }
 GROUPS = {'cuoi': ('assets/thu-cuoi', CUOI)}
 
