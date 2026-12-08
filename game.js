@@ -2909,7 +2909,7 @@
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, dauLat: true },   // dauLat: true = lật ngang hình dấu chân (chỉ dấu móng ngựa, vì hình gốc vẽ ngược chiều); thú khác ngón đã quay sang phải, không lật
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.jpg', h: 96, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.41, dau: 3, domMin: 30 },   // split = ranh bụi/dấu chân, dau = khung lấy dấu chân
     { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.jpg', h: 111.1, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.44, dau: 0, domMin: 30 },
     { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.jpg', h: 107.3, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] }, split: 0.50, dau: 1, domMin: 30, haloMin: 235, soloEdge: true },
@@ -3100,16 +3100,23 @@
   let printAt = null;                    // chỗ in dấu gần nhất
   function stampPrint(ux, uy) {
     const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
-    if (m.st !== 'ok' || !m.meta.rows.bui) return;
+    if (m.st !== 'ok' || !(m.meta.rows.bui || m.meta.rows.dau)) return;
     if (printAt && Math.hypot(pl.x - printAt.x, pl.y - printAt.y) < PRINT_STEP_PX) return;
     printAt = { x: pl.x, y: pl.y };
-    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui[d.dau || 0], split: d.split || PRINT_SPLIT, k: d.h / m.meta.hn, lat: !!d.dauLat });
+    prints.push({ x: pl.x - ux * d.h * 0.25, y: pl.y - uy * d.h * 0.25 - 3, a: Math.atan2(uy, ux), t: performance.now() / 1000, img: m.img, fr: m.meta.rows.bui ? m.meta.rows.bui[d.dau || 0] : null, split: d.split || PRINT_SPLIT, k: d.h / m.meta.hn, lat: !!d.dauLat, frs: m.meta.rows.dau || null, dk: d.dauK || 1, rot: d.dauRot == null ? Math.PI / 2 : d.dauRot });
     if (prints.length > PRINT_MAX) prints.shift();
   }
   function drawPrints() {                // gọi ngay sau nền => nằm dưới mọi vật
     const now = performance.now() / 1000;
     while (prints.length && now - prints[0].t >= PRINT_LIFE) prints.shift();
     for (const p of prints) {
+      if (p.frs) {                                            // hàng 'dau' riêng: mỗi mức tuổi một khung (nguyên → vỡ dần), in nguyên khung, xoay theo hướng chạy
+        const age = (now - p.t) / PRINT_LIFE, i = Math.min(p.frs.length - 1, Math.floor(age * p.frs.length)), [fx, fy, fw, fh] = p.frs[i], c = printCenterFull(p, i), kk = p.k * p.dk;
+        ctx.save(); ctx.globalAlpha = Math.min(1, 3 * (1 - age));
+        ctx.translate(p.x, p.y); ctx.rotate(p.a + p.rot);
+        ctx.drawImage(p.img, fx, fy, fw, fh, -c[0] * kk, -c[1] * kk, fw * kk, fh * kk);
+        ctx.restore(); continue;
+      }
       const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * p.split), w = fw - cx;
       const top = Math.round(fh * 0.6), h = fh - top;          // dấu chân nằm ở nửa dưới ô
       ctx.save();
@@ -3121,6 +3128,15 @@
       ctx.drawImage(p.img, fx + cx, fy + top, w, h, -c[0] * p.k, -c[1] * p.k, w * p.k, h * p.k);
       ctx.restore();
     }
+  }
+  const printCentersD = new Map();       // ảnh -> tâm từng khung của hàng 'dau'
+  function printCenterFull(p, i) {
+    let arr = printCentersD.get(p.img); if (!arr) { arr = []; printCentersD.set(p.img, arr); }
+    if (arr[i]) return arr[i];
+    const [fx, fy, fw, fh] = p.frs[i], d = p.img.getContext('2d').getImageData(fx, fy, fw, fh).data;
+    let x0 = fw, x1 = 0, y0 = fh, y1 = 0;
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (d[(y * fw + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return (arr[i] = x1 >= x0 ? [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2] : [fw / 2, fh / 2]);
   }
   const printCenters = new Map();        // ảnh -> tâm của cụm dấu chân trong vùng cắt (để xoay quanh đúng tâm)
   function printCenter(p) {
@@ -3164,7 +3180,8 @@
     if (bui) {
       const b = bui[currentMountFrame];
       ctx.save(); ctx.translate(pl.x, pl.y); ctx.scale(f, 1);
-      ctx.drawImage(m.img, b[0], b[1], b[2] * (d.split || PRINT_SPLIT), b[3], b[4] * k, b[5] * k, b[2] * (d.split || PRINT_SPLIT) * k, b[3] * k);   // chỉ bụi; dấu chân do drawPrints in xuống đất
+      const bk = d.buiK || 1, bx = (d.buiX || 0) * b[2] * k;   // thu nhỏ bụi quanh chân + lùi ra sau
+      ctx.drawImage(m.img, b[0], b[1], b[2] * (d.split || PRINT_SPLIT), b[3], b[4] * k * bk + bx, b[5] * k * bk, b[2] * (d.split || PRINT_SPLIT) * k * bk, b[3] * k * bk);   // chỉ bụi; dấu chân do drawPrints in xuống đất
       ctx.restore();
     }
     drawBeast();                                              // LỚP 1: thân thú
