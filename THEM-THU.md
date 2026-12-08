@@ -239,3 +239,9 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - `assets/thu-cuoi/thu-cuoi-chinh.json`: nâng điểm ngồi Parasaur bằng cách đổi `sy` từ `0.46` lên `0.68`; giữ nguyên `sx: 0.05` và `sc: 0.5`. Mục tiêu đưa đáy người ngồi lên sát đường sống lưng thay vì lọt sâu vào thân thú.
 - Chỉ chỉnh Parasaur theo ảnh người dùng gửi; không đổi điểm yên các thú khác, không sửa `game.js` hay rig nhân vật.
 - Cần người dùng tải lại game và kiểm tra Parasaur ở cả hướng trái/phải, đứng/chạy. Đây là lần căn chỉnh theo ảnh chụp, chưa có kiểm thử trực tiếp trong trình duyệt/điện thoại.
+
+
+### Ghi chú chỉnh idle thú cưỡi + điểm ngồi Parasaur (08/12/2026) - ĐÃ ĐẨY, CHƯA TEST TRONG GAME
+- `game.js`: khi thú đứng yên, giữ khung đầu tiên trong 7 giây; sau đó phát các khung idle còn lại chậm, mỗi khung 0,6 giây, rồi quay về đứng yên. Khi người chơi di chuyển, vẫn dùng hàng `chay` theo quãng đường như trước.
+- `assets/thu-cuoi/thu-cuoi-chinh.json`: Parasaur `sy` hạ từ `0.68` xuống `0.55` (giữ `sx: 0.05`, `sc: 0.5`) để hạ người cưỡi xuống mức trung gian.
+- Không thay đổi rig chân/tư thế ngồi ở lượt này để tách riêng ảnh hưởng của nhịp idle và điểm ngồi. Chưa chạy Playwright hoặc kiểm thử điện thoại; cần xem ảnh sau khi tải lại game.
