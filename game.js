@@ -2909,7 +2909,7 @@
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.20, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.jpg', h: 109.6, grid: { cot: 5, hang: ['dung', 'chay', 'bui'] } },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
