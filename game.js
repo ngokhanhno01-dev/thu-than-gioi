@@ -2851,6 +2851,8 @@
     } else if (a === 'atk1' || a === 'atk2') {
       const dur = ATK_T, p = pl.at / dur;
       if (pl.lunge && p > 5 / 24 && p < 10 / 24) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
+      if (p < 0.25) pl.daDanh = false;
+      else if (p >= 0.4 && !pl.daDanh) { pl.daDanh = true; if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay); }   // đòn chạm: thú trong quạt bị chọc giận (thu.js)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
@@ -3403,7 +3405,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, TILE, mid, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, TILE, mid, speed: PL_SPEED, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

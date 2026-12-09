@@ -4,7 +4,9 @@
          nút thử "Gọi thú" (phím B), window.__g.spawnBeast / beasts / killAll (khi ?dbg).
    B0.3: hành vi đi lại (đứng / lang thang quanh nhà / quay về phía người khi < 140 px / chạy về nhà khi bị xa nhà), không xuyên vật cản, hàng chạy theo quãng đường đi.
    B0.4: vùng đỏ báo hiệu (khóa vị trí) -> ra đòn (hàng đánh thường / hàng kỹ năng + hàng VFX cộng sáng) -> kiểm người còn trong vùng thì nháy đỏ + console.log('trúng'). KHÔNG trừ máu, KHÔNG đẩy lùi.
-   Các bước sau (B0.5 trở đi) thêm đánh thú, chết/hồi sinh vào file này.
+   B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì kéo con đứng sát cùng đuổi.
+          Đòn Đánh của người mới chỉ CHỌC GIẬN thú (chưa trừ máu: để B0.5).
+   Các bước sau (B0.5 trở đi) thêm trừ máu, chết/hồi sinh vào file này.
    game.js chỉ có vài điểm móc: window.GAME (ctx, pl, cam, blocked...), THU.update(dt) trong loop, THU.dyn(...) trong render, nút `thu` + phím B. */
 (function () {
   'use strict';
@@ -44,21 +46,32 @@
   const VUNG_FLASH_S = 0.25;       // vùng đỏ loé sáng rồi tắt khi đòn ra (giây)
   let TU_DANH = true;              // false: thú không tự ra đòn (dùng khi test, gọi THU.tanCong tay)
 
+  // ---- THAM SỐ B0.4b (đuổi theo + kéo đàn; số đề xuất, chỉnh khi test) ----
+  const V_DUOI = 0.87;             // tốc độ đuổi = tốc người đi bộ * hệ số này (người chạy thoát được)
+  const R_DAN = 320;               // phạm vi đàn tính từ NHÀ của thú: người ra khỏi thì thú bỏ cuộc về nhà (px)
+  const R_KEO = 90;                // con bị đánh có con khác đứng gần hơn mức này thì con đó đuổi theo luôn (px; chỉ 1 lớp, không lan dây chuyền)
+  const TRE_KEO = 0.35;            // con bị kéo theo chậm 1 nhịp (giây) để người chơi thấy
+  const TAM_DU = 6;                // bắt đầu đòn khi người cách <= tầm đòn + bấy nhiêu px (phải < PL_R để đứng yên thì chắc chắn trúng)
+  const KET_S = 2.0;               // đang đuổi mà kẹt vật cản lâu hơn mức này thì bỏ cuộc (giây)
+  const DAU_S = 0.8;               // dấu "!" trên đầu khi thú bắt đầu đuổi (giây)
+  const NGUOI_NUA_GOC = Math.PI / 3;  // nửa góc quạt đòn Đánh của người chơi
+
   // ---- BẢNG LOÀI ----
   // Ảnh nhẹ do `python3 tools/xu_ly_thu.py` tạo ra (atlas WebP + JSON khung/neo chân), ảnh gốc ở assets/thu-vung/ KHÔNG nạp.
   // Các hàng trong JSON: chay / danh (đánh thường) / kynang (dùng kỹ năng) / vfx (VFX kỹ năng, vẽ ở vị trí thú).
   // cao: chiều cao thân lúc đứng (px thế giới, người chơi cao khoảng 60-70 px). bong: hệ số bề rộng bóng. CỠ LÀ SỐ TẠM để test, chỉnh 1 chỗ ở đây.
   // Hình vùng đỏ theo ĐỘNG TÁC trong ảnh (người dùng yêu cầu 10/12/2026, không làm giống nhau): quạt = hất/vung gần; dải thẳng = húc/lao/bắn; tròn = dẫm/đập/nổ quanh thân.
   // kn.vfxCuoi = true: hàng VFX vẽ ở ĐẦU XA của dải (bong bóng rơi/nổ tại điểm trúng) thay vì ở chỗ thú.
+  // tinh: 'du' = thấy người là đuổi + đánh; 'hien' = chỉ đuổi khi bị đánh (hoặc bị kéo theo con đứng sát).
   // danh = đòn đánh thường: h 'quat' (hình quạt trước thú), r = bán kính (x cao), g = nửa góc (độ).
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
   //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (chưa dùng).
   const LOAI = {
-    naisungxanh: { ten: 'Nai Sừng Xanh', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
+    naisungxanh: { ten: 'Nai Sừng Xanh', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
       danh: { h: 'quat', r: 0.95, g: 55 }, kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, cd: 6, cdThat: 14 } },
-    cuubong:     { ten: 'Cừu Bông',      vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
+    cuubong:     { ten: 'Cừu Bông',      tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
       danh: { h: 'dai', len: 1.2, w: 0.85 }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20 } },
-    slime:       { ten: 'Slime Lá Xanh', vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
+    slime:       { ten: 'Slime Lá Xanh', tinh: 'du',   vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tron', r: 1.1 }, kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, cd: 5, cdThat: 12 } },
   };
 
@@ -138,7 +151,8 @@
     // st: 'dung' (nghỉ) / 'di' (lang thang tới điểm tx,ty) / 'nhin' (đứng quay về phía người) / 've' (chạy về nhà); fr: khung hàng chạy (số thực); w: hẹn giờ nghỉ; stk: thời gian kẹt
     // B0.4: st thêm 'bao' (báo hiệu, vùng đỏ đậm dần) / 'ra' (ra đòn); kind 'danh'|'kn'; q = giờ trong pha; T = thời gian báo; D = thời gian ra đòn; cdD/cdK = hẹn giờ đòn thường / kỹ năng; z = vùng đỏ (tạo 1 lần, tái dùng)
     const b = { id, x, y, hx: x, hy: y, face, hp: THU_HP_TEST, hpMax: THU_HP_TEST, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
-      kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0 } };
+      kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0 },
+      gian: false, boCuoc: false, tre: 0, dau: 0 };   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     beasts.push(b);
     return b;
@@ -160,6 +174,61 @@
     }
     console.warn('thu: chỗ trước mặt bị chặn, không gọi được');
     return null;
+  }
+
+  // ---- B0.4b: ĐUỔI THEO + KÉO ĐÀN ----
+  function trongDan(b, g) { return g.pl.act !== 'death' && Math.hypot(g.pl.x - b.hx, g.pl.y - b.hy) <= R_DAN; }
+
+  function noiGian(b, tre) {           // thú bắt đầu đuổi người (không làm gì nếu đang đuổi, hoặc người ở ngoài phạm vi đàn)
+    const g = G();
+    if (b.gian || !trongDan(b, g)) return false;
+    b.gian = true; b.boCuoc = false; b.tre = tre || 0; b.dau = DAU_S; b.stk = 0;
+    if (b.st !== 'bao' && b.st !== 'ra') b.st = 'duoi';
+    b.cdD = Math.min(b.cdD, 0.3);
+    return true;
+  }
+
+  function thoiGian(b) {               // bỏ cuộc: về nhà, trên đường về không tự kích lại
+    b.gian = false; b.boCuoc = true; b.st = 've'; b.stk = 0; b.z.on = false;
+  }
+
+  function biDanh(b) {                 // người đánh trúng b: b đuổi; con nào đang đứng SÁT b cũng đuổi (không lan tiếp từ con đó)
+    noiGian(b, 0);
+    for (const o of beasts) {
+      if (o !== b && Math.hypot(o.x - b.x, o.y - b.y) <= R_KEO) noiGian(o, TRE_KEO);
+    }
+  }
+
+  function nguoiDanh(x, y, ax, ay) {   // game.js gọi 1 lần mỗi đòn Đánh: quạt HIT_R phía trước người. Chưa trừ máu (B0.5)
+    const a = Math.atan2(ay, ax), trung = [];
+    for (const b of beasts) {
+      const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
+      if (d > HIT_R + than) continue;
+      let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) trung.push(b);
+    }
+    for (const b of trung) biDanh(b);
+    return trung.length;
+  }
+
+  function tamDon(L, kind) {           // tầm THẬT của 1 đòn (px); kỹ năng hỗ trợ (không vùng đỏ) dùng tầm đòn thường
+    const z = kind === 'kn' && L.kn.h ? L.kn : L.danh;
+    return L.cao * (z.h === 'dai' ? z.len : z.h === 'tronNguoi' ? z.tam || 3 : z.r);
+  }
+
+  function duoi(b, L, dt, g) {         // 1 khung đuổi: vào tầm đòn thì đánh, ngoài tầm thì chạy tới. Trả về quãng đường đi được
+    const dp = dp2(b, g);
+    if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;
+    if (b.tre > 0) { b.tre -= dt; return 0; }
+    const kn = b.cdK <= 0 && dp <= tamDon(L, 'kn') + TAM_DU, danh = dp <= tamDon(L, 'danh') + TAM_DU;
+    if (kn || danh) {
+      b.stk = 0;
+      if (TU_DANH && b.cdD <= 0) batDau(b, kn ? 'kn' : 'danh');
+      return 0;
+    }
+    const m = di(b, g.pl.x, g.pl.y, g.speed * V_DUOI, dt);
+    if (m <= 0) { b.stk += dt; if (b.stk > KET_S) thoiGian(b); } else b.stk = 0;
+    return m;
   }
 
   // ---- B0.4: ĐÒN + VÙNG ĐỎ BÁO HIỆU ----
@@ -212,7 +281,7 @@
     } else {
       b.z.fl -= dt;
       if (b.q >= b.D) {                // xong đòn: về trạng thái nhìn/đứng, hẹn đòn kế
-        b.st = dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
+        b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
         b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S.danhThuong - DANH_GIAY) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + chờ (~2-2,4 s/đòn)
         if (b.kind === 'kn') b.cdK = L.kn.cd;
       } else if (b.z.fl <= 0) b.z.on = false;
@@ -244,23 +313,28 @@
     for (const b of beasts) {
       b.t += dt;
       const L = LOAI[b.id];
-      b.cdD -= dt; b.cdK -= dt;
+      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
       if (b.st === 'bao' || b.st === 'ra') { capNhatDon(b, L, dt, g); continue; }       // đang báo hiệu / ra đòn: đứng yên, không đi lại
       const dp = Math.hypot(g.pl.x - b.x, g.pl.y - b.y), dn = Math.hypot(b.hx - b.x, b.hy - b.y);
       // 1) chọn trạng thái
-      if (b.st === 'nhin') { if (dp > NHIN_RA) { b.st = 'dung'; b.w = rnd(0.3, 1.2); } }
+      if (b.gian && !trongDan(b, g)) thoiGian(b);                                      // người rời phạm vi đàn (hoặc chết): thôi đuổi
+      else if (!b.gian && !b.boCuoc && L.tinh === 'du' && dp < NHIN_VAO) noiGian(b, 0);   // thú dữ thấy người là đuổi
+      if (b.gian || b.boCuoc) { /* đang đuổi / đang về: không xét nhìn, lang thang */ }
+      else if (b.st === 'nhin') { if (dp > NHIN_RA) { b.st = 'dung'; b.w = rnd(0.3, 1.2); } }
       else if (dp < NHIN_VAO) { b.st = 'nhin'; }                                       // người lại gần: dừng mọi việc, quay mặt
       else if (b.st !== 've' && dn > R_XA) { b.st = 've'; b.stk = 0; }                // bị đẩy/đi quá xa nhà: chạy về
-      if (TU_DANH && b.st === 'nhin' && b.cdD <= 0) { batDau(b, b.cdK <= 0 ? 'kn' : 'danh'); continue; }   // người ở gần: ra đòn (kỹ năng nếu hết CD, không thì đánh thường)
       // 2) làm theo trạng thái
       let m = 0;                                                                       // quãng đường đi được khung này
-      if (b.st === 'nhin') {
+      if (b.st === 'duoi') {
+        m = duoi(b, L, dt, g);
+        if (b.st === 'bao' || b.st === 'ra') continue;
+      } else if (b.st === 'nhin') {
         if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;
       } else if (b.st === 've') {
-        if (dn < 5) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; }
+        if (dn < 5) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; } }
         else {
-          m = di(b, b.hx, b.hy, L.cao * V_CHAY, dt);
-          if (m <= 0) { b.stk += dt; if (b.stk > 1.5) { b.hx = b.x; b.hy = b.y; b.st = 'dung'; b.w = 1; b.stk = 0; } }   // kẹt hoài: coi chỗ này là nhà mới
+          m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt);
+          if (m <= 0) { b.stk += dt; if (b.stk > 1.5) { b.hx = b.x; b.hy = b.y; b.st = 'dung'; b.w = 1; b.stk = 0; b.boCuoc = false; } }   // kẹt hoài: coi chỗ này là nhà mới
           else b.stk = 0;
         }
       } else if (b.st === 'di') {
@@ -311,6 +385,7 @@
       if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
+    if (b.dau > 0) veDau(b, ctx, L);
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && vfxCuoi && b.z.h === 'dai') {   // VFX ở đầu xa của dải (điểm bong bóng rơi/nổ), không lật theo hướng thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) {
@@ -319,6 +394,12 @@
         ctx.restore();
       }
     }
+  }
+
+  function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi
+    ctx.save(); ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4;
+    ctx.strokeStyle = '#2a0d05'; ctx.fillStyle = '#ffd23a';
+    ctx.strokeText('!', b.x, b.y - L.cao - 6); ctx.fillText('!', b.x, b.y - L.cao - 6); ctx.restore();
   }
 
   function dyn(list, left, top, right, bottom) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
@@ -332,7 +413,7 @@
 
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
-    LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong,
+    LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh,
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
   };
