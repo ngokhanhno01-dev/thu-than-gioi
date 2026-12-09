@@ -2905,11 +2905,20 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Báo đốm tiền sử (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
+  // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.40, dauK: 0.72 },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 141, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.64, buiX: -0.41, dauK: 0.63 },
+    { id: 'bao-thuong', ten: 'Báo thường', toc: 0.50, file: 'thu-cuoi/bao-thuong.png', h: 113, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.41, dauK: 0.66 },
+    { id: 'ho-rang-kiem-thuong', ten: 'Hổ răng kiếm thường', toc: 0.50, file: 'thu-cuoi/ho-rang-kiem-thuong.png', h: 142, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.62, buiX: -0.45, dauK: 0.76 },
+    { id: 'soi-thuong', ten: 'Sói thường', toc: 0.50, file: 'thu-cuoi/soi-thuong.png', h: 132, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.40, dauK: 0.80 },
+    { id: 'heo-rung-thuong', ten: 'Heo rừng thường', toc: 0.50, file: 'thu-cuoi/heo-rung-thuong.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.43, dauK: 0.76 },
+    { id: 'gau-khong-lo-thuong', ten: 'Gấu khổng lồ thường', toc: 0.50, file: 'thu-cuoi/gau-khong-lo-thuong.png', h: 135, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.46, dauK: 0.80 },
+    { id: 'rhino-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/rhino-thuong.png', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.46, dauK: 0.72 },
+    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.png', h: 145, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.65 },
+    { id: 'lac-da-thuong', ten: 'Lạc đà thường', toc: 0.50, file: 'thu-cuoi/lac-da-thuong.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.29, dauK: 0.48 },
+    { id: 'huu-sung-tam-thuong', ten: 'Hươu sừng tấm thường', toc: 0.50, file: 'thu-cuoi/huu-sung-tam-thuong.png', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.42, dauK: 0.71 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
