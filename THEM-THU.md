@@ -25,7 +25,8 @@ Các số trên NGƯỜI DÙNG ĐÃ CHỐT (09/12/2026), không hỏi lại. Gom
 **Cơ chế VÙNG ĐỎ CẢNH BÁO (như Soul Knight, người dùng đã duyệt):** trước MỖI đòn (đánh thường lẫn kỹ năng, quái thường lẫn boss) thú vào trạng thái "báo hiệu": đứng khựng, quay về phía người, vẽ vùng đỏ trên mặt đất, đậm dần suốt thời gian báo hiệu, hết giờ mới ra đòn.
 - Hình vùng đỏ: đánh thường tầm gần = hình quạt phía trước thú; kỹ năng quanh thân = vòng tròn quanh thú; kỹ năng tầm xa = dải thẳng hoặc vòng tròn tại điểm người đứng lúc BẮT ĐẦU báo; boss = vùng lớn hơn.
 - **Vùng đỏ KHÓA vị trí lúc bắt đầu báo hiệu** (người chạy ra khỏi vùng thì né được, không đuổi theo người).
-- Khi đòn ra mà người đứng trong vùng: chưa trừ máu (`THU_DAME_TEST = 0`), chỉ cho người nháy đỏ nhẹ + `console.log('trúng')` để kiểm vùng đánh có chính xác không. Sau này bật sát thương thật chỉ cần đổi `THU_DAME_TEST`.
+- **Thứ tự:** (1) Lúc BÁO HIỆU: vùng đỏ hiện và đậm dần, người chơi KHÔNG bị gì dù đứng trong hay ngoài vùng. (2) Chỉ đến khoảnh khắc thú RA ĐÒN mới kiểm tra vị trí người: đã chạy ra khỏi vùng thì né được, không có gì xảy ra; còn đứng trong vùng thì mới nháy đỏ nhẹ + `console.log('trúng')`.
+- Chưa trừ máu (`THU_DAME_TEST = 0`): nháy đỏ + log chỉ để kiểm vùng đánh có chính xác không. Sau này bật sát thương thật chỉ cần đổi `THU_DAME_TEST`.
 - Vẽ nhẹ: chỉ vẽ vùng đỏ của thú đang trong màn hình, vẽ trực tiếp bằng canvas (không tạo đối tượng mới mỗi khung).
 
 ## CÁCH LÀM ĐỂ KHÔNG HẾT QUOTA GIỮA CHỪNG
@@ -95,7 +96,7 @@ Dùng 3 thú Đồng Cỏ (Nai Sừng Xanh, Cừu Bông, Slime Lá Xanh) làm co
 
 **B0.4 - Báo hiệu vùng đỏ + đòn đánh thường + kỹ năng (VFX).**
 - Nhịp ~2 giây một đòn thường; kỹ năng theo CD trong `THIET_KE_THU.md` (rút ngắn để test). Mỗi đòn: báo hiệu (vùng đỏ khóa vị trí, mục 0) -> ra đòn chạy hàng đánh thường / hàng kỹ năng + hàng VFX ở đúng vị trí thú (quầng sáng vẽ chế độ cộng sáng `lighter`).
-- Người đứng trong vùng lúc đòn ra: nháy đỏ + `console.log('trúng')`, KHÔNG trừ máu, KHÔNG đẩy lùi.
+- Chỉ lúc đòn RA (hết thời gian báo hiệu) mới kiểm: người còn đứng trong vùng thì nháy đỏ + `console.log('trúng')`, KHÔNG trừ máu, KHÔNG đẩy lùi. Trong lúc báo hiệu người không bị gì.
 - Xong khi: 3 loài báo hiệu đúng hình vùng, chạy ra khỏi vùng thì không "trúng", đứng yên thì "trúng", VFX hiện đúng hàng.
 
 **B0.5 - Người chơi đánh thú.**
