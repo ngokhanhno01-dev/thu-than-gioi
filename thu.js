@@ -192,10 +192,10 @@
     b.gian = false; b.boCuoc = true; b.st = 've'; b.stk = 0; b.z.on = false;
   }
 
-  function biDanh(b) {                 // người đánh trúng b: b đuổi; con nào đang đứng SÁT b cũng đuổi (không lan tiếp từ con đó)
+  function biDanh(b) {                 // người đánh trúng b: b đuổi; con CÙNG LOÀI (cùng đàn) đứng SÁT b cũng đuổi (không lan tiếp từ con đó). Khác loài thì mặc kệ nhau
     noiGian(b, 0);
     for (const o of beasts) {
-      if (o !== b && Math.hypot(o.x - b.x, o.y - b.y) <= R_KEO) noiGian(o, TRE_KEO);
+      if (o !== b && o.id === b.id && Math.hypot(o.x - b.x, o.y - b.y) <= R_KEO) noiGian(o, TRE_KEO);
     }
   }
 
