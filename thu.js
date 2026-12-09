@@ -397,7 +397,7 @@
   }
 
   function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi
-    ctx.save(); ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4;
+    ctx.save(); ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7;
     ctx.strokeStyle = '#2a0d05'; ctx.fillStyle = '#ffd23a';
     ctx.strokeText('!', b.x, b.y - L.cao - 6); ctx.fillText('!', b.x, b.y - L.cao - 6); ctx.restore();
   }
