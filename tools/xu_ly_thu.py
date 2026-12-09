@@ -23,7 +23,14 @@ PAD = 2             # đệm trong suốt giữa các khung trong atlas (chống
 OUT = 'assets/thu-game'
 
 # ---- Khai báo nhóm thú: GROUPS[tên nhóm] = (thư mục ảnh gốc, {id: (file gốc, [(tên hàng, 1 nếu là hàng VFX)])}). Chưa có nhóm nào. ----
-GROUPS = {}
+_HANG = [('chay', 0), ('danh', 0), ('kynang', 0), ('vfx', 1)]      # thú vùng thường (_4x6): chạy / đánh thường / dùng kỹ năng / VFX kỹ năng
+GROUPS = {
+    'dong-co': ('assets/thu-vung/dong-co', {
+        'naisungxanh': ('naisungxanh.png', _HANG),
+        'cuubong': ('cuubong.png', _HANG),
+        'slime': ('slime.png', _HANG),
+    }),
+}
 
 
 def bg_color(im):

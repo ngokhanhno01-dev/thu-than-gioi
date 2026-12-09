@@ -160,7 +160,7 @@ Dùng 3 thú Đồng Cỏ (Nai Sừng Xanh, Cừu Bông, Slime Lá Xanh) làm co
 | Bước | Trạng thái |
 |---|---|
 | A. Thú cưỡi (Ngựa thường) | ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME |
-| B0.1 Ảnh 3 thú Đồng Cỏ + hằng số (`thu.js`) | CHƯA LÀM (phiên trước đã chạy xử lý ảnh nhưng CHƯA đẩy lên) |
+| B0.1 Ảnh 3 thú Đồng Cỏ + hằng số (`thu.js`) | ĐÃ LÀM 09/12/2026, CHỜ NGƯỜI DÙNG DUYỆT hình. `assets/thu-game/dong-co/` (naisungxanh 228 KB, cuubong 183 KB, slime 176 KB, tổng 587 KB), `GROUPS` trong `tools/xu_ly_thu.py` (hàng: chay/danh/kynang/vfx), `thu.js` (hằng số + bảng loài, nạp sau `game.js`, chưa logic). Đã xoá file rác `Hh`. Lỗi nhỏ còn lại: vài vạch dọc mảnh ở mép khung hàng VFX (slime, cừu) và VFX kỹ năng nai khung 3 bị cắt phẳng ở mép phải (do hiệu ứng dính sang khung bên) |
 | B0.2 Gọi 1 con thú đứng yên + nút Gọi thú | CHƯA LÀM |
 | B0.3 Hành vi đi lại | CHƯA LÀM |
 | B0.4 Vùng đỏ báo hiệu + đòn thường + kỹ năng VFX | CHƯA LÀM |
