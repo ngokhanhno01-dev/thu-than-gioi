@@ -16,6 +16,7 @@ from scipy import ndimage as ndi
 src_path, out_path = sys.argv[1], sys.argv[2]
 a = lambda i, d: int(sys.argv[i]) if len(sys.argv) > i else d
 PAD, VPAD, THR, LOW, BIG, GAPR = a(3, 60), a(4, 80), a(5, 130), a(6, 15), a(7, 2500), a(8, 60)
+SLABS = a(10, 4)                                          # số dải ngang mỗi hàng khi cắt kiểu valley
 MODE = sys.argv[9] if len(sys.argv) > 9 else 'valley'   # valley: hàng không có khe trống thì cắt tại cột ÍT MỰC NHẤT gần biên; lab: theo lõi gần nhất (hay gán nhầm mảnh nhỏ lấn qua biên)
 COT = HANG = 4
 src = np.array(Image.open(src_path).convert('RGB')); H, W, _ = src.shape
@@ -73,15 +74,27 @@ for r, (ya, yb) in enumerate(bands):
         sel_ok = (sub > 0)
         colmap = col
     elif MODE == 'valley':
-        dens = np.convolve((sub > 25).sum(axis=0).astype(float), np.ones(5) / 5, mode='same')
-        for i in range(1, COT):
-            b = xs[i]; lo, hi = max(1, b - GAPR), min(W - 1, b + GAPR)
-            seg = dens[lo:hi + 1]; mn = seg.min()
-            cand = np.where(seg <= mn + 1e-9)[0] + lo
-            cuts[i] = int(cand[np.argmin(np.abs(cand - b))])
-        col = np.zeros((hb, W), int)
-        for c in range(COT): col[:, cuts[c]:cuts[c + 1]] = c
-        mode = 'thung lũng mực, biên ' + str(cuts[1:COT])
+        # đường cắt theo từng DẢI NGANG (SLABS dải mỗi hàng): mỗi dải chọn khe trống/thung lũng mực riêng quanh biên danh nghĩa,
+        # vì hiệu ứng khung bên cạnh lấn vào ở độ cao khác với thân thú (vd đuôi lửa phía dưới lấn qua, đầu sư tử phía trên chạm biên)
+        col = np.zeros((hb, W), int); allcuts = []
+        for k in range(SLABS):
+            ra, rb = k * hb // SLABS, (k + 1) * hb // SLABS
+            cnt = (sub[ra:rb] > 25).sum(axis=0).astype(float); cs = [0]
+            for i in range(1, COT):
+                b = xs[i]; lo, hi = max(1, b - GAPR), min(W - 1, b + GAPR)
+                seg = cnt[lo:hi + 1]; mn = seg.min(); ok = seg <= mn + (1 if mn <= 2 else 0)
+                runs = []; j = 0
+                while j < len(ok):
+                    if ok[j]:
+                        j0 = j
+                        while j < len(ok) and ok[j]: j += 1
+                        runs.append((lo + j0, lo + j - 1))
+                    else: j += 1
+                cx = min(((u + v) // 2 for u, v in runs), key=lambda x: abs(x - b))   # giữa khe gần biên danh nghĩa nhất
+                cs.append(cx)
+            cs.append(W); allcuts.append(cs[1:COT])
+            for c in range(COT): col[ra:rb, cs[c]:cs[c + 1]] = c
+        mode = 'đường cắt theo dải ngang, biên ' + str(allcuts)
         sel_ok = (sub > 0)
         colmap = col
     else:
