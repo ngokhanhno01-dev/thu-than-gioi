@@ -71,5 +71,25 @@
  "manticore-vip": {
   "sc": 0.822,
   "offsetX": -0.03
+ },
+ "void-cosmic-dragon-sieuvip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "void-abyssal-griffin-sieuvip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "void-devourer-wyrm-beast-sieuvip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "void-ocular-behemoth-sieuvip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "void-rift-wolf-beast-sieuvip": {
+  "sc": 0.822,
+  "offsetX": -0.03
  }
 }

@@ -11,26 +11,35 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 path = sys.argv[1]; PAD = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+THR = int(sys.argv[3]) if len(sys.argv) > 3 else 25      # ngưỡng 'có mực' (cao hơn = bỏ vầng sáng mờ nối các khung)
+DIL = int(sys.argv[4]) if len(sys.argv) > 4 else 3       # số lượt nối lỏng các hình rời (thấp hơn = ít dính khung bên cạnh)
+VPAD = int(sys.argv[5]) if len(sys.argv) > 5 else 0      # >0: gán hình theo cả HÀNG (hiệu ứng hàng trên tràn xuống hàng dưới), ô mới cao thêm VPAD px mỗi phía
 COT = HANG = 4
 src = np.array(Image.open(path).convert('RGB')); H, W, _ = src.shape
 cw, ch = W / COT, H / HANG
 xs = [round(i * cw) for i in range(COT + 1)]
 widths = [xs[i + 1] - xs[i] for i in range(COT)]
 W2 = sum(w + 2 * PAD for w in widths)
-out = np.full((H, W2, 3), 255, np.uint8)
-mask = (255 - src.min(axis=2)) > 25
-lab, n = ndi.label(ndi.binary_dilation(mask, iterations=3), structure=np.ones((3, 3)))
+ys_ = [round(i * ch) for i in range(HANG + 1)]
+H2 = H + HANG * 2 * VPAD
+out = np.full((H2, W2, 3), 255, np.uint8)
+mask = (255 - src.min(axis=2)) > THR
+lab, n = ndi.label(ndi.binary_dilation(mask, iterations=DIL), structure=np.ones((3, 3)))
 cents = ndi.center_of_mass(mask, lab, range(1, n + 1))
-col_of = np.zeros(n + 1, int)
+col_of = np.zeros(n + 1, int); row_of = np.zeros(n + 1, int)
 for i, (cy, cx) in enumerate(cents, 1):
+    row_of[i] = min(HANG - 1, max(0, int(np.searchsorted(ys_, cy, side='right') - 1))) if VPAD else min(HANG - 1, max(0, int(np.searchsorted(ys_, cy, side='right') - 1)))
     col_of[i] = min(COT - 1, max(0, int(np.searchsorted(xs, cx, side='right') - 1)))
 x0_new = np.cumsum([0] + [w + 2 * PAD for w in widths])
 moved = 0
 for c in range(COT):
-    sel = (col_of[lab] == c) & (lab > 0)
-    ys, xx = np.nonzero(sel)
-    nx = xx - xs[c] + PAD + x0_new[c]
-    out[ys, nx] = src[ys, xx]
-    moved += int(((xx < xs[c]) | (xx >= xs[c + 1])).sum())
+    for r in range(HANG if VPAD else 1):
+        sel = (col_of[lab] == c) & (lab > 0)
+        if VPAD: sel &= (row_of[lab] == r)
+        ys, xx = np.nonzero(sel)
+        nx = xx - xs[c] + PAD + x0_new[c]
+        ny = (ys - ys_[r] + VPAD + r * 2 * VPAD + ys_[r]) if VPAD else ys
+        out[ny, nx] = src[ys, xx]
+        moved += int(((xx < xs[c]) | (xx >= xs[c + 1])).sum())
 Image.fromarray(out).save(path, optimize=True)
-print(f'{path}: {W}x{H} -> {W2}x{H}, {n} hình rời, {moved} px nằm ngoài ô gốc đã đưa về đúng khung')
+print(f'{path}: {W}x{H} -> {W2}x{H2}, {n} hình rời, {moved} px nằm ngoài ô gốc đã đưa về đúng khung')
