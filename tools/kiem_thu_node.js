@@ -16,13 +16,17 @@ const sb = {
   document: { getElementById: () => cv, createElement: () => ({ ...cv, getContext: () => fake() }), body: { insertAdjacentHTML() {} }, addEventListener() {} },
   location: { search: '?dbg' }, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, performance: { now: () => 0 },
   Image: class { set src(v) {} }, fetch: () => new Promise(() => {}), requestAnimationFrame() {}, addEventListener() {}, setTimeout, clearTimeout, setInterval() {}, navigator: { maxTouchPoints: 0 },
-  NV: { Rig: class {} },
+  NV: { Rig: class {}, CFG: { danhGiay: 0.6 } },        // nhanvat.js không chạy trong Node: giả CFG đủ cho game.js
 };
 sb.window = sb; sb.globalThis = sb;
 vm.createContext(sb);
 const t0 = Date.now();
 vm.runInContext(src, sb, { filename: 'game.js' });
 const T = sb.__T;
+// B0.6: chạy thêm thu.js (thú vùng) trong cùng môi trường, xuất BEASTS (danh sách thú sống) + THU (spawn, update, LOAI...) để dò
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'thu.js'), 'utf8'), sb, { filename: 'thu.js' });
+Object.defineProperty(T, 'BEASTS', { get: () => sb.THU && sb.THU.beasts, enumerable: true });
+Object.defineProperty(T, 'THU', { get: () => sb.THU, enumerable: true });
 console.log('dựng map + vật xong trong', Date.now() - t0, 'ms; SOL =', T.SOL.length, '; D =', T.D.length);
 module.exports = T;
 
