@@ -4,7 +4,7 @@
          nút thử "Gọi thú" (phím B), window.__g.spawnBeast / beasts / killAll (khi ?dbg).
    B0.3: hành vi đi lại (đứng / lang thang quanh nhà / quay về phía người khi < 140 px / chạy về nhà khi bị xa nhà), không xuyên vật cản, hàng chạy theo quãng đường đi.
    B0.4: vùng đỏ báo hiệu (khóa vị trí) -> ra đòn (hàng đánh thường / hàng kỹ năng + hàng VFX cộng sáng) -> kiểm người còn trong vùng thì nháy đỏ + console.log('trúng'). KHÔNG trừ máu, KHÔNG đẩy lùi.
-   B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì kéo con đứng sát cùng đuổi.
+   B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì chỉ con bị đánh đuổi (đã bỏ kéo đàn 10/12/2026).
           Đòn Đánh của người mới chỉ CHỌC GIẬN thú (chưa trừ máu: để B0.5).
    Các bước sau (B0.5 trở đi) thêm trừ máu, chết/hồi sinh vào file này.
    game.js chỉ có vài điểm móc: window.GAME (ctx, pl, cam, blocked...), THU.update(dt) trong loop, THU.dyn(...) trong render, nút `thu` + phím B. */
@@ -46,11 +46,9 @@
   const VUNG_FLASH_S = 0.25;       // vùng đỏ loé sáng rồi tắt khi đòn ra (giây)
   let TU_DANH = true;              // false: thú không tự ra đòn (dùng khi test, gọi THU.tanCong tay)
 
-  // ---- THAM SỐ B0.4b (đuổi theo + kéo đàn; số đề xuất, chỉnh khi test) ----
+  // ---- THAM SỐ B0.4b (đuổi theo; số đề xuất, chỉnh khi test) ----
   const V_DUOI = 0.87;             // tốc độ đuổi = tốc người đi bộ * hệ số này (người chạy thoát được)
   const R_DAN = 320;               // phạm vi đàn tính từ NHÀ của thú: người ra khỏi thì thú bỏ cuộc về nhà (px)
-  const R_KEO = 90;                // con bị đánh có con khác đứng gần hơn mức này thì con đó đuổi theo luôn (px; chỉ 1 lớp, không lan dây chuyền)
-  const TRE_KEO = 0.35;            // con bị kéo theo chậm 1 nhịp (giây) để người chơi thấy
   const TAM_DU = 6;                // bắt đầu đòn khi người cách <= tầm đòn + bấy nhiêu px (phải < PL_R để đứng yên thì chắc chắn trúng)
   const KET_S = 2.0;               // đang đuổi mà kẹt vật cản lâu hơn mức này thì bỏ cuộc (giây)
   const DAU_S = 0.8;               // dấu "!" trên đầu khi thú bắt đầu đuổi (giây)
@@ -62,7 +60,7 @@
   // cao: chiều cao thân lúc đứng (px thế giới, người chơi cao khoảng 60-70 px). bong: hệ số bề rộng bóng. CỠ LÀ SỐ TẠM để test, chỉnh 1 chỗ ở đây.
   // Hình vùng đỏ theo ĐỘNG TÁC trong ảnh (người dùng yêu cầu 10/12/2026, không làm giống nhau): quạt = hất/vung gần; dải thẳng = húc/lao/bắn; tròn = dẫm/đập/nổ quanh thân.
   // kn.vfxCuoi = true: hàng VFX vẽ ở ĐẦU XA của dải (bong bóng rơi/nổ tại điểm trúng) thay vì ở chỗ thú.
-  // tinh: 'du' = thấy người là đuổi + đánh; 'hien' = chỉ đuổi khi bị đánh (hoặc bị kéo theo con đứng sát).
+  // tinh: 'du' = thấy người là đuổi + đánh; 'hien' = chỉ đuổi khi bị đánh .
   // danh = đòn đánh thường: h 'quat' (hình quạt trước thú), r = bán kính (x cao), g = nửa góc (độ).
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
   //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (chưa dùng).
@@ -192,11 +190,8 @@
     b.gian = false; b.boCuoc = true; b.st = 've'; b.stk = 0; b.z.on = false;
   }
 
-  function biDanh(b) {                 // người đánh trúng b: b đuổi; con CÙNG LOÀI (cùng đàn) đứng SÁT b cũng đuổi (không lan tiếp từ con đó). Khác loài thì mặc kệ nhau
+  function biDanh(b) {                 // người đánh trúng b: CHỈ b đuổi (bỏ kéo đàn 10/12/2026; sau này vũ khí đánh lan thì các con trúng đòn tự đuổi)
     noiGian(b, 0);
-    for (const o of beasts) {
-      if (o !== b && o.id === b.id && Math.hypot(o.x - b.x, o.y - b.y) <= R_KEO) noiGian(o, TRE_KEO);
-    }
   }
 
   function nguoiDanh(x, y, ax, ay) {   // game.js gọi 1 lần mỗi đòn Đánh: quạt HIT_R phía trước người. Chưa trừ máu (B0.5)
