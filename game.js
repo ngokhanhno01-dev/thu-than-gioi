@@ -3227,6 +3227,19 @@
     printCenters.set(p.img, c);
     return c;
   }
+  // Nháy đỏ khi bị thương lúc cưỡi: vẽ phần cần nháy vào lớp phụ rồi tô đỏ đúng hình (source-atop), nên cả giáp / mũ / thú đều đỏ, nền không dính.
+  const MOUNT_FLASH_RGB = '255,40,40';
+  const flashCv = document.createElement('canvas');
+  function mountHurtFlash(q) { q = Math.min(1, Math.max(0, q)); return q < 0.9 ? 0.75 * (1 - q * 0.85) : 0; }   // cùng công thức nháy của người đi bộ (nhanvat.js)
+  function drawFlashed(level, fn) {
+    if (!(level > 0)) { fn(ctx); return; }
+    const c = flashCv; if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; }
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(ctx.getTransform()); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
+    fn(g);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(' + MOUNT_FLASH_RGB + ',' + level + ')'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+  }
   function drawMounted() {                                    // trả true nếu đã vẽ (ảnh thú nạp xong); chưa nạp xong thì vẽ người đứng như thường
     const d = MOUNT_BY_ID[pl.mount], m = mountSheet(pl.mount);
     if (m.st !== 'ok') return false;
@@ -3247,11 +3260,12 @@
     ctx.fillStyle = 'rgba(25,22,12,0.18)';
     const bong = (m.meta.bw || fr[2]) * k;                    // sheet lưới có lề trống nên lấy bề ngang thân, không lấy bề ngang ô
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y - 2, 0.42 * bong, 0.1 * bong + 2, 0, 0, Math.PI * 2); ctx.fill();
-    const drawBeast = () => {                                 // lật ngang quanh pl.x
-      ctx.save();
-      if (f < 0) { ctx.translate(pl.x, 0); ctx.scale(-1, 1); ctx.translate(-pl.x, 0); }
-      ctx.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
-      ctx.restore();
+    const flash = pl.act === 'hurt' ? mountHurtFlash(pl.at / HURT_T) : 0;   // bị thương khi cưỡi: thú + người cùng nháy đỏ
+    const drawBeast = c => {                                  // lật ngang quanh pl.x
+      c.save();
+      if (f < 0) { c.translate(pl.x, 0); c.scale(-1, 1); c.translate(-pl.x, 0); }
+      c.drawImage(m.img, fr[0], fr[1], fr[2], fr[3], pl.x + fr[4] * k, pl.y + fr[5] * k, fr[2] * k, fr[3] * k);
+      c.restore();
     };
     const bui = anim === 'chay' && m.meta.rows.bui;           // bụi + dấu chân: chỉ khi đang chạy, nằm dưới chân thú
     if (bui) {
@@ -3261,7 +3275,7 @@
       ctx.drawImage(m.img, b[0], b[1], b[2] * (d.split || PRINT_SPLIT), b[3], b[4] * k * bk + bx, b[5] * k * bk, b[2] * (d.split || PRINT_SPLIT) * k * bk, b[3] * k * bk);   // chỉ bụi; dấu chân do drawPrints in xuống đất
       ctx.restore();
     }
-    drawBeast();                                              // LỚP 1: thân thú
+    drawFlashed(flash, drawBeast);                            // LỚP 1: thân thú (nháy đỏ khi bị thương)
     if (rig) {                                                // LỚP 2: nhân vật GỐC của game (idle, giữ nguyên mũ/giáp/vũ khí/giới tính), chân trùng Seat Anchor
       const u = RIG_PXU * sad.sc;
       rig.mv = false; rig.mt = 0; rig.roll = null;            // ép trạng thái idle (không chạy/lăn/đánh khi đang ngồi)
@@ -3272,7 +3286,8 @@
       const sy = pl.y + (fr[5] + (A[1] - fr[1])) * k + MOUNT_SEAT_SINK * (sad.sc / 0.78);   // lún xuống lòng yên
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
-      rig.pxu = u; rig.face = f; rig.draw(ctx, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE });       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
+      rig.pxu = u; rig.face = f;
+      drawFlashed(flash, c => rig.draw(c, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE }));       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
       rig.pxu = RIG_PXU; if (inp0) rig.inp = inp0;
       ctx.restore();
     }
