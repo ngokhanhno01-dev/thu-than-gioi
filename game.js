@@ -2905,15 +2905,11 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Báo đốm tiền sử, Hổ, Voi, Sói tuyết, Trike thường (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
+  // ===== THÚ CƯỠI: Báo đốm tiền sử (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 88, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.30, dauK: 0.72 },
-    { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.png', h: 90, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.40 },
-    { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.png', h: 103, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.37 },
-    { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.png', h: 86, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.52 },
-    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.png', h: 88, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.49 },
+    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.30, dauK: 0.72 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2952,13 +2948,16 @@
   }
   // Chấm điểm ngồi: tròn xanh lá sáng (G cao, R và B thấp) vẽ sẵn trên yên. Quét từng ô, lấy tâm cụm xanh lớn nhất làm Seat Anchor,
   // rồi xoá (alpha 0) toàn bộ pixel xanh + viền JPG + lõi trắng bên trong chấm để không lộ trên yên khi vào game.
-  const GREEN_G = 170, GREEN_D = 50;                          // cụm chặt (chọn tâm): G >= 170, G hơn R và B >= 50
+  const GREEN_G = 230, GREEN_D = 50;                          // cụm chặt (chọn tâm): G >= 170, G hơn R và B >= 50
   const GREEN_D2 = 20, GREEN_MIN = 12;                        // cụm lỏng (để xoá viền): G hơn R,B >= 20; cụm nhỏ hơn GREEN_MIN px thì không tính là điểm ngồi
   function findSeatAnchors(canvas, x0, y0, x1, y1) {          // trả [ax, ay] theo toạ độ ảnh, hoặc null nếu ô không có chấm
     const g = canvas.getContext('2d', { willReadFrequently: true }), W = canvas.width, w = x1 - x0, h = y1 - y0;
     const id = g.getImageData(x0, y0, w, h), p = id.data, N = w * h;
-    const loose = i => p[i * 4 + 3] > 0 && p[i * 4 + 1] - p[i * 4] >= GREEN_D2 && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D2;
-    const strict = i => loose(i) && p[i * 4 + 1] >= GREEN_G && p[i * 4 + 1] - p[i * 4] >= GREEN_D && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D;
+    const loose0 = i => p[i * 4 + 3] > 0 && p[i * 4 + 1] - p[i * 4] >= GREEN_D2 && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D2;
+    const strict = i => loose0(i) && p[i * 4 + 1] >= GREEN_G && p[i * 4 + 1] - p[i * 4] >= GREEN_D && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D;
+    const near = new Uint8Array(N);                                                    // vùng xanh lỏng chỉ lan trong 4 px quanh vòng thật, để thân thú màu xanh lá (trike) không bị coi là vòng và xoá
+    for (let i = 0; i < N; i++) if (strict(i)) { const x = i % w, y = (i / w) | 0; for (let yy = Math.max(0, y - 4); yy <= Math.min(h - 1, y + 4); yy++) for (let xx = Math.max(0, x - 4); xx <= Math.min(w - 1, x + 4); xx++) near[yy * w + xx] = 1; }
+    const loose = i => loose0(i) && near[i];
     const seen = new Uint8Array(N), q = new Int32Array(N); let best = null;
     const comps = [];
     for (let s0 = 0; s0 < N; s0++) {

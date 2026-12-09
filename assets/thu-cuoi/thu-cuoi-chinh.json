@@ -1,21 +1,5 @@
 {
  "_ghi_chu": "Thú cưỡi: sc = cỡ người ngồi (1 = bình thường); offsetX = dời người theo cao thân thú (+ = về phía đầu). Điểm ngồi lấy từ chấm xanh trong ảnh.",
- "ho-thuong": {
-  "sc": 0.822,
-  "offsetX": 0.02
- },
- "voi-thuong": {
-  "sc": 0.822,
-  "offsetX": 0.02
- },
- "soi-tuyet-thuong": {
-  "sc": 0.822,
-  "offsetX": 0.02
- },
- "trike-thuong": {
-  "sc": 0.822,
-  "offsetX": 0.02
- },
  "bao-dom-tien-su-thuong": {
   "sc": 0.822,
   "offsetX": 0.02

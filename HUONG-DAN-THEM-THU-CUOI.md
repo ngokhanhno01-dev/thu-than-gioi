@@ -1,9 +1,9 @@
-# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là hổ/báo đốm) - viết lại 09/12/2026
+# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là báo đốm tiền sử) - viết lại 09/12/2026
 
 Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây (khoảng 10-15 phút, gần như không cần viết code).
 Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `THEM-THU.md`) xem `CLAUDE.md`, `BAN_GIAO.md`, `THEM-THU.md`.
 
-**Hiện trong game có 5 thú cưỡi, tất cả KIỂU MỚI: Báo đốm tiền sử, Hổ, Voi, Sói tuyết, Trike. Ngựa thường đã bị người dùng bảo thay bằng báo đốm (09/12/2026; ngựa còn trong git).** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
+**Hiện trong game chỉ có 1 thú cưỡi: Báo đốm tiền sử (`bao-dom-tien-su-thuong`, kiểu mới). Người dùng đã bảo xoá ngựa, hổ, voi, sói tuyết, trike (09/12/2026; còn trong lịch sử git trước commit "Xoá hổ, voi, sói, trike"). Người dùng sẽ gửi từng thú mới.** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
 
 ## 1. Ảnh đầu vào (kiểu mới)
 Sprite sheet nền trắng, vuông ~1254x1254 (PNG), **4 cột x 4 hàng**, thú quay mặt sang phải:
@@ -61,3 +61,5 @@ Sheet có vạch kẻ xám giữa các khung: tô trắng đúng dòng vạch tr
 - Thêm thú xong, phím `M` / nút Cưỡi tự xoay theo thứ tự trong `MOUNTS`, không cần sửa gì thêm. Console `?dbg`: `window.__g.mount('<id>')`, `mount(null)`.
 
 - **Hình tràn qua ô mà không có khe trống để cắt** (khói thở khung 3 trùng cột đuôi khung 4, gặp ở hổ/voi/sói/trike): chạy `python3 tools/chia_khung.py assets/thu-cuoi/<id>.png 60` (gán mỗi hình rời về đúng khung, ô rộng thêm 60 px mỗi bên), rồi chạy lại `do_thu_cuoi.py`; không cần `edges`. Ảnh gốc luôn còn ở `/mnt/user-data/uploads/`. Chỉ cần khi `do_thu_cuoi.py` báo ⚠ TRÀN mà `edges` không cắt được.
+
+- **CẠM BẪY THÚ MÀU XANH LÁ (trike):** `findSeatAnchors` nhận vòng xanh bằng điều kiện lỏng (G hơn R, B >= 20) rồi lan theo mọi điểm xanh nối với vòng; thân thú xanh lá nối với vòng trên yên nên bị XOÁ gần hết (trike hiện ra thân tối, mất màu). Số đo trên ảnh trike: điều kiện chặt `GREEN_G` 170 bắt cả thân (cụm ~2000 px), còn `GREEN_G` >= 230 chỉ còn vòng (vòng mẫu RGB ~ (133,245,115)). Trước khi thêm thú xanh lá: nâng `GREEN_G` lên ~230 và giới hạn xoá lỏng trong vài px quanh cụm chặt (không flood-fill khắp thân), rồi kiểm lại ảnh sau xử lý của MỌI thú (vòng xanh của báo/hổ/voi/sói đều có G >= 230). Chưa sửa vì không còn thú xanh trong game.
