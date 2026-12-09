@@ -7,7 +7,9 @@
    B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì chỉ con bị đánh đuổi (đã bỏ kéo đàn 10/12/2026).
           Đòn Đánh của người mới chỉ CHỌC GIẬN thú (chưa trừ máu: để B0.5).
    B0.4c: đòn có chuyển động (Slime nhảy đập tại chỗ người đứng, Nai lao theo dải, Cừu húc ngắn) + sprite theo pha chuẩn/ra/kết + co giãn/độ cao/VFX điểm đáp.
-   Các bước sau (B0.5 trở đi) thêm trừ máu, chết/hồi sinh vào file này.
+   B0.5: người đánh trúng thú (quạt HIT_R) -> trừ NGUOI_DAME_TEST, nháy trắng, đẩy lùi nhẹ, số "-10" bay lên, thanh máu nhỏ trên đầu (tự ẩn sau vài giây).
+         Thú đang về nhà (bỏ cuộc) thì KHÔNG nhận sát thương (hiện chữ "Miễn"), về tới nhà hồi đầy máu. Hết máu: chưa chết (B0.6), máu dừng ở 0.
+   Các bước sau (B0.6) thêm chết/hồi sinh vào file này.
    game.js chỉ có vài điểm móc: window.GAME (ctx, pl, cam, blocked...), THU.update(dt) trong loop, THU.dyn(...) trong render, nút `thu` + phím B. */
 (function () {
   'use strict';
@@ -60,6 +62,14 @@
   const KET_S = 2.0;               // đang đuổi mà kẹt vật cản lâu hơn mức này thì bỏ cuộc (giây)
   const DAU_S = 0.8;               // dấu "!" trên đầu khi thú bắt đầu đuổi (giây)
   const NGUOI_NUA_GOC = Math.PI / 3;  // nửa góc quạt đòn Đánh của người chơi
+
+  // ---- THAM SỐ B0.5 (người đánh thú; số đề xuất, chỉnh khi test) ----
+  const NHAY_TRANG_S = 0.14;       // nháy trắng khi trúng đòn (giây)
+  const DAY_LUI = 16;              // đẩy lùi nhẹ (px), không đẩy khi thú đang lao/nhảy
+  const DAY_LUI_S = 0.12;          // thời gian đẩy lùi (giây)
+  const SO_BAY_S = 0.8;            // số "-10" bay lên rồi mờ (giây)
+  const THANH_MAU_S = 3.0;         // thanh máu trên đầu hiện bấy nhiêu giây sau lần trúng cuối
+  const SO_MAX = 24;               // số chữ bay tối đa cùng lúc (mảng tạo sẵn, không cấp phát mỗi khung)
 
   // ---- BẢNG LOÀI ----
   // Ảnh nhẹ do `python3 tools/xu_ly_thu.py` tạo ra (atlas WebP + JSON khung/neo chân), ảnh gốc ở assets/thu-vung/ KHÔNG nạp.
@@ -162,6 +172,7 @@
     const b = { id, x, y, hx: x, hy: y, face, hp: THU_HP_TEST, hpMax: THU_HP_TEST, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
       kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0 },
       gian: false, boCuoc: false, tre: 0, dau: 0,
+      fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,      // B0.5: fl = giờ nháy trắng; kbT,kbx,kby = đẩy lùi; hpT = giờ còn hiện thanh máu
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     beasts.push(b);
@@ -206,7 +217,40 @@
     noiGian(b, 0);
   }
 
-  function nguoiDanh(x, y, ax, ay) {   // game.js gọi 1 lần mỗi đòn Đánh: quạt HIT_R phía trước người. Chưa trừ máu (B0.5)
+  // ---- B0.5: SỐ BAY (mảng tạo sẵn, tái dùng) ----
+  const so = []; for (let i = 0; i < SO_MAX; i++) so.push({ t: -1, x: 0, y: 0, txt: '', mau: '' });
+  let soIdx = 0;
+  function bay(x, y, txt, mau) { const o = so[soIdx]; soIdx = (soIdx + 1) % SO_MAX; o.t = 0; o.x = x + rnd(-6, 6); o.y = y; o.txt = txt; o.mau = mau; }
+  function veSo() {
+    const ctx = G().ctx;
+    ctx.save(); ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#1a0a04';
+    for (const o of so) {
+      if (o.t < 0) continue;
+      const p = o.t / SO_BAY_S, yy = o.y - 34 * (1 - (1 - p) * (1 - p));      // bay lên nhanh rồi chậm
+      ctx.globalAlpha = p < 0.6 ? 1 : Math.max(0, 1 - (p - 0.6) / 0.4);
+      ctx.strokeText(o.txt, o.x, yy); ctx.fillStyle = o.mau; ctx.fillText(o.txt, o.x, yy);
+    }
+    ctx.restore();
+  }
+
+  function trungDon(b, L, x, y) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương
+    const dau = b.y - L.cao - 4;
+    if (b.boCuoc) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }
+    b.hp = Math.max(0, b.hp - NGUOI_DAME_TEST);
+    b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
+    bay(b.x, dau, '-' + NGUOI_DAME_TEST, '#ffffff');
+    const moving = b.st === 'ra' && b.dong;                               // đang lao/nhảy: không đẩy lùi (giữ đường đòn)
+    if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
+    biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
+  }
+
+  function dayLui(b, L, dt) {          // đẩy lùi nhẹ theo thời gian, không đẩy vào vật cản
+    const st = Math.min(b.kbT, dt); b.kbT -= dt;
+    const v = DAY_LUI / DAY_LUI_S * (b.kbT / DAY_LUI_S + 0.3), nx = b.x + b.kbx * v * st, ny = b.y + b.kby * v * st;
+    if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
+  }
+
+  function nguoiDanh(x, y, ax, ay) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
     const a = Math.atan2(ay, ax), trung = [];
     for (const b of beasts) {
       const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
@@ -214,7 +258,7 @@
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) trung.push(b);
     }
-    for (const b of trung) biDanh(b);
+    for (const b of trung) trungDon(b, LOAI[b.id], x, y);
     return trung.length;
   }
 
@@ -369,9 +413,12 @@
   function update(dt) {              // B0.3: đứng / lang thang quanh nhà / quay về phía người / chạy về nhà (chưa có đòn)
     const g = G(); if (!g) return;
     if (dt > 0.1) dt = 0.1;
+    for (const o of so) if (o.t >= 0) { o.t += dt; if (o.t > SO_BAY_S) o.t = -1; }
     for (const b of beasts) {
       b.t += dt;
       const L = LOAI[b.id];
+      if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt;
+      if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
       b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
       if (b.tl >= 0) { b.tl += dt; if (b.tl > VFX_DAP_S) b.tl = -1; }
       if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') { capNhatDon(b, L, dt, g); continue; }       // đang chuẩn / ra đòn / kết: không đi lại tự do (đòn tự điều khiển chuyển động)
@@ -451,6 +498,12 @@
     ctx.save(); ctx.translate(b.x, b.y - b.zH);                   // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
     ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
+    if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
+      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
     const vfxCuoi = L.kn && L.kn.vfxCuoi;
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
@@ -462,6 +515,7 @@
       if (v) { ctx.save(); ctx.translate(b.lx, b.ly); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
     }
     if (b.dau > 0) veDau(b, ctx, L);
+    if (b.hpT > 0) veMau(b, ctx, L);
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && vfxCuoi && b.z.h === 'dai') {   // VFX ở đầu xa của dải (điểm bong bóng rơi/nổ), không lật theo hướng thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) {
@@ -472,12 +526,21 @@
     }
   }
 
+  function veMau(b, ctx, L) {          // B0.5: thanh máu nhỏ trên đầu, mờ dần trong 0,5 s cuối
+    const w = Math.max(34, L.cao * 0.6), h = 5, x = b.x - w / 2, y = b.y - b.zH - L.cao - 12, p = b.hp / b.hpMax;
+    ctx.save(); ctx.globalAlpha = Math.min(1, b.hpT / 0.5);
+    ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
+    ctx.fillStyle = p > 0.5 ? '#5fd35a' : p > 0.25 ? '#f2c443' : '#e8493a'; ctx.fillRect(x, y, w * p, h);
+    ctx.restore();
+  }
+
   function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi
     ctx.save(); ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7;
     ctx.strokeStyle = '#2a0d05'; ctx.fillStyle = '#ffd23a';
     ctx.strokeText('!', b.x, b.y - L.cao - 6); ctx.fillText('!', b.x, b.y - L.cao - 6); ctx.restore();
   }
 
+  const SO_DYN = { z: 1e9 - 1, f: veSo };
   function dyn(list, left, top, right, bottom) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
     const m = 160;
     for (const b of beasts) {
@@ -485,6 +548,7 @@
       if (b.z.on) list.push({ z: 1e9 - 4, f: b.fz });  // vùng đỏ: trên sàn quảng trường + mọi vật tĩnh, dưới tàn lửa/hiệu ứng bay (z = -1e9 bị các lát sàn ngang z = y đè kín)
       list.push({ z: b.y, f: b.fve });
     }
+    for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }
 
   window.THU = {
