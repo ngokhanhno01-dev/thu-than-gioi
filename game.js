@@ -2804,13 +2804,14 @@
       sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
       giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
       mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
-      cuoi: { x: W - 316, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' } };   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
+      choang: { x: W - 316, y: 36, r: 24, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
+      cuoi: { x: W - 372, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' } };   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -2883,7 +2884,7 @@
   // ===== Nhân vật pixel vẽ bằng code (nhanvat.js): Di chuyển, Đánh, Lăn, Đỡ, Thương (nháy đỏ), Chết. Bóng + vệt chém do rig tự vẽ =====
   let rig = null, rigPX = pl.x, rigPY = pl.y;
   const RIG_PXU = 0.30;
-  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); });
+  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); else if (k === 'o') rig.equipNext('choang'); });
   function updateRig(dt) {
     if (!rig) return;
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;

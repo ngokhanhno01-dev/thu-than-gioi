@@ -275,6 +275,24 @@
     ctx.restore();
   }
 
+
+  // ===== ÁO CHOÀNG (ảnh assets/trang-bi/choang-<bộ>.webp, tools/nv_ao_choang.py) =====
+  // Gắn CHẶT vào cổ: mỗi dáng có điểm cổ sau gáy [x, y] (hạt, gốc = điểm đứng, y âm = lên) + góc nghiêng (độ, dương = cùng chiều kim đồng hồ khi nhìn ảnh mẫu quay mặt TRÁI)
+  // => áo luôn nghiêng theo thân. Vẽ SAU cùng phía lưng (trước thân người). Dáng Đứng (cuối bảng) dùng cho cả dáng ghép mảnh: áo đi theo ma trận `than` (thở, ngã, lăn).
+  const CHOANG_NEO = {"la":[0.615,0.1,289,401],"da":[0.528,0.1,290,408],"xuong":[0.52,0.1,286,403],"dong":[0.501,0.1,294,409],"bac":[0.477,0.1,294,408],"vang":[0.463,0.1,300,423],"kimcuong":[0.477,0.1,276,414],"ngoc":[0.473,0.1,282,417],"hacdiem":[0.462,0.1,282,420],"dungnham":[0.461,0.1,291,422]};   // [tỉ lệ x cổ áo, tỉ lệ y cổ áo, rộng ảnh, cao ảnh]
+  const CHOANG_CO = { cao: 15, lui: 2.2, xoe: -5, nang: -2.2 };   // lui = dời áo ra phía lưng, nang = nâng cổ áo lên (chui sau gáy), cả hai tính bằng hạt; xoe = góc xoè thêm cho gấu áo bay ra sau (độ)                                           // chiều cao áo (hạt); rộng theo tỉ lệ ảnh
+  const CHOANG_DANG = [                                                    // 6 Đi, 8 Đánh, 1 Đứng: [x cổ, y cổ, góc nghiêng]
+    [1.2,-10.8,0],[0.8,-11.8,0],[-0.3,-12.2,3],[2.6,-10.8,-3],[1.6,-10.8,6],[1.2,-12.5,3],[2.1,-12.5,10],[-0.3,-12.9,0],[0.7,-11.5,-12],[-0.4,-11.5,-8],[1.2,-12.8,0],[2.1,-12.4,2],[2.0,-12.5,10],[2.0,-12.2,3],[4.9,-10.8,0]
+  ];
+  function veChoang(ctx, ten, i) {                                         // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn
+    const a = tbAnh('choang-' + ten), n = CHOANG_NEO[ten], d = CHOANG_DANG[i]; if (!a || !n || !d) return;
+    const h = CHOANG_CO.cao, w = h * n[2] / n[3];
+    ctx.save(); ctx.translate(d[0], d[1] + CHOANG_CO.nang); ctx.rotate((d[2] + CHOANG_CO.xoe) * D2R);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, -n[0] * w + CHOANG_CO.lui, -n[1] * h, w, h);
+    ctx.restore();
+  }
+
   // Vẽ 1 dáng nguyên: (x, y) = điểm đứng, k = số px canvas cho 1 hạt nhân vật
   function veDang(ctx, d, x, y, k, o) {
     o = o || {};
@@ -286,6 +304,7 @@
       ctx.beginPath(); ctx.ellipse((d.lech || 0) * k, 0, d.bong * k, 3.2 * k, 0, 0, PI * 2); ctx.fill();
     }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (o.eq && o.eq.choang) { ctx.save(); ctx.scale(k, k); veChoang(ctx, o.eq.choang, K.dang.indexOf(d)); ctx.restore(); }   // áo choàng ở phía lưng: vẽ TRƯỚC thân
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
     if (eq) {
@@ -300,7 +319,7 @@
   // ===== RIG cho game =====
   class Rig {
     constructor() {
-      this.g = 'nam'; this.eq = { giap: null, mu: null };
+      this.g = 'nam'; this.eq = { giap: null, mu: null, choang: null };
       this.pxu = 0.30; this.dir = 1; this.face = 1; this.roll = null; this.events = [];
       this.pose = { lift: 0 };
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
@@ -308,7 +327,7 @@
     }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
-    equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ
+    equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ, 'choang' = áo choàng
     equipNext(loai) { this.eq[loai] = BO_TB[BO_TB.indexOf(this.eq[loai]) + 1] || null; }
     startRoll(dur) { this.roll = { t: 0, dur }; }
     update(dt, inp) {
@@ -386,6 +405,12 @@
         g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, W * n, H * n);
         ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(c, sx - OX * k, sy - OY * k, W * k, H * k); ctx.restore();
       };
+      if (this.eq.choang) {                                              // áo choàng dáng ghép mảnh: neo ở cổ dáng Đứng, đi theo ma trận thân (thở, ngã, lăn) => nghiêng theo người, nằm SAU thân
+        ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        ctx.transform(...than);
+        veChoang(ctx, this.eq.choang, 14);
+        ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+      }
       dua(this.tam.c);
       if (ve.nen) dua(this.tam.cn);                                      // lót màu giáp dưới ảnh giáp
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
