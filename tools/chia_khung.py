@@ -14,6 +14,7 @@ path = sys.argv[1]; PAD = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 THR = int(sys.argv[3]) if len(sys.argv) > 3 else 25      # ngưỡng 'có mực' (cao hơn = bỏ vầng sáng mờ nối các khung)
 DIL = int(sys.argv[4]) if len(sys.argv) > 4 else 3       # số lượt nối lỏng các hình rời (thấp hơn = ít dính khung bên cạnh)
 VPAD = int(sys.argv[5]) if len(sys.argv) > 5 else 0      # >0: gán hình theo cả HÀNG (hiệu ứng hàng trên tràn xuống hàng dưới), ô mới cao thêm VPAD px mỗi phía
+BIG = int(sys.argv[6]) if len(sys.argv) > 6 else 0        # >0: hình rời nhỏ hơn BIG px đi theo khung của hình LỚN gần nhất (mảnh vỡ của vòng xoáy không bị gán nhầm sang khung/hàng bên cạnh)
 COT = HANG = 4
 src = np.array(Image.open(path).convert('RGB')); H, W, _ = src.shape
 cw, ch = W / COT, H / HANG
@@ -30,6 +31,18 @@ col_of = np.zeros(n + 1, int); row_of = np.zeros(n + 1, int)
 for i, (cy, cx) in enumerate(cents, 1):
     row_of[i] = min(HANG - 1, max(0, int(np.searchsorted(ys_, cy, side='right') - 1))) if VPAD else min(HANG - 1, max(0, int(np.searchsorted(ys_, cy, side='right') - 1)))
     col_of[i] = min(COT - 1, max(0, int(np.searchsorted(xs, cx, side='right') - 1)))
+if BIG:
+    areas = ndi.sum(mask, lab, range(0, n + 1)); areas[0] = 0
+    bigl = np.where(areas >= BIG)[0]
+    if len(bigl):
+        isbig = np.isin(lab, bigl)
+        dist, (iy, ix) = ndi.distance_transform_edt(~isbig, return_indices=True)
+        for i in range(1, n + 1):
+            if areas[i] >= BIG: continue
+            ys_i, xs_i = np.nonzero(lab == i)
+            if not len(ys_i): continue
+            k = np.argmin(dist[ys_i, xs_i]); j = lab[iy[ys_i[k], xs_i[k]], ix[ys_i[k], xs_i[k]]]
+            if dist[ys_i[k], xs_i[k]] <= 220: col_of[i] = col_of[j]; row_of[i] = row_of[j]
 x0_new = np.cumsum([0] + [w + 2 * PAD for w in widths])
 moved = 0
 for c in range(COT):
