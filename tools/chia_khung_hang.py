@@ -16,6 +16,7 @@ from scipy import ndimage as ndi
 src_path, out_path = sys.argv[1], sys.argv[2]
 a = lambda i, d: int(sys.argv[i]) if len(sys.argv) > i else d
 PAD, VPAD, THR, LOW, BIG, GAPR = a(3, 60), a(4, 80), a(5, 130), a(6, 15), a(7, 2500), a(8, 60)
+MODE = sys.argv[9] if len(sys.argv) > 9 else 'valley'   # valley: hàng không có khe trống thì cắt tại cột ÍT MỰC NHẤT gần biên; lab: theo lõi gần nhất (hay gán nhầm mảnh nhỏ lấn qua biên)
 COT = HANG = 4
 src = np.array(Image.open(src_path).convert('RGB')); H, W, _ = src.shape
 cw = W / COT
@@ -71,6 +72,18 @@ for r, (ya, yb) in enumerate(bands):
         mode = 'khe trống'
         sel_ok = (sub > 0)
         colmap = col
+    elif MODE == 'valley':
+        dens = np.convolve((sub > 25).sum(axis=0).astype(float), np.ones(5) / 5, mode='same')
+        for i in range(1, COT):
+            b = xs[i]; lo, hi = max(1, b - GAPR), min(W - 1, b + GAPR)
+            seg = dens[lo:hi + 1]; mn = seg.min()
+            cand = np.where(seg <= mn + 1e-9)[0] + lo
+            cuts[i] = int(cand[np.argmin(np.abs(cand - b))])
+        col = np.zeros((hb, W), int)
+        for c in range(COT): col[:, cuts[c]:cuts[c + 1]] = c
+        mode = 'thung lũng mực, biên ' + str(cuts[1:COT])
+        sel_ok = (sub > 0)
+        colmap = col
     else:
         mask = sub > THR
         lab, n = ndi.label(ndi.binary_dilation(mask, iterations=1), structure=np.ones((3, 3)))
@@ -97,7 +110,7 @@ for r, (ya, yb) in enumerate(bands):
         mode = 'lõi gần nhất (hiệu ứng dính nhau)'
     moved = 0
     for c in range(COT):
-        sel = sel_ok & (colmap == c) & (sub > LOW if mode.startswith('khe') else True)
+        sel = sel_ok & (colmap == c)                              # chế độ khe/thung lũng: chép NGUYÊN điểm ảnh trong cột (kể cả trắng/xanh rất nhạt: ruột khói tuyết, bóng mờ); không lọc theo độ đậm
         yy, xx = np.nonzero(sel)
         ny = yy + ya + VPAD * (2 * r + 1)
         nx = xx - xs[c] + PAD + x0_new[c]
