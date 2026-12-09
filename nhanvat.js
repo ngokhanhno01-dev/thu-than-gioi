@@ -280,7 +280,7 @@
   // Gắn CHẶT vào cổ: mỗi dáng có điểm cổ sau gáy [x, y] (hạt, gốc = điểm đứng, y âm = lên) + góc nghiêng (độ, dương = cùng chiều kim đồng hồ khi nhìn ảnh mẫu quay mặt TRÁI)
   // => áo luôn nghiêng theo thân. Vẽ SAU cùng phía lưng (trước thân người). Dáng Đứng (cuối bảng) dùng cho cả dáng ghép mảnh: áo đi theo ma trận `than` (thở, ngã, lăn).
   const CHOANG_NEO = {"la":[0.615,0.1,289,401],"da":[0.528,0.1,290,408],"xuong":[0.52,0.1,286,403],"dong":[0.501,0.1,294,409],"bac":[0.477,0.1,294,408],"vang":[0.463,0.1,300,423],"kimcuong":[0.477,0.1,276,414],"ngoc":[0.473,0.1,282,417],"hacdiem":[0.462,0.1,282,420],"dungnham":[0.461,0.1,291,422]};   // [tỉ lệ x cổ áo, tỉ lệ y cổ áo, rộng ảnh, cao ảnh]
-  const CHOANG_CO = { cao: 15, lui: 2.2, xoe: -5, nang: -2.2 };   // lui = dời áo ra phía lưng, nang = nâng cổ áo lên (chui sau gáy), cả hai tính bằng hạt; xoe = góc xoè thêm cho gấu áo bay ra sau (độ)                                           // chiều cao áo (hạt); rộng theo tỉ lệ ảnh
+  const CHOANG_CO = { cao: 21, lui: 3.2, xoe: -7, nang: -3.2 };   // lui = dời áo ra phía lưng, nang = nâng cổ áo lên (chui sau gáy), cả hai tính bằng hạt; xoe = góc xoè thêm cho gấu áo bay ra sau (độ)                                           // chiều cao áo (hạt); rộng theo tỉ lệ ảnh
   const CHOANG_DANG = [                                                    // 6 Đi, 8 Đánh, 1 Đứng: [x cổ, y cổ, góc nghiêng]
     [1.2,-10.8,0],[0.8,-11.8,0],[-0.3,-12.2,3],[2.6,-10.8,-3],[1.6,-10.8,6],[1.2,-12.5,3],[2.1,-12.5,10],[-0.3,-12.9,0],[0.7,-11.5,-12],[-0.4,-11.5,-8],[1.2,-12.8,0],[2.1,-12.4,2],[2.0,-12.5,10],[2.0,-12.2,3],[4.9,-10.8,0]
   ];
