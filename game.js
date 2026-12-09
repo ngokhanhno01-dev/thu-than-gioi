@@ -1647,17 +1647,20 @@
   const ptrs = new Map(); let pinch = null;
   const stick = { id: null, bx: 0, by: 0, dx: 0, dy: 0, R: 56 };   // bx,by: tâm cần; dx,dy: hướng (độ dài 0..1)
   const dist2 = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  // Cần kiểu MOBA (10/12/2026): gốc CỐ ĐỊNH ở góc trái dưới, chạm trong vùng quanh gốc (STICK_ZONE x bán kính) mới nhận; ngón kéo ra xa thì núm chỉ bị chặn ở mép vòng, gốc KHÔNG chạy theo ngón (trước đây gốc nhảy theo chỗ chạm/ngón nên bị lệch)
+  const STICK_BX = 105, STICK_BY = 85, STICK_ZONE = 2.2;
+  const stickBase = () => ({ x: STICK_BX, y: H - STICK_BY });
   const setStick = p => {
-    let vx = p.x - stick.bx, vy = p.y - stick.by; const l = Math.hypot(vx, vy);
-    if (l > stick.R) { stick.bx += vx / l * (l - stick.R); stick.by += vy / l * (l - stick.R); vx = p.x - stick.bx; vy = p.y - stick.by; } // cần "kéo theo" ngón
-    const m = Math.min(1, Math.hypot(vx, vy) / stick.R);
-    const L = Math.hypot(vx, vy) || 1; stick.dx = vx / L * (m < 0.15 ? 0 : m); stick.dy = vy / L * (m < 0.15 ? 0 : m);
+    const b = stickBase(); stick.bx = b.x; stick.by = b.y;
+    const vx = p.x - b.x, vy = p.y - b.y, L = Math.hypot(vx, vy) || 1;
+    const m = Math.min(1, L / stick.R);
+    stick.dx = vx / L * (m < 0.15 ? 0 : m); stick.dy = vy / L * (m < 0.15 ? 0 : m);
   };
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
-    if (stick.id === null && p.x < W * 0.5) { stick.id = e.pointerId; stick.bx = p.x; stick.by = p.y; stick.dx = stick.dy = 0; return; }
+    if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2) pinch = { ...dist2(), z: cam.zoom };
   });
@@ -1668,7 +1671,7 @@
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
-  const up = e => { btnHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
+  const up = e => { btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
@@ -1905,6 +1908,7 @@
   }
 
   // --- Hành động ---
+  const atkHeld = new Set();                                  // ngón đang đè nút Đánh: đè là tự đánh liên tục (10/12/2026); phím J / Space giữ cũng vậy
   const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0, sex: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
   const guardHeld = () => !pl.mount && (btnHeld.size > 0 || keys.has('l'));   // đang cưỡi: khoá Đỡ (A2)
   function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 chéo 3/4 (đi ngang và chéo xuống), 2 lên; có vùng trễ để không giật ở ranh giới
@@ -2813,7 +2817,7 @@
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -2836,6 +2840,7 @@
   }
 
   function updatePlayer(dt) {
+    if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
     pl.rollCd = Math.max(0, pl.rollCd - dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
@@ -3397,8 +3402,8 @@
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
-    const on = stick.id !== null, bx = on ? stick.bx : 105, by = on ? stick.by : H - 85, R = stick.R;
-    ctx.globalAlpha = on ? 0.55 : 0.28;
+    const on = stick.id !== null, b = stickBase(), bx = b.x, by = b.y, R = stick.R;
+    ctx.globalAlpha = on ? 0.6 : 0.4;
     ctx.fillStyle = 'rgba(20,18,12,0.5)'; ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
     ctx.fillStyle = '#e8dfc4'; ctx.beginPath(); ctx.arc(bx + stick.dx * R * 0.8, by + stick.dy * R * 0.8, 22, 0, Math.PI * 2); ctx.fill();
