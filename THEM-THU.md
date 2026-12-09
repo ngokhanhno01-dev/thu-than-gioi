@@ -15,10 +15,25 @@ Người dùng muốn **toàn bộ thú đều 50 HP và 0 sát thương** để
 |---|---|---|
 | `THU_HP_TEST` | 50 | máu mọi thú thường + boss |
 | `THU_DAME_TEST` | 0 | thú đánh/tung skill chỉ phát animation + VFX, KHÔNG trừ máu người chơi |
-| `NGUOI_DAME_TEST` | 10 (đề xuất) | mỗi đòn của người chơi trừ 10 máu thú => 5 đòn giết 1 con; chỉnh nếu muốn nhanh/chậm |
-| `THU_HOI_SINH_S` | 20 (đề xuất) | thú chết sau 20 giây hồi sinh ở chỗ cũ để test lặp lại |
-| `BOSS_HOI_SINH_S` | 30 (đề xuất) | boss hồi sinh ở tế đàn |
-Các số "đề xuất" chưa được người dùng chốt, hỏi lại nếu cần.
+| `NGUOI_DAME_TEST` | 10 | mỗi đòn của người chơi trừ 10 máu thú => 5 đòn giết 1 con |
+| `THU_HOI_SINH_S` | 20 | thú chết sau 20 giây hồi sinh ở chỗ cũ để test lặp lại |
+| `BOSS_HOI_SINH_S` | 30 | boss hồi sinh ở tế đàn |
+| `HIT_R` | 70 | bán kính vùng đánh hình quạt của người chơi (px thế giới) |
+| `THU_BAO_HIEU_S` | thường 0,6 / kỹ năng 0,9 / boss đánh 1,0 / boss kỹ năng 1,4 | thời gian vùng đỏ cảnh báo trước đòn (giây). Người dùng đồng ý 09/12/2026, chơi trên điện thoại cần thời gian kéo joystick ra khỏi vùng |
+Các số trên NGƯỜI DÙNG ĐÃ CHỐT (09/12/2026), không hỏi lại. Gom hết vào 1 khối hằng số ở đầu `thu.js` để chỉnh 1 chỗ.
+
+**Cơ chế VÙNG ĐỎ CẢNH BÁO (như Soul Knight, người dùng đã duyệt):** trước MỖI đòn (đánh thường lẫn kỹ năng, quái thường lẫn boss) thú vào trạng thái "báo hiệu": đứng khựng, quay về phía người, vẽ vùng đỏ trên mặt đất, đậm dần suốt thời gian báo hiệu, hết giờ mới ra đòn.
+- Hình vùng đỏ: đánh thường tầm gần = hình quạt phía trước thú; kỹ năng quanh thân = vòng tròn quanh thú; kỹ năng tầm xa = dải thẳng hoặc vòng tròn tại điểm người đứng lúc BẮT ĐẦU báo; boss = vùng lớn hơn.
+- **Vùng đỏ KHÓA vị trí lúc bắt đầu báo hiệu** (người chạy ra khỏi vùng thì né được, không đuổi theo người).
+- Khi đòn ra mà người đứng trong vùng: chưa trừ máu (`THU_DAME_TEST = 0`), chỉ cho người nháy đỏ nhẹ + `console.log('trúng')` để kiểm vùng đánh có chính xác không. Sau này bật sát thương thật chỉ cần đổi `THU_DAME_TEST`.
+- Vẽ nhẹ: chỉ vẽ vùng đỏ của thú đang trong màn hình, vẽ trực tiếp bằng canvas (không tạo đối tượng mới mỗi khung).
+
+## CÁCH LÀM ĐỂ KHÔNG HẾT QUOTA GIỮA CHỪNG
+Các phiên trước chỉ làm được bước 0 rồi hết quota (và chưa đẩy được gì lên repo). Quy tắc mới:
+1. **Mỗi phiên chỉ làm ĐÚNG 1 bước nhỏ** trong bảng ở mục 6 (B0.1 -> B0.6 rồi mới tới vùng). Làm xong bước nào là ĐẨY LÊN + cập nhật bảng ngay, rồi dừng để người dùng duyệt.
+2. Không đọc lại cả `game.js` (3500+ dòng) mỗi phiên: dùng Grep tìm đúng chỗ cần (`render()`, `blocked()`, `dyn`, đòn Đánh, `pl`). Không đọc lại các ghi chú thú cưỡi.
+3. Thấy quota sắp hết: dừng làm dở, commit phần đã chạy được, ghi vào bảng mục 6 chính xác "làm tới đâu, còn gì" để phiên sau tiếp.
+4. Mỗi bước nhỏ phải tự chạy được và không phá game (không có thú thì game chạy như cũ).
 **Kỹ năng thật (làm chậm, đẩy lùi, đóng băng, hồi máu, khiên...) CHƯA làm.** Thú chỉ phát hàng "Dùng kỹ năng" + hàng VFX kỹ năng cho đúng hình ảnh.
 
 ## 1. KHO ẢNH (đã đẩy lên `the-gioi-mo`)
@@ -52,7 +67,7 @@ Tạo `tools/xu_ly_thu.py` (chạy ở gốc repo): đọc ảnh gốc, ghi ản
 - `thanlan.png` hàng 3 (Ẩn Mình Trong Cát) có khung thằn lằn mờ trong suốt: giữ độ mờ, đừng tách sạch.
 - `boss-mangxa.png` có vệt hồng nhạt phía trên khung 1 và 3 hàng 1: làm sạch.
 
-## 3. PHẦN A - THÚ CƯỠI (CÁCH THÊM: xem `HUONG-DAN-THEM-THU-CUOI.md`, kiểu mới 4x4). Hiện chỉ có Báo đốm tiền sử (kiểu mới); 8 thú cưỡi kiểu cũ đã xoá 09/12/2026 theo yêu cầu người dùng
+## 3. PHẦN A - THÚ CƯỠI (CÁCH THÊM: xem `HUONG-DAN-THEM-THU-CUOI.md`, kiểu mới 4x4). Hiện có ~25 thú cưỡi kiểu mới trong `MOUNTS` (`game.js`); thú cưỡi kiểu cũ đã xoá. Các ghi chú dài ở cuối file là lịch sử, KHÔNG cần đọc khi làm thú vùng
 Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh game, khai báo, code riêng). Đừng thêm lại nếu người dùng không bảo.
 - Ảnh `assets/thu-cuoi/ngua-thuong.jpg` (3 hàng x 5 cột: đứng / chạy / bụi + dấu chân), chấm xanh trên yên = điểm ngồi. Chỉnh cỡ người: `assets/thu-cuoi/thu-cuoi-chinh.json`.
 - Nút Cưỡi / phím `M` lên, xuống. Console `?dbg`: `window.__g.mount('ngua-thuong')`, `mount(null)`.
@@ -60,25 +75,48 @@ Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh
 ## 4. PHẦN B - THÚ VÙNG
 **Thứ tự vùng:** Đồng Cỏ -> Rừng Rậm -> Đầm Lầy -> Sa Mạc -> Núi Tuyết -> Núi Lửa. Mỗi vùng đúng 2 bước (bước 1 thêm thú vào, bước 2 rải thú theo đàn), người dùng duyệt xong bước này mới sang bước kế.
 
-### B0. NỀN MÓNG DÙNG CHUNG (làm 1 lần, ngay trước Đồng Cỏ, người dùng đã chia vùng nên mình tách riêng để khỏi phình bước 1 của Đồng Cỏ; nếu muốn gộp thì bảo)
-- **Lõi thú** (`game.js` hoặc file mới `thu.js` nạp trước game): danh sách thú đang sống, mỗi con có `id loài, x, y, hướng, hp, trạng thái`. Trạng thái: đứng / đi lang thang quanh tâm đàn / đánh thường / dùng kỹ năng / chết / chờ hồi sinh.
-- **Hành vi (chỉ để test VFX, không có sát thương):** thú lang thang chậm quanh điểm đàn (không đi vào chỗ `blocked`). Người chơi lại gần < ~140 px thì quay về phía người, **chạy hàng đánh thường** theo nhịp ~2 giây một đòn, và **tung kỹ năng** (hàng kỹ năng + hàng VFX) theo thời gian hồi (CD) trong `THIET_KE_THU.md` (rút gọn nếu quá lâu để test cho nhanh). Mọi đòn gây `THU_DAME_TEST` = 0, không đẩy lùi người chơi. Thú không đuổi theo xa (chỉ quay về chỗ cũ khi người đi xa).
-- **Người chơi đánh thú:** đòn **Đánh** hiện có tính vùng đánh hình quạt phía trước (bán kính `HIT_R` đề xuất ~70 px thế giới, chỉnh được), trúng thì trừ `NGUOI_DAME_TEST`. Mỗi đòn chỉ trúng một thú một lần.
-- **Phản hồi trúng đòn:** nháy trắng, đẩy lùi nhẹ, số sát thương bay lên (`-10`), thanh máu nhỏ trên đầu hiện khi bị đánh và tự ẩn sau vài giây. VFX chạm (dùng hiệu ứng đòn đánh sẵn có nếu có).
-- **Chết:** hết máu thì nháy trắng, co lại + mờ dần + bụi, biến mất; sau `THU_HOI_SINH_S` hồi sinh ở chỗ cũ đầy máu. **Rớt trứng/rớt đồ CHƯA làm.**
-- **Vẽ:** xếp theo y cùng vật tĩnh và nhân vật (`dyn` trong `render()`), có bóng dưới chân. Cỡ mỗi loài khai báo trong bảng (nhỏ ~0,6 người, vừa ~1, lớn ~1,5, boss ~2-3 lần người; chỉnh sau khi nhìn). Hàng VFX vẽ ở đúng vị trí thú (quầng sáng thì chế độ cộng sáng).
-- **Hiệu năng:** có ~430 thú trên map nên chỉ **cập nhật + vẽ thú trong và quanh màn hình** (lưới không gian, thú xa "ngủ"), nạp ảnh lười theo vùng (mục 2). Không cấp phát đối tượng mỗi khung.
-- **Công cụ test:** nút thử **Gọi thú** (hàng nút thử trên cùng): bấm gọi con kế tiếp trong vùng đang làm đứng trước mặt người chơi; `window.__g.spawnBeast(id, x, y)`, `window.__g.beasts`, `window.__g.killAll()`. Tool Node `tools/kiem_thu_node.js` thêm xuất `BEASTS` để dò.
-- Xong khi (chưa cần thú nào cụ thể): gọi 1 con mẫu thấy đứng/đi/đánh/skill, đánh 5 lần thì chết, hồi sinh, không lỗi console.
-- B0 làm xong cùng LÚC thêm thú Đồng Cỏ để có con để thử (xem Đồng Cỏ bước 1), nhưng ghi mục trạng thái riêng.
+### B0. NỀN MÓNG DÙNG CHUNG - chia 6 bước nhỏ (làm 1 lần, trước Đồng Cỏ; mỗi bước = 1 phiên, người dùng duyệt xong mới sang bước kế)
+Dùng 3 thú Đồng Cỏ (Nai Sừng Xanh, Cừu Bông, Slime Lá Xanh) làm con thử. Code thú viết ở file mới `thu.js` nạp sau `game.js` (không phình `game.js`); `game.js` chỉ thêm vài điểm móc (vẽ, cập nhật, đòn Đánh, nút thử).
+
+**B0.1 - Ảnh + hằng số (CHƯA có code game).**
+- Tạo `thu.js` chỉ chứa khối hằng số mục 0 + bảng loài rỗng (nạp được, không làm gì).
+- Khai báo nhóm `dong-co` trong `GROUPS` của `tools/xu_ly_thu.py`, chạy ra `assets/thu-game/dong-co/<id>.webp` + `.json` cho 3 thú. Mỗi file <= ~400 KB (lần thử trước ra 180-230 KB là đạt).
+- Soi ảnh sau xử lý (xuất ảnh ghép lên nền cỏ + nền tối): không viền xám, thân không bị ăn, hàng VFX (hàng 4) còn quầng sáng. Xoá file rác `assets/thu-vung/dong-co/Hh`.
+- Xong khi: 3 webp + 3 json đã đẩy, game chạy y như cũ. Gửi người dùng ảnh ghép để duyệt hình.
+
+**B0.2 - Gọi được 1 con thú đứng yên lên màn hình.**
+- Danh sách thú sống (mảng phẳng, mỗi con `id, x, y, hướng, hp, trạng thái`), nạp ảnh lười theo loài (ImageBitmap như thú cưỡi), vẽ chiều đứng/chạy hàng 1 đúng neo chân, có bóng dưới chân, xếp theo y qua `dyn` trong `render()`. Cỡ theo bảng loài.
+- Nút thử **Gọi thú** (hàng nút thử trên cùng): gọi con kế tiếp của vùng, đứng trước mặt người. `window.__g.spawnBeast(id, x, y)`, `__g.beasts`, `__g.killAll()`.
+- Xong khi: gọi được cả 3 loài, đứng đúng chỗ, xếp trước/sau người đúng khi đi vòng, 0 lỗi console.
+
+**B0.3 - Hành vi đi lại (chưa có đòn).**
+- Trạng thái: đứng / lang thang chậm quanh điểm nhà (không vào chỗ `blocked`) / quay về phía người khi lại gần < ~140 px / chạy về nhà khi người đi xa. Thú không đuổi theo xa. Chạy hàng 1 theo quãng đường đi (như `step` thú cưỡi).
+- Xong khi: gọi 1 con thấy nó đi lang thang, quay về phía người, không đi xuyên vật cản, không đứng giật.
+
+**B0.4 - Báo hiệu vùng đỏ + đòn đánh thường + kỹ năng (VFX).**
+- Nhịp ~2 giây một đòn thường; kỹ năng theo CD trong `THIET_KE_THU.md` (rút ngắn để test). Mỗi đòn: báo hiệu (vùng đỏ khóa vị trí, mục 0) -> ra đòn chạy hàng đánh thường / hàng kỹ năng + hàng VFX ở đúng vị trí thú (quầng sáng vẽ chế độ cộng sáng `lighter`).
+- Người đứng trong vùng lúc đòn ra: nháy đỏ + `console.log('trúng')`, KHÔNG trừ máu, KHÔNG đẩy lùi.
+- Xong khi: 3 loài báo hiệu đúng hình vùng, chạy ra khỏi vùng thì không "trúng", đứng yên thì "trúng", VFX hiện đúng hàng.
+
+**B0.5 - Người chơi đánh thú.**
+- Đòn **Đánh** hiện có tính vùng quạt phía trước (`HIT_R`), trúng thì trừ `NGUOI_DAME_TEST`, mỗi đòn chỉ trúng một thú một lần.
+- Phản hồi: nháy trắng, đẩy lùi nhẹ, số `-10` bay lên, thanh máu nhỏ trên đầu hiện khi bị đánh và tự ẩn sau vài giây.
+- Xong khi: đánh trúng/trượt đúng theo hướng, thanh máu giảm 50 -> 0 sau 5 đòn (chưa cần chết).
+
+**B0.6 - Chết, hồi sinh, hiệu năng.**
+- Hết máu: nháy trắng, co + mờ dần + bụi, biến mất; sau `THU_HOI_SINH_S` hồi sinh ở chỗ cũ đầy máu (đang báo hiệu mà chết thì hủy vùng đỏ). Rớt trứng/đồ CHƯA làm.
+- Hiệu năng (~430 thú sau này): lưới không gian, chỉ cập nhật + vẽ thú trong và quanh màn hình, thú xa "ngủ", nạp ảnh theo vùng người chơi đang ở + vùng kế bên, không cấp phát đối tượng mỗi khung.
+- `tools/kiem_thu_node.js` xuất thêm `BEASTS` để dò.
+- Xong khi: đánh 5 lần chết, 20 giây hồi sinh, gọi 30 con vẫn mượt, 0 lỗi console. **Hết B0 mới sang Đồng Cỏ.**
 
 ### KHUÔN CHUNG CỦA MỖI VÙNG
-**Bước 1 - THÊM THÚ VÀO:**
+**Mỗi vùng chia nhỏ: 1a (ảnh) -> 1b (khai báo + duyệt) -> 2a (tính vị trí) -> 2b (đặt vào game + boss). Mỗi mục = 1 phiên, đẩy + cập nhật bảng rồi dừng.**
+**Bước 1 - THÊM THÚ VÀO** (1a: chạy `tools/xu_ly_thu.py` cho vùng + soi ảnh, 1b: khai báo loài + test từng con; vùng đông loài thì chia 1b làm 2 lượt, mỗi lượt <= 4 loài):
 - Chạy `tools/xu_ly_thu.py` cho ảnh của vùng, khai báo từng loài trong bảng thú (id, tên, loại tầm gần/tầm xa/hỗ trợ, cỡ, file, hàng ảnh, tên kỹ năng, CD).
 - Mỗi loài phát được: chạy/đi, đánh thường, tung kỹ năng + VFX (đúng hàng ảnh), trúng đòn, chết, hồi sinh (nhờ B0).
 - Boss (từ Rừng Rậm): khai báo thêm 2 đòn đánh (hàng 2, 3), cỡ lớn, `THU_HP_TEST` vẫn 50. **Chưa đặt boss ở tế đàn (để bước 2).**
 - Test: nút **Gọi thú** của vùng, gọi từng loài (+ từng boss), đánh chết, xem VFX kỹ năng, không viền xám/hồng, không lỗi console, FPS. Người dùng duyệt từng con: cỡ, hướng, VFX, tốc độ hành vi.
-**Bước 2 - RẢI THÚ THEO ĐÀN:**
+**Bước 2 - RẢI THÚ THEO ĐÀN** (2a: viết tool tính vị trí đàn ra file JSON cố định + kiểm bằng Node, chưa đụng game; 2b: nạp JSON vào game, đặt boss, test FPS):
 - Theo quy tắc `THIET_KE_THU.md` ("QUY TẮC RẢI THÚ THEO ĐÀN"): mỗi đàn 4-5 con cùng loài; Đồng Cỏ 2 đàn/loài, vùng khác 3 đàn/loài; ~1 đàn/2.000 ô; chia đều 4 góc, các loài trộn đều.
 - Khoảng cách (đề xuất, chỉnh khi test): tâm 2 đàn >= 35 ô, 2 đàn cùng loài >= 60 ô, cách đường đất >= 8 ô, cách sân tế đàn >= 20 ô, không rải trên nước/vật cản/bến cạn/dung nham. Vị trí cố định theo hạt giống (mỗi lần vào game như nhau), kiểm bằng `blocked()`.
 - Mỗi thú trong đàn có điểm "nhà" riêng quanh tâm đàn (bán kính ~6-10 ô) và lang thang quanh đó.
@@ -86,6 +124,7 @@ Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh
 - Test: tổng số đàn/con đúng bảng, BFS/dò không có thú trong chỗ bị chặn, chụp vài khu thấy mật độ vừa phải (không khít, không thưa), 60 FPS khi đứng giữa vùng đông thú, xa thì thú không chạy ("ngủ"), boss ở đúng tế đàn và đánh được.
 
 ### VÙNG 1 - ĐỒNG CỎ (`dong-co`, r 54-89, 3 loài, 0 boss) - rải 6 đàn = 24-30 con
+- B0 xong rồi thì bước 1 Đồng Cỏ chỉ còn: khai báo thông số chính thức 3 loài (đã dùng thử ở B0) + duyệt cỡ/hướng/VFX từng con.
 - Lưu ý bước 1: Cừu Bông là [HỖ TRỢ], skill chỉ phát VFX đệm quanh nó (chưa giảm sát thương thật). Slime Lá Xanh bắn bong bóng (VFX hàng 4). Gọi thú thử cả 3 để duyệt B0 cùng lúc.
 - Lưu ý bước 2: thú ở đây "thú hiền", tránh 6 cái ao (`PONDS`), cách đường đất và tường quảng trường. Chim/thỏ/bướm của VFX đồng cỏ vẫn chạy, không trùng chức năng.
 
@@ -120,9 +159,14 @@ Người dùng yêu cầu 08/12/2026 xoá hết thú cưỡi khác (ảnh, ảnh
 | Bước | Trạng thái |
 |---|---|
 | A. Thú cưỡi (Ngựa thường) | ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME |
-| B0. Nền móng thú vùng (lõi thú, đánh/chết/hồi sinh, nút Gọi thú) | CHƯA LÀM |
-| Đồng Cỏ - bước 1 thêm thú | CHƯA LÀM |
-| Đồng Cỏ - bước 2 rải đàn | CHƯA LÀM |
+| B0.1 Ảnh 3 thú Đồng Cỏ + hằng số (`thu.js`) | CHƯA LÀM (phiên trước đã chạy xử lý ảnh nhưng CHƯA đẩy lên) |
+| B0.2 Gọi 1 con thú đứng yên + nút Gọi thú | CHƯA LÀM |
+| B0.3 Hành vi đi lại | CHƯA LÀM |
+| B0.4 Vùng đỏ báo hiệu + đòn thường + kỹ năng VFX | CHƯA LÀM |
+| B0.5 Người chơi đánh thú | CHƯA LÀM |
+| B0.6 Chết, hồi sinh, hiệu năng | CHƯA LÀM |
+| Đồng Cỏ - bước 1 (1a ảnh đã xong ở B0.1; 1b khai báo + duyệt) | CHƯA LÀM |
+| Đồng Cỏ - bước 2 rải đàn (2a tính vị trí, 2b đặt vào game) | CHƯA LÀM |
 | Rừng Rậm - bước 1 thêm thú + boss | CHƯA LÀM |
 | Rừng Rậm - bước 2 rải đàn + đặt 4 boss | CHƯA LÀM |
 | Đầm Lầy - bước 1 | CHƯA LÀM |
