@@ -15,6 +15,18 @@ Thiết kế thú (chỉ số, kỹ năng, quy tắc rải đàn) ở **`THIET_K
 8. Rừng Rậm -> Đầm Lầy -> Sa Mạc -> Núi Tuyết -> Núi Lửa, mỗi vùng 2 bước như Đồng Cỏ (kèm 4 boss từ Rừng Rậm).
 Chi tiết từng bước nằm ở các mục bên dưới; trạng thái hiện tại ở bảng mục 6 cuối file.
 
+## 📣 CÁCH GIAO VIỆC CHO PHIÊN SAU (người dùng chốt 10/12/2026)
+Người dùng chỉ cần nói: **vùng nào + bước nào** (kèm ảnh nếu có), ví dụ "Rừng Rậm, bước 1" hoặc "Núi Tuyết, bước 2a". Claude phiên đó tự biết làm gì theo file này, KHÔNG cần người dùng giải thích lại.
+**Claude phiên đó PHẢI:**
+1. Kết nối repo, nhánh `the-gioi-mo`, đọc file này (mục THỨ TỰ LÀM, ĐỌC TRƯỚC KHI LÀM, B0+, KHUÔN CHUNG CỦA MỖI VÙNG, phần vùng được giao, bảng mục 6).
+2. **Kiểm điều kiện:** B0.1 -> B0.6 trong bảng mục 6 phải xong (và vùng trước đã xong, theo thứ tự vùng). Chưa xong thì báo người dùng, không tự nhảy bước.
+3. **Hiểu "bước" theo khuôn chung:** mỗi vùng có 4 bước nhỏ, đúng thứ tự **1a (ảnh) -> 1b (khai báo thú + duyệt) -> 2a (tính vị trí đàn ra JSON) -> 2b (nạp đàn vào game + boss)**. Người dùng nói "bước 1" nghĩa là bắt đầu từ 1a; nói "bước 2" nghĩa là bắt đầu từ 2a. Vùng đông loài thì 1b chia 2 lượt (mỗi lượt <= 4 loài).
+4. **Chỉ làm đúng MỘT bước nhỏ rồi dừng** (đẩy GitHub trước, test sau, cập nhật bảng mục 6). Không gộp, không làm trước bước kế.
+5. **Ảnh:** ảnh gốc của vùng nằm sẵn ở `assets/thu-vung/<vùng>/` (Rừng Rậm: 4 loài + 4 boss; bỏ qua file rác `Hh` nếu có). Người dùng gửi ảnh mới trong chat thì lưu vào đúng thư mục đó. Khai báo nhóm trong `GROUPS` của `tools/xu_ly_thu.py` rồi chạy tool như Đồng Cỏ.
+6. **Cuối câu trả lời PHẢI có 1 dòng "BƯỚC TIẾP THEO"** nói rõ bước nhỏ kế là gì và người dùng cần nói gì để làm tiếp. Mẫu: `BƯỚC TIẾP THEO: 1b - khai báo + test 4 loài Rừng Rậm (lượt 1: 2 loài đầu). Bạn duyệt 1a rồi nói "Rừng Rậm, bước 1b".` Làm xong cả vùng (2b) thì ghi `BƯỚC TIẾP THEO: vùng <tên vùng kế>, bước 1a (cần ảnh ở assets/thu-vung/<vùng>/)`.
+7. Mọi thú mới phải theo mục B0+ (tính cách dữ/hiền, đòn có chuyển động, sprite theo pha, tối ưu sprite sheet); các ý đã chốt (khu nhà chung hình tròn, rào cản vô hình, về nhà bất tử, không kéo đàn) làm ở 2b, không hỏi lại.
+8. Token đẩy file do người dùng gửi trong chat của phiên đó, hết phiên người dùng thu hồi. Không ghi token vào repo.
+
 ## ⚠️ ĐỌC TRƯỚC KHI LÀM
 1. Đọc `CLAUDE.md` + `BAN_GIAO.md` (mục "CÁCH ĐẨY FILE LÊN GITHUB": dùng `git` trong bash với token người dùng gửi trong chat, KHÔNG đẩy từng file bằng công cụ GitHub MCP). Chưa có token thì xin người dùng.
 2. **Quy trình mỗi bước:** ĐẨY LÊN TRƯỚC, TEST SAU (Playwright `index.html?dbg` + `node tools/kiem_thu_node.js`), rồi CẬP NHẬT bảng trạng thái ở cuối file này (đã làm / chưa test / chưa làm), rồi mới báo người dùng. **Người dùng duyệt trong game xong mới sang bước kế.** Không gộp nhiều bước.
