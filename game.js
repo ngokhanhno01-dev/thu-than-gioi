@@ -2905,11 +2905,11 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa thường, Hổ thường, Voi thường, Sói tuyết thường, Trike thường (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
+  // ===== THÚ CƯỠI: Báo đốm tiền sử, Hổ, Voi, Sói tuyết, Trike thường (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.30, dauK: 0.45 },   // sheet 4x4: hàng 'bui' = bụi cả khung (buiK = thu nhỏ bụi, buiX = lùi bụi ra sau theo bề ngang ô), hàng 'dau' = 1 dấu móng 4 mức mờ dần (dauK = thu nhỏ, dauRot = xoay thêm, mặc định 90°)
+    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 88, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.30, dauK: 0.72 },
     { id: 'ho-thuong', ten: 'Hổ thường', toc: 0.50, file: 'thu-cuoi/ho-thuong.png', h: 90, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.40 },
     { id: 'voi-thuong', ten: 'Voi thường', toc: 0.50, file: 'thu-cuoi/voi-thuong.png', h: 103, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.37 },
     { id: 'soi-tuyet-thuong', ten: 'Sói tuyết thường', toc: 0.50, file: 'thu-cuoi/soi-tuyet-thuong.png', h: 86, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.21, dauK: 0.52 },

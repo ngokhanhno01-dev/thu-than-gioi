@@ -1,9 +1,9 @@
-# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là ngựa thường) - viết lại 09/12/2026
+# HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là hổ/báo đốm) - viết lại 09/12/2026
 
 Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây (khoảng 10-15 phút, gần như không cần viết code).
 Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `THEM-THU.md`) xem `CLAUDE.md`, `BAN_GIAO.md`, `THEM-THU.md`.
 
-**Hiện trong game chỉ có 1 thú cưỡi: Ngựa thường (`ngua-thuong`) theo KIỂU MỚI.** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
+**Hiện trong game có 5 thú cưỡi, tất cả KIỂU MỚI: Báo đốm tiền sử, Hổ, Voi, Sói tuyết, Trike. Ngựa thường đã bị người dùng bảo thay bằng báo đốm (09/12/2026; ngựa còn trong git).** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
 
 ## 1. Ảnh đầu vào (kiểu mới)
 Sprite sheet nền trắng, vuông ~1254x1254 (PNG), **4 cột x 4 hàng**, thú quay mặt sang phải:
@@ -25,7 +25,7 @@ Sheet có vạch kẻ xám giữa các khung: tô trắng đúng dòng vạch tr
 5. Test: `python3 tools/test_thu_cuoi.py <id>` (tự bật máy chủ, chụp ảnh vào `/tmp`; xem bằng `view`) + xuất hàng đứng/chạy SAU xử lý lên nền màu tối để soi viền, khói (xem mục 4). Người ngồi đúng yên, viền đen liền nét không còn vòng sáng, khói/bụi/dấu hợp lý, phím M quay đủ vòng, 0 lỗi console.
 6. Báo người dùng (ngắn): đã làm gì, bảng thông số, cái cần xem trong game (cỡ, tốc độ, ngồi, bụi, dấu móng), chưa thử điện thoại thật; nhắc họ thu hồi token.
 
-## 3. Dòng khai báo trong `MOUNTS` (ý nghĩa từng khoá), mẫu ngựa
+## 3. Dòng khai báo trong `MOUNTS` (ý nghĩa từng khoá), mẫu là ngựa cũ (đã gỡ, số liệu vẫn đúng làm ví dụ); thú hiện tại xem `MOUNTS`
 ```
 { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 109.6,
   grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'], edges: { chay: [0, 314, 627, 960, 1254] } },
@@ -59,3 +59,5 @@ Sheet có vạch kẻ xám giữa các khung: tô trắng đúng dòng vạch tr
 - **Máy chủ `http.server` chạy nền bị tắt giữa các lệnh bash:** `tools/test_thu_cuoi.py` tự bật/tắt máy chủ, dùng script đó. Chụp thử cần `python3 -m playwright install chromium` nếu chưa có.
 - **Không ghi token vào file/commit.** Clone/đẩy bằng URL chứa token xong thì đặt lại `git remote set-url origin https://github.com/ngokhanhno01-dev/thu-than-gioi.git`.
 - Thêm thú xong, phím `M` / nút Cưỡi tự xoay theo thứ tự trong `MOUNTS`, không cần sửa gì thêm. Console `?dbg`: `window.__g.mount('<id>')`, `mount(null)`.
+
+- **Hình tràn qua ô mà không có khe trống để cắt** (khói thở khung 3 trùng cột đuôi khung 4, gặp ở hổ/voi/sói/trike): chạy `python3 tools/chia_khung.py assets/thu-cuoi/<id>.png 60` (gán mỗi hình rời về đúng khung, ô rộng thêm 60 px mỗi bên), rồi chạy lại `do_thu_cuoi.py`; không cần `edges`. Ảnh gốc luôn còn ở `/mnt/user-data/uploads/`. Chỉ cần khi `do_thu_cuoi.py` báo ⚠ TRÀN mà `edges` không cắt được.
