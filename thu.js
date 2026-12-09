@@ -48,6 +48,8 @@
   // Ảnh nhẹ do `python3 tools/xu_ly_thu.py` tạo ra (atlas WebP + JSON khung/neo chân), ảnh gốc ở assets/thu-vung/ KHÔNG nạp.
   // Các hàng trong JSON: chay / danh (đánh thường) / kynang (dùng kỹ năng) / vfx (VFX kỹ năng, vẽ ở vị trí thú).
   // cao: chiều cao thân lúc đứng (px thế giới, người chơi cao khoảng 60-70 px). bong: hệ số bề rộng bóng. CỠ LÀ SỐ TẠM để test, chỉnh 1 chỗ ở đây.
+  // Hình vùng đỏ theo ĐỘNG TÁC trong ảnh (người dùng yêu cầu 10/12/2026, không làm giống nhau): quạt = hất/vung gần; dải thẳng = húc/lao/bắn; tròn = dẫm/đập/nổ quanh thân.
+  // kn.vfxCuoi = true: hàng VFX vẽ ở ĐẦU XA của dải (bong bóng rơi/nổ tại điểm trúng) thay vì ở chỗ thú.
   // danh = đòn đánh thường: h 'quat' (hình quạt trước thú), r = bán kính (x cao), g = nửa góc (độ).
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
   //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (chưa dùng).
@@ -55,9 +57,9 @@
     naisungxanh: { ten: 'Nai Sừng Xanh', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
       danh: { h: 'quat', r: 0.95, g: 55 }, kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, cd: 6, cdThat: 14 } },
     cuubong:     { ten: 'Cừu Bông',      vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
-      danh: { h: 'quat', r: 0.95, g: 55 }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20 } },
+      danh: { h: 'dai', len: 1.2, w: 0.85 }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20 } },
     slime:       { ten: 'Slime Lá Xanh', vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
-      danh: { h: 'quat', r: 1.2, g: 60 }, kn: { ten: 'Bong Bóng Nhựa Cây', h: 'tronNguoi', r: 1.2, cd: 5, cdThat: 12 } },
+      danh: { h: 'tron', r: 1.1 }, kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, cd: 5, cdThat: 12 } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -303,11 +305,20 @@
     ctx.save(); ctx.translate(b.x, b.y);
     if (b.face < 0) ctx.scale(-1, 1);                              // ảnh gốc nhìn sang phải
     ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    const vfxCuoi = L.kn && L.kn.vfxCuoi;
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && vfxCuoi && b.z.h === 'dai') {   // VFX ở đầu xa của dải (điểm bong bóng rơi/nổ), không lật theo hướng thú
+      const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
+      if (v) {
+        ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * b.z.len, b.z.y + Math.sin(b.z.a) * b.z.len);
+        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k);
+        ctx.restore();
+      }
+    }
   }
 
   function dyn(list, left, top, right, bottom) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
