@@ -2909,7 +2909,7 @@
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.30, dauK: 0.72 },
+    { id: 'bao-dom-tien-su-thuong', ten: 'Báo đốm tiền sử thường', toc: 0.50, file: 'thu-cuoi/bao-dom-tien-su-thuong.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.80, buiX: -0.40, dauK: 0.72 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
