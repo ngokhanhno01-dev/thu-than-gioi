@@ -234,7 +234,7 @@
   }
 
   function trungDon(b, L, x, y) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương
-    const dau = b.y - L.cao - 4;
+    const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }
     b.hp = Math.max(0, b.hp - NGUOI_DAME_TEST);
     b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
