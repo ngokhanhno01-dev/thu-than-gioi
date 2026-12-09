@@ -3,6 +3,18 @@
 File này chia việc thêm thú thành các bước nhỏ để người dùng duyệt trong game từng bước một.
 Thiết kế thú (chỉ số, kỹ năng, quy tắc rải đàn) ở **`THIET_KE_THU.md`**. Map ở `THIET_KE_MAP.md`. Trạng thái chung ở `BAN_GIAO.md`.
 
+## 🧭 THỨ TỰ LÀM (chốt 10/12/2026, làm ĐÚNG thứ tự, mỗi bước một phiên, người dùng duyệt xong mới sang bước kế)
+Đã xong, chờ duyệt trong game: B0.1 -> B0.4 và B0.4b (đã bỏ kéo đàn). Các ý thiết kế mới trong ngày (khu nhà chung, rào cản vô hình, về nhà bất tử) CHƯA CODE, dồn hết vào bước 7.
+1. **Duyệt B0.4b** trong game (người dùng chơi thử, báo chỗ cần chỉnh).
+2. **B0.4c** - đòn có chuyển động (Slime nhảy đập, Nai lao theo dải) + sprite theo pha.
+3. **B0.5** - người đánh thú, trừ máu (thêm: thú đang về nhà thì không nhận sát thương).
+4. **B0.6** - chết, hồi sinh, hiệu năng. **Hết B0 mới sang Đồng Cỏ.**
+5. **Đồng Cỏ bước 1** - khai báo thú, người dùng duyệt.
+6. **Đồng Cỏ bước 2a** - tool tính vị trí vòng nhà từng đàn ra JSON, kiểm bằng Node (chưa đụng game).
+7. **Đồng Cỏ bước 2b** - nạp đàn vào game: vòng nhà chung hình tròn, đuổi tới ranh thì chạy một mạch về tâm (bất tử, hồi đầy máu), rào cản vô hình giữa thú, test FPS.
+8. Rừng Rậm -> Đầm Lầy -> Sa Mạc -> Núi Tuyết -> Núi Lửa, mỗi vùng 2 bước như Đồng Cỏ (kèm 4 boss từ Rừng Rậm).
+Chi tiết từng bước nằm ở các mục bên dưới; trạng thái hiện tại ở bảng mục 6 cuối file.
+
 ## ⚠️ ĐỌC TRƯỚC KHI LÀM
 1. Đọc `CLAUDE.md` + `BAN_GIAO.md` (mục "CÁCH ĐẨY FILE LÊN GITHUB": dùng `git` trong bash với token người dùng gửi trong chat, KHÔNG đẩy từng file bằng công cụ GitHub MCP). Chưa có token thì xin người dùng.
 2. **Quy trình mỗi bước:** ĐẨY LÊN TRƯỚC, TEST SAU (Playwright `index.html?dbg` + `node tools/kiem_thu_node.js`), rồi CẬP NHẬT bảng trạng thái ở cuối file này (đã làm / chưa test / chưa làm), rồi mới báo người dùng. **Người dùng duyệt trong game xong mới sang bước kế.** Không gộp nhiều bước.
