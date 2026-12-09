@@ -119,7 +119,7 @@ Mọi thú thêm sau (Rừng Rậm -> Núi Lửa, kể cả boss) đều phải 
 **B. Tính cách + đuổi theo (người dùng chốt ý, 10/12/2026):** mỗi loài khai báo `tinh`: `du` (ăn thịt) hoặc `hien` (ăn cỏ).
 - `du`: người vào phạm vi của nó thì thú ĐUỔI + ĐÁNH.
 - `hien`: không chủ động tấn công; bị người đánh thì ĐUỔI + đánh (cần B0.5 làm xong mới làm được).
-- Người rời khỏi phạm vi đàn của chúng thì thú quay về và thôi đuổi.
+- Người rời khỏi phạm vi đàn của chúng thì thú quay về và thôi đuổi. **(Cập nhật 10/12/2026: "phạm vi đàn" = vòng tròn nhà chung của đàn, thú đuổi tới ranh vòng thì thôi, về trung tâm hồi máu; xem "KHU NHÀ CHUNG" ở Bước 2. CHƯA CODE, B0.4b hiện vẫn dùng nhà riêng + `R_DAN` 320.)**
 - ĐỀ XUẤT, CHƯA CHỐT (chỉnh khi test): phạm vi đàn tính từ "nhà" của thú (không tính từ người); thú đuổi chậm hơn người ~85-90% để người chạy thoát được; trên đường về nhà không bị kích lại, về tới nhà thì hồi đầy máu; kẹt vật cản quá lâu thì bỏ cuộc về nhà (chưa cần tìm đường thông minh).
 - **ĐÃ CHỐT 10/12/2026:** (1) Đồng Cỏ: Nai, Cừu `hien`; Slime `du`. (2) **Kéo đàn (sửa 10/12/2026: "đàn" = CÙNG LOÀI):** con bị đánh mà có con **cùng loài** đứng QUÁ SÁT thì con đó cũng lấy người làm mục tiêu; con **khác loài** đứng sát cũng KHÔNG bị kéo, mặc kệ nhau. Người dùng nói rõ: kéo là chung đàn nhau, không phải khác loài. Cơ chế: nếu con bị đánh ở quá gần 1 con cùng loài thì con đó lấy người chơi làm mục tiêu, để người yếu còn cơ hội thả diều dụ từng con ra (Đồng Cỏ: Nai/Cừu/Slime mỗi loài một đàn riêng, nên đánh nai không kéo slime hay cừu). Phải hợp lý để người yếu còn "thả diều" dụ từng con ra. Cách làm (số đề xuất): chỉ kéo trong `R_KEO` = 90 px quanh con bị đánh, chỉ 1 lớp (con bị kéo không kéo tiếp), chậm 0,35 s, thú dữ tự thấy người thì không kéo bạn.
 - Lúc đuổi vẫn theo khung "báo hiệu -> ra đòn" ở mục 0: thú vào tầm thì khựng, báo hiệu, vùng đỏ khóa vị trí (người né được).
@@ -157,7 +157,10 @@ Mọi thú thêm sau (Rừng Rậm -> Núi Lửa, kể cả boss) đều phải 
 **Bước 2 - RẢI THÚ THEO ĐÀN** (2a: viết tool tính vị trí đàn ra file JSON cố định + kiểm bằng Node, chưa đụng game; 2b: nạp JSON vào game, đặt boss, test FPS):
 - Theo quy tắc `THIET_KE_THU.md` ("QUY TẮC RẢI THÚ THEO ĐÀN"): mỗi đàn 4-5 con cùng loài; Đồng Cỏ 2 đàn/loài, vùng khác 3 đàn/loài; ~1 đàn/2.000 ô; chia đều 4 góc, các loài trộn đều.
 - Khoảng cách (đề xuất, chỉnh khi test): tâm 2 đàn >= 35 ô, 2 đàn cùng loài >= 60 ô, cách đường đất >= 8 ô, cách sân tế đàn >= 20 ô, không rải trên nước/vật cản/bến cạn/dung nham. Vị trí cố định theo hạt giống (mỗi lần vào game như nhau), kiểm bằng `blocked()`.
-- Mỗi thú trong đàn có điểm "nhà" riêng quanh tâm đàn (bán kính ~6-10 ô) và lang thang quanh đó.
+- **KHU NHÀ CHUNG CỦA ĐÀN (người dùng chốt 10/12/2026, thay cho "nhà riêng từng con"):** mỗi đàn có MỘT vòng tròn nhà (tâm = tâm đàn). Bán kính tính theo kích thước thú và đặt TO tay vì map rộng (số đề xuất, chỉnh khi test: ~ `cao` loài x 4-6, tức nai ~400-600 px, slime ~200-300 px; đổi sang ô khi viết tool 2a). Các con rải trong vòng và đi lại TỰ DO trong vòng. Kiểm `blocked()` cho cả vòng khi rải, các vòng không chồng nhau.
+  - **Đuổi tới ranh thì thôi:** thú đuổi người chỉ đuổi tới RANH vòng tròn (không ra ngoài). Chạm ranh thì thôi đuổi, chạy về TRUNG TÂM vòng, tới nơi thì hồi đầy máu rồi lại đi lại tự do. Trên đường về không bị kích lại.
+  - **Kéo đàn = cả đàn (cùng vòng):** con bị đánh thì cả đàn cùng vòng cùng đuổi (không dùng `R_KEO` đo khoảng cách nữa; vẫn trễ 0,35 s). **Chờ người dùng quyết:** kéo hết cả đàn, hay chỉ những con gần (nếu kéo hết thì người yếu khó "thả diều" từng con).
+  - **Rào cản vô hình giữa thú:** mỗi thú có vòng chặn nhỏ xíu; hai con chạm nhau thì bị chặn lại, không chồng lên nhau (kể cả lúc cả đàn cùng đuổi người).
 - **Đặt 4 boss ở 4 tế đàn của vùng** (đứng ở `TEDAN*[i].spawn`, hồi sinh sau `BOSS_HOI_SINH_S`). Đồng Cỏ không có boss.
 - Test: tổng số đàn/con đúng bảng, BFS/dò không có thú trong chỗ bị chặn, chụp vài khu thấy mật độ vừa phải (không khít, không thưa), 60 FPS khi đứng giữa vùng đông thú, xa thì thú không chạy ("ngủ"), boss ở đúng tế đàn và đánh được.
 
