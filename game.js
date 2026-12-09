@@ -1941,7 +1941,7 @@
     if (pl.rollCd > 0) { if (pl.rollCd <= BUF_T) { pl.buf = 'roll'; pl.bufT = BUF_T; } return; }       // còn hồi: chỉ nhớ lệnh nếu sắp hết
     startAct('roll');                                         // lăn cắt được đòn đánh/đỡ
   }
-  function hurtPlayer() { if (pl.act === 'death' || pl.invuln) return; pl.act = 'hurt'; pl.at = 0; pl.buf = null; }   // chưa có kẻ địch: thử bằng phím H
+  function hurtPlayer() { if (pl.act === 'death' || pl.invuln) return; pl.noKnock = false; pl.act = 'hurt'; pl.at = 0; pl.buf = null; }   // chưa có kẻ địch: thử bằng phím H
   addEventListener('keydown', e => {
     if (e.repeat) return;
     const k = e.key.toLowerCase();
@@ -2853,7 +2853,7 @@
       if (pl.lunge && p > 5 / 24 && p < 10 / 24) tryMove(pl.ax * ATK_LUNGE * dt, pl.ay * ATK_LUNGE * dt);
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
-      tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);
+      if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
       if (pl.at >= HURT_T) endAct();
     } else if (a !== 'death') {
       if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; }
@@ -3403,7 +3403,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, TILE, mid, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, TILE, mid, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

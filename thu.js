@@ -314,7 +314,7 @@
     const m = 160;
     for (const b of beasts) {
       if (b.x < left - m || b.x > right + m || b.y < top - m * 0.5 || b.y > bottom + m) continue;
-      if (b.z.on) list.push({ z: -1e9, f: b.fz });     // vùng đỏ nằm dưới mọi vật
+      if (b.z.on) list.push({ z: 1e9 - 4, f: b.fz });  // vùng đỏ: trên sàn quảng trường + mọi vật tĩnh, dưới tàn lửa/hiệu ứng bay (z = -1e9 bị các lát sàn ngang z = y đè kín)
       list.push({ z: b.y, f: b.fve });
     }
   }
