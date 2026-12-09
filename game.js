@@ -3403,7 +3403,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, TILE, mid };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, TILE, mid, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
