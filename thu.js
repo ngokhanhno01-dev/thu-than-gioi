@@ -184,8 +184,10 @@
     }
   }
 
-  function khung(s, b) {             // khung hàng chạy theo b.fr (khung 1 = đứng)
-    const r = s.meta.rows.chay, i = Math.floor(b.fr) % r.length;
+  function khung(s, b) {             // đang đi: khung hàng chạy theo b.fr. Đứng yên (b.fr = 0): dáng đứng = khung 1 hàng 2 (hàng đánh thường), người dùng chốt 09/12/2026
+    const rows = s.meta.rows, r = rows.chay;
+    if (b.fr === 0 && rows.danh && rows.danh[0]) return rows.danh[0];
+    const i = Math.floor(b.fr) % r.length;
     return r[i] || r.find(f => f) || null;
   }
 
