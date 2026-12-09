@@ -2,42 +2,42 @@
  "_ghi_chu": "Thú cưỡi: sc = cỡ người ngồi (1 = bình thường); offsetX = dời người theo cao thân thú (+ = về phía đầu). Điểm ngồi lấy từ chấm xanh trong ảnh.",
  "ngua-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.005
  },
  "bao-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.011
  },
  "ho-rang-kiem-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.005
  },
  "soi-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.007
  },
  "heo-rung-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.005
  },
  "gau-khong-lo-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.006
  },
  "rhino-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.008
  },
  "trike-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.004
  },
  "lac-da-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.005
  },
  "huu-sung-tam-thuong": {
   "sc": 0.822,
-  "offsetX": 0.02
+  "offsetX": -0.003
  }
 }
