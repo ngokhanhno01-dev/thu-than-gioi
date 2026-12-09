@@ -37,7 +37,7 @@
   const DUNG_FPS = 8;              // khi dừng giữa bước: chạy nốt về khung đứng (khung 1) với tốc độ này, khỏi bị đơ giữa bước
 
   // ---- THAM SỐ B0.4 (đòn + vùng đỏ báo hiệu) ----
-  const NHIP_DANH = 2.0;           // ~2 giây một đòn thường (tính từ lúc đòn trước xong), cộng ngẫu nhiên 0-0,4 s
+  const NHIP_DANH = 2.0;           // ~2 giây một đòn thường TÍNH CẢ báo hiệu + ra đòn (thời gian chờ = NHIP_DANH - báo hiệu - ra đòn), cộng ngẫu nhiên 0-0,4 s
   const DANH_GIAY = 0.5;           // thời gian chạy hết 6 khung hàng đánh thường (giây)
   const KN_GIAY = 0.7;             // thời gian chạy hết 6 khung hàng kỹ năng + VFX (giây)
   const PL_R = 8;                  // bán kính chân người chơi khi kiểm "đứng trong vùng" (px)
@@ -213,7 +213,7 @@
       b.z.fl -= dt;
       if (b.q >= b.D) {                // xong đòn: về trạng thái nhìn/đứng, hẹn đòn kế
         b.st = dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
-        b.cdD = NHIP_DANH + rnd(0, 0.4);
+        b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S.danhThuong - DANH_GIAY) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + chờ (~2-2,4 s/đòn)
         if (b.kind === 'kn') b.cdK = L.kn.cd;
       } else if (b.z.fl <= 0) b.z.on = false;
     }
