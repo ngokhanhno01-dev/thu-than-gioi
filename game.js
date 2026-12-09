@@ -3006,6 +3006,7 @@
   // Viền đen quanh mép ngoài thân thú (không áp cho hàng bụi). Chỉ vẽ phần NGOÀI hình, nằm trong ô khung; chỉnh dày bằng MOUNT_OUTLINE_PX (px ảnh gốc, ~0.55 px thế giới mỗi px ảnh).
   const MOUNT_HALO_PASS = 4, MOUNT_HALO_MIN = 150;                // gọt vòng sáng: tối đa 4 lượt; điểm mép sáng (kênh thấp nhất >= 150) hoặc xám nhạt ít màu coi là loang trắng
   const MOUNT_OUTLINE_PX = 3, MOUNT_OUTLINE_RGB = [26, 26, 26];   // #1a1a1a
+  const MOUNT_RIM_PX = 2, MOUNT_RIM_MIN = 115, MOUNT_RIM_SAT = 45;   // [Viền sáng] dải 2 px sát mép: điểm gần trắng/xám nhạt ít màu (kênh thấp nhất >= 115, chênh kênh <= 45) tô thành màu viền
   function outlineCell(canvas, x0, y0, x1, y1, domMin = 0, haloMin = 0, puffMax = 0) {   // puffMax > 0: cụm rời nhỏ hơn số px này (khói thở) KHÔNG bị gọt vòng sáng   // domMin: xoá đốm rời nhỏ hơn số px này (mẩu râu còn sót) trước khi viền; haloMin > 0: chế độ nhẹ cho thú lông sáng (chỉ gọt điểm mép gần trắng, không gọt xám nhạt)
     const g = canvas.getContext('2d', { willReadFrequently: true }), w = x1 - x0, h = y1 - y0, R = MOUNT_OUTLINE_PX;
     const id = g.getImageData(x0, y0, w, h), p = id.data, out = new Uint8ClampedArray(w * h), offs = [];
@@ -3044,6 +3045,22 @@
           }
         }
         if (q.length < domMin) for (const i of q) p[i * 4 + 3] = 0;
+      }
+    }
+    {                                                             // [Viền sáng] vòng trắng mảnh sát mép thân (nằm trong viền đen): tô thành màu viền thay vì xoá (xoá sẽ ăn vào lông trắng)
+      const near = new Uint8Array(w * h);                         // 1 = điểm đặc cách mép trống tối đa MOUNT_RIM_PX
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (p[i * 4 + 3] < 128 || prot[i]) continue;
+        let hit = false;
+        for (let dy = -MOUNT_RIM_PX; dy <= MOUNT_RIM_PX && !hit; dy++) for (let dx = -MOUNT_RIM_PX; dx <= MOUNT_RIM_PX; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h || p[(yy * w + xx) * 4 + 3] < 128) { hit = true; break; }
+        }
+        if (hit) near[i] = 1;
+      }
+      for (let i = 0; i < w * h; i++) if (near[i]) {
+        const a = i * 4, mn = Math.min(p[a], p[a + 1], p[a + 2]), mx = Math.max(p[a], p[a + 1], p[a + 2]);
+        if (mn >= MOUNT_RIM_MIN && mx - mn <= MOUNT_RIM_SAT) { p[a] = MOUNT_OUTLINE_RGB[0]; p[a + 1] = MOUNT_OUTLINE_RGB[1]; p[a + 2] = MOUNT_OUTLINE_RGB[2]; }
       }
     }
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = Math.hypot(dx, dy); if (d <= R + 0.5 && (dx || dy)) offs.push([dx, dy, d]); }
