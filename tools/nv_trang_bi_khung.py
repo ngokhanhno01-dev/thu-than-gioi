@@ -9,7 +9,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-TEN = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham']
+TEN_CU = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham']
+TEN_MOI = ['lansu', 'tuanloc', 'void']          # 3 bộ thêm sau (ảnh đã tách bằng tools/nv_bo_moi.py); CHI_MOI=1 python3 tools/nv_trang_bi_khung.py => chỉ làm 3 bộ này
+TEN = TEN_CU + TEN_MOI
+MOI = 'assets/trang-bi-goc/bo-moi/'
 GOC = 'assets/trang-bi-goc/'
 RA = 'assets/trang-bi/'
 
@@ -143,10 +146,16 @@ def ruot(im):
 O = S / 2                                      # cỡ 1 điểm giáp = nửa hạt
 VIEN = (10, 7, 5)
 
+BO_HIEN = None                                 # bộ đang làm (đặt trong main)
+LOC_MAU = dict(void=lambda c: (c.max(1) < 120) & (c.max(1) - c.min(1) < 70),     # Void: chỉ lấy mảng giáp tối, bỏ pha lê tím chói
+               tuanloc=lambda c: c.min(1) < 175)                                  # Tuần Lộc: bỏ lông trắng (ống tay không thành trắng bệch)
+
 def bang_mau(ao):
     """4 sắc (tối -> sáng) lấy từ chính áo của bộ"""
     a = np.array(ao).reshape(-1, 4)
     c = a[(a[:, 3] > 200) & (a[:, :3].max(1) > 55)][:, :3].astype(float)
+    if BO_HIEN in LOC_MAU:
+        c = c[LOC_MAU[BO_HIEN](c)]
     c = c[np.argsort(c @ [0.3, 0.59, 0.11])]
     n = len(c)
     return [c[int(n * lo):int(n * hi)].mean(0) for lo, hi in ((0.05, 0.25), (0.35, 0.6), (0.65, 0.85), (0.9, 0.99))]
@@ -258,7 +267,8 @@ CHAN_O = [
  [(-6.6,-2.6),(1.7,-2.7)], [(-7.9,-2.6),(.9,-2.2)], [(-9.2,-3.3),(.8,-2.1)], [(-7.8,-2.2),(3.2,-3.2)], [(-3.9,-1.1),(4.1,-1.1)],
 ]
 NHAN = dict(la=(176, 128, 62), da=(232, 176, 70), xuong=(128, 84, 52), dong=(132, 66, 42), bac=(104, 124, 160),
-            vang=(60, 165, 235), kimcuong=(30, 104, 196), ngoc=(244, 192, 48), hacdiem=(176, 76, 236), dungnham=(255, 156, 24))
+            vang=(60, 165, 235), kimcuong=(30, 104, 196), ngoc=(244, 192, 48), hacdiem=(176, 76, 236), dungnham=(255, 156, 24),
+            lansu=(244, 196, 52), tuanloc=(246, 238, 226), void=(206, 70, 255))
 
 def luoi_diem():
     """toạ độ ảnh của tâm từng điểm giáp (nửa hạt)"""
@@ -495,13 +505,35 @@ def do_mu(mu):
         tran.append(y)
     return cx, float(np.percentile(tran, 40)), phai - trai, len(khe)
 
-def ve_mu(than, d, mu, dau, chan):
+# mũ 3 bộ mới: ảnh mũ nhìn nghiêng, có LỖ MẶT trong suốt (tools/nv_bo_moi.py ghi mu-lo.json = [tâm x lỗ, tâm y lỗ, rộng mũ, rộng lỗ] px).
+# Đặt sao cho TÂM LỖ trùng điểm giữa 2 mắt; rong = bề rộng mũ trên màn (hạt); dx, dy = dịch thêm (hạt); cua = nửa rộng, nửa cao cửa sổ mắt (hạt)
+MU_LO = json.load(open(MOI + 'mu-lo.json')) if os.path.exists(MOI + 'mu-lo.json') else {}
+MU_MOI = dict(lansu=dict(rong=21, dx=0, dy=0.2, cua=(5.3, 2.4)), tuanloc=dict(rong=22, dx=0, dy=0.2, cua=(5.3, 2.4)), void=dict(rong=27, dx=0, dy=0.2, cua=(5.3, 2.4)))
+
+def ve_mu_moi(than, d, mu):
+    ten = d['bo']
+    cx, cy, rong, rlo = MU_LO[ten][:4]
+    c = MU_MOI[ten]
     m = mat(than)
-    cx, tran, rong, lo = do_mu(mu)
     lop = Image.new('RGBA', (OW, OH))
-    # phóng sao cho lỗ mặt đủ chứa 2 mắt (~9,4 hạt) nhưng mũ không quá to
-    sc = float(np.clip(9.4 * S / lo, 17.5 * S / rong, 20.5 * S / rong))
-    dat(lop, mu, sc, 0, m[0] + 0.1, m[1] - 2.6, neo=(cx, tran))
+    dat(lop, mu, c['rong'] * S / rong, 0, m[0] + c['dx'], m[1] + c['dy'], neo=(cx, cy))
+    # cửa sổ mắt: dù lỗ mũ hơi lệch, 2 mắt vẫn luôn lộ trọn (khoét mũ quanh mắt, bo góc)
+    a = np.array(lop)
+    hx, hy = c['cua']
+    cua = mat_na(lambda dr: dr.rounded_rectangle([*px(m[0] - hx, m[1] - hy), *px(m[0] + hx, m[1] + hy)], radius=S * 1.4, fill=255))
+    a[..., 3] = np.where(cua, 0, a[..., 3])
+    return Image.fromarray(a)
+
+def ve_mu(than, d, mu, dau, chan):
+    if d['bo'] in MU_MOI:
+        lop = ve_mu_moi(than, d, mu)
+    else:
+        m = mat(than)
+        cx, tran, rong, lo = do_mu(mu)
+        lop = Image.new('RGBA', (OW, OH))
+        # phóng sao cho lỗ mặt đủ chứa 2 mắt (~9,4 hạt) nhưng mũ không quá to
+        sc = float(np.clip(9.4 * S / lo, 17.5 * S / rong, 20.5 * S / rong))
+        dat(lop, mu, sc, 0, m[0] + 0.1, m[1] - 2.6, neo=(cx, tran))
     if 'truoc_mu' in d:                        # tay giơ cao nằm TRƯỚC vành mũ: khoét mũ đúng bằng hình ống tay
         a = np.array(lop)
         for k in d['truoc_mu']:
@@ -528,11 +560,22 @@ def main():
         chan[:round(AY + (day - 0.5) * S) if i not in (8, 9) else 0] = False  # dáng đá: chân giơ cao hơn đáy thân
         chan[round(AY + min(day + 0.6, -2.5) * S):] = True
         che.append((dau_that(nguoi, i), chan))
-    ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
-    quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
-    mu = mu_cac()
+    if os.environ.get('CHI_MOI'):
+        ao, quan, mu = [], [], []
+    else:
+        ao = [cum('giap-la.png', 1)[0]] + cum('giap.png', 9)
+        quan = [cum('quan-la.png', 1)[0]] + cum('quan.png', 9)
+        mu = mu_cac()
+    ten_lam = TEN_CU if not os.environ.get('CHI_MOI') else []
+    for t in TEN_MOI:                          # 3 bộ mới: ảnh đã tách sẵn (nền trong, mũ có lỗ mặt trong suốt)
+        ao.append(np.array(Image.open(MOI + t + '-ao.png')))
+        quan.append(np.array(Image.open(MOI + t + '-quan.png')))
+        mu.append(np.array(Image.open(MOI + t + '-mu.png')))
+    ten_lam = ten_lam + TEN_MOI
     than0, xem, NEN = than_khong_tay(), {}, {}
-    for ten, a, q, m in zip(TEN, ao, quan, mu):
+    global BO_HIEN
+    for ten, a, q, m in zip(ten_lam, ao, quan, mu):
+        BO_HIEN = ten
         for loai, ve, im in (('ao', ve_ao, a), ('quan', ve_quan, q), ('mu', ve_mu, m)):
             dai = Image.new('RGBA', (OW * len(DANG), OH))
             for i, (than, d) in enumerate(zip(nguoi, DANG)):

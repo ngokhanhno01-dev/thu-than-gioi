@@ -240,8 +240,8 @@
   }
 
   // ===== TRANG BỊ: ảnh đã đặt sẵn lên 15 dáng (tools/nv_trang_bi_khung.py), game chỉ vẽ đè =====
-  const BO_TB = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham'];
-  const GIAP_NEN = {"la":[[61,135,37],[66,121,36]],"da":[[116,64,37],[95,58,38]],"xuong":[[133,112,90],[189,171,140]],"dong":[[158,87,52],[148,88,48]],"bac":[[146,148,159],[150,160,178]],"vang":[[222,162,51],[227,157,55]],"kimcuong":[[10,168,210],[56,182,245]],"ngoc":[[39,139,60],[91,145,55]],"hacdiem":[[68,55,84],[50,44,77]],"dungnham":[[94,57,51],[102,54,46]]};   // màu lót [áo, quần] từng bộ, do tools/nv_trang_bi_khung.py in ra
+  const BO_TB = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham', 'lansu', 'tuanloc', 'void'];
+  const GIAP_NEN = {"la":[[61,135,37],[66,121,36]],"da":[[116,64,37],[95,58,38]],"xuong":[[133,112,90],[189,171,140]],"dong":[[158,87,52],[148,88,48]],"bac":[[146,148,159],[150,160,178]],"vang":[[222,162,51],[227,157,55]],"kimcuong":[[10,168,210],[56,182,245]],"ngoc":[[39,139,60],[91,145,55]],"hacdiem":[[68,55,84],[50,44,77]],"dungnham":[[94,57,51],[102,54,46]],"lansu":[[217,125,73],[219,107,44]],"tuanloc":[[204,70,41],[161,55,39]],"void":[[33,25,71],[32,25,72]]};   // màu lót [áo, quần] từng bộ, do tools/nv_trang_bi_khung.py in ra
   const TB_O = { w: 34, h: 41, ax: 17, ay: 36, dung: 14 };              // cỡ 1 ô (hạt), điểm đứng trong ô, số ô dáng Đứng
   const tbKho = {};
   function tbAnh(ten) {                                                 // nạp lười, chỉ món đang mặc
@@ -279,14 +279,14 @@
   // ===== ÁO CHOÀNG (ảnh assets/trang-bi/choang-<bộ>.webp, tools/nv_ao_choang.py) =====
   // Gắn CHẶT vào cổ: mỗi dáng có điểm cổ sau gáy [x, y] (hạt, gốc = điểm đứng, y âm = lên) + góc nghiêng (độ, dương = cùng chiều kim đồng hồ khi nhìn ảnh mẫu quay mặt TRÁI)
   // => áo luôn nghiêng theo thân. Vẽ SAU cùng phía lưng (trước thân người). Dáng Đứng (cuối bảng) dùng cho cả dáng ghép mảnh: áo đi theo ma trận `than` (thở, ngã, lăn).
-  const CHOANG_NEO = {"la":[0.615,0.1,289,401],"da":[0.528,0.1,290,408],"xuong":[0.52,0.1,286,403],"dong":[0.501,0.1,294,409],"bac":[0.477,0.1,294,408],"vang":[0.463,0.1,300,423],"kimcuong":[0.477,0.1,276,414],"ngoc":[0.473,0.1,282,417],"hacdiem":[0.462,0.1,282,420],"dungnham":[0.461,0.1,291,422]};   // [tỉ lệ x cổ áo, tỉ lệ y cổ áo, rộng ảnh, cao ảnh]
+  const CHOANG_NEO = {"la":[0.615,0.1,289,401],"da":[0.528,0.1,290,408],"xuong":[0.52,0.1,286,403],"dong":[0.501,0.1,294,409],"bac":[0.477,0.1,294,408],"vang":[0.463,0.1,300,423],"kimcuong":[0.477,0.1,276,414],"ngoc":[0.473,0.1,282,417],"hacdiem":[0.462,0.1,282,420],"dungnham":[0.461,0.1,291,422],"tuanloc":[0.473,0.1,636,540,0.734],"void":[0.478,0.1,637,595,0.808],"lansu":[0.407,0.1,612,556,0.786]};   // [tỉ lệ x cổ áo, tỉ lệ y cổ áo, rộng ảnh, cao ảnh, (tuỳ chọn) hệ số thu chiều cao cho áo choàng khổ rộng]
   const CHOANG_CO = { cao: 18.5, lui: -1.0, xoe: -5, nang: -1.4 };   // lui = dời áo ra phía lưng, nang = nâng cổ áo lên (chui sau gáy), cả hai tính bằng hạt; xoe = góc xoè thêm cho gấu áo bay ra sau (độ)                                           // chiều cao áo (hạt); rộng theo tỉ lệ ảnh
   const CHOANG_DANG = [                                                    // 6 Đi, 8 Đánh, 1 Đứng: [x cổ, y cổ, góc nghiêng]
     [1.2,-10.8,0],[0.8,-11.8,0],[-0.3,-12.2,3],[2.6,-10.8,-3],[1.6,-10.8,6],[1.2,-12.5,3],[2.1,-12.5,10],[-0.3,-12.9,0],[0.7,-11.5,-12],[-0.4,-11.5,-8],[1.2,-12.8,0],[2.1,-12.4,2],[2.0,-12.5,10],[2.0,-12.2,3],[4.9,-10.8,0]
   ];
   function veChoang(ctx, ten, i) {                                         // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn
     const a = tbAnh('choang-' + ten), n = CHOANG_NEO[ten], d = CHOANG_DANG[i]; if (!a || !n || !d) return;
-    const h = CHOANG_CO.cao, w = h * n[2] / n[3];
+    const h = CHOANG_CO.cao * (n[4] || 1), w = h * n[2] / n[3];
     ctx.save(); ctx.translate(d[0], d[1] + CHOANG_CO.nang); ctx.rotate((d[2] + CHOANG_CO.xoe) * D2R);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -n[0] * w + CHOANG_CO.lui, -n[1] * h, w, h);
