@@ -39,5 +39,37 @@
  "huu-sung-tam-thuong": {
   "sc": 0.822,
   "offsetX": -0.026
+ },
+ "magma-lion-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "bao-tuyet-bang-gia-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "ky-lan-sam-set-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "ho-bao-to-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "soi-lua-dia-nguc-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "magmasaur-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "venom-megalania-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "manticore-vip": {
+  "sc": 0.822,
+  "offsetX": -0.03
  }
 }

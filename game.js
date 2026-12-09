@@ -2905,7 +2905,7 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
+  // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
@@ -2919,6 +2919,14 @@
     { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.png', h: 145, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.65 },
     { id: 'lac-da-thuong', ten: 'Lạc đà thường', toc: 0.50, file: 'thu-cuoi/lac-da-thuong.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.29, dauK: 0.48 },
     { id: 'huu-sung-tam-thuong', ten: 'Hươu sừng tấm thường', toc: 0.50, file: 'thu-cuoi/huu-sung-tam-thuong.png', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.42, dauK: 0.71 },
+    { id: 'magma-lion-vip', ten: 'Sư tử dung nham VIP', toc: 0.50, file: 'thu-cuoi/magma-lion-vip.jpg', h: 151, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.61 },
+    { id: 'bao-tuyet-bang-gia-vip', ten: 'Báo tuyết băng giá VIP', toc: 0.50, file: 'thu-cuoi/bao-tuyet-bang-gia-vip.png', h: 136, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.32, dauK: 0.68 },
+    { id: 'ky-lan-sam-set-vip', ten: 'Kỳ lân sấm sét VIP', toc: 0.50, file: 'thu-cuoi/ky-lan-sam-set-vip.png', h: 166, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.47, dauK: 0.66 },
+    { id: 'ho-bao-to-vip', ten: 'Hổ bão tố VIP', toc: 0.50, file: 'thu-cuoi/ho-bao-to-vip.png', h: 148, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.47, dauK: 0.64 },
+    { id: 'soi-lua-dia-nguc-vip', ten: 'Sói lửa địa ngục VIP', toc: 0.50, file: 'thu-cuoi/soi-lua-dia-nguc-vip.png', h: 158, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.33, dauK: 0.63 },
+    { id: 'magmasaur-vip', ten: 'Magmasaur VIP', toc: 0.50, file: 'thu-cuoi/magmasaur-vip.png', h: 137, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.59, buiX: -0.35, dauK: 0.64 },
+    { id: 'venom-megalania-vip', ten: 'Megalania độc VIP', toc: 0.50, file: 'thu-cuoi/venom-megalania-vip.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.81, buiX: -0.34, dauK: 0.60 },
+    { id: 'manticore-vip', ten: 'Manticore VIP', toc: 0.50, file: 'thu-cuoi/manticore-vip.jpg', h: 168, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 38, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.45, dauK: 0.57 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -2957,21 +2965,22 @@
   }
   // Chấm điểm ngồi: tròn xanh lá sáng (G cao, R và B thấp) vẽ sẵn trên yên. Quét từng ô, lấy tâm cụm xanh lớn nhất làm Seat Anchor,
   // rồi xoá (alpha 0) toàn bộ pixel xanh + viền JPG + lõi trắng bên trong chấm để không lộ trên yên khi vào game.
-  const GREEN_G = 230, GREEN_D = 50;                          // cụm chặt (chọn tâm): G >= 170, G hơn R và B >= 50
-  const GREEN_D2 = 20, GREEN_MIN = 12;                        // cụm lỏng (để xoá viền): G hơn R,B >= 20; cụm nhỏ hơn GREEN_MIN px thì không tính là điểm ngồi
+  const RING_RGB = [135, 244, 117], RING_DIST2 = 42 * 42, RING_NEAR = 3;   // vòng yên có màu RẤT ĐỒNG NHẤT ~ (135,244,117): nhận theo khoảng cách màu, KHÔNG theo "mọi màu xanh lá" (thú xanh lá/chanh/ngọc bị xoá nhầm)
+  const GREEN_D2 = 20, GREEN_MIN = 12;                        // viền mờ quanh vòng: G hơn R,B >= 20 và nằm trong RING_NEAR px quanh điểm màu vòng; cụm nhỏ hơn GREEN_MIN px thì không tính là điểm ngồi
   function findSeatAnchors(canvas, x0, y0, x1, y1) {          // trả [ax, ay] theo toạ độ ảnh, hoặc null nếu ô không có chấm
     const g = canvas.getContext('2d', { willReadFrequently: true }), W = canvas.width, w = x1 - x0, h = y1 - y0;
     const id = g.getImageData(x0, y0, w, h), p = id.data, N = w * h;
-    const loose0 = i => p[i * 4 + 3] > 0 && p[i * 4 + 1] - p[i * 4] >= GREEN_D2 && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D2;
-    const strict = i => loose0(i) && p[i * 4 + 1] >= GREEN_G && p[i * 4 + 1] - p[i * 4] >= GREEN_D && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D;
-    const near = new Uint8Array(N);                                                    // vùng xanh lỏng chỉ lan trong 4 px quanh vòng thật, để thân thú màu xanh lá (trike) không bị coi là vòng và xoá
-    for (let i = 0; i < N; i++) if (strict(i)) { const x = i % w, y = (i / w) | 0; for (let yy = Math.max(0, y - 4); yy <= Math.min(h - 1, y + 4); yy++) for (let xx = Math.max(0, x - 4); xx <= Math.min(w - 1, x + 4); xx++) near[yy * w + xx] = 1; }
-    const loose = i => loose0(i) && near[i];
+    const S = new Uint8Array(N), tmp = new Uint8Array(N), near = new Uint8Array(N);
+    for (let i = 0; i < N; i++) { const a = i * 4; if (p[a + 3] > 0 && (p[a] - RING_RGB[0]) ** 2 + (p[a + 1] - RING_RGB[1]) ** 2 + (p[a + 2] - RING_RGB[2]) ** 2 <= RING_DIST2) S[i] = 1; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (S[y * w + x]) for (let xx = Math.max(0, x - RING_NEAR); xx <= Math.min(w - 1, x + RING_NEAR); xx++) tmp[y * w + xx] = 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (tmp[y * w + x]) for (let yy = Math.max(0, y - RING_NEAR); yy <= Math.min(h - 1, y + RING_NEAR); yy++) near[yy * w + x] = 1;
+    const strict = i => S[i] === 1;
+    const loose = i => p[i * 4 + 3] > 0 && near[i] === 1 && p[i * 4 + 1] - p[i * 4] >= GREEN_D2 && p[i * 4 + 1] - p[i * 4 + 2] >= GREEN_D2;
     const seen = new Uint8Array(N), q = new Int32Array(N); let best = null;
     const comps = [];
     for (let s0 = 0; s0 < N; s0++) {
       if (seen[s0] || !loose(s0)) continue;
-      let head = 0, tail = 0, sx = 0, sy = 0, sn = 0, mnx = w, mxx = 0, mny = h, mxy = 0; q[tail++] = s0; seen[s0] = 1;
+      let head = 0, tail = 0, sn = 0, mnx = w, mxx = 0, mny = h, mxy = 0; q[tail++] = s0; seen[s0] = 1;
       while (head < tail) {
         const i = q[head++], x = i % w, y = (i / w) | 0;
         if (strict(i)) { sn++; mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
@@ -2981,8 +2990,8 @@
       const c = { idx: Array.from(q.subarray(0, tail)), n: sn, cx: (mnx + mxx) / 2, cy: (mny + mxy) / 2, r: Math.max(mxx - mnx, mxy - mny) / 2 };
       comps.push(c); if (c.n >= GREEN_MIN && (!best || c.n > best.n)) best = c;
     }
-    if (!comps.length) return null;
-    for (const c of comps) for (const i of c.idx) p[i * 4 + 3] = 0;                  // xoá mọi cụm xanh (cả đốm lạc)
+    if (!best) return null;                                                           // không có vòng: KHÔNG đụng vào ảnh
+    for (const c of comps) if (c.n >= Math.max(GREEN_MIN, best.n * 0.3)) for (const i of c.idx) p[i * 4 + 3] = 0;   // xoá vòng (cả mảnh vòng bị đứt); đốm xanh nhỏ khác của thân thú được giữ
     if (best) {                                                                       // lõi trắng/viền sáng bên trong và quanh chấm: xoá trong đĩa bán kính r + 2
       const R = best.r + 2.5;
       for (let y = Math.max(0, Math.floor(best.cy - R)); y <= Math.min(h - 1, Math.ceil(best.cy + R)); y++)
