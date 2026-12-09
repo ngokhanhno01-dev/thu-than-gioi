@@ -2805,13 +2805,14 @@
       giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
       mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
       choang: { x: W - 316, y: 36, r: 24, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
-      cuoi: { x: W - 372, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' } };   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
+      cuoi: { x: W - 372, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' },
+      thu: { x: W - 428, y: 36, r: 24, t: 'Gọi thú' } };   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') pressAttack(); else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -3332,6 +3333,7 @@
     for (const e of lvfx) dyn.push({ z: e.k === 'cr' ? -1e9 : e.k === 'bb' ? e.y : 1e9 - 3, f: () => drawLvfx(e) });   // núi lửa: vết nứt nằm dưới mọi vật, bong bóng xếp theo y, tàn lửa + khói vẽ trên mọi vật
     for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
+    if (window.THU) THU.dyn(dyn, left, top, right, bottom);   // thú vùng (thu.js): xếp theo y cùng người chơi và vật tĩnh
     dyn.sort((a, b) => a.z - b.z);
     let di = 0;
     for (const o of objs) {
@@ -3401,10 +3403,11 @@
   }
 
   // ===== Vòng lặp =====
+  window.GAME = { ctx, pl, cam, blocked, TILE, mid };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    fxT = now / 1000; updatePlayer(dt); updateRig(dt); updateDust(dt); updateFx(dt);
+    fxT = now / 1000; updatePlayer(dt); updateRig(dt); updateDust(dt); updateFx(dt); if (window.THU) THU.update(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
@@ -3501,7 +3504,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setMount, mounts: MOUNTS, mountSheet, bakeMount, prints };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setMount, mounts: MOUNTS, mountSheet, bakeMount, prints, spawnBeast: (id, x, y, face) => THU.spawn(id, x, y, face), get beasts() { return THU.beasts; }, killAll: () => THU.killAll() };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });

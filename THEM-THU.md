@@ -161,7 +161,7 @@ Dùng 3 thú Đồng Cỏ (Nai Sừng Xanh, Cừu Bông, Slime Lá Xanh) làm co
 |---|---|
 | A. Thú cưỡi (Ngựa thường) | ĐÃ LÀM, CHỜ NGƯỜI DÙNG DUYỆT TRONG GAME |
 | B0.1 Ảnh 3 thú Đồng Cỏ + hằng số (`thu.js`) | ĐÃ LÀM 09/12/2026, CHỜ NGƯỜI DÙNG DUYỆT hình. `assets/thu-game/dong-co/` (naisungxanh 228 KB, cuubong 183 KB, slime 176 KB, tổng 587 KB), `GROUPS` trong `tools/xu_ly_thu.py` (hàng: chay/danh/kynang/vfx), `thu.js` (hằng số + bảng loài, nạp sau `game.js`, chưa logic). Đã xoá file rác `Hh`. Lỗi nhỏ còn lại: vài vạch dọc mảnh ở mép khung hàng VFX (slime, cừu) và VFX kỹ năng nai khung 3 bị cắt phẳng ở mép phải (do hiệu ứng dính sang khung bên) |
-| B0.2 Gọi 1 con thú đứng yên + nút Gọi thú | CHƯA LÀM |
+| B0.2 Gọi 1 con thú đứng yên + nút Gọi thú | ĐÃ LÀM 09/12/2026, CHƯA TEST (đang test Playwright). `thu.js`: danh sách thú `THU.beasts`, nạp ảnh lười theo loài (ImageBitmap), vẽ hàng chạy khung 1 theo neo chân + bóng, xếp theo y qua `THU.dyn` trong `render()`; `THU.goi()` gọi con kế tiếp của vùng trước mặt người (thử chỗ khác nếu bị chặn). `game.js` chỉ thêm điểm móc: `window.GAME`, `THU.update` trong `loop`, `THU.dyn` trong `render`, nút `thu` ('Gọi thú', hàng nút thử trên cùng, bên trái nút Cưỡi) + phím B, và `__g.spawnBeast/beasts/killAll` (khi `?dbg`). Cỡ thú là số TẠM: `cao` trong `LOAI` (`thu.js`): nai 100, cừu 72, slime 50 (người chơi ~60-70 px) |
 | B0.3 Hành vi đi lại | CHƯA LÀM |
 | B0.4 Vùng đỏ báo hiệu + đòn thường + kỹ năng VFX | CHƯA LÀM |
 | B0.5 Người chơi đánh thú | CHƯA LÀM |
