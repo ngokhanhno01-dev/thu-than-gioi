@@ -91,5 +91,13 @@
  "void-rift-wolf-beast-sieuvip": {
   "sc": 0.822,
   "offsetX": -0.03
+ },
+ "lan-su-tet-event": {
+  "sc": 0.822,
+  "offsetX": -0.03
+ },
+ "tuan-loc-giangsinh-event": {
+  "sc": 0.822,
+  "offsetX": -0.03
  }
 }

@@ -15,6 +15,7 @@ THR = int(sys.argv[3]) if len(sys.argv) > 3 else 25      # ngưỡng 'có mực'
 DIL = int(sys.argv[4]) if len(sys.argv) > 4 else 3       # số lượt nối lỏng các hình rời (thấp hơn = ít dính khung bên cạnh)
 VPAD = int(sys.argv[5]) if len(sys.argv) > 5 else 0      # >0: gán hình theo cả HÀNG (hiệu ứng hàng trên tràn xuống hàng dưới), ô mới cao thêm VPAD px mỗi phía
 BIG = int(sys.argv[6]) if len(sys.argv) > 6 else 0        # >0: hình rời nhỏ hơn BIG px đi theo khung của hình LỚN gần nhất (mảnh vỡ của vòng xoáy không bị gán nhầm sang khung/hàng bên cạnh)
+LOW = int(sys.argv[7]) if len(sys.argv) > 7 else 0         # >0: THR chỉ dùng để chọn lõi/khung; điểm mờ hơn (> LOW) được gán về khung của lõi GẦN NHẤT (tách được hiệu ứng mờ dính nhau mà không mất phần mờ)
 COT = HANG = 4
 src = np.array(Image.open(path).convert('RGB')); H, W, _ = src.shape
 cw, ch = W / COT, H / HANG
@@ -43,12 +44,17 @@ if BIG:
             if not len(ys_i): continue
             k = np.argmin(dist[ys_i, xs_i]); j = lab[iy[ys_i[k], xs_i[k]], ix[ys_i[k], xs_i[k]]]
             if dist[ys_i[k], xs_i[k]] <= 220: col_of[i] = col_of[j]; row_of[i] = row_of[j]
+labf = lab
+if LOW:
+    low = (255 - src.min(axis=2)) > LOW
+    dist2, (iy2, ix2) = ndi.distance_transform_edt(lab == 0, return_indices=True)
+    labf = np.where(low & (dist2 <= 220), lab[iy2, ix2], 0)
 x0_new = np.cumsum([0] + [w + 2 * PAD for w in widths])
 moved = 0
 for c in range(COT):
     for r in range(HANG if VPAD else 1):
-        sel = (col_of[lab] == c) & (lab > 0)
-        if VPAD: sel &= (row_of[lab] == r)
+        sel = (col_of[labf] == c) & (labf > 0)
+        if VPAD: sel &= (row_of[labf] == r)
         ys, xx = np.nonzero(sel)
         nx = xx - xs[c] + PAD + x0_new[c]
         ny = (ys - ys_[r] + VPAD + r * 2 * VPAD + ys_[r]) if VPAD else ys

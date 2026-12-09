@@ -2905,7 +2905,7 @@
 
   const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
 
-  // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
+  // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore, SIÊU VIP hư không (5 con), Sự kiện: Lân sư Tết, Tuần lộc Giáng sinh (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
@@ -2932,6 +2932,8 @@
     { id: 'void-devourer-wyrm-beast-sieuvip', ten: 'Wyrm nuốt chửng hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-devourer-wyrm-beast-sieuvip.png', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.36, dauK: 0.71 },
     { id: 'void-ocular-behemoth-sieuvip', ten: 'Behemoth nhãn cầu hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-ocular-behemoth-sieuvip.png', h: 161, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.34, dauK: 0.73 },
     { id: 'void-rift-wolf-beast-sieuvip', ten: 'Sói khe nứt hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-rift-wolf-beast-sieuvip.png', h: 139, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.63, buiX: -0.36, dauK: 0.77 },
+    { id: 'lan-su-tet-event', ten: 'Lân sư Tết (Sự kiện)', toc: 0.50, file: 'thu-cuoi/lan-su-tet-event.png', h: 167, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.49, dauK: 0.63 },
+    { id: 'tuan-loc-giangsinh-event', ten: 'Tuần lộc Giáng sinh (Sự kiện)', toc: 0.50, file: 'thu-cuoi/tuan-loc-giangsinh-event.png', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.42, dauK: 0.56 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
