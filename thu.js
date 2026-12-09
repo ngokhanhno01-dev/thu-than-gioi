@@ -7,7 +7,7 @@
    B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì chỉ con bị đánh đuổi (đã bỏ kéo đàn 10/12/2026).
           Đòn Đánh của người mới chỉ CHỌC GIẬN thú (chưa trừ máu: để B0.5).
    B0.4c: đòn có chuyển động (Slime nhảy đập tại chỗ người đứng, Nai lao theo dải, Cừu húc ngắn) + sprite theo pha chuẩn/ra/kết + co giãn/độ cao/VFX điểm đáp.
-   B0.5: người đánh trúng thú (quạt HIT_R) -> trừ NGUOI_DAME_TEST, nháy đỏ + ngả về sau như người bị thương, đẩy lùi nhẹ, số "-10" bay lên, thanh máu nhỏ trên đầu (tự ẩn sau vài giây).
+   B0.5: người đánh trúng thú (quạt HIT_R) -> trừ NGUOI_DAME_TEST, nháy trắng, đẩy lùi nhẹ, số "-10" bay lên, thanh máu nhỏ trên đầu (tự ẩn sau vài giây).
          Thú đang về nhà (bỏ cuộc) thì KHÔNG nhận sát thương (hiện chữ "Miễn"), về tới nhà hồi đầy máu. Hết máu: chưa chết (B0.6), máu dừng ở 0.
    Các bước sau (B0.6) thêm chết/hồi sinh vào file này.
    game.js chỉ có vài điểm móc: window.GAME (ctx, pl, cam, blocked...), THU.update(dt) trong loop, THU.dyn(...) trong render, nút `thu` + phím B. */
@@ -64,8 +64,7 @@
   const NGUOI_NUA_GOC = Math.PI / 3;  // nửa góc quạt đòn Đánh của người chơi
 
   // ---- THAM SỐ B0.5 (người đánh thú; số đề xuất, chỉnh khi test) ----
-  const BI_THUONG_S = 0.3;         // trúng đòn: nháy đỏ + ngả người về sau, GIỐNG người chơi bị thương (HURT_T 0,3 s, cùng công thức nháy trong nhanvat.js)
-  const NGA_GOC = 0.22;            // góc ngả về sau tối đa (rad) lúc bị thương
+  const NHAY_TRANG_S = 0.14;       // nháy trắng khi trúng đòn (giây)
   const DAY_LUI = 16;              // đẩy lùi nhẹ (px), không đẩy khi thú đang lao/nhảy
   const DAY_LUI_S = 0.12;          // thời gian đẩy lùi (giây)
   const SO_BAY_S = 0.8;            // số "-10" bay lên rồi mờ (giây)
@@ -238,7 +237,7 @@
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }
     b.hp = Math.max(0, b.hp - NGUOI_DAME_TEST);
-    b.fl = BI_THUONG_S; b.hpT = THANH_MAU_S;
+    b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
     bay(b.x, dau, '-' + NGUOI_DAME_TEST, '#ffffff');
     const moving = b.st === 'ra' && b.dong;                               // đang lao/nhảy: không đẩy lùi (giữ đường đòn)
     if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
@@ -498,11 +497,13 @@
     const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới
     ctx.save(); ctx.translate(b.x, b.y - b.zH);                   // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
-    if (b.fl > 0) {                   // B0.5 bị thương (giống người chơi): ngả về sau (xoay quanh chân, hướng ra xa người đánh) + nháy đỏ
-      const q = 1 - b.fl / BI_THUONG_S, lv = q < 0.9 ? 0.75 * (1 - q * 0.85) : 0;
-      ctx.rotate((b.kbx >= 0 ? 1 : -1) * (b.face < 0 ? -1 : 1) * NGA_GOC * Math.sin(q * Math.PI));
-      veDo(ctx, s.img, f, k, lv);
-    } else ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
+    ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
+    if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
+      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
     const vfxCuoi = L.kn && L.kn.vfxCuoi;
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
@@ -523,16 +524,6 @@
         ctx.restore();
       }
     }
-  }
-
-  const tc = document.createElement('canvas'), tg = tc.getContext('2d');   // 1 canvas tạm dùng chung để nhuộm đỏ khung đang vẽ
-  function veDo(ctx, img, f, k, lv) {  // vẽ khung f phủ đỏ mức lv (source-atop: chỉ nhuộm phần thân, không nhuộm nền trong suốt)
-    const w = f[2], h = f[3];
-    if (tc.width < w || tc.height < h) { tc.width = Math.max(tc.width, w); tc.height = Math.max(tc.height, h); }
-    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h);
-    tg.drawImage(img, f[0], f[1], w, h, 0, 0, w, h);
-    if (lv > 0) { tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(255,40,40,' + lv + ')'; tg.fillRect(0, 0, w, h); }
-    ctx.drawImage(tc, 0, 0, w, h, f[4] * k, f[5] * k, w * k, h * k);
   }
 
   function veMau(b, ctx, L) {          // B0.5: thanh máu nhỏ trên đầu, mờ dần trong 0,5 s cuối
