@@ -39,7 +39,7 @@
   const DUNG_FPS = 8;              // khi dừng giữa bước: chạy nốt về khung đứng (khung 1) với tốc độ này, khỏi bị đơ giữa bước
 
   // ---- THAM SỐ B0.4 (đòn + vùng đỏ báo hiệu) ----
-  const NHIP_DANH = 2.0;           // ~2 giây một đòn thường TÍNH CẢ báo hiệu + ra đòn (thời gian chờ = NHIP_DANH - báo hiệu - ra đòn), cộng ngẫu nhiên 0-0,4 s
+  const NHIP_DANH = 3.4;           // ~3,4 giây một đòn thường (10/12/2026 tăng từ 2,0: thú dày quá, người yếu không có cửa ra đòn; chỉnh khi test) TÍNH CẢ báo hiệu + ra đòn (thời gian chờ = NHIP_DANH - báo hiệu - ra đòn), cộng ngẫu nhiên 0-0,4 s
   const DANH_GIAY = 0.5;           // thời gian chạy hết 6 khung hàng đánh thường (giây)
   const KN_GIAY = 0.7;             // thời gian chạy hết 6 khung hàng kỹ năng + VFX (giây)
   const PL_R = 8;                  // bán kính chân người chơi khi kiểm "đứng trong vùng" (px)

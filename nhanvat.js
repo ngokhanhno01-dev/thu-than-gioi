@@ -15,7 +15,7 @@
   // ===== THAM SỐ TINH CHỈNH =====
   const CFG = {
     fps: 24,               // tốc độ khung của chu kỳ Di chuyển (24 khung = 1 giây)
-    danhGiay: 1.0,         // thời gian 1 đòn đánh (giây) cho đủ 24 khung
+    danhGiay: 0.6,         // thời gian 1 đòn đánh TAY KHÔNG (giây) cho đủ 24 khung; 10/12/2026 giảm 1.0 -> 0.6 (tay không đầu game, dame bé; mỗi vũ khí sau này có nhịp riêng qua inp.atkT)
     kiem: false,           // cầm kiếm (gắn ở bàn tay)
     netNach: true,         // nét đen ngăn tay / chân với thân (giống ảnh ghép mẫu); false = chỉ viền ngoài, tay tách bằng màu bóng
     coHat: 2.1,            // 1 pixel nhân vật = bao nhiêu px thế giới trong game (ở pxu 0,30)
