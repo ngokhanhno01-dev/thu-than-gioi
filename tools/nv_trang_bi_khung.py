@@ -508,7 +508,7 @@ def do_mu(mu):
 # mũ 3 bộ mới: ảnh mũ nhìn nghiêng, có LỖ MẶT trong suốt (tools/nv_bo_moi.py ghi mu-lo.json = [tâm x lỗ, tâm y lỗ, rộng mũ, rộng lỗ] px).
 # Đặt sao cho TÂM LỖ trùng điểm giữa 2 mắt; rong = bề rộng mũ trên màn (hạt); dx, dy = dịch thêm (hạt); cua = nửa rộng, nửa cao cửa sổ mắt (hạt)
 MU_LO = json.load(open(MOI + 'mu-lo.json')) if os.path.exists(MOI + 'mu-lo.json') else {}
-MU_MOI = dict(lansu=dict(rong=21, dx=0, dy=0.2, cua=(5.3, 2.4)), tuanloc=dict(rong=22, dx=0, dy=0.2, cua=(5.3, 2.4)), void=dict(rong=27, dx=0, dy=0.2, cua=(5.3, 2.4)))
+MU_MOI = dict(void=dict(rong=27, dx=0, dy=0.2, cua=(5.3, 2.4)))      # chỉ Void (mũ nhìn nghiêng, đục lỗ); Tuần Lộc + Lân Sư dùng mũ nhìn thẳng, đặt như 10 mũ cũ (do_mu)
 
 def ve_mu_moi(than, d, mu):
     ten = d['bo']

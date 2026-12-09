@@ -68,6 +68,24 @@ def do_lo(lo, mu):
     ym, xm = np.nonzero(mu[..., 3] > 128)
     return [round(float(xs.mean()), 1), round(float(ys.mean()), 1), int(xm.max() - xm.min() + 1), round(rong_lo, 1)]
 
+MU_BANG = ['tuanloc', 'lansu']      # 2 bộ có bảng 10 mũ nhìn thẳng (nền xám) riêng: <tên>-mu-goc.png, lấy mũ ĐẦU TIÊN (trên-trái)
+
+def mu_thang(ten):
+    """mũ nhìn thẳng (vòm, mặt hở ở dưới) như 10 mũ cũ: nền xám NỐI mép -> trong suốt, giữ mũ trên-trái"""
+    a = np.array(Image.open(D + ten + '-mu-goc.png').convert('RGB'), int)
+    nen = np.abs(a - a[3, 3]).max(2) < 20
+    lab, _ = ndimage.label(nen)
+    vat = ndimage.binary_opening(~(lab == lab[3, 3]), iterations=1)
+    lab, n = ndimage.label(ndimage.binary_dilation(vat, iterations=3))
+    co = ndimage.sum(vat, lab, range(1, n + 1))
+    obj = ndimage.find_objects(lab)
+    chon = sorted(np.argsort(co)[::-1][:10], key=lambda i: (obj[i][0].start > 450, obj[i][1].start))[0]
+    sl = obj[chon]
+    al = vat[sl] & (lab[sl] == chon + 1)
+    rgba = np.dstack([a[sl].astype(np.uint8), (al * 255).astype(np.uint8)])
+    ys, xs = np.nonzero(al)
+    return rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
 def main():
     xem = sys.argv[1] if len(sys.argv) > 1 else None
     if xem:
@@ -76,15 +94,18 @@ def main():
     for ten in TEN:
         a = np.array(Image.open(D + ten + '-goc.png').convert('RGB'), int)
         mu, ao, quan, choang = bon_mon(a, tach_nen(a))
-        mu, lo = duc_lo(ten, mu)
-        so[ten] = do_lo(lo, mu)
+        if ten in MU_BANG:
+            mu = mu_thang(ten)
+        else:
+            mu, lo = duc_lo(ten, mu)
+            so[ten] = do_lo(lo, mu)
         for loai, m in (('mu', mu), ('ao', ao), ('quan', quan), ('choang', choang)):
             Image.fromarray(m).save(D + '%s-%s.png' % (ten, loai))
             if xem:
                 nen = Image.new('RGBA', (m.shape[1], m.shape[0]), (59, 116, 72, 255))
                 nen.alpha_composite(Image.fromarray(m))
                 nen.save('%s/%s-%s.png' % (xem, ten, loai))
-        print(ten, 'mũ', mu.shape[:2], 'lỗ', so[ten])
+        print(ten, 'mũ', mu.shape[:2], 'lỗ', so.get(ten))
     json.dump(so, open(D + 'mu-lo.json', 'w'))
     # áo choàng -> assets/trang-bi/choang-<tên>.webp (như tools/nv_ao_choang.py) + dòng CHOANG_NEO dán vào nhanvat.js
     neo = {}
