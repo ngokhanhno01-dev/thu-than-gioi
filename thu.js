@@ -239,7 +239,7 @@
     b.hp = Math.max(0, b.hp - NGUOI_DAME_TEST);
     b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
     bay(b.x, dau, '-' + NGUOI_DAME_TEST, '#ffffff');
-    const moving = b.st === 'ra' && b.dong;                               // đang lao/nhảy: không đẩy lùi (giữ đường đòn)
+    const moving = b.st === 'bao' || b.st === 'ra';                     // đang báo hiệu / ra đòn: không đẩy lùi (giữ đúng vùng đỏ đã khóa + đường lao/nhảy)
     if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
     biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
   }
