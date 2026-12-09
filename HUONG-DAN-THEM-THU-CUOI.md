@@ -5,6 +5,15 @@ Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token tron
 
 **Hiện trong game có 10 thú cưỡi kiểu mới: ngựa, báo, hổ răng kiếm, sói, heo rừng, gấu khổng lồ, tê giác (rhino), trike, lạc đà, hươu sừng tấm (thêm hàng loạt 09/12/2026 bằng script tự đo, thông số là ước lượng chờ người dùng chỉnh). Các thú cũ (báo đốm tiền sử, hổ/voi/sói tuyết cũ) đã gỡ, còn trong git.** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
 
+
+> ## ⚡ QUY TRÌNH MỚI (09/12/2026): ẢNH THÚ CƯỠI ĐƯỢC XỬ LÝ SẴN (BAKE) - hết đơ khi bấm Cưỡi / đổi thú
+> Trước đây game nạp ảnh gốc rồi quét từng điểm ảnh (tách nền, viền, xoá chấm yên) trên luồng chính => đơ 0,3-1 giây mỗi lần đổi thú (điện thoại còn lâu hơn). Giờ:
+> - **Ảnh gốc** (sheet nền trắng + chấm xanh, kể cả bản đã `chia_khung`) để ở **`assets/thu-cuoi-goc/<id>.png|jpg`**. Game KHÔNG nạp thư mục này.
+> - Chạy **`python3 tools/bake_thu_cuoi.py --q=90 <id> [<id>...]`** (bỏ `<id>` = làm cả 25 thú; mỗi lô tối đa ~12 thú vì lệnh bash chỉ sống 300 giây). Tool chạy ĐÚNG pipeline của game (`gridSheet`) trong Chromium rồi ghi **`assets/thu-cuoi/<id>.webp`** (nền trong suốt, lossy q90, ~0,3-0,5 MB) + **`<id>.json`** (meta: hn, bw, rows, seat). Game chỉ nạp 2 file này. Bỏ `--q` = lossless (~1 MB/thú, giống hệt từng điểm).
+> - **PHẢI chạy lại bake** khi: thêm thú mới, đổi ảnh gốc, đổi khai báo `MOUNTS` (`grid`, `soloEdge`, `haloMin`, `puffMax`, `domMin`) hoặc đổi hằng `MOUNT_OUTLINE_*` / `MOUNT_HALO_*` / `MOUNT_RIM_*` / `WHITE_*` / `RING_*` trong `game.js`. Quên bake thì game báo lỗi console "Thiếu <id>.json".
+> - `file:` trong `MOUNTS` giờ trỏ tới `thu-cuoi/<id>.webp` (bản đã bake). Các bước 1-5 bên dưới vẫn đúng, chỉ đổi: ảnh người dùng gửi chép vào `assets/thu-cuoi-goc/` (không phải `assets/thu-cuoi/`), `do_thu_cuoi.py` / `chia_khung*.py` chạy trên ảnh ở `thu-cuoi-goc/`, rồi **thêm bước bake** trước khi test.
+> - Bộ nhớ: game giữ tối đa 3 sheet (`MOUNT_CACHE_MAX`), nạp trước thú kế tiếp (phím M) và thú đầu tiên lúc rảnh.
+
 ## 1. Ảnh đầu vào (kiểu mới)
 Sprite sheet nền trắng, vuông ~1254x1254 (PNG), **4 cột x 4 hàng**, thú quay mặt sang phải:
 1. Hàng 1 `dung`: đứng/idle (4 khung; có thể có hiệu ứng nhỏ như dấu `!`, vạch rung).

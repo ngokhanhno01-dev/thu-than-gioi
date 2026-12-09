@@ -2909,31 +2909,31 @@
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
   const MOUNT_STEP_PX = 28;                                   // mỗi khung chạy của thú ứng 28 px đã đi
   const MOUNTS = [
-    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.png', h: 141, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.64, buiX: -0.41, dauK: 0.63 },
-    { id: 'bao-thuong', ten: 'Báo thường', toc: 0.50, file: 'thu-cuoi/bao-thuong.png', h: 113, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.41, dauK: 0.66 },
-    { id: 'ho-rang-kiem-thuong', ten: 'Hổ răng kiếm thường', toc: 0.50, file: 'thu-cuoi/ho-rang-kiem-thuong.png', h: 142, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.62, buiX: -0.45, dauK: 0.76 },
-    { id: 'soi-thuong', ten: 'Sói thường', toc: 0.50, file: 'thu-cuoi/soi-thuong.png', h: 132, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.40, dauK: 0.80 },
-    { id: 'heo-rung-thuong', ten: 'Heo rừng thường', toc: 0.50, file: 'thu-cuoi/heo-rung-thuong.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.43, dauK: 0.76 },
-    { id: 'gau-khong-lo-thuong', ten: 'Gấu khổng lồ thường', toc: 0.50, file: 'thu-cuoi/gau-khong-lo-thuong.png', h: 135, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.46, dauK: 0.80 },
-    { id: 'rhino-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/rhino-thuong.png', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.46, dauK: 0.72 },
-    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.png', h: 145, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.65 },
-    { id: 'lac-da-thuong', ten: 'Lạc đà thường', toc: 0.50, file: 'thu-cuoi/lac-da-thuong.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.29, dauK: 0.48 },
-    { id: 'huu-sung-tam-thuong', ten: 'Hươu sừng tấm thường', toc: 0.50, file: 'thu-cuoi/huu-sung-tam-thuong.png', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.42, dauK: 0.71 },
-    { id: 'magma-lion-vip', ten: 'Sư tử dung nham VIP', toc: 0.50, file: 'thu-cuoi/magma-lion-vip.jpg', h: 151, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.61 },
-    { id: 'bao-tuyet-bang-gia-vip', ten: 'Báo tuyết băng giá VIP', toc: 0.50, file: 'thu-cuoi/bao-tuyet-bang-gia-vip.png', h: 136, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.32, dauK: 0.68 },
-    { id: 'ky-lan-sam-set-vip', ten: 'Kỳ lân sấm sét VIP', toc: 0.50, file: 'thu-cuoi/ky-lan-sam-set-vip.png', h: 166, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.47, dauK: 0.66 },
-    { id: 'ho-bao-to-vip', ten: 'Hổ bão tố VIP', toc: 0.50, file: 'thu-cuoi/ho-bao-to-vip.png', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.34, dauK: 0.55 },
-    { id: 'soi-lua-dia-nguc-vip', ten: 'Sói lửa địa ngục VIP', toc: 0.50, file: 'thu-cuoi/soi-lua-dia-nguc-vip.png', h: 158, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.33, dauK: 0.63 },
-    { id: 'magmasaur-vip', ten: 'Magmasaur VIP', toc: 0.50, file: 'thu-cuoi/magmasaur-vip.png', h: 137, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.59, buiX: -0.35, dauK: 0.64 },
-    { id: 'venom-megalania-vip', ten: 'Megalania độc VIP', toc: 0.50, file: 'thu-cuoi/venom-megalania-vip.png', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.81, buiX: -0.34, dauK: 0.60 },
-    { id: 'manticore-vip', ten: 'Manticore VIP', toc: 0.50, file: 'thu-cuoi/manticore-vip.jpg', h: 168, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.45, dauK: 0.57 },
-    { id: 'void-cosmic-dragon-sieuvip', ten: 'Rồng vũ trụ hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-cosmic-dragon-sieuvip.png', h: 181, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.34, dauK: 0.66 },
-    { id: 'void-abyssal-griffin-sieuvip', ten: 'Griffin vực thẳm hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-abyssal-griffin-sieuvip.png', h: 154, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.59, buiX: -0.36, dauK: 0.63 },
-    { id: 'void-devourer-wyrm-beast-sieuvip', ten: 'Wyrm nuốt chửng hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-devourer-wyrm-beast-sieuvip.png', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.36, dauK: 0.71 },
-    { id: 'void-ocular-behemoth-sieuvip', ten: 'Behemoth nhãn cầu hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-ocular-behemoth-sieuvip.png', h: 161, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.34, dauK: 0.73 },
-    { id: 'void-rift-wolf-beast-sieuvip', ten: 'Sói khe nứt hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-rift-wolf-beast-sieuvip.png', h: 139, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.63, buiX: -0.36, dauK: 0.77 },
-    { id: 'lan-su-tet-event', ten: 'Lân sư Tết (Sự kiện)', toc: 0.50, file: 'thu-cuoi/lan-su-tet-event.png', h: 167, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.49, dauK: 0.63 },
-    { id: 'tuan-loc-giangsinh-event', ten: 'Tuần lộc Giáng sinh (Sự kiện)', toc: 0.50, file: 'thu-cuoi/tuan-loc-giangsinh-event.png', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.42, dauK: 0.56 },
+    { id: 'ngua-thuong', ten: 'Ngựa thường', toc: 0.50, file: 'thu-cuoi/ngua-thuong.webp', h: 141, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.64, buiX: -0.41, dauK: 0.63 },
+    { id: 'bao-thuong', ten: 'Báo thường', toc: 0.50, file: 'thu-cuoi/bao-thuong.webp', h: 113, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.41, dauK: 0.66 },
+    { id: 'ho-rang-kiem-thuong', ten: 'Hổ răng kiếm thường', toc: 0.50, file: 'thu-cuoi/ho-rang-kiem-thuong.webp', h: 142, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.62, buiX: -0.45, dauK: 0.76 },
+    { id: 'soi-thuong', ten: 'Sói thường', toc: 0.50, file: 'thu-cuoi/soi-thuong.webp', h: 132, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.65, buiX: -0.40, dauK: 0.80 },
+    { id: 'heo-rung-thuong', ten: 'Heo rừng thường', toc: 0.50, file: 'thu-cuoi/heo-rung-thuong.webp', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.43, dauK: 0.76 },
+    { id: 'gau-khong-lo-thuong', ten: 'Gấu khổng lồ thường', toc: 0.50, file: 'thu-cuoi/gau-khong-lo-thuong.webp', h: 135, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.67, buiX: -0.46, dauK: 0.80 },
+    { id: 'rhino-thuong', ten: 'Tê giác thường', toc: 0.50, file: 'thu-cuoi/rhino-thuong.webp', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.46, dauK: 0.72 },
+    { id: 'trike-thuong', ten: 'Trike thường', toc: 0.50, file: 'thu-cuoi/trike-thuong.webp', h: 145, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.65 },
+    { id: 'lac-da-thuong', ten: 'Lạc đà thường', toc: 0.50, file: 'thu-cuoi/lac-da-thuong.webp', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.29, dauK: 0.48 },
+    { id: 'huu-sung-tam-thuong', ten: 'Hươu sừng tấm thường', toc: 0.50, file: 'thu-cuoi/huu-sung-tam-thuong.webp', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.42, dauK: 0.71 },
+    { id: 'magma-lion-vip', ten: 'Sư tử dung nham VIP', toc: 0.50, file: 'thu-cuoi/magma-lion-vip.webp', h: 151, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.57, buiX: -0.47, dauK: 0.61 },
+    { id: 'bao-tuyet-bang-gia-vip', ten: 'Báo tuyết băng giá VIP', toc: 0.50, file: 'thu-cuoi/bao-tuyet-bang-gia-vip.webp', h: 136, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.32, dauK: 0.68 },
+    { id: 'ky-lan-sam-set-vip', ten: 'Kỳ lân sấm sét VIP', toc: 0.50, file: 'thu-cuoi/ky-lan-sam-set-vip.webp', h: 166, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.47, dauK: 0.66 },
+    { id: 'ho-bao-to-vip', ten: 'Hổ bão tố VIP', toc: 0.50, file: 'thu-cuoi/ho-bao-to-vip.webp', h: 138, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.34, dauK: 0.55 },
+    { id: 'soi-lua-dia-nguc-vip', ten: 'Sói lửa địa ngục VIP', toc: 0.50, file: 'thu-cuoi/soi-lua-dia-nguc-vip.webp', h: 158, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.33, dauK: 0.63 },
+    { id: 'magmasaur-vip', ten: 'Magmasaur VIP', toc: 0.50, file: 'thu-cuoi/magmasaur-vip.webp', h: 137, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.59, buiX: -0.35, dauK: 0.64 },
+    { id: 'venom-megalania-vip', ten: 'Megalania độc VIP', toc: 0.50, file: 'thu-cuoi/venom-megalania-vip.webp', h: 100, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.81, buiX: -0.34, dauK: 0.60 },
+    { id: 'manticore-vip', ten: 'Manticore VIP', toc: 0.50, file: 'thu-cuoi/manticore-vip.webp', h: 168, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.60, buiX: -0.45, dauK: 0.57 },
+    { id: 'void-cosmic-dragon-sieuvip', ten: 'Rồng vũ trụ hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-cosmic-dragon-sieuvip.webp', h: 181, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.55, buiX: -0.34, dauK: 0.66 },
+    { id: 'void-abyssal-griffin-sieuvip', ten: 'Griffin vực thẳm hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-abyssal-griffin-sieuvip.webp', h: 154, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.59, buiX: -0.36, dauK: 0.63 },
+    { id: 'void-devourer-wyrm-beast-sieuvip', ten: 'Wyrm nuốt chửng hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-devourer-wyrm-beast-sieuvip.webp', h: 124, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.36, dauK: 0.71 },
+    { id: 'void-ocular-behemoth-sieuvip', ten: 'Behemoth nhãn cầu hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-ocular-behemoth-sieuvip.webp', h: 161, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.34, dauK: 0.73 },
+    { id: 'void-rift-wolf-beast-sieuvip', ten: 'Sói khe nứt hư không SIÊU VIP', toc: 0.50, file: 'thu-cuoi/void-rift-wolf-beast-sieuvip.webp', h: 139, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, puffMax: 6000, split: 1, buiK: 0.63, buiX: -0.36, dauK: 0.77 },
+    { id: 'lan-su-tet-event', ten: 'Lân sư Tết (Sự kiện)', toc: 0.50, file: 'thu-cuoi/lan-su-tet-event.webp', h: 167, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, puffMax: 6000, split: 1, buiK: 0.58, buiX: -0.49, dauK: 0.63 },
+    { id: 'tuan-loc-giangsinh-event', ten: 'Tuần lộc Giáng sinh (Sự kiện)', toc: 0.50, file: 'thu-cuoi/tuan-loc-giangsinh-event.webp', h: 155, grid: { cot: 4, hang: ['dung', 'chay', 'bui', 'dau'] }, step: 46, soloEdge: true, haloMin: 235, puffMax: 6000, split: 1, buiK: 0.56, buiX: -0.42, dauK: 0.56 },
   ];
   const MOUNT_BY_ID = Object.fromEntries(MOUNTS.map(m => [m.id, m]));
   const mountCache = new Map();                               // id -> { st: 'load' | 'ok' | 'err', img, meta }
@@ -3109,28 +3109,48 @@
     });
     return { img: canvas, meta: { hn, bw, cw, ch, rows, seat } };
   }
+  // NẠP ẢNH THÚ CƯỠI (đã XỬ LÝ SẴN, hết đơ): mỗi thú có `thu-cuoi/<id>.webp` (nền trong suốt, đã tách nền + viền + xoá chấm yên) và `<id>.json` (meta: hn, bw, rows, seat).
+  // Hai file do `python3 tools/bake_thu_cuoi.py` tạo từ ảnh gốc ở `assets/thu-cuoi-goc/` (chạy đúng gridSheet/keyWhite/outlineCell phía trên). Game KHÔNG quét điểm ảnh lúc chạy nữa.
+  const MOUNT_CACHE_MAX = 3;                                  // giữ tối đa bấy nhiêu sheet trong bộ nhớ (mỗi cái ~13 MB canvas); thú đang cưỡi không bị đẩy ra
+  function mountEvict() {
+    const ready = [...mountCache.entries()].filter(([k, v]) => v.st === 'ok' && k !== pl.mount);
+    ready.sort((a, b) => a[1].t - b[1].t);
+    while (mountCache.size > MOUNT_CACHE_MAX && ready.length) { const [k, v] = ready.shift(); mountCache.delete(k); setTimeout(() => { if (v.img && v.img.close) v.img.close(); }, 3000); }   // dấu chân đang mờ dần vẫn dùng ảnh cũ tối đa ~1,6 giây nên đợi rồi mới giải phóng
+  }
   function mountSheet(id) {                                   // trả bản ghi nạp ảnh của 1 thú; lần đầu gọi thì bắt đầu nạp
     let m = mountCache.get(id);
     if (!m) {
-      m = { st: 'load', img: null, meta: null }; mountCache.set(id, m);
-      const d = MOUNT_BY_ID[id];
-      loadImg(d.file).then(img => gridSheet(img, { ...d.grid, domMin: d.domMin, haloMin: d.haloMin, soloEdge: d.soloEdge, puffMax: d.puffMax }))
-        .then(({ img, meta }) => { m.img = img; m.meta = meta; m.st = 'ok'; })
+      m = { st: 'load', img: null, meta: null, t: 0 }; mountCache.set(id, m);
+      const d = MOUNT_BY_ID[id], base = d.file.replace(/\.webp$/, '');
+      Promise.all([loadImg(d.file), fetch(ASSET + base + '.json').then(r => { if (!r.ok) throw new Error('Thiếu ' + base + '.json (chạy tools/bake_thu_cuoi.py)'); return r.json(); })])
+        .then(async ([img, meta]) => {
+          if (img.decode) await img.decode().catch(() => {});   // giải mã ngoài luồng chính
+          m.img = window.createImageBitmap ? await createImageBitmap(img) : (() => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); return c; })();   // ImageBitmap: không chép điểm ảnh trên luồng chính
+          m.meta = meta; m.st = 'ok'; mountEvict();
+        })
         .catch(e => { m.st = 'err'; console.error(e); });
     }
+    m.t = performance.now();
     return m;
+  }
+  function mountPrefetch(id) { if (id && !mountCache.has(id)) mountSheet(id); }   // nạp trước ở lúc rảnh để bấm Cưỡi / đổi thú không phải chờ
+  async function bakeMount(id, src) {                         // CHỈ cho tools/bake_thu_cuoi.py (?dbg): chạy pipeline xử lý pixel trên ảnh gốc, trả PNG + meta
+    const d = MOUNT_BY_ID[id], img = await loadImg(src);
+    const { img: canvas, meta } = gridSheet(img, { ...d.grid, domMin: d.domMin, haloMin: d.haloMin, soloEdge: d.soloEdge, puffMax: d.puffMax });
+    return { png: canvas.toDataURL('image/png'), meta };
   }
   // ===== CƯỠI: nút Cưỡi / phím M để lên / xuống thú. pl.mount = id thú đang cưỡi hoặc null =====
   // Cỡ người ngồi (sc) và độ lệch ngang (offsetX) ở assets/thu-cuoi/thu-cuoi-chinh.json. Điểm ngồi lấy từ chấm xanh trong ảnh.
   // Thú chỉ có hướng mặt sang phải: nhìn trái thì lật ngang. Đang cưỡi: khoá Đánh / Lăn / Đỡ (nút mờ).
   let SADDLE = {};
   fetch(ASSET + 'thu-cuoi/thu-cuoi-chinh.json').then(r => r.json()).then(j => { SADDLE = j; }).catch(e => console.warn('không nạp được điểm yên', e));
+  setTimeout(() => mountPrefetch(MOUNTS[0].id), 3000);           // nạp trước thú đầu tiên lúc rảnh: lần bấm Cưỡi đầu tiên không bị đơ
   const mountIdx = () => pl.mount ? MOUNTS.findIndex(m => m.id === pl.mount) : -1;
   function setMount(id) {                                     // window.__g.mount('ngua-thuong') cưỡi; mount(null) xuống
     if (id && !MOUNT_BY_ID[id]) { console.warn('không có thú cưỡi', id); return null; }
     if (pl.act === 'death') return null;
     const was = pl.mount; pl.mount = id || null; pl.mountE = pl.mount ? Math.max(0, 0.2 * MOUNT_BY_ID[pl.mount].h - PL_R) : 0; pl.dist = 0; pl.foot = 0;   // A3: nửa rộng thêm cho va chạm
-    if (pl.mount) { mountSheet(pl.mount); if (pl.act === 'roll' || pl.act === 'atk1' || pl.act === 'atk2' || pl.act === 'guard') { pl.act = null; pl.at = 0; } pl.buf = null; }
+    if (pl.mount) { mountSheet(pl.mount); const nx = MOUNTS[(mountIdx() + 1) % MOUNTS.length]; setTimeout(() => mountPrefetch(nx && nx.id), 600); if (pl.act === 'roll' || pl.act === 'atk1' || pl.act === 'atk2' || pl.act === 'guard') { pl.act = null; pl.at = 0; } pl.buf = null; }
     if (!!was !== !!pl.mount) for (let i = -1; i <= 1; i++) puff(pl.x + i * 12, pl.y + 1, 36, 0.38, i * 40, -14);   // bụi lúc lên / xuống
     return pl.mount;
   }
@@ -3180,21 +3200,26 @@
       ctx.restore();
     }
   }
-  const printCentersD = new Map();       // ảnh -> tâm từng khung của hàng 'dau'
+  function sheetPixels(img, x, y, w, h) {   // đọc điểm ảnh 1 vùng nhỏ (img là ImageBitmap hoặc canvas) qua canvas tạm
+    const t = document.createElement('canvas'); t.width = w; t.height = h;
+    const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    return g.getImageData(0, 0, w, h).data;
+  }
+  const printCentersD = new WeakMap();       // ảnh -> tâm từng khung của hàng 'dau'
   function printCenterFull(p, i) {
     let arr = printCentersD.get(p.img); if (!arr) { arr = []; printCentersD.set(p.img, arr); }
     if (arr[i]) return arr[i];
-    const [fx, fy, fw, fh] = p.frs[i], d = p.img.getContext('2d').getImageData(fx, fy, fw, fh).data;
+    const [fx, fy, fw, fh] = p.frs[i], d = sheetPixels(p.img, fx, fy, fw, fh);
     let x0 = fw, x1 = 0, y0 = fh, y1 = 0;
     for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (d[(y * fw + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     return (arr[i] = x1 >= x0 ? [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2] : [fw / 2, fh / 2]);
   }
-  const printCenters = new Map();        // ảnh -> tâm của cụm dấu chân trong vùng cắt (để xoay quanh đúng tâm)
+  const printCenters = new WeakMap();        // ảnh -> tâm của cụm dấu chân trong vùng cắt (để xoay quanh đúng tâm)
   function printCenter(p) {
     let c = printCenters.get(p.img);
     if (c) return c;
     const [fx, fy, fw, fh] = p.fr, cx = Math.round(fw * p.split), top = Math.round(fh * 0.6), w = fw - cx, h = fh - top;
-    const d = p.img.getContext('2d').getImageData(fx + cx, fy + top, w, h).data;
+    const d = sheetPixels(p.img, fx + cx, fy + top, w, h);
     let x0 = w, x1 = 0, y0 = h, y1 = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     c = x1 >= x0 ? [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2] : [w / 2, h / 2];
@@ -3460,7 +3485,7 @@
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       clampCam();
-      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setMount, mounts: MOUNTS, mountSheet, prints };   // chỉ để kiểm thử
+      if (location.search.includes('dbg')) window.__g = { pl, cam, blocked, SOL, objs, keys, spawnAura, startDove, dove, auras, fxSheet, fxGlow, fauna, spawnFauna, startGust, MD_N, TEDAN, trailDist, shoreR, shoreR2, jfx, EYEB, TEDAN2, trailDist2, shoreR3, swWet, POOLS, DOCKS, altar2Blocked, altar1Blocked, altar3Blocked, R8, R9, TEDAN3, OASES, oasisQ, shoreR4, trailDist3, dfx, spawnDesert, DS, TEDAN4, shoreR5, trailDist4, R10, R11, altar4Blocked, snfx, spawnSnow, SN, SNOW_CRY, TEDAN5, shoreR6, trailDist5, R_LAVA, lavaWet, lavaBlocked, R12, LAVA_GLOW, R13, altar5Blocked, lvfx, spawnLava, LV, mount: setMount, mounts: MOUNTS, mountSheet, bakeMount, prints };   // chỉ để kiểm thử
       requestAnimationFrame(loop);
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });

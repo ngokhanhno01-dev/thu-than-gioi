@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Đo thông số cho thú cưỡi mới từ sprite sheet KIỂU MỚI (4 cột x 4 hàng: đứng / chạy / bụi / dấu móng).
-Chạy ở gốc repo:  python3 tools/do_thu_cuoi.py assets/thu-cuoi/<ten>.png [cot] [hang]   (mặc định 4 x 4)
+Chạy ở gốc repo:  python3 tools/do_thu_cuoi.py assets/thu-cuoi-goc/<ten>.png [cot] [hang]   (mặc định 4 x 4)
 In ra: khổ ảnh, h gợi ý (giữ cùng bề ngang thế giới với ngựa mới), khung nào có chấm xanh yên,
 và các khung hàng đứng/chạy có hình TRÀN qua biên cột (khói, đuôi...) kèm biên `edges` gợi ý.
 Số đo chỉ là gợi ý, luôn xem ảnh bằng mắt."""
