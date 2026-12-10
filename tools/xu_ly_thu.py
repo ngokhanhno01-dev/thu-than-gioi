@@ -24,11 +24,23 @@ OUT = 'assets/thu-game'
 
 # ---- Khai báo nhóm thú: GROUPS[tên nhóm] = (thư mục ảnh gốc, {id: (file gốc, [(tên hàng, 1 nếu là hàng VFX)])}). Chưa có nhóm nào. ----
 _HANG = [('chay', 0), ('danh', 0), ('kynang', 0), ('vfx', 1)]      # thú vùng thường (_4x6): chạy / đánh thường / dùng kỹ năng / VFX kỹ năng
+_HANG_BOSS = [('chay', 0), ('danh', 0), ('danhnang', 0), ('kynang', 0), ('vfx', 1)]   # BOSS (_5x6): di chuyển / đòn thường nhẹ / đòn thường nặng / kỹ năng / VFX kỹ năng
 GROUPS = {
     'dong-co': ('assets/thu-vung/dong-co', {
         'naisungxanh': ('naisungxanh.png', _HANG),
         'cuubong': ('cuubong.png', _HANG),
         'slime': ('slime.png', _HANG),
+    }),
+    # Rừng Rậm 1a (10/12/2026): 4 loài thường (4 hàng) + 4 boss (5 hàng: di chuyển / đòn nhẹ / đòn nặng / kỹ năng / VFX kỹ năng)
+    'rung-ram': ('assets/thu-vung/rung-ram', {
+        'raptor': ('raptor.png', _HANG),
+        'heorung': ('heorung.png', _HANG),
+        'soixam': ('soixam.png', _HANG),
+        'baoden': ('baoden.png', _HANG),
+        'boss-tinhlinhcothu': ('boss-tinhlinhcothu.png', _HANG_BOSS),
+        'boss-mangxa': ('boss-mangxa.png', _HANG_BOSS),
+        'boss-horankiem': ('boss-horankiem.png', _HANG_BOSS),
+        'boss-gaucodai': ('boss-gaucodai.png', _HANG_BOSS),
     }),
 }
 
@@ -57,7 +69,10 @@ def bong_xam(im, bg):
     return ndi.binary_dilation(out, structure=np.ones((3, 3)), iterations=3) & cand | out
 
 
-def key_body(im):
+HOLES = {'boss-mangxa'}   # thú cuộn nhiều vòng: khoảng hở giữa các vòng + bóng AI vẽ lọt trong thân là mảng xám trung tính bị bao kín => xoá hẳn (ảnh khác không dùng, tránh ăn mất thân xám)
+
+
+def key_body(im, holes=False):
     """Tách nền cho hàng thân thú: chỉ nền nối với mép (hoặc mảng rất lớn); viền mờ nhẹ + gỡ ám xám. Trả RGBA uint8."""
     bgc = bg_color(im)
     dist = np.sqrt(((im - bgc) ** 2).sum(-1))
@@ -70,6 +85,13 @@ def key_body(im):
         if i in edge or sizes[i] > 6000: keep[i] = True
     bg = keep[lab]
     bg = bg | bong_xam(im, bg)
+    if holes:
+        mx, mn, lum = im.max(-1), im.min(-1), im.mean(-1)
+        cand = ((mx - mn) < 18) & (lum > 70) & (lum < 150) & ~bg
+        thick = ndi.binary_opening(cand, structure=np.ones((3, 3)), iterations=1)
+        lh, nh = ndi.label(thick)
+        for i, a_ in enumerate(ndi.sum(thick, lh, range(1, nh + 1)), 1):
+            if a_ >= 200: bg |= ndi.binary_dilation(lh == i, iterations=2) & cand
     # nền bị bao kín trong khung (giữa chân, dưới bụng) nhưng vẫn là mảng lớn: giữ như nền ở trên; mảng nhỏ bao kín trong thân thì giữ lại
     ring = ndi.binary_dilation(bg, iterations=2) & ~bg                 # lớp viền sát nền: làm mờ + gỡ ám xám
     a = np.where(bg, 0.0, 1.0)
@@ -104,7 +126,7 @@ def process(grp, bid, src, rows):
     im = np.array(Image.open(path).convert('RGB')).astype(float)
     H, W = im.shape[:2]
     nrows = len(rows)
-    body, vfx = key_body(im), None
+    body, vfx = key_body(im, bid in HOLES), None
     if any(v for _, v in rows): vfx = key_vfx(im)
     frames = {}                                                        # hàng -> list (mảng RGBA đã thu nhỏ, bbox gốc trong khung)
     for r, (name, is_vfx) in enumerate(rows):
@@ -130,7 +152,11 @@ def process(grp, bid, src, rows):
                 mine = [i for i in range(n) if own[i] == c or (tron[i] and share[i, c] > 40)]
                 if not mine: print('!!', bid, name, 'khung', c + 1, 'trống'); lst.append(None); continue
                 big = max(mine, key=lambda i: share[i, c])
-                keep = [i + 1 for i in mine if i == big or ar[i] >= 0.12 * ar[big]]
+                ob = ndi.find_objects(lab)                                # mảnh mỏng dính mép trên/dưới hàng = phần đáy hiệu ứng của hàng bên cạnh bị cắt ngang => bỏ
+                def sliver(i):
+                    sl = ob[i][0]; hh = sl.stop - sl.start; hb = ob[big][0].stop - ob[big][0].start
+                    return (sl.start == 0 or sl.stop >= strip.shape[0]) and hh < 0.3 * hb
+                keep = [i + 1 for i in mine if i == big or (ar[i] >= 0.12 * ar[big] and not sliver(i))]
                 cut = np.isin(lab, [i + 1 for i in mine if tron[i]]) & (colcell != c)   # phần mảng dính thuộc ô khác thì xoá   # mảnh nhỏ rời (dấu cảm xúc, nhiễu, mép khung kế bên) bị bỏ
                 cell = strip[:, xa:xb].copy(); cell[~np.isin(lab[:, xa:xb], keep) | cut[:, xa:xb]] = 0
             ys, xs = np.where(cell[..., 3] > 10)
