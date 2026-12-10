@@ -4,7 +4,7 @@
 // Đơn vị: tx, ty = ô tính từ tâm map (ty âm = Bắc); x, y, r_px = px thế giới.
 const fs = require('fs'), path = require('path');
 const T = require('./kiem_thu_node.js');
-const { blocked, roadDist, shoreR, shoreR2, RIVER_W, TEDAN, PONDS, HALF, TILE, mid } = T;
+const { blocked, roadDist, shoreR, shoreR2, shoreR3, RIVER_W, TEDAN, TEDAN2, onDock, PONDS, HALF, TILE, mid } = T;
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
@@ -12,8 +12,11 @@ const VUNG = {
   // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
   'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 122, bfsR: 126, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
     soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
+  'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
+    canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
-const R_NHA = { naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
 const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
@@ -22,7 +25,7 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 const goc = (tx, ty) => (ty < 0 ? 'B' : 'N') + (tx < 0 ? 'T' : 'Đ');   // BĐ, BT, NĐ, NT
 // chỗ đứng được: giống thu.js, dò 3 điểm chân
 const matAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => (((x - mid) / TILE - ax) / rx) ** 2 + (((y - mid) / TILE - ay) / ry) ** 2 < 0.78);
-const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y)); };   // chỗ đứng ban đầu luôn trên cạn
+const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y) && !(onDock && onDock(a, y))); };   // chỗ đứng ban đầu luôn trên cạn
 
 // lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
 function loiVong(tx, ty, R, V) {
@@ -42,12 +45,12 @@ function loiVong(tx, ty, R, V) {
 function loiVongRung(tx, ty, R, V) {
   for (let i = 0; i < 72; i++) {
     const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
-    if (d < shoreR(ex, ey) + RIVER_W + V.leSong) return 'chạm sông trong';
-    if (d > shoreR2(ex, ey) - V.leSong) return 'chạm sông ngoài';
+    if (d < (V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
+    if (d > (V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
     if (roadDist(ex, ey) < CACH_DUONG) return 'gần đường';
   }
   if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
-  for (const a of TEDAN) {
+  for (const a of (V.dam ? TEDAN2 : TEDAN)) {
     const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
     if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
   }
