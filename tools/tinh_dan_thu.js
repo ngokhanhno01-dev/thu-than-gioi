@@ -14,7 +14,7 @@ const VUNG = {
     soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
   // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
   'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
-    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, ganDuong: 12, thuGan: 300, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
 const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
@@ -42,14 +42,17 @@ function loiVong(tx, ty, R, V) {
   return null;
 }
 // Rừng Rậm: vòng phải nằm gọn giữa 2 sông ranh giới (trong +RIVER_W, ngoài shoreR2), cách đường >= CACH_DUONG, cách sân tế đàn >= cachTedan. Lối mòn tới tế đàn phủ gần hết mọi góc nên KHÔNG tránh.
+const duong = (V, x, y) => roadDist(x, y);   // 'đường đi' = 4 đường chính (lối mòn tế đàn phủ kín dải đầm nên không tính, đã thử: không còn chỗ nào)
+let boQuaGan = false;   // tinh(): sau nhiều lần thử không còn chỗ gần đường thì mới cho đặt xa đường
 function loiVongRung(tx, ty, R, V) {
   for (let i = 0; i < 72; i++) {
     const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
     if (d < (V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
     if (d > (V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
-    if (roadDist(ex, ey) < CACH_DUONG) return 'gần đường';
+    if (duong(V, ex, ey) < CACH_DUONG) return 'gần đường';
   }
-  if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
+  if (duong(V, tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
+  if (V.ganDuong && !boQuaGan && duong(V, tx, ty) - R > V.ganDuong) return 'xa đường (> ' + V.ganDuong + ' ô)';   // cho người chơi dễ thấy thú: mép vòng cách đường 3 - V.ganDuong ô
   for (const a of (V.dam ? TEDAN2 : TEDAN)) {
     const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
     if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
@@ -75,6 +78,7 @@ function tinh(ten) {
     for (const id of ds) {
       const R = R_NHA[id] / TILE;
       for (let thu = 0; thu < 400; thu++) {
+        boQuaGan = thu >= (V.thuGan || 400);
         const a = rand() * Math.PI * 2, d = V.rMin + R + rand() * (V.rMax - V.rMin - 2 * R);
         const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
         if ((dem[g] || 0) >= toiDa) continue;
@@ -104,6 +108,7 @@ function tinh(ten) {
 
 function kiem(J) {
   const V = VUNG[J.vung], LOAI = T.THU.LOAI, loi = [];
+  boQuaGan = true;   // kiểm: xa đường không phải lỗi, chỉ đếm số đàn gần đường (in ở cuối)
   // loang từ cổng Đông (bước 32 px) để chắc mọi con đều đi tới được
   const B = 32, thay = new Set(), q = [[Math.round(px(HALF + 6) / B), Math.round(px(0) / B)]];
   thay.add(q[0] + '');
@@ -133,6 +138,7 @@ function kiem(J) {
   });
   for (const id of V.loai) if (J.dan.filter(o => o.loai === id).length !== V.danMoiLoai) loi.push(`${id}: sai số đàn`);
   if (Object.keys(goc4).length !== 4) loi.push('không đủ 4 góc');
+  if (V.ganDuong) console.log('đàn gần đường (mép vòng cách đường <= ' + V.ganDuong + ' ô):', J.dan.filter(o => roadDist(o.tx, o.ty) - o.r_px / TILE <= V.ganDuong).length + '/' + J.dan.length);
   console.log('góc', JSON.stringify(goc4), '| tổng con', J.dan.reduce((s, o) => s + o.con.length, 0));
   console.log(loi.length ? 'LỖI:\n' + loi.join('\n') : 'ĐẠT, 0 lỗi');
   if (loi.length) process.exitCode = 1;
