@@ -274,6 +274,40 @@
       danh2: { h: 'quat', r: 1.1, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Ánh Nhìn Hóa Đá', h: 'dai', len: 4.5, w: 1.3, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 35,
         moTa: 'Bắn tia sáng hình quạt: 140% sát thương, hóa đá 3,5s, giảm 20% giáp 10s', tiLe: 1.4, hieu: { hoaDa: 3.5, giamGiap: 0.2, giay: 10 } } },
+    // SA MẠC - 1b lượt 1 (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 4. Cỡ `cao` TẠM (hn: lạc đà 175, thằn lằn 187, đà điểu 168, bọ cạp 199 px). Mỗi hàng ảnh 4 khung.
+    // Động tác (nhìn từng khung): LẠC ĐÀ - đánh thường = cúi đầu -> HÚC lao ngắn (vệt trắng) -> hồi; kỹ năng = hỗ trợ (không vùng đỏ): quầng nước bao thân -> PHUN nước ra trước, VFX vòng nước + dấu cộng ở thân.
+    //   THẰN LẰN - đánh thường = cúi -> QUẬT ĐUÔI GAI quét quạt rộng -> hồi; kỹ năng Ẩn Mình = nằm sát đất -> VÙI CÁT mờ dần -> trồi lên (không vùng đỏ, VFX lốc cát ở thân).
+    //   ĐÀ ĐIỂU - đánh thường = lấy đà -> ĐÁ THẲNG tới trước (lao ngắn, vệt sét) -> hồi; kỹ năng Cuồng Phong = nghiêng -> DANG CÁNH, lốc cát quanh thân (tự buff, không vùng đỏ).
+    //   BỌ CẠP - đánh thường = giơ càng -> KẸP quạt gần (vệt trăng lưỡi liềm) -> hồi; kỹ năng = vẫy đuôi -> ĐỨNG BẮN gai độc theo dải dài (VFX mũi tên lửa ở ĐẦU XA dải, vfxCuoi).
+    // vfxThuong: VFX là cát (vật đặc) nên vẽ đè bình thường, không cộng sáng. Lạc đà (nước) và bọ cạp (lửa) giữ cộng sáng.
+    lacda: { bac: 4, ten: 'Lạc Đà Hai Bướu Sa Mạc', tenAnh: 'Desert Dromedary', loai: 'hotro', tinh: 'hien', vung: 'sa-mac', cao: 96, bong: 1.2, nChay: 4, buoc: 0.135,
+      vai: 'Hỗ trợ hồi máu', danhPhu: 'Húc kẻ địch áp sát chủ, đứng sát chủ, ưu tiên hồi máu',
+      anh: 'assets/thu-game/sa-mac-luoi/lacda/lacda_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/lacda/lacda.json',
+      danh: { h: 'dai', len: 1.3, w: 0.85, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Nguồn Nước Dự Trữ', h: null, cd: 8, cdThat: 14,
+        moTa: 'HOANG: phun nước TỰ hồi 2% máu tối đa mỗi giây trong 6s (tổng 12%)', tiLe: 0, hieu: { hoiMauGiay: 0.02, giay: 6, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: hồi 2% máu tối đa mỗi giây cho NGƯỜI CHƠI trong 6s', tiLe: 0, hieu: { hoiMauGiay: 0.02, giay: 6, len: 'chu' } } } },
+    thanlan: { bac: 4, ten: 'Thằn Lằn Gai Khổng Lồ', tenAnh: 'Giant Thorny Lizard', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 66, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Sát thủ ẩn mình (BUFF tàng hình)', danhPhu: 'Quật đuôi gai kẻ địch gần chủ, ẩn mình rồi đánh bất ngờ',
+      anh: 'assets/thu-game/sa-mac-luoi/thanlan/thanlan_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/thanlan/thanlan.json',
+      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Ẩn Mình Trong Cát', h: null, cd: 8, cdThat: 15,
+        moTa: 'HOANG: vùi cát, TỰ tàng hình 6s; đòn đầu tiên khi lộ diện +90% sát thương', tiLe: 0, hieu: { tangHinh: true, giay: 6, donDauThem: 0.9, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: phủ cát lên chủ, NGƯỜI CHƠI ẩn nấp 5s; đòn đầu tiên khi lộ diện +30% sát thương', tiLe: 0, hieu: { tangHinh: true, giay: 5, donDauThem: 0.3, len: 'chu' } } } },
+    dadieu: { bac: 4, ten: 'Đà Điểu Sa Mạc Cổ Đại', tenAnh: 'Ancient Desert Ostrich', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 100, bong: 1.0, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Sát thủ cơ động (BUFF tốc đánh + tốc chạy)', danhPhu: 'Đá thẳng kẻ địch gần chủ, chạy nhanh bám sát chủ',
+      anh: 'assets/thu-game/sa-mac-luoi/dadieu/dadieu_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/dadieu/dadieu.json',
+      danh: { h: 'dai', len: 1.5, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Cuồng Phong Sa Mạc', h: null, cd: 8, cdThat: 14,
+        moTa: 'HOANG: dang cánh, lốc cát quanh thân, TỰ BUFF +30% tốc đánh và +25% tốc chạy trong 7s', tiLe: 0, hieu: { tangTocDanh: 0.3, tangToc: 0.25, giay: 7, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI +25% tốc đánh và +20% tốc chạy trong 6s', tiLe: 0, hieu: { tangTocDanh: 0.25, tangToc: 0.2, giay: 6, len: 'chu' } } } },
+    bocap: { bac: 4, ten: 'Bọ Cạp Đuôi Độc', tenAnh: 'Venomous Scorpion', loai: 'xa', tinh: 'du', vung: 'sa-mac', cao: 68, bong: 1.1, nChay: 4, buoc: 0.135,
+      vai: 'Xạ thủ gây suy yếu (DEBUFF Nóng)', danhPhu: 'Kẹp kẻ địch áp sát chủ, bắn gai độc từ sau lưng chủ',
+      anh: 'assets/thu-game/sa-mac-luoi/bocap/bocap_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/bocap/bocap.json',
+      danh: { h: 'quat', r: 0.9, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
+        moTa: 'HOANG: bắn gai độc theo dải, 90% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.9, hieu: { nong: 0.03, giay: 6 },
+        cung: { muc: 'dich', moTa: 'CƯNG: bắn gai độc kẻ địch gần chủ, 80% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.8, hieu: { nong: 0.03, giay: 6 } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -300,7 +334,7 @@
   function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
     const g = G(); if (!g) return 'dong-co';
     const r = Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE);
-    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
+    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : r <= 194 ? 'sa-mac' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
   }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
