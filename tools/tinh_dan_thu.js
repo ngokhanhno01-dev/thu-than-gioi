@@ -14,7 +14,7 @@ const VUNG = {
     soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
   // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
   'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
-    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, ganDuong: 12, thuGan: 300, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
 const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
@@ -25,7 +25,7 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 const goc = (tx, ty) => (ty < 0 ? 'B' : 'N') + (tx < 0 ? 'T' : 'Đ');   // BĐ, BT, NĐ, NT
 // chỗ đứng được: giống thu.js, dò 3 điểm chân
 const matAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => (((x - mid) / TILE - ax) / rx) ** 2 + (((y - mid) / TILE - ay) / ry) ** 2 < 0.78);
-const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y) && !(onDock && onDock(a, y))); };   // chỗ đứng ban đầu luôn trên cạn
+const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y) && !(onDock && onDock(a, y)) && true); };   // chỗ đứng ban đầu luôn trên cạn
 
 // lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
 function loiVong(tx, ty, R, V) {
@@ -43,7 +43,6 @@ function loiVong(tx, ty, R, V) {
 }
 // Rừng Rậm: vòng phải nằm gọn giữa 2 sông ranh giới (trong +RIVER_W, ngoài shoreR2), cách đường >= CACH_DUONG, cách sân tế đàn >= cachTedan. Lối mòn tới tế đàn phủ gần hết mọi góc nên KHÔNG tránh.
 const duong = (V, x, y) => roadDist(x, y);   // 'đường đi' = 4 đường chính (lối mòn tế đàn phủ kín dải đầm nên không tính, đã thử: không còn chỗ nào)
-let boQuaGan = false;   // tinh(): sau nhiều lần thử không còn chỗ gần đường thì mới cho đặt xa đường
 function loiVongRung(tx, ty, R, V) {
   for (let i = 0; i < 72; i++) {
     const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
@@ -52,7 +51,6 @@ function loiVongRung(tx, ty, R, V) {
     if (duong(V, ex, ey) < CACH_DUONG) return 'gần đường';
   }
   if (duong(V, tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
-  if (V.ganDuong && !boQuaGan && duong(V, tx, ty) - R > V.ganDuong) return 'xa đường (> ' + V.ganDuong + ' ô)';   // cho người chơi dễ thấy thú: mép vòng cách đường 3 - V.ganDuong ô
   for (const a of (V.dam ? TEDAN2 : TEDAN)) {
     const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
     if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
@@ -68,17 +66,66 @@ function tiLeChan(tx, ty, R) {
   return c / n;
 }
 
+// Rải ĐỀU theo vòng tròn (Đầm Lầy): n ô đặt cách nhau 360/n độ quanh tâm map, mỗi ô chỉ lệch góc <= lechGoc độ và chọn bán kính hợp lệ (gần giữa dải nhất);
+// loài xen kẽ theo thứ tự (cùng loài cách nhau n/số loài ô = 120 độ). Thử nhiều góc xuất phát cho tới khi mọi ô đều hợp lệ.
+function danDeu(V, ds, rand) {
+  const n = ds.length, loaiXen = [], Rmax = Math.max(...V.loai.map(id => R_NHA[id])) / TILE;
+  for (let i = 0; i < n; i++) loaiXen.push(V.loai[i % V.loai.length]);
+  // 1) góc nào còn đặt được vòng nhà (có bán kính hợp lệ)? Tế đàn + sông chiếm một số góc.
+  const hop = [], dm = (V.rMin + V.rMax) / 2;
+  for (let a = 0; a < 360; a += 0.5) {
+    let ok = false;
+    for (let dr = 0; dr <= 14 && !ok; dr += 1) for (const sr of (dr ? [1, -1] : [1])) {
+      const t = a * Math.PI / 180, d = dm + sr * dr;
+      if (!loiVong(Math.round(Math.cos(t) * d * 2) / 2, Math.round(Math.sin(t) * d * 2) / 2, Rmax, V)) { ok = true; break; }
+    }
+    hop.push(ok);
+  }
+  // 2) chọn n góc trong các góc còn hợp lệ sao cho khoảng cách NHỎ NHẤT giữa 2 nhà kề nhau lớn nhất có thể (không chụm), rồi trong các cách đó lấy cách có khoảng cách LỚN NHẤT nhỏ nhất (không bỏ trống)
+  const hopOk = j => hop[((j % 720) + 720) % 720];
+  let ds2 = null;
+  for (let g = Math.floor(360 / n / 0.5) * 0.5; g > 3 && !ds2; g -= 0.5) {
+    let tot = null, totMax = 1e9;
+    for (let st = 0; st < 720; st++) {
+      if (!hopOk(st)) continue;
+      const pts = [st]; let cur = st;
+      while (pts.length < n) { let j = cur + Math.round(g / 0.5); while (j < st + 720 && !hopOk(j)) j++; if (j >= st + 720) break; pts.push(j); cur = j; }
+      if (pts.length < n || (st + 720) - pts[n - 1] < g / 0.5) continue;   // phải đủ n điểm và nhà cuối cách nhà đầu >= g
+      const gaps = pts.map((x, i) => (i + 1 < n ? pts[i + 1] : st + 720) - x), mx = Math.max(...gaps);
+      if (mx < totMax) { totMax = mx; tot = pts; }
+    }
+    if (tot) ds2 = tot.map(j => (j % 720) * 0.5);
+  }
+  if (!ds2) return null;
+  // 3) chỗ đặt thật: lệch góc nhỏ + chọn bán kính hợp lệ gần giữa dải nhất
+  const dan = [];
+  for (let i = 0; i < n; i++) {
+    const id = loaiXen[i], R = R_NHA[id] / TILE; let tot = null;
+    for (let dl = 0; dl <= V.lechGoc && !tot; dl += 0.5) for (const sg of (dl ? [1, -1] : [1])) {
+      const ang = (ds2[i] + sg * dl) * Math.PI / 180;
+      for (let dr = 0; dr <= 14 && !tot; dr += 0.5) for (const sr of (dr ? [1, -1] : [1])) {
+        const d = dm + sr * dr, tx = Math.round(Math.cos(ang) * d * 2) / 2, ty = Math.round(Math.sin(ang) * d * 2) / 2;
+        if (!loiVong(tx, ty, R, V)) { tot = { loai: id, goc: goc(tx, ty), tx, ty, R }; break; }
+      }
+    }
+    if (!tot) return null;
+    dan.push(tot);
+  }
+  for (let i = 0; i < n; i++) { const a = dan[i], b = dan[(i + 1) % n]; if (Math.hypot(a.tx - b.tx, a.ty - b.ty) * TILE < a.R * TILE + b.R * TILE + 2 * TILE) return null; }
+  return dan;
+}
+
 function tinh(ten) {
   const V = VUNG[ten], rand = rng(V.seed), LOAI = T.THU.LOAI;
   const ds = [];
   for (let k = 0; k < V.danMoiLoai; k++) for (const id of V.loai) ds.push(id);
   for (let lan = 0; lan < 600; lan++) {
-    const dan = [], dem = {};
+    let dan = [], dem = {};
+    if (V.deu) { const r = danDeu(V, ds, rand); if (!r) continue; dan = r; for (const o of dan) dem[o.goc] = (dem[o.goc] || 0) + 1; }
     const toiDa = Math.ceil(ds.length / 4);
-    for (const id of ds) {
+    for (const id of (V.deu ? [] : ds)) {
       const R = R_NHA[id] / TILE;
       for (let thu = 0; thu < 400; thu++) {
-        boQuaGan = thu >= (V.thuGan || 400);
         const a = rand() * Math.PI * 2, d = V.rMin + R + rand() * (V.rMax - V.rMin - 2 * R);
         const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
         if ((dem[g] || 0) >= toiDa) continue;
@@ -87,7 +134,8 @@ function tinh(ten) {
         dan.push({ loai: id, goc: g, tx, ty, R }); dem[g] = (dem[g] || 0) + 1; break;
       }
     }
-    if (dan.length !== ds.length || Object.keys(dem).length !== 4 || Math.min(...Object.values(dem)) < Math.floor(ds.length / 4)) continue;   // chia đều 4 góc
+    if (dan.length !== ds.length) continue;
+    if (!V.deu && (Object.keys(dem).length !== 4 || Math.min(...Object.values(dem)) < Math.floor(ds.length / 4))) continue;   // chia đều 4 góc
     // chỗ đứng từng con: trong 80% bán kính, không chồng nhau
     let du = true;
     for (const o of dan) {
@@ -108,7 +156,6 @@ function tinh(ten) {
 
 function kiem(J) {
   const V = VUNG[J.vung], LOAI = T.THU.LOAI, loi = [];
-  boQuaGan = true;   // kiểm: xa đường không phải lỗi, chỉ đếm số đàn gần đường (in ở cuối)
   // loang từ cổng Đông (bước 32 px) để chắc mọi con đều đi tới được
   const B = 32, thay = new Set(), q = [[Math.round(px(HALF + 6) / B), Math.round(px(0) / B)]];
   thay.add(q[0] + '');
@@ -138,7 +185,8 @@ function kiem(J) {
   });
   for (const id of V.loai) if (J.dan.filter(o => o.loai === id).length !== V.danMoiLoai) loi.push(`${id}: sai số đàn`);
   if (Object.keys(goc4).length !== 4) loi.push('không đủ 4 góc');
-  if (V.ganDuong) console.log('đàn gần đường (mép vòng cách đường <= ' + V.ganDuong + ' ô):', J.dan.filter(o => roadDist(o.tx, o.ty) - o.r_px / TILE <= V.ganDuong).length + '/' + J.dan.length);
+  if (V.deu) { const g = J.dan.map(o => (Math.atan2(o.ty, o.tx) * 180 / Math.PI + 360) % 360).sort((a, b) => a - b), kc = g.map((a, i) => (g[(i + 1) % g.length] - a + 360) % 360);
+    console.log('khoảng cách góc giữa 2 nhà kề nhau (độ): nhỏ nhất ' + Math.min(...kc).toFixed(1) + ', lớn nhất ' + Math.max(...kc).toFixed(1) + ' (đều lý tưởng ' + (360 / g.length).toFixed(1) + ')'); }
   console.log('góc', JSON.stringify(goc4), '| tổng con', J.dan.reduce((s, o) => s + o.con.length, 0));
   console.log(loi.length ? 'LỖI:\n' + loi.join('\n') : 'ĐẠT, 0 lỗi');
   if (loi.length) process.exitCode = 1;
