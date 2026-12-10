@@ -163,6 +163,32 @@
       kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
         moTa: 'HOANG: vồ người gây chảy máu 6s (tổng 80% sát thương)', tiLe: 0.8, hieu: { chayMau: true, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: vồ kẻ địch gần chủ, chảy máu 6s (tổng 80%) + DEBUFF giảm 20% giáp 6s', tiLe: 0.8, hieu: { chayMau: true, giay: 6, giamGiap: 0.2 } } } },
+    // ĐẦM LẦY - 1b lượt 1 (10/12/2026, người dùng duyệt đề xuất ở THEM-THU.md). Bậc 3. Cỡ `cao` TẠM (hn: cóc 166, rùa 231, slime 157 px). Mỗi hàng ảnh 4 khung.
+    // Động tác (nhìn từng khung): CÓC - đánh thường = ngó -> QUẤT LƯỠI (dải hẹp, đứng tại chỗ) -> thu lưỡi; kỹ năng = rùn -> BẬT NHẢY đáp đúng chỗ người (bùn tung) -> phồng cổ.
+    //   RÙA - đánh thường = hạ đầu -> ĐỚP (quạt ngắn) -> hồi; kỹ năng = RỤT VÀO MAI -> mai phát sáng, vòm đá bung quanh thân -> chui ra.
+    //   SLIME ĐỘC - đánh thường = nén -> VƯƠN rồi ĐẬP TOÉ quanh thân; kỹ năng = nén -> PHUN, vũng độc hiện ở chỗ người đứng lúc báo.
+    // vfxThuong: VFX là bùn / đá / vũng độc (vật đặc) nên vẽ đè bình thường, không cộng sáng. kn.vfxTam: hàng VFX vẽ ở TÂM vòng đỏ.
+    cockhonglo: { bac: 3, ten: 'Cóc Khổng Lồ Đốm Tím', tenAnh: 'Giant Swamp Toad', loai: 'gan', tinh: 'hien', vung: 'dam-lay', cao: 80, bong: 1.2, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Đột kích + làm chậm (DEBUFF)', danhPhu: 'Quất lưỡi kẻ địch gần chủ, đánh phụ tầm trung',
+      anh: 'assets/thu-game/dam-lay-luoi/cockhonglo/cockhonglo_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/cockhonglo/cockhonglo.json',
+      danh: { h: 'dai', len: 1.8, w: 0.35, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Cú Bật Đầm Lầy', h: 'tronNguoi', r: 1.0, tam: 3.0, dong: 'nhay', pha: { chuan: [0], ra: [1, 2], ket: [3] }, vfxDap: [0, 1, 2, 3], cd: 6, cdThat: 13,
+        moTa: 'HOANG: nhảy đập chỗ người đứng, 80% sát thương + làm chậm 20% tốc chạy 5s', tiLe: 0.8, hieu: { lamCham: 0.2, giay: 5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: nhảy đập kẻ địch, 75% sát thương + làm chậm 20% tốc chạy 5s', tiLe: 0.75, hieu: { lamCham: 0.2, giay: 5 } } } },
+    ruada: { bac: 3, ten: 'Rùa Đá Cổ Đại', tenAnh: 'Ancient Snapping Tortoise', loai: 'hotro', tinh: 'hien', vung: 'dam-lay', cao: 92, bong: 1.25, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Hỗ trợ phòng thủ (khiên)', danhPhu: 'Đớp kẻ địch áp sát chủ, đứng chắn trước chủ',
+      anh: 'assets/thu-game/dam-lay-luoi/ruada/ruada_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/ruada/ruada.json',
+      danh: { h: 'quat', r: 0.85, g: 50, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Mai Đá Hộ Mệnh', h: 'tron', r: 1.2, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 17,
+        moTa: 'HOANG: rụt vào mai, TỰ khiên 25% máu tối đa 5s + sóng đá quanh thân 70% sát thương', tiLe: 0.7, hieu: { khien: 0.25, giay: 5, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: khiên cho NGƯỜI CHƠI bằng 20% máu tối đa của chủ 5s + sóng đá quanh thân 60%', tiLe: 0.6, hieu: { khien: 0.2, giay: 5, len: 'chu' } } } },
+    slimedoc: { bac: 3, ten: 'Slime Độc Axit', tenAnh: 'Toxic Acid Slime', loai: 'gan', tinh: 'du', vung: 'dam-lay', cao: 62, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Gây suy yếu (độc, giảm hồi máu)', danhPhu: 'Nhún đập toé kẻ địch gần chủ',
+      anh: 'assets/thu-game/dam-lay-luoi/slimedoc/slimedoc_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/slimedoc/slimedoc.json',
+      danh: { h: 'tron', r: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Vũng Bùn Ăn Mòn', h: 'tronNguoi', r: 1.1, tam: 3.2, vfxTam: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 15,
+        moTa: 'HOANG: phun vũng độc chỗ người đứng 6s, tổng 90% sát thương, giảm 20% hồi máu', tiLe: 0.9, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 },
+        cung: { muc: 'dich', moTa: 'CƯNG: vũng độc dưới chân kẻ địch 6s, tổng 80% sát thương, giảm 20% hồi máu', tiLe: 0.8, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 } } } },
     // RỪNG RẬM - 1b BOSS (10/12/2026). Ảnh cắt lưới 4 cột x 5 hàng: chay / danh / danhnang / kynang / vfx. Cỡ `cao` TẠM (hn: gấu 215, hổ 178, mãng xà 196, tinh linh 249 px), to hơn hẳn người + thú thường.
     // Bậc 2, theo BẢNG BẬC: boss ~1,5 x thú thường (tiLe 1,0-1,2), CD 22-28 s, khống chế dài hơn 1 nấc (choáng 2,5 s). Boss không cưỡi / không làm thú cưng nên chỉ có kỹ năng HOANG.
     // Động tác (nhìn từng khung): GẤU - đòn 1 vung vuốt quạt; đòn 2 = đứng 2 chân giơ tay -> ĐẬP ĐẤT (vòng tròn quanh thân, đá bay); kỹ năng Tiếng Gầm = ưỡn ngực GẦM, vòng xoáy bụi lan rộng (vòng đỏ lớn quanh thân, VFX hàng 5 ở thân).
@@ -219,7 +245,7 @@
   function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
     const g = G(); if (!g) return 'dong-co';
     const r = Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE);
-    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : null;       // Rừng Rậm: r 89-124 (1b: gọi thử bằng nút Gọi thú)
+    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
   }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -759,15 +785,19 @@
       ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
-    const vfxCuoi = L.kn && L.kn.vfxCuoi;
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
-      if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
+      if (v) { ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
     if (b.vfxDap && b.tl >= 0 && s.meta.rows.vfx) {                // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú)
       const vr = s.meta.rows.vfx, v = vr[b.vfxDap[Math.min(b.vfxDap.length - 1, Math.floor(b.tl / VFX_DAP_S * b.vfxDap.length))]];
-      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
+      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
+    }
+    if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && L.kn.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
+      const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
+      if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
     }
     if (b.dau > 0) veDau(b, ctx, L);
     if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
