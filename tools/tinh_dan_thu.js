@@ -1,0 +1,123 @@
+// Bước 2a: tính vị trí đàn thú (vòng nhà chung + chỗ đứng từng con) ra assets/thu-game/<vùng>/dan.json. Không đụng game.
+// Dùng (ở gốc repo): node tools/tinh_dan_thu.js          tính + ghi JSON (cùng hạt giống => cùng kết quả)
+//                    node tools/tinh_dan_thu.js --kiem   chỉ kiểm file JSON đang có
+// Đơn vị: tx, ty = ô tính từ tâm map (ty âm = Bắc); x, y, r_px = px thế giới.
+const fs = require('fs'), path = require('path');
+const T = require('./kiem_thu_node.js');
+const { blocked, roadDist, shoreR, PONDS, HALF, TILE, mid } = T;
+
+const VUNG = {
+  'dong-co': { seed: 20261210, rTrong: 54, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 2 },
+};
+const R_NHA = 5;            // bán kính vòng nhà = cao thân x hệ số này (THEM-THU.md: x4-6)
+const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 8;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
+const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); ao + biển thì 0
+
+const px = t => mid + t * TILE;
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const goc = (tx, ty) => (ty < 0 ? 'B' : 'N') + (tx < 0 ? 'T' : 'Đ');   // BĐ, BT, NĐ, NT
+// chỗ đứng được: giống thu.js, dò 3 điểm chân
+const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return !blocked(x, y) && !blocked(x - r, y) && !blocked(x + r, y); };
+
+// lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
+function loiVong(tx, ty, R, V) {
+  if (Math.hypot(tx, ty) - R < V.rTrong) return 'lấn vào trong vành';
+  if (Math.max(Math.abs(tx), Math.abs(ty)) - R < HALF + 2) return 'sát tường';
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R;
+    if (Math.hypot(ex, ey) > shoreR(ex, ey) - 2.4) return 'chạm bờ biển';
+    if (roadDist(ex, ey) < CACH_DUONG) return 'gần đường';
+  }
+  if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
+  for (const [ax, ay, rx, ry] of PONDS)       // ao nới thêm 1 ô bờ đất
+    for (let i = 0; i < 72; i++) {
+      const a = i * Math.PI / 36, ex = ax + Math.cos(a) * (rx + 1), ey = ay + Math.sin(a) * (ry + 1);
+      if (Math.hypot(ex - tx, ey - ty) < R) return 'chạm ao';
+    }
+  if (tiLeChan(tx, ty, R) > CAN_TOI_DA) return 'nhiều vật cản';
+  return null;
+}
+function tiLeChan(tx, ty, R) {
+  let n = 0, c = 0;
+  for (let dy = -R; dy <= R; dy += 0.25) for (let dx = -R; dx <= R; dx += 0.25)
+    if (dx * dx + dy * dy <= R * R) { n++; if (blocked(px(tx + dx), px(ty + dy))) c++; }
+  return c / n;
+}
+
+function tinh(ten) {
+  const V = VUNG[ten], rand = rng(V.seed), LOAI = T.THU.LOAI;
+  const ds = [];
+  for (let k = 0; k < V.danMoiLoai; k++) for (const id of V.loai) ds.push(id);
+  for (let lan = 0; lan < 200; lan++) {
+    const dan = [], dem = {};
+    const toiDa = Math.ceil(ds.length / 4);
+    for (const id of ds) {
+      const R = LOAI[id].cao * R_NHA / TILE;
+      for (let thu = 0; thu < 400; thu++) {
+        const a = rand() * Math.PI * 2, d = V.rTrong + R + rand() * (89 - V.rTrong - 2 * R);
+        const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
+        if ((dem[g] || 0) >= toiDa) continue;
+        if (dan.some(o => Math.hypot(o.tx - tx, o.ty - ty) < Math.max(o.loai === id ? CACH_CUNG_LOAI : CACH_DAN, R + o.R))) continue;
+        if (loiVong(tx, ty, R, V)) continue;
+        dan.push({ loai: id, goc: g, tx, ty, R }); dem[g] = (dem[g] || 0) + 1; break;
+      }
+    }
+    if (dan.length !== ds.length || Object.keys(dem).length !== 4) continue;
+    // chỗ đứng từng con: trong 80% bán kính, không chồng nhau
+    let du = true;
+    for (const o of dan) {
+      const cao = LOAI[o.loai].cao, so = 4 + (rand() < 0.5 ? 1 : 0), con = [];
+      for (let thu = 0; thu < 2000 && con.length < so; thu++) {
+        const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * o.R * TILE * 0.8;
+        const x = Math.round(px(o.tx) + Math.cos(a) * d), y = Math.round(px(o.ty) + Math.sin(a) * d);
+        if (dungDuoc(x, y, cao) && con.every(c => Math.hypot(c.x - x, c.y - y) >= cao)) con.push({ x, y });
+      }
+      if (con.length < so) du = false;
+      o.con = con;
+    }
+    if (!du) continue;
+    return { vung: ten, seed: V.seed, dan: dan.map((o, i) => ({ id: `${ten}-${i + 1}`, loai: o.loai, goc: o.goc, tx: o.tx, ty: o.ty, x: px(o.tx), y: px(o.ty), r_px: Math.round(o.R * TILE), con: o.con })) };
+  }
+  throw new Error('không tìm được cách rải thoả hết điều kiện');
+}
+
+function kiem(J) {
+  const V = VUNG[J.vung], LOAI = T.THU.LOAI, loi = [];
+  // loang từ cổng Đông (bước 32 px) để chắc mọi con đều đi tới được
+  const B = 32, thay = new Set(), q = [[Math.round(px(HALF + 6) / B), Math.round(px(0) / B)]];
+  thay.add(q[0] + '');
+  for (let i = 0; i < q.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const n = [q[i][0] + dx, q[i][1] + dy], x = n[0] * B, y = n[1] * B;
+    if (thay.has(n + '') || Math.hypot(x - mid, y - mid) > 92 * TILE || blocked(x, y)) continue;
+    thay.add(n + ''); q.push(n);
+  }
+  const toiDuoc = (x, y) => [0, 1, -1].some(i => [0, 1, -1].some(j => thay.has([Math.round(x / B) + i, Math.round(y / B) + j] + '')));
+  const goc4 = {};
+  J.dan.forEach((o, i) => {
+    const R = o.r_px / TILE, e = loiVong(o.tx, o.ty, R, V), cao = LOAI[o.loai].cao;
+    if (e) loi.push(`${o.id}: ${e}`);
+    goc4[o.goc] = (goc4[o.goc] || 0) + 1;
+    if (o.con.length < 4 || o.con.length > 5) loi.push(`${o.id}: ${o.con.length} con`);
+    for (const c of o.con) {
+      if (!dungDuoc(c.x, c.y, cao)) loi.push(`${o.id}: con ở chỗ bị chặn`);
+      if (Math.hypot(c.x - o.x, c.y - o.y) > o.r_px) loi.push(`${o.id}: con ngoài vòng`);
+      if (!toiDuoc(c.x, c.y)) loi.push(`${o.id}: con không đi tới được`);
+    }
+    for (const p of J.dan.slice(i + 1)) {
+      const d = Math.hypot(o.tx - p.tx, o.ty - p.ty);
+      if (d < (o.loai === p.loai ? CACH_CUNG_LOAI : CACH_DAN) || d * TILE < o.r_px + p.r_px) loi.push(`${o.id} - ${p.id}: gần nhau (${d.toFixed(1)} ô)`);
+    }
+    console.log(o.id, o.loai.padEnd(12), o.goc, `ô (${o.tx}, ${o.ty})`, `r ${o.r_px}px`, `${o.con.length} con`, `chặn ${(tiLeChan(o.tx, o.ty, R) * 100).toFixed(1)}%`);
+  });
+  for (const id of V.loai) if (J.dan.filter(o => o.loai === id).length !== V.danMoiLoai) loi.push(`${id}: sai số đàn`);
+  if (Object.keys(goc4).length !== 4) loi.push('không đủ 4 góc');
+  console.log('góc', JSON.stringify(goc4), '| tổng con', J.dan.reduce((s, o) => s + o.con.length, 0));
+  console.log(loi.length ? 'LỖI:\n' + loi.join('\n') : 'ĐẠT, 0 lỗi');
+  if (loi.length) process.exitCode = 1;
+}
+
+for (const ten of Object.keys(VUNG)) {
+  const f = path.join(__dirname, '..', 'assets', 'thu-game', ten, 'dan.json');
+  if (!process.argv.includes('--kiem')) { fs.writeFileSync(f, JSON.stringify(tinh(ten)) + '\n'); console.log('đã ghi', path.relative('.', f)); }
+  kiem(JSON.parse(fs.readFileSync(f, 'utf8')));
+}
