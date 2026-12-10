@@ -8,10 +8,10 @@ const { blocked, roadDist, shoreR, shoreR2, shoreR3, RIVER_W, TEDAN, TEDAN2, onD
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
+  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3, deu: true, lechGoc: 5 },
   // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
   'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 122, bfsR: 126, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
-    soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+    soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
   // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
   'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
     soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
@@ -72,10 +72,10 @@ function danDeu(V, ds, rand) {
   const n = ds.length, loaiXen = [], Rmax = Math.max(...V.loai.map(id => R_NHA[id])) / TILE;
   for (let i = 0; i < n; i++) loaiXen.push(V.loai[i % V.loai.length]);
   // 1) góc nào còn đặt được vòng nhà (có bán kính hợp lệ)? Tế đàn + sông chiếm một số góc.
-  const hop = [], dm = (V.rMin + V.rMax) / 2;
+  const hop = [], dm = (V.rMin + V.rMax) / 2, dMax = Math.max(14, (V.rMax - V.rMin) / 2 - Rmax);
   for (let a = 0; a < 360; a += 0.5) {
     let ok = false;
-    for (let dr = 0; dr <= 14 && !ok; dr += 1) for (const sr of (dr ? [1, -1] : [1])) {
+    for (let dr = 0; dr <= dMax && !ok; dr += 1) for (const sr of (dr ? [1, -1] : [1])) {
       const t = a * Math.PI / 180, d = dm + sr * dr;
       if (!loiVong(Math.round(Math.cos(t) * d * 2) / 2, Math.round(Math.sin(t) * d * 2) / 2, Rmax, V)) { ok = true; break; }
     }
@@ -103,7 +103,7 @@ function danDeu(V, ds, rand) {
     const id = loaiXen[i], R = R_NHA[id] / TILE; let tot = null;
     for (let dl = 0; dl <= V.lechGoc && !tot; dl += 0.5) for (const sg of (dl ? [1, -1] : [1])) {
       const ang = (ds2[i] + sg * dl) * Math.PI / 180;
-      for (let dr = 0; dr <= 14 && !tot; dr += 0.5) for (const sr of (dr ? [1, -1] : [1])) {
+      for (let dr = 0; dr <= dMax && !tot; dr += 0.5) for (const sr of (dr ? [1, -1] : [1])) {
         const d = dm + sr * dr, tx = Math.round(Math.cos(ang) * d * 2) / 2, ty = Math.round(Math.sin(ang) * d * 2) / 2;
         if (!loiVong(tx, ty, R, V)) { tot = { loai: id, goc: goc(tx, ty), tx, ty, R }; break; }
       }
