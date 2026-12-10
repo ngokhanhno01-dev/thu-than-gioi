@@ -22,6 +22,10 @@
   const NGUOI_DAME_TEST = 10;      // mỗi đòn của người chơi trừ 10 máu thú => 5 đòn giết 1 con
   const THU_HOI_SINH_S = 20;       // thú chết hồi sinh ở chỗ cũ sau 20 giây
   const BOSS_HOI_SINH_S = 30;      // boss hồi sinh ở tế đàn sau 30 giây
+  const BOSS_KICH_THEM = 640;      // 2b Rừng Rậm: khu vực tế đàn = bán kính sân + bấy nhiêu px (~10 ô); người vào khu thì boss hiện ra, ra khỏi khu thì boss thôi đuổi
+  const BOSS_TRE_DUOI = 0.8;       // boss hiện ra rồi đứng im bấy nhiêu giây mới bắt đầu đuổi
+  const BOSS_LUI = 110;            // boss đứng cách miệng hang bấy nhiêu px về phía Nam
+  const BOSS_HIEN_S = 1.2;         // boss hiện dần (giây)
   const HIT_R = 70;                // bán kính vùng đánh hình quạt của người chơi (px thế giới)
   // Thời gian VÙNG ĐỎ báo hiệu trước đòn (giây): người chơi không bị gì trong lúc báo, chỉ kiểm vị trí lúc đòn ra
   const THU_BAO_HIEU_S = { danhThuong: 0.6, kyNang: 0.9, bossDanh: 1.0, bossKyNang: 1.4 };
@@ -283,7 +287,7 @@
     return b;
   }
 
-  function killAll() { beasts.length = 0; luoi.clear(); DAN.length = 0; }
+  function killAll() { beasts.length = 0; luoi.clear(); DAN.length = 0; BOSSES.length = 0; }
 
   // ---- B0.6: LƯỚI KHÔNG GIAN (mỗi ô = mảng thú, chỉ dời ô khi thú đi qua ranh ô) ----
   const luoi = new Map();
@@ -596,11 +600,58 @@
     return n;
   }
 
+  // ---- 2b RỪNG RẬM: BOSS Ở TẾ ĐÀN (người dùng chốt 10/12/2026) ----
+  // Boss bình thường ẨN (st 'an', cờ cho = chờ), không vẽ, không cập nhật, không bị đánh. Người vào khu vực tế đàn (sân + BOSS_KICH_THEM) thì boss hiện ra (hiện dần + bụi) rồi đuổi theo luật thú dữ.
+  // Khu vực = vòng nhà chung của boss (b.dan): đuổi tới ranh thì chạy một mạch về tâm (bất tử, hồi đầy máu) rồi ẩn. Chết thì ẩn, sau BOSS_HOI_SINH_S giây lại chờ người lại gần.
+  const BOSS_THEO_TEDAN = ['boss-gaucodai', 'boss-horankiem', 'boss-mangxa', 'boss-tinhlinhcothu'];   // theo thứ tự id tế đàn 1-4 (đề xuất, đổi được)
+  const BOSSES = [];
+  function choBoss(L, sx, sy) {        // điểm đứng tự do gần chỗ spawn của tế đàn nhất (spawn nằm trong mặt nạ tế đàn nên bị chặn), dò xoắn ốc
+    for (let r = 0; r <= 480; r += 8) {
+      const n = r === 0 ? 1 : Math.round(r * 6.2832 / 16);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = sx + Math.cos(a) * r, y = sy + Math.sin(a) * r; if (trong(L, x, y)) return { x: Math.round(x), y: Math.round(y) }; }
+    }
+    return { x: sx, y: sy };
+  }
+  function datBoss(t, id) {
+    const L = LOAI[id]; if (!L || !t.arena) return null;
+    const sp = t.spawn || t, p = choBoss(L, sp.x, sp.y + BOSS_LUI);   // lùi ra phía Nam miệng hang (đứng trong khe hang thì bị tường tế đàn kẹp, không đuổi được)
+    const b = spawn(id, p.x, p.y, 1, { cx: p.x, cy: p.y, r: t.arena.r + BOSS_KICH_THEM });
+    b.cho = true; b.st = 'an'; b.al = 0; b.hoiT = 0; b.ted = t.id;
+    BOSSES.push(b); return b;
+  }
+  function napBoss() {
+    const g = G(); if (!g || !g.TEDAN) return 0;
+    BOSSES.length = 0; let n = 0;
+    g.TEDAN.forEach((t, i) => { if (BOSS_THEO_TEDAN[i] && datBoss(t, BOSS_THEO_TEDAN[i])) n++; });
+    return n;
+  }
+  function datLaiBoss(b) { b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.fr = 0; b.q = 0; b.fl = 0; b.stk = 0; b.gian = false; b.boCuoc = false; b.z.on = false; b.dau = 0; b.kbT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; luoiDat(b); }
+  function xuatHien(b, L, g) {
+    datLaiBoss(b); b.cho = false; b.st = 'dung'; b.al = 0; b.w = rnd(0.3, 0.8); b.cdD = rnd(1.2, 2.0); b.cdK = rnd(3, 6);
+    if (g.puff) { const r = L.cao * 0.35; g.puff(b.x, b.y, L.cao * 0.7, 0.9, 0, -14); g.puff(b.x - r, b.y, L.cao * 0.5, 0.7, -34, -8); g.puff(b.x + r, b.y, L.cao * 0.5, 0.7, 34, -8); g.puff(b.x, b.y + r * 0.4, L.cao * 0.5, 0.7, 0, 10); }
+    noiGian(b, BOSS_TRE_DUOI);
+  }
+  function giauBoss(b, g) {            // về tế đàn xong (hoặc người đi quá xa): ẩn đi, chờ người lại gần
+    const L = LOAI[b.id];
+    if (g.puff && b.st !== 'an') g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10);
+    datLaiBoss(b); b.cho = true; b.st = 'an'; b.al = 0;
+  }
+  function capNhatBoss(g) {            // chạy mỗi khung cho cả 4 boss, kể cả khi boss ở xa màn hình (không nằm trong danh sách thú đang thức)
+    for (let i = 0; i < BOSSES.length; i++) {
+      const b = BOSSES[i], L = LOAI[b.id];
+      if (b.st === 'an') {
+        if (!b.cho && tNow >= b.hoiT) { datLaiBoss(b); b.cho = true; }                 // hồi sinh xong: lại ẩn chờ người
+        if (b.cho && trongDan(b, g)) xuatHien(b, L, g);
+      } else if (b.st !== 'chet' && !trongDan(b, g) && Math.hypot(g.pl.x - b.x, g.pl.y - b.y) > 1600) giauBoss(b, g);   // người đã đi xa, boss ngoài tầm cập nhật: hồi đầy máu và ẩn luôn
+    }
+  }
+
   function update(dt) {              // B0.3: đứng / lang thang quanh nhà / quay về phía người / chạy về nhà (chưa có đòn)
     const g = G(); if (!g) return;
     if (dt > 0.1) dt = 0.1;
     for (const o of so) if (o.t >= 0) { o.t += dt; if (o.t > SO_BAY_S) o.t = -1; }
     tNow += dt;
+    capNhatBoss(g);
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
     for (let i = 0; i < thuc.length; i++) {
@@ -608,14 +659,14 @@
       b.t += dt;
       const L = LOAI[b.id];
       if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt;
-      if (b.st === 'an') { if (tNow >= b.hoiT) hoiSinh(b, L, g); continue; }                // đã chết, đang chờ hồi sinh
+      if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
         b.q += dt; const e = Math.min(1, b.q / CHET_S);
         b.al = 1 - e * e; b.sx = b.sy = 1 - 0.55 * e;
-        if (e >= 1) { b.st = 'an'; b.al = 0; b.sx = b.sy = 1; b.hoiT = tNow + THU_HOI_SINH_S; }
+        if (e >= 1) { b.st = 'an'; b.al = 0; b.sx = b.sy = 1; b.hoiT = tNow + (L.boss ? BOSS_HOI_SINH_S : THU_HOI_SINH_S); b.cho = false; }
         continue;
       }
-      if (b.al < 1) b.al = Math.min(1, b.al + dt / HIEN_S);
+      if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
       b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
       if (b.tl >= 0) { b.tl += dt; if (b.tl > VFX_DAP_S) b.tl = -1; }
@@ -638,7 +689,7 @@
         if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;
       } else if (b.st === 've') {
         const dn = Math.hypot(b.hx - b.x, b.hy - b.y);          // tính lại: thoiGian/lọt ngoài vòng vừa đổi nhà (về trung tâm) trong khung này
-        if (dn < (b.dan && b.boCuoc ? VE_TT_R : 5)) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; } }
+        if (dn < (b.dan && b.boCuoc ? VE_TT_R : 5)) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; if (L.boss) giauBoss(b, g); } }       // boss về tới tế đàn: hồi đầy máu rồi ẩn đi
         else {
           m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt);
           if (m <= 0) { b.stk += dt; if (b.stk > 1.5) { b.hx = b.x; b.hy = b.y; b.st = 'dung'; b.w = 1; b.stk = 0; b.boCuoc = false; } }   // kẹt hoài: coi chỗ này là nhà mới
@@ -781,7 +832,7 @@
 
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
-    LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN,
+    LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
@@ -791,5 +842,7 @@
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt (thêm ?khongdan vào địa chỉ để tắt khi test riêng từng con)
   if (typeof fetch === 'function' && typeof location !== 'undefined' && !/khongdan/.test(location.search)) {
     fetch('assets/thu-game/dong-co/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json', e));
+    fetch('assets/thu-game/rung-ram-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Rừng Rậm)', e));   // Rừng Rậm 2b: 12 đàn
+    if (!/khongboss/.test(location.search)) napBoss();      // Rừng Rậm 2b: 4 boss ẩn ở 4 tế đàn (thêm ?khongboss để tắt khi test)
   }   // phím B = nút Gọi thú
 })();
