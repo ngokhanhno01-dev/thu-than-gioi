@@ -14,7 +14,7 @@ QUY TẮC CHUNG (đã sửa)
 QUY TẮC RẢI THÚ THEO ĐÀN (thay cho số lượng theo góc cũ)
 ==================================================
 - Mỗi loài thú thường xuất hiện theo ĐÀN, mỗi đàn 4 - 5 con cùng loài, đứng/đi quanh tâm đàn.
-- Số đàn mỗi loài: Đồng Cỏ 2 đàn/loài, các vùng còn lại 3 đàn/loài.
+- Số đàn mỗi loài: mọi vùng 3 đàn/loài (Đồng Cỏ tăng từ 2 lên 3, người dùng chốt 10/12/2026).
 - Rải vừa phải, không khít quá, không thưa quá: khoảng 1 đàn / 2.000 ô (khoảng 2 - 2,5 con mỗi 1.000 ô).
 - Đề xuất khoảng cách (chỉnh được khi test): tâm 2 đàn bất kỳ cách nhau >= 35 ô; 2 đàn cùng loài cách nhau >= 60 ô; đàn cách đường đất >= 8 ô và cách sân tế đàn >= 20 ô; không rải trên nước, vật cản, bến cạn.
 - Chia đều 4 góc (Đông Bắc, Tây Bắc, Đông Nam, Tây Nam) mỗi góc ~1/4 số đàn của vùng, các loài trộn đều, không dồn 1 loài vào 1 góc.
@@ -24,13 +24,13 @@ QUY TẮC RẢI THÚ THEO ĐÀN (thay cho số lượng theo góc cũ)
 * Số lượng trên map: 0 thú chiến đấu | 0 Boss.
 
 --- VÙNG 1: ĐỒNG CỎ (Diện tích: ~12.000 ô) ---
-* Số lượng trên map: 6 đàn (2 đàn x 3 loài) = 24 - 30 con thú thường | 0 Boss.
+* Số lượng trên map: 9 đàn (3 đàn x 3 loài) = 36 - 45 con thú thường | 0 Boss.
 * Danh sách 3 loài thú gốc (Rớt trứng):
-1. [CÔNG TẦM GẦN] Nai Sừng Xanh (Meadow Stag) [2 đàn]
+1. [CÔNG TẦM GẦN] Nai Sừng Xanh (Meadow Stag) [3 đàn]
    - Kỹ năng ĐƠN - Húc Sừng Đồng Cỏ (đã chỉnh): Lao tới húc mục tiêu gây 80% sát thương và đẩy lùi nhẹ. CD: 14s.
-2. [HỖ TRỢ] Cừu Bông Khổng Lồ (Fluffy Giant Sheep) [2 đàn]
+2. [HỖ TRỢ] Cừu Bông Khổng Lồ (Fluffy Giant Sheep) [3 đàn]
    - Kỹ năng HỖ TRỢ - Bộ Lông Êm Ái (đã chỉnh): Tạo lớp đệm quanh chủ giảm 15% sát thương nhận vào trong 5s. CD: 20s.
-3. [CÔNG TẦM GẦN] Slime Lá Xanh (Leaf Slime) [2 đàn]
+3. [CÔNG TẦM GẦN] Slime Lá Xanh (Leaf Slime) [3 đàn]
    - Kỹ năng ĐƠN - Bong Bóng Nhựa Cây: Phun bong bóng cỏ gây 60% sát thương và giảm 15% tốc độ đánh kẻ địch trong 5s. CD: 12s.
 
 --- VÙNG 2: RỪNG RẬM (Diện tích: ~24.000 ô) ---
@@ -172,7 +172,7 @@ QUY TẮC RẢI THÚ THEO ĐÀN (thay cho số lượng theo góc cũ)
 
 ==================================================
 TỔNG CỘNG TOÀN BẢN ĐỒ (đã tính lại):
-- Thú thường: 96 đàn (Đồng Cỏ 6, Rừng Rậm 12, Đầm Lầy 15, Sa Mạc 18, Núi Tuyết 21, Núi Lửa 24), mỗi đàn 4 - 5 con => khoảng 384 - 480 con (trung bình ~430), thuộc 33 loài.
+- Thú thường: 99 đàn (Đồng Cỏ 9, Rừng Rậm 12, Đầm Lầy 15, Sa Mạc 18, Núi Tuyết 21, Núi Lửa 24), mỗi đàn 4 - 5 con => khoảng 396 - 495 con (trung bình ~445), thuộc 33 loài.
 - Boss: 20 cá thể (20 loài riêng biệt, 4 con/vùng từ Vùng 2 - 6, đặt ở 4 tế đàn mỗi vùng).
 ==================================================
 
