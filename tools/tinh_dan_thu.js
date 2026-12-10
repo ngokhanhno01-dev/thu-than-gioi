@@ -7,11 +7,11 @@ const T = require('./kiem_thu_node.js');
 const { blocked, roadDist, shoreR, PONDS, HALF, TILE, mid } = T;
 
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 54, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
+  'dong-co': { seed: 20261210, rTrong: 40, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
 };
-const R_NHA = 5;            // bán kính vòng nhà = cao thân x hệ số này (THEM-THU.md: x4-6)
-const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 8;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
-const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); ao + biển thì 0
+const R_NHA = { naisungxanh: 800, cuubong: 750, slime: 700 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
+const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
 const px = t => mid + t * TILE;
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -29,18 +29,14 @@ function loiVong(tx, ty, R, V) {
     if (roadDist(ex, ey) < CACH_DUONG) return 'gần đường';
   }
   if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
-  for (const [ax, ay, rx, ry] of PONDS)       // ao nới thêm 1 ô bờ đất
-    for (let i = 0; i < 72; i++) {
-      const a = i * Math.PI / 36, ex = ax + Math.cos(a) * (rx + 1), ey = ay + Math.sin(a) * (ry + 1);
-      if (Math.hypot(ex - tx, ey - ty) < R) return 'chạm ao';
-    }
   if (tiLeChan(tx, ty, R) > CAN_TOI_DA) return 'nhiều vật cản';
   return null;
 }
+const trongAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => ((x - ax) / rx) ** 2 + ((y - ay) / ry) ** 2 < 1);
 function tiLeChan(tx, ty, R) {
   let n = 0, c = 0;
   for (let dy = -R; dy <= R; dy += 0.25) for (let dx = -R; dx <= R; dx += 0.25)
-    if (dx * dx + dy * dy <= R * R) { n++; if (blocked(px(tx + dx), px(ty + dy))) c++; }
+    if (dx * dx + dy * dy <= R * R && !trongAo(tx + dx, ty + dy)) { n++; if (blocked(px(tx + dx), px(ty + dy))) c++; }
   return c / n;
 }
 
@@ -48,11 +44,11 @@ function tinh(ten) {
   const V = VUNG[ten], rand = rng(V.seed), LOAI = T.THU.LOAI;
   const ds = [];
   for (let k = 0; k < V.danMoiLoai; k++) for (const id of V.loai) ds.push(id);
-  for (let lan = 0; lan < 200; lan++) {
+  for (let lan = 0; lan < 600; lan++) {
     const dan = [], dem = {};
     const toiDa = Math.ceil(ds.length / 4);
     for (const id of ds) {
-      const R = LOAI[id].cao * R_NHA / TILE;
+      const R = R_NHA[id] / TILE;
       for (let thu = 0; thu < 400; thu++) {
         const a = rand() * Math.PI * 2, d = V.rTrong + R + rand() * (89 - V.rTrong - 2 * R);
         const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
@@ -70,7 +66,7 @@ function tinh(ten) {
       for (let thu = 0; thu < 2000 && con.length < so; thu++) {
         const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * o.R * TILE * 0.8;
         const x = Math.round(px(o.tx) + Math.cos(a) * d), y = Math.round(px(o.ty) + Math.sin(a) * d);
-        if (dungDuoc(x, y, cao) && con.every(c => Math.hypot(c.x - x, c.y - y) >= cao)) con.push({ x, y });
+        if (dungDuoc(x, y, cao) && con.every(c => Math.hypot(c.x - x, c.y - y) >= cao * 3)) con.push({ x, y });
       }
       if (con.length < so) du = false;
       o.con = con;
