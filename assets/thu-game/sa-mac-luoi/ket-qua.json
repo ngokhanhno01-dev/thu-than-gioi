@@ -1,0 +1,282 @@
+{
+ "lacda": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 5,
+  "frame": [
+   408,
+   225
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   6,
+   250,
+   5
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 109,
+  "frame_sheet": [
+   1632,
+   900
+  ]
+ },
+ "thanlan": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 4,
+  "frame": [
+   410,
+   227
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   2,
+   255,
+   2
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 110,
+  "frame_sheet": [
+   1640,
+   908
+  ]
+ },
+ "dadieu": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   3,
+   255,
+   3
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 110,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "bocap": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 5,
+  "frame": [
+   408,
+   225
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   25,
+   245,
+   10
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 99,
+  "frame_sheet": [
+   1632,
+   900
+  ]
+ },
+ "slimecat": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 4,
+  "frame": [
+   410,
+   227
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   6,
+   255,
+   1
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 110,
+  "frame_sheet": [
+   1640,
+   908
+  ]
+ },
+ "ranhomang": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   255,
+   11,
+   255
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 111,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "boss-giuncat": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   410,
+   200
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   24,
+   244,
+   54
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 95,
+  "frame_sheet": [
+   1640,
+   1000
+  ]
+ },
+ "boss-nhansu": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   410,
+   200
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   26,
+   242,
+   23
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 99,
+  "frame_sheet": [
+   1640,
+   1000
+  ]
+ },
+ "boss-bohung": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   408,
+   198
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   2,
+   239,
+   9
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 105,
+  "frame_sheet": [
+   1632,
+   990
+  ]
+ },
+ "boss-daibang": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   410,
+   195
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   6,
+   241,
+   11
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 109,
+  "frame_sheet": [
+   1640,
+   975
+  ]
+ }
+}

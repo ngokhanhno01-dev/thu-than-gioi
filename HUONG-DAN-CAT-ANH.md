@@ -43,3 +43,13 @@ Ghi bảng: ảnh / lưới (cột x hàng) / kích thước MỖI FRAME (rộng
 - Không đẩy PNG lẻ lên repo (nặng ~17 MB mỗi vùng).
 - Không ghi token vào repo hay `.git/config` (dùng `git -c http.extraHeader=...` khi clone/push).
 - Với repo clone thưa (sparse), thêm file mới bằng `git add --sparse <đường dẫn>`.
+
+## Sa Mạc (10/12/2026)
+Lệnh đã dùng (ảnh gốc 1672x941, nền xanh chroma, riêng `ranhomang` nền hồng):
+```
+python3 tools/cat_luoi.py --src assets/thu-vung/sa-mac --out assets/thu-game/sa-mac-luoi --cols 4 --don-mep \
+    lacda:4 thanlan:4 dadieu:4 bocap:4 slimecat:4 ranhomang:4 boss-giuncat:5 boss-nhansu:5 boss-bohung:5 boss-daibang:5
+python3 tools/tao_meta_luoi.py assets/thu-game/sa-mac-luoi
+```
+- 4 boss có hàng không cao bằng nhau (như boss Đầm Lầy) nên tool tự cắt theo vạch thật, khung canh giữa ngang + canh đáy.
+- `thanlan` hàng 3 khung 3 là khung mờ (ẩn mình), giữ nguyên độ mờ, không tách sạch.
