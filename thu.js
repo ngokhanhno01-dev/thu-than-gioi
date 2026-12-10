@@ -107,6 +107,20 @@
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
       kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 12,
         moTa: 'Phun bong bóng cỏ gây 60% sát thương và giảm 15% tốc độ đánh kẻ địch trong 5s', tiLe: 0.6, hieu: { giamTocDanh: 0.15, giay: 5 } } },
+    // RỪNG RẬM - 1b lượt 1 (10/12/2026). Ảnh = bản CẮT LƯỚI (tools/cat_luoi.py + tools/tao_meta_luoi.py): hàng chạy chỉ 4 khung (nChay 4, buoc = BUOC x 6/4 để bước chân giữ nhịp),
+    // khung = cả ô lưới (không trim), neo chân chung mọi khung. Cỡ `cao` là số TẠM chờ duyệt (hn = cao thân khung đứng: heorung 196 px, raptor 203 px).
+    // Động tác (nhìn từng khung ảnh): HEO - đánh thường = cúi đầu lấy đà -> hất ngà (quạt, tia lửa chạm) -> hồi; kỹ năng Húc Ngà = đào đất cúi đầu -> lao thẳng theo dải (vạch tốc độ, bụi) -> phanh trượt bụi.
+    //   RAPTOR - đánh thường = nhún lấy đà -> VỒ tới trước cào (lao ngắn, vệt cào) -> hồi; kỹ năng Bước Nhảy Săn Mồi = cuộn đuôi nhún -> bật bay -> lướt ngang theo dải (xuyên, vạch tốc độ) -> tiếp đất bụi.
+    heorung: { ten: 'Heo Rừng Ngà Lớn', tenAnh: 'Tusked Wild Boar', loai: 'gan', tinh: 'hien', vung: 'rung-ram', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/heorung/heorung_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/heorung/heorung.json',
+      danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 18,
+        moTa: 'Lao thẳng trong 4s, hất văng kẻ địch sang 2 bên khi tông trúng (KHỐNG CHẾ AOE)', tiLe: 0, hieu: { hatVang: true, giay: 4 } } },
+    raptor:  { ten: 'Raptor Lông Vũ Cổ Đại', tenAnh: 'Feathered Velociraptor', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 86, bong: 1.0, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/raptor/raptor_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/raptor/raptor.json',
+      danh: { h: 'dai', len: 1.4, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 5, cdThat: 8,
+        moTa: 'Lướt nhanh tới mục tiêu, đi xuyên qua kẻ địch trên đường và gây 60% sát thương', tiLe: 0.6, hieu: { xuyen: true } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -130,9 +144,10 @@
     return s;
   }
 
-  function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Mới có Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được); vùng khác thêm ở các bước vùng
+  function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
     const g = G(); if (!g) return 'dong-co';
-    return Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE) <= 89 ? 'dong-co' : null;
+    const r = Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE);
+    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : null;       // Rừng Rậm: r 89-124 (1b: gọi thử bằng nút Gọi thú)
   }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -572,10 +587,11 @@
         if (b.w <= 0) { if (chonDich(b)) { b.st = 'di'; b.stk = 0; } else b.w = rnd(0.5, 1.5); }
       }
       // 3) khung hình hàng chạy theo quãng đường đi (như `step` thú cưỡi); dừng thì chạy nốt về khung đứng
-      if (m > 0) b.fr = (b.fr + m / (L.cao * BUOC)) % KHUNG_CHAY;
+      const nc = L.nChay || KHUNG_CHAY;                                                // Rừng Rậm: hàng chạy 4 khung (ảnh cắt lưới), Đồng Cỏ 6 khung
+      if (m > 0) b.fr = (b.fr + m / (L.cao * (L.buoc || BUOC))) % nc;
       else {
-        const f0 = b.fr % KHUNG_CHAY;
-        if (f0 > 0) { b.fr += dt * DUNG_FPS; const f1 = b.fr % KHUNG_CHAY; if (f1 < f0) b.fr = 0; }   // qua khung cuối thì về hẳn khung 1
+        const f0 = b.fr % nc;
+        if (f0 > 0) { b.fr += dt * DUNG_FPS; const f1 = b.fr % nc; if (f1 < f0) b.fr = 0; }   // qua khung cuối thì về hẳn khung 1
       }
     }
     tachNhau(g);

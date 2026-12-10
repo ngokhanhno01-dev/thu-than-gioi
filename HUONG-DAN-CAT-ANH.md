@@ -11,6 +11,9 @@ python3 tools/cat_luoi.py --src assets/thu-vung/<vung> --out assets/thu-game/<vu
 - Mặc định xuất `<ten>/<ten>_sheet.webp` (lossless, nền trong suốt, giữ bố cục lưới) + `ket-qua.json`. Thêm `--frames-le` nếu cần PNG lẻ `<ten>_01.png...` (nặng, ĐỪNG đẩy lên repo, gửi người dùng qua zip).
 - Các tham số: `--tol` (dung sai màu nền, mặc định 20), `--min-inset` (lùi viền tối thiểu, mặc định 3), `--max-inset` (mặc định 12).
 
+## Sau khi cắt: sinh meta cho game
+`python3 tools/tao_meta_luoi.py assets/thu-game/<vung>-luoi` -> ghi `<ten>/<ten>.json` (khung = cả ô lưới, neo chân chung mọi khung, `hn` = cao thân khung đứng) cùng định dạng `thu.js` đọc. Hàng ảnh chỉ 4 khung thì khai báo `nChay: 4` + `buoc: 0.135` cho loài trong `thu.js`.
+
 ## Quy trình tool làm (đúng yêu cầu người dùng, KHÔNG làm thủ công, KHÔNG trim)
 1. Chia lưới ĐỀU: rộng/số cột, cao/số hàng. Frame đồng kích thước trong 1 ảnh để thú không nhảy khi animation.
 2. Lùi viền vào trong để bỏ vạch lưới đen. **Vạch dày ~7 px nên lùi 3 px KHÔNG đủ**: tool tự tăng mức lùi (3 -> 12) đến khi vòng ngoài mọi frame hết vạch đen. Ảnh nào đã lùi 12 vẫn dính (vạch lưới NGHIÊNG, vd boss-gaucodai trượt ~8 px qua 5 hàng): tool chuyển sang **bám vạch thật** (tìm vạch quanh từng ranh ô, đặt khung đồng kích thước vào giữa ô thật). KHÔNG lùi 30 px (mất ~22% ô).
