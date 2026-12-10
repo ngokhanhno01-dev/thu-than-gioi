@@ -20,6 +20,16 @@ python3 tools/cat_luoi.py --src assets/thu-vung/<vung> --out assets/thu-game/<vu
 3. Màu nền: lấy pixel góc trên-trái ô SAU khi lùi; góc còn nhiễu thì lấy màu chủ đạo của viền ô.
 4. Xóa nền = trong suốt: (a) pixel trong dung sai `--tol` quanh màu mẫu; (b) **nền có vignette (tối dần ra mép, vd raptor góc (65,161,60), giữa (20,255,10)) nên một mình bước (a) bỏ sót nền**, tool xóa thêm theo độ trội màu nền: xanh chroma = G - max(R,B), hồng = min(R,B) - G, ngưỡng = 45% độ trội trung vị của ảnh (tối thiểu 50). Cách này không đụng thân thú màu xanh ngọc (raptor). Muốn đổi sang loại nền khác (trắng, xám) thì phải sửa `dom()`/loại nền trong tool.
 
+## Đầm Lầy (10/12/2026)
+Lệnh đã dùng:
+```
+python3 tools/cat_luoi.py --src assets/thu-vung/dam-lay --out assets/thu-game/dam-lay-luoi --cols 4 --don-mep \
+    cockhonglo:4 ruada:4 slimedoc:4 chuongchuong:4 hoaanthit:4 boss-casau:5 boss-retdoc:5 boss-vuanam:5 boss-hydra:5
+```
+- Thêm nền **tím** (cockhonglo) và **xanh dương** (ruada): chỉ xoá theo dung sai màu + màu bóng đổ (`BONG`), không xoá theo độ trội (tránh ăn u tím / pha lê xanh).
+- `boss-retdoc`, `boss-vuanam`, `boss-hydra`: **hàng không cao bằng nhau** (vd 203/189/180/178/190 px) nên cắt theo vạch thật, khung canh đáy.
+- `boss-casau`: khử ám hồng ở rìa thân (`KHU_VIEN`).
+
 ## BẮT BUỘC KIỂM TRA SAU KHI CẮT (đừng báo xong khi chưa soi)
 - Xếp sheet lên nền tối (vd `(40,60,90)`) rồi XEM ẢNH: không vạch đen, không viền hồng/xanh quanh thân, không mất thân, hiệu ứng không bị cắt cụt lạ.
 - Mỗi frame: tỉ lệ pixel trong suốt phải >= ~30% (frame gần 0% nghĩa là xóa nền thất bại), không còn pixel đen xuyên vòng ngoài.
