@@ -11,7 +11,7 @@ const VUNG = {
   'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
   // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
   'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 122, bfsR: 126, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
-    canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+    soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
 const R_NHA = { naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
@@ -84,7 +84,7 @@ function tinh(ten) {
     // chỗ đứng từng con: trong 80% bán kính, không chồng nhau
     let du = true;
     for (const o of dan) {
-      const cao = LOAI[o.loai].cao, so = 4 + (rand() < 0.5 ? 1 : 0), con = [];
+      const cao = LOAI[o.loai].cao, sc = V.soCon ? V.soCon[o.loai] : [4, 5], so = sc[0] + (rand() < 0.5 ? sc[1] - sc[0] : 0), con = [];
       for (let thu = 0; thu < 2000 && con.length < so; thu++) {
         const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * o.R * TILE * 0.8;
         const x = Math.round(px(o.tx) + Math.cos(a) * d), y = Math.round(px(o.ty) + Math.sin(a) * d);
@@ -115,7 +115,8 @@ function kiem(J) {
     const R = o.r_px / TILE, e = loiVong(o.tx, o.ty, R, V), cao = LOAI[o.loai].cao;
     if (e) loi.push(`${o.id}: ${e}`);
     goc4[o.goc] = (goc4[o.goc] || 0) + 1;
-    if (o.con.length < 4 || o.con.length > 5) loi.push(`${o.id}: ${o.con.length} con`);
+    const sc = V.soCon ? V.soCon[o.loai] : [4, 5];
+    if (o.con.length < sc[0] || o.con.length > sc[1]) loi.push(`${o.id}: ${o.con.length} con`);
     for (const c of o.con) {
       if (!dungDuoc(c.x, c.y, cao)) loi.push(`${o.id}: con ở chỗ bị chặn`);
       if (Math.hypot(c.x - o.x, c.y - o.y) > o.r_px) loi.push(`${o.id}: con ngoài vòng`);
