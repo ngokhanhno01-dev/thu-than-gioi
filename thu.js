@@ -56,6 +56,7 @@
   const VFX_DAP_S = 0.4;           // VFX tung tóe ở điểm đáp (giây)
   const THAN_LAO = 0.3;            // bán kính thân khi lao (x cao) để dò trúng theo đường lao
   let TU_DANH = true;              // false: thú không tự ra đòn (dùng khi test, gọi THU.tanCong tay)
+  let CD_THAT = false;             // Đồng Cỏ 1b: true = kỹ năng dùng CD thật (kn.cdThat, theo THIET_KE_THU.md); false = CD rút ngắn kn.cd để test/duyệt. Đổi khi chơi thật (THU.cdThat = true để thử)
 
   // ---- THAM SỐ B0.4b (đuổi theo; số đề xuất, chỉnh khi test) ----
   const V_DUOI = 0.87;             // tốc độ đuổi = tốc người đi bộ * hệ số này (người chạy thoát được)
@@ -90,16 +91,22 @@
   // B0.4c: dong = 'lao' (thân chạy theo dải đỏ, cắt ngắn nếu đụng vật cản) | 'nhay' (bay theo cung, đập đúng tâm vòng đỏ khóa tại chỗ người đứng; `tam` x cao = tầm nhảy; vfxDap = các khung hàng VFX vẽ ở điểm đáp).
   //   pha = { chuan: [...], ra: [...], ket: [...] } chỉ số khung trong hàng đánh thường / kỹ năng: CHUẨN (lấy đà, đúng thời gian báo hiệu) -> RA (đòn, kèm chuyển động) -> KẾT (hồi). Không khai báo pha thì chạy tuần tự hết hàng như cũ.
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
-  //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (chưa dùng).
+  //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (dùng khi CD_THAT = true).
+  //     moTa / tiLe / hieu = kỹ năng theo THIET_KE_THU.md: tiLe = % sát thương, hieu = hiệu ứng phụ. CHỈ LÀ DỮ LIỆU, chưa áp (THU_DAME_TEST = 0, chưa có giảm sát thương / giảm tốc đánh / đẩy người).
+  // loai: 'gan' = [CÔNG TẦM GẦN] | 'xa' = [CÔNG TẦM XA] | 'hotro' = [HỖ TRỢ] (boss: 'bossGan' | 'bossXa'). tenAnh = tên gốc tiếng Anh trong thiết kế.
+  // ĐỒNG CỎ - KHAI BÁO CHÍNH THỨC (bước 1b, 10/12/2026): tên, phân loại, kỹ năng, CD đúng THIET_KE_THU.md; cỡ / tầm / pha giữ như đã chạy thử ở B0 (người dùng duyệt).
   const LOAI = {
-    naisungxanh: { ten: 'Nai Sừng Xanh', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
+    naisungxanh: { ten: 'Nai Sừng Xanh', tenAnh: 'Meadow Stag', loai: 'gan', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
       danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] } },
-      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 14 } },
-    cuubong:     { ten: 'Cừu Bông',      tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
-      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20 } },
-    slime:       { ten: 'Slime Lá Xanh', tinh: 'du',   vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
+      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 14,
+        moTa: 'Lao tới húc mục tiêu gây 80% sát thương và đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true } } },
+    cuubong:     { ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
+      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20,      // hỗ trợ: không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
+        moTa: 'Tạo lớp đệm quanh chủ giảm 15% sát thương nhận vào trong 5s', tiLe: 0, hieu: { giamST: 0.15, giay: 5 } } },
+    slime:       { ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
-      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 12 } },
+      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 12,
+        moTa: 'Phun bong bóng cỏ gây 60% sát thương và giảm 15% tốc độ đánh kẻ địch trong 5s', tiLe: 0.6, hieu: { giamTocDanh: 0.15, giay: 5 } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -388,7 +395,7 @@
     b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
     b.zH = 0; b.sx = b.sy = 1;
     b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S.danhThuong - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
-    if (b.kind === 'kn') b.cdK = L.kn.cd;
+    if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
   }
 
   function dap(b, g) {                 // nhảy: chạm đất đúng tâm vòng đỏ, đập, kiểm trúng ngay lúc này
@@ -622,6 +629,7 @@
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
+    get cdThat() { return CD_THAT; }, set cdThat(v) { CD_THAT = !!v; },
   };
   addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'b') goi(); });   // phím B = nút Gọi thú
 })();
