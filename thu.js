@@ -816,7 +816,13 @@
         if (dn < (b.dan && b.boCuoc ? VE_TT_R : 5)) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; if (L.boss) giauBoss(b, g); } }       // boss về tới tế đàn: hồi đầy máu rồi ẩn đi
         else {
           m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt);
-          if (m <= 0) { b.stk += dt; if (b.stk > 1.5) { b.hx = b.x; b.hy = b.y; b.st = 'dung'; b.w = 1; b.stk = 0; b.boCuoc = false; } }   // kẹt hoài: coi chỗ này là nhà mới
+          if (m <= 0) {
+            b.stk += dt;
+            if (b.stk > 1.5) {
+              if (L.boss && b.boCuoc) { b.hp = b.hpMax; giauBoss(b, g); continue; }   // boss đang bỏ cuộc mà kẹt (hồ / vũng độc / mép tế đàn chắn đường về, hay gặp khi về từ phía Nam): hồi đầy máu rồi ẩn thẳng về tế đàn, không đứng kẹt ngoài
+              b.hx = b.x; b.hy = b.y; b.st = 'dung'; b.w = 1; b.stk = 0; b.boCuoc = false;   // thú thường kẹt hoài: coi chỗ này là nhà mới
+            }
+          }
           else b.stk = 0;
         }
       } else if (b.st === 'di') {
