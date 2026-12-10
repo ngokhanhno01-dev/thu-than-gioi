@@ -625,7 +625,7 @@
       const u = o.t / CAY_BAY;
       if (u < 1) {
         ctx.fillStyle = 'rgba(220,40,30,' + (0.2 + 0.3 * u) + ')'; ctx.beginPath(); ctx.ellipse(o.x1, o.y1, CAY_R, CAY_R * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-        const x = o.x0 + (o.x1 - o.x0) * u, y = o.y0 + (o.y1 - 6 - o.y0) * u - 4 * 46 * u * (1 - u), r = 15;
+        const x = o.x0 + (o.x1 - o.x0) * u, y = o.y0 + (o.y1 - 6 - o.y0) * u - 4 * 46 * u * (1 - u), r = 20;
         ctx.drawImage(s.img, BONG_DOC[0], BONG_DOC[1], BONG_DOC[2], BONG_DOC[3], x - r / 2, y - r / 2, r, r);
       } else {
         const m = 0.5; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], o.x1 - 150 * k * m, o.y1 - 235 * k * m, v[2] * k * m, v[3] * k * m);
