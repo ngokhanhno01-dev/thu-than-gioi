@@ -103,6 +103,7 @@
   //   bậc 5 Núi Tuyết: tiLe 0,9-1,2 | 25-30% (choáng 2s, đóng băng 1,5s)    | 6-7s           | cdThat 9-15
   //   bậc 6 Núi Lửa  : tiLe 1,0-1,4 | 25-35% (choáng 2,5s)                  | 6-8s           | cdThat 8-14
   //   Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát thủ = CD ngắn nhất, khống chế = giữa. BOSS: tiLe ~1,5 x thú thường cùng bậc, CD 20-30s (giảm dần theo bậc), khống chế dài hơn 1 nấc. Kỹ năng cưng (cung) bằng hoặc yếu hơn hoang ~10% vì thú cưng tung thường xuyên.
+  // BOSS (1b Rừng Rậm, 10/12/2026): boss: true; `danh` = đòn 1 (hàng ảnh danh), `danh2` = đòn 2/nặng (hàng danhnang), `kn` = kỹ năng (hàng kynang + vfx). Cỡ `cao` RẤT TO (người ~60-70, thú thường 74-100). Báo hiệu boss 1,0 s / kỹ năng 1,4 s (THU_BAO_HIEU_S). Boss không cưỡi, không làm thú cưng nên chỉ có kỹ năng HOANG (không có kn.cung). Chưa đặt ở tế đàn (việc của 2b).
   // loai: 'gan' = [CÔNG TẦM GẦN] | 'xa' = [CÔNG TẦM XA] | 'hotro' = [HỖ TRỢ] (boss: 'bossGan' | 'bossXa'). tenAnh = tên gốc tiếng Anh trong thiết kế.
   // ĐỒNG CỎ - KHAI BÁO CHÍNH THỨC (bước 1b, 10/12/2026): tên, phân loại, kỹ năng, CD đúng THIET_KE_THU.md; cỡ / tầm / pha giữ như đã chạy thử ở B0 (người dùng duyệt).
   const LOAI = {
@@ -158,6 +159,36 @@
       kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
         moTa: 'HOANG: vồ người gây chảy máu 6s (tổng 80% sát thương)', tiLe: 0.8, hieu: { chayMau: true, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: vồ kẻ địch gần chủ, chảy máu 6s (tổng 80%) + DEBUFF giảm 20% giáp 6s', tiLe: 0.8, hieu: { chayMau: true, giay: 6, giamGiap: 0.2 } } } },
+    // RỪNG RẬM - 1b BOSS (10/12/2026). Ảnh cắt lưới 4 cột x 5 hàng: chay / danh / danhnang / kynang / vfx. Cỡ `cao` TẠM (hn: gấu 215, hổ 178, mãng xà 196, tinh linh 249 px), to hơn hẳn người + thú thường.
+    // Bậc 2, theo BẢNG BẬC: boss ~1,5 x thú thường (tiLe 1,0-1,2), CD 22-28 s, khống chế dài hơn 1 nấc (choáng 2,5 s). Boss không cưỡi / không làm thú cưng nên chỉ có kỹ năng HOANG.
+    // Động tác (nhìn từng khung): GẤU - đòn 1 vung vuốt quạt; đòn 2 = đứng 2 chân giơ tay -> ĐẬP ĐẤT (vòng tròn quanh thân, đá bay); kỹ năng Tiếng Gầm = ưỡn ngực GẦM, vòng xoáy bụi lan rộng (vòng đỏ lớn quanh thân, VFX hàng 5 ở thân).
+    //   HỔ - đòn 1 vuốt quạt; đòn 2 = VỒ NHẢY lên cao rồi đáp đúng chỗ người đứng lúc báo (vòng tròn, dùng cơ chế nhảy của slime); kỹ năng Liên Hoàn Nanh Kiếm = rình -> LAO THẲNG theo dải dài, chém xoáy liên tục (VFX hàng 5 ở thân).
+    //   MÃNG XÀ - đòn 1 quất đầu cắn quạt; đòn 2 = ngóc đầu rồi ĐỚP ĐẬP xuống phía trước (dải ngắn, bụi nổ); kỹ năng Siết Chặt = cuộn mình xoáy quanh thân (vòng đỏ quanh thân, VFX xoáy tim đỏ ở thân).
+    //   TINH LINH CỔ THỤ - đòn 1 vung cành quạt; đòn 2 = giơ hai tay -> ĐẬP RỄ nổ quanh thân (vòng tròn); kỹ năng Nhựa Sống = HỖ TRỢ, không vùng đỏ, đứng dang tay hút nhựa, VFX vòng lá + ánh sáng ở thân.
+    'boss-gaucodai': { ten: 'Gấu Cổ Đại Rêu Phong', tenAnh: 'Ancient Mossback Bear', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế diện rộng (choáng)', cao: 250, bong: 1.2, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai.json',
+      danh: { h: 'quat', r: 0.85, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 0.95, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Tiếng Gầm Sơn Lâm', h: 'tron', r: 1.7, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
+        moTa: 'Gầm vang làm choáng diện rộng 2,5s và gây 100% sát thương (AOE)', tiLe: 1.0, hieu: { choang: 2.5 } } },
+    'boss-horankiem': { ten: 'Hổ Răng Kiếm Tiền Sử', tenAnh: 'Sabertooth Tiger', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss sát thủ (giảm giáp)', cao: 210, bong: 1.15, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem.json',
+      danh: { h: 'quat', r: 0.9, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tronNguoi', r: 0.9, tam: 2.4, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [3] } },
+      kn: { ten: 'Liên Hoàn Nanh Kiếm', h: 'dai', len: 3.6, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 24,
+        moTa: 'Lao thẳng cắn xé mục tiêu 10 lần (mỗi lần 12% sát thương, tổng 120%) và giảm 20% giáp trong 10s', tiLe: 1.2, hieu: { soLan: 10, giamGiap: 0.2, giay: 10 } } },
+    'boss-mangxa': { ten: 'Mãng Xà Rừng Sâu', tenAnh: 'Deepwood Python', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế (trói)', cao: 220, bong: 1.3, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa.json',
+      danh: { h: 'quat', r: 0.9, g: 50, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'dai', len: 1.9, w: 0.55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Siết Chặt Tử Thần', h: 'tron', r: 1.3, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 26,
+        moTa: 'Quấn trói mục tiêu tại chỗ 4s và gây 120% sát thương chuẩn', tiLe: 1.2, hieu: { troi: 4, satThuongChuan: true } } },
+    'boss-tinhlinhcothu': { ten: 'Tinh Linh Cổ Thụ', tenAnh: 'Ancient Treant Guardian', loai: 'bossXa', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss hỗ trợ (hồi máu đồng minh, xóa debuff)', cao: 260, bong: 1.2, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu.json',
+      danh: { h: 'quat', r: 0.9, g: 65, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 10, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
+        moTa: 'Hồi 25% máu tối đa cho đồng minh trong vòng tròn và xóa toàn bộ DEBUFF', tiLe: 0, hieu: { hoiMau: 0.25, xoaDebuff: true, len: 'dongMinh' } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -378,8 +409,9 @@
     return trung.length;
   }
 
+  function donCua(L, kind) { return kind === 'kn' ? L.kn : kind === 'danh2' && L.danh2 ? L.danh2 : L.danh; }   // boss có thêm đòn nặng `danh2` (hàng ảnh danhnang)
   function tamDon(L, kind) {           // tầm THẬT của 1 đòn (px); kỹ năng hỗ trợ (không vùng đỏ) dùng tầm đòn thường
-    const z = kind === 'kn' && L.kn.h ? L.kn : L.danh;
+    const z = kind === 'kn' && L.kn.h ? L.kn : donCua(L, kind);
     return L.cao * (z.h === 'dai' ? z.len : z.h === 'tronNguoi' ? z.tam || 3 : z.r);
   }
 
@@ -387,10 +419,10 @@
     const dp = dp2(b, g);
     if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;
     if (b.tre > 0) { b.tre -= dt; return 0; }
-    const kn = b.cdK <= 0 && dp <= tamDon(L, 'kn') + TAM_DU, danh = dp <= tamDon(L, 'danh') + TAM_DU;
+    const kn = b.cdK <= 0 && dp <= tamDon(L, 'kn') + TAM_DU, d1 = dp <= tamDon(L, 'danh') + TAM_DU, d2 = !!L.danh2 && dp <= tamDon(L, 'danh2') + TAM_DU, danh = d1 || d2;
     if (kn || danh) {
       b.stk = 0;
-      if (TU_DANH && b.cdD <= 0) batDau(b, kn ? 'kn' : 'danh');
+      if (TU_DANH && b.cdD <= 0) batDau(b, kn ? 'kn' : d1 && d2 ? (Math.random() < 0.5 ? 'danh' : 'danh2') : d2 ? 'danh2' : 'danh');   // boss: 2 đòn thường, trong tầm cả hai thì chọn ngẫu nhiên
       return 0;
     }
     const m = di(b, g.pl.x, g.pl.y, g.speed * V_DUOI, dt);
@@ -419,13 +451,13 @@
   }
 
   function batDau(b, kind) {           // bắt đầu 1 đòn: báo hiệu (nếu có vùng đỏ) rồi ra đòn
-    const g = G(), L = LOAI[b.id], z = kind === 'kn' ? L.kn : L.danh;
+    const g = G(), L = LOAI[b.id], z = donCua(L, kind);
     if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;     // quay về phía người
     b.kind = kind; b.fr = 0; b.q = 0; b.stk = 0;
     b.dong = z.dong || null; b.pha = z.pha || null; b.vfxDap = z.vfxDap || null; b.zH = 0; b.sx = b.sy = 1; b.landed = false; b.daTrung = false; b.tl = -1;
     if (z.h) {
       datVung(b, L, z, g);
-      b.T = THU_BAO_HIEU_S[kind === 'kn' ? 'kyNang' : 'danhThuong']; b.st = 'bao';
+      b.T = THU_BAO_HIEU_S[L.boss ? (kind === 'kn' ? 'bossKyNang' : 'bossDanh') : (kind === 'kn' ? 'kyNang' : 'danhThuong')]; b.st = 'bao';   // boss báo hiệu lâu hơn (mục 0)
     } else { b.z.on = false; b.T = 0; b.st = 'ra'; b.D = kind === 'kn' ? KN_GIAY : DANH_GIAY; }      // hỗ trợ: không có vùng đỏ, vào thẳng ra đòn (chỉ hình + VFX)
   }
 
@@ -455,7 +487,7 @@
   function ketThucDon(b, L, g) {       // hết đòn (hết pha kết): về trạng thái nhìn/đứng/đuổi, hẹn đòn kế
     b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
     b.zH = 0; b.sx = b.sy = 1;
-    b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S.danhThuong - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
+    b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
     if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
   }
 
@@ -508,7 +540,7 @@
   function dp2(b, g) { return Math.hypot(g.pl.x - b.x, g.pl.y - b.y); }
 
   function tanCong(b, kind) {          // dùng để test: ép 1 con ra đòn ngay ('danh' | 'kn')
-    if (b && songDuoc(b) && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket') batDau(b, kind === 'kn' ? 'kn' : 'danh');
+    if (b && songDuoc(b) && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket') batDau(b, kind === 'kn' ? 'kn' : kind === 'danh2' ? 'danh2' : 'danh');
   }
 
   function veVung(b) {                 // vẽ vùng đỏ trên mặt đất (ctx đã có phép biến đổi camera). Vẽ trực tiếp, không tạo đối tượng mới
@@ -638,7 +670,7 @@
   function khung(s, b) {             // đang đi: khung hàng chạy theo b.fr. Đứng yên (b.fr = 0): dáng đứng = khung 1 hàng 2 (hàng đánh thường), người dùng chốt 09/12/2026
     const rows = s.meta.rows, r = rows.chay;
     if (b.pha && (b.st === 'bao' || b.st === 'ra' || b.st === 'ket')) {   // B0.4c: khung theo PHA (chuẩn / ra / kết) khai báo trong bảng loài
-      const row = (b.kind === 'kn' ? rows.kynang : rows.danh) || r;
+      const row = (b.kind === 'kn' ? rows.kynang : b.kind === 'danh2' ? rows.danhnang : rows.danh) || r;
       let ds, p;
       if (b.st === 'bao') { ds = b.pha.chuan; p = b.q / b.T; }
       else if (b.st === 'ra') {
@@ -648,7 +680,7 @@
       return row[ds[Math.max(0, Math.min(ds.length - 1, Math.floor(p * ds.length)))]] || row[0];
     }
     if (b.st === 'ra') {               // ra đòn không khai báo pha: chạy hết hàng đánh thường / hàng kỹ năng theo thời gian
-      const row = (b.kind === 'kn' ? rows.kynang : rows.danh) || r;
+      const row = (b.kind === 'kn' ? rows.kynang : b.kind === 'danh2' ? rows.danhnang : rows.danh) || r;
       return row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))] || row[0];
     }
     if (b.fr === 0 && rows.danh && rows.danh[0]) return rows.danh[0];
