@@ -1,15 +1,19 @@
 // Bước 2a: tính vị trí đàn thú (vòng nhà chung + chỗ đứng từng con) ra assets/thu-game/<vùng>/dan.json. Không đụng game.
-// Dùng (ở gốc repo): node tools/tinh_dan_thu.js          tính + ghi JSON (cùng hạt giống => cùng kết quả)
+// Dùng (ở gốc repo): node tools/tinh_dan_thu.js [vùng]   tính + ghi JSON (cùng hạt giống => cùng kết quả)
 //                    node tools/tinh_dan_thu.js --kiem   chỉ kiểm file JSON đang có
 // Đơn vị: tx, ty = ô tính từ tâm map (ty âm = Bắc); x, y, r_px = px thế giới.
 const fs = require('fs'), path = require('path');
 const T = require('./kiem_thu_node.js');
-const { blocked, roadDist, shoreR, PONDS, HALF, TILE, mid } = T;
+const { blocked, roadDist, shoreR, shoreR2, RIVER_W, TEDAN, PONDS, HALF, TILE, mid } = T;
 
+// rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 40, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
+  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
+  // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
+  'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 122, bfsR: 126, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
+    canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
-const R_NHA = { naisungxanh: 800, cuubong: 750, slime: 700 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const R_NHA = { naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
 const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
@@ -22,6 +26,7 @@ const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, 
 
 // lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
 function loiVong(tx, ty, R, V) {
+  if (V.kieu === 'rung') return loiVongRung(tx, ty, R, V);
   if (Math.hypot(tx, ty) - R < V.rTrong) return 'lấn vào trong vành';
   if (Math.max(Math.abs(tx), Math.abs(ty)) - R < HALF + 2) return 'sát tường';
   for (let i = 0; i < 72; i++) {
@@ -31,6 +36,22 @@ function loiVong(tx, ty, R, V) {
   }
   if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
   if (tiLeChan(tx, ty, R) > CAN_TOI_DA) return 'nhiều vật cản';
+  return null;
+}
+// Rừng Rậm: vòng phải nằm gọn giữa 2 sông ranh giới (trong +RIVER_W, ngoài shoreR2), cách đường >= CACH_DUONG, cách sân tế đàn >= cachTedan. Lối mòn tới tế đàn phủ gần hết mọi góc nên KHÔNG tránh.
+function loiVongRung(tx, ty, R, V) {
+  for (let i = 0; i < 72; i++) {
+    const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
+    if (d < shoreR(ex, ey) + RIVER_W + V.leSong) return 'chạm sông trong';
+    if (d > shoreR2(ex, ey) - V.leSong) return 'chạm sông ngoài';
+    if (roadDist(ex, ey) < CACH_DUONG) return 'gần đường';
+  }
+  if (roadDist(tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
+  for (const a of TEDAN) {
+    const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
+    if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
+  }
+  if (tiLeChan(tx, ty, R) > V.canToiDa) return 'nhiều vật cản';
   return null;
 }
 const trongAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => ((x - ax) / rx) ** 2 + ((y - ay) / ry) ** 2 < 1);
@@ -51,10 +72,10 @@ function tinh(ten) {
     for (const id of ds) {
       const R = R_NHA[id] / TILE;
       for (let thu = 0; thu < 400; thu++) {
-        const a = rand() * Math.PI * 2, d = V.rTrong + R + rand() * (89 - V.rTrong - 2 * R);
+        const a = rand() * Math.PI * 2, d = V.rMin + R + rand() * (V.rMax - V.rMin - 2 * R);
         const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
         if ((dem[g] || 0) >= toiDa) continue;
-        if (dan.some(o => Math.hypot(o.tx - tx, o.ty - ty) < Math.max(o.loai === id ? CACH_CUNG_LOAI : CACH_DAN, R + o.R))) continue;
+        if (dan.some(o => Math.hypot(o.tx - tx, o.ty - ty) < Math.max(o.loai === id ? (V.cachCungLoai || CACH_CUNG_LOAI) : (V.cachDan === undefined ? CACH_DAN : V.cachDan), R + o.R + (V.gapVong || 0)))) continue;
         if (loiVong(tx, ty, R, V)) continue;
         dan.push({ loai: id, goc: g, tx, ty, R }); dem[g] = (dem[g] || 0) + 1; break;
       }
@@ -85,7 +106,7 @@ function kiem(J) {
   thay.add(q[0] + '');
   for (let i = 0; i < q.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const n = [q[i][0] + dx, q[i][1] + dy], x = n[0] * B, y = n[1] * B;
-    if (thay.has(n + '') || Math.hypot(x - mid, y - mid) > 92 * TILE || blocked(x, y)) continue;
+    if (thay.has(n + '') || Math.hypot(x - mid, y - mid) > V.bfsR * TILE || blocked(x, y)) continue;
     thay.add(n + ''); q.push(n);
   }
   const toiDuoc = (x, y) => [0, 1, -1].some(i => [0, 1, -1].some(j => thay.has([Math.round(x / B) + i, Math.round(y / B) + j] + '')));
@@ -102,7 +123,7 @@ function kiem(J) {
     }
     for (const p of J.dan.slice(i + 1)) {
       const d = Math.hypot(o.tx - p.tx, o.ty - p.ty);
-      if (d < (o.loai === p.loai ? CACH_CUNG_LOAI : CACH_DAN) || d * TILE < o.r_px + p.r_px) loi.push(`${o.id} - ${p.id}: gần nhau (${d.toFixed(1)} ô)`);
+      if (d < (o.loai === p.loai ? (V.cachCungLoai || CACH_CUNG_LOAI) : (V.cachDan === undefined ? CACH_DAN : V.cachDan)) || d * TILE < o.r_px + p.r_px) loi.push(`${o.id} - ${p.id}: gần nhau (${d.toFixed(1)} ô)`);
     }
     console.log(o.id, o.loai.padEnd(12), o.goc, `ô (${o.tx}, ${o.ty})`, `r ${o.r_px}px`, `${o.con.length} con`, `chặn ${(tiLeChan(o.tx, o.ty, R) * 100).toFixed(1)}%`);
   });
@@ -113,8 +134,9 @@ function kiem(J) {
   if (loi.length) process.exitCode = 1;
 }
 
-for (const ten of Object.keys(VUNG)) {
-  const f = path.join(__dirname, '..', 'assets', 'thu-game', ten, 'dan.json');
+const chon = process.argv.slice(2).filter(a => VUNG[a]);   // node tools/tinh_dan_thu.js rung-ram [--kiem]; không nêu tên vùng = làm hết
+for (const ten of chon.length ? chon : Object.keys(VUNG)) {
+  const f = path.join(__dirname, '..', 'assets', 'thu-game', VUNG[ten].thuMuc || ten, 'dan.json');
   if (!process.argv.includes('--kiem')) { fs.writeFileSync(f, JSON.stringify(tinh(ten)) + '\n'); console.log('đã ghi', path.relative('.', f)); }
   kiem(JSON.parse(fs.readFileSync(f, 'utf8')));
 }
