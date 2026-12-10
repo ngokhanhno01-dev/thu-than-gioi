@@ -27,23 +27,23 @@ QUY TẮC RẢI THÚ THEO ĐÀN (thay cho số lượng theo góc cũ)
 * Số lượng trên map: 9 đàn (3 đàn x 3 loài) = 36 - 45 con thú thường | 0 Boss.
 * Danh sách 3 loài thú gốc (Rớt trứng):
 1. [CÔNG TẦM GẦN] Nai Sừng Xanh (Meadow Stag) [3 đàn]
-   - Kỹ năng ĐƠN - Húc Sừng Đồng Cỏ (đã chỉnh): Lao tới húc mục tiêu gây 80% sát thương và đẩy lùi nhẹ. CD: 14s.
+   - Kỹ năng ĐƠN - Húc Sừng Đồng Cỏ (LÀM LẠI 10/12/2026). Vai trò: đột kích + làm chậm. HOANG: lao húc người 80% sát thương + đẩy lùi nhẹ. CƯNG: lao húc kẻ địch gần chủ nhất, 80% + đẩy lùi + DEBUFF làm chậm 20% tốc chạy kẻ địch 3s. CD: 14s.
 2. [HỖ TRỢ] Cừu Bông Khổng Lồ (Fluffy Giant Sheep) [3 đàn]
-   - Kỹ năng HỖ TRỢ - Bộ Lông Êm Ái (đã chỉnh): Tạo lớp đệm quanh chủ giảm 15% sát thương nhận vào trong 5s. CD: 20s.
+   - Kỹ năng HỖ TRỢ - Bộ Lông Êm Ái (LÀM LẠI 10/12/2026). Vai trò: hỗ trợ phòng thủ. HOANG: TỰ BUFF, chính nó giảm 15% sát thương nhận 5s. CƯNG: BUFF NGƯỜI CHƠI giảm 15% sát thương nhận 5s (thú tự nhận 8%). CD: 20s.
 3. [CÔNG TẦM GẦN] Slime Lá Xanh (Leaf Slime) [3 đàn]
-   - Kỹ năng ĐƠN - Bong Bóng Nhựa Cây: Phun bong bóng cỏ gây 60% sát thương và giảm 15% tốc độ đánh kẻ địch trong 5s. CD: 12s.
+   - Kỹ năng ĐƠN - Bong Bóng Nhựa Cây (LÀM LẠI 10/12/2026). Vai trò: gây suy yếu. HOANG: phun bong bóng vào người 60% + DEBUFF giảm 15% tốc độ đánh 5s. CƯNG: phun vào kẻ địch đang đánh chủ, 60% + DEBUFF giảm 15% tốc độ đánh 5s. CD: 12s.
 
 --- VÙNG 2: RỪNG RẬM (Diện tích: ~24.000 ô) ---
 * Số lượng trên map: 12 đàn (3 đàn x 4 loài) = 48 - 60 con thú thường | 4 Boss (1 Boss/tế đàn).
 * Danh sách 4 loài thú gốc (Rớt trứng):
 1. [CÔNG TẦM GẦN] Heo Rừng Ngà Lớn (Tusked Wild Boar) [3 đàn]
-   - Kỹ năng KHỐNG CHẾ AOE - Húc Ngà Xuyên Rừng: Lao thẳng trong 4s, hất văng kẻ địch sang 2 bên khi tông trúng. CD: 18s.
+   - Kỹ năng KHỐNG CHẾ AOE - Húc Ngà Xuyên Rừng (LÀM LẠI 10/12/2026). Vai trò: khống chế + tiên phong. HOANG: lao húc người 50%, hất văng sang 2 bên. CƯNG: lao chắn trước chủ, hất văng kẻ địch 2 bên 50% + DEBUFF choáng 1s. CD: 18s.
 2. [CÔNG TẦM GẦN] Raptor Lông Vũ Cổ Đại (Feathered Velociraptor) [3 đàn]
-   - Kỹ năng ĐƠN - Bước Nhảy Săn Mồi (đã chỉnh): Lướt nhanh tới mục tiêu, đi xuyên qua kẻ địch trên đường và gây 60% sát thương. CD: 8s.
+   - Kỹ năng ĐƠN - Bước Nhảy Săn Mồi (LÀM LẠI 10/12/2026). Vai trò: sát thủ cơ động. HOANG: lướt xuyên người 60% + TỰ BUFF +20% tốc chạy 3s. CƯNG: lướt xuyên kẻ địch 60% + BUFF chủ +15% tốc chạy 3s. CD: 8s.
 3. [CÔNG TẦM GẦN] Báo Đen Bóng Tối (Shadow Panther) [3 đàn]
-   - Kỹ năng ĐƠN - Vuốt Xé Bóng Đêm: Vồ cắn gây chảy máu trong 5s (tổng 60% sát thương). CD: 15s.
+   - Kỹ năng ĐƠN - Vuốt Xé Bóng Đêm (LÀM LẠI 10/12/2026). Vai trò: sát thủ + gây suy yếu. HOANG: vồ người gây chảy máu 5s (tổng 60%). CƯNG: vồ kẻ địch gần chủ, chảy máu 5s (tổng 60%) + DEBUFF giảm 15% giáp 5s. CD: 15s.
 4. [CÔNG TẦM GẦN] Sói Xám Rừng Sâu (Timber Wolf) [3 đàn]
-   - Kỹ năng BỊ ĐỘNG - Bản Năng Bầy Đàn: Cắn liên hoàn, tăng 1% tốc độ đánh mỗi đòn lên cùng 1 mục tiêu (cộng dồn tối đa 20 tầng).
+   - Kỹ năng BUFF + AOE - Bản Năng Bầy Đàn (LÀM LẠI 10/12/2026, không còn là bị động). Vai trò: hỗ trợ tốc đánh. HOANG: hú rồi xoáy cắn quanh thân 40% + TỰ BUFF +20% tốc độ đánh 6s. CƯNG: tiếng hú BUFF NGƯỜI CHƠI +15% tốc độ đánh 6s, xoáy cắn kẻ địch quanh thân 40%. CD: 18s.
 
 * Danh sách 4 Boss Rừng Rậm (1 con/tế đàn, không cưỡi):
 1. [BOSS TẦM GẦN] Gấu Cổ Đại Rêu Phong (Ancient Mossback Bear)

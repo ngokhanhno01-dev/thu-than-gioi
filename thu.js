@@ -93,47 +93,63 @@
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
   //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (dùng khi CD_THAT = true).
   //     moTa / tiLe / hieu = kỹ năng theo THIET_KE_THU.md: tiLe = % sát thương, hieu = hiệu ứng phụ. CHỈ LÀ DỮ LIỆU, chưa áp (THU_DAME_TEST = 0, chưa có giảm sát thương / giảm tốc đánh / đẩy người).
+  // KỸ NĂNG LÀM LẠI 10/12/2026 (xem THEM-THU.md mục "LÀM LẠI KỸ NĂNG THÚ"): thú cưỡi đã tách khỏi thú, sau này thú là THÚ CƯNG đi theo người. Mỗi loài có `vai` (vai trò), `danhPhu` (đòn thường khi đánh phụ chủ),
+  //   kn = kỹ năng ở chế độ HOANG (tác động lên chính nó hoặc đánh người; hình + vùng đỏ + pha như đang chạy), kn.cung = cùng kỹ năng ở chế độ CƯNG (muc: 'chu' = buff người chơi | 'dich' = đánh/debuff kẻ địch). Chỉ là DỮ LIỆU, chưa áp, cơ chế thú cưng chưa làm.
   // loai: 'gan' = [CÔNG TẦM GẦN] | 'xa' = [CÔNG TẦM XA] | 'hotro' = [HỖ TRỢ] (boss: 'bossGan' | 'bossXa'). tenAnh = tên gốc tiếng Anh trong thiết kế.
   // ĐỒNG CỎ - KHAI BÁO CHÍNH THỨC (bước 1b, 10/12/2026): tên, phân loại, kỹ năng, CD đúng THIET_KE_THU.md; cỡ / tầm / pha giữ như đã chạy thử ở B0 (người dùng duyệt).
   const LOAI = {
-    naisungxanh: { ten: 'Nai Sừng Xanh', tenAnh: 'Meadow Stag', loai: 'gan', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
+    naisungxanh: { ten: 'Nai Sừng Xanh', tenAnh: 'Meadow Stag', loai: 'gan', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, vai: 'Đột kích + làm chậm (DEBUFF)', danhPhu: 'Hất sừng kẻ địch gần chủ, đứng cạnh chủ đánh phụ (sát thương tính theo chỉ số thú, chưa làm)',
+      anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
       danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] } },
       kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 14,
-        moTa: 'Lao tới húc mục tiêu gây 80% sát thương và đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true } } },
-    cuubong:     { ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
+        moTa: 'HOANG: lao húc người gây 80% sát thương + đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true },
+        cung: { muc: 'dich', moTa: 'CƯNG: lao húc kẻ địch gần chủ nhất, 80% sát thương + đẩy lùi nhẹ + DEBUFF làm chậm 20% tốc chạy kẻ địch 3s', tiLe: 0.8, hieu: { dayLui: true, lamCham: 0.2, giay: 3 } } } },
+    cuubong:     { ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, vai: 'Hỗ trợ phòng thủ (BUFF)', danhPhu: 'Húc nhẹ kẻ địch đang tấn công chủ, đánh phụ yếu, ưu tiên đứng sát chủ',
+      anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
       danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 20,      // hỗ trợ: không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
-        moTa: 'Tạo lớp đệm quanh chủ giảm 15% sát thương nhận vào trong 5s', tiLe: 0, hieu: { giamST: 0.15, giay: 5 } } },
-    slime:       { ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
+        moTa: 'HOANG: TỰ BUFF - lớp lông đệm quanh thân, chính nó giảm 15% sát thương nhận trong 5s', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI - lớp đệm quanh chủ giảm 15% sát thương nhận trong 5s (và 8% cho chính nó)', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'chu', giamSTThu: 0.08 } } } },
+    slime:       { ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, vai: 'Gây suy yếu (DEBUFF tốc độ đánh)', danhPhu: 'Nhảy đập tung tóe kẻ địch gần chủ, đánh phụ tầm gần',
+      anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
       kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 12,
-        moTa: 'Phun bong bóng cỏ gây 60% sát thương và giảm 15% tốc độ đánh kẻ địch trong 5s', tiLe: 0.6, hieu: { giamTocDanh: 0.15, giay: 5 } } },
+        moTa: 'HOANG: phun bong bóng vào người gây 60% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.6, hieu: { giamTocDanh: 0.15, giay: 5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: phun bong bóng vào kẻ địch đang đánh chủ, 60% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.6, hieu: { giamTocDanh: 0.15, giay: 5 } } } },
     // RỪNG RẬM - 1b lượt 1 (10/12/2026). Ảnh = bản CẮT LƯỚI (tools/cat_luoi.py + tools/tao_meta_luoi.py): hàng chạy chỉ 4 khung (nChay 4, buoc = BUOC x 6/4 để bước chân giữ nhịp),
     // khung = cả ô lưới (không trim), neo chân chung mọi khung. Cỡ `cao` là số TẠM chờ duyệt (hn = cao thân khung đứng: heorung 196 px, raptor 203 px).
     // Động tác (nhìn từng khung ảnh): HEO - đánh thường = cúi đầu lấy đà -> hất ngà (quạt, tia lửa chạm) -> hồi; kỹ năng Húc Ngà = đào đất cúi đầu -> lao thẳng theo dải (vạch tốc độ, bụi) -> phanh trượt bụi.
     //   RAPTOR - đánh thường = nhún lấy đà -> VỒ tới trước cào (lao ngắn, vệt cào) -> hồi; kỹ năng Bước Nhảy Săn Mồi = cuộn đuôi nhún -> bật bay -> lướt ngang theo dải (xuyên, vạch tốc độ) -> tiếp đất bụi.
     heorung: { ten: 'Heo Rừng Ngà Lớn', tenAnh: 'Tusked Wild Boar', loai: 'gan', tinh: 'hien', vung: 'rung-ram', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135,
+      vai: 'Khống chế + tiên phong (DEBUFF choáng)', danhPhu: 'Hất ngà kẻ địch đang áp sát chủ, chắn phía trước chủ',
       anh: 'assets/thu-game/rung-ram-luoi/heorung/heorung_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/heorung/heorung.json',
       danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 18,
-        moTa: 'Lao thẳng trong 4s, hất văng kẻ địch sang 2 bên khi tông trúng (KHỐNG CHẾ AOE)', tiLe: 0, hieu: { hatVang: true, giay: 4 } } },
+        moTa: 'HOANG: lao húc người gây 50% sát thương, hất văng sang 2 bên khi tông trúng', tiLe: 0.5, hieu: { hatVang: true },
+        cung: { muc: 'dich', moTa: 'CƯNG: lao thẳng chắn trước chủ, hất văng kẻ địch sang 2 bên (KHỐNG CHẾ AOE) 50% sát thương + DEBUFF choáng 1s', tiLe: 0.5, hieu: { hatVang: true, choang: 1 } } } },
     raptor:  { ten: 'Raptor Lông Vũ Cổ Đại', tenAnh: 'Feathered Velociraptor', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 86, bong: 1.0, nChay: 4, buoc: 0.135,
+      vai: 'Sát thủ cơ động (BUFF tốc chạy)', danhPhu: 'Vồ cào kẻ địch ở rìa, đánh phụ nhanh, thích nhắm kẻ yếu máu',
       anh: 'assets/thu-game/rung-ram-luoi/raptor/raptor_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/raptor/raptor.json',
       danh: { h: 'dai', len: 1.4, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 5, cdThat: 8,
-        moTa: 'Lướt nhanh tới mục tiêu, đi xuyên qua kẻ địch trên đường và gây 60% sát thương', tiLe: 0.6, hieu: { xuyen: true } } },
+        moTa: 'HOANG: lướt xuyên người gây 60% sát thương + TỰ BUFF +20% tốc chạy 3s', tiLe: 0.6, hieu: { xuyen: true, tangToc: 0.2, giay: 3, len: 'banThan' },
+        cung: { muc: 'dich', moTa: 'CƯNG: lướt xuyên kẻ địch trên đường 60% sát thương + BUFF chủ +15% tốc chạy 3s', tiLe: 0.6, hieu: { xuyen: true, tangToc: 0.15, giay: 3, len: 'chu' } } } },
     // RỪNG RẬM - 1b lượt 2 (10/12/2026). Cỡ `cao` TẠM chờ duyệt (hn: soixam 224 px, baoden 205 px). Mỗi hàng ảnh 4 khung.
     // Động tác (nhìn từng khung ảnh): SÓI XÁM - đánh thường = hạ thấp gầm gừ -> VỒ CẮN tới trước (lao ngắn, vệt cào) -> hồi; kỹ năng Bản Năng Bầy Đàn = NGỬA ĐẦU HÚ -> xoáy cắn liên hoàn QUANH THÂN (vòng đỏ tròn, đứng tại chỗ, VFX lốc gió ở thân) -> thở dốc.
     //   BÁO ĐEN - đánh thường = rình thấp -> đứng hai chân VUNG VUỐT (quạt, vệt chém tím) -> hồi; kỹ năng Vuốt Xé Bóng Đêm = rình -> BẬT VỒ lao theo dải dài, vuốt xé (VFX vệt cào tím + máu ở ĐẦU XA dải) -> tiếp đất.
     soixam:  { ten: 'Sói Xám Rừng Sâu', tenAnh: 'Timber Wolf', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 76, bong: 1.0, nChay: 4, buoc: 0.135,
+      vai: 'Hỗ trợ tốc đánh (BUFF) + cắn xé', danhPhu: 'Vồ cắn kẻ địch cùng mục tiêu với chủ, cộng dồn nhẹ tốc đánh lên mục tiêu chung',
       anh: 'assets/thu-game/rung-ram-luoi/soixam/soixam_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/soixam/soixam.json',
       danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 10,      // kỹ năng BỊ ĐỘNG trong thiết kế (không có CD): cd/cdThat chỉ là số tạm để phát hình + VFX
-        moTa: 'Cắn liên hoàn, tăng 1% tốc độ đánh mỗi đòn lên cùng 1 mục tiêu (cộng dồn tối đa 20 tầng) (BỊ ĐỘNG)', tiLe: 0, hieu: { congDonTocDanh: 0.01, tangToiDa: 20 } } },
+      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 18,
+        moTa: 'HOANG: hú rồi xoáy cắn quanh thân 40% sát thương + TỰ BUFF +20% tốc độ đánh 6s', tiLe: 0.4, hieu: { tangTocDanh: 0.2, giay: 6, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: tiếng hú BUFF NGƯỜI CHƠI +15% tốc độ đánh 6s, xoáy cắn kẻ địch quanh thân 40% sát thương', tiLe: 0.4, hieu: { tangTocDanh: 0.15, giay: 6, len: 'chu' } } } },
     baoden:  { ten: 'Báo Đen Bóng Tối', tenAnh: 'Shadow Panther', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 70, bong: 1.0, nChay: 4, buoc: 0.135,
+      vai: 'Sát thủ + gây suy yếu (DEBUFF chảy máu, giảm giáp)', danhPhu: 'Vung vuốt kẻ địch gần chủ, đánh phụ tầm gần, lảng vảng ở sườn kẻ địch',
       anh: 'assets/thu-game/rung-ram-luoi/baoden/baoden_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/baoden/baoden.json',
       danh: { h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 15,
-        moTa: 'Vồ cắn gây chảy máu trong 5s (tổng 60% sát thương)', tiLe: 0.6, hieu: { chayMau: true, giay: 5 } } },
+        moTa: 'HOANG: vồ người gây chảy máu 5s (tổng 60% sát thương)', tiLe: 0.6, hieu: { chayMau: true, giay: 5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: vồ kẻ địch gần chủ, chảy máu 5s (tổng 60%) + DEBUFF giảm 15% giáp 5s', tiLe: 0.6, hieu: { chayMau: true, giay: 5, giamGiap: 0.15 } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -663,7 +679,7 @@
       if (v) { ctx.save(); ctx.translate(b.lx, b.ly); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
     }
     if (b.dau > 0) veDau(b, ctx, L);
-    if (b.hpT > 0) veMau(b, ctx, L);
+    if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && vfxCuoi && b.z.h === 'dai') {   // VFX ở đầu xa của dải (điểm bong bóng rơi/nổ), không lật theo hướng thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) {
@@ -674,18 +690,39 @@
     }
   }
 
-  function veMau(b, ctx, L) {          // B0.5: thanh máu nhỏ trên đầu, mờ dần trong 0,5 s cuối
-    const w = Math.max(34, L.cao * 0.6), h = 5, x = b.x - w / 2, y = b.y - b.zH - L.cao - 12, p = b.hp / b.hpMax;
-    ctx.save(); ctx.globalAlpha = Math.min(1, b.hpT / 0.5);
-    ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
+  // ---- TÊN + THANH MÁU TRÊN ĐẦU (người dùng yêu cầu 10/12/2026) ----
+  const TEN_PX = 13;                // cỡ chữ tên trên MÀN HÌNH (px); trong thế giới chia cho zoom để zoom nào cũng đọc được
+  const TEN_MAU = { hien: '#bff5b0', du: '#ffc2b0' };   // thú hiền xanh nhạt, thú dữ đỏ nhạt
+  function cuTen(b, L) {            // cỡ chữ (thế giới) + y đường nền của tên: ngay trên đầu thú
+    const z = (G().cam && G().cam.zoom) || 1, fs = TEN_PX / z;
+    return { fs, y: b.y - b.zH - L.cao - 4 / z };
+  }
+  function chienDau(b) {            // đang chiến đấu: vừa bị đánh, đang đuổi, hoặc đang báo hiệu / ra đòn / hồi đòn. Đang bỏ cuộc chạy về thì không tính
+    if (b.hpT > 0) return true;
+    if (b.boCuoc) return false;
+    return b.gian || b.st === 'bao' || b.st === 'ra' || b.st === 'ket' || b.st === 'duoi';
+  }
+  function veTen(b, ctx, L) {
+    const c = cuTen(b, L);
+    ctx.save(); ctx.globalAlpha = b.al;
+    ctx.font = 'bold ' + c.fs + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.lineJoin = 'round'; ctx.lineWidth = c.fs * 0.28; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = TEN_MAU[L.tinh] || '#fff';
+    ctx.strokeText(L.ten, b.x, c.y); ctx.fillText(L.ten, b.x, c.y);
+    ctx.restore();
+  }
+  function veMau(b, ctx, L) {          // thanh máu nằm TRÊN tên; đang bị đánh thì mờ dần trong 0,5 s cuối, còn đang đánh nhau thì giữ rõ
+    const c = cuTen(b, L), k = c.fs / TEN_PX, w = Math.max(34, L.cao * 0.6), h = 5 * k, x = b.x - w / 2, y = c.y - c.fs - 5 * k - h, p = Math.max(0, b.hp / b.hpMax);   // k = đổi px màn hình -> px thế giới
+    ctx.save(); ctx.globalAlpha = b.al * (b.hpT > 0 ? Math.min(1, b.hpT / 0.5) : 1);
+    ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(x - 1.5 * k, y - 1.5 * k, w + 3 * k, h + 3 * k);
     ctx.fillStyle = p > 0.5 ? '#5fd35a' : p > 0.25 ? '#f2c443' : '#e8493a'; ctx.fillRect(x, y, w * p, h);
     ctx.restore();
   }
 
-  function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi
+  function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi (nằm trên cả tên + thanh máu)
+    const c = cuTen(b, L), k = c.fs / TEN_PX, y = c.y - c.fs - 10 * k - 4 * k;
     ctx.save(); ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7;
     ctx.strokeStyle = '#2a0d05'; ctx.fillStyle = '#ffd23a';
-    ctx.strokeText('!', b.x, b.y - L.cao - 6); ctx.fillText('!', b.x, b.y - L.cao - 6); ctx.restore();
+    ctx.strokeText('!', b.x, y); ctx.fillText('!', b.x, y); ctx.restore();
   }
 
   const SO_DYN = { z: 1e9 - 1, f: veSo };
