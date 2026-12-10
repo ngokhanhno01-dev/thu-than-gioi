@@ -1,0 +1,226 @@
+{
+ "heorung": {
+  "anh": [
+   1254,
+   1254
+  ],
+  "luoi": "4x4",
+  "o": [
+   313.5,
+   313.5
+  ],
+  "lui": 7,
+  "frame": [
+   299,
+   299
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   250,
+   5,
+   254
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 109,
+  "frame_sheet": [
+   1196,
+   1196
+  ]
+ },
+ "raptor": {
+  "anh": [
+   1254,
+   1254
+  ],
+  "luoi": "4x4",
+  "o": [
+   313.5,
+   313.5
+  ],
+  "lui": 4,
+  "frame": [
+   305,
+   305
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   30,
+   243,
+   12
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 101,
+  "frame_sheet": [
+   1220,
+   1220
+  ]
+ },
+ "baoden": {
+  "anh": [
+   1254,
+   1254
+  ],
+  "luoi": "4x4",
+  "o": [
+   313.5,
+   313.5
+  ],
+  "lui": 6,
+  "frame": [
+   301,
+   301
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   247,
+   14,
+   247
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 107,
+  "frame_sheet": [
+   1204,
+   1204
+  ]
+ },
+ "soixam": {
+  "anh": [
+   1254,
+   1254
+  ],
+  "luoi": "4x4",
+  "o": [
+   313.5,
+   313.5
+  ],
+  "lui": 3,
+  "frame": [
+   307,
+   307
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   18,
+   255,
+   9
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 103,
+  "frame_sheet": [
+   1228,
+   1228
+  ]
+ },
+ "boss-gaucodai": {
+  "anh": [
+   1122,
+   1402
+  ],
+  "luoi": "4x5",
+  "o": [
+   280.5,
+   280.4
+  ],
+  "lui": "bam vach that",
+  "frame": [
+   263,
+   267
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   16,
+   249,
+   13
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 103,
+  "frame_sheet": [
+   1052,
+   1335
+  ]
+ },
+ "boss-horankiem": {
+  "anh": [
+   1122,
+   1402
+  ],
+  "luoi": "4x5",
+  "o": [
+   280.5,
+   280.4
+  ],
+  "lui": 6,
+  "frame": [
+   268,
+   268
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   243,
+   0,
+   236
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 111,
+  "frame_sheet": [
+   1072,
+   1340
+  ]
+ },
+ "boss-mangxa": {
+  "anh": [
+   1122,
+   1402
+  ],
+  "luoi": "4x5",
+  "o": [
+   280.5,
+   280.4
+  ],
+  "lui": 10,
+  "frame": [
+   260,
+   260
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   6,
+   249,
+   17
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 103,
+  "frame_sheet": [
+   1040,
+   1300
+  ]
+ },
+ "boss-tinhlinhcothu": {
+  "anh": [
+   1122,
+   1402
+  ],
+  "luoi": "4x5",
+  "o": [
+   280.5,
+   280.4
+  ],
+  "lui": "bam vach that",
+  "frame": [
+   263,
+   268
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   29,
+   241,
+   14
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 98,
+  "frame_sheet": [
+   1052,
+   1340
+  ]
+ }
+}
