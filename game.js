@@ -2908,18 +2908,70 @@
     rig.update(dt, { moving: !pl.mount && pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' || pl.mount ? 0 : went, dir: pl.mount ? 1 : pl.dir, face: pl.face, act: pl.act, at: pl.at, atkT: ATK_T, hurtT: HURT_T });
     rig.events.length = 0;                                    // bụi chân đã do game xử lý
   }
+  // ---- LỘI NƯỚC (10/12/2026, Phần 1): ngập nửa chân + gợn sóng. Chỉ hình ảnh, tốc độ giảm đã có ở inWater/NUOC_NGUOI ----
+  const WADE_SINK = 11;        // độ ngập tối đa (px thế giới) - khoảng nửa cẳng chân
+  const WADE_RATE = 7;         // tốc độ ngập/nhô lên khi bước vào/ra khỏi nước (1/giây) -> mép nước không bị cắt cụt đột ngột
+  const RIP_MAX = 40;
+  const ripples = [];          // gợn sóng đứng yên tại chỗ đã tạo ra (tọa độ thế giới)
+  let wet = 0, ripT = 0;       // wet 0..1: mức ngập hiện tại
+  function addRipple(x, y, r1, life) { ripples.push({ x, y, r1, life, age: 0 }); if (ripples.length > RIP_MAX) ripples.shift(); }
+  function updateWade(dt) {
+    const inW = pl.act !== 'death' && inWater(pl.x, pl.y);
+    wet += ((inW ? 1 : 0) - wet) * Math.min(1, WADE_RATE * dt); if (wet < 0.01) wet = 0;
+    if (inW) {
+      ripT -= dt;
+      if (ripT <= 0) {                                        // đang đi: gợn dày + rộng hơn; đứng yên: gợn thưa, nhẹ
+        const mv = pl.moving && pl.act !== 'death';
+        ripT = mv ? 0.22 : 0.95;
+        addRipple(pl.x + (Math.random() - 0.5) * 6, pl.y + 1, mv ? 24 + (pl.mount ? 14 : 0) : 16, mv ? 0.7 : 1.0);
+      }
+    } else ripT = 0;
+    for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.age += dt; if (r.age >= r.life) ripples.splice(i, 1); }
+  }
+  function drawRipples() {
+    if (!ripples.length) return;
+    ctx.save(); ctx.lineWidth = 1.6;
+    for (const r of ripples) {
+      const t = r.age / r.life, e = 1 - (1 - t) * (1 - t);    // nở nhanh lúc đầu rồi chậm
+      const rx = 5 + (r.r1 - 5) * e, a = (1 - t) * 0.75;
+      ctx.strokeStyle = 'rgba(225,245,250,' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.ellipse(r.x, r.y, rx, rx * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+      if (t < 0.7) {                                          // vòng trong mờ hơn, nở chậm hơn
+        ctx.strokeStyle = 'rgba(190,225,235,' + (a * 0.55).toFixed(3) + ')';
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rx * 0.6, rx * 0.6 * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function drawWaterline(x, y, d) {   // dải nước phủ quanh chỗ ngập (vẽ SAU thân): mặt nước nửa trong suốt + viền sáng + gợn nhẹ
+    const wob = Math.sin(fxT * 6) * 0.8, yy = y - d + 1;
+    ctx.save();
+    ctx.fillStyle = 'rgba(60,125,150,0.50)';
+    ctx.beginPath(); ctx.ellipse(x, yy, 19, 5.5 + wob * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(225,245,250,0.85)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, yy, 19 + wob, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   function drawPlayer() {
     const a = pl.act, dead = a === 'death';
     if (pl.mount && !dead && drawMounted()) return;           // đang cưỡi: vẽ thú + người ngồi (A2)
     if (rig) {
       ctx.save();
       if (pl.invuln && a !== 'roll') ctx.globalAlpha = 0.65;
+      const sink = a === 'roll' || dead ? 0 : WADE_SINK * wet;            // lăn / chết: không cắt chân (thân xoay, cắt sẽ lỗi)
+      if (sink > 0.5) {                                                   // ngập: chỉ vẽ phần thân phía trên mặt nước
+        ctx.beginPath(); ctx.rect(pl.x - 400, pl.y - 600, 800, 600 - sink); ctx.clip();
+        rig.draw(ctx, pl.x, pl.y);
+        ctx.restore();
+        drawWaterline(pl.x, pl.y, sink);
+        return;
+      }
       rig.draw(ctx, pl.x, pl.y);
       ctx.restore();
     }
   }
 
-  const drawPlayerLayer = () => { drawDust(); drawPlayer(); };
+  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); };
 
   // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore, SIÊU VIP hư không (5 con), Sự kiện: Lân sư Tết, Tuần lộc Giáng sinh (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
@@ -3421,7 +3473,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    fxT = now / 1000; updatePlayer(dt); updateRig(dt); updateDust(dt); updateFx(dt); if (window.THU) THU.update(dt);
+    fxT = now / 1000; updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); if (window.THU) THU.update(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
