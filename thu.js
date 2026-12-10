@@ -311,15 +311,18 @@
     return !g.blocked(x, y) && !g.blocked(x - r, y) && !g.blocked(x + r, y);
   }
 
+  const MA_AL = 0.4;                // thú / boss đang bỏ cuộc chạy về nhà: mờ còn bấy nhiêu độ đậm và đi xuyên vật cản (không kẹt)
+  const MA_S = 0.3;                 // thời gian mờ đi
   const VE_TT_R = 30;               // 2b: về tới trung tâm vòng nhà khi cách <= bấy nhiêu px (nhiều con cùng về thì không chen nhau tại 1 điểm)
   const RAO_K = 0.28;               // 2b: rào cản vô hình giữa thú: bán kính thân = cao * hệ số này; hai con chạm nhau thì bị đẩy ra
   const V_NUOC = 0.8;              // thú vùng lội ao hồ còn 80% tốc độ
 
   // Đi 1 bước tới (tx, ty) với tốc độ v (px/s). Gặp vật cản thì thử trượt theo từng trục. Trả về quãng đường thực đi được.
-  function di(b, tx, ty, v, dt) {
+  function di(b, tx, ty, v, dt, xuyen) {   // xuyen = true: đi thẳng, bỏ qua vật cản (chế độ mờ khi chạy về)
     const L = LOAI[b.id], g = G();
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
     if (d < 0.01) return 0;
+    if (xuyen) { const st = Math.min(v * dt, d); b.x += dx / d * st; b.y += dy / d * st; if (Math.abs(dx) > st * 0.25) b.face = dx > 0 ? 1 : -1; return st; }
     const st = Math.min(v * (g.inWater && g.inWater(b.x, b.y) ? V_NUOC : 1) * dt, d), ux = dx / d, uy = dy / d;
     const thoat = !trong(L, b.x, b.y);                                   // đang kẹt sẵn trong vật cản (vd spawn sát): cho đi ra, chỉ cần tâm không bị chặn
     const ok = (x, y) => thoat ? !g.blocked(x, y) : trong(L, x, y);
@@ -790,7 +793,8 @@
         if (e >= 1) { b.st = 'an'; b.al = 0; b.sx = b.sy = 1; b.hoiT = tNow + (L.boss ? BOSS_HOI_SINH_S : THU_HOI_SINH_S); b.cho = false; }
         continue;
       }
-      if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
+      if (b.boCuoc) b.al = Math.max(MA_AL, b.al - dt / MA_S);                          // đang chạy về: mờ đi
+      else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
       b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
       if (b.tl >= 0) { b.tl += dt; if (b.tl > VFX_DAP_S) b.tl = -1; }
@@ -815,7 +819,7 @@
         const dn = Math.hypot(b.hx - b.x, b.hy - b.y);          // tính lại: thoiGian/lọt ngoài vòng vừa đổi nhà (về trung tâm) trong khung này
         if (dn < (b.dan && b.boCuoc ? VE_TT_R : 5)) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; if (L.boss) giauBoss(b, g); } }       // boss về tới tế đàn: hồi đầy máu rồi ẩn đi
         else {
-          m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt);
+          m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt, b.boCuoc);   // bỏ cuộc: mờ + xuyên vật cản
           if (m <= 0) {
             b.stk += dt;
             if (b.stk > 1.5) {
