@@ -1856,7 +1856,6 @@
       if (o.k === 'e') { const dx = (x - o.x) / (o.hw + PL_R), dy = (y - o.cy) / (o.d / 2 + 5); if (dx * dx + dy * dy < 1) return true; }
       else if (Math.abs(x - o.x) < o.hw + PL_R && y > o.y - o.d - 5 && y < o.y + 5) return true;
     }
-    { const q = pondQ(tx, ty); if (q < 0.78) return true; }                                              // mặt ao (nước)
     {
       const dr = Math.hypot(tx, ty), sr0 = shoreR(tx, ty);
       if (dr > sr0 - 0.7) {
@@ -1875,15 +1874,20 @@
                   else if (lavaBlocked(tx, ty)) return true;                                                  // hồ dung nham
                 }
               }
-              else if (oasisQ(tx, ty) < 0.78) return true;                                                    // mặt nước ốc đảo
             }
-            else if (swBlocked(tx, ty) && !onDock(x, y)) return true;                                         // hồ nước đục + vũng độc (bến gỗ thì đi được)
+            else if (poolQ(tx, ty) < 0.78 && !onDock(x, y)) return true;                                       // vũng độc (hồ nước đục lội được, xem inWater)
           }
         }
       }
     }                                          // ngoài bờ đồng cỏ (biển)
     for (const b of BLOCK) { const dx = x - b[0], dy = y - b[1], r = b[2] + PL_R; if (dx * dx + dy * dy < r * r) return true; }
     return false;
+  }
+  // ---- AO HỒ LỘI ĐƯỢC (10/12/2026): ao đồng cỏ, ốc đảo, hồ đầm lầy. Sông ranh giới, biển, vũng độc, dung nham VẪN CHẶN ----
+  const NUOC_NGUOI = 0.5;      // phần tốc của người khi lội; cưỡi thú vẫn cộng đủ % của thú: 0,5 + toc
+  function inWater(x, y) {
+    const tx = (x - mid) / TILE, ty = (y - mid) / TILE;
+    return pondQ(tx, ty) < 0.9 || oasisQ(tx, ty) < 0.9 || (swWet(tx, ty) && !onDock(x, y));
   }
   function tryMove(dx, dy) {                                  // đi từng đoạn ngắn (lăn nhanh không xuyên tường), thử từng trục để trượt dọc vật cản
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10)), sx = dx / n, sy = dy / n;
@@ -2315,7 +2319,7 @@
   const dfx = []; const dsT = { tw: 2, wh: 6, du: 3, sc: 1 };
   function buildDs(img) { dsSheet = keyOut(img, [0.95, 0.99], false); }
   const inDesertZone = () => { const d = Math.hypot(pl.x - mid, pl.y - mid); return d > (R_SWAMP + 1) * TILE && d < (R_DESERT + 1) * TILE; };   // chỉ trong vòng sa mạc (ra núi tuyết thì tắt)
-  const dsOK = (x, y) => { const d = Math.hypot(x - mid, y - mid) / TILE; return d > R_SWAMP + 4 && d < R_DESERT - 4 && !blocked(x, y); };
+  const dsOK = (x, y) => { const d = Math.hypot(x - mid, y - mid) / TILE; return d > R_SWAMP + 4 && d < R_DESERT - 4 && !blocked(x, y) && !inWater(x, y); };
   function spawnDesert(k, x, y) {                              // k: 'tw' cỏ lăn, 'wh' lốc cát, 'du' bụi bay, 'sc' bọ cạp (cũng dùng để kiểm thử: window.__g.spawnDesert)
     const e = { k, x, y, age: 0, a: 0, out: false, ph: Math.random(), s: 0.9 + Math.random() * 0.25, face: 1 };
     if (k === 'tw') { e.sp = 80 + Math.random() * 50; e.ang = 0; e.hop = 0; e.pp = 1; }
@@ -2358,7 +2362,7 @@
           }
         }
         if (vx || vy) {
-          const nx = e.x + vx * dt, ny = e.y + vy * dt, okp = (x, y) => !blocked(x, y) && Math.hypot(x - mid, y - mid) / TILE < R_DESERT - 3;
+          const nx = e.x + vx * dt, ny = e.y + vy * dt, okp = (x, y) => !blocked(x, y) && !inWater(x, y) && Math.hypot(x - mid, y - mid) / TILE < R_DESERT - 3;
           if (okp(nx, ny)) { e.x = nx; e.y = ny; }
           else if (e.st === 'walk') { e.st = 'idle'; e.t = 0.6; }
           else if (okp(nx, e.y)) e.x = nx; else if (okp(e.x, ny)) e.y = ny;      // chạy trốn bị chặn: trượt dọc vật cản
@@ -2674,7 +2678,7 @@
     g.putImageData(id, 0, 0); mdWind = c;
   }
   const inPlazaRect = (x, y, m) => Math.abs(x - mid) < HALF * TILE + m && Math.abs(y - mid) < HALF * TILE + m;
-  const okGround = (x, y) => x > 120 && y > 120 && x < WORLD - 120 && y < WORLD - 120 && !inPlazaRect(x, y, 60) && !blocked(x, y);
+  const okGround = (x, y) => x > 120 && y > 120 && x < WORLD - 120 && y < WORLD - 120 && !inPlazaRect(x, y, 60) && !blocked(x, y) && !inWater(x, y);
   function spawnFauna(kind) {
     const vw = W / cam.zoom, vh = H / cam.zoom;
     for (let k = 0; k < 30; k++) {
@@ -2847,7 +2851,7 @@
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
     if (a === 'roll') {
-      const p = Math.min(1, pl.at / ROLL_T), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p);   // nhanh lúc đầu, chậm dần (tổng ~ROLL_DIST)
+      const p = Math.min(1, pl.at / ROLL_T), v = ROLL_DIST / (ROLL_T * 0.7) * (1 - 0.6 * p) * (inWater(pl.x, pl.y) ? NUOC_NGUOI : 1);   // nhanh lúc đầu, chậm dần (tổng ~ROLL_DIST)
       const ox = pl.x, oy = pl.y;
       tryMove(pl.rx * v * dt, pl.ry * v * dt);
       pl.dustT -= dt;
@@ -2856,7 +2860,8 @@
       if (p >= 1) { endAct(); puff(pl.x + pl.rx * 6, pl.y + 2, 38, 0.38, pl.rx * 25, -6); }    // bật dậy
     } else if (a === 'atk1' || a === 'atk2') {
       const dur = ATK_T, p = pl.at / dur;
-      if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * ATK_MOVE * dt, inp.vy * PL_SPEED * ATK_MOVE * dt);   // vừa đánh vừa LƯỚT theo cần (10/12/2026, thay cú lao cố định): hướng đòn khoá lúc bắt đầu, thân đi theo cần; thả cần thì đứng đánh
+      const kn = inWater(pl.x, pl.y) ? NUOC_NGUOI : 1;
+      if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * ATK_MOVE * kn * dt, inp.vy * PL_SPEED * ATK_MOVE * kn * dt);   // vừa đánh vừa LƯỚT theo cần (10/12/2026, thay cú lao cố định): hướng đòn khoá lúc bắt đầu, thân đi theo cần; thả cần thì đứng đánh
       if (p < 0.25) pl.daDanh = false;
       else if (p >= 0.4 && !pl.daDanh) { pl.daDanh = true; if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
@@ -2869,15 +2874,16 @@
       const wasMoving = pl.prevMoving; pl.moving = inp.l > 0.05; pl.prevMoving = pl.moving;
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
-        const step = PL_SPEED * (pl.mount ? 1 + MOUNT_BY_ID[pl.mount].toc : 1) * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;   // cưỡi: tốc độ gốc x (1 + % của thú) (A3)
+        const uot = inWater(pl.x, pl.y);
+        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;   // cưỡi: tốc độ gốc x (1 + % của thú) (A3)
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
         pl.dist += went; setDir(inp.vx, inp.vy);
-        if (went > step * 0.3 && pl.mount) stampPrint(inp.vx / inp.l, inp.vy / inp.l);
+        if (went > step * 0.3 && pl.mount && !uot) stampPrint(inp.vx / inp.l, inp.vy / inp.l);
         if (went > step * 0.3 && pl.mount) {
           // đang cưỡi: bụi + dấu chân lấy từ ảnh thú, không tung bụi người
-        } else if (went > step * 0.3 && pl.act !== 'guard') {
+        } else if (went > step * 0.3 && pl.act !== 'guard' && !uot) {
           const foot = Math.floor(pl.dist / (RUN_STEP_PX * FOOT_FRAMES));    // 2 lần chạm đất mỗi vòng chạy, tính theo quãng đường
           if (foot !== pl.foot) { pl.foot = foot; puff(pl.x - inp.vx / inp.l * 14, pl.y + 1 - inp.vy / inp.l * 10, 31, 0.38, -inp.vx * 28, -inp.vy * 28 - 8); }
         }
@@ -3411,7 +3417,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, TILE, mid, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, inWater, TILE, mid, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

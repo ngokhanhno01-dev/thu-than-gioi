@@ -143,12 +143,14 @@
     return !g.blocked(x, y) && !g.blocked(x - r, y) && !g.blocked(x + r, y);
   }
 
+  const V_NUOC = 0.8;              // thú vùng lội ao hồ còn 80% tốc độ
+
   // Đi 1 bước tới (tx, ty) với tốc độ v (px/s). Gặp vật cản thì thử trượt theo từng trục. Trả về quãng đường thực đi được.
   function di(b, tx, ty, v, dt) {
     const L = LOAI[b.id], g = G();
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
     if (d < 0.01) return 0;
-    const st = Math.min(v * dt, d), ux = dx / d, uy = dy / d;
+    const st = Math.min(v * (g.inWater && g.inWater(b.x, b.y) ? V_NUOC : 1) * dt, d), ux = dx / d, uy = dy / d;
     const thoat = !trong(L, b.x, b.y);                                   // đang kẹt sẵn trong vật cản (vd spawn sát): cho đi ra, chỉ cần tâm không bị chặn
     const ok = (x, y) => thoat ? !g.blocked(x, y) : trong(L, x, y);
     let nx = b.x + ux * st, ny = b.y + uy * st;

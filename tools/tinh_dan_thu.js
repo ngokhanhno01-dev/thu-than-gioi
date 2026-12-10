@@ -17,7 +17,8 @@ const px = t => mid + t * TILE;
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const goc = (tx, ty) => (ty < 0 ? 'B' : 'N') + (tx < 0 ? 'T' : 'Đ');   // BĐ, BT, NĐ, NT
 // chỗ đứng được: giống thu.js, dò 3 điểm chân
-const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return !blocked(x, y) && !blocked(x - r, y) && !blocked(x + r, y); };
+const matAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => (((x - mid) / TILE - ax) / rx) ** 2 + (((y - mid) / TILE - ay) / ry) ** 2 < 0.78);
+const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y)); };   // chỗ đứng ban đầu luôn trên cạn
 
 // lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
 function loiVong(tx, ty, R, V) {
