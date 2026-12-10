@@ -176,7 +176,7 @@ Mọi thú thêm sau (Rừng Rậm -> Núi Lửa, kể cả boss) đều phải 
 - Chạy `tools/xu_ly_thu.py` cho ảnh của vùng, khai báo từng loài trong bảng thú (id, tên, loại tầm gần/tầm xa/hỗ trợ, cỡ, file, hàng ảnh, tên kỹ năng, CD).
 - Mỗi loài phát được: chạy/đi, đánh thường, tung kỹ năng + VFX (đúng hàng ảnh), trúng đòn, chết, hồi sinh (nhờ B0).
 - **Mỗi loài PHẢI theo mục "B0+. LUẬT HÀNH VI + ĐÒN CÓ CHUYỂN ĐỘNG"** (tính cách dữ/hiền + đuổi theo, đòn có chuyển động, sprite theo pha, VFX neo ở đích đòn). Nghĩ động tác riêng của từng loài trước khi code, không dùng khuôn chung "đứng yên đánh".
-- Boss (từ Rừng Rậm): khai báo thêm 2 đòn đánh (hàng 2, 3), cỡ lớn, `THU_HP_TEST` vẫn 50. **Chưa đặt boss ở tế đàn (để bước 2).**
+- Boss (từ Rừng Rậm): khai báo thêm 2 đòn đánh (hàng 2, 3), `THU_HP_TEST` vẫn 50. **CỠ RẤT TO (người dùng chốt 10/12/2026): to hơn hẳn thú thường và người chơi** (đề xuất `cao` 220-280 px khi người ~60-70 px, thú thường 74-100; chỉnh khi duyệt, vùng đỏ/tầm đòn tính theo `cao` nên tự to theo). **Hành vi xuất hiện: xem mục "BOSS - XUẤT HIỆN KHI LẠI GẦN TẾ ĐÀN" ngay dưới Bước 2.** Chưa đặt boss ở tế đàn (để bước 2).
 - Test: nút **Gọi thú** của vùng, gọi từng loài (+ từng boss), đánh chết, xem VFX kỹ năng, không viền xám/hồng, không lỗi console, FPS. Người dùng duyệt từng con: cỡ, hướng, VFX, tốc độ hành vi.
 **Bước 2 - RẢI THÚ THEO ĐÀN** (2a: viết tool tính vị trí đàn ra file JSON cố định + kiểm bằng Node, chưa đụng game; 2b: nạp JSON vào game, đặt boss, test FPS):
 - Theo quy tắc `THIET_KE_THU.md` ("QUY TẮC RẢI THÚ THEO ĐÀN"): mỗi đàn 4-5 con cùng loài; mọi vùng 3 đàn/loài; ~1 đàn/2.000 ô; chia đều 4 góc, các loài trộn đều.
@@ -185,8 +185,15 @@ Mọi thú thêm sau (Rừng Rậm -> Núi Lửa, kể cả boss) đều phải 
   - **Đuổi tới ranh thì thôi:** thú đuổi người chỉ đuổi tới RANH vòng tròn (không ra ngoài). Chạm ranh thì thôi đuổi, chạy về TRUNG TÂM vòng, tới nơi thì hồi đầy máu rồi lại đi lại tự do. Trên đường về (người dùng chốt thêm 10/12/2026): thú chạy MỘT MẠCH về trung tâm, KHÔNG nhận sát thương (bất tử), không bị chọc giận lại, không đánh; tới trung tâm là hồi đầy máu và trở lại bình thường (đi tự do, lại bị chọc được). Cờ `boCuoc` hiện có dùng làm trạng thái này; phần bất tử làm cùng B0.5 khi có trừ máu.
   - **Không có kéo đàn:** chỉ con bị đánh đuổi; con khác trong đàn vẫn đi lại bình thường (xem mục B0+).
   - **Rào cản vô hình giữa thú:** mỗi thú có vòng chặn nhỏ xíu; hai con chạm nhau thì bị chặn lại, không chồng lên nhau (kể cả lúc nhiều con cùng đuổi người).
-- **Đặt 4 boss ở 4 tế đàn của vùng** (đứng ở `TEDAN*[i].spawn`, hồi sinh sau `BOSS_HOI_SINH_S`). Đồng Cỏ không có boss.
+- **Đặt 4 boss ở 4 tế đàn của vùng** theo mục "BOSS - XUẤT HIỆN KHI LẠI GẦN TẾ ĐÀN" dưới đây (KHÔNG đứng sẵn ở tế đàn; hồi sinh sau `BOSS_HOI_SINH_S`). Đồng Cỏ không có boss.
 - Test: tổng số đàn/con đúng bảng, BFS/dò không có thú trong chỗ bị chặn, chụp vài khu thấy mật độ vừa phải (không khít, không thưa), 60 FPS khi đứng giữa vùng đông thú, xa thì thú không chạy ("ngủ"), boss ở đúng tế đàn và đánh được.
+
+
+**BOSS - XUẤT HIỆN KHI LẠI GẦN TẾ ĐÀN (người dùng chốt 10/12/2026, áp dụng cho cả 4 vùng có boss; làm ở bước 2b):**
+- Boss **bình thường KHÔNG đứng ở tế đàn và không hiện trên map** (ẩn, `st` 'an', không vẽ, không cập nhật, không bị đánh).
+- Khi **người chơi lại gần khu vực tế đàn** (vào vòng kích hoạt quanh tế đàn) thì boss **hiện ra** (hiệu ứng xuất hiện: hiện dần + bụi/khói ở chỗ tế đàn `spawn`, nên có hoạt cảnh ngắn; vùng Rừng Rậm từng ghi "bước ra từ miệng hang") rồi **ĐUỔI người chơi** theo luật thú dữ (`du`), vẫn theo khung báo hiệu vùng đỏ -> ra đòn (boss đánh 1,0 s / kỹ năng 1,4 s, mục 0).
+- **ĐỀ XUẤT, CHƯA CHỐT (hỏi/chỉnh khi duyệt 2b):** (1) bán kính kích hoạt = mép sân tế đàn + ~10 ô (chốt số khi thấy sân); (2) boss đuổi trong "khu vực tế đàn" (vòng nhà chung như đàn thú thường: tới ranh thì thôi đuổi, chạy MỘT MẠCH về tâm/tế đàn, bất tử, hồi đầy máu, rồi ẩn đi); (3) người chạy ra khỏi khu vực thì boss thôi đuổi và về/ẩn; (4) chết thì ẩn, hồi sinh sau `BOSS_HOI_SINH_S` (30 s) rồi lại chờ người lại gần mới hiện; (5) mỗi lúc chỉ 1 boss của 1 tế đàn hiện, các tế đàn độc lập.
+- Cần thêm vào code ở 2b: trạng thái 'an' cho boss + vòng kích hoạt theo tế đàn + hoạt cảnh xuất hiện (tái dùng `puff` + `al` hiện dần của B0.6, không cần cơ chế mới nặng).
 
 ### VÙNG 1 - ĐỒNG CỎ (`dong-co`, r 54-89, 3 loài, 0 boss) - rải 9 đàn = 36-45 con
 - B0 xong rồi thì bước 1 Đồng Cỏ chỉ còn: khai báo thông số chính thức 3 loài (đã dùng thử ở B0) + duyệt cỡ/hướng/VFX từng con.
