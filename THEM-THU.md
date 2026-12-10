@@ -242,6 +242,16 @@ Bậc 3. Số % là đề xuất. "Khung" = hàng đánh thường / kỹ năng 
 | Chuồn Chuồn (`du`, 66, BAY) | lao chém: dải | lốc gió quanh thân, 80% + đẩy lùi + giảm tốc đánh 20% 5s | bay quanh CHỦ, lốc 70% + đẩy lùi quái | 14 |
 | Cây Ăn Thịt (`du`, 90) | ngoạm: quạt | phun hạt xuống chỗ người, mọc cây con (tối đa 5, 15s, mỗi cây 6%/đòn) | mọc cây con cạnh địch (5% / đòn) | 17 |
 
+## ĐỀ XUẤT 1b SA MẠC LƯỢT 1 (10/12/2026, CHỜ NGƯỜI DÙNG DUYỆT, chưa code)
+Bậc 4 (sát thương 80-110%, buff 20-30%, 5-7 s, CD 10-16). Mỗi hàng ảnh 4 khung. Lượt 1: lạc đà, thằn lằn, đà điểu, bọ cạp. Lượt 2: slimecat, ranhomang.
+| Loài (tính, cỡ `cao` tạm) | Đánh thường (khung chuẩn / ra / kết) | Kỹ năng HOANG | Kỹ năng CƯNG | CD |
+|---|---|---|---|---|
+| Lạc Đà (`hien`, 96, hỗ trợ) | húc đầu lao ngắn, dải ngắn rộng [0] / [1,2] / [3] | Nguồn Nước: phun nước, TỰ hồi 2% máu/s 6 s (không vùng đỏ) [0] / [1,2] / [3] | hồi 2% máu/s cho CHỦ 6 s | 14 |
+| Thằn Lằn Gai (`du`, 66) | quật đuôi gai, quạt rộng 90° [0] / [1,2] / [3] | Ẩn Mình Trong Cát: vùi cát, tàng hình mờ 6 s, đòn đầu lúc lộ +90% [0,1] / [2] / [3] | chủ ẩn nấp 5 s, đòn đầu +30% | 15 |
+| Đà Điểu (`du`, 100) | đá thẳng, lao ngắn theo dải [0] / [1,2] / [3] | Cuồng Phong: dang cánh, lốc cát quanh thân, TỰ +30% tốc đánh +25% tốc chạy 7 s [0] / [1,2] / [3] | buff CHỦ +25% tốc đánh +20% tốc chạy 6 s | 14 |
+| Bọ Cạp (`du`, 68, xa) | kẹp càng, quạt gần [0] / [1,2] / [3] | Đuôi Chích Nọc Nóng: đứng bắn gai theo dải dài, 90% + Nóng (bỏng 3%/s) 6 s; VFX ở đầu xa dải [0] / [1,2] / [3] | bắn địch gần chủ 80% + Nóng 6 s | 14 |
+Cần người dùng quyết: (a) cỡ `cao`; (b) tính cách (lạc đà `hien`, còn lại `du`); (c) con số buff / CD.
+
 ## 5. CHƯA LÀM (để sau, đừng tự làm)
 - Thú rớt trứng, bắt thú, hệ chỉ số/cấp thú thật; sát thương thật của thú và của người chơi.
 - Hiệu ứng thật của kỹ năng (làm chậm, đẩy lùi, đóng băng, khiên, hồi máu, bỏng/lạnh/độc vùng).
