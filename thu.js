@@ -189,6 +189,22 @@
       kn: { ten: 'Vũng Bùn Ăn Mòn', h: 'tronNguoi', r: 1.1, tam: 3.2, vfxTam: true, vfxK: 1.3, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 15,
         moTa: 'HOANG: phun vũng độc chỗ người đứng 6s, tổng 90% sát thương, giảm 20% hồi máu', tiLe: 0.9, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 },
         cung: { muc: 'dich', moTa: 'CƯNG: vũng độc dưới chân kẻ địch 6s, tổng 80% sát thương, giảm 20% hồi máu', tiLe: 0.8, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 } } } },
+    // ĐẦM LẦY - 1b lượt 2 (10/12/2026). CHUỒN CHUỒN bay (`bay` = độ cao px, bóng nằm dưới đất, vỗ cánh cả khi đứng): đánh thường = LAO CHÉM theo dải; kỹ năng = lốc gió quanh thân.
+    //   CÂY ĂN THỊT - đánh thường = NGOẠM (quạt); kỹ năng = ngửa đầu PHUN HẠT xuống chỗ người đứng, cây con mọc lên và ở lại `cayCon` giây (chỉ hình, chưa bắn).
+    chuongchuong: { bac: 3, ten: 'Chuồn Chuồn Khổng Lồ', tenAnh: 'Giant Dragonfly', loai: 'xa', tinh: 'du', vung: 'dam-lay', cao: 66, bong: 0.9, bay: 34, nChay: 4, buoc: 0.135,
+      vai: 'Cơ động + gây suy yếu (DEBUFF tốc đánh)', danhPhu: 'Lao chém kẻ địch gần chủ, bay vòng quanh chủ',
+      anh: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong.json',
+      danh: { h: 'dai', len: 2.0, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Lốc Cánh Độc Tố', h: 'tron', r: 1.4, vfxK: 1.6, vfxGiua: 85, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 14,
+        moTa: 'HOANG: lốc gió độc quanh thân 80% sát thương + đẩy lùi + giảm 20% tốc độ đánh 5s', tiLe: 0.8, hieu: { dayLui: true, giamTocDanh: 0.2, giay: 5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: bay quanh chủ, lốc gió 70% sát thương + đẩy lùi quái', tiLe: 0.7, hieu: { dayLui: true, quanhChu: true } } } },
+    hoaanthit: { bac: 3, ten: 'Cây Ăn Thịt Đầm Lầy', tenAnh: 'Venom Flytrap', loai: 'xa', tinh: 'du', vung: 'dam-lay', cao: 90, bong: 1.0, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Gọi cây con hỗ trợ', danhPhu: 'Ngoạm kẻ địch áp sát chủ',
+      anh: 'assets/thu-game/dam-lay-luoi/hoaanthit/hoaanthit_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/hoaanthit/hoaanthit.json',
+      danh: { h: 'quat', r: 0.9, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Gieo Mầm Tử Thần', h: 'tronNguoi', r: 1.0, tam: 3.2, cayCon: 15, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 17,
+        moTa: 'HOANG: phun hạt xuống chỗ người, mọc tối đa 5 cây con 15s, mỗi cây 6% sát thương/đòn', tiLe: 0.06, hieu: { cayCon: 5, giay: 15 },
+        cung: { muc: 'dich', moTa: 'CƯNG: mọc cây con cạnh kẻ địch, mỗi cây 5% sát thương/đòn', tiLe: 0.05, hieu: { cayCon: 5, giay: 15 } } } },
     // RỪNG RẬM - 1b BOSS (10/12/2026). Ảnh cắt lưới 4 cột x 5 hàng: chay / danh / danhnang / kynang / vfx. Cỡ `cao` TẠM (hn: gấu 215, hổ 178, mãng xà 196, tinh linh 249 px), to hơn hẳn người + thú thường.
     // Bậc 2, theo BẢNG BẬC: boss ~1,5 x thú thường (tiLe 1,0-1,2), CD 22-28 s, khống chế dài hơn 1 nấc (choáng 2,5 s). Boss không cưỡi / không làm thú cưng nên chỉ có kỹ năng HOANG.
     // Động tác (nhìn từng khung): GẤU - đòn 1 vung vuốt quạt; đòn 2 = đứng 2 chân giơ tay -> ĐẬP ĐẤT (vòng tròn quanh thân, đá bay); kỹ năng Tiếng Gầm = ưỡn ngực GẦM, vòng xoáy bụi lan rộng (vòng đỏ lớn quanh thân, VFX hàng 5 ở thân).
@@ -308,6 +324,7 @@
       dv: null, dzv: null,                         // phần tử danh sách vẽ, tạo 1 lần (không cấp phát mỗi khung)      // B0.5: fl = giờ nháy trắng; kbT,kbx,kby = đẩy lùi; hpT = giờ còn hiện thanh máu
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
+    b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
     b.dv = { z: 0, f: b.fve }; b.dzv = { z: 1e9 - 4, f: b.fz };   // vùng đỏ: trên sàn quảng trường + mọi vật tĩnh, dưới tàn lửa/hiệu ứng bay
     beasts.push(b); luoiDat(b);
     return b;
@@ -340,7 +357,7 @@
 
   function chet(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
     b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
-    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S;
+    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.cayT = 0;
     if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
   }
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
@@ -532,6 +549,7 @@
       if (b.dong) { const e = Math.min(1, b.q / b.T), e2 = e * e; b.sx = 1 + 0.10 * e2; b.sy = 1 - 0.16 * e2; }
       if (b.q >= b.T) {
         b.st = 'ra'; b.q = 0; b.D = b.kind === 'kn' ? KN_GIAY : DANH_GIAY; b.ox = b.x; b.oy = b.y;
+        if (b.kind === 'kn' && L.kn.cayCon) { b.cayT = L.kn.cayCon; b.cayX = b.z.x; b.cayY = b.z.y; }
         if (b.dong === 'lao') { b.ang = b.z.a; b.dlen = b.z.len; b.z.fl = VUNG_FLASH_S; }   // lao: vùng đỏ mờ dần trong lúc thân chạy theo dải, kiểm trúng theo đường lao
         else if (b.dong === 'nhay') b.z.fl = 0;                                              // nhảy: vùng đỏ giữ nguyên trong lúc bay, loé lúc đáp
         else kiemTra(b, g);
@@ -684,7 +702,7 @@
       const b = thuc[i];
       b.t += dt;
       const L = LOAI[b.id];
-      if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt;
+      if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.cayT > 0) b.cayT -= dt;
       if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
         b.q += dt; const e = Math.min(1, b.q / CHET_S);
@@ -760,6 +778,7 @@
       const row = (b.kind === 'kn' ? rows.kynang : b.kind === 'danh2' ? rows.danhnang : rows.danh) || r;
       return row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))] || row[0];
     }
+    if (LOAI[b.id].bay) return r[Math.floor(tNow * 10) % r.length];
     if (b.fr === 0 && rows.danh && rows.danh[0]) return rows.danh[0];
     const i = Math.floor(b.fr) % r.length;
     return r[i] || r.find(f => f) || null;
@@ -770,12 +789,13 @@
     ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * b.al + ')';
     const hh = b.zH > 0 ? Math.min(1, b.zH / (L.cao * NHAY_CAO)) : 0;          // nhảy: bóng nhỏ + nhạt dần theo độ cao
     const rx = L.cao * BONG_RONG * L.bong * (1 - 0.35 * hh);
+    const cao = L.bay ? L.bay + Math.sin(tNow * 5 + b.x0) * 4 : 0;          // thú bay: thân cách mặt đất, bóng ở lại
     if (hh > 0) ctx.fillStyle = 'rgba(25,22,12,' + (BONG_ALPHA * b.al * (1 - 0.4 * hh)) + ')';
     ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     if (!s || s.st !== 2) return;     // ảnh chưa nạp xong: tạm chỉ có bóng
     const f = khung(s, b); if (!f) return;
     const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới
-    ctx.save(); ctx.translate(b.x, b.y - b.zH);                   // zH: độ cao khi nhảy (bóng ở lại mặt đất)
+    ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     if (b.al < 1) ctx.globalAlpha = b.al;                          // B0.6: chết mờ dần / hồi sinh hiện dần
     ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
     ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
@@ -786,9 +806,9 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
     const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
-      if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1; ctx.scale(m, m); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
+      if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
     if (b.vfxDap && b.tl >= 0 && s.meta.rows.vfx) {                // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú)
@@ -811,12 +831,19 @@
     }
   }
 
+  function veCay(b) {                // cây con của Cây Ăn Thịt: lớn dần theo 4 khung hàng VFX, ở lại rồi mờ đi (chỉ hình)
+    const s = sheets[b.id]; if (!s || s.st !== 2 || b.cayT <= 0) return;
+    const L = LOAI[b.id], ctx = G().ctx, k = L.cao / s.meta.hn, row = s.meta.rows.vfx;
+    const v = row[Math.min(row.length - 1, Math.floor((L.kn.cayCon - b.cayT) / 0.35))];
+    ctx.save(); ctx.globalAlpha = Math.min(1, b.cayT / 0.8); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], b.cayX + v[4] * k, b.cayY + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
+  }
+
   // ---- TÊN + THANH MÁU TRÊN ĐẦU (người dùng yêu cầu 10/12/2026) ----
   const TEN_PX = 13;                // cỡ chữ tên trên MÀN HÌNH (px); trong thế giới chia cho zoom để zoom nào cũng đọc được
   const TEN_MAU = { hien: '#bff5b0', du: '#ffc2b0' };   // thú hiền xanh nhạt, thú dữ đỏ nhạt
   function cuTen(b, L) {            // cỡ chữ (thế giới) + y đường nền của tên: ngay trên đầu thú
     const z = (G().cam && G().cam.zoom) || 1, fs = TEN_PX / z;
-    return { fs, y: b.y - b.zH - L.cao - 4 / z };
+    return { fs, y: b.y - b.zH - (L.bay || 0) - L.cao - 4 / z };
   }
   function chienDau(b) {            // đang chiến đấu: vừa bị đánh, đang đuổi, hoặc đang báo hiệu / ra đòn / hồi đòn. Đang bỏ cuộc chạy về thì không tính
     if (b.hpT > 0) return true;
@@ -855,7 +882,8 @@
       const b = nhin[i];
       if (b.st === 'an' || b.x < left - m || b.x > right + m || b.y < top - m * 0.5 || b.y > bottom + m) continue;
       if (b.z.on) list.push(b.dzv);  // vùng đỏ (z = -1e9 bị các lát sàn ngang z = y đè kín, nên để 1e9 - 4)
-      b.dv.z = b.y; list.push(b.dv);
+      b.dv.z = LOAI[b.id].bay ? b.y + 40 : b.y; list.push(b.dv);   // thú bay vẽ trên vật thấp
+      if (b.cayT > 0) { b.cv.z = b.cayY; list.push(b.cv); }
     }
     for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }
