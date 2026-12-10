@@ -45,9 +45,71 @@ GROUPS = {
 }
 
 
+# Tuỳ chọn riêng từng nhóm (nhóm không khai báo = kiểu cũ: 6 cột, nền xám loang, không vạch lưới).
+# 'chroma': ảnh mới (10/12/2026) nền MÀU PHẲNG (hồng #FF00FF hoặc xanh lá #00FF00 tuỳ ảnh) + vạch lưới ĐEN giữa các ô, 4 cột.
+GROUP_OPT = {'rung-ram': {'cols': 4, 'chroma': True}}
+
+# Hàng VFX chroma: bán kính (RGB) quanh màu nền mà trong đó mọi điểm bị coi là 'pha nền' (gỡ ám). Lớn hơn = sạch viền hồng/xanh hơn nhưng ăn cả màu hiệu ứng gần màu nền.
+# Chỉ tăng cho ảnh VFX trắng/kem/xám (không có hồng-tím hay xanh lá thật): heorung, horankiem (nền hồng), soixam (nền xanh lá).
+VFX_D = {'heorung': 235, 'boss-horankiem': 235, 'soixam': 200}
+
+
+def _doan(idx, n, nho=9):
+    """Gom chỉ số liền nhau thành đoạn [a,b], nới `nho` px mỗi phía (mép vạch bị mờ/loe, vạch hơi nghiêng nên lõi tối chỉ là một phần)."""
+    segs = []
+    for i in idx:
+        if segs and i - segs[-1][1] <= 1: segs[-1][1] = i
+        else: segs.append([i, i])
+    return [(max(0, a - nho), min(n - 1, b + nho)) for a, b in segs]
+
+
+def xoa_vach(im, cols=4):
+    """Xoá vạch lưới đen (và viền khung ngoài) rồi tô bằng MÀU NỀN CHUẨN (trung vị cả ảnh; nền chiếm đa số diện tích).
+    (Lần đầu tô bằng cột liền kề thì chép luôn vệt loe của vạch sang thành chấm đen ở mép khung.)
+    Vạch NGANG: hàng tối gần suốt ảnh. Vạch DỌC: tìm riêng trong từng dải giữa hai vạch ngang (vạch hơi nghiêng) + quét lại quanh ranh ô."""
+    H, W = im.shape[:2]
+    out = im.copy()
+    bgc = np.median(im.reshape(-1, 3)[::7], axis=0)
+    dark = out.max(-1) < 70
+    hs = _doan(np.where(dark.mean(1) > 0.80)[0], H)
+    bands, y = [], 0
+    for a, b in hs + [(H, H)]:
+        if a - y > 20: bands.append((y, a))
+        y = b + 1
+    for y0, y1 in bands:
+        d = (out[y0:y1].max(-1) < 70).mean(0)
+        for a, b in _doan(np.where(d > 0.70)[0], W): out[y0:y1, a:b + 1] = bgc
+        d = (out[y0:y1].max(-1) < 90).mean(0)                         # quét lại quanh ranh ô với ngưỡng thấp để không sót đoạn vạch rời
+        for k in range(cols + 1):
+            c = round(k * W / cols); lo, hi = max(0, c - 26), min(W, c + 26)
+            for a, b in _doan(lo + np.where(d[lo:hi] > 0.20)[0], W): out[y0:y1, a:b + 1] = bgc
+    for a, b in hs: out[a:b + 1] = bgc                                # vạch ngang
+    return out
+
+
 def bg_color(im):
     c = np.concatenate([im[:12, :12].reshape(-1, 3), im[:12, -12:].reshape(-1, 3), im[-12:, :12].reshape(-1, 3), im[-12:, -12:].reshape(-1, 3)])
     return np.median(c, axis=0)
+
+
+RING_D = 90          # chroma: chỉ điểm cách màu nền < RING_D (RGB) mới tính độ trong theo "phần dư màu nền" (viền, khói, vệt sáng)
+
+
+def chroma_est(im, bgc):
+    """Nền chroma phẳng (hồng #FF00FF hoặc xanh lá #00FF00): ước độ trong + gỡ ám màu nền ở viền/khói.
+    Hồng: dư E = min(R,B) - G.  Xanh lá: dư E = G - max(R,B).  Điểm pha nền: c = a*f + (1-a)*K  =>  a = 1 - E/E_K, f = (c - E*huong)/a
+    (đúng khi f không ám màu nền, tức thân/vfx không tím-hồng hoặc xanh lá thuần). Trả (a, fg RGB, dist tới nền)."""
+    R, G, B = im[..., 0], im[..., 1], im[..., 2]
+    if bgc[1] > max(bgc[0], bgc[2]) + 100:                           # nền xanh lá
+        E = G - np.maximum(R, B); EK = bgc[1] - max(bgc[0], bgc[2]); sub = (0, 1, 0)
+    else:                                                            # nền hồng
+        E = np.minimum(R, B) - G; EK = min(bgc[0], bgc[2]) - bgc[1]; sub = (1, 0, 1)
+    E = np.maximum(E, 0)
+    a = np.clip(1 - E / EK, 0, 1)
+    af = np.maximum(a, 1e-3)[..., None]
+    fg = np.clip((im - E[..., None] * np.array(sub)) / af, 0, 255)
+    dist = np.sqrt(((im - bgc) ** 2).sum(-1))
+    return a, fg, dist
 
 
 def bong_xam(im, bg):
@@ -72,7 +134,7 @@ def bong_xam(im, bg):
 HOLES = {'boss-mangxa'}   # thú cuộn nhiều vòng: khoảng hở giữa các vòng + bóng AI vẽ lọt trong thân là mảng xám trung tính bị bao kín => xoá hẳn (ảnh khác không dùng, tránh ăn mất thân xám)
 
 
-def key_body(im, holes=False):
+def key_body(im, holes=False, chroma=False, rd=None):
     """Tách nền cho hàng thân thú: chỉ nền nối với mép (hoặc mảng rất lớn); viền mờ nhẹ + gỡ ám xám. Trả RGBA uint8."""
     bgc = bg_color(im)
     dist = np.sqrt(((im - bgc) ** 2).sum(-1))
@@ -84,7 +146,18 @@ def key_body(im, holes=False):
     for i in range(1, n + 1):
         if i in edge or sizes[i] > 6000: keep[i] = True
     bg = keep[lab]
-    bg = bg | bong_xam(im, bg)
+    if chroma:
+        bg = bg0
+        if bgc[1] < min(bgc[0], bgc[2]):                                # nền hồng: bóng AI vẽ dưới chân là mảng tím/hồng ĐẬM hơn nền, dính nền => xoá (game tự vẽ bóng). Nền xanh lá thì không động vào (lá cây xanh đậm của thân dễ bị ăn)
+            R, G, B = im[..., 0], im[..., 1], im[..., 2]
+            E = np.minimum(R, B) - G
+            cand = (E >= 0.30 * (min(bgc[0], bgc[2]) - bgc[1])) & (np.minimum(R, B) >= 1.6 * G) & (np.abs(R - B) <= 0.3 * np.maximum(R, B)) & ~bg0
+            lc, nc = ndi.label(cand)
+            touch = np.unique(lc[ndi.binary_dilation(bg0, iterations=2) & cand])
+            bg = bg0 | np.isin(lc, touch[touch > 0])
+        # màu chroma không có trong thân thú: xoá cả mảng bao kín (giữa chân, giữa các vòng rắn)
+    else:
+        bg = bg | bong_xam(im, bg)
     if holes:
         mx, mn, lum = im.max(-1), im.min(-1), im.mean(-1)
         cand = ((mx - mn) < 18) & (lum > 70) & (lum < 150) & ~bg
@@ -92,6 +165,15 @@ def key_body(im, holes=False):
         lh, nh = ndi.label(thick)
         for i, a_ in enumerate(ndi.sum(thick, lh, range(1, nh + 1)), 1):
             if a_ >= 200: bg |= ndi.binary_dilation(lh == i, iterations=2) & cand
+    if chroma:
+        a_e, fg_e, dist_e = chroma_est(im, bgc)
+        if rd: bg = bg | (dist_e < 0.55 * rd)                         # ảnh trong VFX_D (thân không ám màu nền): mảng nền bao kín giữa đòn chém và thân (xanh lá/hồng hơi lệch) cũng là nền
+        zone = ndi.binary_dilation(bg, iterations=10 if rd else 4) & ~bg & (dist_e < (rd or RING_D))   # dải viền 4 px quanh nền (10 px nếu ảnh có đòn trắng/xám nửa trong suốt, xem VFX_D): gỡ ám màu nền + độ trong theo phần dư
+        a = np.where(bg, 0.0, np.where(zone, a_e, 1.0))
+        a = np.where(a < 0.06, 0.0, a)
+        fg = np.where(zone[..., None], fg_e, im)
+        a = ndi.binary_opening(a > 0.05, iterations=1) * a
+        return np.dstack([fg, a * 255]).astype(np.uint8)
     # nền bị bao kín trong khung (giữa chân, dưới bụng) nhưng vẫn là mảng lớn: giữ như nền ở trên; mảng nhỏ bao kín trong thân thì giữ lại
     ring = ndi.binary_dilation(bg, iterations=2) & ~bg                 # lớp viền sát nền: làm mờ + gỡ ám xám
     a = np.where(bg, 0.0, 1.0)
@@ -103,9 +185,15 @@ def key_body(im, holes=False):
     return np.dstack([fg, a * 255]).astype(np.uint8)
 
 
-def key_vfx(im):
+def key_vfx(im, chroma=False, rd=None):
     """Hàng VFX (dấu chân): độ trong theo độ lệch so với nền (giữ khói/quầng sáng bán trong suốt)."""
     bgc = bg_color(im)
+    if chroma:
+        a_e, fg_e, dist_e = chroma_est(im, bgc)
+        near = dist_e < (rd or RING_D)
+        a = np.where(near, a_e, 1.0); a = np.where(a < 0.06, 0.0, a)
+        fg = np.where(near[..., None], fg_e, im)
+        return np.dstack([fg, a * 255]).astype(np.uint8)
     d = im - bgc
     dist = np.sqrt((d ** 2).sum(-1))
     a = np.clip((dist - 8) / 80, 0, 1)
@@ -123,11 +211,15 @@ def shrink(rgba):
 
 def process(grp, bid, src, rows):
     path = os.path.join(GROUPS[grp][0], src)
+    global COLS
+    opt = GROUP_OPT.get(grp, {})
+    COLS = opt.get('cols', 6)
     im = np.array(Image.open(path).convert('RGB')).astype(float)
+    if opt.get('chroma'): im = xoa_vach(im, COLS)
     H, W = im.shape[:2]
     nrows = len(rows)
-    body, vfx = key_body(im, bid in HOLES), None
-    if any(v for _, v in rows): vfx = key_vfx(im)
+    body, vfx = key_body(im, bid in HOLES, opt.get('chroma', False), VFX_D.get(bid)), None
+    if any(v for _, v in rows): vfx = key_vfx(im, opt.get('chroma', False), VFX_D.get(bid))
     frames = {}                                                        # hàng -> list (mảng RGBA đã thu nhỏ, bbox gốc trong khung)
     for r, (name, is_vfx) in enumerate(rows):
         y0, y1 = round(r * H / nrows), round((r + 1) * H / nrows)
