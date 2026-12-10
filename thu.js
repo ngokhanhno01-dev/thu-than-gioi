@@ -244,6 +244,36 @@
       danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
       kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 10, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
         moTa: 'Hồi 25% máu tối đa cho đồng minh trong vòng tròn và xóa toàn bộ DEBUFF', tiLe: 0, hieu: { hoiMau: 0.25, xoaDebuff: true, len: 'dongMinh' } } },
+    // ĐẦM LẦY - 1b BOSS (10/12/2026, người dùng duyệt đề xuất). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (khung ngang của rết, vua nấm, hydra rộng ~2,5 x cao, nên cho cao nhỏ hơn cá sấu).
+    // Bậc 3: boss ~1,5 x thú thường. Chỉ chế độ HOANG (boss không cưỡi / không làm thú cưng).
+    // Động tác: CÁ SẤU - đòn 1 táp quạt (quất đuôi); đòn 2 LAO há miệng theo dải; kỹ năng Gầm Đầm Lầy = dựng đứng gầm, bùn bắn vòng quanh thân.
+    //   RẾT - đòn 1 quất vuốt quạt; đòn 2 NGÓC ĐẦU ĐẬP dải ngắn (gai độc nổ); kỹ năng Mưa Gai = phun nón gai độc (dải rộng dài, VFX ở cuối dải).
+    //   VUA NẤM - đòn 1 đấm quạt; đòn 2 ĐẬP ĐẤT vòng quanh thân; kỹ năng Bào Tử = tỏa sương vòng lớn quanh thân (tự buff khi hoang, gây mê người trong sương).
+    //   HYDRA - đòn 1 một đầu cắn quạt; đòn 2 cả bộ đầu cắn quạt rộng; kỹ năng Ánh Nhìn Hóa Đá = tia sáng dải rộng + dài, nổ ở cuối.
+    'boss-casau': { ten: 'Thủy Quái Cá Sấu Cổ Đại', tenAnh: 'Primeval Swamp Crocodile', loai: 'bossGan', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss sát thủ (chảy máu, làm chậm)', cao: 240, bong: 1.3, nChay: 4, buoc: 0.135, vfxThuong: true,
+      anh: 'assets/thu-game/dam-lay-luoi/boss-casau/boss-casau_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-casau/boss-casau.json',
+      danh: { h: 'quat', r: 0.95, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'dai', len: 2.2, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Gầm Đầm Lầy', h: 'tron', r: 1.6, vfxK: 1.4, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
+        moTa: 'Dựng đứng gầm, bùn bắn quanh thân: 120% sát thương, chảy máu 3s (20% sát thương gây ra) + làm chậm', tiLe: 1.2, hieu: { chayMau: 0.2, giay: 3, lamCham: 0.2 } } },
+    'boss-retdoc': { ten: 'Rết Độc Khổng Lồ', tenAnh: 'Giant Venom Centipede', loai: 'bossXa', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss tầm xa (độc theo thời gian)', cao: 200, bong: 1.4, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/dam-lay-luoi/boss-retdoc/boss-retdoc_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-retdoc/boss-retdoc.json',
+      danh: { h: 'quat', r: 0.9, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'dai', len: 1.6, w: 0.7, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Mưa Gai Kịch Độc', h: 'dai', len: 4.2, w: 1.5, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 25,
+        moTa: 'Phun mưa gai hình nón: 110% sát thương + trúng độc 4% máu/giây trong 8s', tiLe: 1.1, hieu: { doc: 0.04, giay: 8 } } },
+    'boss-vuanam': { ten: 'Vua Nấm Huyền Huyễn', tenAnh: 'Myconid Spore King', loai: 'bossGan', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss hỗ trợ (tự buff tốc đánh, gây mê)', cao: 220, bong: 1.2, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/dam-lay-luoi/boss-vuanam/boss-vuanam_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-vuanam/boss-vuanam.json',
+      danh: { h: 'quat', r: 0.9, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Bào Tử Hưng Phấn', h: 'tron', r: 1.8, vfxK: 1.7, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 9, cdThat: 22,
+        moTa: 'HOANG: tỏa sương bào tử quanh thân, tự buff +35% tốc đánh và +20% né 8s; người trong sương bị gây mê 2s', tiLe: 0, hieu: { tangTocDanh: 0.35, tangNe: 0.2, giay: 8, len: 'banThan', gayMe: 2 } } },
+    'boss-hydra': { ten: 'Mãng Xà Thủy Quái Hydra', tenAnh: 'Swamp Hydra', loai: 'bossXa', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss tầm xa (hóa đá, giảm giáp)', cao: 210, bong: 1.4, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/dam-lay-luoi/boss-hydra/boss-hydra_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-hydra/boss-hydra.json',
+      danh: { h: 'quat', r: 0.9, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'quat', r: 1.1, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Ánh Nhìn Hóa Đá', h: 'dai', len: 4.5, w: 1.3, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 35,
+        moTa: 'Bắn tia sáng hình quạt: 140% sát thương, hóa đá 3,5s, giảm 20% giáp 10s', tiLe: 1.4, hieu: { hoaDa: 3.5, giamGiap: 0.2, giay: 10 } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
