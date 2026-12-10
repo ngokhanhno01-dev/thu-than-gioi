@@ -7,7 +7,7 @@ const T = require('./kiem_thu_node.js');
 const { blocked, roadDist, shoreR, PONDS, HALF, TILE, mid } = T;
 
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 54, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 2 },
+  'dong-co': { seed: 20261210, rTrong: 54, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3 },
 };
 const R_NHA = 5;            // bán kính vòng nhà = cao thân x hệ số này (THEM-THU.md: x4-6)
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 8;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
@@ -62,7 +62,7 @@ function tinh(ten) {
         dan.push({ loai: id, goc: g, tx, ty, R }); dem[g] = (dem[g] || 0) + 1; break;
       }
     }
-    if (dan.length !== ds.length || Object.keys(dem).length !== 4) continue;
+    if (dan.length !== ds.length || Object.keys(dem).length !== 4 || Math.min(...Object.values(dem)) < Math.floor(ds.length / 4)) continue;   // chia đều 4 góc
     // chỗ đứng từng con: trong 80% bán kính, không chồng nhau
     let du = true;
     for (const o of dan) {
