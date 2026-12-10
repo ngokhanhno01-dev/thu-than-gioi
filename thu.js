@@ -59,6 +59,15 @@
   const NHAY_CAO = 1.1;            // đỉnh cung nhảy = cao thân x hệ số
   const VFX_DAP_S = 0.4;           // VFX tung tóe ở điểm đáp (giây)
   const THAN_LAO = 0.3;            // bán kính thân khi lao (x cao) để dò trúng theo đường lao
+  // ---- CÂY CON BẮN (kỹ năng Gieo Mầm của Cây Ăn Thịt): mượn bong bóng độc trong sheet Slime Độc ----
+  const CAY_CHO = 1.4;             // mọc xong mới bắn (giây)
+  const CAY_NHIP = 0.9;            // cứ bấy nhiêu giây một cây con (lần lượt) bắn 1 bong bóng; dày hơn thì người bị khựng liên tục
+  const CAY_BAY = 0.7;             // bong bóng bay (giây) = thời gian báo hiệu: vòng đỏ khóa chỗ người lúc bắn, đi ra là né
+  const CAY_NO = 0.25;             // vũng nổ ở điểm rơi (giây)
+  const CAY_TAM = 260;             // tầm bắn tính từ bụi cây con (px)
+  const CAY_R = 18;                // bán kính vòng nổ (px)
+  const CAY_DAU = [[42, 152], [78, 91], [161, 66], [190, 120], [260, 152]];   // đầu 5 cây con trong khung VFX cuối (px sheet hoaanthit)
+  const BONG_DOC = [697, 979, 67, 62];                                        // 1 bong bóng trong sheet slimedoc (hàng VFX, khung 3)
   let TU_DANH = true;              // false: thú không tự ra đòn (dùng khi test, gọi THU.tanCong tay)
   let CD_THAT = false;             // Đồng Cỏ 1b: true = kỹ năng dùng CD thật (kn.cdThat, theo THIET_KE_THU.md); false = CD rút ngắn kn.cd để test/duyệt. Đổi khi chơi thật (THU.cdThat = true để thử)
 
@@ -190,7 +199,7 @@
         moTa: 'HOANG: phun vũng độc chỗ người đứng 6s, tổng 90% sát thương, giảm 20% hồi máu', tiLe: 0.9, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 },
         cung: { muc: 'dich', moTa: 'CƯNG: vũng độc dưới chân kẻ địch 6s, tổng 80% sát thương, giảm 20% hồi máu', tiLe: 0.8, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 } } } },
     // ĐẦM LẦY - 1b lượt 2 (10/12/2026). CHUỒN CHUỒN bay (`bay` = độ cao px, bóng nằm dưới đất, vỗ cánh cả khi đứng): đánh thường = LAO CHÉM theo dải; kỹ năng = lốc gió quanh thân.
-    //   CÂY ĂN THỊT - đánh thường = NGOẠM (quạt); kỹ năng = ngửa đầu PHUN HẠT xuống chỗ người đứng, cây con mọc lên và ở lại `cayCon` giây (chỉ hình, chưa bắn).
+    //   CÂY ĂN THỊT - đánh thường = NGOẠM (quạt); kỹ năng = ngửa đầu PHUN HẠT xuống chỗ người đứng, cây con mọc lên, ở lại `cayCon` giây và lần lượt bắn bong bóng độc (xem CÂY CON BẮN).
     chuongchuong: { bac: 3, ten: 'Chuồn Chuồn Khổng Lồ', tenAnh: 'Giant Dragonfly', loai: 'xa', tinh: 'du', vung: 'dam-lay', cao: 66, bong: 0.9, bay: 34, nChay: 4, buoc: 0.135,
       vai: 'Cơ động + gây suy yếu (DEBUFF tốc đánh)', danhPhu: 'Lao chém kẻ địch gần chủ, bay vòng quanh chủ',
       anh: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong.json',
@@ -325,6 +334,8 @@
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
+    b.bb = L.kn && L.kn.cayCon ? [0, 1, 2].map(() => ({ t: -1, x0: 0, y0: 0, x1: 0, y1: 0, no: false })) : null;   // bong bóng đang bay (tạo 1 lần)
+    b.bbN = 0; b.bbW = 0; b.bbI = 0; b.bbv = b.bb ? { z: 1e9 - 3, f: () => veDanCay(b) } : null;
     b.dv = { z: 0, f: b.fve }; b.dzv = { z: 1e9 - 4, f: b.fz };   // vùng đỏ: trên sàn quảng trường + mọi vật tĩnh, dưới tàn lửa/hiệu ứng bay
     beasts.push(b); luoiDat(b);
     return b;
@@ -357,10 +368,11 @@
 
   function chet(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
     b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
-    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.cayT = 0;
+    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; xoaCay(b);
     if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
   }
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
+    xoaCay(b);
     b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.fr = 0; b.q = 0;
     b.al = 0; b.fl = 0; b.cdD = rnd(0.8, 1.6); b.cdK = rnd(1.5, 3.5); b.stk = 0;
     luoiDat(b);
@@ -549,7 +561,7 @@
       if (b.dong) { const e = Math.min(1, b.q / b.T), e2 = e * e; b.sx = 1 + 0.10 * e2; b.sy = 1 - 0.16 * e2; }
       if (b.q >= b.T) {
         b.st = 'ra'; b.q = 0; b.D = b.kind === 'kn' ? KN_GIAY : DANH_GIAY; b.ox = b.x; b.oy = b.y;
-        if (b.kind === 'kn' && L.kn.cayCon) { b.cayT = L.kn.cayCon; b.cayX = b.z.x; b.cayY = b.z.y; }
+        if (b.kind === 'kn' && L.kn.cayCon) { b.cayT = L.kn.cayCon; b.cayX = b.z.x; b.cayY = b.z.y; b.bbW = CAY_CHO; nap('slimedoc'); }
         if (b.dong === 'lao') { b.ang = b.z.a; b.dlen = b.z.len; b.z.fl = VUNG_FLASH_S; }   // lao: vùng đỏ mờ dần trong lúc thân chạy theo dải, kiểm trúng theo đường lao
         else if (b.dong === 'nhay') b.z.fl = 0;                                              // nhảy: vùng đỏ giữ nguyên trong lúc bay, loé lúc đáp
         else kiemTra(b, g);
@@ -583,6 +595,41 @@
       if (b.dong === 'nhay' && b.tl >= 0) { const f = Math.max(0, 1 - b.tl / 0.22); b.sx = 1 + 0.25 * f; b.sy = 1 - 0.22 * f; }
       else { b.sx = b.sy = 1; }
       if (b.q >= KET_PHA) ketThucDon(b, L, g);
+    }
+  }
+  function xoaCay(b) { b.cayT = 0; b.bbN = 0; if (b.bb) for (const o of b.bb) o.t = -1; }
+  function capNhatCay(b, L, dt, g) {   // đếm giờ cây con, cho từng cây bắn lần lượt, bay + nổ bong bóng
+    if (b.cayT > 0) b.cayT -= dt;
+    if (b.cayT > 0 && (b.bbW -= dt) <= 0 && !b.boCuoc && g.pl.act !== 'death' && Math.hypot(g.pl.x - b.cayX, g.pl.y - b.cayY) <= CAY_TAM) {
+      const o = b.bb.find(q => q.t < 0), s = sheets[b.id];
+      if (o && s && s.st === 2) {
+        const k = L.cao / s.meta.hn, v = s.meta.rows.vfx[3], h = CAY_DAU[b.bbI++ % CAY_DAU.length];
+        o.t = 0; o.no = false; o.x0 = b.cayX + (h[0] + v[4]) * k; o.y0 = b.cayY + (h[1] + v[5]) * k; o.x1 = g.pl.x; o.y1 = g.pl.y;
+        b.bbW = CAY_NHIP;
+      }
+    }
+    let n = 0;
+    for (const o of b.bb) {
+      if (o.t < 0) continue;
+      o.t += dt;
+      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g); else THU.ne++; }
+      if (o.t >= CAY_BAY + CAY_NO) o.t = -1; else n++;
+    }
+    b.bbN = n;
+  }
+  function veDanCay(b) {             // vòng đỏ ở điểm rơi + bong bóng bay theo cung, tới nơi thì nổ thành vũng nhỏ
+    const s = sheets.slimedoc; if (!s || s.st !== 2) return;
+    const ctx = G().ctx, v = s.meta.rows.vfx[0], k = LOAI.slimedoc.cao / s.meta.hn;
+    for (const o of b.bb) {
+      if (o.t < 0) continue;
+      const u = o.t / CAY_BAY;
+      if (u < 1) {
+        ctx.fillStyle = 'rgba(220,40,30,' + (0.2 + 0.3 * u) + ')'; ctx.beginPath(); ctx.ellipse(o.x1, o.y1, CAY_R, CAY_R * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        const x = o.x0 + (o.x1 - o.x0) * u, y = o.y0 + (o.y1 - 6 - o.y0) * u - 4 * 46 * u * (1 - u), r = 15;
+        ctx.drawImage(s.img, BONG_DOC[0], BONG_DOC[1], BONG_DOC[2], BONG_DOC[3], x - r / 2, y - r / 2, r, r);
+      } else {
+        const m = 0.5; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], o.x1 - 150 * k * m, o.y1 - 235 * k * m, v[2] * k * m, v[3] * k * m);
+      }
     }
   }
   function dp2(b, g) { return Math.hypot(g.pl.x - b.x, g.pl.y - b.y); }
@@ -702,7 +749,7 @@
       const b = thuc[i];
       b.t += dt;
       const L = LOAI[b.id];
-      if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.cayT > 0) b.cayT -= dt;
+      if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.cayT > 0 || b.bbN > 0) capNhatCay(b, L, dt, g);
       if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
         b.q += dt; const e = Math.min(1, b.q / CHET_S);
@@ -884,6 +931,7 @@
       if (b.z.on) list.push(b.dzv);  // vùng đỏ (z = -1e9 bị các lát sàn ngang z = y đè kín, nên để 1e9 - 4)
       b.dv.z = LOAI[b.id].bay ? b.y + 40 : b.y; list.push(b.dv);   // thú bay vẽ trên vật thấp
       if (b.cayT > 0) { b.cv.z = b.cayY; list.push(b.cv); }
+      if (b.bbN > 0) list.push(b.bbv);
     }
     for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }
