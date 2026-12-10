@@ -725,6 +725,8 @@
   // Boss bình thường ẨN (st 'an', cờ cho = chờ), không vẽ, không cập nhật, không bị đánh. Người vào khu vực tế đàn (sân + BOSS_KICH_THEM) thì boss hiện ra (hiện dần + bụi) rồi đuổi theo luật thú dữ.
   // Khu vực = vòng nhà chung của boss (b.dan): đuổi tới ranh thì chạy một mạch về tâm (bất tử, hồi đầy máu) rồi ẩn. Chết thì ẩn, sau BOSS_HOI_SINH_S giây lại chờ người lại gần.
   const BOSS_THEO_TEDAN = ['boss-gaucodai', 'boss-horankiem', 'boss-mangxa', 'boss-tinhlinhcothu'];   // theo thứ tự id tế đàn 1-4 (đề xuất, đổi được)
+  // Đầm Lầy 2b (người dùng giao 10/12/2026): 4 boss ở 4 tế đàn TEDAN2 (id 5-8), cùng luật ẩn / hiện / đuổi / về như Rừng Rậm. Boss đứng trước bậc thềm vạc độc, lùi ra Nam BOSS_LUI.
+  const BOSS_THEO_TEDAN2 = ['boss-casau', 'boss-retdoc', 'boss-vuanam', 'boss-hydra'];               // theo thứ tự id tế đàn 5-8 (đề xuất, đổi được)
   const BOSSES = [];
   function choBoss(L, sx, sy) {        // điểm đứng tự do gần chỗ spawn của tế đàn nhất (spawn nằm trong mặt nạ tế đàn nên bị chặn), dò xoắn ốc
     for (let r = 0; r <= 480; r += 8) {
@@ -744,6 +746,7 @@
     const g = G(); if (!g || !g.TEDAN) return 0;
     BOSSES.length = 0; let n = 0;
     g.TEDAN.forEach((t, i) => { if (BOSS_THEO_TEDAN[i] && datBoss(t, BOSS_THEO_TEDAN[i])) n++; });
+    if (g.TEDAN2) g.TEDAN2.forEach((t, i) => { if (BOSS_THEO_TEDAN2[i] && datBoss(t, BOSS_THEO_TEDAN2[i])) n++; });   // Đầm Lầy 2b
     return n;
   }
   function datLaiBoss(b) { b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.fr = 0; b.q = 0; b.fl = 0; b.stk = 0; b.gian = false; b.boCuoc = false; b.z.on = false; b.dau = 0; b.kbT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; luoiDat(b); }
@@ -979,6 +982,7 @@
   if (typeof fetch === 'function' && typeof location !== 'undefined' && !/khongdan/.test(location.search)) {
     fetch('assets/thu-game/dong-co/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json', e));
     fetch('assets/thu-game/rung-ram-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Rừng Rậm)', e));   // Rừng Rậm 2b: 12 đàn
-    if (!/khongboss/.test(location.search)) napBoss();      // Rừng Rậm 2b: 4 boss ẩn ở 4 tế đàn (thêm ?khongboss để tắt khi test)
+    fetch('assets/thu-game/dam-lay-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Đầm Lầy)', e));    // Đầm Lầy 2b: 15 đàn
+    if (!/khongboss/.test(location.search)) napBoss();      // Rừng Rậm + Đầm Lầy 2b: 8 boss ẩn ở 8 tế đàn (thêm ?khongboss để tắt khi test)
   }   // phím B = nút Gọi thú
 })();
