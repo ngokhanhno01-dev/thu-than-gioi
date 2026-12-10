@@ -121,6 +121,19 @@
       danh: { h: 'dai', len: 1.4, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 5, cdThat: 8,
         moTa: 'Lướt nhanh tới mục tiêu, đi xuyên qua kẻ địch trên đường và gây 60% sát thương', tiLe: 0.6, hieu: { xuyen: true } } },
+    // RỪNG RẬM - 1b lượt 2 (10/12/2026). Cỡ `cao` TẠM chờ duyệt (hn: soixam 224 px, baoden 205 px). Mỗi hàng ảnh 4 khung.
+    // Động tác (nhìn từng khung ảnh): SÓI XÁM - đánh thường = hạ thấp gầm gừ -> VỒ CẮN tới trước (lao ngắn, vệt cào) -> hồi; kỹ năng Bản Năng Bầy Đàn = NGỬA ĐẦU HÚ -> xoáy cắn liên hoàn QUANH THÂN (vòng đỏ tròn, đứng tại chỗ, VFX lốc gió ở thân) -> thở dốc.
+    //   BÁO ĐEN - đánh thường = rình thấp -> đứng hai chân VUNG VUỐT (quạt, vệt chém tím) -> hồi; kỹ năng Vuốt Xé Bóng Đêm = rình -> BẬT VỒ lao theo dải dài, vuốt xé (VFX vệt cào tím + máu ở ĐẦU XA dải) -> tiếp đất.
+    soixam:  { ten: 'Sói Xám Rừng Sâu', tenAnh: 'Timber Wolf', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 76, bong: 1.0, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/soixam/soixam_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/soixam/soixam.json',
+      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 10,      // kỹ năng BỊ ĐỘNG trong thiết kế (không có CD): cd/cdThat chỉ là số tạm để phát hình + VFX
+        moTa: 'Cắn liên hoàn, tăng 1% tốc độ đánh mỗi đòn lên cùng 1 mục tiêu (cộng dồn tối đa 20 tầng) (BỊ ĐỘNG)', tiLe: 0, hieu: { congDonTocDanh: 0.01, tangToiDa: 20 } } },
+    baoden:  { ten: 'Báo Đen Bóng Tối', tenAnh: 'Shadow Panther', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 70, bong: 1.0, nChay: 4, buoc: 0.135,
+      anh: 'assets/thu-game/rung-ram-luoi/baoden/baoden_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/baoden/baoden.json',
+      danh: { h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 15,
+        moTa: 'Vồ cắn gây chảy máu trong 5s (tổng 60% sát thương)', tiLe: 0.6, hieu: { chayMau: true, giay: 5 } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
