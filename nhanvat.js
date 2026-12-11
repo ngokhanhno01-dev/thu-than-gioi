@@ -46,7 +46,7 @@
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
     khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
     khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
-    khienDungTruoc: false,               // false = khiên vẽ SAU thân (tay che mép khiên); true = vẽ đè lên thân
+    khienDungTruoc: true,                // true = khiên vẽ TRÊN tay + thân (người dùng chốt 12/12/2026, vẽ sau thì bị che hết); false = vẽ sau thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
 
