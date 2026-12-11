@@ -331,6 +331,9 @@
       if (eq.giap) { veMon(ctx, 'quan-' + eq.giap, i); veMon(ctx, 'ao-' + eq.giap, i); }
       if (eq.mu) veMon(ctx, 'mu-' + eq.mu, i);
     }
+    // KHIÊN lúc Đi / Đánh (12/12/2026): tâm mặt khiên ở chấm xanh người dùng chấm (NEO.khienDi / khienDanh), vẽ TRÊN dáng + giáp (đè lên tay), đứng thẳng
+    const bk = o.kh && (d.bo === 'di' ? NEO.khienDi : d.bo === 'danh' ? NEO.khienDanh : null), kn = bk && bk[di];
+    if (kn) { ctx.save(); if (!eq) ctx.scale(k, k); veKhienTai(ctx, o.kh, kn[0], kn[1]); ctx.restore(); }
     ctx.restore();
   }
 
@@ -386,7 +389,7 @@
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
       this.t = 0; this.mt = 0; this.mv = false; this.tam = new Tam(); this.socket = { x: 0, y: 0 };
       this.vk = null;                                                    // vũ khí đang cầm { loai, bac }
-      this.kh = null;                                                    // khiên { bac }: chỉ hiện lúc Đỡ
+      this.kh = null;                                                    // khiên { bac }: hiện lúc Đỡ, Đứng, Đi, Đánh
     }
     setVuKhi(loai, bac) { this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac); }
     setKhien(bac) { this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
@@ -420,7 +423,7 @@
         : this.mv && act !== 'death' && act !== 'hurt' && act !== 'guard' ? tuTheDi(this.khung) : null;
       if (dang) {
         this.pose.lift = 0;
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq, vk: this.vk }); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq, vk: this.vk, kh: this.kh }); ctx.restore();
         this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
         return;
       }

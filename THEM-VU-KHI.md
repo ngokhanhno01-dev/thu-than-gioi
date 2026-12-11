@@ -66,6 +66,7 @@ Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): che quạt 120° phía trước,
 2. Khiên **bình thường ẨN**; chỉ hiện khi **Đỡ**, và lúc Đỡ **ẨN vũ khí, chỉ hiện khiên**. => không cần neo tay phụ ở dáng Đi / Đánh, không cần người dùng chấm ảnh lưới.
 - (a) ĐÃ LÀM, chờ duyệt: `rig.setKhien(bac)` + `veKhien` trong `nhanvat.js`. Tâm mặt khiên đặt ở bàn tay cầm vũ khí (`KHOP.vkCam`), đứng thẳng, vẽ SAU thân, ảnh nhìn thẳng (không bóp méo). Điểm cầm `cam [0.5, 0.5]`, cao 20 hạt (`vu-khi.js`, sửa ở `CAM` trong `tools/vk_cat_anh.py`), mỗi bậc đúng cỡ thật. Chỉnh lệch: `KHOP.khienDx / khienDy`; chỉnh to nhỏ: `dai`. `game.js` tạm `rig.setKhien(1)` để duyệt. Có giáp (tay rời): khiên vẽ sau cùng nên che luôn tay.
 - (a') **THÊM 11/12/2026 (người dùng chốt): lúc ĐỨNG cũng hiện khiên** (chỉ dáng Đứng ghép mảnh; Đi / Đánh vẫn ẩn; vũ khí vẫn hiện, khác lúc Đỡ). Neo = chấm vàng người dùng chấm trên ảnh lưới: `KHOP.khienDung = [7, -6.5]` (bàn tay phải, hạt, hình quay trái, lật theo hướng nhìn) trong `nhanvat.js`; tâm mặt khiên đặt ở đó, vẽ TRÊN tay + thân (`KHOP.khienDungTruoc = true`, người dùng chốt 12/12/2026 vì vẽ sau thì bị che hết); muốn vẽ sau thân thì đặt `false`. Hàm `veKhienTai` dùng chung với Đỡ. Chưa test trình duyệt, chờ duyệt.
+- (a'') **THÊM 12/12/2026 (người dùng chốt): khiên hiện cả lúc ĐI và lúc ĐÁNH** (kèm vũ khí). Neo = chấm XANH LÁ người dùng chấm trên 2 ảnh lưới (Đi 6 dáng, Đánh 8 dáng), đã đo bằng tool và ghi vào `assets/vu-khi/neo.js`: `VK_NEO.khienDi` (theo chỉ số dáng Đi 0..5) và `VK_NEO.khienDanh` (theo chỉ số dáng 6..13, đủ 8 dáng kể cả 12, 7, 13 không có kiếm). Tâm mặt khiên đặt tại chấm, vẽ TRÊN dáng + giáp (đè lên tay; riêng DI-6 khiên nằm ngay trên bàn tay, khác kiếm vẽ dưới). `veDang` nhận `o.kh`. Chưa test trình duyệt, chờ duyệt.
 - (b) Tư thế: dùng nguyên dáng Đỡ có sẵn (`aL -75, aR 75`); nếu khiên nhìn lệch tay thì báo để chỉnh.
 - (c) Vệt: vệt đập khiên / sóng chặn (chờ ảnh người dùng, chưa làm).
 - (d) Phạm vi + tốc độ: góc che, thời gian giơ, đỡ hoàn hảo (parry), giảm sát thương, đẩy lùi (chưa làm; luật trong bảng 🎯).
@@ -139,7 +140,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 |---|---|---|
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
 | 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
-| 2 | Khiên | **(a) ĐÃ LÀM 11/12/2026, chờ duyệt trong game (chưa test trình duyệt)**: khiên hiện lúc Đỡ (ẩn vũ khí) + lúc ĐỨNG (neo chấm vàng `KHOP.khienDung`), dùng cho mọi vũ khí; gắn ở bàn tay, 11 bậc đúng cỡ. Còn (b)-(f). Chi tiết mục BƯỚC 2. |
+| 2 | Khiên | **(a) ĐÃ LÀM 11/12/2026, chờ duyệt trong game (chưa test trình duyệt)**: khiên hiện lúc Đỡ (ẩn vũ khí) + lúc ĐỨNG (neo chấm vàng `KHOP.khienDung`) + lúc ĐI / ĐÁNH (chấm xanh, `VK_NEO.khienDi / khienDanh`, 12/12/2026), dùng cho mọi vũ khí; gắn ở bàn tay, 11 bậc đúng cỡ. Còn (b)-(f). Chi tiết mục BƯỚC 2. |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
 | 5 | Rìu | chưa làm |

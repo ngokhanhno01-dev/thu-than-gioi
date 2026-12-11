@@ -2,11 +2,16 @@
    Đơn vị HẠT, gốc = điểm đứng (chân), hình quay mặt TRÁI (x âm = về phía mặt), y âm = lên cao.
    di[i] = [x, y] bàn tay cầm, i = chỉ số dáng trong NV_KHUNG.dang (0..5 là 6 dáng Đi). Không có = chưa chấm => ẩn vũ khí.
    goc = hướng cán (độ, âm = chếch về phía mặt), tạm dùng chung góc của dáng Đứng (người dùng chưa chấm riêng).
-   diBo = dáng Đi người dùng gạch bỏ: khỏi chu kỳ đi (khung 14-15 giữ dáng 2, khung 16-17 sang dáng 4); ảnh sẽ xoá hẳn khi làm lại sprite sheet. */
+   diBo = dáng Đi bị gạch bỏ khỏi chu kỳ (hiện RỖNG: DI-4 đã khôi phục 12/12/2026). */
 window.VK_NEO = {
   goc: -65,   // người dùng nhờ chúi xuống (trước -50)
-  di: { 0: [-9.2, -7.8], 1: [-5.7, -6.5], 2: [-3.2, -7.0], 4: [-4.2, -6.6], 5: [-5.9, -6.4] },
-  diBo: [3],
+  di: { 0: [-9.2, -7.8], 1: [-5.7, -6.5], 2: [-3.2, -7.0], 3: [-10.5, -7.2], 4: [-4.2, -6.6], 5: [-5.9, -6.4] },   // dáng 3 (DI-4) KHÔI PHỤC 12/12/2026, neo kiếm = chấm đỏ người dùng chấm
+  diBo: [],                                                                                  // trước là [3]; người dùng bỏ gạch DI-4 nên không còn dáng nào bị bỏ khỏi chu kỳ đi
+  // KHIÊN lúc Đi / Đánh (người dùng chấm chấm XANH LÁ 12/12/2026 trên ảnh lưới, đo bằng tool từ ảnh, 30.4 px/hạt): [x, y] TÂM MẶT KHIÊN, cùng hệ toạ độ với di / danh.
+  // Khiên vẽ TRÊN dáng (đè lên tay + giáp, khác kiếm vẽ dưới). DI-6 (chỉ số 5) khiên nằm ngay trên bàn tay.
+  khienDi: { 0: [7.7, -10.5], 1: [-2.4, -6.6], 2: [1.4, -7.3], 3: [8.4, -11.4], 4: [5.3, -9.1], 5: [-5.6, -6.8] },
+  // đủ 8 dáng Đánh (kể cả 12, 7, 13 không có kiếm)
+  khienDanh: { 6: [-12.5, -14.5], 7: [-7.9, -5.9], 8: [5.5, -15.3], 9: [5.4, -12.0], 10: [3.0, -9.0], 11: [-1.3, -5.9], 12: [-11.4, -11.5], 13: [-9.1, -7.5] },
   // ĐÁNH (người dùng chấm 11/12/2026). danhThuTu = thứ tự dáng Đánh mới (chỉ số NV_KHUNG.dang, mỗi dáng giữ số khung gốc, tổng 24):
   // 1=dáng 10 (khung gốc 11-15), 2=11 (16-19), 3=12 (20-23), 4=6 (1), 5=7 (2-5), 6=8 (6), 7=9 (7-10), 8=13 (24)
   danhThuTu: [10, 11, 12, 6, 7, 8, 9, 13],
