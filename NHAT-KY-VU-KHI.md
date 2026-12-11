@@ -11,4 +11,4 @@
 
 **12/12/2026 (sau, đã render thử ghép lên ảnh người dùng vẽ, khớp đường):** CƯỠI đổi: ẨN khiên, kiếm thế chỗ khiên. `KHOP.vkCuoi = [6.6, -6.7]` (chấm xanh, bàn tay phải, `veVuKhi` nhận thêm tham số mảnh tay + góc), `KHOP.vkGocCuoi = 139` (hướng người dùng vẽ lần 2: xéo xuống ra sau lưng, về mông thú, kiểu xông pha), kiếm vẽ SAU thân (thân + tay đè kiếm, kiếm đè thú). Đã bỏ `KHOP.khienCuoi`.
 
-**12/12/2026 (thêm):** lúc cưỡi kiếm trượt dọc lưỡi `KHOP.vkLoCuoi = 1.5` hạt cho chuôi lộ ra khỏi tay một chút (người dùng nhờ); 0 = chuôi gọn dưới tay.
+**12/12/2026 (thêm):** lúc cưỡi kiếm trượt dọc lưỡi `KHOP.vkLoCuoi = 1.05` hạt (giảm 30% từ 1.5) cho chuôi lộ ra khỏi tay một chút (người dùng nhờ); 0 = chuôi gọn dưới tay.

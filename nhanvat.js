@@ -48,7 +48,7 @@
     khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
     // CƯỠI THÚ (người dùng chốt 12/12/2026): ẨN khiên, kiếm thế chỗ khiên. Neo = chấm xanh người dùng chấm trên ảnh chụp (đo bằng tool, hạt, hình quay trái, gốc = điểm đứng)
     vkCuoi: [6.6, -6.7],                 // neo bàn tay cầm vũ khí lúc cưỡi (bàn tay phải, vẽ SAU thân: thân + tay đè lên kiếm, kiếm đè lên thú)
-    vkLoCuoi: 1.5,                       // trượt kiếm dọc theo lưỡi (hạt) cho CHUÔI lộ ra khỏi tay một chút (người dùng nhờ 12/12/2026); 0 = chuôi nằm gọn dưới tay
+    vkLoCuoi: 1.05,                      // trượt kiếm dọc theo lưỡi (hạt) cho CHUÔI lộ ra khỏi tay một chút (người dùng nhờ 12/12/2026); 0 = chuôi nằm gọn dưới tay
     vkGocCuoi: 139,                      // hướng cán lúc cưỡi (độ, như vkGoc): đường người dùng vẽ lần 2 (12/12/2026), chĩa xéo xuống ra SAU lưng (về phía mông thú), kiểu xông pha
     khienDungTruoc: true,                // true = khiên vẽ TRÊN tay + thân (người dùng chốt 12/12/2026, vẽ sau thì bị che hết); false = vẽ sau thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
