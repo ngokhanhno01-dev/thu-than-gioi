@@ -252,6 +252,14 @@ Bậc 4 (sát thương 80-110%, buff 20-30%, 5-7 s, CD 10-16). Mỗi hàng ảnh
 | Bọ Cạp (`du`, 68, xa) | kẹp càng, quạt gần [0] / [1,2] / [3] | Đuôi Chích Nọc Nóng: đứng bắn gai theo dải dài, 90% + Nóng (bỏng 3%/s) 6 s; VFX ở đầu xa dải [0] / [1,2] / [3] | bắn địch gần chủ 80% + Nóng 6 s | 14 |
 Cần người dùng quyết: (a) cỡ `cao`; (b) tính cách (lạc đà `hien`, còn lại `du`); (c) con số buff / CD.
 
+## ĐỀ XUẤT 1b SA MẠC LƯỢT 2 (10/12/2026, CHỜ NGƯỜI DÙNG DUYỆT, chưa code)
+Bậc 4. Hai loài còn lại của 6 thú thường: slimecat, ranhomang. Mỗi hàng ảnh 4 khung. Số trong THIET_KE_THU.md (slime 55% / 4 s / CD 20) thấp hơn khoảng bậc 4 nên NÂNG lên cho khớp BẢNG BẬC (sẽ sửa luôn THIET_KE_THU.md sau khi duyệt).
+| Loài (tính, cỡ `cao` tạm) | Đánh thường (khung chuẩn / ra / kết) | Kỹ năng HOANG | Kỹ năng CƯNG | CD |
+|---|---|---|---|---|
+| Slime Cát Lốc (`du`, 56, xa) | nén, ĐẬP BẸP toé gai cát quanh thân, vòng tròn r 1,1 [0,1] / [2] / [3] | Bão Cát Tí Hon: lốc cát hút nhẹ tại CHỖ NGƯỜI ĐỨNG lúc báo (vòng r 1,3), 80% sát thương + làm mù -25% chính xác 5 s; VFX lốc ở tâm vòng [0] / [1,2] / [3] | lốc cát dưới chân kẻ địch gần chủ, 70% + mù -25% 5 s | 7 / 16 |
+| Rắn Hổ Mang Cát (`du`, 64, gần-trung) | ngóc đầu, CẮN quạt (vệt trắng) r 1,0 góc 60° [0] / [1,2] / [3] | Nọc Độc Xuyên Tâm: đứng PHUN nọc theo dải (len 3,0 w 0,5), 85% sát thương chuẩn (bỏ qua giáp); VFX nọc ở đầu xa dải [0,1] / [2] / [3] | phun kẻ địch gần chủ, 80% chuẩn | 6 / 16 |
+Cần người dùng quyết: (a) cỡ `cao`; (b) tính cách (cả hai `du`); (c) con số, đặc biệt slime nâng 55% -> 80%, 4 s -> 5 s, CD 20 -> 16.
+
 ## 5. CHƯA LÀM (để sau, đừng tự làm)
 - Thú rớt trứng, bắt thú, hệ chỉ số/cấp thú thật; sát thương thật của thú và của người chơi.
 - Hiệu ứng thật của kỹ năng (làm chậm, đẩy lùi, đóng băng, khiên, hồi máu, bỏng/lạnh/độc vùng).
