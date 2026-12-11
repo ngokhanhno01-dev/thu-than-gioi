@@ -260,6 +260,16 @@ Bậc 4. Hai loài còn lại của 6 thú thường: slimecat, ranhomang. Mỗi
 | Rắn Hổ Mang Cát (`du`, 64, gần-trung) | ngóc đầu, CẮN quạt (vệt trắng) r 1,0 góc 60° [0] / [1,2] / [3] | Nọc Độc Xuyên Tâm: đứng PHUN nọc theo dải (len 3,0 w 0,5), 85% sát thương chuẩn (bỏ qua giáp); VFX nọc ở đầu xa dải [0,1] / [2] / [3] | phun kẻ địch gần chủ, 80% chuẩn | 6 / 16 |
 Cần người dùng quyết: (a) cỡ `cao`; (b) tính cách (cả hai `du`); (c) con số, đặc biệt slime nâng 55% -> 80%, 4 s -> 5 s, CD 20 -> 16.
 
+## ĐỀ XUẤT 1b SA MẠC BOSS (10/12/2026, CHỜ NGƯỜI DÙNG DUYỆT, chưa code)
+Bậc 4, chỉ chế độ HOANG (boss không cưỡi / không làm cưng), `boss: true`, `tinh: 'du'`. Ảnh 4 cột x 5 hàng: chay / danh / danhnang / kynang / vfx. Báo hiệu boss 1,0 s / kỹ năng 1,4 s. Số kỹ năng lấy đúng THIET_KE_THU.md (người dùng đã chốt).
+| Boss (loại, cỡ `cao` tạm) | Đòn 1 `danh` | Đòn 2 `danh2` | Kỹ năng | CD (test / thật) |
+|---|---|---|---|---|
+| Giun Cát Cổ Đại (`bossXa`, 230) | quật đầu quét, QUẠT r 1,0 g 80 [0]/[1,2]/[3] | ngóc đầu ĐẬP xuống, gai cát toé quanh thân, VÒNG r 0,9 [0,1]/[2]/[3] | Địa Chấn Độn Thổ: chui xuống rồi trồi lên nổ gai cát, VÒNG LỚN quanh thân r 1,8, 130% + giảm 50% tốc chạy và 20% tốc đánh 8 s, VFX vòng nứt đất ở thân [0,1]/[2]/[3] | 12 / 30 |
+| Nhân Sư Đá Sa Thạch (`bossGan`, 240) | vuốt quét, QUẠT r 1,0 g 70 [0]/[1,2]/[3] | đấm hai tay ĐẬP đất, gai đá trước mặt, DẢI ngắn len 1,6 w 1,2 [0,1]/[2]/[3] | Hộ Thuẫn Kim Tự Tháp: hỗ trợ, KHÔNG vùng đỏ, đứng dang tay, kim tự tháp ở thân, TỰ giảm 30% sát thương nhận 12 s [0,1,2]/[3] | 12 / 30 |
+| Bọ Hung Hoàng Kim (`bossGan`, 210) | kẹp sừng, QUẠT r 1,0 g 70 [0]/[1,2]/[3] | cúi sừng ỦI, LAO theo dải len 2,2 w 0,9 [0,1]/[2]/[3] | Bão Đạn Cát Vàng: đứng gồng cát rồi BẮN đạn vàng theo dải dài (len 4,0 w 0,7), 15 viên x 6% = 90% + đẩy lùi nhẹ, VFX đạn ở đầu xa dải (`vfxCuoi`) [0,1]/[2]/[3] | 10 / 25 |
+| Chim Ưng Sa Mạc (`bossXa`, 220, BAY cao 36) | vỗ cánh cào, QUẠT r 1,0 g 70 [0]/[1,2]/[3] | chém gió cuốn cát, QUẠT rộng r 1,3 g 120 [0]/[1,2]/[3] | Lốc Xoáy Hủy Diệt: lốc cát hút vào tâm rồi nổ, VÒNG r 2,0 quanh thân, 150% chuẩn + DEBUFF Nóng (bỏng 3% máu/s 6 s), VFX lốc nổ ở thân [0,1]/[2]/[3] | 11 / 28 |
+Hút vào, đẩy lùi, khiên, Nóng, giảm tốc: CHỈ ghi dữ liệu, chưa áp. Cần người dùng quyết: (a) cỡ boss; (b) giảm 50% tốc chạy của giun mạnh hơn khoảng bậc 4 (20-30%), giữ theo thiết kế hay hạ về 35%; (c) vòng giun r 1,8 x 230 = 414 px, vòng chim r 2,0 x 220 = 440 px có quá to không; (d) các số khác.
+
 ## 5. CHƯA LÀM (để sau, đừng tự làm)
 - Thú rớt trứng, bắt thú, hệ chỉ số/cấp thú thật; sát thương thật của thú và của người chơi.
 - Hiệu ứng thật của kỹ năng (làm chậm, đẩy lùi, đóng băng, khiên, hồi máu, bỏng/lạnh/độc vùng).
