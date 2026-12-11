@@ -19,6 +19,14 @@ Chi tiết từng bước nằm ở các mục bên dưới; trạng thái hiệ
 **Trạng thái:** 6 vùng (Đồng Cỏ, Rừng Rậm, Đầm Lầy, Sa Mạc, Núi Tuyết, Núi Lửa) đã làm xong hết (do nhiều phiên Claude khác nhau; dòng "Trạng thái 10/12/2026" và các chữ "bước kế: Sa Mạc 2b..." ở phần trên và trong bảng mục 6 là LỊCH SỬ, đã cũ, KHÔNG làm theo). Không còn bước "1a/1b/2a/2b" nào chưa làm. Việc tiếp theo là **nâng cấp VFX cho đẹp hơn, chi tiết và tỉ mỉ hơn**, và làm kỹ năng **bắt người chơi thao tác tay nhiều hơn** (né, chạy) cho kích thích.
 **Cách giao việc phiên sau:** người dùng nói tên thú hoặc tên đòn (vd "rồng Núi Lửa, kỹ năng thiên thạch"), Claude phiên đó làm đúng MỘT thú / MỘT kỹ năng rồi dừng cho người dùng duyệt. Vẫn ĐẨY LÊN TRƯỚC, TEST SAU, cập nhật bảng mục 6. Vẫn bỏ vùng đỏ-không-phủ-lên-thú (đã làm 11/12/2026, xem cuối file).
 
+### ♻️ LUẬT TẬN DỤNG ẢNH CÓ SẴN (người dùng chốt 11/12/2026, ĐỌC TRƯỚC KHI LÀM VFX)
+**Ưu tiên ảnh có sẵn, chỉ vẽ bằng code khi trong kho không có.** Thứ tự tìm:
+1. Hàng `vfx` (và khung đòn) trong sheet của CHÍNH con đó.
+2. Hàng `vfx` của con KHÁC, ưu tiên cùng vùng; hợp màu, hợp chất thì mượn của vùng khác cũng được.
+3. Vật thể, hiệu ứng của MAP vùng đó trong `assets/` (nấm, đá, gai, cây, xương, vũng, khói, lửa...), kể cả ảnh VFX dùng lúc dựng map.
+4. Cuối cùng mới vẽ code (vùng đỏ, vòng sóng, vết nứt, hạt nhỏ).
+Trước khi làm một vùng: ghép các ảnh trên thành một tấm để xem, rồi mới thiết kế. Mượn ảnh vẫn phải giữ mỗi con một phong cách riêng.
+
 ### 🎯 CHUẨN CHẤT LƯỢNG ĐÒN + VFX - ÁP DỤNG CHO MỌI THÚ VÀ BOSS Ở MỌI VÙNG (người dùng chốt 11/12/2026, ĐỌC KỸ TRƯỚC KHI LÀM)
 **Vì sao có mục này:** người dùng nhận xét thú và boss ở các vùng sau (Rừng Rậm -> Núi Lửa) hầu hết đều RẤT ĐƠN GIẢN và giống nhau: đòn nào cũng là một vùng đỏ, một cái hình hiện ra, hết. Ví dụ đòn dậm chân chỉ thấy bụi bình thường; kỹ năng bắn thì chỉ thấy hình ở chỗ thú và ở điểm cuối, không thấy đạn bay. Người dùng muốn **mọi đòn đánh và kỹ năng phải CHI TIẾT, TỈ MỈ, NHƯ THẬT**, mỗi loài một cảm giác riêng, người chơi thấy mình phải thao tác tay (né, chạy, phản công). Quy tắc này áp dụng cho TẤT CẢ loại đòn (đánh thường, đòn nặng của boss, kỹ năng; dậm, đập, húc, lao, cắn, vồ, bắn, phun, quét, nổ, triệu hồi, buff...), không riêng loại nào.
 
