@@ -483,32 +483,32 @@
         moTa: 'HOANG: bùng cháy quanh thân: 3 nhịp x 40% + thiêu 15%/s 3s', tiLe: 1.2, hieu: { soNhip: 3, thieu: 0.15, giay: 3 },
         cung: { muc: 'dich', moTa: 'CƯNG: bùng lửa quanh CHỦ, 110% sát thương + thiêu 3s', tiLe: 1.1, hieu: { thieu: 0.15, giay: 3, len: 'chu' } } } },
     // NÚI LỬA - 1b lượt 2 (11/12/2026). kn.vfxHuong: VFX xoay theo hướng đòn, đặt ở tỉ lệ này của chiều dài vùng đỏ ('bay' = bay từ miệng tới cuối vùng).
-    thanglanbay: { bac: 6, ten: 'Đại Bàng Hỏa Diệm', tenAnh: 'Blaze Eagle', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 82, bong: 0.9, bay: 30, nChay: 4, buoc: 0.135,
+    thanglanbay: { bac: 6, ten: 'Đại Bàng Hỏa Diệm', tenAnh: 'Blaze Eagle', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 82, bong: 0.9, bay: 30, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Sát thủ trên không (quắp mục tiêu)', danhPhu: 'Sà cào kẻ địch gần chủ, quắp giữ',
       anh: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay.json',
-      danh: { h: 'quat', r: 1.0, g: 80, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Gắp Mồi Trên Không', h: 'dai', len: 3.2, w: 0.7, dong: 'lao', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+      danh: { h: 'quat', r: 1.0, g: 80, fx: 'dbCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Gắp Mồi Trên Không', h: 'dai', len: 3.2, w: 0.7, dong: 'lao', fx: 'dbSa', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
         moTa: 'HOANG: sà lao quắp mồi: 120% sát thương + quắp 6s, mất 2% máu/s', tiLe: 1.2, hieu: { quap: 6, moiGiay: 0.02 },
         cung: { muc: 'dich', moTa: 'CƯNG: quắp kẻ địch gần chủ 3s + 110%', tiLe: 1.1, hieu: { quap: 3 } } } },
-    kynhong: { bac: 6, ten: 'Kỳ Nhông Lửa', tenAnh: 'Fire Salamander', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135,
+    kynhong: { bac: 6, ten: 'Kỳ Nhông Lửa', tenAnh: 'Fire Salamander', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Xạ thủ cộng tầng Bỏng', danhPhu: 'Cắn kẻ áp sát chủ, khạc cầu nham',
       anh: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong.json',
-      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Liên Hoàn Cầu Nham', h: 'dai', len: 3.6, w: 0.5, vfxHuong: 'bay', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+      danh: { h: 'quat', r: 1.0, g: 90, fx: 'knQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Liên Hoàn Cầu Nham', h: 'dai', len: 3.6, w: 0.5, tia: 3, goc: 22, vfxBay: { k: 3, xoay: true }, fx: 'knKhac', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
         moTa: 'HOANG: khạc cầu nham: 5 x 24% + mỗi cầu 1 tầng Bỏng 8s', tiLe: 1.2, hieu: { soCau: 5, bong: true, giay: 8 },
         cung: { muc: 'dich', moTa: 'CƯNG: khạc cầu vào địch gần chủ, 110% + Bỏng', tiLe: 1.1, hieu: { bong: true, giay: 8 } } } },
-    chosan: { bac: 6, ten: 'Chó Săn Địa Ngục', tenAnh: 'Hellhound', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 80, bong: 1.1, nChay: 4, buoc: 0.135,
+    chosan: { bac: 6, ten: 'Chó Săn Địa Ngục', tenAnh: 'Hellhound', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 80, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Thợ săn phun lửa (Bỏng, thiêu)', danhPhu: 'Vồ cắn kẻ địch gần chủ, phun lửa',
       anh: 'assets/thu-game/nui-lua-luoi/chosan/chosan_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/chosan/chosan.json',
-      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Hơi Thở Địa Ngục', h: 'quat', r: 2.4, g: 60, vfxHuong: 0.6, vfxK: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
+      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', fx: 'csVo', lien: [{}, { T: 0.45 }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Hơi Thở Địa Ngục', h: 'quat', r: 2.4, g: 60, vfxHuong: 0.6, vfxK: 1.2, fx: 'csPhun', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
         moTa: 'HOANG: phun lửa hình quạt: 120% + thiêu 15%/s 4s + Bỏng', tiLe: 1.2, hieu: { thieu: 0.15, giay: 4, bong: true },
         cung: { muc: 'dich', moTa: 'CƯNG: phun lửa kẻ địch gần chủ 110%', tiLe: 1.1, hieu: { thieu: 0.15, giay: 4 } } } },
-    doilua: { bac: 6, ten: 'Dơi Lửa Hang Động', tenAnh: 'Cave Fire Bat', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 60, bong: 0.9, bay: 28, nChay: 4, buoc: 0.135,
+    doilua: { bac: 6, ten: 'Dơi Lửa Hang Động', tenAnh: 'Cave Fire Bat', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 60, bong: 0.9, bay: 28, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Quấy rối (sóng âm đẩy lùi)', danhPhu: 'Lao cắn kẻ địch gần chủ, bắn sóng âm',
       anh: 'assets/thu-game/nui-lua-luoi/doilua/doilua_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/doilua/doilua.json',
-      danh: { h: 'dai', len: 1.3, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Sóng Âm Nhiệt Huyết', h: 'quat', r: 2.6, g: 55, vfxHuong: 0.6, vfxK: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 13,
+      danh: { h: 'dai', len: 1.3, w: 0.7, dong: 'lao', fx: 'dlCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Sóng Âm Nhiệt Huyết', h: 'quat', r: 2.6, g: 55, vfxKhong: true, fx: 'dlSong', lien: [{}, { T: 0.5 }, { T: 0.5 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 13,
         moTa: 'HOANG: sóng âm hình quạt: 6 nhịp x 20% + đẩy lùi', tiLe: 1.2, hieu: { soNhip: 6, dayLui: true },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn sóng âm kẻ địch gần chủ 110% + đẩy lùi', tiLe: 1.1, hieu: { dayLui: true } } } },
     // NÚI LỬA - 1b BOSS (11/12/2026, người dùng DUYỆT đề xuất). Bậc 6, chỉ chế độ HOANG. Cỡ `cao` TẠM. T-Rex dùng sóng gầm.
@@ -1161,7 +1161,7 @@
   const KH = [0, 1, 2, 3];
   function sp(id, x, y, rong, life, o2) {
     nap(id); o2 = o2 || KHONG;
-    const o = fx('sp', x, y, rong, life, o2.cho, o2.a, '', 0); o.id = id; o.xoay = o2.a !== undefined; o.sang = !!o2.sang; o.khung = o2.khung || KH; o.z = o2.z || y + 2; return o;
+    const o = fx('sp', x, y, rong, life, o2.cho, o2.a, '', 0); o.id = id; o.vx = o2.vx || 0; o.vy = o2.vy || 0; o.xoay = o2.a !== undefined; o.sang = !!o2.sang; o.khung = o2.khung || KH; o.z = o2.z || y + 2; return o;
   }
   const KHONG = {};
   function mapfx(vung, hang, x, y, rong, life, cho, khung) {
@@ -1183,7 +1183,7 @@
       if (o.id) {                              // ảnh VFX trong sheet thú (kể cả mượn của con khác)
         const s = sheets[o.id]; if (s && s.st === 2) {
           const row = s.meta.rows.vfx, f = row[o.khung[Math.min(o.khung.length - 1, Math.floor(u * o.khung.length))]] || row[0], k = o.R / f[2];
-          ctx.translate(o.x, o.y); if (o.sang) ctx.globalCompositeOperation = 'lighter';
+          ctx.translate(o.x + o.vx * o.t, o.y + o.vy * o.t); if (o.sang) ctx.globalCompositeOperation = 'lighter';
           if (o.xoay) { ctx.rotate(o.a); if (Math.cos(o.a) < 0) ctx.scale(1, -1); ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, -f[2] * k / 2, -f[3] * k / 2, f[2] * k, f[3] * k); }
           else ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
         }
@@ -1229,6 +1229,15 @@
   function gaiDai(b, L, n, mau, cao, tre) { for (let i = 1; i <= n; i++) { const p = dauDai(b, b.z.len * i / (n + 0.3)), l = (i % 2 ? 1 : -1) * b.z.w * 0.22; fx('gai', p.x - Math.sin(b.z.a) * l, p.y + Math.cos(b.z.a) * l, L.cao * cao, 0.9, i * tre, 0, mau); } }
   function haiHam(b, L, mau) { const p = dauDai(b, b.z.R * 0.65); fx('xe', p.x, p.y - L.cao * 0.28, L.cao * 0.6, 0.4, 0, b.z.a + 1.3, mau, 3); fx('xe', p.x, p.y, L.cao * 0.6, 0.4, 0.06, b.z.a - 1.3, mau, 3); return p; }
   const HIEU = {
+    dbCao: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.65); cheo(p.x, p.y - L.cao * 0.2, b.z.a, L.cao * 0.75, '#ff8a1a', 3); toe(b, 'tan', 14, p.x, p.y, 170); } },
+    dbSa: { chay: (b, L) => { if (moiBuoc(b, 30)) { fx('xe', b.x, b.y - L.cao * 0.5, L.cao * 0.8, 0.3, 0, b.z.a, '#ff9a20', 3); toe(b, 'tan', 5, b.x, b.y, 80); } },
+      ra: (b, L) => { const e = dauDai(b, b.z.len); luaDat(e.x, e.y, L.cao * 1.4, 4, 0.35); fx('song', e.x, e.y, L.cao * 0.8, 0.45, 0.35, 0, '#ffb030'); } },
+    knQuat: { ra: (b, L) => { for (let i = -2; i <= 2; i++) { const a = b.z.a + i * b.z.half * 0.45, x = b.x + Math.cos(a) * b.z.R * 0.75, y = b.y + Math.sin(a) * b.z.R * 0.75; sp('slimedungnham', x, y, L.cao * 0.7, 0.55, { cho: (i + 2) * 0.05, sang: true }); } toe(b, 'tan', 12, b.x, b.y, 200); rung(2.5, 0.12); } },
+    knKhac: { ra: (b, L) => { const z = b.z; for (let i = 0; i < z.n; i++) { const a = z.a + (i - (z.n - 1) / 2) * z.sp, x = z.x + Math.cos(a) * z.len, y = z.y + Math.sin(a) * z.len; luaDat(x, y, L.cao * 0.9, 4, 0.45); fx('nut', x, y, L.cao * 0.4, 3, 0.4, 0, '', 7); } toe(b, 'tan', 10, b.x, b.y - 10, 120); rung(2.5, 0.2); } },
+    csVo: { chay: (b, L) => { if (moiBuoc(b, 30)) toe(b, 'tan', 5, b.x, b.y, 90); }, het: (b, L) => { const p = truoc(b, L.cao * 0.4); cheo(p.x, p.y - L.cao * 0.2, b.z.a, L.cao * 0.7, '#ff5a1a', 3); rung(2, 0.1); } },
+    csPhun: { ra: (b, L) => { const z = b.z; for (let v = 0; v < 3; v++) { const r = z.R * (0.4 + 0.27 * v); for (let i = 0; i <= v; i++) { const a = z.a + (v ? (i / v - 0.5) * z.half * 1.5 : 0); luaDat(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, L.cao * 0.8, 3.5, 0.15 + v * 0.18); } } toe(b, 'tan', 20, b.x, b.y - 10, 220); rung(3, 0.4); } },
+    dlCan: { chay: (b, L) => { if (moiBuoc(b, 24)) toe(b, 'tan', 5, b.x, b.y, 60); } },
+    dlSong: { ra: (b, L) => { const z = b.z, v = z.R / 0.6; for (let i = -1; i <= 1; i++) { const a = z.a + i * z.half * 0.6; sp('doilua', z.x, z.y - L.cao * 0.5, L.cao * 1.3, 0.75, { a: a, vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } fx('song', b.x, b.y, L.cao * 0.7, 0.35, 0, 0, '#ff6a30'); rung(2, 0.12); } },
     cmDa: { ra: (b, L) => { const p = haiHam(b, L, '#ff7a1a'); fx('nut', p.x, p.y, L.cao * 0.45, 1.4, 0, 0, '', 7); toe(b, 'tan', 14, p.x, p.y, 180); rung(3, 0.15); } },
     cmLuot: { chay: (b, L) => { if (moiBuoc(b, 34)) { luaDat(b.x, b.y, L.cao * 0.95, 5); toe(b, 'tan', 3, b.x, b.y, 90); } } },
     bsHat: { ra: (b, L) => { const p = haiHam(b, L, '#ffb030'); for (let i = -1; i <= 1; i++) nem(NL, 'cumDaChay', p.x, p.y, p.x + Math.cos(b.z.a + i * 0.6) * L.cao, p.y + Math.sin(b.z.a + i * 0.6) * L.cao, L.cao * 0.2, 0.55, 0, 70); toe(b, 'tan', 10, p.x, p.y, 160); rung(3, 0.15); } },
