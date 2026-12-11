@@ -9,3 +9,5 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 **Tế đàn phải vẽ theo dải ngang 12 px (như bục quảng trường) để nhân vật không bị lún chân** + có mặt nạ va chạm. Xem `BAN_GIAO.md` mục "TẾ ĐÀN: VẼ THEO DẢI NGANG" và `THIET_KE_MAP.md` mục 2g.
 
 **Thêm thú cưỡi mới: đọc `HUONG-DAN-THEM-THU-CUOI.md` (kiểu mới 4x4 theo mẫu ngựa thường, có tool đo + test). Chỉ còn Ngựa thường; 8 thú kiểu cũ đã xoá.**
+
+**Thêm vũ khí mới (9 loại: khiên, kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang): đọc `THEM-VU-KHI.md` (kế hoạch từng bước + bảng trạng thái ở cuối). Mỗi bước một phiên, người dùng duyệt mới sang bước sau.**
