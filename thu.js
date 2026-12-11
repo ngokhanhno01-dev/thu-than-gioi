@@ -537,19 +537,56 @@
   const goiIdx = {};                 // vùng -> chỉ số loài kế tiếp sẽ gọi
   const G = () => window.GAME;
 
-  function nap(id) {                 // nạp ảnh lười: lần đầu có thú loài này mới tải; ImageBitmap để giải mã ngoài luồng chính (như thú cưỡi)
-    let s = sheets[id]; if (s) return s;
-    const L = LOAI[id]; if (!L) return null;
-    s = sheets[id] = { st: 1, img: null, meta: null };
+  // Nạp ảnh: giải mã sẵn (decode) rồi ImageBitmap như thú cưỡi. NẠP TRƯỚC theo vùng (11/12/2026): người đang ở vùng nào thì tải sẵn cả vùng đó (kèm boss), gần ranh thì tải thêm vùng kề; vùng xa >= 2 bậc thì giải phóng. Hàng đợi tối đa NAP_SONG ảnh cùng lúc để không nghẽn mạng.
+  const NAP_SONG = 3, hangNap = []; let napDang = 0;
+  function napXong() { napDang--; bomNap(); }
+  function bomNap() { while (napDang < NAP_SONG && hangNap.length) { const id = hangNap.shift(); if (sheets[id] && sheets[id].st === 0) batDauNap(id); } }
+  function batDauNap(id) {
+    const s = sheets[id], L = LOAI[id]; s.st = 1; napDang++;
     const im = new Image();
     const pImg = new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('ảnh ' + L.anh)); im.src = L.anh; });
     const pMeta = fetch(L.meta).then(r => { if (!r.ok) throw new Error('json ' + L.meta); return r.json(); });
     Promise.all([pMeta, pImg]).then(async ([meta]) => {
+      if (im.decode) await im.decode().catch(() => {});       // giải mã ngoài luồng chính, vẽ lần đầu không giật
       s.meta = meta;
       s.img = window.createImageBitmap ? await createImageBitmap(im) : im;
       s.st = 2;
-    }).catch(e => { s.st = -1; console.warn('thu: lỗi nạp ' + id, e); });
+    }).catch(e => { s.st = -1; console.warn('thu: lỗi nạp ' + id, e); }).then(napXong);
+  }
+  function nap(id) {                 // cần ngay: đưa lên đầu hàng rồi tải luôn (không đợi hàng đợi)
+    let s = sheets[id]; if (s && s.st !== 0) return s;
+    const L = LOAI[id]; if (!L) return null;
+    if (!s) s = sheets[id] = { st: 0, img: null, meta: null };
+    batDauNap(id);
     return s;
+  }
+  function napTruoc(id) {            // xếp hàng tải trước (lúc rảnh)
+    const L = LOAI[id]; if (!L || sheets[id]) return;
+    sheets[id] = { st: 0, img: null, meta: null }; hangNap.push(id); bomNap();
+  }
+  const VUNG_THU_TU = ['dong-co', 'rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'], VUNG_NGOAI = [89, 124, 159, 194, 229, 264], NAP_GAN_RANH = 25;   // ô
+  let napT = 0, napVung = '';
+  function napTheoVung(dt) {         // mỗi ~0.5 s: tải trước vùng người đang đứng + vùng kề khi gần ranh; giải phóng vùng xa
+    napT -= dt; if (napT > 0) return; napT = 0.5;
+    const g = G(); if (!g || !g.pl) return;
+    const r = Math.hypot((g.pl.x - g.mid) / g.TILE, (g.pl.y - g.mid) / g.TILE);
+    let i = VUNG_NGOAI.findIndex(o => r <= o); if (i < 0) i = VUNG_NGOAI.length - 1;
+    const can = new Set([i]);
+    if (i + 1 < VUNG_NGOAI.length && r > VUNG_NGOAI[i] - NAP_GAN_RANH) can.add(i + 1);
+    if (i > 0 && r < VUNG_NGOAI[i - 1] + NAP_GAN_RANH) can.add(i - 1);
+    const khoa = [...can].sort().join();
+    if (khoa !== napVung) {          // chỉ làm khi tập vùng đổi
+      napVung = khoa;
+      for (let q = hangNap.length - 1; q >= 0; q--) { const L = LOAI[hangNap[q]], k = L ? VUNG_THU_TU.indexOf(L.vung) : -1; if (!can.has(k)) { delete sheets[hangNap[q]]; hangNap.splice(q, 1); } }   // bỏ ảnh đang xếp hàng của vùng đã rời
+      const xep = [];                // thứ tự tải: vùng đang đứng trước (thú thường rồi boss), vùng kề sau
+      for (const id in LOAI) { const L = LOAI[id], k = VUNG_THU_TU.indexOf(L.vung); if (k >= 0 && can.has(k)) xep.push([k === i ? 0 : 2, L.boss ? 1 : 0, id]); }
+      xep.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+      xep.forEach(a => napTruoc(a[2]));
+      for (const id in sheets) {     // vùng xa >= 2 bậc: đóng ảnh (nạp lười lại khi cần)
+        const L = LOAI[id], k = L ? VUNG_THU_TU.indexOf(L.vung) : -1, sh = sheets[id];
+        if (k >= 0 && Math.abs(k - i) >= 2 && sh.st === 2) { delete sheets[id]; setTimeout(() => { if (sh.img && sh.img.close) sh.img.close(); }, 3000); }
+      }
+    }
   }
 
   function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
@@ -1054,6 +1091,7 @@
   }
 
   function update(dt) {              // B0.3: đứng / lang thang quanh nhà / quay về phía người / chạy về nhà (chưa có đòn)
+    napTheoVung(dt);
     const g = G(); if (!g) return;
     if (dt > 0.1) dt = 0.1;
     for (const o of so) if (o.t >= 0) { o.t += dt; if (o.t > SO_BAY_S) o.t = -1; }
@@ -1155,7 +1193,7 @@
   }
 
   function ve(b) {                   // vẽ 1 con ở toạ độ thế giới (ctx đã có phép biến đổi của camera), chân chạm (x, y)
-    const g = G(), ctx = g.ctx, L = LOAI[b.id], s = sheets[b.id] || nap(b.id);   // nạp lười: con đầu tiên của loài lại gần màn hình mới tải ảnh
+    const g = G(), ctx = g.ctx, L = LOAI[b.id], s = (sheets[b.id] && sheets[b.id].st !== 0) ? sheets[b.id] : nap(b.id);   // đang xếp hàng mà cần vẽ thì tải ngay; nạp lười: con đầu tiên của loài lại gần màn hình mới tải ảnh
     ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * b.al + ')';
     const hh = b.zH > 0 ? Math.min(1, b.zH / (L.cao * NHAY_CAO)) : 0;          // nhảy: bóng nhỏ + nhạt dần theo độ cao
     const rx = L.cao * BONG_RONG * L.bong * (1 - 0.35 * hh);
@@ -1280,6 +1318,7 @@
 
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
+    dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [] }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); } else if (t < 0) o.loi++; else o.pending++; } return o; },
     LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
