@@ -16,7 +16,7 @@ const ARENAS5 = (TEDAN5 || []).map(a => ({ id: a.id, arena: { x: mid + a.tx * TI
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3, deu: true, lechGoc: 5, heNha: 1 },
+  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3, deu: true, lechGoc: 5, heNha: +(process.env.HE_DONG_CO || 1.2), cachDan: 0 },
   // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
   'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 157, bfsR: 161, heNha: 2, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
     soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8 },
