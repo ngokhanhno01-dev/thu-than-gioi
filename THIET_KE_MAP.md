@@ -144,6 +144,8 @@ Thay bến cạn bằng cổng: sông 6 ô chặn kín, 4 đường cắt sông 
 | 5. Núi tuyết (đòn nối đòn, mặt băng) | 194 -> 229 | tuyết, băng | XONG (07/12/2026): 4 bước NỀN, VẬT (28 vật `R10`, `snow()`), TẾ ĐÀN (4 tế đàn ±149, mặt nạ `altar4Blocked` + dải ngang), VFX (bông tuyết, lốc tuyết, lấp lánh pha lê, sương băng + quầng sáng bông tuyết 4 tế đàn) đều đã đẩy + đã test (60 FPS, không lỗi); chờ duyệt trong game; chi tiết ở `BAN_GIAO.md` mục NÚI TUYẾT |
 | 6. Núi lửa / tàn tích (boss) | 229 -> 264 | đá đen, dung nham đỏ nâu sẫm (không lẫn vòng cảnh báo đỏ) | XONG (07/12/2026): 4 bước NỀN, VẬT (34 vật `R12`, `lava()`), TẾ ĐÀN (4 tế đàn ±174, mặt nạ `altar5Blocked` + dải ngang), VFX (bong bóng dung nham, tàn lửa, khói, vết nứt sáng, quầng sáng vòng ma pháp + chậu lửa) đều đã đẩy + đã test (61 FPS, không lỗi); chờ duyệt trong game; chi tiết ở `BAN_GIAO.md` mục NÚI LỬA |
 
+> **CẬP NHẬT 11/12/2026: bề dày mỗi vòng từ rừng rậm tới núi lửa là 70 ô, map 890 ô; các con số 35 ô, 124/159/194/229/264, ±75..±174, COLS 540 ở dưới là BẢN CŨ. Số mới ở `BAN_GIAO.md` mục "MỞ RỘNG VÙNG".**
+
 ## 4a. QUY HOẠCH VÙNG THEO VÒNG TRÒN ĐỒNG TÂM (người dùng ĐÃ CHỐT 06/12/2026; map 540 + đồng cỏ vòng 54-89 ĐÃ LÀM, các vùng sau CHƯA)
 **Quyết định của người dùng:** các vùng xếp thành **vòng tròn đồng tâm quanh quảng trường** (không phải hình vuông, không chia theo hướng). Người dùng vẽ sơ đồ tạm để minh hoạ cơ chế (không đúng tỉ lệ): vòng giữa = quảng trường, vòng 2 = đồng cỏ, từ vòng 3 trở ra = rừng rậm, đầm lầy, sa mạc, núi tuyết, núi lửa; 2 trục vàng = 4 con đường từ 4 cổng chạy xuyên qua mọi vòng. Người dùng dặn: **các vòng phải cân đo cho bằng nhau**. Kích thước quảng trường hiện tại (tường vuông 76x76 ô, nửa cạnh 38) **giữ nguyên**.
 

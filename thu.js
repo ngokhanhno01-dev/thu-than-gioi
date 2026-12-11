@@ -578,7 +578,7 @@
     const L = LOAI[id]; if (!L || sheets[id]) return;
     sheets[id] = { st: 0, img: null, meta: null }; hangNap.push(id); bomNap();
   }
-  const VUNG_THU_TU = ['dong-co', 'rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'], VUNG_NGOAI = [89, 124, 159, 194, 229, 264], NAP_GAN_RANH = 14;   // ô
+  const VUNG_THU_TU = ['dong-co', 'rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'], VUNG_NGOAI = [89, 159, 229, 299, 369, 439], NAP_GAN_RANH = 14;   // ô
   let napT = 0, napVung = '';
   function napTheoVung(dt) {         // mỗi ~0.5 s: tải trước vùng người đang đứng + vùng kề khi gần ranh; giải phóng vùng xa
     napT -= dt; if (napT > 0) return; napT = 0.5;
@@ -606,7 +606,7 @@
   function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
     const g = G(); if (!g) return 'dong-co';
     const r = Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE);
-    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : r <= 194 ? 'sa-mac' : r <= 229 ? 'nui-tuyet' : r <= 264 ? 'nui-lua' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
+    return r <= 89 ? 'dong-co' : r <= 159 ? 'rung-ram' : r <= 229 ? 'dam-lay' : r <= 299 ? 'sa-mac' : r <= 369 ? 'nui-tuyet' : r <= 439 ? 'nui-lua' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
   }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
