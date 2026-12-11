@@ -1,5 +1,12 @@
 # BÀN GIAO (cập nhật 06/12/2026: ĐÃ XÓA NHÂN VẬT CŨ, làm lại từ đầu)
 
+## 🐾 NHÀ THÚ THEO MAP 890 Ô (11/12/2026) - ĐÃ ĐẨY (mục này thay số liệu đàn cũ)
+- Đã tính lại `dan.json` cả 6 vùng, 99 đàn, đều 0 lỗi: Đồng Cỏ gấp 1,2 (1,3 không xếp vừa 9 đàn), Rừng Rậm + Đầm Lầy gấp 2, Sa Mạc + Núi Tuyết + Núi Lửa gấp 2,5.
+- Game nạp đủ đàn, không lỗi console (trình duyệt giả lập). CHƯA test thú đuổi/chạy về trong nhà mới, chưa test điện thoại.
+- Núi Lửa tính mất ~6 phút (`node tools/tinh_dan_thu.js nui-lua`), bình thường.
+- CHỜ NGƯỜI DÙNG CHỐT: rải vật cho đều. Mật độ hiện tại (vật / 1000 ô) từ Đồng Cỏ ra Núi Lửa: 133, 133, 81, 43, 33, 14. Đổi vật rải thì phải tính lại `dan.json`.
+
+
 > **Làm map: đọc thêm `THIET_KE_MAP.md`** (hiện trạng map, cách dựng, ý tưởng ranh giới bằng nước, kế hoạch các vùng, **mục 4a: quy hoạch vùng vòng tròn đồng tâm đã chốt**).
 
 > **THÊM THÚ: đọc `THEM-THU.md` (kế hoạch từng bước + bảng trạng thái ở cuối) và `THIET_KE_THU.md`.** Thú cưỡi hiện chỉ còn Ngựa thường (08/12/2026 đã xoá các con khác).
