@@ -76,7 +76,11 @@
   const RT = 70, RZ = k => R_MEADOW + RT * k;
   const altA = k => Math.round((RZ(k - 1) + RZ(k)) / 2 / Math.SQRT2), altPts = k => { const a = altA(k); return [[-a, -a], [a, -a], [-a, a], [a, a]]; };   // 4 tế đàn của vòng k nằm giữa bề dày vòng, ở 4 hướng chéo
   const TS = k => altA(k) * Math.SQRT2 - 4;                  // bán kính điểm đầu lối mòn tới tế đàn vòng k (cách bán kính tế đàn 4 ô)
-  const ZS = [1.4, 1.65, 1.8, 1.9, 2.0];                      // hệ số nhân số vật rải mỗi vùng (diện tích tăng 2,3-3,3 lần, mật độ giữ ~60% bản cũ cho nhẹ máy): chỉnh ở đây
+  // CHIA ĐỀU VẬT (11/12/2026, người dùng chốt): 6 vòng dày ngang nhau (~45 vật / 1000 ô). DEU[k] = hệ số số vật rải của vòng k (0 đồng cỏ .. 5 núi lửa).
+  // Đổi số ở đây thì đo lại bằng `node tools/do_mat_do.js` và tính lại dan.json cả 6 vùng.
+  const DEU = [0.2, 0.27, 0.88, 1.92, 2.65, 7.0];
+  // rải đều: dãy lệch thấp (R2) thay cho ngẫu nhiên thuần, vật không chụm / không bỏ trống
+  const deuU = i => (0.5 + i * 0.7548776662466927) % 1, deuV = i => (0.5 + i * 0.5698402909980532) % 1;
   // MỘT NGUỒN cho 5 bờ trong của 5 con sông ranh giới (bán kính ~87, 121, 156, 191, 226 ô, uốn bằng nhiễu): game + cổng dịch chuyển cùng dùng (shoreR..shoreR5 bên dưới là bí danh)
   const RIVER_W = 6;                                          // sông ranh giới rộng 6 ô (5 -> 6 ngày 11/12/2026), KHÔNG còn bến cạn: qua sông chỉ bằng CỔNG DỊCH CHUYỂN (mục GATES)
   const SHORE = [[87, 41, 7], [87 + RT, 77, 19], [87 + 2 * RT, 151, 43], [87 + 3 * RT, 251, 83], [87 + 4 * RT, 351, 123]].map(([r0, a, b]) => (tx, ty) => r0 + (vnoise(tx * 0.05 + a, ty * 0.05 + b) - 0.5) * 4);
@@ -900,7 +904,7 @@
     };
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const forest = (tx, ty) => fld(tx, ty, 1, 0.045) * 0.7 + fld(tx, ty, 2, 0.13) * 0.3;
+    const forest = () => 0.55;   // phẳng: rải đều, không rừng dày / khoảng trống
     const ok = (tx, ty, minM, road) => {               // chỗ hợp lệ: ngoài tường, trong bờ đồng cỏ, không đè đường/ao
       const m = Math.max(Math.abs(tx), Math.abs(ty));
       return m >= minM && Math.hypot(tx, ty) < shoreR(tx, ty) - 1.5 && roadDist(tx, ty) > road && pondQ(tx, ty) > 1.7;
@@ -915,14 +919,14 @@
     };
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
     // Chỉ rải trong ô vuông ±90 quanh tâm (đủ phủ vòng đồng cỏ r <= 87); số lần thử co theo diện tích so với bản map 200 (lim 98) để mật độ giữ nguyên
-    const lim = 90, SC = (lim * lim) / (98 * 98);
+    const lim = 90, SC = (lim * lim) / (98 * 98) * DEU[0];
     let i = 0;
     // chọn có trọng số: mỗi phần tử [khung, tỉ lệ, bán kính chiếm chỗ, trọng số, không bóng?]
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     // 1) Cây: rừng dày ở chỗ "forest" cao, thưa ở chỗ khác; viền map là một dải rừng liền
     const TREES = [[R3.cay1, 0.50, 0, 26], [R3.cay2, 0.50, 0, 28], [R3.cay3, 0.56, 0, 26], [R3.cay4, 0.64, 0, 20]];
     for (let k = 0; k < 11000 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 7, 5.5)) continue;
       const f = forest(tx, ty), edge = Math.hypot(tx, ty) > shoreR(tx, ty) - 6;       // dải cây dày vừa sát bờ nước
       const p = edge ? 0.6 : Math.min(0.85, Math.max(0, (f - 0.5) * 4.2)) + 0.012;
@@ -933,7 +937,7 @@
     // 2) Bụi: rải khắp nơi, nhiều hơn ở rìa rừng; thỉnh thoảng là bụi quả hoặc cụm cỏ
     const BUSH = [[R3.bui1, 0.62, 34, 30], [R3.bui2, 0.66, 28, 26], [R3.buiQua, 0.60, 26, 12], [R3.quaXanh, 0.55, 24, 8, true], [R3.quaDo, 0.55, 24, 8, true], [R3.co2, 0.60, 16, 8, true], [R3.co1, 0.65, 16, 8, true]];
     for (let k = 0; k < 6000 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 4, 3.5)) continue;
       const f = forest(tx, ty);
       if (R(i * 5 + 2) > 0.1 + Math.max(0, 0.5 - Math.abs(f - 0.5) * 1.6) * 0.5) continue;
@@ -944,7 +948,7 @@
     const FG = [[R3.hoaDo, R3.boDo, R3.hoaDo], [R3.hoaTim, R3.huong, R3.huongNho, R3.boTim], [R3.hoaTrang, R3.boTrang, R3.bo1, R3.hoaLy, R3.bo2], [R3.hoaVang, R3.boVang, R3.hoaVang], [R3.hoaHong, R3.hoaHong, R3.hoaTrang]];
     const FALL = FG.flat();
     for (let k = 0; k < 2600 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 4, 3.2) || fld(tx, ty, 3, 0.07) < 0.58 || forest(tx, ty) > 0.62) continue;
       const main = FG[Math.floor(R(i * 5 + 2) * FG.length)], n = 4 + Math.floor(R(i * 5 + 3) * 5), [bx, by] = P(tx, ty);
       for (let j = 0; j < n; j++) {
@@ -955,7 +959,7 @@
     // 4) Dưới tán rừng: gốc cây có nấm, nấm, cỏ, bụi hoa nhỏ, đá nhỏ
     const FLOOR = [[R3.goc, 0.50, 30, 3], [R3.namDo, 0.50, 18, 3, true], [R3.namDo, 0.42, 16, 2, true], [R3.co1, 0.60, 16, 2, true], [R3.co2, 0.60, 16, 2, true], [R3.bo2, 0.50, 24, 1, true], [R3.da4, 0.80, 14, 1]];
     for (let k = 0; k < 4200 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 5, 3.5) || forest(tx, ty) < 0.5 || R(i * 5 + 2) > 0.2) continue;
       const [bx, by] = P(tx, ty), n = 1 + Math.floor(R(i * 5 + 3) * 3);
       for (let j = 0; j < n; j++) {
@@ -966,7 +970,7 @@
     // 5) Cụm đá: đá to ở giữa, đá nhỏ và đá phủ rêu xung quanh
     const AROUND = [[R3.da3, 0.85], [R3.da4, 0.85], [R3.daRem2, 0.62], [R3.co1, 0.6]];
     for (let k = 0; k < 1400 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 5, 4.5) || fld(tx, ty, 4, 0.06) < 0.64 || R(i * 5 + 2) > 0.35) continue;
       const [bx, by] = P(tx, ty);
       const mossy = R(i * 5 + 3) < 0.5, big = mossy ? [[R3.daRem1, 0.62], [R3.daRem2, 0.68]] : [[R3.da2, 0.85], [R3.da3, 0.9]];
@@ -991,7 +995,7 @@
     });
     // 7) Điểm nhấn hiếm, rải xa làng: giếng làng, trại xe rơm, cổng vòm đèn lồng + biển chỉ đường
     for (let k = 0; k < 400 * SC; k++, i++) {
-      const tx = (R(i * 5) * 2 - 1) * lim, ty = (R(i * 5 + 1) * 2 - 1) * lim;
+      const tx = (deuU(i) * 2 - 1) * lim, ty = (deuV(i) * 2 - 1) * lim;
       if (!ok(tx, ty, HALF + 14, 6) || R(i * 5 + 2) > 0.05) continue;       // vòng đồng cỏ nhỏ hơn map cũ nên nới xác suất + gần tường hơn để vẫn có vài điểm nhấn
       const [bx, by] = P(tx, ty), kind = Math.floor(R(i * 5 + 3) * 3), fl = R(i * 9) < 0.5;
       if (kind === 0) {                                         // giếng làng
@@ -1009,7 +1013,7 @@
 
   // ===== Rừng rậm (r 89 -> 124 ô) + 4 tế đàn (06/12/2026) =====
   (function jungle() {
-    const S = n => Math.max(1, Math.round(n * ZS[0]));   // số vật theo diện tích vùng mới (xem ZS)
+    const S = n => Math.max(1, Math.round(n * DEU[1]));   // số vật theo diện tích vùng mới (xem ZS)
     const R = k => hash(k, 233), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
@@ -1030,7 +1034,7 @@
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const P = (tx, ty) => [mid + tx * TILE, mid + ty * TILE];
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const dense = (tx, ty) => fld(tx, ty, 5, 0.05) * 0.6 + fld(tx, ty, 6, 0.14) * 0.4;           // độ rậm của rừng (thấp = khoảng trống/ đồng trống)
+    const dense = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
     const awayAltar = (tx, ty, r) => { for (const a of TEDAN) if (Math.hypot(tx - a.tx, ty - a.ty + 1) < r) return false; return true; };
     // chỗ hợp lệ: trong rừng (cách sông >= 3 ô, cách bờ ngoài >= 3 ô), không đè đường, sân tế đàn, lối mòn
     const okJ = (tx, ty, road, trail) => { const d = Math.hypot(tx, ty); return d > shoreR(tx, ty) + RIVER_W + 3 && d < shoreR2(tx, ty) - 3 && roadDist(tx, ty) > road && awayAltar(tx, ty, ARENA_R + 3) && trailDist(tx, ty) > trail; };
@@ -1042,7 +1046,7 @@
       return true;
     };
     const RIN = RZ(0) + 1, ROUT = RZ(1) - 2;                                                                    // lấy điểm đều theo diện tích trong vành 90..122 ô
-    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const samp = i => { const a = deuU(i) * Math.PI * 2, d = Math.sqrt(RIN * RIN + deuV(i) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     let i = 0;
     // 2) Quanh sân tế đàn: vòng đá, nấm, hoa tím, 3 bụi mắt đỏ rình
@@ -1116,7 +1120,7 @@
   // FLATZ: vật dẹt nằm sát đất (vũng độc, sen, bến gỗ). Khung -> hệ số; vật vẽ với z = y - (cao * hệ số) để nhân vật đứng trên / quanh nó luôn được vẽ SAU (không bị vật che).
   const ARENA2_R = 8.8, FLATZ = new Map();
   (function swamp() {
-    const S = n => Math.max(1, Math.round(n * ZS[1]));   // số vật theo diện tích vùng mới (xem ZS)
+    const S = n => Math.max(1, Math.round(n * DEU[2]));   // số vật theo diện tích vùng mới (xem ZS)
     const R = k => hash(k, 419), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
@@ -1140,7 +1144,7 @@
     }
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const dense = (tx, ty) => fld(tx, ty, 15, 0.05) * 0.6 + fld(tx, ty, 16, 0.14) * 0.4;
+    const dense = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
     const okS = (tx, ty, road, trail, lk = 0.03, pq = 2.2) => {
       const d = Math.hypot(tx, ty);
       return d > shoreR2(tx, ty) + RIVER_W + 3 && d < shoreR3(tx, ty) - 3 && roadDist(tx, ty) > road && awayAltar2(tx, ty, ARENA2_R + 3.2) && trailDist2(tx, ty) > trail && lakeN(tx, ty) < LAKE_T - lk && poolQ(tx, ty) > pq;
@@ -1153,7 +1157,7 @@
       return true;
     };
     const RIN = RZ(1) + 2, ROUT = RZ(2) - 3;
-    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const samp = i => { const a = deuU(i) * Math.PI * 2, d = Math.sqrt(RIN * RIN + deuV(i) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     let i = 0;
     // 2) Vũng độc (POOLS): ảnh vũng tím / xanh phủ lên chỗ chặn (va chạm đã có ở swBlocked), kèm nấm / sậy quanh bờ
@@ -1259,7 +1263,7 @@
   // ===== SA MẠC (vùng 5, r 159 -> 194): vật rải (bước 2, 07/12/2026) =====
   const ARENA3_R = 8.8;
   (function desert() {
-    const S = n => Math.max(1, Math.round(n * ZS[2]));   // số vật theo diện tích vùng mới (xem ZS)
+    const S = n => Math.max(1, Math.round(n * DEU[3]));   // số vật theo diện tích vùng mới (xem ZS)
     const R = k => hash(k, 823), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
@@ -1283,8 +1287,8 @@
     }
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const dense = (tx, ty) => fld(tx, ty, 21, 0.05) * 0.6 + fld(tx, ty, 22, 0.14) * 0.4;          // chỗ rậm (xương rồng, bụi)
-    const stony = (tx, ty) => fld(tx, ty, 23, 0.06) * 0.6 + fld(tx, ty, 24, 0.16) * 0.4;          // chỗ nhiều đá
+    const dense = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
+    const stony = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
     const okD = (tx, ty, road, trail, oas = 2.4) => {
       const d = Math.hypot(tx, ty);
       return d > shoreR3(tx, ty) + RIVER_W + 3 && d < shoreR4(tx, ty) - 3 && roadDist(tx, ty) > road && awayAltar3(tx, ty, ARENA3_R + 3.2) && trailDist3(tx, ty) > trail && oasisQ(tx, ty) > oas;
@@ -1297,7 +1301,7 @@
       return true;
     };
     const RIN = RZ(2) + 2, ROUT = RZ(3) - 2;
-    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const samp = i => { const a = deuU(i) * Math.PI * 2, d = Math.sqrt(RIN * RIN + deuV(i) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     let i = 0;
     // 1) Quanh ốc đảo: hoa vàng / hoa hồng, lê gai hoa, thùa, cỏ khô, viên đá (đi xuyên được, trừ đá)
@@ -1395,7 +1399,7 @@
   // ===== NÚI TUYẾT (vùng 6, r 194 -> 229): vật rải (bước 2, 07/12/2026) =====
   const ARENA4_R = 8.8, SNOW_CRY = [];                                 // SNOW_CRY: vị trí pha lê băng [x, y, rộng, cao] để rải tia lấp lánh (VFX)
   (function snow() {
-    const S = n => Math.max(1, Math.round(n * ZS[3]));   // số vật theo diện tích vùng mới (xem ZS)
+    const S = n => Math.max(1, Math.round(n * DEU[4]));   // số vật theo diện tích vùng mới (xem ZS)
     const R = k => hash(k, 947), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
@@ -1419,8 +1423,8 @@
     }
     for (const p of place) gAdd(p[0], p[1], p[2]);
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const dense = (tx, ty) => fld(tx, ty, 31, 0.05) * 0.6 + fld(tx, ty, 32, 0.14) * 0.4;          // chỗ rừng thông dày
-    const stony = (tx, ty) => fld(tx, ty, 33, 0.06) * 0.6 + fld(tx, ty, 34, 0.16) * 0.4;          // chỗ nhiều đá
+    const dense = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
+    const stony = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
     const icy = (tx, ty) => fld(tx, ty, 35, 0.07) * 0.6 + fld(tx, ty, 36, 0.18) * 0.4;            // chỗ nhiều pha lê băng
     const okN = (tx, ty, road, trail) => {
       const d = Math.hypot(tx, ty);
@@ -1435,7 +1439,7 @@
       return true;
     };
     const RIN = RZ(3) + 2, ROUT = RZ(4) - 2;
-    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const samp = i => { const a = deuU(i) * Math.PI * 2, d = Math.sqrt(RIN * RIN + deuV(i) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     FLATZ.set(R10.dongTuyet1, 0.9); FLATZ.set(R10.dongTuyet2, 0.9);
     let i = 0;
@@ -1513,7 +1517,7 @@
   // ===== NÚI LỬA (vùng 7, r 229 -> 264): vật rải (bước 2, 07/12/2026) =====
   const LAVA_GLOW = [];                                                // LAVA_GLOW: vị trí pha lê đỏ / chậu lửa / núi lửa nhỏ [loại, x, y, rộng, cao] để làm VFX sau (bước 4)
   (function lava() {
-    const S = n => Math.max(1, Math.round(n * ZS[4]));   // số vật theo diện tích vùng mới (xem ZS)
+    const S = n => Math.max(1, Math.round(n * DEU[5]));   // số vật theo diện tích vùng mới (xem ZS)
     const R = k => hash(k, 1013), GR = 96, grid = new Map();
     const gk = (a, b) => (a + 4000) * 10007 + (b + 4000);
     const gAdd = (x, y, r) => { const k = gk(Math.floor(x / GR), Math.floor(y / GR)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push([x, y, r]); };
@@ -1535,8 +1539,8 @@
       a.arena = { x: a.x, y: a.y - 3.2 * TILE, r: ARENA5_R * TILE };       // sân (tâm, bán kính px)
     }
     const fld = (tx, ty, k, f) => vnoise(tx * f + k * 13, ty * f + k * 7);
-    const dense = (tx, ty) => fld(tx, ty, 41, 0.05) * 0.6 + fld(tx, ty, 42, 0.14) * 0.4;          // chỗ cây khô dày
-    const stony = (tx, ty) => fld(tx, ty, 43, 0.06) * 0.6 + fld(tx, ty, 44, 0.16) * 0.4;          // chỗ nhiều gò / đống đá
+    const dense = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
+    const stony = () => 0.5;   // phẳng: không tạo khoảng trống / đám dày
     const cryst = (tx, ty) => fld(tx, ty, 45, 0.07) * 0.6 + fld(tx, ty, 46, 0.18) * 0.4;          // chỗ nhiều pha lê đỏ
     const ruin = (tx, ty) => fld(tx, ty, 47, 0.05) * 0.6 + fld(tx, ty, 48, 0.15) * 0.4;           // chỗ có tàn tích
     const okL = (tx, ty, road, trail) => {
@@ -1555,7 +1559,7 @@
       return true;
     };
     const RIN = RZ(4) + 3, ROUT = RZ(5) - 3;
-    const samp = i => { const a = R(i * 5) * Math.PI * 2, d = Math.sqrt(RIN * RIN + R(i * 5 + 1) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const samp = i => { const a = deuU(i) * Math.PI * 2, d = Math.sqrt(RIN * RIN + deuV(i) * (ROUT * ROUT - RIN * RIN)); return [Math.cos(a) * d, Math.sin(a) * d]; };
     const wp = (list, u) => { let t = 0; for (const e of list) t += e[3]; u *= t; for (const e of list) { u -= e[3]; if (u <= 0) return e; } return list[list.length - 1]; };
     let i = 0;
     // 1) Quanh sân tế đàn (sân còn trống, tế đàn đặt ở bước 3): chậu lửa, pha lê đỏ, cột rune, bia, đống đá
