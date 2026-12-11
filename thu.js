@@ -390,6 +390,31 @@
       kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 12,
         moTa: 'HOANG: bắn mũi tên băng theo dải, 110% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { lanh: 0.25, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6 } } } },
+    // NÚI TUYẾT - 1b lượt 2 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 5. Cỡ `cao` TẠM (hn: cú 174, cáo 182, tinh linh 173 px). Mỗi hàng ảnh 4 khung.
+    // Động tác (nhìn từng khung): CÚ TUYẾT (BAY) - đánh thường = chuẩn [0] -> SÀ XUỐNG CÀO (vệt trăng băng) lao ngắn [1,2] -> hồi [3]; kỹ năng Băng Vũ = dang cánh [0,1] -> BẮN lông vũ băng ra trước [2] -> hồi [3] (đứng tại chỗ, dải dài, VFX lông vũ ở ĐẦU XA dải).
+    //   CÁO TUYẾT - đánh thường = chuẩn [0] -> VUNG ĐUÔI, QUẬT (vệt trăng lớn) [1,2] -> hồi [3] (quạt); kỹ năng Hàn Băng Hồ Hỏa = ngồi tụ, lốc băng quanh thân [0,1] -> PHUN lửa lạnh [2] -> hồi [3] (đứng tại chỗ, dải dài, VFX xoáy băng ở ĐẦU XA dải).
+    //   TINH LINH TUYẾT (BAY nhẹ) - đánh thường = chuẩn [0] -> BẮN bóng băng (ngôi sao tuyết) [1,2] -> hồi [3] (dải ngắn, bóng nằm sẵn trong khung); kỹ năng Vòng Xoáy Bão Tuyết = nằm [0] -> XOÁY bão tuyết quanh thân [1,2] -> hồi [3] (vòng quanh thân, VFX bão tuyết ở thân).
+    cutuyet: { bac: 5, ten: 'Cú Tuyết Cổ Đại', tenAnh: 'Ancient Frost Owl', loai: 'xa', tinh: 'du', vung: 'nui-tuyet', cao: 78, bong: 0.9, bay: 30, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Xạ thủ trên không (DEBUFF Lạnh)', danhPhu: 'Sà xuống cào kẻ địch gần chủ, bay quanh chủ bắn lông vũ băng',
+      anh: 'assets/thu-game/nui-tuyet-luoi/cutuyet/cutuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/cutuyet/cutuyet.json',
+      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Băng Vũ Liên Hoàn', h: 'dai', len: 3.6, w: 0.9, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 13,
+        moTa: 'HOANG: bắn 5 lông vũ băng theo dải, mỗi lông 22% (tổng 110%) + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { soLong: 5, moiLong: 0.22, lanh: 0.25, giay: 6 },
+        cung: { muc: 'dich', moTa: 'CƯNG: bay quanh chủ, bắn lông vũ vào kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6, quanhChu: true } } } },
+    caotuyet: { bac: 5, ten: 'Cáo Tuyết Chín Đuôi Nhỏ', tenAnh: 'Frost Kitsune', loai: 'xa', tinh: 'du', vung: 'nui-tuyet', cao: 72, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Pháp sư băng (sát thương liên tục, đóng băng)', danhPhu: 'Quật đuôi kẻ địch áp sát chủ, phun lửa lạnh từ sau lưng chủ',
+      anh: 'assets/thu-game/nui-tuyet-luoi/caotuyet/caotuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/caotuyet/caotuyet.json',
+      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Hàn Băng Hồ Hỏa', h: 'dai', len: 3.4, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 15,
+        moTa: 'HOANG: phun lửa lạnh theo dải, 5 nhịp x 24% (tổng 120%), mỗi nhịp 10% đóng băng 1,5s', tiLe: 1.2, hieu: { soNhip: 5, moiNhip: 0.24, tiLeDongBang: 0.1, dongBang: 1.5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: phun kẻ địch gần chủ, 110% sát thương + 10% mỗi nhịp đóng băng 1,5s', tiLe: 1.1, hieu: { soNhip: 5, tiLeDongBang: 0.1, dongBang: 1.5 } } } },
+    tinhlinhtuyet: { bac: 5, ten: 'Tinh Linh Tuyết Nhỏ', tenAnh: 'Snow Wisp', loai: 'hotro', tinh: 'hien', vung: 'nui-tuyet', cao: 56, bong: 0.9, bay: 20, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Hỗ trợ gây suy yếu (DEBUFF giảm tốc chạy)', danhPhu: 'Bắn bóng băng kẻ địch gần chủ, bay sát chủ rải bão tuyết',
+      anh: 'assets/thu-game/nui-tuyet-luoi/tinhlinhtuyet/tinhlinhtuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/tinhlinhtuyet/tinhlinhtuyet.json',
+      danh: { h: 'dai', len: 2.6, w: 0.5, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Vòng Xoáy Bão Tuyết', h: 'tron', r: 1.6, vfxK: 1.3, vfxGiua: 40, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 15,
+        moTa: 'HOANG: xoáy bão tuyết quanh thân 7s, tổng 100% sát thương + giảm 30% tốc chạy địch trong vòng', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3 },
+        cung: { muc: 'dich', moTa: 'CƯNG: bão tuyết quanh CHỦ 7s, địch trong vòng chịu tổng 100% sát thương + giảm 30% tốc chạy', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3, len: 'chu' } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----

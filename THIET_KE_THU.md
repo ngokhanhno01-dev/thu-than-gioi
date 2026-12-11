@@ -132,11 +132,11 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 4. [CÔNG TẦM XA] Slime Pha Lê Băng (Ice Crystal Slime) [3 đàn]
    - Kỹ năng ĐƠN - Mũi Tên Băng Giá (bậc 5, đã duyệt 11/12/2026): HOANG bắn dải 110% + Lạnh 6s (giảm 25% tốc đánh + tốc chạy); CƯNG bắn địch gần chủ 100% + Lạnh. CD: 12s.
 5. [CÔNG TẦM XA] Cú Tuyết Cổ Đại (Ancient Frost Owl) [3 đàn]
-   - Kỹ năng ĐƠN - Băng Vũ Liên Hoàn: Bay cao phóng 5 lông vũ băng (mỗi lần 30% sát thương) và gây hiệu ứng Lạnh trong 5s. CD: 22s.
+   - Kỹ năng ĐƠN - Băng Vũ Liên Hoàn (bậc 5, đã duyệt 11/12/2026): HOANG bắn 5 lông vũ băng theo dải (mỗi lông 22%, tổng 110%) + Lạnh 6s; CƯNG bay quanh chủ bắn địch gần chủ 100% + Lạnh. CD: 13s.
 6. [CÔNG TẦM XA] Cáo Tuyết Chín Đuôi Nhỏ (Frost Kitsune) [3 đàn]
-   - Kỹ năng ĐƠN - Hàn Băng Hồ Hỏa: Phóng lửa lạnh liên tục trong 5s (35% sát thương/giây) và có 10% cơ hội đóng băng 1.5s mỗi giây. CD: 30s.
+   - Kỹ năng ĐƠN - Hàn Băng Hồ Hỏa (bậc 5, đã duyệt 11/12/2026): HOANG phun lửa lạnh theo dải, 5 nhịp x 24% (tổng 120%), mỗi nhịp 10% đóng băng 1,5s; CƯNG phun địch gần chủ 110%. CD: 15s.
 7. [HỖ TRỢ] Tinh Linh Tuyết Nhỏ (Snow Wisp) [3 đàn]
-   - Kỹ năng DEBUFF - Vòng Xoáy Bão Tuyết: Tạo bão tuyết quanh mình trong 8s gây 20% sát thương/giây và giảm 50% tốc chạy địch. CD: 28s.
+   - Kỹ năng DEBUFF - Vòng Xoáy Bão Tuyết (bậc 5, đã duyệt 11/12/2026): HOANG bão tuyết quanh thân 7s, tổng 100% + giảm 30% tốc chạy địch; CƯNG bão tuyết quanh CHỦ. CD: 15s.
 
 * Danh sách 4 Boss Núi Tuyết (1 con/tế đàn, không cưỡi):
 1. [BOSS TẦM XA] Rồng Băng Cổ Đại (Ancient Frost Wyvern)
