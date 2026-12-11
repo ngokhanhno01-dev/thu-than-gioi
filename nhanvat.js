@@ -98,7 +98,11 @@
   const K = G.NV_KHUNG;
   const ANH = new Image(); ANH.src = K.anh;
   const DANG = bo => f => K.dang.find(d => d.bo === bo && f >= d.tu && f <= d.den);
-  const tuTheDanh = DANG('danh'), NEO = G.VK_NEO || { goc: -65, di: {}, diBo: [] };   // f = khung 1..24
+  const NEO = G.VK_NEO || { goc: -65, di: {}, diBo: [] };
+  const DANH_SEQ = [];                                                    // 24 khung Đánh theo thứ tự dáng mới (NEO.danhThuTu), mỗi dáng giữ số khung gốc
+  (NEO.danhThuTu || K.dang.map((d, i) => i).filter(i => K.dang[i].bo === 'danh'))
+    .forEach(i => { const d = K.dang[i]; for (let f = d.tu; f <= d.den; f++) DANH_SEQ.push(d); });
+  const tuTheDanh = f => DANH_SEQ[clamp(f, 1, DANH_SEQ.length) - 1];   // f = khung 1..24
   const tuTheDi = f => {                                                 // dáng Đi bị gạch bỏ (NEO.diBo): khung của nó giữ dáng kế bên
     const d = DANG('di')(f);
     return d && NEO.diBo.includes(K.dang.indexOf(d)) ? K.dang[f <= 15 ? 2 : 4] : d;
@@ -312,8 +316,10 @@
     }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (o.eq && o.eq.choang) { ctx.save(); ctx.scale(k, k); veChoang(ctx, o.eq.choang, K.dang.indexOf(d)); ctx.restore(); }   // áo choàng ở phía lưng: vẽ TRƯỚC thân
-    const neo = o.vk && K.dang[0].bo === 'di' && d.bo === 'di' ? NEO.di[K.dang.indexOf(d)] : null;   // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
-    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], NEO.goc * D2R); ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+    const di = K.dang.indexOf(d), bang = d.bo === 'di' ? NEO.di : d.bo === 'danh' ? NEO.danh : null;
+    const neo = o.vk && bang ? bang[di] : null;                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
+    const gocVk = d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
+    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], gocVk * D2R); ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
     if (eq) {
