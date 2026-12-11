@@ -16,24 +16,25 @@ const ARENAS5 = (TEDAN5 || []).map(a => ({ id: a.id, arena: { x: mid + a.tx * TI
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
-  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3, deu: true, lechGoc: 5 },
+  'dong-co': { seed: 20261210, rTrong: 40, rMin: 40, rMax: 89, bfsR: 92, loai: ['naisungxanh', 'cuubong', 'slime'], danMoiLoai: 3, deu: true, lechGoc: 5, heNha: 1 },
   // Rừng Rậm (2a, 11/12/2026): dải rừng chỉ rộng ~28 ô (r ~92-121), nên vòng nhà NHỎ hơn Đồng Cỏ, vật cản dày hơn (nền ~5-8%).
-  'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 122, bfsR: 126, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
-    soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  'rung-ram': { seed: 20261211, kieu: 'rung', thuMuc: 'rung-ram-luoi', rMin: 92, rMax: 157, bfsR: 161, heNha: 2, loai: ['heorung', 'raptor', 'soixam', 'baoden'], danMoiLoai: 3,
+    soCon: { heorung: [10, 10], raptor: [7, 8], soixam: [7, 8], baoden: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.12, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8 },
   // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
-  'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
-    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 162, rMax: 227, bfsR: 231, heNha: 2, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
+    soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8 },
   // Sa Mạc (2a, 11/12/2026): dải r ~164-191 giữa sông đầm/sa mạc (shoreR3 + RIVER_W) và bờ ngoài sa mạc (shoreR4); 4 tế đàn ở (+-124, +-124); ốc đảo (OASES) là nước nên chỗ đứng KHÔNG đặt trên ốc đảo.
-  'sa-mac': { seed: 20261213, kieu: 'rung', sa: true, thuMuc: 'sa-mac-luoi', rMin: 164, rMax: 192, bfsR: 196, loai: ['lacda', 'thanlan', 'dadieu', 'bocap', 'slimecat', 'ranhomang'], danMoiLoai: 3,
-    soCon: { lacda: [7, 8], thanlan: [7, 8], dadieu: [7, 8], bocap: [7, 8], slimecat: [7, 8], ranhomang: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  'sa-mac': { seed: 20261213, kieu: 'rung', sa: true, thuMuc: 'sa-mac-luoi', rMin: 232, rMax: 297, bfsR: 301, heNha: 2.5, loai: ['lacda', 'thanlan', 'dadieu', 'bocap', 'slimecat', 'ranhomang'], danMoiLoai: 3,
+    soCon: { lacda: [7, 8], thanlan: [7, 8], dadieu: [7, 8], bocap: [7, 8], slimecat: [7, 8], ranhomang: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8 },
   // Núi Tuyết (2a, 11/12/2026): dải r ~197-227 giữa sông sa mạc/núi tuyết (shoreR4 + RIVER_W) và bờ ngoài núi tuyết (shoreR5); 4 tế đàn ở (+-149, +-149). 21 đàn (3 đàn x 7 loài), 7-8 con/đàn.
-  'nui-tuyet': { seed: 20261214, kieu: 'rung', tuyet: true, thuMuc: 'nui-tuyet-luoi', rMin: 197, rMax: 227, bfsR: 231, loai: ['soituyet', 'voimamut', 'tuanloc', 'slimephale', 'cutuyet', 'caotuyet', 'tinhlinhtuyet'], danMoiLoai: 3,
-    soCon: { soituyet: [7, 8], voimamut: [7, 8], tuanloc: [7, 8], slimephale: [7, 8], cutuyet: [7, 8], caotuyet: [7, 8], tinhlinhtuyet: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8, heSoCach: 2 },   // heSoCach: 2 thân (mặc định 3) vì voi ma mút (cao 128) + tuần lộc (104) to, 3 thân không đủ chỗ trong vòng ~600 px
+  'nui-tuyet': { seed: 20261214, kieu: 'rung', tuyet: true, thuMuc: 'nui-tuyet-luoi', rMin: 302, rMax: 367, bfsR: 371, heNha: 2.5, loai: ['soituyet', 'voimamut', 'tuanloc', 'slimephale', 'cutuyet', 'caotuyet', 'tinhlinhtuyet'], danMoiLoai: 3,
+    soCon: { soituyet: [7, 8], voimamut: [7, 8], tuanloc: [7, 8], slimephale: [7, 8], cutuyet: [7, 8], caotuyet: [7, 8], tinhlinhtuyet: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8, heSoCach: 2 },   // heSoCach: 2 thân (mặc định 3) vì voi ma mút (cao 128) + tuần lộc (104) to, 3 thân không đủ chỗ trong vòng ~600 px
   // Núi Lửa (2a, 11/12/2026): giữa sông núi tuyết/núi lửa (shoreR5 + RIVER_W) và bờ ngoài shoreR6. 24 đàn (3 x 8 loài), 7-8 con/đàn.
-  'nui-lua': { seed: 20261215, kieu: 'rung', lua: true, thuMuc: 'nui-lua-luoi', rMin: 232, rMax: 262, bfsR: 266, loai: ['chienma', 'khunglongbasung', 'tegiac', 'thanglanbay', 'slimedungnham', 'kynhong', 'chosan', 'doilua'], danMoiLoai: 3,
-    soCon: { chienma: [7, 8], khunglongbasung: [7, 8], tegiac: [7, 8], thanglanbay: [7, 8], slimedungnham: [7, 8], kynhong: [7, 8], chosan: [7, 8], doilua: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8, heSoCach: 2 },
+  'nui-lua': { seed: 20261215, kieu: 'rung', lua: true, thuMuc: 'nui-lua-luoi', rMin: 372, rMax: 437, bfsR: 441, heNha: 2.5, loai: ['chienma', 'khunglongbasung', 'tegiac', 'thanglanbay', 'slimedungnham', 'kynhong', 'chosan', 'doilua'], danMoiLoai: 3,
+    soCon: { chienma: [7, 8], khunglongbasung: [7, 8], tegiac: [7, 8], thanglanbay: [7, 8], slimedungnham: [7, 8], kynhong: [7, 8], chosan: [7, 8], doilua: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 6, leSong: 0.8, heSoCach: 2 },
 };
 const R_NHA = { chienma: 620, khunglongbasung: 620, tegiac: 600, thanglanbay: 580, slimedungnham: 560, kynhong: 580, chosan: 600, doilua: 560, cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580, lacda: 600, thanlan: 560, dadieu: 580, bocap: 560, slimecat: 560, ranhomang: 560, soituyet: 600, voimamut: 600, tuanloc: 580, slimephale: 560, cutuyet: 580, caotuyet: 580, tinhlinhtuyet: 560 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const rNha = (V, id) => R_NHA[id] * (V.heNha || 1);   // bán kính vòng nhà (px) = R_NHA x hệ số vùng (heNha)
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
 const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
@@ -77,8 +78,8 @@ function loiVongRung(tx, ty, R, V) {
 }
 const trongAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => ((x - ax) / rx) ** 2 + ((y - ay) / ry) ** 2 < 1) || (OASES && oasisQ(x, y) < 1);   // ao hồ + ốc đảo Sa Mạc (nước, không tính vào tỉ lệ vật cản)
 function tiLeChan(tx, ty, R) {
-  let n = 0, c = 0;
-  for (let dy = -R; dy <= R; dy += 0.25) for (let dx = -R; dx <= R; dx += 0.25)
+  let n = 0, c = 0; const st = R > 14 ? 0.5 : 0.25;   // vòng to (nhà rộng) dò thưa hơn cho nhanh
+  for (let dy = -R; dy <= R; dy += st) for (let dx = -R; dx <= R; dx += st)
     if (dx * dx + dy * dy <= R * R && !trongAo(tx + dx, ty + dy)) { n++; if (blocked(px(tx + dx), px(ty + dy))) c++; }
   return c / n;
 }
@@ -86,7 +87,7 @@ function tiLeChan(tx, ty, R) {
 // Rải ĐỀU theo vòng tròn (Đầm Lầy): n ô đặt cách nhau 360/n độ quanh tâm map, mỗi ô chỉ lệch góc <= lechGoc độ và chọn bán kính hợp lệ (gần giữa dải nhất);
 // loài xen kẽ theo thứ tự (cùng loài cách nhau n/số loài ô = 120 độ). Thử nhiều góc xuất phát cho tới khi mọi ô đều hợp lệ.
 function danDeu(V, ds, rand) {
-  const n = ds.length, loaiXen = [], Rmax = Math.max(...V.loai.map(id => R_NHA[id])) / TILE;
+  const n = ds.length, loaiXen = [], Rmax = Math.max(...V.loai.map(id => rNha(V, id))) / TILE;
   for (let i = 0; i < n; i++) loaiXen.push(V.loai[i % V.loai.length]);
   // 1) góc nào còn đặt được vòng nhà (có bán kính hợp lệ)? Tế đàn + sông chiếm một số góc.
   const hop = [], dm = (V.rMin + V.rMax) / 2, dMax = Math.max(14, (V.rMax - V.rMin) / 2 - Rmax);
@@ -117,7 +118,7 @@ function danDeu(V, ds, rand) {
   // 3) chỗ đặt thật: lệch góc nhỏ + chọn bán kính hợp lệ gần giữa dải nhất
   const dan = [];
   for (let i = 0; i < n; i++) {
-    const id = loaiXen[i], R = R_NHA[id] / TILE; let tot = null;
+    const id = loaiXen[i], R = rNha(V, id) / TILE; let tot = null;
     for (let dl = 0; dl <= V.lechGoc && !tot; dl += 0.5) for (const sg of (dl ? [1, -1] : [1])) {
       const ang = (ds2[i] + sg * dl) * Math.PI / 180;
       for (let dr = 0; dr <= dMax && !tot; dr += 0.5) for (const sr of (dr ? [1, -1] : [1])) {
@@ -141,7 +142,7 @@ function tinh(ten) {
     if (V.deu) { if (lan === 0 || !V._deu) V._deu = danDeu(V, ds, rand); const r = V._deu; if (!r) throw new Error('danDeu: không xếp được ' + ds.length + ' nhà đều quanh vòng (dải quá hẹp hoặc quá nhiều vật cản); giảm bán kính nhà / số đàn hoặc nới canToiDa'); dan = r.map(o => ({ ...o })); for (const o of dan) dem[o.goc] = (dem[o.goc] || 0) + 1; }
     const toiDa = Math.ceil(ds.length / 4);
     for (const id of (V.deu ? [] : ds)) {
-      const R = R_NHA[id] / TILE;
+      const R = rNha(V, id) / TILE;
       for (let thu = 0; thu < 400; thu++) {
         const a = rand() * Math.PI * 2, d = V.rMin + R + rand() * (V.rMax - V.rMin - 2 * R);
         const tx = Math.round(Math.cos(a) * d * 2) / 2, ty = Math.round(Math.sin(a) * d * 2) / 2, g = goc(tx, ty);
@@ -173,15 +174,20 @@ function tinh(ten) {
 
 function kiem(J) {
   const V = VUNG[J.vung], LOAI = T.THU.LOAI, loi = [];
-  // loang từ cổng Đông (bước 32 px) để chắc mọi con đều đi tới được
-  const B = 32, thay = new Set(), q = [[Math.round(px(HALF + 6) / B), Math.round(px(0) / B)]];
-  thay.add(q[0] + '');
+  // loang (bước 32 px) để chắc mọi con đều đi tới được. Đồng Cỏ: từ cổng Đông. Các vùng ngoài: từ BỆ DỊCH CHUYỂN bờ ngoài con sông trong của vùng (không còn bến cạn, đi bộ từ cổng Đông không tới được)
+  const B = 32, thay = new Set(), q = [], key = (i, j) => i * 100003 + j, ring = [(V.rMin - 30) * TILE, V.bfsR * TILE];
+  const hat = [];
+  if (J.vung === 'dong-co') hat.push([px(HALF + 6), px(0)]);
+  else { const j = Object.keys(VUNG).indexOf(J.vung) - 1; for (const g of T.GATES.filter(g => g.j === j && g.side === 1)) for (let k = 1; k <= 8; k += 1) hat.push([px(g.gx + g.ax * k * 1.5), px(g.gy + g.ay * k * 1.5)]); }
+  for (const [x, y] of hat) { const n = [Math.round(x / B), Math.round(y / B)]; if (blocked(n[0] * B, n[1] * B) || thay.has(key(...n))) continue; thay.add(key(...n)); q.push(n); }
+  if (!q.length) throw new Error('không có điểm xuất phát để loang (bệ ngoài sông bị chặn?)');
   for (let i = 0; i < q.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const n = [q[i][0] + dx, q[i][1] + dy], x = n[0] * B, y = n[1] * B;
-    if (thay.has(n + '') || Math.hypot(x - mid, y - mid) > V.bfsR * TILE || blocked(x, y)) continue;
-    thay.add(n + ''); q.push(n);
+    const n = [q[i][0] + dx, q[i][1] + dy], x = n[0] * B, y = n[1] * B, d = Math.hypot(x - mid, y - mid);
+    if (thay.has(key(...n)) || d > ring[1] || d < ring[0] || blocked(x, y)) continue;
+    thay.add(key(...n)); q.push(n);
   }
-  const toiDuoc = (x, y) => [0, 1, -1].some(i => [0, 1, -1].some(j => thay.has([Math.round(x / B) + i, Math.round(y / B) + j] + '')));
+  console.log(J.vung, '- loang tới được', q.length, 'điểm từ', hat.length, 'điểm xuất phát');
+  const toiDuoc = (x, y) => [0, 1, -1].some(i => [0, 1, -1].some(j => thay.has(key(Math.round(x / B) + i, Math.round(y / B) + j))));
   const goc4 = {};
   J.dan.forEach((o, i) => {
     const R = o.r_px / TILE, e = loiVong(o.tx, o.ty, R, V), cao = LOAI[o.loai].cao;
