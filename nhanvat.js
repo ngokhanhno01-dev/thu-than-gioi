@@ -44,7 +44,7 @@
     tayCamT: [-7, -7],                   // điểm bàn tay trái (cắm vũ khí)
     // VŨ KHÍ (BƯỚC 1 THEM-VU-KHI.md, người dùng chấm 11/12/2026 trên dáng Đứng, 2 hướng lấy chung):
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
-    vkGoc: -50,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~40° trên mặt đất, chĩa ra trước
+    vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
 
   // ===== LƯỚI VẼ =====
@@ -98,7 +98,7 @@
   const K = G.NV_KHUNG;
   const ANH = new Image(); ANH.src = K.anh;
   const DANG = bo => f => K.dang.find(d => d.bo === bo && f >= d.tu && f <= d.den);
-  const tuTheDanh = DANG('danh'), NEO = G.VK_NEO || { goc: -50, di: {}, diBo: [] };   // f = khung 1..24
+  const tuTheDanh = DANG('danh'), NEO = G.VK_NEO || { goc: -65, di: {}, diBo: [] };   // f = khung 1..24
   const tuTheDi = f => {                                                 // dáng Đi bị gạch bỏ (NEO.diBo): khung của nó giữ dáng kế bên
     const d = DANG('di')(f);
     return d && NEO.diBo.includes(K.dang.indexOf(d)) ? K.dang[f <= 15 ? 2 : 4] : d;
