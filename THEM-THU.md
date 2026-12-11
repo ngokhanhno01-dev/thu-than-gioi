@@ -522,3 +522,8 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Công cụ mới trong `thu.js` (vùng sau dùng lại): `fx: 'tên'` trong đòn/nhịp -> bảng `HIEU` (móc `bao/ra/chay/het/dap`); `fx(k,...)` mặt đất: `nut, song, gai, re, vet, xe, co, bong`; `vang()` hạt `dat/da/long/mau/nuoc/bao/sang/khoi`; `rung(m, giây)` rung màn hình (game.js đọc `THU.rung`); `h: 'nhieu'` (n vòng đỏ nhỏ); `b.mo` ẩn bóng.
 - heorung: đào đất + rãnh xới + hất đất. raptor: 2 nhịp quay đầu, lông vũ. soixam: hú sóng âm -> xoáy cắn. baoden: ẩn bóng, vồ 2 nhịp, vệt X. Gấu: gai trồi 3 vòng + nứt + rung; gầm sóng âm. Hổ: lao 3 nhịp, đập 4 vệt cào. Mãng xà: vòng đỏ co hẹp, vệt nước. Cổ thụ: 7 vòng rễ, vòng hồi.
 - Kiểm: Playwright từng đòn, không có pageerror. CHƯA đo FPS trên điện thoại.
+
+## Nâng cấp VFX Đầm Lầy (11/12/2026) - ĐÃ LÀM cả 9 con, CHỜ DUYỆT trong game
+- `fx` mới: `vung` (vũng bùn/độc/nước sủi bọt), `luoi`, `dan` (đạn bay cung, dùng `banDan`), `nam`; `gai` đổi màu bằng tham số mau. Hạt mới: `bun, doc, gaidoc`.
+- Cóc: lưỡi phóng, nhảy 2 lần để vũng bùn. Rùa: 2 vòng gai đá. Slime độc: ném cục độc bay cung, vũng sủi 4,5s. Chuồn chuồn: vệt gió, lốc xoáy. Cây ăn thịt: ngoạm 2 hàm, hạt bay, rễ mọc.
+- Cá sấu: quất nước, lao rẽ nước, 3 vòng cột bùn. Rết: gai độc dọc dải, kỹ năng 2 nhịp (phun + mưa gai 9 vòng). Vua nấm: nấm mọc 3 vòng, sương bào tử. Hydra: cắn 3 đầu, tia hóa đá 2 nhịp + cột đá.
