@@ -3469,7 +3469,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, inWater, TILE, mid, TEDAN, TEDAN2, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
