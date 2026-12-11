@@ -105,7 +105,7 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 4. [CÔNG TẦM XA] Bọ Cạp Đuôi Độc (Venomous Scorpion) [3 đàn]
    - Kỹ năng ĐƠN - Đuôi Chích Nọc Nóng: Phóng gai độc gây 75% sát thương và áp đặt DEBUFF Nóng lên địch trong 6s. CD: 18s.
 5. [CÔNG TẦM XA] Slime Cát Lốc (Sandstorm Slime) [3 đàn]
-   - Kỹ năng AOE - Bão Cát Tí Hon: Xoáy cát hút nhẹ kẻ địch, gây 55% sát thương và làm mù (-20% chính xác) trong 4s. CD: 20s.
+   - Kỹ năng AOE - Bão Cát Tí Hon: Xoáy cát hút nhẹ kẻ địch, gây 80% sát thương và làm mù (-25% chính xác) trong 5s. CD: 16s. (nâng lên cho khớp bảng bậc 4, người dùng duyệt 10/12/2026)
 6. [CÔNG TẦM GẦN] Rắn Hổ Mang Cát (Dune Cobra) [3 đàn]
    - Kỹ năng ĐƠN - Nọc Độc Xuyên Tâm: Phun nọc độc tầm trung gây 85% sát thương chuẩn. CD: 16s.
 

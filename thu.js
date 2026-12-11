@@ -308,6 +308,23 @@
       kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
         moTa: 'HOANG: bắn gai độc theo dải, 90% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.9, hieu: { nong: 0.03, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn gai độc kẻ địch gần chủ, 80% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.8, hieu: { nong: 0.03, giay: 6 } } } },
+    // SA MẠC - 1b lượt 2 (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Cỡ `cao` TẠM (hn: slime cát 139, rắn 137 px).
+    // Động tác (nhìn từng khung): SLIME CÁT - đánh thường = nén [0,1] -> ĐẬP BẸP, gai cát toé quanh thân [2] -> hồi [3] (vòng tròn quanh thân); kỹ năng Bão Cát = cuộn cát quanh thân [0] -> xoáy [1,2] -> hồi [3]; lốc cát (VFX hàng 4) vẽ ở TÂM vòng đỏ, vòng khóa tại chỗ người đứng lúc báo (tronNguoi).
+    //   RẮN HỔ MANG - đánh thường = ngóc đầu [0] -> CẮN vung (vệt trắng) [1,2] -> hồi [3] (quạt); kỹ năng Nọc Độc = ngóc đầu, há miệng [0,1] -> PHUN nọc xanh-tím [2] -> hồi [3], đứng tại chỗ, dải dài, VFX nọc ở ĐẦU XA dải (vfxCuoi).
+    slimecat: { bac: 4, ten: 'Slime Cát Lốc', tenAnh: 'Sandstorm Slime', loai: 'xa', tinh: 'du', vung: 'sa-mac', cao: 56, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Gây suy yếu (DEBUFF làm mù)', danhPhu: 'Nhún đập toé cát kẻ địch gần chủ',
+      anh: 'assets/thu-game/sa-mac-luoi/slimecat/slimecat_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/slimecat/slimecat.json',
+      danh: { h: 'tron', r: 1.1, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Bão Cát Tí Hon', h: 'tronNguoi', r: 1.3, tam: 3.0, vfxTam: true, vfxK: 1.4, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 16,
+        moTa: 'HOANG: lốc cát hút nhẹ chỗ người đứng, 80% sát thương + làm mù (giảm 25% chính xác) 5s', tiLe: 0.8, hieu: { hutNhe: true, lamMu: 0.25, giay: 5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: lốc cát dưới chân kẻ địch gần chủ, 70% sát thương + làm mù (giảm 25% chính xác) 5s', tiLe: 0.7, hieu: { hutNhe: true, lamMu: 0.25, giay: 5 } } } },
+    ranhomang: { bac: 4, ten: 'Rắn Hổ Mang Cát', tenAnh: 'Dune Cobra', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 64, bong: 1.1, nChay: 4, buoc: 0.135,
+      vai: 'Sát thủ phun nọc (sát thương chuẩn)', danhPhu: 'Cắn kẻ địch gần chủ, phun nọc từ sườn chủ',
+      anh: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang.json',
+      danh: { h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Nọc Độc Xuyên Tâm', h: 'dai', len: 3.0, w: 0.5, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 16,
+        moTa: 'HOANG: phun nọc độc theo dải, 85% sát thương chuẩn (bỏ qua giáp)', tiLe: 0.85, hieu: { chuan: true },
+        cung: { muc: 'dich', moTa: 'CƯNG: phun nọc kẻ địch gần chủ, 80% sát thương chuẩn', tiLe: 0.8, hieu: { chuan: true } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
