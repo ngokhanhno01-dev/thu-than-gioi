@@ -356,6 +356,40 @@
       danh2: { h: 'quat', r: 1.3, g: 120, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Lốc Xoáy Hủy Diệt', h: 'tron', r: 2.0, vfxTam: true, vfxK: 1.6, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 11, cdThat: 28,
         moTa: 'Lốc cát hút địch vào tâm rồi nổ đẩy văng: 150% sát thương chuẩn + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 1.5, hieu: { hutVao: true, dayLui: true, chuan: true, nong: 0.03, giay: 6 } } },
+    // NÚI TUYẾT - 1b lượt 1 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 5. Cỡ `cao` TẠM (hn: sói 162, voi 190, tuần lộc 180, slime 160 px). Mỗi hàng ảnh 4 khung.
+    // Động tác (nhìn từng khung): SÓI TUYẾT - đánh thường = gầm gừ [0] -> VỒ CẮN lao ngắn (vệt trăng băng) [1,2] -> hồi [3]; kỹ năng Tiếng Tru = ngồi ngửa đầu [0,1] -> HÚ, sóng băng quanh thân [2] -> hồi [3] (tự buff, không vùng đỏ).
+    //   VOI MA MÚT - đánh thường = cúi đầu [0] -> HẤT NGÀ vung vòi (vệt trắng) [1,2] -> hồi [3] (quạt rộng); kỹ năng Kỷ Băng Hà = nhấc chân [0,1] -> DẪM đất nứt, gai băng trồi [2] -> hồi [3] (vòng quanh thân, VFX gai băng ở thân).
+    //   TUẦN LỘC - đánh thường = cúi đầu [0] -> HÚC sừng lao ngắn, băng toé [1,2] -> hồi [3]; kỹ năng Đá Hậu = lấy đà [0] -> BẬT lên ĐÁ HẬU (vệt cung) [1,2] -> hạ xuống [3] (quạt hẹp dài, VFX gai pha lê ở thân).
+    //   SLIME PHA LÊ - đánh thường = nén (báo !) [0,1] -> ĐẬP gai băng toé quanh thân [2] -> hồi [3] (vòng quanh thân); kỹ năng Mũi Tên Băng = nén [0,1] -> BẮN mũi tên băng [2] -> hồi [3] (đứng tại chỗ, dải dài, VFX mũi tên ở ĐẦU XA dải).
+    // vfxThuong: nền Núi Tuyết trắng nên VFX cộng sáng (`lighter`) sẽ chìm mất, vẽ đè bình thường.
+    soituyet: { bac: 5, ten: 'Sói Tuyết Bờm Băng', tenAnh: 'Frostmane Direwolf', loai: 'gan', tinh: 'du', vung: 'nui-tuyet', cao: 80, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Sát thủ đầu đàn (BUFF tốc đánh + tốc chạy)', danhPhu: 'Vồ cắn kẻ địch gần chủ, hú buff cho chủ',
+      anh: 'assets/thu-game/nui-tuyet-luoi/soituyet/soituyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/soituyet/soituyet.json',
+      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Tiếng Tru Đầu Đàn', h: null, cd: 8, cdThat: 15,
+        moTa: 'HOANG: hú, sóng băng quanh thân, TỰ BUFF +25% sát thương, +25% tốc đánh, +25% tốc chạy trong 6s (đủ 2 con cùng đàn quanh: 30% trong 8s)', tiLe: 0, hieu: { tangST: 0.25, tangTocDanh: 0.25, tangToc: 0.25, giay: 6, len: 'banThan', dongDoi: { so: 2, tang: 0.3, giay: 8 } },
+        cung: { muc: 'chu', moTa: 'CƯNG: hú BUFF NGƯỜI CHƠI +25% tốc đánh và +25% tốc chạy trong 6s', tiLe: 0, hieu: { tangTocDanh: 0.25, tangToc: 0.25, giay: 6, len: 'chu' } } } },
+    voimamut: { bac: 5, ten: 'Voi Ma Mút Cổ Đại', tenAnh: 'Ancient Woolly Mammoth', loai: 'gan', tinh: 'hien', vung: 'nui-tuyet', cao: 128, bong: 1.3, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Trụ cột đóng băng (AOE đóng băng)', danhPhu: 'Hất ngà kẻ địch áp sát chủ, dẫm đất đóng băng cả nhóm',
+      anh: 'assets/thu-game/nui-tuyet-luoi/voimamut/voimamut_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/voimamut/voimamut.json',
+      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Kỷ Băng Hà', h: 'tron', r: 1.3, vfxK: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 15,
+        moTa: 'HOANG: dẫm đất, gai băng trồi quanh thân: 110% sát thương + đóng băng 1,5s', tiLe: 1.1, hieu: { dongBang: 1.5 },
+        cung: { muc: 'dich', moTa: 'CƯNG: dẫm dưới chân kẻ địch gần chủ, 100% sát thương + đóng băng 1s', tiLe: 1.0, hieu: { dongBang: 1 } } } },
+    tuanloc: { bac: 5, ten: 'Tuần Lộc Sừng Pha Lê', tenAnh: 'Crystal Reindeer', loai: 'gan', tinh: 'hien', vung: 'nui-tuyet', cao: 104, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Đột kích khống chế (hất văng, choáng)', danhPhu: 'Húc kẻ địch gần chủ, đá hậu hất văng kẻ áp sát',
+      anh: 'assets/thu-game/nui-tuyet-luoi/tuanloc/tuanloc_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/tuanloc/tuanloc.json',
+      danh: { h: 'dai', len: 1.4, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Cú Đá Hậu Pha Lê', h: 'quat', r: 1.3, g: 70, vfxK: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 13,
+        moTa: 'HOANG: bật lên đá hậu hình quạt: 120% sát thương + hất văng; va vật cản choáng 2s', tiLe: 1.2, hieu: { hatVang: true, choangVaCan: 2 },
+        cung: { muc: 'dich', moTa: 'CƯNG: đá kẻ địch gần chủ, 110% sát thương + hất văng; va vật cản choáng 1s', tiLe: 1.1, hieu: { hatVang: true, choangVaCan: 1 } } } },
+    slimephale: { bac: 5, ten: 'Slime Pha Lê Băng', tenAnh: 'Ice Crystal Slime', loai: 'xa', tinh: 'du', vung: 'nui-tuyet', cao: 56, bong: 1.1, nChay: 4, buoc: 0.135, vfxThuong: true,
+      vai: 'Xạ thủ gây suy yếu (DEBUFF Lạnh)', danhPhu: 'Đập gai băng kẻ địch gần chủ, bắn mũi tên băng từ sau lưng chủ',
+      anh: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale.json',
+      danh: { h: 'tron', r: 1.1, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 12,
+        moTa: 'HOANG: bắn mũi tên băng theo dải, 110% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { lanh: 0.25, giay: 6 },
+        cung: { muc: 'dich', moTa: 'CƯNG: bắn kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6 } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -382,7 +416,7 @@
   function vungCua(x, y) {           // vùng theo bán kính từ tâm map (ô). Đồng Cỏ (r <= 89, tính cả quảng trường để gọi thử được) + Rừng Rậm (r 89-124); vùng khác thêm ở các bước vùng
     const g = G(); if (!g) return 'dong-co';
     const r = Math.hypot((x - g.mid) / g.TILE, (y - g.mid) / g.TILE);
-    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : r <= 194 ? 'sa-mac' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
+    return r <= 89 ? 'dong-co' : r <= 124 ? 'rung-ram' : r <= 159 ? 'dam-lay' : r <= 194 ? 'sa-mac' : r <= 229 ? 'nui-tuyet' : null;   // Rừng Rậm: r 89-124, Đầm Lầy: r 124-159 (1b: gọi thử bằng nút Gọi thú)
   }
 
   function rnd(a, b) { return a + Math.random() * (b - a); }

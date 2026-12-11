@@ -124,13 +124,13 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 * Số lượng trên map: 21 đàn (3 đàn x 7 loài) = 84 - 105 con thú thường | 4 Boss.
 * Danh sách 7 loài thú gốc (Rớt trứng):
 1. [CÔNG TẦM GẦN] Sói Tuyết Bờm Băng (Frostmane Direwolf) [3 đàn]
-   - Kỹ năng BUFF - Tiếng Tru Đầu Đàn: Solo tăng 15% công, tốc đánh, tốc chạy, xuyên giáp trong 6s; nếu có từ 2 đồng minh trở lên xung quanh tăng 30% toàn bộ chỉ số trên trong 10s. CD: 30s.
+   - Kỹ năng BUFF - Tiếng Tru Đầu Đàn (bậc 5, đã duyệt 11/12/2026): HOANG tự +25% sát thương, tốc đánh, tốc chạy 6s (đủ 2 con cùng đàn quanh: 30% 8s); CƯNG buff chủ +25% tốc đánh + tốc chạy 6s. CD: 15s.
 2. [CÔNG TẦM GẦN] Voi Ma Mút Cổ Đại (Ancient Woolly Mammoth) [3 đàn]
-   - Kỹ năng AOE - Kỷ Băng Hà: Dậm mạnh làm nứt đất trồi gai băng xuyên mục tiêu, gây 120% sát thương và đóng băng 2.5s. CD: 30s.
+   - Kỹ năng AOE - Kỷ Băng Hà (bậc 5, đã duyệt 11/12/2026): HOANG dẫm đất, gai băng quanh thân, 110% + đóng băng 1,5s; CƯNG dẫm dưới chân địch gần chủ 100% + đóng băng 1s. CD: 15s.
 3. [CÔNG TẦM GẦN] Tuần Lộc Sừng Pha Lê (Crystal Reindeer) [3 đàn]
-   - Kỹ năng ĐƠN - Cú Đá Hậu Pha Lê: Tung cú đá văng địch ra xa gây 140% sát thương; nếu va vào vật cản choáng 4s, không va vật cản choáng 2s. CD: 28s.
+   - Kỹ năng ĐƠN - Cú Đá Hậu Pha Lê (bậc 5, đã duyệt 11/12/2026): HOANG đá hậu hình quạt 120% + hất văng, va vật cản choáng 2s; CƯNG đá địch gần chủ 110%, choáng 1s. CD: 13s.
 4. [CÔNG TẦM XA] Slime Pha Lê Băng (Ice Crystal Slime) [3 đàn]
-   - Kỹ năng ĐƠN - Mũi Tên Băng Giá: Bắn mảnh băng gây 110% sát thương và áp đặt hiệu ứng Lạnh trong 5s. CD: 20s.
+   - Kỹ năng ĐƠN - Mũi Tên Băng Giá (bậc 5, đã duyệt 11/12/2026): HOANG bắn dải 110% + Lạnh 6s (giảm 25% tốc đánh + tốc chạy); CƯNG bắn địch gần chủ 100% + Lạnh. CD: 12s.
 5. [CÔNG TẦM XA] Cú Tuyết Cổ Đại (Ancient Frost Owl) [3 đàn]
    - Kỹ năng ĐƠN - Băng Vũ Liên Hoàn: Bay cao phóng 5 lông vũ băng (mỗi lần 30% sát thương) và gây hiệu ứng Lạnh trong 5s. CD: 22s.
 6. [CÔNG TẦM XA] Cáo Tuyết Chín Đuôi Nhỏ (Frost Kitsune) [3 đàn]
