@@ -60,7 +60,7 @@ Mỗi bước gồm **5 mục**, làm theo thứ tự, người dùng duyệt c�
 Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / sát thương / tốc độ / kỹ năng / nội tại KHÁC NHAU**.
 
 ### BƯỚC 2 - Khiên (0)
-Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): che quạt 120° phía trước, chặn trọn 1 đòn, hồi 5 s.
+**LUẬT ĐỠ MỚI (người dùng chốt 12/12/2026, thay luật quạt 120° cũ):** giơ khiên là đỡ MỌI HƯỚNG (không cần quay mặt); đỡ 1 đòn xong hồi 5 s, trong lúc hồi KHÔNG giơ được khiên. Mức giảm sát thương + hiệu ứng theo bậc: xem bảng "CHỈ SỐ KHIÊN" ở mục 📊 CHỈ SỐ cuối file. (d) CHƯA LÀM.
 **NGƯỜI DÙNG ĐỔI Ý 11/12/2026 (thay mọi ghi chú khiên cũ):**
 1. Khiên dùng được với **TẤT CẢ vũ khí**, chỉ là phụ trợ (không còn luật "chỉ Kiếm/Đao/Búa/Rìu").
 2. Khiên **bình thường ẨN**; chỉ hiện khi **Đỡ**, và lúc Đỡ **ẨN vũ khí, chỉ hiện khiên**. => không cần neo tay phụ ở dáng Đi / Đánh, không cần người dùng chấm ảnh lưới.
@@ -126,6 +126,14 @@ Mốc đo trong code hiện tại: người cao ~55-60 px thế giới; tay khô
 
 So nhịp (đòn/giây): Cung 2.2 > Kiếm 2.0 > Đao 1.8 > Tay không 1.7 > Rìu = Thương 1.25 > Boomerang ~1 > Búa 0.9 > Nỏ 0.77.
 Gợi ý thêm cho khác biệt (chưa chốt): vũ khí nặng (Rìu, Búa) lướt khi đánh chậm hơn (`ATK_MOVE` 0.8 -> 0.5), Nỏ/Cung đứng yên lúc bắn.
+
+## 📊 CHỈ SỐ KHIÊN (người dùng chốt 12/12/2026, chưa làm trong code; đặt vào bảng dữ liệu `vu-khi.js`)
+Giảm sát thương của đòn bị đỡ (đỡ 1 đòn rồi hồi 5 s, không giơ được lúc hồi):
+| Bậc | 1 Gỗ | 2 Đá | 3 Xương | 4 Đồng | 5 Bạc | 6 Vàng | 7 Kim cương | 8 Lục bảo | 9 Hắc diệm | 10 Dung nham | 11 Hư không |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Giảm | -10% | -20% | -30% | -40% | -50% | -60% | -70% | -80% | -90% | -100% | -100% |
+| Kèm | - | - | - | - | - | - | - | - | tăng thủ 30% trong 3 s sau khi đỡ xong | phản 30% sát thương | choáng mục tiêu 2 s |
+Còn hỏi người dùng: "phản 30%" tính trên sát thương gốc của đòn bị đỡ?; "choáng mục tiêu" = kẻ vừa đánh?; đòn tầm xa / đòn vùng xử lý sao?; hồi 5 s chung mọi bậc?
 
 ## 📊 CHỈ SỐ (người dùng sẽ nói khi tới bước, chỗ này để điền)
 Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), tầm, kỹ năng (tên, hồi chiêu, hiệu ứng), nội tại. Đặt thành bảng dữ liệu một chỗ (`vu-khi.js`), không rải trong code.
