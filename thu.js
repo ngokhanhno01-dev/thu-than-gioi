@@ -828,12 +828,18 @@
     const dp = dp2(b, g);
     if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;
     if (b.tre > 0) { b.tre -= dt; return 0; }
-    const kn = b.cdK <= 0 && dp <= tamDon(L, 'kn') + TAM_DU, d1 = dp <= tamDon(L, 'danh') + TAM_DU, d2 = !!L.danh2 && dp <= tamDon(L, 'danh2') + TAM_DU, danh = d1 || d2;
-    // Kỹ năng tầm NGẮN hơn đòn thường (vd Tinh Linh Tuyết: bão quanh thân 90px, bắn bóng 146px): kỹ năng sẵn sàng thì áp sát thêm tối đa 1,2s rồi mới đánh thường (sửa lỗi người dùng báo 11/12/2026: không bao giờ thấy dùng kỹ năng)
-    const ganKn = !kn && b.cdK <= 0 && L.kn.h && dp <= tamDon(L, 'kn') * 2.2 && (b.knT = (b.knT || 0) + dt) < 1.2;
-    if ((kn || danh) && !ganKn) {
+    const tam = k => dp <= tamDon(L, k) + TAM_DU;
+    // ĐÒN ĐỊNH DÙNG (sửa lỗi người dùng báo 11/12/2026: thú/boss chỉ đứng ở tầm của đòn XA NHẤT nên không bao giờ dùng đòn tầm ngắn hơn;
+    // vd Tinh Linh Tuyết không dùng bão tuyết, boss Mãng Xà / Cá Sấu / Hydra / Hỏa Long không dùng đòn thường, Rồng Băng không dùng đòn nặng, Nhân Sư không dùng kỹ năng).
+    // Mỗi lần chọn trước 1 đòn (`b.muc`): kỹ năng sẵn sàng thì ưu tiên kỹ năng, không thì boss xen kẽ đòn thường / đòn nặng; áp sát tới đúng tầm đòn đó.
+    // Áp sát quá 1,2s (`b.knT`) mà vẫn chưa tới tầm (người chạy lùi) thì đánh bằng đòn nào đang trong tầm.
+    if (b.cdK <= 0) b.muc = 'kn'; else if (!b.muc || b.muc === 'kn') b.muc = L.danh2 && (b.xen = !b.xen) ? 'danh2' : 'danh';   // boss: đòn thường và đòn nặng xen kẽ
+    const kn = b.cdK <= 0 && tam('kn'), d1 = tam('danh'), d2 = !!L.danh2 && tam('danh2');
+    let chon = tam(b.muc) ? b.muc : null;
+    if (!chon && (kn || d1 || d2) && (b.knT = (b.knT || 0) + dt) >= 1.2) chon = kn ? 'kn' : d1 && d2 ? (Math.random() < 0.5 ? 'danh' : 'danh2') : d2 ? 'danh2' : 'danh';
+    if (chon) {
       b.stk = 0;
-      if (TU_DANH && b.cdD <= 0) { b.knT = 0; batDau(b, kn ? 'kn' : d1 && d2 ? (Math.random() < 0.5 ? 'danh' : 'danh2') : d2 ? 'danh2' : 'danh'); }   // boss: 2 đòn thường, trong tầm cả hai thì chọn ngẫu nhiên
+      if (TU_DANH && b.cdD <= 0) { b.knT = 0; b.muc = null; batDau(b, chon); }
       return 0;
     }
     const m = di(b, g.pl.x, g.pl.y, g.speed * V_DUOI, dt);

@@ -548,3 +548,10 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - Rồng: cào chéo; vỗ cánh 8 lốc tuyết; hơi thở = pha lê 2 hàng + sương rồi MƯA BĂNG 8 vòng. Gấu: vuốt 4 vệt; đập đá/đống tuyết trồi; địa chấn 3 nhịp vòng LAN RỘNG dần. Yeti: đấm lao vệt tuyết; đập 2 tay ném đá; ném tảng PHA LÊ BAY cung -> nổ, sân băng 8s, rồi mảnh băng văng xuống 7 vòng. Phượng hoàng: cào lông băng; vỗ cánh 7 lông bay xòe; kén pha lê 12 cột rồi NỔ vòng rộng.
 - Kiểm: Playwright 26 đòn, không pageerror, hạt chạy. Đã soi ảnh phóng to voi/yeti/gấu. CHƯA đo FPS điện thoại.
 - **Sửa lỗi (người dùng báo 11/12/2026: Tinh Linh không bao giờ dùng kỹ năng):** tầm kỹ năng (bão quanh thân 90px) NGẮN hơn tầm đánh thường (146px) nên thú luôn đứng xa đánh thường. Hàm `duoi`: kỹ năng sẵn sàng mà chưa tới tầm thì áp sát thêm tối đa 1,2s (`b.knT`) rồi mới đánh thường. Cũng sửa luôn cho tuanloc, soixam, chuongchuong, slimedungnham, boss-mangxa, boss-casau. Đã test Playwright: trước sửa chỉ có `danh`, sau sửa có cả `kn`.
+
+## Rà soát cả 6 vùng: thú/boss không dùng đủ đòn (11/12/2026) - ĐÃ SỬA, ĐÃ ĐẨY, CHỜ DUYỆT
+- Cách rà: Playwright, mỗi con (51 con) gây hấn rồi đặt cách người 260px, người đứng yên, ghi lại các đòn được ra trong 14-26s.
+- **Trước khi sửa, thiếu:** boss Mãng Xà, Cá Sấu, Vua Nấm, Hydra, Bọ Hung, Hỏa Long KHÔNG BAO GIỜ dùng đòn thường (đòn nặng xa hơn nên đứng ở tầm đòn nặng); Rồng Băng không dùng đòn nặng; Nhân Sư không dùng đòn thường + kỹ năng; Tinh Linh Cổ Thụ không dùng kỹ năng. Thú thường: đã đủ (sau bản sửa Tinh Linh Tuyết).
+- **Nguyên nhân chung:** thú chỉ áp sát tới tầm đòn XA NHẤT rồi đứng đó đánh, đòn tầm ngắn hơn không bao giờ tới tầm.
+- **Sửa (`duoi` trong `thu.js`):** mỗi lần chọn TRƯỚC 1 đòn `b.muc` (kỹ năng sẵn sàng thì ưu tiên; boss xen kẽ đòn thường / đòn nặng bằng `b.xen`), áp sát tới đúng tầm đòn đó; quá 1,2s (`b.knT`) chưa tới thì đánh bằng đòn đang trong tầm.
+- **Sau khi sửa:** cả 51 con đều ra đủ đòn thường, đòn nặng (boss), kỹ năng. Không có pageerror.
