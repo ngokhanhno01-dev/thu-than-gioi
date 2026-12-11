@@ -549,7 +549,14 @@
     Promise.all([pMeta, pImg]).then(async ([meta]) => {
       if (im.decode) await im.decode().catch(() => {});       // giải mã ngoài luồng chính, vẽ lần đầu không giật
       s.meta = meta;
-      s.img = window.createImageBitmap ? await createImageBitmap(im) : im;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), can = L.cao / meta.hn * dpr * 0.7;   // tỉ lệ ảnh -> màn hình ở zoom ~0,7
+      const sc = (can >= 0.9 || /khongthunho/.test(location.search)) ? 1 : can >= 0.6 ? 0.75 : can >= 0.4 ? 0.5 : 0.25;                    // thu nhỏ sheet theo cỡ thật trên màn hình: ít bộ nhớ + nhẹ GPU hơn nhiều
+      let bm = null;
+      if (window.createImageBitmap) {
+        if (sc < 1) { const rw = Math.round(meta.w * sc), rh = Math.round(meta.h * sc); try { bm = await createImageBitmap(im, { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'high' }); } catch (e) { bm = null; } if (bm && Math.abs(bm.width - rw) > 1) { if (bm.close) bm.close(); bm = null; } }   // trình duyệt không hỗ trợ thu nhỏ thì dùng ảnh gốc
+        if (!bm) bm = await createImageBitmap(im);
+      }
+      s.img = bm || im; s.sc = bm && im.naturalWidth && bm.width < im.naturalWidth ? bm.width / im.naturalWidth : 1;   // hệ số thu nhỏ thật; meta giữ nguyên toạ độ ảnh gốc, khi vẽ nhân toạ độ nguồn với s.sc
       s.st = 2;
     }).catch(e => { s.st = -1; console.warn('thu: lỗi nạp ' + id, e); }).then(napXong);
   }
@@ -564,7 +571,7 @@
     const L = LOAI[id]; if (!L || sheets[id]) return;
     sheets[id] = { st: 0, img: null, meta: null }; hangNap.push(id); bomNap();
   }
-  const VUNG_THU_TU = ['dong-co', 'rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'], VUNG_NGOAI = [89, 124, 159, 194, 229, 264], NAP_GAN_RANH = 25;   // ô
+  const VUNG_THU_TU = ['dong-co', 'rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'], VUNG_NGOAI = [89, 124, 159, 194, 229, 264], NAP_GAN_RANH = 14;   // ô
   let napT = 0, napVung = '';
   function napTheoVung(dt) {         // mỗi ~0.5 s: tải trước vùng người đang đứng + vùng kề khi gần ranh; giải phóng vùng xa
     napT -= dt; if (napT > 0) return; napT = 0.5;
@@ -582,9 +589,9 @@
       for (const id in LOAI) { const L = LOAI[id], k = VUNG_THU_TU.indexOf(L.vung); if (k >= 0 && can.has(k)) xep.push([k === i ? 0 : 2, L.boss ? 1 : 0, id]); }
       xep.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
       xep.forEach(a => napTruoc(a[2]));
-      for (const id in sheets) {     // vùng xa >= 2 bậc: đóng ảnh (nạp lười lại khi cần)
+      for (const id in sheets) {     // vùng không còn cần (không phải vùng đang đứng / vùng kề sát ranh): đóng ảnh (nạp lười lại khi cần)
         const L = LOAI[id], k = L ? VUNG_THU_TU.indexOf(L.vung) : -1, sh = sheets[id];
-        if (k >= 0 && Math.abs(k - i) >= 2 && sh.st === 2) { delete sheets[id]; setTimeout(() => { if (sh.img && sh.img.close) sh.img.close(); }, 3000); }
+        if (k >= 0 && !can.has(k) && sh.st === 2) { delete sheets[id]; setTimeout(() => { if (sh.img && sh.img.close) sh.img.close(); }, 3000); }
       }
     }
   }
@@ -967,9 +974,9 @@
       if (u < 1) {
         ctx.fillStyle = 'rgba(220,40,30,' + (0.2 + 0.3 * u) + ')'; ctx.beginPath(); ctx.ellipse(o.x1, o.y1, CAY_R, CAY_R * 0.7, 0, 0, Math.PI * 2); ctx.fill();
         const x = o.x0 + (o.x1 - o.x0) * u, y = o.y0 + (o.y1 - 6 - o.y0) * u - 4 * 46 * u * (1 - u), r = 20;
-        ctx.drawImage(s.img, BONG_DOC[0], BONG_DOC[1], BONG_DOC[2], BONG_DOC[3], x - r / 2, y - r / 2, r, r);
+        ctx.drawImage(s.img, BONG_DOC[0] * s.sc, BONG_DOC[1] * s.sc, BONG_DOC[2] * s.sc, BONG_DOC[3] * s.sc, x - r / 2, y - r / 2, r, r);
       } else {
-        const m = 0.5; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], o.x1 - 150 * k * m, o.y1 - 235 * k * m, v[2] * k * m, v[3] * k * m);
+        const m = 0.5; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, o.x1 - 150 * k * m, o.y1 - 235 * k * m, v[2] * k * m, v[3] * k * m);
       }
     }
   }
@@ -1207,36 +1214,36 @@
     const veDap = () => {              // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú); độn thổ vẽ TRƯỚC thân để thân trồi lên đè trên vết nứt
       if (!(b.vfxDap && b.tl >= 0 && s.meta.rows.vfx)) return;
       const vr = s.meta.rows.vfx, v = vr[b.vfxDap[Math.min(b.vfxDap.length - 1, Math.floor(b.tl / VFX_DAP_S * b.vfxDap.length))]];
-      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && L.kn.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxModeD; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
+      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && L.kn.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxModeD; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
     };
     if (b.dong === 'ngam') veDap();
     ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     if (b.al < 1) ctx.globalAlpha = b.al;                          // B0.6: chết mờ dần / hồi sinh hiện dần
     ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
-    ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
+    ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
     if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = b.al * Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
-      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
-      ctx.drawImage(s.img, f[0], f[1], f[2], f[3], f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
     const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham && !L.kn.vfxHuong) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
-      if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
+      if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
     if (b.dong !== 'ngam') veDap();
     if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && L.kn.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
       const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
-      if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(L.kn.vfxK || 1, L.kn.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
+      if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(L.kn.vfxK || 1, L.kn.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
     }
     if (b.st === 'ra' && b.kind === 'kn' && L.kn.vfxHuong && s.meta.rows.vfx) {   // VFX xoay theo hướng đòn (lửa, cầu nham, sóng âm)
       const row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
       const d = (b.z.h === 'dai' ? b.z.len : b.z.R) * (L.kn.vfxHuong === 'bay' ? 0.15 + 0.85 * p : L.kn.vfxHuong), m = L.kn.vfxK || 1;
       ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * d, b.z.y + Math.sin(b.z.a) * d - L.cao * 0.4 - (L.bay || 0)); ctx.rotate(b.z.a);
       if (Math.cos(b.z.a) < 0) ctx.scale(1, -1);
-      ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m); ctx.restore();
+      ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m); ctx.restore();
     }
     if (b.dau > 0) veDau(b, ctx, L);
     if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
@@ -1244,7 +1251,7 @@
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) {
         ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * b.z.len, b.z.y + Math.sin(b.z.a) * b.z.len);
-        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k);
+        ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k);
         ctx.restore();
       }
     }
@@ -1254,14 +1261,14 @@
     const s = sheets[b.id]; if (!s || s.st !== 2 || b.cayT <= 0) return;
     const L = LOAI[b.id], ctx = G().ctx, k = L.cao / s.meta.hn, row = s.meta.rows.vfx;
     const v = row[Math.min(row.length - 1, Math.floor((L.kn.cayCon - b.cayT) / 0.35))];
-    ctx.save(); ctx.globalAlpha = Math.min(1, b.cayT / 0.8); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], b.cayX + v[4] * k, b.cayY + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, b.cayT / 0.8); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, b.cayX + v[4] * k, b.cayY + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
   }
 
   function veVet(b, o, i) {          // 1 cụm dung nham của vệt: hiện lần lượt theo chân lướt, cháy lập loè, mờ dần ở giây cuối
     const s = sheets[b.id]; if (!s || s.st !== 2 || b.vetT <= 0) return;
     const L = LOAI[b.id], tuoi = L.kn.vetNham - b.vetT; if (tuoi < KN_GIAY * 0.6 * i / VET_N) return;
     const ctx = G().ctx, k = L.cao / s.meta.hn * 0.75, row = s.meta.rows.vfx, v = row[(Math.floor(tuoi * 6) + i) % 3];
-    ctx.save(); ctx.globalAlpha = Math.min(1, b.vetT / 0.8); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], o.x + v[4] * k, o.y + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, b.vetT / 0.8); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, o.x + v[4] * k, o.y + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
   }
 
   // ---- TÊN + THANH MÁU TRÊN ĐẦU (người dùng yêu cầu 10/12/2026) ----
@@ -1276,13 +1283,23 @@
     if (b.boCuoc) return false;
     return b.gian || b.st === 'bao' || b.st === 'ra' || b.st === 'ket' || b.st === 'duoi';
   }
+  const tenAnh = {};                // tên vẽ SẴN thành ảnh (1 lần / loài): strokeText + fillText mỗi khung cho mỗi con rất nặng trên điện thoại
+  function anhTen(L) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), key = L.ten + '|' + L.tinh + '|' + dpr;
+    let a = tenAnh[key]; if (a) return a;
+    const fs = Math.round(TEN_PX * dpr), pad = Math.ceil(fs * 0.3), cv = document.createElement('canvas'), c2 = cv.getContext('2d');
+    c2.font = 'bold ' + fs + 'px sans-serif'; const w = Math.ceil(c2.measureText(L.ten).width);
+    cv.width = w + pad * 2; cv.height = Math.ceil(fs * 1.4) + pad * 2; const base = pad + Math.round(fs * 1.05);
+    c2.font = 'bold ' + fs + 'px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
+    c2.lineJoin = 'round'; c2.lineWidth = fs * 0.28; c2.strokeStyle = 'rgba(20,10,6,0.85)'; c2.fillStyle = TEN_MAU[L.tinh] || '#fff';
+    c2.strokeText(L.ten, cv.width / 2, base); c2.fillText(L.ten, cv.width / 2, base);
+    return tenAnh[key] = { cv, base, dpr };
+  }
   function veTen(b, ctx, L) {
-    const c = cuTen(b, L);
-    ctx.save(); ctx.globalAlpha = b.al;
-    ctx.font = 'bold ' + c.fs + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.lineJoin = 'round'; ctx.lineWidth = c.fs * 0.28; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = TEN_MAU[L.tinh] || '#fff';
-    ctx.strokeText(L.ten, b.x, c.y); ctx.fillText(L.ten, b.x, c.y);
-    ctx.restore();
+    const c = cuTen(b, L), a = anhTen(L), z = (G().cam && G().cam.zoom) || 1, k = 1 / (a.dpr * z);
+    const ga = ctx.globalAlpha; ctx.globalAlpha = ga * b.al;
+    ctx.drawImage(a.cv, b.x - a.cv.width * k / 2, c.y - a.base * k, a.cv.width * k, a.cv.height * k);
+    ctx.globalAlpha = ga;
   }
   function veMau(b, ctx, L) {          // thanh máu nằm TRÊN tên; đang bị đánh thì mờ dần trong 0,5 s cuối, còn đang đánh nhau thì giữ rõ
     const c = cuTen(b, L), k = c.fs / TEN_PX, w = Math.max(34, L.cao * 0.6), h = 5 * k, x = b.x - w / 2, y = c.y - c.fs - 5 * k - h, p = Math.max(0, b.hp / b.hpMax);   // k = đổi px màn hình -> px thế giới
@@ -1318,7 +1335,7 @@
 
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
-    dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [] }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); } else if (t < 0) o.loi++; else o.pending++; } return o; },
+    dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
     LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
