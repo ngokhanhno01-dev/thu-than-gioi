@@ -61,15 +61,15 @@ Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / 
 
 ### BƯỚC 2 - Khiên (0)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): che quạt 120° phía trước, chặn trọn 1 đòn, hồi 5 s.
-Khác các loại còn lại: là **đồ tay phụ để đỡ**, không phải để chém.
-- (a) Gắn vào tay phụ (tay còn lại với vũ khí chính); lớp vẽ trước / sau thân theo dáng; mặt khiên nhìn thẳng nên cần góc nghiêng theo tay (xin người dùng nếu cần ảnh nghiêng).
-- (b) Tư thế: giữ khiên (nút Đỡ có sẵn trong game: nối với dáng Đỡ), đập khiên (nếu có).
-- (c) Vệt: vệt đập khiên / sóng chặn (chờ ảnh người dùng).
-- (d) Phạm vi + tốc độ: góc che phía trước, thời gian giơ khiên, thời gian đỡ hoàn hảo (parry), giảm sát thương, đẩy lùi.
-- (e) Kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
-- **NGƯỜI DÙNG ĐÃ CHỐT 11/12/2026:** khiên chỉ đi kèm **Kiếm, Đao, Búa, Rìu** (cầm một tay). **Thương là hai tay, Cung / Nỏ tầm xa: KHÔNG cầm khiên.** (Boomerang: chưa nói, hỏi lại khi tới bước Boomerang.)
-- **Tay khiên = tay NGƯỢC với tay cầm vũ khí** (tay người dùng đã chấm ở bước 1 là tay cầm vũ khí). Cần chấm thêm điểm neo tay khiên + góc nghiêng cho từng dáng, như bước 1: Claude xuất ảnh lưới (chấm đỏ = tay vũ khí), người dùng chấm tay còn lại.
-- Hướng khiên (người dùng chưa trả lời): tạm dùng ảnh nhìn thẳng, chỉ xoay theo góc tay, không bóp méo. Muốn ảnh nghiêng thì người dùng nói.
+**NGƯỜI DÙNG ĐỔI Ý 11/12/2026 (thay mọi ghi chú khiên cũ):**
+1. Khiên dùng được với **TẤT CẢ vũ khí**, chỉ là phụ trợ (không còn luật "chỉ Kiếm/Đao/Búa/Rìu").
+2. Khiên **bình thường ẨN**; chỉ hiện khi **Đỡ**, và lúc Đỡ **ẨN vũ khí, chỉ hiện khiên**. => không cần neo tay phụ ở dáng Đi / Đánh, không cần người dùng chấm ảnh lưới.
+- (a) ĐÃ LÀM, chờ duyệt: `rig.setKhien(bac)` + `veKhien` trong `nhanvat.js`. Tâm mặt khiên đặt ở bàn tay cầm vũ khí (`KHOP.vkCam`), đứng thẳng, vẽ SAU thân, ảnh nhìn thẳng (không bóp méo). Điểm cầm `cam [0.5, 0.5]`, cao 20 hạt (`vu-khi.js`, sửa ở `CAM` trong `tools/vk_cat_anh.py`), mỗi bậc đúng cỡ thật. Chỉnh lệch: `KHOP.khienDx / khienDy`; chỉnh to nhỏ: `dai`. `game.js` tạm `rig.setKhien(1)` để duyệt. Có giáp (tay rời): khiên vẽ sau cùng nên che luôn tay.
+- (b) Tư thế: dùng nguyên dáng Đỡ có sẵn (`aL -75, aR 75`); nếu khiên nhìn lệch tay thì báo để chỉnh.
+- (c) Vệt: vệt đập khiên / sóng chặn (chờ ảnh người dùng, chưa làm).
+- (d) Phạm vi + tốc độ: góc che, thời gian giơ, đỡ hoàn hảo (parry), giảm sát thương, đẩy lùi (chưa làm; luật trong bảng 🎯).
+- (e) Kỹ năng (chờ ảnh), (f) nội tại + chỉ số: chưa làm.
+- Còn hỏi người dùng: cách trang bị / đổi khiên (nút nào) làm ở bước sau.
 
 ### BƯỚC 3 - Kiếm (1)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
@@ -138,7 +138,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 |---|---|---|
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
 | 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
-| 2 | Khiên | **ĐANG LÀM 11/12/2026**: đã chốt loại đi kèm + tay phụ (xem mục BƯỚC 2). Đã xuất ảnh lưới Đi (dáng 0,1,2,4,5) + Đánh (dáng 6-13) để người dùng chấm tay khiên. **CHỜ người dùng chấm neo** rồi mới gắn vào game. Chưa sửa code. |
+| 2 | Khiên | **(a) ĐÃ LÀM 11/12/2026, chờ duyệt trong game (chưa test trình duyệt)**: khiên chỉ hiện lúc Đỡ + ẩn vũ khí, dùng cho mọi vũ khí; gắn ở bàn tay, 11 bậc đúng cỡ. Còn (b)-(f). Chi tiết mục BƯỚC 2. |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
 | 5 | Rìu | chưa làm |

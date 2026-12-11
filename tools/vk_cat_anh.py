@@ -18,6 +18,7 @@ RA = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi')
 # dai = chiều cao khung khi vẽ lên nhân vật (hạt nhân vật). Ảnh đứng thẳng: hướng cán = đầu vũ khí chĩa LÊN.
 # None = chưa đo (làm ở bước của loại đó).
 CAM = {
+    'khien': {'cam': [0.5, 0.5], 'dai': 20},    # khiên: tâm mặt khiên tại bàn tay; code vẽ lại theo cỡ thật từng bậc (nhanvat.js veKhien)
     'kiem': {'cam': [0.5, 0.817], 'dai': 22},   # giữa chuôi (dưới chắn tay, trên núm)
 }
 

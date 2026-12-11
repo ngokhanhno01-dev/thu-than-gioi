@@ -44,6 +44,7 @@
     tayCamT: [-7, -7],                   // điểm bàn tay trái (cắm vũ khí)
     // VŨ KHÍ (BƯỚC 1 THEM-VU-KHI.md, người dùng chấm 11/12/2026 trên dáng Đứng, 2 hướng lấy chung):
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
+    khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
 
@@ -346,6 +347,17 @@
     const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
     veVuKhiTai(ctx, vk, c[0], c[1], Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
   }
+  // KHIÊN (BƯỚC 2): chỉ hiện lúc Đỡ, lúc đó ẩn vũ khí. Tâm mặt khiên đặt ở bàn tay cầm vũ khí, đứng thẳng, vẽ SAU thân (che tay)
+  function veKhien(ctx, kh, m) {
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
+    if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
+    const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
+    const s = tt.cam.dai / tt.h, gh = tt.goc[kh.bac - 1][1];            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
+    ctx.save(); ctx.translate(c[0] + KHOP.khienDx, c[1] + KHOP.khienDy);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
+    ctx.restore();
+  }
   // vẽ vũ khí có điểm cầm đặt tại (cx, cy) hạt, cán xoay rad
   function veVuKhiTai(ctx, vk, cx, cy, rad) {
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
@@ -366,8 +378,10 @@
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
       this.t = 0; this.mt = 0; this.mv = false; this.tam = new Tam(); this.socket = { x: 0, y: 0 };
       this.vk = null;                                                    // vũ khí đang cầm { loai, bac }
+      this.kh = null;                                                    // khiên { bac }: chỉ hiện lúc Đỡ
     }
     setVuKhi(loai, bac) { this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac); }
+    setKhien(bac) { this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
     equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ, 'choang' = áo choàng
@@ -454,7 +468,8 @@
         veChoang(ctx, this.eq.choang, 14);
         ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       }
-      if (this.vk && !ve.sit) {                                          // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
+      const khDo = !!this.kh && act === 'guard' && !this.roll && !ve.sit;   // Đỡ có khiên: chỉ hiện khiên, ẩn vũ khí
+      if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         veVuKhi(ctx, this.vk, matTay(than, p, true));
         ctx.restore(); ctx.imageSmoothingEnabled = false;
@@ -483,6 +498,11 @@
         if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);
       }
       ctx.restore();
+      if (khDo) {                                                        // khiên vẽ sau cùng: che tay + giáp, đi theo tay
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        veKhien(ctx, this.kh, matTay(than, p, true));
+        ctx.restore();
+      }
       const cam = diem(matTay(than, p, true), KHOP.tayCamT[0] - TAY_T.x, KHOP.tayCamT[1] - TAY_T.y);                  // ổ cắm vũ khí ở bàn tay trước (toạ độ thế giới)
       this.socket.x = x + (f > 0 ? -cam[0] : cam[0]) * hat; this.socket.y = y + cam[1] * hat;
     }
