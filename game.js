@@ -79,47 +79,43 @@
   // Đường ra khỏi 4 cổng uốn lượn dần khi đi xa tường (gần cổng vẫn thẳng); d = khoảng cách dọc trục
   const roadOff = (d, seed) => { const t = Math.min(1, Math.max(0, (d - HALF - 6) / 14)); return (vnoise(d * 0.06 + seed * 17, seed * 5) - 0.5) * 18 * t * t * (3 - 2 * t); };
   const roadDist = (tx, ty) => Math.min(gateDist(tx, ty), Math.abs(ty) > HALF ? Math.abs(tx - roadOff(Math.abs(ty), 1)) : 1e9, Math.abs(tx) > HALF ? Math.abs(ty - roadOff(Math.abs(tx), 2)) : 1e9);
-  // ===== CỔNG DỊCH CHUYỂN (11/12/2026) =====
-  // Mỗi chỗ 4 đường cắt sông: 1 cổng mỗi bên bờ (side 0 = bờ trong, 1 = bờ ngoài); hình cổng theo vùng NGOÀI con sông (kind = j + 1). Bậc thang trong ảnh quay xuống (nam) nên:
-  // đường Đông/Tây: cổng nằm BẮC đường, mặt bậc thang sát đường; đường Bắc/Nam: cổng lệch ĐÔNG đường GATE_LAT ô + lối đất ngang dẫn tới mốc trước bậc thang (fx, fy).
-  // Mọi số đo là ô, đo theo bờ thật (SHORE) tại chỗ đường cắt qua. gateDist() cho vật rải tránh + nền vẽ như đường.
-  const GATE_ROADS = [0, 1, 2, 3], GATE_RIVERS = [0, 1, 2, 3, 4];     // đường đang đặt cổng: 0 Đông, 1 Nam, 2 Tây, 3 Bắc (cả 4 hướng từ 11/12/2026; bước thử chỉ có Đông)
-  const GATE_PAVE = [STONE, FMOSS, FMOSS, DROCK, NICE, LROCK];   // nền lát quanh cổng + lối vào theo vùng: đồng cỏ, rừng, đầm lầy, sa mạc, núi tuyết (băng), núi lửa
-  const GATE_HW = 2.15, GATE_DEP = 2.5, GATE_FR = 3.5, GATE_LAT = 5.6, GATE_FRONT = 1.7;   // nửa rộng nền, độ sâu nền (phía bắc chân), đất trước bậc thang tối thiểu, lệch ngang, mốc xuất hiện trước bậc thang
+  // ===== BỆ DỊCH CHUYỂN (11/12/2026, thay cổng vòm) =====
+  // Mỗi chỗ 4 đường cắt sông: 1 bệ mỗi bên bờ (side 0 = bờ trong, 1 = bờ ngoài), tâm bệ NẰM TRÊN đường nên người đi dọc đường vào thẳng 1 cầu thang. Bệ kiểu tế đàn (bệ tròn + 4 cầu thang
+  // chữ thập), đi lên từ hướng nào cũng được. Hình bệ theo vùng NGOÀI con sông (kind = j + 1), dùng cả 2 chiều. Đứng vào vòng tròn giữa thì dịch sang bệ đối diện, xuất hiện trên cầu thang quay ra xa sông.
+  // Mọi số đo là ô, đo theo bờ thật (SHORE). gateDist() cho vật rải tránh + nền lát quanh bệ.
+  const GATE_ROADS = [0, 1, 2, 3], GATE_RIVERS = [0, 1, 2, 3, 4];     // 0 Đông, 1 Nam, 2 Tây, 3 Bắc
+  const GATE_PAVE = [STONE, FMOSS, FMOSS, DROCK, NICE, LROCK];   // nền lát quanh bệ theo vùng: đồng cỏ, rừng, đầm lầy, sa mạc, núi tuyết (băng), núi lửa
+  const PAD_SC = 0.5, PAD_SZ = [[500, 430], [486, 429], [494, 429], [501, 431], [486, 431]], PAD_CV = 0.47;   // tỉ lệ vẽ, cỡ ảnh bệ (be-<vung>.png), tâm vòng tròn nằm ở v = 0,47 của ảnh
   const roadPt = (k, a) => k === 0 ? [a, roadOff(a, 2)] : k === 1 ? [roadOff(a, 1), a] : k === 2 ? [-a, roadOff(a, 2)] : [roadOff(a, 1), -a];
   const riverAxis = (j, k, w) => { for (let a = 50; a < 300; a += 0.05) { const p = roadPt(k, a); if (Math.hypot(p[0], p[1]) >= SHORE[j](p[0], p[1]) + w) return a; } return 0; };
+  const padRx = j => 0.5 * PAD_SZ[j][0] * PAD_SC / 64, padRy = j => 0.5 * PAD_SZ[j][1] * PAD_SC / 64;   // nửa rộng / nửa cao của bệ (ô)
   const GATES = (() => {
     const out = [];
     for (const j of GATE_RIVERS) for (const k of GATE_ROADS) {
-      const ain = riverAxis(j, k, 0), aout = riverAxis(j, k, RIVER_W), pair = [];
+      const ain = riverAxis(j, k, 0), aout = riverAxis(j, k, RIVER_W), horiz = k === 0 || k === 2, half = horiz ? padRx(j) : padRy(j), pair = [];
+      const okSide = (side, a) => {                                     // cả 12 điểm quanh bệ phải nằm trọn trên bờ của mình (không đè sông)
+        const c = roadPt(k, a), rx = padRx(j) * 0.95, ry = padRy(j) * 0.95;
+        for (let q = 0; q < 12; q++) {
+          const x = c[0] + Math.cos(q * Math.PI / 6) * rx, y = c[1] + Math.sin(q * Math.PI / 6) * ry, d = Math.hypot(x, y), sr = SHORE[j](x, y);
+          if (side ? d < sr + RIVER_W + 1.1 : d > sr - 1.1) return false;
+        } return true;
+      };
       for (const side of [0, 1]) {
-        let gx, gy;
-        if (k === 0 || k === 2) {                                   // đường ngang: cổng bắc đường
-          const a = side ? aout + 0.7 + 1 + GATE_HW : ain - 0.7 - 1 - GATE_HW;
-          gx = (k === 0 ? 1 : -1) * a; gy = roadPt(k, a)[1] - 2.6;
-        } else {                                                    // đường dọc: f = |y| của chân (mép trước bậc thang)
-          const f = k === 3 ? (side ? aout + 0.7 + GATE_FR + 0.5 : ain - 0.7 - 1 - GATE_DEP)       // bắc: nền hướng ra ngoài (lên bắc)
-                            : (side ? aout + 0.7 + 1 + GATE_DEP : ain - 0.7 - GATE_FR - 0.5);       // nam: nền hướng vào trong, bậc thang quay ra phía sông
-          gx = roadPt(k, f)[0] + GATE_LAT; gy = (k === 1 ? 1 : -1) * f;
-        }
-        pair.push({ j, k, side, gx, gy, kind: j + 1 });
+        let a = side ? aout + 1.2 + half : ain - 1.2 - half;
+        for (let n = 0; n < 80 && !okSide(side, a); n++) a += side ? 0.1 : -0.1;
+        const c = roadPt(k, a), outS = (k === 0 || k === 1) ? 1 : -1, dirA = side ? outS : -outS;   // dirA: chiều trên trục đường đi RA XA sông (ngoài: ra ngoài, trong: vào trong)
+        pair.push({ j, k, side, gx: c[0], gy: c[1], kind: j + 1, ax: horiz ? dirA : 0, ay: horiz ? 0 : dirA, boost: 0 });
       }
-      pair[0].to = pair[1]; pair[1].to = pair[0];
-      for (const g of pair) {                                       // lối đất từ tim đường tới mốc trước bậc thang
-        g.fx = g.gx; g.fy = g.gy + GATE_FRONT;
-        const rp = (k === 0 || k === 2) ? [g.fx, roadPt(k, Math.abs(g.fx))[1]] : [roadPt(k, Math.abs(g.fy))[0], g.fy];
-        g.spur = [rp[0], rp[1], g.fx, g.fy]; out.push(g);
-      }
+      pair[0].to = pair[1]; pair[1].to = pair[0]; for (const g of pair) out.push(g);
     }
     return out;
   })();
-  function gateDist(tx, ty) {
+  function gateDist(tx, ty) {                                   // khoảng cách (ô) tới mép bệ gần nhất; âm = trong bệ
     let best = 1e9;
     for (const g of GATES) {
-      if (Math.abs(tx - g.gx) > 14 || Math.abs(ty - g.gy) > 14) continue;
-      best = Math.min(best, Math.hypot((tx - g.gx) * 0.75, ty - (g.gy - 1.1)) - 1.4);
-      const [x0, y0, x1, y1] = g.spur, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((tx - x0) * dx + (ty - y0) * dy) / L2));
-      best = Math.min(best, Math.hypot(tx - x0 - u * dx, ty - y0 - u * dy));
+      if (Math.abs(tx - g.gx) > 8 || Math.abs(ty - g.gy) > 8) continue;
+      const rx = padRx(g.j) * 1.05, ry = padRy(g.j) * 1.05;
+      best = Math.min(best, (Math.hypot((tx - g.gx) / rx, (ty - g.gy) / ry) - 1) * ry);
     }
     return best;
   }
@@ -381,7 +377,7 @@
           } else if (dd > sr) t = WATER;                                                 // dải sông ranh giới; bến cạn bằng đá rêu ở chỗ đường cắt qua
           else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                                                   // bờ đất phía đồng cỏ                            // biển ngoài đồng cỏ + bờ đất
           { const gd = gateDist(dx, dy);                                                                       // NỀN LÁT quanh cổng + ĐƯỜNG MÒN lát đá dẫn từ đường tới trước bậc thang (cổng không lơ lửng, người chơi thấy lối vào)
-            if (gd <= 1.4 && t !== WATER) { let ri = 0; for (let q = 0; q < 5; q++) if (dd > SHORE[q](dx, dy) + RIVER_W) ri = q + 1; t = GATE_PAVE[ri]; } }
+            if (gd <= 0.5 && t !== WATER) { let ri = 0; for (let q = 0; q < 5; q++) if (dd > SHORE[q](dx, dy) + RIVER_W) ri = q + 1; t = GATE_PAVE[ri]; } }
         }
         map[r * V + c] = t;
       }
@@ -1886,37 +1882,46 @@
       }
     }
   }
-  // ===== CỔNG: toạ độ px, mặt nạ va chạm, dịch chuyển (11/12/2026) =====
-  // Làm như tế đàn: mặt nạ phủ kín (thân + hai bên nền), CHỈ chừa hành lang bậc thang u 0,32..0,68 (u, v = toạ độ 0..1 trong ảnh cổng) dẫn tới vòng xoáy (mốc kích hoạt u 0,5 / v 0,67). Vẽ theo dải ngang 12 px.
-  const GATE_SC = 0.60, GATE_SZ = [[463, 439], [444, 436], [443, 439], [468, 446], [479, 434]], GATE_TEN = ['rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'];
-  const GATE_U0 = 0.32, GATE_U1 = 0.68, GATE_VT = 0.67, GATE_COL = ['70,230,70', '170,230,40', '255,190,40', '90,170,255', '255,110,30'];
-  for (const g of GATES) { const [w, h] = GATE_SZ[g.kind - 1]; g.w = w * GATE_SC; g.h = h * GATE_SC; g.x = mid + g.gx * TILE; g.y = mid + g.gy * TILE; g.tx = g.x; g.ty = g.y - (1 - GATE_VT) * g.h; g.px = mid + g.fx * TILE; g.py = mid + g.fy * TILE; }
+  // ===== BỆ DỊCH CHUYỂN: toạ độ px, va chạm, dịch chuyển (11/12/2026) =====
+  // Va chạm: chặn vành đá / bụi cây ở 4 góc quanh bệ (hình elip ngoài), CHỪA vòng tròn giữa + 4 cầu thang (đi vào từ hướng nào cũng được). Bệ vẽ như nền (z cực thấp) nên nhân vật luôn đứng trên bệ.
+  const GATE_COL = ['70,230,70', '170,230,40', '255,190,40', '90,170,255', '255,110,30'], GATE_TEN = ['rung-ram', 'dam-lay', 'sa-mac', 'nui-tuyet', 'nui-lua'];
+  const TIA_SC = 0.44, TIA_ANCH = 0.86;                         // tia sáng: tỉ lệ vẽ, vị trí (v) của vòng chân tia trong ảnh tia-<vung>.png
+  for (const g of GATES) {
+    const [w, h] = PAD_SZ[g.j]; g.w = w * PAD_SC; g.h = h * PAD_SC; g.x = mid + g.gx * TILE; g.y = mid + g.gy * TILE;     // (x, y) = tâm vòng tròn giữa bệ
+    g.tx = g.x; g.ty = g.y; g.rx = 0.15 * g.w; g.ry = 0.11 * g.h;                                                         // vùng kích hoạt (elip quanh tâm)
+    const dist = g.ax ? 0.33 * g.w : 0.31 * g.h; g.px = g.x + g.ax * dist; g.py = g.y + g.ay * dist;                   // chỗ xuất hiện: trên cầu thang quay ra xa sông
+  }
+  const PAD_ARM = 0.11;                                           // nửa bề rộng cầu thang (so với bề ngang / cao ảnh)
   function gateBlocked(x, y) {
     for (const g of GATES) {
       const dx = x - g.x, dy = y - g.y;
-      if (dx < -g.w * 0.62 || dx > g.w * 0.62 || dy > PL_R + 4 || dy < -g.h) continue;
-      const u = dx / g.w + 0.5, v = (dy + g.h) / g.h, pu = PL_R / g.w, pv = PL_R / g.h;
-      if (u > 0.06 - pu && u < 0.94 + pu && v > 0.40 - pv && v < 0.60 + pv) return true;                    // thân: cột + vòm
-      if (v >= 0.60 - pv && v < 1.0 + pv && ((u > 0.02 - pu && u < GATE_U0 + pu) || (u > GATE_U1 - pu && u < 0.98 + pu))) return true;   // hai bên nền (chừa hành lang bậc thang)
+      if (Math.abs(dx) > g.w * 0.5 || Math.abs(dy) > g.h * 0.5) continue;
+      const u = dx / g.w, v = dy / g.h;                         // lệch so với tâm vòng tròn, tính theo bề ngang / cao ảnh
+      if (((u / 0.47) ** 2 + (v / 0.42) ** 2) > 1) continue;    // ngoài elip vành đá: không chặn
+      if (((u / 0.31) ** 2 + (v / 0.25) ** 2) <= 1) continue;   // vòng tròn giữa (kể cả vành): đi được
+      const pu = PL_R / g.w, pv = PL_R / g.h;
+      if (Math.abs(u) <= PAD_ARM + pu * 0.5 || Math.abs(v) <= PAD_ARM * 0.82 + pv * 0.5) continue;   // 4 cầu thang
+      return true;                                              // 4 góc chéo: vành đá, bụi cây, đá
     }
     return false;
   }
   const tele = { on: false, t: 0, g: null, cd: 0 }, TELE_OUT = 0.28, TELE_IN = 0.34;
-  function updateGates(dt) {                                  // đi vào vòng xoáy: mờ -> sang cổng đối diện (xuất hiện TRƯỚC bậc thang) -> sáng dần; thú đang đuổi bỏ cuộc
+  function updateGates(dt) {                                  // đứng vào vòng tròn giữa: tia sáng vút lên + loá -> sang bệ đối diện (xuất hiện trên cầu thang) -> sáng dần; thú đang đuổi bỏ cuộc
     tele.cd = Math.max(0, tele.cd - dt);
+    for (const g of GATES) if (g.boost > 0) g.boost = Math.max(0, g.boost - dt * 1.2);
     if (tele.on) {
-      const prev = tele.t; tele.t += dt;
+      const prev = tele.t; tele.t += dt; tele.g.boost = 1;
       if (prev < TELE_OUT && tele.t >= TELE_OUT) {
-        const d = tele.g.to; pl.x = d.px; pl.y = d.py; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
+        const d = tele.g.to; pl.x = d.px; pl.y = d.py; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam(); d.boost = 1;
         if (window.THU && THU.boDuoi) THU.boDuoi(); spawnAura(pl.x, pl.y);
       }
       if (tele.t >= TELE_OUT + TELE_IN) { tele.on = false; tele.cd = 0.8; }
       return;
     }
     if (tele.cd > 0 || pl.act === 'death') return;
-    for (const g of GATES) { const dx = (pl.x - g.tx) / 18, dy = (pl.y - g.ty) / 14; if (dx * dx + dy * dy < 1) { tele.on = true; tele.t = 0; tele.g = g; break; } }
+    for (const g of GATES) { const dx = (pl.x - g.tx) / g.rx, dy = (pl.y - g.ty) / g.ry; if (dx * dx + dy * dy < 1) { tele.on = true; tele.t = 0; tele.g = g; g.boost = 1; break; } }
   }
-  function drawTele() {                                       // chuyển cảnh ngắn: loá màu cổng đích
+  function drawTele() {                                       // chuyển cảnh ngắn: loá màu vùng của bệ
     if (!tele.on) return;
     const p = tele.t < TELE_OUT ? tele.t / TELE_OUT : 1 - (tele.t - TELE_OUT) / TELE_IN, a = Math.max(0, Math.min(1, p)), c = GATE_COL[tele.g.kind - 1];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2176,6 +2181,13 @@
       const fl = e.fire ? 0.5 + 0.5 * Math.sin(t * 9 + e.ph * 17) * Math.sin(t * 5.3 + e.ph * 7) : 0.5 + 0.5 * Math.sin(t * 1.3 + e.ph * 6);
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.a * (0.55 + 0.45 * fl);
       ctx.drawImage(glowSpr, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
+    }
+    if (e.k === 'tele') {                                      // tia sáng vùng trên bệ dịch chuyển: lung linh nhẹ, sáng hơn khi người chơi lại gần, bùng lên khi dịch chuyển (ánh sáng cộng)
+      const g = e.g, near = Math.max(0, 1 - Math.hypot(pl.x - g.x, pl.y - g.y) / 520), fl = 0.5 + 0.5 * Math.sin(t * 2.3 + g.gx * 0.7 + g.gy * 0.3);
+      const a = Math.min(1, 0.34 + 0.10 * fl + 0.28 * near + 0.7 * g.boost), k = 1 + 0.10 * g.boost, tw = e.tw * k, th = e.th * k;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
+      ctx.drawImage(e.tia, g.x - tw / 2, g.y - th * TIA_ANCH, tw, th);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
     }
     if (e.k === 'icirc') {                                     // sàn bông tuyết tế đàn núi tuyết: quầng sáng xanh băng nhấp nháy + tia lấp lánh + hạt tuyết bay lên (ánh sáng cộng)
@@ -3585,7 +3597,7 @@
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
-               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/cong-' + n + '.png'))])
+               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png'))])
     .then(([nen, diem, v1, v2, npcImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
@@ -3635,13 +3647,11 @@
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
         } else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
       }
-      for (const g of GATES) {                                      // CỔNG: cắt DẢI NGANG 12 px như tế đàn (chống lún chân); dải chứa chân người vẫn vẽ TRƯỚC người, người đứng trong hành lang bậc thang hiện trước vòng xoáy
-        const img = gateImgs[g.kind - 1], W = img.width, H = img.height, sc = GATE_SC, top = g.y - H * sc;
-        objs.push({ img, sx: 0, sy: 0, sw: W, sh: 1, x: g.x, y: g.y, w: W * sc, h: 0, flip: !!g.side, shadow: 0.3, z: top - 9 });
-        for (let k = 0; k < H; k += 12) {
-          const s1 = Math.min(12, H - k), over = k + s1 < H ? 1 : 0;
-          objs.push({ img, sx: 0, sy: k, sw: W, sh: s1 + over, x: g.x, y: top + (k + s1 + over) * sc, w: W * sc, h: (s1 + over) * sc, flip: !!g.side, shadow: 0, z: top + k * sc - 8 });   // cổng bờ ngoài (cổng về) LẬT NGANG: hai cổng của 1 cặp nhìn ngược nhau
-        }
+      for (const g of GATES) {                                      // BỆ: vẽ như nền (z cực thấp, nhân vật luôn đứng trên) + tia sáng vùng cộng sáng phía trên
+        const img = gateImgs[g.kind - 1], tia = gateImgs[5 + g.kind - 1], top = g.y - PAD_CV * g.h;
+        objs.push({ img, sx: 0, sy: 0, sw: img.width, sh: img.height, x: g.x, y: top + g.h, w: g.w, h: g.h, shadow: 0, z: -1e9 + g.y * 1e-3 });
+        const tw = tia.width * TIA_SC, th = tia.height * TIA_SC;
+        fxObjs.push({ fx: { k: 'tele', g, tia, tw, th }, x: g.x, y: g.y + 0.53 * g.h, z: g.y + 0.53 * g.h + 4, w: tw + 40, h: th + 80 });
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
       for (const [ix, iy] of [[327, 292], [1212, 292], [468, 572], [1068, 572]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
