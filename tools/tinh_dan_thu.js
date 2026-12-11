@@ -4,7 +4,9 @@
 // Đơn vị: tx, ty = ô tính từ tâm map (ty âm = Bắc); x, y, r_px = px thế giới.
 const fs = require('fs'), path = require('path');
 const T = require('./kiem_thu_node.js');
-const { blocked, roadDist, shoreR, shoreR2, shoreR3, RIVER_W, TEDAN, TEDAN2, onDock, PONDS, HALF, TILE, mid } = T;
+const { blocked, roadDist, shoreR, shoreR2, shoreR3, shoreR4, RIVER_W, TEDAN, TEDAN2, TEDAN3, OASES, oasisQ, onDock, PONDS, HALF, TILE, mid } = T;
+// Sa Mạc: tế đàn chỉ có tx, ty (ô); sân tròn r 8,8 ô, tâm = (tx, ty - 3,4) (xem `awayAltar3` trong game.js). Đổi sang dạng `arena` px như TEDAN / TEDAN2 để dùng chung luật khoảng cách.
+const ARENA3_R = 8.8, ARENAS3 = (TEDAN3 || []).map(a => ({ id: a.id, arena: { x: mid + a.tx * TILE, y: mid + (a.ty - 3.4) * TILE, r: ARENA3_R * TILE } }));
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
@@ -15,8 +17,11 @@ const VUNG = {
   // Đầm Lầy (2a, 11/12/2026): dải r ~126-156 giữa sông rừng/đầm (shoreR2 + RIVER_W) và sông đầm/sa mạc (shoreR3). Hồ nước đục + vũng độc đã nằm trong blocked() nên chỉ cần dò vật cản; bến gỗ (DOCKS) không đặt thú lên.
   'dam-lay': { seed: 20261212, kieu: 'rung', dam: true, thuMuc: 'dam-lay-luoi', rMin: 126, rMax: 156, bfsR: 160, loai: ['cockhonglo', 'ruada', 'slimedoc', 'chuongchuong', 'hoaanthit'], danMoiLoai: 3,
     soCon: { cockhonglo: [7, 8], ruada: [7, 8], slimedoc: [7, 8], chuongchuong: [7, 8], hoaanthit: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.2, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  // Sa Mạc (2a, 11/12/2026): dải r ~164-191 giữa sông đầm/sa mạc (shoreR3 + RIVER_W) và bờ ngoài sa mạc (shoreR4); 4 tế đàn ở (+-124, +-124); ốc đảo (OASES) là nước nên chỗ đứng KHÔNG đặt trên ốc đảo.
+  'sa-mac': { seed: 20261213, kieu: 'rung', sa: true, thuMuc: 'sa-mac-luoi', rMin: 164, rMax: 192, bfsR: 196, loai: ['lacda', 'thanlan', 'dadieu', 'bocap', 'slimecat', 'ranhomang'], danMoiLoai: 3,
+    soCon: { lacda: [7, 8], thanlan: [7, 8], dadieu: [7, 8], bocap: [7, 8], slimecat: [7, 8], ranhomang: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
 };
-const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580, lacda: 600, thanlan: 560, dadieu: 580, bocap: 560, slimecat: 560, ranhomang: 560 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
 const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
@@ -24,7 +29,7 @@ const px = t => mid + t * TILE;
 const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const goc = (tx, ty) => (ty < 0 ? 'B' : 'N') + (tx < 0 ? 'T' : 'Đ');   // BĐ, BT, NĐ, NT
 // chỗ đứng được: giống thu.js, dò 3 điểm chân
-const matAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => (((x - mid) / TILE - ax) / rx) ** 2 + (((y - mid) / TILE - ay) / ry) ** 2 < 0.78);
+const matAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => (((x - mid) / TILE - ax) / rx) ** 2 + (((y - mid) / TILE - ay) / ry) ** 2 < 0.78) || (OASES && oasisQ((x - mid) / TILE, (y - mid) / TILE) < 1.2);   // ốc đảo Sa Mạc cũng là nước: chỗ đứng ban đầu phải trên cạn
 const dungDuoc = (x, y, cao) => { const r = Math.max(6, cao * 0.18); return [x, x - r, x + r].every(a => !blocked(a, y) && !matAo(a, y) && !(onDock && onDock(a, y)) && true); };   // chỗ đứng ban đầu luôn trên cạn
 
 // lý do vòng (tâm tx,ty bán kính R ô) không hợp lệ, null = hợp lệ
@@ -46,19 +51,19 @@ const duong = (V, x, y) => roadDist(x, y);   // 'đường đi' = 4 đường ch
 function loiVongRung(tx, ty, R, V) {
   for (let i = 0; i < 72; i++) {
     const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
-    if (d < (V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
-    if (d > (V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
+    if (d < (V.sa ? shoreR3(ex, ey) : V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
+    if (d > (V.sa ? shoreR4(ex, ey) : V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
     if (duong(V, ex, ey) < CACH_DUONG) return 'gần đường';
   }
   if (duong(V, tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
-  for (const a of (V.dam ? TEDAN2 : TEDAN)) {
+  for (const a of (V.sa ? ARENAS3 : V.dam ? TEDAN2 : TEDAN)) {
     const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
     if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
   }
   if (tiLeChan(tx, ty, R) > V.canToiDa) return 'nhiều vật cản';
   return null;
 }
-const trongAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => ((x - ax) / rx) ** 2 + ((y - ay) / ry) ** 2 < 1);
+const trongAo = (x, y) => PONDS.some(([ax, ay, rx, ry]) => ((x - ax) / rx) ** 2 + ((y - ay) / ry) ** 2 < 1) || (OASES && oasisQ(x, y) < 1);   // ao hồ + ốc đảo Sa Mạc (nước, không tính vào tỉ lệ vật cản)
 function tiLeChan(tx, ty, R) {
   let n = 0, c = 0;
   for (let dy = -R; dy <= R; dy += 0.25) for (let dx = -R; dx <= R; dx += 0.25)
