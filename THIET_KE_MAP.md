@@ -116,7 +116,7 @@ Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ả
 
 ## 2j. CỔNG DỊCH CHUYỂN + MÂY CHE VÙNG (11/12/2026, đang làm từng bước)
 Thay bến cạn bằng cổng: sông 6 ô chặn kín, 4 đường cắt sông mỗi bên bờ có 1 cổng (8 cổng vùng giữa), vào xoáy thì sang cổng đối diện; mây vùng ngoài phủ kín khi chưa qua cổng. Hình cổng = vùng NGOÀI của con sông, dùng cả 2 chiều. Chi tiết yêu cầu + tiến độ B1/B2/B3 ở `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN + MÂY".
-- **B1 (xong, chờ duyệt):** `assets/map/cong/cong-<vung>.png` (6 cổng, nền trong) + `assets/map/may/may-<vung>.png` (6 ô mây 502x502 lặp liền mạch), sinh bằng `tools/cat_cong_may.py`. B2 (sông + cổng + dịch chuyển) và B3 (mây) chưa làm.
+- **B1 (xong, chờ duyệt):** `assets/map/cong/cong-<vung>.png` (6 cổng, nền trong) + `assets/map/may/may-<vung>.png` (6 ô mây 502x502 lặp liền mạch), sinh bằng `tools/cat_cong_may.py`. - **B2 (xong, chờ duyệt):** sông 6 ô chặn kín (hết bến cạn), 40 cổng `GATES` (hình theo vùng ngoài sông), mặt nạ `gateBlocked` + dải ngang 12 px, dịch chuyển có chuyển cảnh, thú bỏ đuổi. Chi tiết số liệu + cách chỉnh ở `BAN_GIAO.md` mục B2. LƯU Ý: mục 3 + 2e..2i nói "bến cạn" nay đã LỖI THỜI (không còn bến cạn). B3 (mây) chưa làm.
 
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.

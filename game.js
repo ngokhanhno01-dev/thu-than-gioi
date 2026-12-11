@@ -83,7 +83,7 @@
   // Mỗi chỗ 4 đường cắt sông: 1 cổng mỗi bên bờ (side 0 = bờ trong, 1 = bờ ngoài); hình cổng theo vùng NGOÀI con sông (kind = j + 1). Bậc thang trong ảnh quay xuống (nam) nên:
   // đường Đông/Tây: cổng nằm BẮC đường, mặt bậc thang sát đường; đường Bắc/Nam: cổng lệch ĐÔNG đường GATE_LAT ô + lối đất ngang dẫn tới mốc trước bậc thang (fx, fy).
   // Mọi số đo là ô, đo theo bờ thật (SHORE) tại chỗ đường cắt qua. gateDist() cho vật rải tránh + nền vẽ như đường.
-  const GATE_ROADS = [0], GATE_RIVERS = [0, 1, 2, 3, 4];     // đường đang đặt cổng: 0 Đông, 1 Nam, 2 Tây, 3 Bắc (thử 1 hướng trước, 11/12/2026)
+  const GATE_ROADS = [0, 1, 2, 3], GATE_RIVERS = [0, 1, 2, 3, 4];     // đường đang đặt cổng: 0 Đông, 1 Nam, 2 Tây, 3 Bắc (cả 4 hướng từ 11/12/2026; bước thử chỉ có Đông)
   const GATE_HW = 2.15, GATE_DEP = 2.5, GATE_FR = 3.5, GATE_LAT = 5.6, GATE_FRONT = 1.7;   // nửa rộng nền, độ sâu nền (phía bắc chân), đất trước bậc thang tối thiểu, lệch ngang, mốc xuất hiện trước bậc thang
   const roadPt = (k, a) => k === 0 ? [a, roadOff(a, 2)] : k === 1 ? [roadOff(a, 1), a] : k === 2 ? [-a, roadOff(a, 2)] : [roadOff(a, 1), -a];
   const riverAxis = (j, k, w) => { for (let a = 50; a < 300; a += 0.05) { const p = roadPt(k, a); if (Math.hypot(p[0], p[1]) >= SHORE[j](p[0], p[1]) + w) return a; } return 0; };
@@ -3634,7 +3634,7 @@
       }
       for (const g of GATES) {                                      // CỔNG: cắt DẢI NGANG 12 px như tế đàn (chống lún chân); dải chứa chân người vẫn vẽ TRƯỚC người, người đứng trong hành lang bậc thang hiện trước vòng xoáy
         const img = gateImgs[g.kind - 1], W = img.width, H = img.height, sc = GATE_SC, top = g.y - H * sc;
-        objs.push({ img, sx: 0, sy: 0, sw: W, sh: 1, x: g.x, y: g.y, w: W * sc, h: 0, shadow: 0.55, z: top - 9 });
+        objs.push({ img, sx: 0, sy: 0, sw: W, sh: 1, x: g.x, y: g.y, w: W * sc, h: 0, shadow: 0.3, z: top - 9 });
         for (let k = 0; k < H; k += 12) {
           const s1 = Math.min(12, H - k), over = k + s1 < H ? 1 : 0;
           objs.push({ img, sx: 0, sy: k, sw: W, sh: s1 + over, x: g.x, y: top + (k + s1 + over) * sc, w: W * sc, h: (s1 + over) * sc, flip: false, shadow: 0, z: top + k * sc - 8 });
