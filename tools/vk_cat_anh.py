@@ -14,6 +14,13 @@ BAC = ['go', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'lucbao', 'hacdie
 GOC = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi-goc')
 RA = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi')
 
+# ĐIỂM CẦM của từng loại (BƯỚC 1, THEM-VU-KHI.md): cam = [x, y] chỗ bàn tay nắm, tính theo TỈ LỆ khung chung (0..1, đo ở bậc 1);
+# dai = chiều cao khung khi vẽ lên nhân vật (hạt nhân vật). Ảnh đứng thẳng: hướng cán = đầu vũ khí chĩa LÊN.
+# None = chưa đo (làm ở bước của loại đó).
+CAM = {
+    'kiem': {'cam': [0.5, 0.817], 'dai': 22},   # giữa chuôi (dưới chắn tay, trên núm)
+}
+
 def nen_trong(rgb):
     """True = nền. Gần trắng và nối với mép ảnh."""
     sang = (rgb.min(axis=2) >= 236)
@@ -67,7 +74,7 @@ def main():
     meta = {}
     for loai in LOAI:
         out, (W, H) = cat(loai)
-        meta[loai] = {'w': W, 'h': H, 'bac': BAC, 'goc': [list(s) for _, s in out]}
+        meta[loai] = {'w': W, 'h': H, 'bac': BAC, 'goc': [list(s) for _, s in out], 'cam': CAM.get(loai)}
         for k, (c, _) in enumerate(out):
             c.save(os.path.join(RA, f'{loai}-{k + 1:02d}.png'))
         if xem:
@@ -77,6 +84,6 @@ def main():
             sheet.convert('RGB').save(os.path.join(xem, loai + '.png'))
         print(loai, f'khung {W}x{H}')
     with open(os.path.join(RA, 'vu-khi.js'), 'w', encoding='utf-8') as f:
-        f.write('/* TỰ SINH bởi tools/vk_cat_anh.py, không sửa tay. Ảnh: assets/vu-khi/<loai>-<bac 01..11>.png\n   w,h = cỡ khung chung của loại (px ảnh gốc); goc = cỡ hình thật từng bậc trước khi đặt vào khung (giữa ngang, sát đáy). */\n')
+        f.write('/* TỰ SINH bởi tools/vk_cat_anh.py, không sửa tay. Ảnh: assets/vu-khi/<loai>-<bac 01..11>.png\n   w,h = cỡ khung chung của loại (px ảnh gốc); goc = cỡ hình thật từng bậc trước khi đặt vào khung (giữa ngang, sát đáy);\n   cam = { cam: [x, y] điểm cầm theo tỉ lệ khung, dai: cao khung khi vẽ (hạt nhân vật) } hoặc null (chưa đo). */\n')
         f.write('window.VU_KHI_ANH = ' + json.dumps(meta, ensure_ascii=False) + ';\n')
 main()

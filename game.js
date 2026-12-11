@@ -3679,6 +3679,7 @@
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
+      rig.setVuKhi('kiem', 1);                                  // TẠM để duyệt BƯỚC 1 vũ khí (điểm neo dáng Đứng); cách trang bị làm ở bước sau
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),

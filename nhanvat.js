@@ -42,6 +42,9 @@
     nghiT: 22, nghiP: -22,               // góc tay có sẵn trong mảnh (dáng đứng mẫu): góc tư thế bằng số này thì không xoay
     hongT: [-4, -3], hongP: [4, -3],     // tâm xoay chân
     tayCamT: [-7, -7],                   // điểm bàn tay trái (cắm vũ khí)
+    // VŨ KHÍ (BƯỚC 1 THEM-VU-KHI.md, người dùng chấm 11/12/2026 trên dáng Đứng, 2 hướng lấy chung):
+    vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
+    vkGoc: -50,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~40° trên mặt đất, chĩa ra trước
   };
 
   // ===== LƯỚI VẼ =====
@@ -316,6 +319,25 @@
     ctx.restore();
   }
 
+  // ===== VŨ KHÍ CẦM TAY =====
+  // ảnh: assets/vu-khi/<loai>-<bac 01..11>.png, số liệu window.VU_KHI_ANH (assets/vu-khi/vu-khi.js, tools/vk_cat_anh.py)
+  const VK_ANH = {};
+  function anhVuKhi(loai, bac) {
+    const ten = loai + '-' + String(bac).padStart(2, '0');
+    if (!VK_ANH[ten]) { VK_ANH[ten] = new Image(); VK_ANH[ten].src = 'assets/vu-khi/' + ten + '.png'; }
+    return VK_ANH[ten];
+  }
+  // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
+  function veVuKhi(ctx, vk, m) {
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
+    if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
+    const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y), s = tt.cam.dai / tt.h;
+    ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);
+    ctx.restore();
+  }
+
   // ===== RIG cho game =====
   class Rig {
     constructor() {
@@ -324,7 +346,9 @@
       this.pose = { lift: 0 };
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
       this.t = 0; this.mt = 0; this.mv = false; this.tam = new Tam(); this.socket = { x: 0, y: 0 };
+      this.vk = null;                                                    // vũ khí đang cầm { loai, bac }
     }
+    setVuKhi(loai, bac) { this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac); }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
     equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ, 'choang' = áo choàng
@@ -410,6 +434,11 @@
         ctx.transform(...than);
         veChoang(ctx, this.eq.choang, 14);
         ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+      }
+      if (this.vk && !ve.sit) {                                          // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
+        ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        veVuKhi(ctx, this.vk, matTay(than, p, true));
+        ctx.restore(); ctx.imageSmoothingEnabled = false;
       }
       dua(this.tam.c);
       if (ve.nen) dua(this.tam.cn);                                      // lót màu giáp dưới ảnh giáp

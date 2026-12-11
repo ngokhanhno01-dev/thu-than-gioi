@@ -103,7 +103,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
-| 1 | Điểm neo gắn vũ khí vào tay | chưa làm |
+| 1 | Điểm neo gắn vũ khí vào tay | **ĐANG LÀM (11/12/2026)**. Người dùng bỏ trang test, làm thẳng vào game. Xong dáng Đứng: người dùng chấm neo `KHOP.vkCam = [-7, -6.2]` + hướng `KHOP.vkGoc = -50` (~40° chếch lên về phía mặt, 2 hướng chung, phải = lật) trong `nhanvat.js`; `veVuKhi` vẽ SAU thân (tay che chuôi), đi theo ma trận tay (Đỡ/Thương/Lăn/Chết theo luôn). Điểm cầm loại: `cam` trong `tools/vk_cat_anh.py` -> `vu-khi.js` (mới có kiếm `[0.5, 0.817]`, cao 22 hạt). `game.js` tạm `rig.setVuKhi('kiem', 1)` để duyệt. CHƯA: Đi 6 khung + Đánh 24 khung (lúc đó vũ khí ẩn, chờ người dùng chấm), lúc cưỡi thú (ẩn). Chưa test trình duyệt (Playwright bị chặn trong phiên). |
 | 2 | Khiên | chưa làm |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
