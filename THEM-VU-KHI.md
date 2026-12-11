@@ -15,7 +15,7 @@ Cùng kiểu với `THEM-THU.md`. Quy ước chung xem `CLAUDE.md`, `BAN_GIAO.md
 
 | Bậc | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Chất liệu (theo hình, khớp bộ giáp) | Gỗ | Đá | Xương | Đồng | Bạc | Vàng | Băng / Kim cương | Lục bảo | Hắc diệm | Dung nham | Hư không (Void) |
+| Chất liệu (người dùng CHỐT 11/12/2026, khớp bộ giáp) | Gỗ | Đá | Xương | Đồng | Bạc | Vàng | Kim cương | Lục bảo | Hắc diệm (obsidian) | Dung nham | Hư không (void) |
 
 Tên file (đã nằm trong `uploads` của phiên đầu, **cần chép vào repo `assets/vu-khi-goc/`** ở bước 0): `khien.png, kiem.png, dao.png, riu.png, bua.png, thuong.png, cung.png, no.png, boomerang.png`.
 Ghi chú hình: kiếm / đao / rìu / búa / thương đứng thẳng (đầu vũ khí hướng lên); khiên là mặt khiên nhìn thẳng; cung / nỏ / boomerang nằm dọc (cung: cánh cung dọc, dây ở bên trái). Ảnh đã có sẵn `assets/vu-khi/vu-khi.png` (bản cũ 1536x1024, chưa dùng trong code): hỏi người dùng còn dùng không, không thì bỏ (quy ước "sửa cái mới thì bỏ cái cũ").
@@ -35,7 +35,7 @@ Mỗi bậc nên có chỉ số tăng dần theo bậc (xem mục "CHỈ SỐ" c
 ## BƯỚC 0 - Chuẩn bị ảnh (chưa đụng game)
 - [ ] Chép 9 tấm ảnh gốc vào `assets/vu-khi-goc/`.
 - [ ] Viết tool `tools/vk_cat_anh.py`: tách từng bậc ra file riêng (nền trắng -> trong suốt, cắt sát), cùng một cỡ khung chuẩn cho mỗi loại vũ khí để gắn tay không bị lệch cỡ giữa các bậc. Xuất `assets/vu-khi/<loai>-<bac>.png` (99 file) + `vu-khi.js` (bảng kích thước, điểm cầm mặc định của từng loại).
-- [ ] Ghép thử 1 tấm xem (9 loại x 11 bậc) gửi người dùng xác nhận **tên 11 bậc** và **thứ tự cắt** trước khi sang bước 1.
+- [ ] Ghép thử 1 tấm xem (9 loại x 11 bậc) gửi người dùng xác nhận **thứ tự cắt** (tên 11 bậc đã chốt) trước khi sang bước 1.
 - Duyệt xong mới sang bước 1.
 
 ## BƯỚC 1 - Điểm neo gắn vũ khí vào tay (làm chung cho mọi loại, chưa làm riêng loại nào)
@@ -95,7 +95,7 @@ Ném ra và **bay quay lại**: đòn trúng 2 lần (đi và về). (a) cầm m
 Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), tầm, kỹ năng (tên, hồi chiêu, hiệu ứng), nội tại. Đặt thành bảng dữ liệu một chỗ (`vu-khi.js`), không rải trong code.
 
 ## ❓ CÂU HỎI CHỜ NGƯỜI DÙNG (hỏi dần tới bước cần, không hỏi dồn)
-- Bước 0: xác nhận tên 11 bậc; bỏ `assets/vu-khi/vu-khi.png` cũ?
+- Bước 0: ~~xác nhận tên 11 bậc~~ (đã chốt 11/12/2026); bỏ `assets/vu-khi/vu-khi.png` cũ?
 - Bước 1: cách trang bị / đổi vũ khí (nút nào, ô đồ nào); vũ khí hai tay hay một tay; có cầm khiên cùng không.
 - Từng loại: ảnh vệt chém, ảnh kỹ năng, nội tại, chỉ số.
 
