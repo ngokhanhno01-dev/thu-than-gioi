@@ -555,3 +555,7 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - **Nguyên nhân chung:** thú chỉ áp sát tới tầm đòn XA NHẤT rồi đứng đó đánh, đòn tầm ngắn hơn không bao giờ tới tầm.
 - **Sửa (`duoi` trong `thu.js`):** mỗi lần chọn TRƯỚC 1 đòn `b.muc` (kỹ năng sẵn sàng thì ưu tiên; boss xen kẽ đòn thường / đòn nặng bằng `b.xen`), áp sát tới đúng tầm đòn đó; quá 1,2s (`b.knT`) chưa tới thì đánh bằng đòn đang trong tầm.
 - **Sau khi sửa:** cả 51 con đều ra đủ đòn thường, đòn nặng (boss), kỹ năng. Không có pageerror.
+
+## Nâng cấp VFX Núi Lửa (người dùng DUYỆT 11/12/2026)
+- Thiết kế đã duyệt, làm 3 đợt: (1) chiến mã, ba sừng, tê giác, slime: ĐÃ LÀM, CHỜ DUYỆT; (2) đại bàng, kỳ nhông (3 cầu nham bay thật xòe quạt + vết cháy), chó săn (vồ 2 nhịp, lửa quét gần->xa, đất cháy), dơi (3 đợt sóng âm bay thật): CHƯA; (3) hỏa long (mưa 10-12 thiên thạch, 2 vòng nhắm người, vũng nham), golem (ngục gai chừa khe rồi phun nham), T-Rex (3 vòng gầm), phượng (kén lửa nổ + 7 vòng lửa rơi): CHƯA.
+- **LUẬT MỚI (mọi vùng): lửa / dung nham / độc còn lại trên đất thì đứng vào trúng theo giây** (`dauDat`, nhịp 1s, không cộng dồn). `fx('vung', ..., DOC|NOC|NHAM)` tự đăng ký; lửa dùng `luaDat`. Bùn, nước, băng KHÔNG gây sát thương. Còn `THU_DAME_TEST = 0` nên chỉ nháy đỏ + log `trúng đất`.
