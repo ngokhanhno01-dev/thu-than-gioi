@@ -1,0 +1,46 @@
+# BÀN GIAO - BẢN TÓM TẮT (đọc cái này TRƯỚC, thay cho đọc cả `BAN_GIAO.md`)
+
+`BAN_GIAO.md` (111 KB) là NHẬT KÝ cũ, KHÔNG đọc nguyên file. Cần chi tiết mục nào thì `grep -n '^## ' BAN_GIAO.md` rồi `sed -n 'A,Bp' BAN_GIAO.md`.
+
+## 1. Đẩy file lên GitHub (người dùng rất bực nếu làm sai)
+- Dùng `git` trong bash với token người dùng gửi trong chat. KHÔNG đẩy từng file bằng công cụ GitHub MCP. Chưa có token thì xin.
+- Không ghi token vào file, commit hay cấu hình git. Che khỏi đầu ra bằng `sed "s/${TOKEN}/<token>/g"`.
+- Clone NHẸ (repo ~716 MB, phần lớn là `assets/`), luôn `-q`, không để tiến trình in ra:
+```
+git clone -q --depth 1 --single-branch -b the-gioi-mo --filter=blob:none --sparse https://github.com/ngokhanhno01-dev/thu-than-gioi.git r 2>&1 | tail -2
+cd r && git sparse-checkout set --no-cone '/*' '!/assets/*' 2>&1 | tail -2   # bỏ ảnh; thêm lại thư mục assets cần dùng
+node --check game.js
+git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "mô tả ngắn"
+git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-than-gioi.git" the-gioi-mo 2>&1 | sed "s/${TOKEN}/<token>/g"
+```
+- Cần ảnh nào thì `git sparse-checkout add assets/<thư mục>`. Một commit cho cả bước. Mỗi lần đẩy cập nhật bảng trạng thái của kế hoạch đang làm.
+- `git rm` file cuối thư mục sẽ xoá luôn thư mục. Đừng commit `__pycache__`.
+- Test game: `python3 -m http.server 8767` + Playwright (nếu phiên không chặn).
+
+## 2. Sở thích của người dùng
+- Trả lời tiếng Việt, ngắn gọn. Dịu, không chói (`THIET_KE.md`).
+- Làm đúng yêu cầu, không tự đổi hướng, không gộp bước. Mỗi bước = một phiên, người dùng duyệt trong game rồi mới sang bước sau.
+- Sửa cái mới thì bỏ cái cũ. Làm trên nhánh `the-gioi-mo`.
+- Nút: cần trái; phải gồm Đánh, Lăn, Đỡ (+ Kỹ năng).
+- Ảnh AI nhờ vẽ nhân vật mặc đồ da thô sơ (ChatGPT chặn ảnh thân trần).
+
+## 3. Lỗi hay gặp (đã lặp nhiều lần)
+- **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
+- **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: mục "TẾ ĐÀN: VẼ THEO DẢI NGANG".
+- Vùng tế đàn mới: dùng `a.y + ALT_SINK` trong mặt nạ và `iw`.
+
+## 4. Bản đồ file
+| File | Nội dung | Cỡ |
+|---|---|---|
+| `game.js` | map, va chạm, vẽ, vòng lặp chính, `ATK_T` | 321 KB |
+| `thu.js` | thú, đàn, vùng đập | 244 KB |
+| `nhanvat.js` | nhân vật, trang bị, `veVuKhi` | 35 KB |
+| `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |
+| `THIET_KE.md`, `THIET_KE_MAP.md`, `THIET_KE_THU.md` | thiết kế (chỉ đọc khi đụng đúng phần) | |
+| `THEM-THU.md` (190 KB), `HUONG-DAN-*.md`, `PROMPT_VE_LAI_THU_5_VUNG.md` | thêm thú / cắt ảnh: chỉ đọc khi làm đúng việc đó | |
+
+## 5. Tìm trong file lớn (BẮT BUỘC)
+Không `cat` / `view` nguyên `game.js`, `thu.js`, `THEM-THU.md`, `BAN_GIAO.md`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
+
+## 6. Việc đang làm
+Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật ký chi tiết ở `NHAT-KY-VU-KHI.md`). Thêm thú: `THEM-THU.md`. Cổng dịch chuyển + mây che vùng: `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN" (dòng ~32).

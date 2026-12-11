@@ -1,7 +1,13 @@
 # Thú Thần Giới (nhánh `the-gioi-mo`)
 
-Trước khi làm gì, đọc `BAN_GIAO.md` (đọc kỹ mục "ĐỌC ĐẦU TIÊN: CÁCH ĐẨY FILE" và "Sở thích của người dùng"), rồi `THIET_KE.md` (thiết kế game).
+Trước khi làm gì, đọc `BAN_GIAO_TOM_TAT.md` (ngắn: cách đẩy file, sở thích, lỗi hay gặp, bản đồ file). KHÔNG đọc nguyên `BAN_GIAO.md` (111 KB, nhật ký cũ). `THIET_KE.md` chỉ đọc khi cần.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn.
+
+**TIẾT KIỆM QUOTA (người dùng hết quota rất nhanh vì chuyện này):**
+- KHÔNG đọc nguyên các file lớn: `game.js` (321 KB), `thu.js` (244 KB), `THEM-THU.md` (190 KB), `BAN_GIAO.md` (111 KB). Dùng `grep -n` rồi `sed -n 'A,Bp'` hoặc `view` với `view_range`, mỗi lần tối đa ~150 dòng.
+- Clone nhẹ (`--depth 1 --filter=blob:none --sparse`, bỏ `assets/`, luôn `-q`); repo ~716 MB, đừng để tiến trình clone in ra. Cách làm chính xác ở `BAN_GIAO_TOM_TAT.md`.
+- Chỉ đọc file kế hoạch của việc đang làm (vũ khí: mục bước hiện tại + bảng trạng thái). Không xem ảnh khi không cần.
+- Bảng trạng thái giữ mỗi ô vài dòng; nhật ký chi tiết đẩy sang file riêng (vd `NHAT-KY-VU-KHI.md`).
 
 **Đẩy file lên GitHub: dùng `git` trong bash với token người dùng gửi trong chat (clone, sửa, commit 1 lần, push). KHÔNG dùng công cụ GitHub MCP đẩy từng file (chậm, hết quota). Không ghi token vào file/commit.** Chưa có token thì xin người dùng.
 

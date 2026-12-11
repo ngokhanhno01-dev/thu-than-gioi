@@ -1,5 +1,7 @@
 # THÊM VŨ KHÍ VÀO GAME (nhánh `the-gioi-mo`) - kế hoạch từng bước, lập 11/12/2026
 
+**ĐỌC NHANH:** chỉ đọc mục "CÁC BƯỚC" của bước đang làm + "BẢNG TRẠNG THÁI" cuối file (`grep -n "^##" THEM-VU-KHI.md`, rồi `sed -n`). Không cần đọc hết.
+
 File này chia việc thêm vũ khí thành các bước nhỏ để người dùng duyệt trong game từng bước một.
 Cùng kiểu với `THEM-THU.md`. Quy ước chung xem `CLAUDE.md`, `BAN_GIAO.md` (đọc kỹ mục "CÁCH ĐẨY FILE" và "Sở thích của người dùng"). Nhân vật: `nhanvat.js`.
 
@@ -135,7 +137,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
-| 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026**. Người dùng bỏ trang test, làm thẳng vào game. Xong dáng Đứng: người dùng chấm neo `KHOP.vkCam = [-7, -6.2]` + hướng `KHOP.vkGoc = -65` (~25° chếch lên về phía mặt, đã chúi xuống từ -50 theo người dùng, 2 hướng chung, phải = lật) trong `nhanvat.js`; `veVuKhi` vẽ SAU thân (tay che chuôi), đi theo ma trận tay (Đỡ/Thương/Lăn/Chết theo luôn). Điểm cầm loại: `cam` trong `tools/vk_cat_anh.py` -> `vu-khi.js` (mới có kiếm `[0.5, 0.817]`, cao 22 hạt). `game.js` tạm `rig.setVuKhi('kiem', 1)` để duyệt. **Đi: ĐÃ LÀM 11/12/2026 (chưa test trình duyệt, chờ duyệt)**: người dùng chấm neo tay trên ảnh lưới cho 5/6 dáng Đi, gạch bỏ dáng DI-4 (khung 14-17). Bảng neo viết tay ở `assets/vu-khi/neo.js` (`VK_NEO.di[chỉ số dáng] = [x, y]` hạt, gốc = điểm đứng, hình quay trái; `goc` = -65 dùng chung vì người dùng chưa chấm hướng cán riêng; `diBo = [3]`). `nhanvat.js`: `veDang` vẽ vũ khí DƯỚI ảnh dáng (tay che chuôi) bằng `veVuKhiTai`; `tuTheDi` bỏ DI-4 khỏi chu kỳ (khung 14-15 giữ dáng 3, khung 16-17 sang dáng 5). Ảnh DI-4 CHƯA xoá khỏi `khung.png/khung.js` (xoá khi làm lại sprite sheet, vì ảnh trang bị `assets/trang-bi/*` đánh số theo chỉ số dáng, phải chạy lại `tools/nv_trang_bi_khung.py`). **Đánh: ĐÃ LÀM 11/12/2026 (chưa test trình duyệt, chờ duyệt)**: người dùng xếp lại thứ tự 8 dáng Đánh + chấm neo. `VK_NEO.danhThuTu = [10,11,12,6,7,8,9,13]` (mỗi dáng giữ số khung gốc, tổng 24), `tuTheDanh` đọc theo thứ tự này (`DANH_SEQ`). Neo `VK_NEO.danh` cho dáng 10, 11, 6, 8, 9; dáng 12, 7, 13 không chấm = ẩn kiếm (KHÔNG xoá ảnh). `VK_NEO.danhGoc[6] = 138` (kiếm chĩa xéo xuống ra sau theo đường người dùng vẽ), các dáng khác dùng `goc`. **CHƯA: lúc cưỡi thú (ẩn).** Chưa test trình duyệt (Playwright bị chặn trong phiên). |
+| 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
 | 2 | Khiên | **ĐANG LÀM 11/12/2026**: đã chốt loại đi kèm + tay phụ (xem mục BƯỚC 2). Đã xuất ảnh lưới Đi (dáng 0,1,2,4,5) + Đánh (dáng 6-13) để người dùng chấm tay khiên. **CHỜ người dùng chấm neo** rồi mới gắn vào game. Chưa sửa code. |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
