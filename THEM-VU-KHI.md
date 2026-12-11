@@ -9,6 +9,7 @@ Cùng kiểu với `THEM-THU.md`. Quy ước chung xem `CLAUDE.md`, `BAN_GIAO.md
 3. **Vệt chém + kỹ năng + nội tại: người dùng tự vẽ rồi gửi khi tới bước đó.** Claude KHÔNG tự bịa hình; tới bước thì xin ảnh. Chưa có ảnh thì chỉ làm phần khung (placeholder) và ghi rõ "chờ ảnh".
 4. **Mỗi vũ khí khác nhau hoàn toàn** về: vệt chém, phạm vi, sát thương/chỉ số, tốc độ, kỹ năng, nội tại. Không copy một khuôn cho nhiều loại.
 5. Tone dịu, không chói (xem `THIET_KE.md`). Không phá FPS điện thoại (mảng cố định, không tạo đối tượng mỗi khung, không `ctx.filter`).
+6. **Làm thẳng vào game, KHÔNG làm trang test HTML.** Áp dụng cho mọi bước.
 
 ## 🖼️ KHO ẢNH ĐÃ CÓ (người dùng gửi 11/12/2026)
 9 tấm, mỗi tấm 1536x1024, nền trắng, **11 bậc** xếp 2 hàng (hàng 1: 6 bậc, hàng 2: 5 bậc). Cùng thứ tự bậc ở cả 9 tấm:
@@ -42,7 +43,7 @@ Mỗi bậc nên có chỉ số tăng dần theo bậc (xem mục "CHỈ SỐ" c
 - [ ] Mỗi loại vũ khí có **điểm cầm** (pixel trên ảnh vũ khí: chỗ bàn tay nắm) và **hướng cán** (góc). Khai báo trong `vu-khi.js`.
 - [ ] Bảng **điểm neo bàn tay theo khung** cho: 6 khung Đi, 24 khung Đánh (hai đòn `atk1`, `atk2`), dáng Đứng và các dáng ghép mảnh (Lăn, Đỡ, Thương, Chết, ngồi thú). Dùng tool đo vị trí bàn tay từ `khung.js` (như `tools/nv_cat_khung.py`) rồi in bảng ra, không đo tay từng khung.
 - [ ] Quy ước lớp: vũ khí vẽ trước / sau thân theo khung (cờ trong bảng neo). Lật ngang khi nhìn phải.
-- [ ] Trang thử `test-vu-khi.html` (như `test-nhan-vat.html`): chọn loại + bậc, xem nhân vật cầm ở mọi dáng, bật lưới để soi lệch.
+- **Làm thẳng vào game, KHÔNG làm trang test HTML** (không tạo `test-vu-khi.html`): người dùng xem và duyệt ngay trong game.
 - [ ] Thử với 1 loại mẫu (Kiếm bậc 1) để duyệt điểm neo; duyệt xong mới làm các loại còn lại ở bước riêng.
 - Cách trang bị (nút, ô đồ, đổi vũ khí) làm ở bước riêng sau khi neo xong, hỏi người dùng trước.
 
