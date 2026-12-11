@@ -2184,7 +2184,18 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
     }
     if (e.k === 'tele') {                                      // tia sáng vùng trên bệ dịch chuyển: ẨN bình thường, chỉ hiện khi có người vào bệ (g.boost = 1 lúc bước vào / lúc xuất hiện, tắt dần) (ánh sáng cộng)
-      const g = e.g; if (g.boost <= 0.01) return;
+      const g = e.g;
+      { const sd = g.sd || (g.sd = g.j * 13 + g.k * 5 + g.side * 3 + 1), rgb = GATE_COL[g.kind - 1], rx = g.w * 0.26, ry = g.h * 0.17, gi = 1 - Math.min(1, g.boost * 1.5);   // HẠT LẤP LÁNH quanh vòng xoáy lúc bình thường (9 hạt bay lên rồi tắt, màu vùng); lúc tia sáng bùng thì mờ đi
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 9; i++) {
+          const u = t / (2.2 + hash(i, sd) * 1.6) + hash(i, sd + 1), cyc = Math.floor(u), tt = u - cyc, an = hash(cyc * 9 + i, sd + 2) * 6.283, rr = Math.sqrt(hash(cyc * 9 + i, sd + 3));
+          const px = g.x + Math.cos(an) * rr * rx, py = g.y + Math.sin(an) * rr * ry - tt * g.h * 0.3, s = 2.5 + hash(cyc * 9 + i, sd + 4) * 3;
+          const al = Math.sin(Math.PI * tt) * (0.65 + 0.35 * Math.sin(t * 7 + i * 2.1)) * gi; if (al < 0.03) continue;
+          ctx.fillStyle = 'rgba(' + rgb + ',' + al.toFixed(2) + ')'; ctx.fillRect(px - s, py - s * 0.2, s * 2, s * 0.4); ctx.fillRect(px - s * 0.2, py - s, s * 0.4, s * 2);
+          ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(2) + ')'; ctx.fillRect(px - s * 0.3, py - s * 0.3, s * 0.6, s * 0.6);
+        }
+        ctx.globalCompositeOperation = 'source-over'; }
+      if (g.boost <= 0.01) return;
       const fl = 0.5 + 0.5 * Math.sin(t * 9 + g.gx * 0.7), a = Math.min(1, g.boost * 1.15) * (0.9 + 0.1 * fl), k = 1 + 0.12 * g.boost, tw = e.tw * k, th = e.th * k;
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
       ctx.drawImage(e.tia, g.x - tw / 2, g.y - th * TIA_ANCH, tw, th);
@@ -3481,6 +3492,57 @@
       }
     }
   }
+  // ===== MÂY CHE VÙNG (B3, 11/12/2026) =====
+  // Đứng vùng z thì toàn bộ phần NGOÀI sông z (vùng z+1 trở ra) bị mây vùng z+1 phủ kín; nhìn ngược vào trong thì không che. Qua bệ sang vùng mới thì mây tan dần (0,35 s), mây vùng kế hiện dần (0,5 s).
+  // Cách làm nhẹ cho điện thoại: 1 canvas phụ độ phân giải thấp (CLOUD_Q x màn hình), 2 lớp mẫu lặp (lớp 2 xoay 90 độ, tỉ lệ khác, trôi ngược) che vết lặp, rồi KHOÉT LỖ hình vòng sông (đa giác theo bờ thật) có viền mềm; vẽ 1 lần phóng to lên màn hình, trên cả vật và thú.
+  // Khi cả màn hình nằm sâu trong vùng của mình (xa sông) thì BỎ QUA hoàn toàn (không tốn gì). Chỉnh: CLOUD_Q (độ nét), CLOUD_SC (cỡ mây), CLOUD_FEATHER (bề rộng mép mềm, ô), CLOUD_HOLE (vị trí mép lỗ tính từ bờ trong, theo tỉ lệ bề rộng sông), CLOUD_DRIFT (tốc độ trôi).
+  const CLOUD_Q = 0.3, CLOUD_SC = 2.0, CLOUD_FEATHER = 3, CLOUD_HOLE = 0.35, CLOUD_DRIFT = [9, 3.5], CLOUD_BASE = [87, 121, 156, 191, 226];
+  let cloudImgs = null, cloudZ = -1, cloudA = 0, cloudT = 0;
+  const cloudCv = document.createElement('canvas'), cloudCtx = cloudCv.getContext('2d'), cloudPats = [];
+  const CLOUD_POLY = SHORE.map((fn, j) => {                    // đa giác mép lỗ của sông j (toạ độ thế giới px), 360 điểm
+    const pts = [];
+    for (let i = 0; i < 360; i++) { const a = i / 360 * Math.PI * 2, co = Math.cos(a), si = Math.sin(a); let r = CLOUD_BASE[j]; for (let k = 0; k < 2; k++) r = fn(r * co, r * si); r += RIVER_W * CLOUD_HOLE; pts.push(mid + r * co * TILE, mid + r * si * TILE); }
+    return pts;
+  });
+  function playerZone() {                                      // 0 quảng trường + đồng cỏ, 1 rừng, 2 đầm lầy, 3 sa mạc, 4 núi tuyết, 5 núi lửa (đổi vùng ở giữa sông)
+    const tx = (pl.x - mid) / TILE, ty = (pl.y - mid) / TILE, d = Math.hypot(tx, ty); let z = 0;
+    for (let j = 0; j < 5; j++) if (d > SHORE[j](tx, ty) + RIVER_W / 2) z = j + 1;
+    return z;
+  }
+  function drawClouds(left, top) {
+    if (!cloudImgs) return;
+    const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - cloudT)); cloudT = now;
+    const z = playerZone();
+    if (z !== cloudZ) { cloudA -= dt / 0.35; if (cloudA <= 0) { cloudA = 0; cloudZ = z; } } else if (cloudA < 1) cloudA = Math.min(1, cloudA + dt / 0.5);
+    if (cloudA <= 0.01 || cloudZ < 0 || cloudZ > 4) return;
+    const j = cloudZ, vw = W / cam.zoom, vh = H / cam.zoom;
+    let dmax = 0;                                              // góc màn hình xa tâm nhất (ô): nếu còn nằm sâu trong lỗ thì khỏi vẽ
+    for (const [x, y] of [[left, top], [left + vw, top], [left, top + vh], [left + vw, top + vh]]) dmax = Math.max(dmax, Math.hypot(x - mid, y - mid) / TILE);
+    if (dmax < CLOUD_BASE[j] - 2 + RIVER_W * CLOUD_HOLE - CLOUD_FEATHER - 0.5) return;
+    const cw = Math.max(2, Math.round(canvas.width * CLOUD_Q)), ch = Math.max(2, Math.round(canvas.height * CLOUD_Q));
+    if (cloudCv.width !== cw || cloudCv.height !== ch) { cloudCv.width = cw; cloudCv.height = ch; }
+    const c = cloudCtx, k = cam.zoom * dpr * CLOUD_Q;           // thế giới -> canvas mây
+    if (!cloudPats[j]) cloudPats[j] = c.createPattern(cloudImgs[j], 'repeat');
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = cloudPats[j];
+    const layer = (sc, ox, oy, rot, al) => {                    // 1 lớp mẫu lặp: cỡ sc, trôi (ox, oy), xoay rot
+      c.setTransform(k, 0, 0, k, -left * k, -top * k); c.translate(ox, oy); c.scale(sc, sc); if (rot) c.rotate(rot);
+      const inv = c.getTransform().invertSelf(), xs = [], ys = [];
+      for (const [px, py] of [[0, 0], [cw, 0], [0, ch], [cw, ch]]) { const q = inv.transformPoint(new DOMPoint(px, py)); xs.push(q.x); ys.push(q.y); }
+      const x0 = Math.min(...xs), y0 = Math.min(...ys);
+      c.globalAlpha = al; c.fillRect(x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0);
+    };
+    layer(CLOUD_SC, now * CLOUD_DRIFT[0], now * CLOUD_DRIFT[1], 0, 1);
+    layer(CLOUD_SC * 1.45, -now * 6, now * 4, Math.PI / 2, 0.45);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out';
+    const P = CLOUD_POLY[j];
+    c.beginPath(); for (let i = 0; i < 360; i++) { const x = (P[i * 2] - left) * k, y = (P[i * 2 + 1] - top) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath();
+    c.fillStyle = '#000'; c.fill();                              // lỗ trong (vùng của mình): xoá sạch
+    c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,0.33)';
+    for (let m = 1; m <= 8; m++) { c.lineWidth = 2 * CLOUD_FEATHER * TILE * k * m / 8; c.stroke(); }   // mép mềm: 8 nét chồng, càng ra xa càng ít bị xoá
+    c.globalCompositeOperation = 'source-over';
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = cloudA; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(cloudCv, 0, 0, cw, ch, 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1;
+  }
   function render() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -3520,6 +3582,7 @@
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
     while (di < dyn.length) dyn[di++].f();
+    drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
     drawNpcTags(left, top, right, bottom);
   }
   // NPC thở: từ bụng xuống chân nằm im; từ bụng lên co giãn quanh điểm bụng (không cắt sprite, không nhích ngang)
@@ -3597,7 +3660,7 @@
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
-               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png'))])
+               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
     .then(([nen, diem, v1, v2, npcImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
@@ -3647,6 +3710,7 @@
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
         } else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
       }
+      cloudImgs = gateImgs.slice(10, 15);                           // 5 ô mây (rừng, đầm lầy, sa mạc, núi tuyết, núi lửa)
       for (const g of GATES) {                                      // BỆ: vẽ như nền (z cực thấp, nhân vật luôn đứng trên) + tia sáng vùng cộng sáng phía trên
         const img = gateImgs[g.kind - 1], tia = gateImgs[5 + g.kind - 1], top = g.y - PAD_CV * g.h;
         objs.push({ img, sx: 0, sy: 0, sw: img.width, sh: img.height, x: g.x, y: top + g.h, w: g.w, h: g.h, shadow: 0, z: -1e9 + g.y * 1e-3 });
