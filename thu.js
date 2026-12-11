@@ -54,6 +54,7 @@
   const PL_R = 8;                  // bán kính chân người chơi khi kiểm "đứng trong vùng" (px)
   const VUNG_FLASH_S = 0.25;       // vùng đỏ loé sáng rồi tắt khi đòn ra (giây)
   // ---- THAM SỐ B0.4c (đòn có chuyển động + sprite theo pha; số đề xuất, chỉnh khi test) ----
+  const BAY_PHA = 0.6;             // kn.vfxBay: phần đầu của pha ra đòn dành cho đạn BAY dọc dải, phần còn lại là nổ ở đầu xa (tỉ lệ)
   const KET_PHA = 0.25;            // pha KẾT (khung hồi, thú "hở sườn" cho người phản công) sau khi ra đòn (giây)
   const NHAY_TY_LE = 0.7;          // nhảy: phần đầu của thời gian ra đòn là BAY; hết phần này thì chạm đất, đập, kiểm trúng
   const NGAM_TY_LE = 0.7;          // độn thổ (`dong: 'ngam'`): phần đầu của thời gian ra đòn là LƯỚT NGẦM tới tâm vòng đỏ (miễn sát thương); hết phần này thì trồi lên, nổ, kiểm trúng
@@ -136,8 +137,8 @@
     slime:       { bac: 1, ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, vai: 'Gây suy yếu (DEBUFF tốc độ đánh)', danhPhu: 'Nhảy đập tung tóe kẻ địch gần chủ, đánh phụ tầm gần',
       anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
-      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 16,
-        moTa: 'HOANG: phun bong bóng vào người gây 50% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.5, hieu: { giamTocDanh: 0.15, giay: 5 },
+      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.5, tia: 3, goc: 28, vfxBay: { k: 2, roi: true }, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 16,
+        moTa: 'HOANG: phun 3 bong bóng xòe hình quạt (3 dải), trúng dải nào cũng gây 50% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.5, hieu: { giamTocDanh: 0.15, giay: 5 },
         cung: { muc: 'dich', moTa: 'CƯNG: phun bong bóng vào kẻ địch đang đánh chủ, 50% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.5, hieu: { giamTocDanh: 0.15, giay: 5 } } } },
     // RỪNG RẬM - 1b lượt 1 (10/12/2026). Ảnh = bản CẮT LƯỚI (tools/cat_luoi.py + tools/tao_meta_luoi.py): hàng chạy chỉ 4 khung (nChay 4, buoc = BUOC x 6/4 để bước chân giữ nhịp),
     // khung = cả ô lưới (không trim), neo chân chung mọi khung. Cỡ `cao` là số TẠM chờ duyệt (hn = cao thân khung đứng: heorung 196 px, raptor 203 px).
@@ -307,7 +308,7 @@
       vai: 'Xạ thủ gây suy yếu (DEBUFF Nóng)', danhPhu: 'Kẹp kẻ địch áp sát chủ, bắn gai độc từ sau lưng chủ',
       anh: 'assets/thu-game/sa-mac-luoi/bocap/bocap_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/bocap/bocap.json',
       danh: { h: 'quat', r: 0.9, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
+      kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
         moTa: 'HOANG: bắn gai độc theo dải, 90% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.9, hieu: { nong: 0.03, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn gai độc kẻ địch gần chủ, 80% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.8, hieu: { nong: 0.03, giay: 6 } } } },
     // SA MẠC - 1b lượt 2 (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Cỡ `cao` TẠM (hn: slime cát 139, rắn 137 px).
@@ -324,7 +325,7 @@
       vai: 'Sát thủ phun nọc (sát thương chuẩn)', danhPhu: 'Cắn kẻ địch gần chủ, phun nọc từ sườn chủ',
       anh: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang.json',
       danh: { h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Nọc Độc Xuyên Tâm', h: 'dai', len: 3.0, w: 0.5, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 16,
+      kn: { ten: 'Nọc Độc Xuyên Tâm', h: 'dai', len: 3.0, w: 0.5, vfxBay: { k: 3, xoay: true }, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 16,
         moTa: 'HOANG: phun nọc độc theo dải, 85% sát thương chuẩn (bỏ qua giáp)', tiLe: 0.85, hieu: { chuan: true },
         cung: { muc: 'dich', moTa: 'CƯNG: phun nọc kẻ địch gần chủ, 80% sát thương chuẩn', tiLe: 0.8, hieu: { chuan: true } } } },
     // SA MẠC - 1b BOSS (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (hn: giun 146, nhân sư 183, bọ hung 167, chim ưng 179 px).
@@ -349,7 +350,7 @@
       anh: 'assets/thu-game/sa-mac-luoi/boss-bohung/boss-bohung_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-bohung/boss-bohung.json',
       danh: { h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 2.2, w: 0.9, dong: 'lao', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Bão Đạn Cát Vàng', h: 'dai', len: 4.0, w: 0.7, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 10, cdThat: 25,
+      kn: { ten: 'Bão Đạn Cát Vàng', h: 'dai', len: 4.0, w: 0.7, vfxBay: { k: 3, xoay: true }, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 10, cdThat: 25,
         moTa: 'Bắn 15 viên đạn cát liên tục phía trước, mỗi viên 6% sát thương chuẩn (tổng 90%) + đẩy lùi nhẹ', tiLe: 0.9, hieu: { soVien: 15, moiVien: 0.06, chuan: true, dayLui: true } } },
     'boss-daibang': { ten: 'Chim Ưng Sa Mạc', tenAnh: 'Desert Sun Roc', loai: 'bossXa', boss: true, tinh: 'du', vung: 'sa-mac', bac: 4, vai: 'Boss tầm xa (lốc xoáy, Nóng)', cao: 220, bong: 1.2, bay: 36, nChay: 4, buoc: 0.135, vfxThuong: true,
       anh: 'assets/thu-game/sa-mac-luoi/boss-daibang/boss-daibang_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-daibang/boss-daibang.json',
@@ -388,7 +389,7 @@
       vai: 'Xạ thủ gây suy yếu (DEBUFF Lạnh)', danhPhu: 'Đập gai băng kẻ địch gần chủ, bắn mũi tên băng từ sau lưng chủ',
       anh: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale.json',
       danh: { h: 'tron', r: 1.1, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 12,
+      kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 12,
         moTa: 'HOANG: bắn mũi tên băng theo dải, 110% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { lanh: 0.25, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6 } } } },
     // NÚI TUYẾT - 1b lượt 2 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 5. Cỡ `cao` TẠM (hn: cú 174, cáo 182, tinh linh 173 px). Mỗi hàng ảnh 4 khung.
@@ -663,7 +664,7 @@
     // st: 'dung' (nghỉ) / 'di' (lang thang tới điểm tx,ty) / 'nhin' (đứng quay về phía người) / 've' (chạy về nhà); fr: khung hàng chạy (số thực); w: hẹn giờ nghỉ; stk: thời gian kẹt
     // B0.4: st thêm 'bao' (báo hiệu, vùng đỏ đậm dần) / 'ra' (ra đòn); kind 'danh'|'kn'; q = giờ trong pha; T = thời gian báo; D = thời gian ra đòn; cdD/cdK = hẹn giờ đòn thường / kỹ năng; z = vùng đỏ (tạo 1 lần, tái dùng)
     const b = { id, x, y, hx: x, hy: y, face, hp: THU_HP_TEST, hpMax: THU_HP_TEST, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
-      kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0 },
+      kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0, n: 1, sp: 0 },
       gian: false, boCuoc: false, tre: 0, dau: 0, dan: dan || null,
       fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,
       x0: x, y0: y, al: 1, hoiT: 0, gk: null,      // B0.6: x0,y0 = chỗ hồi sinh; al = độ đậm (chết mờ dần / hồi sinh hiện dần); hoiT = giờ hồi sinh; gk = ô lưới đang ở
@@ -831,6 +832,7 @@
   function datVung(b, L, z, g) {       // tính vùng đỏ, KHÓA vị trí lúc bắt đầu báo hiệu (người chạy ra khỏi vùng thì né được, vùng không đuổi theo)
     const v = b.z, ang = Math.atan2(g.pl.y - b.y, g.pl.x - b.x);
     v.on = true; v.h = z.h; v.fl = 0; v.a = ang; v.x = b.x; v.y = b.y;
+    v.n = z.h === 'dai' && z.tia ? z.tia : 1; v.sp = (z.goc || 0) * Math.PI / 180;      // z.tia = số dải thẳng xòe hình quạt (vd Slime 3 dải, cách nhau z.goc độ); mặc định 1 dải
     if (z.h === 'quat') { v.h = 'quat'; v.R = L.cao * z.r; v.half = z.g * Math.PI / 180; }
     else if (z.h === 'dai') { v.len = L.cao * z.len; v.w = L.cao * z.w; }
     else if (z.h === 'tron') { v.h = 'tron'; v.R = L.cao * z.r; }
@@ -868,8 +870,11 @@
       let da = Math.atan2(dy, dx) - z.a; da = Math.atan2(Math.sin(da), Math.cos(da));
       return Math.abs(da) <= z.half + Math.asin(Math.min(1, PL_R / d));
     }
-    const c = Math.cos(z.a), s = Math.sin(z.a), u = dx * c + dy * s, v = -dx * s + dy * c;   // 'dai'
-    return u >= -PL_R && u <= z.len + PL_R && Math.abs(v) <= z.w / 2 + PL_R;
+    for (let i = 0; i < z.n; i++) {                   // 'dai' (có thể nhiều dải xòe quạt: trúng dải nào cũng tính)
+      const a = z.a + (i - (z.n - 1) / 2) * z.sp, c = Math.cos(a), s = Math.sin(a), u = dx * c + dy * s, v = -dx * s + dy * c;
+      if (u >= -PL_R && u <= z.len + PL_R && Math.abs(v) <= z.w / 2 + PL_R) return true;
+    }
+    return false;
   }
 
   function kiemTra(b, g) {             // KHOẢNH KHẮC đòn ra: chỉ lúc này mới kiểm vị trí người. Chưa trừ máu (THU_DAME_TEST = 0), chưa đẩy lùi
@@ -995,6 +1000,8 @@
     ctx.beginPath();
     if (z.h === 'quat') { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.R, z.a - z.half, z.a + z.half); ctx.closePath(); }
     else if (z.h === 'tron') ctx.arc(z.x, z.y, z.R, 0, Math.PI * 2);
+    else if (z.n > 1) { for (let i = 0; i < z.n; i++) { const a = z.a + (i - (z.n - 1) / 2) * z.sp, c = Math.cos(a), s = Math.sin(a), hw = z.w / 2;   // nhiều dải xòe quạt: mỗi dải là 1 hình chữ nhật xoay quanh miệng thú
+        ctx.moveTo(z.x - s * hw, z.y + c * hw); ctx.lineTo(z.x + c * z.len - s * hw, z.y + s * z.len + c * hw); ctx.lineTo(z.x + c * z.len + s * hw, z.y + s * z.len - c * hw); ctx.lineTo(z.x + s * hw, z.y - c * hw); ctx.closePath(); } }
     else { ctx.translate(z.x, z.y); ctx.rotate(z.a); ctx.rect(0, -z.w / 2, z.len, z.w); }
     ctx.globalAlpha = a; ctx.fillStyle = bao || bay ? '#ff2a1c' : '#ffd9c9'; ctx.fill();
     ctx.globalAlpha = Math.min(1, a + 0.35); ctx.strokeStyle = '#ff4a30'; ctx.lineWidth = 2; ctx.stroke();
@@ -1228,7 +1235,7 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
     const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham && !L.kn.vfxHuong) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham && !L.kn.vfxHuong && !L.kn.vfxBay) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
@@ -1244,6 +1251,21 @@
       ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * d, b.z.y + Math.sin(b.z.a) * d - L.cao * 0.4 - (L.bay || 0)); ctx.rotate(b.z.a);
       if (Math.cos(b.z.a) < 0) ctx.scale(1, -1);
       ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m); ctx.restore();
+    }
+    if (b.st === 'ra' && b.kind === 'kn' && L.kn.vfxBay && s.meta.rows.vfx && b.z.h === 'dai') {   // VFX BAY THẬT dọc dải (người dùng yêu cầu 11/12/2026): đạn bay từ miệng tới cuối dải rồi mới nổ ở đầu xa (không còn chỉ hiện ở chỗ thú + điểm cuối)
+      const B = L.kn.vfxBay, row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), nF = B.k, nE = row.length - nF, m = L.kn.vfxK || 1;
+      const bay = p < BAY_PHA, t = bay ? p / BAY_PHA : (p - BAY_PHA) / (1 - BAY_PHA);       // đang bay (t: 0 -> 1 dọc dải) / đang nổ ở đầu xa (t: 0 -> 1 theo các khung nổ)
+      const v = bay ? row[Math.min(nF - 1, Math.floor(t * nF))] : row[nF + Math.min(nE - 1, Math.floor(t * nE))];
+      const cao0 = L.cao * 0.4 + (L.bay || 0), dd = bay ? b.z.len * (0.12 + 0.88 * t) : b.z.len;
+      const hh = B.xoay ? cao0 : bay && B.roi ? cao0 * (1 - t * t) : 0;                       // xoay: đạn bay ngang tầm miệng; roi: bong bóng bay cung rồi rơi xuống đất
+      if (v) for (let i = 0; i < b.z.n; i++) {
+        const a = b.z.a + (i - (b.z.n - 1) / 2) * b.z.sp;
+        ctx.save(); ctx.translate(b.z.x + Math.cos(a) * dd, b.z.y + Math.sin(a) * dd - hh); ctx.globalCompositeOperation = B.roi ? 'source-over' : vfxMode; ctx.globalAlpha = b.al;   // bong bóng đang bay là vật đặc: vẽ đè bình thường (cộng sáng làm nó nhạt trên nền sáng)
+        if (B.xoay) { ctx.rotate(a); if (Math.cos(a) < 0) ctx.scale(1, -1); }
+        if (bay || B.xoay) ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m);
+        else ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k);
+        ctx.restore();
+      }
     }
     if (b.dau > 0) veDau(b, ctx, L);
     if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
