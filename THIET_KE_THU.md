@@ -173,13 +173,13 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 * Danh sách 4 Boss Núi Lửa (1 con/tế đàn, không cưỡi):
 1. [BOSS TẦM XA] Hỏa Long Cổ Đại (Primordial Volcano Dragon)
    - Nội tại: Bay lướt qua mọi hồ.
-   - Kỹ năng AOE - Tận Thế Thiên Thạch: Triệu hồi mưa thiên thạch trong 8s gây 200% sát thương kèm vũng dung nham giữ chân địch và cộng 1 tầng Bỏng/giây (tối đa 10 tầng). CD: 45s.
+   - Kỹ năng - Tận Thế Thiên Thạch: thiên thạch rơi chỗ người đứng, 5 x 40% + giữ chân + Bỏng. CD 30s.
 2. [BOSS TẦM GẦN] Quái Vật Dung Nham Golem (Molten Obsidian Golem)
-   - Kỹ năng AOE - Ngục Tù Hắc Diện Thạch: Dựng tường nham thạch nhốt địch bên trong suốt 8s (chặn đòn từ trong bắn ra, chủ nhân ở ngoài bắn vào được) kèm thiêu đốt 15% sát thương chuẩn/giây. CD: 40s.
+   - Kỹ năng - Ngục Tù Hắc Diện Thạch: gai nham chỗ người đứng, 120% + thiêu 15%/s 8s + tường nhốt. CD 30s.
 3. [BOSS TẦM GẦN] Khủng Long Bạo Chúa Lửa (Magma T-Rex)
-   - Kỹ năng BUFF & DEBUFF - Tiếng Gầm Bá Chủ: Chủ nhân cuồng nộ tăng 50% công, tốc đánh, chí mạng, tốc chạy trong 15s; địch xung quanh khiếp sợ giảm 30% công, tốc đánh, giáp, tốc chạy trong 15s. CD: 45s.
+   - Kỹ năng - Tiếng Gầm Bá Chủ: sóng quanh thân, 100% + giảm 30% công/tốc đánh/giáp/tốc chạy 15s, boss +50% công. CD 30s.
 4. [BOSS TẦM XA] Tinh Linh Hỏa Phượng Hoàng (Ignis Arch-Phoenix)
-   - Kỹ năng BỊ ĐỘNG - Niết Bàn Bất Diệt: Khi máu chủ dưới 20%, tạo khiên lửa bằng 50% máu tối đa trong 12s; nếu khiên trụ vững sẽ hồi 100% máu và miễn nhiễm mọi sát thương + DEBUFF trong 5s (nếu khiên vỡ chủ còn 1 máu). CD: 90s.
+   - Kỹ năng - Niết Bàn Bất Diệt: bùng nổ quanh thân, 120% + Bỏng, khiên 50% máu 12s, miễn nhiễm 5s. CD 30s.
 
 ==================================================
 TỔNG CỘNG TOÀN BẢN ĐỒ (đã tính lại):
