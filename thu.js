@@ -512,29 +512,29 @@
         moTa: 'HOANG: sóng âm hình quạt: 6 nhịp x 20% + đẩy lùi', tiLe: 1.2, hieu: { soNhip: 6, dayLui: true },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn sóng âm kẻ địch gần chủ 110% + đẩy lùi', tiLe: 1.1, hieu: { dayLui: true } } } },
     // NÚI LỬA - 1b BOSS (11/12/2026, người dùng DUYỆT đề xuất). Bậc 6, chỉ chế độ HOANG. Cỡ `cao` TẠM. T-Rex dùng sóng gầm.
-    'boss-hoalong': { ten: 'Hỏa Long Cổ Đại', tenAnh: 'Ancient Fire Dragon', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss tầm xa (thiên thạch)', cao: 270, bong: 1.3, bay: 40, nChay: 4, buoc: 0.135,
+    'boss-hoalong': { ten: 'Hỏa Long Cổ Đại', tenAnh: 'Ancient Fire Dragon', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss tầm xa (thiên thạch)', cao: 270, bong: 1.3, bay: 40, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-hoalong/boss-hoalong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-hoalong/boss-hoalong.json',
-      danh: { h: 'quat', r: 1.1, g: 80, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'tron', r: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Tận Thế Thiên Thạch', h: 'tronNguoi', r: 1.6, tam: 3.2, vfxTam: true, vfxK: 1.4, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
-        moTa: 'Thiên thạch rơi: 5 x 40% + vũng nham giữ chân + Bỏng', tiLe: 2.0, hieu: { soNhip: 5, giuChan: true, bong: true } } },
-    'boss-golem': { ten: 'Quái Vật Dung Nham Golem', tenAnh: 'Lava Golem', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (nhốt, thiêu)', cao: 245, bong: 1.3, nChay: 4, buoc: 0.135,
+      danh: { h: 'quat', r: 1.1, g: 80, fx: 'hlCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.2, fx: 'hlDuoi', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Tận Thế Thiên Thạch', h: 'nhieu', n: 6, r: 0.24, tam: 1.1, vfxKhong: true, fx: 'hlRoi', lien: [{}, { T: 1.05 }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+        moTa: 'Mưa 12 thiên thạch (2 đợt): 200% + vũng nham giữ chân + Bỏng', tiLe: 2.0, hieu: { soNhip: 5, giuChan: true, bong: true } } },
+    'boss-golem': { ten: 'Quái Vật Dung Nham Golem', tenAnh: 'Lava Golem', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (nhốt, thiêu)', cao: 245, bong: 1.3, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-golem/boss-golem_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-golem/boss-golem.json',
-      danh: { h: 'dai', len: 1.6, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Ngục Tù Hắc Diện Thạch', h: 'tronNguoi', r: 1.5, tam: 3.0, vfxTam: true, vfxK: 1.5, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      danh: { h: 'dai', len: 1.6, w: 0.9, dong: 'lao', fx: 'glDam', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.0, fx: 'glDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Ngục Tù Hắc Diện Thạch', h: 'nhieu', vong: 0.85, n: 11, r: 0.2, tam: 3.0, vfxKhong: true, lien: [{ fx: 'glNguc' }, { giu: true, r: 0.55, T: 1.1, fx: 'glPhun' }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
         moTa: 'Gai nham nhốt mục tiêu: 120% + thiêu 15%/s 8s', tiLe: 1.2, hieu: { tuongNham: 8, thieu: 0.15, giay: 8 } } },
-    'boss-trex': { ten: 'Khủng Long Bạo Chúa Lửa', tenAnh: 'Inferno T-Rex', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (gầm suy yếu)', cao: 240, bong: 1.3, nChay: 4, buoc: 0.135,
+    'boss-trex': { ten: 'Khủng Long Bạo Chúa Lửa', tenAnh: 'Inferno T-Rex', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (gầm suy yếu)', cao: 240, bong: 1.3, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-trex/boss-trex_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-trex/boss-trex.json',
-      danh: { h: 'quat', r: 1.1, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'quat', r: 1.2, g: 150, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Tiếng Gầm Bá Chủ', h: 'tron', r: 2.0, vfxK: 1.8, vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      danh: { h: 'quat', r: 1.1, g: 70, fx: 'trCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'quat', r: 1.2, g: 150, fx: 'trDuoi', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Tiếng Gầm Bá Chủ', h: 'tron', r: 2.0, vfxK: 1.8, fx: 'trGam', lien: [{ r: 1.0 }, { r: 1.5, T: 0.7 }, { r: 2.0, T: 0.7 }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
         moTa: 'Sóng gầm: 100%, địch giảm 30% công/tốc đánh/giáp/tốc chạy 15s, boss +50% công', tiLe: 1.0, hieu: { giam: 0.3, tuTangCong: 0.5, giay: 15 } } },
-    'boss-tinhlinhhoaphuong': { ten: 'Hỏa Phượng Hoàng', tenAnh: 'Fire Phoenix', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss hỗ trợ (niết bàn)', cao: 230, bong: 1.3, bay: 36, nChay: 4, buoc: 0.135,
+    'boss-tinhlinhhoaphuong': { ten: 'Hỏa Phượng Hoàng', tenAnh: 'Fire Phoenix', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss hỗ trợ (niết bàn)', cao: 230, bong: 1.3, bay: 36, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-tinhlinhhoaphuong/boss-tinhlinhhoaphuong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-tinhlinhhoaphuong/boss-tinhlinhhoaphuong.json',
-      danh: { h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'quat', r: 1.3, g: 120, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Niết Bàn Bất Diệt', h: 'tron', r: 1.7, vfxK: 1.5, vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      danh: { h: 'quat', r: 1.0, g: 70, fx: 'phCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'quat', r: 1.3, g: 120, fx: 'phVo', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Niết Bàn Bất Diệt', h: 'tron', r: 1.7, vfxK: 1.5, lien: [{ fx: 'phKen' }, { h: 'nhieu', n: 7, r: 0.22, tam: 1.5, T: 1.1, fx: 'phRoi' }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
         moTa: 'Kén lửa bùng nổ: 120% + Bỏng; khiên 50% máu 12s, miễn nhiễm 5s', tiLe: 1.2, hieu: { khien: 0.5, giay: 12, mienNhiem: 5, bong: true } } },
   };
 
@@ -852,7 +852,11 @@
     const v = b.z, ang = Math.atan2(g.pl.y - b.y, g.pl.x - b.x);
     v.on = true; v.h = z.h; v.fl = 0; v.a = ang; v.x = b.x; v.y = b.y;
     v.n = z.h === 'dai' && z.tia ? z.tia : 1; v.sp = (z.goc || 0) * Math.PI / 180;      // z.tia = số dải thẳng xòe hình quạt (vd Slime 3 dải, cách nhau z.goc độ); mặc định 1 dải
-    if (z.h === 'nhieu') {                    // nhiều vòng nhỏ: 1 vòng ngay chỗ người, còn lại rải quanh (chừa khe để chạy)
+    if (z.h === 'nhieu' && z.vong) {
+      v.R = L.cao * z.r; v.x = b.ngx2 = g.pl.x; v.y = b.ngy2 = g.pl.y; v.pts = []; const khe = Math.floor(rnd(0, z.n));
+      for (let i = 0; i < z.n; i++) if (i !== khe) { const a = i / z.n * 6.283; v.pts.push({ x: v.x + Math.cos(a) * L.cao * z.vong, y: v.y + Math.sin(a) * L.cao * z.vong }); }
+    } else if (z.giu) { v.h = 'tron'; v.R = L.cao * z.r; v.x = b.ngx2; v.y = b.ngy2; }
+    else if (z.h === 'nhieu') {                    // nhiều vòng nhỏ: 1 vòng ngay chỗ người, còn lại rải quanh (chừa khe để chạy)
       v.R = L.cao * z.r; v.x = g.pl.x; v.y = g.pl.y; v.pts = v.pts || []; v.pts.length = 0; v.pts.push({ x: g.pl.x, y: g.pl.y });
       for (let k = 0; k < 60 && v.pts.length < z.n; k++) { const a = rnd(0, 6.283), d = rnd(v.R * 1.8, L.cao * z.tam), x = g.pl.x + Math.cos(a) * d, y = g.pl.y + Math.sin(a) * d; if (v.pts.every(q => Math.hypot(q.x - x, q.y - y) > v.R * 2)) v.pts.push({ x, y }); }
     } else if (z.h === 'quat') { v.h = 'quat'; v.R = L.cao * z.r; v.half = z.g * Math.PI / 180; }
@@ -1228,6 +1232,7 @@
   function toe(b, kieu, n, x, y, sp) { vang(b, kieu, n, x, y, 0, 3.14, sp * 0.3, sp, 90, 260, 2.5, 5.5); }
   function gaiDai(b, L, n, mau, cao, tre) { for (let i = 1; i <= n; i++) { const p = dauDai(b, b.z.len * i / (n + 0.3)), l = (i % 2 ? 1 : -1) * b.z.w * 0.22; fx('gai', p.x - Math.sin(b.z.a) * l, p.y + Math.cos(b.z.a) * l, L.cao * cao, 0.9, i * tre, 0, mau); } }
   function haiHam(b, L, mau) { const p = dauDai(b, b.z.R * 0.65); fx('xe', p.x, p.y - L.cao * 0.28, L.cao * 0.6, 0.4, 0, b.z.a + 1.3, mau, 3); fx('xe', p.x, p.y, L.cao * 0.6, 0.4, 0.06, b.z.a - 1.3, mau, 3); return p; }
+  function roi(id, q, rong, giay, khung) { const vx = -140 / giay, vy = 380 / giay; sp(id, q.x + 140, q.y - 380, rong, giay * 1.25, { vx: vx, vy: vy, khung: khung, z: 1e9 - 3 }); }
   const HIEU = {
     dbCao: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.65); cheo(p.x, p.y - L.cao * 0.2, b.z.a, L.cao * 0.75, '#ff8a1a', 3); toe(b, 'tan', 14, p.x, p.y, 170); } },
     dbSa: { chay: (b, L) => { if (moiBuoc(b, 30)) { fx('xe', b.x, b.y - L.cao * 0.5, L.cao * 0.8, 0.3, 0, b.z.a, '#ff9a20', 3); toe(b, 'tan', 5, b.x, b.y, 80); } },
@@ -1238,6 +1243,23 @@
     csPhun: { ra: (b, L) => { const z = b.z; for (let v = 0; v < 3; v++) { const r = z.R * (0.4 + 0.27 * v); for (let i = 0; i <= v; i++) { const a = z.a + (v ? (i / v - 0.5) * z.half * 1.5 : 0); luaDat(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, L.cao * 1.2, 3.5, 0.15 + v * 0.18); } } toe(b, 'tan', 20, b.x, b.y - 10, 220); rung(3, 0.4); } },
     dlCan: { chay: (b, L) => { if (moiBuoc(b, 24)) toe(b, 'tan', 5, b.x, b.y, 60); } },
     dlSong: { ra: (b, L) => { const z = b.z, v = z.R / 0.6; for (let i = -1; i <= 1; i++) { const a = z.a + i * z.half * 0.6; sp('doilua', z.x, z.y - L.cao * 0.5, L.cao * 1.3, 0.75, { a: a, vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } fx('song', b.x, b.y, L.cao * 0.7, 0.35, 0, 0, '#ff6a30'); rung(2, 0.12); } },
+    hlCao: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.6); fx('xe', p.x, p.y - L.cao * 0.2, L.cao * 0.8, 0.5, 0, b.z.a + 1.2, '#ff6a10', 3); fx('nut', p.x, p.y, L.cao * 0.35, 2, 0, 0, '', 8); toe(b, 'tan', 22, p.x, p.y, 240); rung(4, 0.2); } },
+    hlDuoi: { ra: (b, L) => { vongNham(b, L, b.z.R, false); rung(6, 0.35); } },
+    hlRoi: { bao: (b, L, p, p0) => { if (qua(0.55, p0, p)) for (const q of b.z.pts) roi('boss-hoalong', q, L.cao * 0.55, b.T * 0.45, [0]); },
+      ra: (b, L) => { for (const q of b.z.pts) { sp('boss-hoalong', q.x, q.y, b.z.R * 2.4, 0.8, { khung: [1, 2, 3] }); fx('vung', q.x, q.y, b.z.R * 0.7, 4, 0.2, 0, NHAM); fx('song', q.x, q.y, b.z.R * 1.1, 0.35, 0, 0, '#ffb030'); } toe(b, 'tan', 24, b.z.pts[0].x, b.z.pts[0].y, 240); rung(6, 0.3); } },
+    glDam: { chay: (b, L) => { if (moiBuoc(b, 40)) { fx('nut', b.x, b.y, L.cao * 0.28, 1.8, 0, 0, '', 6); toe(b, 'da', 6, b.x, b.y, 130); } }, het: (b, L) => { fx('song', b.x, b.y, L.cao * 0.6, 0.4, 0, 0, '#ffb030'); rung(5, 0.25); } },
+    glDap: { ra: (b, L) => { const R = b.z.R; fx('nut', b.x, b.y, R, 2.4, 0, 0, '', 10); fx('song', b.x, b.y, R * 1.1, 0.45, 0, 0, '#ffb030'); for (let i = 0; i < 8; i++) { const a = i * 0.785; nem(NL, 'cumDaChay', b.x, b.y, b.x + Math.cos(a) * R * 1.1, b.y + Math.sin(a) * R * 0.8, L.cao * 0.14, 0.8, 0, 120); } toe(b, 'tan', 20, b.x, b.y, 230); rung(6, 0.3); } },
+    glNguc: { ra: (b, L) => { for (const q of b.z.pts) { vat(NL, 'phaLeLon', q.x, q.y, b.z.R * 1.3, 2.4, 0); toe(b, 'da', 3, q.x, q.y, 100); } rung(5, 0.35); } },
+    glPhun: { ra: (b, L) => { const z = b.z; fx('vung', z.x, z.y, z.R * 0.8, 4, 0.2, 0, NHAM); sp('tegiac', z.x, z.y, z.R * 2.4, 0.9); fx('song', z.x, z.y, z.R * 1.2, 0.45, 0, 0, '#ff7a1a'); toe(b, 'tan', 30, z.x, z.y, 260); rung(7, 0.4); } },
+    trCan: { ra: (b, L) => { const p = haiHam(b, L, '#ff7a1a'); toe(b, 'tan', 20, p.x, p.y, 220); rung(4, 0.2); } },
+    trDuoi: { ra: (b, L) => { const z = b.z; for (let i = -3; i <= 3; i++) { const a = z.a + i * z.half / 3.4, x = z.x + Math.cos(a) * z.R * 0.7, y = z.y + Math.sin(a) * z.R * 0.7; nem(NL, 'cumDaChay', z.x, z.y, x, y, L.cao * 0.13, 0.6, (i + 3) * 0.03, 80); fx('nut', x, y, L.cao * 0.2, 1.8, (i + 3) * 0.03 + 0.5, 0, '', 6); } rung(5, 0.3); } },
+    trGam: { ra: (b, L) => { const R = b.z.R; for (let i = 0; i < 3; i++) fx('song', b.x, b.y, R, 0.55, i * 0.1, 0, i % 2 ? '#fff0b0' : '#ff5a1a'); fx('nut', b.x, b.y, R * 0.8, 1.8, 0, 0, '', 11); toe(b, 'tan', 26, b.x, b.y, 340); rung(7, 0.4); } },
+    phCao: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.65); cheo(p.x, p.y - L.cao * 0.2, b.z.a, L.cao * 0.65, '#ffb020', 4); toe(b, 'tan', 22, p.x, p.y, 220); } },
+    phVo: { ra: (b, L) => { const z = b.z, v = z.R / 0.55; for (let i = -3; i <= 3; i++) { const a = z.a + i * z.half / 3.3; sp('kynhong', z.x, z.y - L.cao * 0.3, L.cao * 0.55, 0.75, { a: a, khung: [0, 1, 2], vx: Math.cos(a) * v, vy: Math.sin(a) * v }); } toe(b, 'tan', 18, b.x, b.y - 20, 240); rung(3, 0.2); } },
+    phKen: { bao: (b, L, p, p0) => { if (qua(0.2, p0, p) || qua(0.5, p0, p) || qua(0.8, p0, p)) { fx('co', b.x, b.y, b.z.R * 0.35, 0.4); toe(b, 'tan', 14, b.x, b.y, 130); } },
+      ra: (b, L) => { const R = b.z.R; sp('boss-tinhlinhhoaphuong', b.x, b.y + 10, R * 2.1, 1, { sang: true }); fx('song', b.x, b.y, R * 1.1, 0.5, 0, 0, '#ffb030'); for (let i = 0; i < 8; i++) { const a = i * 0.785; luaDat(b.x + Math.cos(a) * R * 0.7, b.y + Math.sin(a) * R * 0.55, L.cao * 0.4, 3.5, 0.2); } toe(b, 'tan', 30, b.x, b.y, 320); rung(7, 0.4); } },
+    phRoi: { bao: (b, L, p, p0) => { if (qua(0.55, p0, p)) for (const q of b.z.pts) roi('boss-tinhlinhhoaphuong', q, L.cao * 0.3, b.T * 0.45, [0, 1]); },
+      ra: (b, L) => { for (const q of b.z.pts) { luaDat(q.x, q.y, b.z.R * 2, 3.5, 0); fx('song', q.x, q.y, b.z.R * 1.1, 0.35, 0, 0, '#ffb030'); } rung(4, 0.25); } },
     cmDa: { ra: (b, L) => { const p = haiHam(b, L, '#ff7a1a'); fx('nut', p.x, p.y, L.cao * 0.45, 1.4, 0, 0, '', 7); toe(b, 'tan', 14, p.x, p.y, 180); rung(3, 0.15); } },
     cmLuot: { chay: (b, L) => { if (moiBuoc(b, 34)) { luaDat(b.x, b.y, L.cao * 0.95, 5); toe(b, 'tan', 3, b.x, b.y, 90); } } },
     bsHat: { ra: (b, L) => { const p = haiHam(b, L, '#ffb030'); for (let i = -1; i <= 1; i++) nem(NL, 'cumDaChay', p.x, p.y, p.x + Math.cos(b.z.a + i * 0.6) * L.cao, p.y + Math.sin(b.z.a + i * 0.6) * L.cao, L.cao * 0.2, 0.55, 0, 70); toe(b, 'tan', 10, p.x, p.y, 160); rung(3, 0.15); } },
