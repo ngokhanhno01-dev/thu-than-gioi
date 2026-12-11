@@ -154,12 +154,12 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 * Số lượng trên map: 24 đàn (3 đàn x 8 loài) = 96 - 120 con thú thường | 4 Boss.
 * Danh sách 8 loài thú gốc (Rớt trứng):
 1. [CÔNG TẦM GẦN] Chiến Mã Hắc Diện Thạch (Obsidian Hellsteed) [3 đàn]
-   - Kỹ năng AOE BỊ ĐỘNG - Bước Chân Địa Ngục: Khi di chuyển để lại vệt dung nham tồn tại 3s; địch giẫm vào bị dính 5 tầng Bỏng trong 5s.
+   - Kỹ năng - Bước Chân Địa Ngục (người dùng đổi 11/12/2026): LƯỚT tới theo đường thẳng, để lại vệt dung nham dọc đường lướt tồn tại ~5s; địch giẫm vào bị dính Bỏng. (Bản cũ: bị động, di chuyển để lại vệt dung nham 3s.)
 2. [CÔNG TẦM GẦN] Khủng Long Ba Sừng Lửa (Magma Triceratops) [3 đàn]
    - Kỹ năng AOE - Sừng Lửa Hất Tung: Lao tới hất tung địch hình quạt và tạo hồ dung nham tồn tại 8s khiến địch rơi xuống dính 5 tầng Bỏng trong 5s. CD: 35s.
 3. [CÔNG TẦM GẦN] Tê Giác Vỏ Nham Thạch (Lava Rhino) [3 đàn]
    - Kỹ năng AOE - Dung Nham Bùng Nổ: Dậm mạnh 2 chân trước làm dung nham phun trào xung quanh trong 8s, gây 5 tầng Bỏng trong 5s cho địch trong vùng. CD: 35s.
-4. [CÔNG TẦM GẦN] Thằn Lằn Bay Cổ Đại (Volcanic Pterodactyl) [3 đàn]
+4. [CÔNG TẦM GẦN] Đại Bàng Hỏa Diệm (Blaze Eagle; trước là Thằn Lằn Bay Cổ Đại, người dùng đổi 11/12/2026 vì vẽ đại bàng; id ảnh `thanglanbay`) [3 đàn]
    - Kỹ năng ĐƠN - Gắp Mồi Trên Không (đã chỉnh): Lao tới quắp chặt 1 mục tiêu trong 6s (địch không thể đánh trả, mất 2% máu/giây; chủ vẫn tấn công được). CD: 35s.
 5. [CÔNG TẦM GẦN] Slime Dung Nham (Magma Lava Slime) [3 đàn]
    - Kỹ năng BỊ ĐỘNG - Thân Thể Nóng Chảy: Đòn đánh thường thiêu đốt kẻ địch gây thêm 15% sát thương chuẩn mỗi giây trong 3s.
