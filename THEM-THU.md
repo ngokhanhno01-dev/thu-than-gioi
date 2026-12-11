@@ -15,6 +15,28 @@ Thiết kế thú (chỉ số, kỹ năng, quy tắc rải đàn) ở **`THIET_K
 8. Rừng Rậm -> Đầm Lầy -> Sa Mạc -> Núi Tuyết -> Núi Lửa, mỗi vùng 2 bước như Đồng Cỏ (kèm 4 boss từ Rừng Rậm).
 Chi tiết từng bước nằm ở các mục bên dưới; trạng thái hiện tại ở bảng mục 6 cuối file.
 
+## 🎆 GIAI ĐOẠN MỚI (người dùng chốt 11/12/2026): CẢ 6 VÙNG ĐÃ XONG -> NÂNG CẤP VFX ĐÒN ĐÁNH + KỸ NĂNG
+**Trạng thái:** 6 vùng (Đồng Cỏ, Rừng Rậm, Đầm Lầy, Sa Mạc, Núi Tuyết, Núi Lửa) đã làm xong hết (do nhiều phiên Claude khác nhau; dòng "Trạng thái 10/12/2026" và các chữ "bước kế: Sa Mạc 2b..." ở phần trên và trong bảng mục 6 là LỊCH SỬ, đã cũ, KHÔNG làm theo). Không còn bước "1a/1b/2a/2b" nào chưa làm. Việc tiếp theo là **nâng cấp VFX cho đẹp hơn, chi tiết và tỉ mỉ hơn**, và làm kỹ năng **bắt người chơi thao tác tay nhiều hơn** (né, chạy) cho kích thích.
+**Cách giao việc phiên sau:** người dùng nói tên thú hoặc tên đòn (vd "rồng Núi Lửa, kỹ năng thiên thạch"), Claude phiên đó làm đúng MỘT thú / MỘT kỹ năng rồi dừng cho người dùng duyệt. Vẫn ĐẨY LÊN TRƯỚC, TEST SAU, cập nhật bảng mục 6. Vẫn bỏ vùng đỏ-không-phủ-lên-thú (đã làm 11/12/2026, xem cuối file).
+
+### Hướng nâng cấp chung
+1. **VFX đòn đánh thường:** thêm chi tiết (vệt chém, tia lửa/băng/độc theo hệ, bụi, rung nhẹ, nhấp nháy lúc trúng), mỗi hệ một phong cách; không làm nặng FPS điện thoại (vẽ trực tiếp, tái dùng đối tượng, không cấp phát mỗi khung).
+2. **VFX kỹ năng:** nhiều lớp hơn (báo hiệu -> tích lực -> ra đòn -> dư ba), dùng chế độ cộng sáng cho phần phát sáng.
+3. **Kỹ năng nhiều vùng đỏ (kiểu bắt thao tác tay):** thay vì một vùng đỏ một đòn, nhiều kỹ năng sẽ vẽ NHIỀU vùng đỏ trên đất, mỗi vùng có giờ báo riêng và nổ lần lượt/liên tục, người chơi phải liên tục chạy né. Vẫn giữ luật cũ: vùng đỏ KHÓA vị trí lúc bắt đầu báo, lúc báo hiệu không bị gì, đòn ra mới kiểm trúng.
+4. Mọi thứ vẫn tuân `THU_DAME_TEST` (hiện 0: chỉ nháy đỏ + log), chưa bật sát thương thật.
+
+### VIỆC ĐẦU TIÊN: làm lại kỹ năng "Tận Thế Thiên Thạch" của Hỏa Long Cổ Đại (`boss-hoalong`, Núi Lửa)
+**Hiện tại (`thu.js`, khai báo `boss-hoalong`, `kn` tên 'Tận Thế Thiên Thạch'):** h `tronNguoi` (r 1.6, tam 3.2): chỉ MỘT vòng đỏ tại chỗ người đứng, rơi MỘT thiên thạch. Người dùng thấy quá đơn giản.
+**Yêu cầu của người dùng:** vẽ NHIỀU vòng đỏ trên đất, xuất hiện NGẪU NHIÊN trong phạm vi kỹ năng, thiên thạch rơi LIÊN TỤC (vòng đỏ hiện -> hết giờ báo thì thiên thạch rơi xuống + nổ), để người chơi phải thao tác tay nhiều hơn.
+**Đề xuất chi tiết (CHƯA DUYỆT, Claude phiên đó đưa người dùng duyệt trước khi code; số liệu chỉnh được):**
+- Phạm vi: vòng tròn lớn quanh điểm người đứng LÚC BẮT ĐẦU kỹ năng (khóa vị trí), bán kính khoảng `tam`; các vòng đỏ nhỏ rải ngẫu nhiên trong phạm vi đó.
+- Số thiên thạch ~8-12, chia thành vài đợt liên tục (mỗi 0,2-0,4 giây hiện thêm 1-2 vòng), mỗi vòng có giờ báo riêng ~0,8-1,0 giây (đậm dần như vùng đỏ cũ) rồi thiên thạch rơi từ trên cao xuống, nổ lửa + vệt cháy + vũng nham nhỏ. Các vòng không chồng quá nhiều, luôn chừa khe đủ rộng để chạy qua.
+- Có 1-2 vòng nhắm thẳng chỗ người đang đứng (ép phải chạy), phần còn lại ngẫu nhiên.
+- Mỗi thiên thạch có thể có bóng to dần trên đất trước khi rơi, đầu thiên thạch có đuôi lửa, nổ có sóng xung kích + tia lửa + khói; rồng vẫn chạy chuỗi hình kỹ năng như cũ, VFX ở rồng (phun lửa lên trời) kéo dài đến hết đợt thiên thạch.
+- Dữ liệu cũ giữ nguyên (`soNhip: 5`, `giuChan`, `bong` là dữ liệu hiệu ứng chưa áp); cập nhật `moTa` cho khớp khi sửa.
+- Kỹ thuật: tái dùng mảng cố định (vd 12 ô) cho các vòng đỏ + thiên thạch, KHÔNG tạo đối tượng mỗi khung; vẽ vùng đỏ theo `veVung`-kiểu nhiều vòng; mỗi vòng kiểm trúng riêng lúc nó nổ; dùng `veLai` (đã có) để thú + người không bị vùng đỏ phủ lên. Test Playwright: 12 vòng cùng lúc vẫn mượt, đứng yên thì "trúng", chạy ra khỏi vòng thì né được.
+- Sau khi duyệt, các boss/thú có kỹ năng kiểu "nhiều điểm rơi" khác (Yeti Thiên Thạch Băng, Phượng Hoàng, mưa độc đầm lầy...) có thể dùng lại chính cơ chế này.
+
 ## 🔁 LÀM LẠI KỸ NĂNG THÚ CHO ĐÚNG VAI TRÒ (người dùng chốt 10/12/2026) - ĐỌC TRƯỚC KHI LÀM BẤT KỲ 1b NÀO
 **Lý do:** kỹ năng ghi trong `THIET_KE_THU.md` (và các `kn` đã khai báo trong `thu.js`) là làm đại, vì lúc đó định thú cưỡi và thú là MỘT. Giờ đã TÁCH: thú cưỡi riêng (xong, kiểu mới 4x4), thú vùng riêng. Sau này người dùng sẽ làm **cơ chế THÚ CƯNG: thú đi theo và hỗ trợ người chơi**. Vì vậy kỹ năng phải thiết kế lại cho hợp vai trò đó.
 **Quy tắc cho mọi thú (làm ở bước 1b của từng vùng, và quay lại sửa cả thú đã khai báo):**
