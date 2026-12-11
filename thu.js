@@ -585,6 +585,11 @@
     if (!ok(nx, ny)) {
       if (Math.abs(ux) > 0.2 && ok(b.x + ux * st, b.y)) { nx = b.x + ux * st; ny = b.y; }
       else if (Math.abs(uy) > 0.2 && ok(b.x, b.y + uy * st)) { nx = b.x; ny = b.y + uy * st; }
+      else if (L.boss) {                                                  // boss to dễ kẹt trước cây / đá (Núi Lửa): thử lách chéo, nhớ phía đã lách (b.lach) để khỏi đổi qua đổi lại
+        let xong = false; const s0 = b.lach || 1;
+        for (const k of [s0, -s0]) { for (const a of [0.7, 1.2, 1.8]) { const c = Math.cos(a * k), sn = Math.sin(a * k), rx = ux * c - uy * sn, ry = ux * sn + uy * c; if (ok(b.x + rx * st, b.y + ry * st)) { nx = b.x + rx * st; ny = b.y + ry * st; b.lach = k; xong = true; break; } } if (xong) break; }
+        if (!xong) return 0;
+      }
       else return 0;
     }
     const m = Math.hypot(nx - b.x, ny - b.y);
@@ -1001,6 +1006,7 @@
   // Núi Tuyết 2b (người dùng giao 11/12/2026): 4 boss ở 4 tế đàn TEDAN4 (id 13-16), cùng luật ẩn / hiện / đuổi / về. spawn = giữa sàn bông tuyết (ước lượng), boss lùi ra Nam BOSS_LUI.
   const BOSS_THEO_TEDAN4 = ['boss-rongbang', 'boss-gautuyet', 'boss-yeti', 'boss-phuonghoang'];      // theo thứ tự id tế đàn 13-16 (đề xuất, đổi được)
   const BOSSES = [];
+  const BOSS_LUI5 = 260;            // Núi Lửa: lối ra phía Nam tế đàn chỉ rộng ~120 px, boss to (chân ~100 px) kẹt nếu đứng sát hang (test 11/12/2026) -> đứng lùi xa hơn tới chỗ thoáng
   const BOSS_THEO_TEDAN5 = ['boss-hoalong', 'boss-golem', 'boss-trex', 'boss-tinhlinhhoaphuong'];   // theo thứ tự id tế đàn 17-20 (đề xuất, đổi được)
   function choBoss(L, sx, sy) {        // điểm đứng tự do gần chỗ spawn của tế đàn nhất (spawn nằm trong mặt nạ tế đàn nên bị chặn), dò xoắn ốc
     for (let r = 0; r <= 480; r += 8) {
@@ -1009,9 +1015,9 @@
     }
     return { x: sx, y: sy };
   }
-  function datBoss(t, id) {
+  function datBoss(t, id, lui) {
     const L = LOAI[id]; if (!L || !t.arena) return null;
-    const sp = t.spawn || t, p = choBoss(L, sp.x, sp.y + BOSS_LUI);   // lùi ra phía Nam miệng hang (đứng trong khe hang thì bị tường tế đàn kẹp, không đuổi được)
+    const sp = t.spawn || t, p = choBoss(L, sp.x, sp.y + (lui || BOSS_LUI));   // lùi ra phía Nam miệng hang (đứng trong khe hang thì bị tường tế đàn kẹp, không đuổi được)
     const b = spawn(id, p.x, p.y, 1, { cx: p.x, cy: p.y, r: t.arena.r + BOSS_KICH_THEM });
     b.cho = true; b.st = 'an'; b.al = 0; b.hoiT = 0; b.ted = t.id;
     BOSSES.push(b); return b;
@@ -1023,7 +1029,7 @@
     if (g.TEDAN2) g.TEDAN2.forEach((t, i) => { if (BOSS_THEO_TEDAN2[i] && datBoss(t, BOSS_THEO_TEDAN2[i])) n++; });   // Đầm Lầy 2b
     if (g.TEDAN3) g.TEDAN3.forEach((t, i) => { if (BOSS_THEO_TEDAN3[i] && datBoss(t, BOSS_THEO_TEDAN3[i])) n++; });   // Sa Mạc 2b
     if (g.TEDAN4) g.TEDAN4.forEach((t, i) => { if (BOSS_THEO_TEDAN4[i] && datBoss(t, BOSS_THEO_TEDAN4[i])) n++; });   // Núi Tuyết 2b
-    if (g.TEDAN5) g.TEDAN5.forEach((t, i) => { if (BOSS_THEO_TEDAN5[i] && datBoss(t, BOSS_THEO_TEDAN5[i])) n++; });   // Núi Lửa 2b
+    if (g.TEDAN5) g.TEDAN5.forEach((t, i) => { if (BOSS_THEO_TEDAN5[i] && datBoss(t, BOSS_THEO_TEDAN5[i], BOSS_LUI5)) n++; });   // Núi Lửa 2b
     return n;
   }
   function datLaiBoss(b) { b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.fr = 0; b.q = 0; b.fl = 0; b.stk = 0; b.gian = false; b.boCuoc = false; b.z.on = false; b.dau = 0; b.kbT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; luoiDat(b); }
