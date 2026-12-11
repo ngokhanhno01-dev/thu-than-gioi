@@ -415,6 +415,36 @@
       kn: { ten: 'Vòng Xoáy Bão Tuyết', h: 'tron', r: 1.6, vfxK: 1.3, vfxGiua: 40, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 15,
         moTa: 'HOANG: xoáy bão tuyết quanh thân 7s, tổng 100% sát thương + giảm 30% tốc chạy địch trong vòng', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3 },
         cung: { muc: 'dich', moTa: 'CƯNG: bão tuyết quanh CHỦ 7s, địch trong vòng chịu tổng 100% sát thương + giảm 30% tốc chạy', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3, len: 'chu' } } } },
+    // NÚI TUYẾT - 1b BOSS (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (hn: rồng 154, gấu 191, yeti 164, phượng 195 px).
+    // Bậc 5: boss ~1,5 x thú thường, CD 28-30. Chỉ chế độ HOANG (boss không cưỡi / không làm thú cưng). vfxThuong: nền tuyết trắng, VFX vẽ đè bình thường.
+    // Động tác (nhìn từng khung): RỒNG BĂNG (BAY) - đòn 1 cào cánh quạt; đòn 2 vẫy cánh gió xoáy quanh thân; kỹ năng Hơi Thở = tụ hơi [0,1] -> PHUN tia băng dài [2] -> hồi [3] (dải rộng, VFX gai pha lê ở ĐẦU XA dải).
+    //   GẤU TUYẾT - đòn 1 vuốt quạt; đòn 2 đứng dậy ĐẬP đất toé (vòng quanh thân); kỹ năng Đại Địa Chấn = gầm giơ tay [0,1] -> gai băng trồi [2] -> hồi [3] (vòng lớn quanh thân, VFX gai băng ở thân).
+    //   YETI - đòn 1 ĐẤM lao ngắn theo dải; đòn 2 ĐẬP hai tay toé đá (vòng quanh thân); kỹ năng Thiên Thạch Băng = ôm tảng băng, nâng cao [0,1] -> NÉM [2] -> hồi [3] (đứng tại chỗ, dải dài, VFX nổ băng ở ĐẦU XA dải).
+    //   PHƯỢNG HOÀNG BĂNG (BAY) - đòn 1 cào cánh quạt; đòn 2 vỗ cánh băng quạt rộng; kỹ năng Tái Sinh Trong Băng = thu mình [0] -> bọc pha lê [1,2] -> nở [3] (hỗ trợ, vòng quanh thân, VFX pha lê ở thân).
+    'boss-rongbang': { ten: 'Rồng Băng Cổ Đại', tenAnh: 'Ancient Frost Wyvern', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss tầm xa (hơi thở băng, đóng băng)', cao: 260, bong: 1.3, bay: 40, nChay: 4, buoc: 0.135, vfxThuong: true,
+      anh: 'assets/thu-game/nui-tuyet-luoi/boss-rongbang/boss-rongbang_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-rongbang/boss-rongbang.json',
+      danh: { h: 'quat', r: 1.1, g: 80, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Hơi Thở Băng Giá', h: 'dai', len: 3.6, w: 1.4, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 28,
+        moTa: 'Phun băng hình quạt: 120% sát thương + đóng băng 2s (nội tại: bay qua hồ nước)', tiLe: 1.2, hieu: { dongBang: 2, bayQuaNuoc: true } } },
+    'boss-gautuyet': { ten: 'Gấu Tuyết Khổng Lồ Bọc Băng', tenAnh: 'Glacier Behemoth', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss cận chiến (địa chấn băng, Lạnh)', cao: 250, bong: 1.4, nChay: 4, buoc: 0.135, vfxThuong: true,
+      anh: 'assets/thu-game/nui-tuyet-luoi/boss-gautuyet/boss-gautuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-gautuyet/boss-gautuyet.json',
+      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Đại Địa Chấn Băng', h: 'tron', r: 1.8, vfxK: 1.5, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 28,
+        moTa: 'Gai băng liên hoàn quanh thân: 5 nhịp x 24% (tổng 120%) + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 8s', tiLe: 1.2, hieu: { soNhip: 5, moiNhip: 0.24, lanh: 0.25, giay: 8 } } },
+    'boss-yeti': { ten: 'Người Tuyết Cổ Đại Yeti', tenAnh: 'Ancient Frost Yeti', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss cận chiến (ném thiên thạch băng, sân băng)', cao: 240, bong: 1.3, nChay: 4, buoc: 0.135, vfxThuong: true,
+      anh: 'assets/thu-game/nui-tuyet-luoi/boss-yeti/boss-yeti_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-yeti/boss-yeti.json',
+      danh: { h: 'dai', len: 1.6, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 0.95, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Thiên Thạch Băng', h: 'dai', len: 3.8, w: 1.0, vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 30,
+        moTa: 'Ném tảng băng khổng lồ theo dải, nổ 150% sát thương, tạo sân băng giảm 50% tốc chạy địch trong 8s', tiLe: 1.5, hieu: { sanBang: true, giamTocChay: 0.5, giay: 8 } } },
+    'boss-phuonghoang': { ten: 'Phượng Hoàng Băng Huyền Huyễn', tenAnh: 'Cryo Phoenix', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss hỗ trợ (vùng pha lê, tái sinh)', cao: 230, bong: 1.2, bay: 36, nChay: 4, buoc: 0.135, vfxThuong: true,
+      anh: 'assets/thu-game/nui-tuyet-luoi/boss-phuonghoang/boss-phuonghoang_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-phuonghoang/boss-phuonghoang.json',
+      danh: { h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'quat', r: 1.3, g: 120, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Tái Sinh Trong Băng', h: 'tron', r: 1.6, vfxK: 1.4, vfxGiua: 40, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 30,
+        moTa: 'Bọc mình trong pha lê: vùng quanh thân 8s, 25%/s sát thương (~100% tổng) + giảm 30% tốc chạy; (ghi dữ liệu: hồi sinh chủ 1 lần 50% máu khi tử trận)', tiLe: 1.0, hieu: { vungPhaLe: true, giay: 8, moiGiay: 0.25, giamTocChay: 0.3, taiSinhChu: 0.5 } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----

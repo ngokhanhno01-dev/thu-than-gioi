@@ -141,13 +141,13 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 * Danh sách 4 Boss Núi Tuyết (1 con/tế đàn, không cưỡi):
 1. [BOSS TẦM XA] Rồng Băng Cổ Đại (Ancient Frost Wyvern)
    - Nội tại: Bay qua được hồ nước.
-   - Kỹ năng AOE - Hơi Thở Băng Giá: Phun băng hình quạt đóng băng địch 3.5s và gây 50% sát thương/giây trong 5s. CD: 35s.
+   - Kỹ năng AOE - Hơi Thở Băng Giá (bậc 5, đã duyệt 11/12/2026): phun băng theo dải rộng, 120% sát thương + đóng băng 2s. CD: 28s.
 2. [BOSS TẦM GẦN] Gấu Tuyết Khổng Lồ Bọc Băng (Glacier Behemoth)
-   - Kỹ năng AOE - Đại Địa Chấn Băng: Đập đất trồi gai băng liên hoàn trong 5s (60% sát thương/giây) và gây hiệu ứng Lạnh trong 10s. CD: 35s.
+   - Kỹ năng AOE - Đại Địa Chấn Băng (bậc 5, đã duyệt 11/12/2026): gai băng liên hoàn quanh thân, 5 nhịp x 24% (tổng 120%) + Lạnh 8s. CD: 28s.
 3. [BOSS TẦM GẦN] Người Tuyết Cổ Đại Yeti (Ancient Frost Yeti)
-   - Kỹ năng AOE - Thiên Thạch Băng: Ném tảng băng khổng lồ nổ 150% sát thương, tạo sân băng giảm 50% tốc chạy địch đứng trên đó trong 8s. CD: 30s.
+   - Kỹ năng AOE - Thiên Thạch Băng (bậc 5, đã duyệt 11/12/2026): ném tảng băng theo dải dài, nổ 150% sát thương, sân băng giảm 50% tốc chạy 8s (sân băng chỉ ghi dữ liệu). CD: 30s.
 4. [BOSS TẦM XA] Phượng Hoàng Băng Huyền Huyễn (Cryo Phoenix)
-   - Kỹ năng BỊ ĐỘNG - Tái Sinh Trong Băng: Hồi sinh chủ 1 lần với 50% máu khi tử trận, tạo vùng pha lê băng trong 8s giảm 30% tốc chạy và gây 25% sát thương/giây. CD: 120s.
+   - Kỹ năng - Tái Sinh Trong Băng (bậc 5, đã duyệt 11/12/2026): bọc pha lê, vùng quanh thân 8s, 25%/s (~100% tổng) + giảm 30% tốc chạy; hồi sinh chủ 1 lần 50% máu chỉ ghi dữ liệu. CD: 30s.
 
 --- VÙNG 6: NÚI LỬA (Diện tích: ~54.000 ô) ---
 * DEBUFF Vùng: Bỏng (giảm 30% giáp, 30% hồi máu, 30% tốc chạy và mất 0.5% máu/giây; cộng dồn 1 tầng/phút, tối đa 10 tầng).
