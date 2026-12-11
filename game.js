@@ -1748,6 +1748,7 @@
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
   const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
+  const ATK_NHAM_R = 200;                                     // mục tiêu trong bấy nhiêu px thì bấm Đánh tự quay đòn về phía nó
   const ATK_T = NV.CFG.danhGiay, HURT_T = 0.3;                // thời gian mỗi đòn đánh (24 khung, chỉnh ở nhanvat.js), thời gian bị thương
   const RUN_STEP_PX = 7;                                      // CHẠY NƯỚC RÚT: mỗi khung hình ứng với 7 px thế giới đã đi => 8 khung = 56 px/vòng, mỗi bước 28 px (~nửa thân người), chân luôn khớp quãng đường nên không bị lướt. Nhỏ hơn = bước ngắn, nhanh hơn
   const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (khung 1 và 5) để tung bụi
@@ -2040,7 +2041,9 @@
       pl.rollCd = ROLL_CD;
       for (let i = -1; i <= 1; i++) puff(pl.x - pl.rx * 8, pl.y + 1 - pl.ry * 8 + i * 4, 38, 0.4, -pl.rx * 70 + i * pl.ry * 40, -pl.ry * 70 - i * pl.rx * 40);  // đạp đất lấy đà
     } else if (name === 'atk1' || name === 'atk2') {          // đánh theo hướng cần, không đẩy cần thì đánh theo hướng đang quay
-      if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; setDir(pl.ax, pl.ay); }
+      const mtd = window.THU && THU.huongDen ? THU.huongDen(pl.x, pl.y, ATK_NHAM_R) : null;   // có mục tiêu (mũi tên đỏ) trong tầm thì đánh thẳng vào nó
+      if (mtd) { pl.ax = mtd.ax; pl.ay = mtd.ay; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; setDir(pl.ax, pl.ay); }
+      else if (inp.l > 0.2) { pl.ax = inp.vx / inp.l; pl.ay = inp.vy / inp.l; if (Math.abs(pl.ax) > 0.2) pl.face = pl.ax > 0 ? 1 : -1; setDir(pl.ax, pl.ay); }
       else { pl.ax = pl.dir === 1 ? pl.face : 0; pl.ay = pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0; }
       pl.lunge = inp.l > 0.2;                                   // đứng yên bấm đánh thì không trượt, chỉ lao khi đang đẩy cần
     }
@@ -2934,6 +2937,13 @@
   }
 
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
+  const VK_TEN = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boom' };
+  function dsVuKhi() { const t = window.VU_KHI_ANH || {}; return [null].concat(Object.keys(t).filter(k => k !== 'khien' && t[k].cam)); }   // tay không + các vũ khí đã đo điểm cầm (loại mới đo xong tự vào vòng)
+  function doiVuKhi() {
+    if (!rig) return;
+    const ds = dsVuKhi(), i = ds.indexOf(rig.vk ? rig.vk.loai : null);
+    rig.setVuKhi(ds[(i + 1) % ds.length]);
+  }
   function btnLayout() {
     return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' },
       // 5 nút thử xếp 1 hàng ngang trên cùng, canh phải (từ phải sang trái: Thương, Chết, Nam/Nữ, Giáp, Mũ)
@@ -2943,13 +2953,14 @@
       mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
       choang: { x: W - 316, y: 36, r: 24, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
       cuoi: { x: W - 372, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' },
-      thu: { x: W - 428, y: 36, r: 24, t: 'Gọi thú' } };   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
+      thu: { x: W - 428, y: 36, r: 24, t: 'Gọi thú' },
+      vk: { x: W - 484, y: 36, r: 24, t: rig && rig.vk ? (VK_TEN[rig.vk.loai] || rig.vk.loai) : 'Tay' } };   // nút thử đổi vũ khí: Tay không -> từng vũ khí đã neo vào tay; phím V   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'vk') doiVuKhi(); else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
@@ -3027,7 +3038,7 @@
   // ===== Nhân vật pixel vẽ bằng code (nhanvat.js): Di chuyển, Đánh, Lăn, Đỡ, Thương (nháy đỏ), Chết. Bóng + vệt chém do rig tự vẽ =====
   let rig = null, rigPX = pl.x, rigPY = pl.y;
   const RIG_PXU = 0.30;
-  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); else if (k === 'o') rig.equipNext('choang'); });
+  addEventListener('keydown', e => { if (!rig) return; const k = e.key.toLowerCase(); if (k === 'g') rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); else if (k === 'u') rig.equipNext('giap'); else if (k === 'i') rig.equipNext('mu'); else if (k === 'o') rig.equipNext('choang'); else if (k === 'v') doiVuKhi(); });
   function updateRig(dt) {
     if (!rig) return;
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;

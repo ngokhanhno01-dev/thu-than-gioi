@@ -44,3 +44,9 @@ Không `cat` / `view` nguyên `game.js`, `thu.js`, `THEM-THU.md`, `BAN_GIAO.md`.
 
 ## 6. Việc đang làm
 Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật ký chi tiết ở `NHAT-KY-VU-KHI.md`). Thêm thú: `THEM-THU.md`. Cổng dịch chuyển + mây che vùng: `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN" (dòng ~32).
+
+## 7. Chọn mục tiêu + nút đổi vũ khí (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Mũi tên đỏ chỉ xuống trên đầu thú đang là mục tiêu: `thu.js`, khối "CHỌN MỤC TIÊU" (`capNhatMt`, `veMuiTen`, `huongDen`, hằng `MT_*`). Điểm = 0,55 x khoảng cách + 0,45 x % máu (thấp = ưu tiên). Đánh trúng con nào thì KHÓA con đó (không nhảy sang con khác) tới khi chết / xa > 460 px / thôi đánh 3 s.
+- Bấm Đánh: mục tiêu trong 200 px (`ATK_NHAM_R`, `game.js`) thì đòn quay về phía nó, kể cả khi đang đẩy cần.
+- Nút `Tay/Kiếm` (hàng nút trên cùng, phím V): đổi vòng Tay không -> các vũ khí đã đo điểm cầm (`VU_KHI_ANH[loai].cam`). Hiện chỉ Kiếm có; loại mới đo xong tự vào vòng.
+
