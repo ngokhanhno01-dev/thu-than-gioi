@@ -535,3 +535,8 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - `fx` mới: `vung` (vũng bùn/độc/nước sủi bọt), `luoi`, `dan` (đạn bay cung, dùng `banDan`), `nam`; `gai` đổi màu bằng tham số mau. Hạt mới: `bun, doc, gaidoc`.
 - Cóc: lưỡi phóng, nhảy 2 lần để vũng bùn. Rùa: 2 vòng gai đá. Slime độc: ném cục độc bay cung, vũng sủi 4,5s. Chuồn chuồn: vệt gió, lốc xoáy. Cây ăn thịt: ngoạm 2 hàm, hạt bay, rễ mọc.
 - Cá sấu: quất nước, lao rẽ nước, 3 vòng cột bùn. Rết: gai độc dọc dải, kỹ năng 2 nhịp (phun + mưa gai 9 vòng). Vua nấm: nấm mọc 3 vòng, sương bào tử. Hydra: cắn 3 đầu, tia hóa đá 2 nhịp + cột đá.
+
+## Nâng cấp VFX Sa Mạc (11/12/2026) - ĐÃ LÀM cả 10 con, CHỜ DUYỆT trong game
+- Công cụ TẬN DỤNG ẢNH trong `thu.js` (dùng cho vùng sau): `sp(id, x, y, rong, giây, {cho,a,sang,khung})` mượn hàng vfx của bất kỳ con nào; `mapfx(vùng, hàng, ...)` VFX của map; `vat(vùng, tên, x, y, rong, giây, chờ)` vật map trồi lên; `nem(vùng, tên, ...)` ảnh bay cung xoay. Ảnh map lấy qua `window.GAME.anh` (game.js) - thêm vùng mới thì thêm vào đó.
+- Sa Mạc: lốc cát, bụi cát, cỏ lăn (map); xương, đá, cột tàn tích (map) trồi/bay; hiệu ứng mượn giữa các con.
+- Đầm Lầy: đổi nấm vẽ code sang nấm map; thêm khí độc, bong bóng của map. Rừng Rậm chưa đổi (còn vẽ code nhiều).
