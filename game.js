@@ -3386,7 +3386,8 @@
     ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!cells) return;
     const s = cam.zoom * dpr;
-    const left = cam.x - W / 2 / cam.zoom, top = cam.y - H / 2 / cam.zoom;
+    const rg = window.THU ? THU.rung : null;   // rung màn hình khi boss dậm/gầm (thu.js)
+    const left = cam.x - W / 2 / cam.zoom + (rg ? rg.x : 0), top = cam.y - H / 2 / cam.zoom + (rg ? rg.y : 0);
     drawGround(left, top, left + W / cam.zoom, top + H / cam.zoom);
     // vật rời / điểm nhấn: vẽ theo toạ độ thế giới, xếp theo y (vật phía nam che vật phía bắc)
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);

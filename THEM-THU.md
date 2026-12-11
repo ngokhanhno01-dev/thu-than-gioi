@@ -517,3 +517,8 @@ Người dùng đưa ảnh gốc (chibi trọc, 1 kiểu duy nhất, không trư
 - (09/12/2026) NHÁY ĐỎ KHI BỊ THƯƠNG LÚC CƯỠI THÚ: khi `pl.act === 'hurt'` đang cưỡi, thú + người ngồi cùng nháy đỏ (cùng công thức/độ dài `HURT_T` 0,3 s của người đi bộ). `game.js`: `drawFlashed(level, fn)` vẽ vào lớp phụ rồi tô đỏ đúng hình bằng `source-atop` (nên giáp/mũ/thú đều đỏ, bụi + dấu chân không đỏ), `mountHurtFlash(q)`, `MOUNT_FLASH_RGB`. Thử bằng nút/phím H khi đang cưỡi. ĐÃ ĐẨY, CHỜ TEST + NGƯỜI DÙNG DUYỆT.
 
 **11/12/2026 - Vùng đỏ không phủ lên thú + người chơi:** vùng đỏ vẫn vẽ trên mọi vật (để thấy trên sàn tế đàn), nhưng sau nó `thu.js` (`veLai`, `VUNG_LAI`) vẽ lại thú + người chơi đang đứng trong vùng. `game.js` truyền `drawPlayerLayer, pl` vào `THU.dyn`. Chờ người dùng duyệt trong game.
+
+## Nâng cấp VFX Rừng Rậm (11/12/2026) - ĐÃ LÀM cả 8 con, CHỜ DUYỆT trong game
+- Công cụ mới trong `thu.js` (vùng sau dùng lại): `fx: 'tên'` trong đòn/nhịp -> bảng `HIEU` (móc `bao/ra/chay/het/dap`); `fx(k,...)` mặt đất: `nut, song, gai, re, vet, xe, co, bong`; `vang()` hạt `dat/da/long/mau/nuoc/bao/sang/khoi`; `rung(m, giây)` rung màn hình (game.js đọc `THU.rung`); `h: 'nhieu'` (n vòng đỏ nhỏ); `b.mo` ẩn bóng.
+- heorung: đào đất + rãnh xới + hất đất. raptor: 2 nhịp quay đầu, lông vũ. soixam: hú sóng âm -> xoáy cắn. baoden: ẩn bóng, vồ 2 nhịp, vệt X. Gấu: gai trồi 3 vòng + nứt + rung; gầm sóng âm. Hổ: lao 3 nhịp, đập 4 vệt cào. Mãng xà: vòng đỏ co hẹp, vệt nước. Cổ thụ: 7 vòng rễ, vòng hồi.
+- Kiểm: Playwright từng đòn, không có pageerror. CHƯA đo FPS trên điện thoại.

@@ -150,35 +150,35 @@
     // khung = cả ô lưới (không trim), neo chân chung mọi khung. Cỡ `cao` là số TẠM chờ duyệt (hn = cao thân khung đứng: heorung 196 px, raptor 203 px).
     // Động tác (nhìn từng khung ảnh): HEO - đánh thường = cúi đầu lấy đà -> hất ngà (quạt, tia lửa chạm) -> hồi; kỹ năng Húc Ngà = đào đất cúi đầu -> lao thẳng theo dải (vạch tốc độ, bụi) -> phanh trượt bụi.
     //   RAPTOR - đánh thường = nhún lấy đà -> VỒ tới trước cào (lao ngắn, vệt cào) -> hồi; kỹ năng Bước Nhảy Săn Mồi = cuộn đuôi nhún -> bật bay -> lướt ngang theo dải (xuyên, vạch tốc độ) -> tiếp đất bụi.
-    heorung: { bac: 2, ten: 'Heo Rừng Ngà Lớn', tenAnh: 'Tusked Wild Boar', loai: 'gan', tinh: 'hien', vung: 'rung-ram', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135,
+    heorung: { bac: 2, ten: 'Heo Rừng Ngà Lớn', tenAnh: 'Tusked Wild Boar', loai: 'gan', tinh: 'hien', vung: 'rung-ram', cao: 74, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Khống chế + tiên phong (DEBUFF choáng)', danhPhu: 'Hất ngà kẻ địch đang áp sát chủ, chắn phía trước chủ',
       anh: 'assets/thu-game/rung-ram-luoi/heorung/heorung_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/heorung/heorung.json',
-      danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 16,
+      danh: { h: 'quat', r: 0.95, g: 55, fx: 'heoHat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', fx: 'heoHuc', T: 1.1, laLa: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 16,
         moTa: 'HOANG: lao húc người gây 80% sát thương, hất văng sang 2 bên khi tông trúng', tiLe: 0.8, hieu: { hatVang: true },
         cung: { muc: 'dich', moTa: 'CƯNG: lao thẳng chắn trước chủ, hất văng kẻ địch sang 2 bên (KHỐNG CHẾ AOE) 80% sát thương + DEBUFF choáng 1,5s', tiLe: 0.8, hieu: { hatVang: true, choang: 1.5 } } } },
-    raptor:  { bac: 2, ten: 'Raptor Lông Vũ Cổ Đại', tenAnh: 'Feathered Velociraptor', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 86, bong: 1.0, nChay: 4, buoc: 0.135,
+    raptor:  { bac: 2, ten: 'Raptor Lông Vũ Cổ Đại', tenAnh: 'Feathered Velociraptor', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 86, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Sát thủ cơ động (BUFF tốc chạy)', danhPhu: 'Vồ cào kẻ địch ở rìa, đánh phụ nhanh, thích nhắm kẻ yếu máu',
       anh: 'assets/thu-game/rung-ram-luoi/raptor/raptor_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/raptor/raptor.json',
-      danh: { h: 'dai', len: 1.4, w: 0.9, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh: { h: 'dai', len: 1.4, w: 0.9, fx: 'rapVo', dong: 'lao', fx: 'rapLuot', lien: [{}, { T: 0.55, len: 2.6, fx: 'rapQuayDau' }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 5, cdThat: 12,
         moTa: 'HOANG: lướt xuyên người gây 80% sát thương + TỰ BUFF +25% tốc chạy 4s', tiLe: 0.8, hieu: { xuyen: true, tangToc: 0.25, giay: 4, len: 'banThan' },
         cung: { muc: 'dich', moTa: 'CƯNG: lướt xuyên kẻ địch trên đường 80% sát thương + BUFF chủ +20% tốc chạy 4s', tiLe: 0.8, hieu: { xuyen: true, tangToc: 0.2, giay: 4, len: 'chu' } } } },
     // RỪNG RẬM - 1b lượt 2 (10/12/2026). Cỡ `cao` TẠM chờ duyệt (hn: soixam 224 px, baoden 205 px). Mỗi hàng ảnh 4 khung.
     // Động tác (nhìn từng khung ảnh): SÓI XÁM - đánh thường = hạ thấp gầm gừ -> VỒ CẮN tới trước (lao ngắn, vệt cào) -> hồi; kỹ năng Bản Năng Bầy Đàn = NGỬA ĐẦU HÚ -> xoáy cắn liên hoàn QUANH THÂN (vòng đỏ tròn, đứng tại chỗ, VFX lốc gió ở thân) -> thở dốc.
     //   BÁO ĐEN - đánh thường = rình thấp -> đứng hai chân VUNG VUỐT (quạt, vệt chém tím) -> hồi; kỹ năng Vuốt Xé Bóng Đêm = rình -> BẬT VỒ lao theo dải dài, vuốt xé (VFX vệt cào tím + máu ở ĐẦU XA dải) -> tiếp đất.
-    soixam:  { bac: 2, ten: 'Sói Xám Rừng Sâu', tenAnh: 'Timber Wolf', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 76, bong: 1.0, nChay: 4, buoc: 0.135,
+    soixam:  { bac: 2, ten: 'Sói Xám Rừng Sâu', tenAnh: 'Timber Wolf', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 76, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Hỗ trợ tốc đánh (BUFF) + cắn xé', danhPhu: 'Vồ cắn kẻ địch cùng mục tiêu với chủ, cộng dồn nhẹ tốc đánh lên mục tiêu chung',
       anh: 'assets/thu-game/rung-ram-luoi/soixam/soixam_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/soixam/soixam.json',
-      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 16,
+      danh: { h: 'dai', len: 1.5, w: 0.8, fx: 'soiCan', dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, lien: [{ r: 1.7, fx: 'soiHu', vfxA: 0.35, pha: { chuan: [0], ra: [1], ket: [3] } }, { T: 0.55, fx: 'soiXoay' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 16,
         moTa: 'HOANG: hú rồi xoáy cắn quanh thân 60% sát thương + TỰ BUFF +25% tốc độ đánh 6s', tiLe: 0.6, hieu: { tangTocDanh: 0.25, giay: 6, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: tiếng hú BUFF NGƯỜI CHƠI +20% tốc độ đánh 6s, xoáy cắn kẻ địch quanh thân 60% sát thương', tiLe: 0.6, hieu: { tangTocDanh: 0.2, giay: 6, len: 'chu' } } } },
-    baoden:  { bac: 2, ten: 'Báo Đen Bóng Tối', tenAnh: 'Shadow Panther', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 70, bong: 1.0, nChay: 4, buoc: 0.135,
+    baoden:  { bac: 2, ten: 'Báo Đen Bóng Tối', tenAnh: 'Shadow Panther', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 70, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Sát thủ + gây suy yếu (DEBUFF chảy máu, giảm giáp)', danhPhu: 'Vung vuốt kẻ địch gần chủ, đánh phụ tầm gần, lảng vảng ở sườn kẻ địch',
       anh: 'assets/thu-game/rung-ram-luoi/baoden/baoden_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/baoden/baoden.json',
-      danh: { h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
+      danh: { h: 'quat', r: 1.0, g: 60, fx: 'baoVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, fx: 'baoVo', lien: [{ fx: 'baoAn' }, { T: 0.55, len: 2.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
         moTa: 'HOANG: vồ người gây chảy máu 6s (tổng 80% sát thương)', tiLe: 0.8, hieu: { chayMau: true, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: vồ kẻ địch gần chủ, chảy máu 6s (tổng 80%) + DEBUFF giảm 20% giáp 6s', tiLe: 0.8, hieu: { chayMau: true, giay: 6, giamGiap: 0.2 } } } },
     // ĐẦM LẦY - 1b lượt 1 (10/12/2026, người dùng duyệt đề xuất ở THEM-THU.md). Bậc 3. Cỡ `cao` TẠM (hn: cóc 166, rùa 231, slime 157 px). Mỗi hàng ảnh 4 khung.
@@ -229,29 +229,29 @@
     //   HỔ - đòn 1 vuốt quạt; đòn 2 = VỒ NHẢY lên cao rồi đáp đúng chỗ người đứng lúc báo (vòng tròn, dùng cơ chế nhảy của slime); kỹ năng Liên Hoàn Nanh Kiếm = rình -> LAO THẲNG theo dải dài, chém xoáy liên tục (VFX hàng 5 ở thân).
     //   MÃNG XÀ - đòn 1 quất đầu cắn quạt; đòn 2 = ngóc đầu rồi ĐỚP ĐẬP xuống phía trước (dải ngắn, bụi nổ); kỹ năng Siết Chặt = cuộn mình xoáy quanh thân (vòng đỏ quanh thân, VFX xoáy tim đỏ ở thân).
     //   TINH LINH CỔ THỤ - đòn 1 vung cành quạt; đòn 2 = giơ hai tay -> ĐẬP RỄ nổ quanh thân (vòng tròn); kỹ năng Nhựa Sống = HỖ TRỢ, không vùng đỏ, đứng dang tay hút nhựa, VFX vòng lá + ánh sáng ở thân.
-    'boss-gaucodai': { ten: 'Gấu Cổ Đại Rêu Phong', tenAnh: 'Ancient Mossback Bear', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế diện rộng (choáng)', cao: 250, bong: 1.2, nChay: 4, buoc: 0.135,
+    'boss-gaucodai': { ten: 'Gấu Cổ Đại Rêu Phong', tenAnh: 'Ancient Mossback Bear', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế diện rộng (choáng)', cao: 250, bong: 1.2, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai.json',
-      danh: { h: 'quat', r: 0.85, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'tron', r: 0.95, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Tiếng Gầm Sơn Lâm', h: 'tron', r: 1.7, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
+      danh: { h: 'quat', r: 0.85, g: 60, fx: 'gauVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tron', r: 1.25, fx: 'gauDam', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Tiếng Gầm Sơn Lâm', h: 'tron', r: 1.7, fx: 'gauGam', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
         moTa: 'Gầm vang làm choáng diện rộng 2,5s và gây 100% sát thương (AOE)', tiLe: 1.0, hieu: { choang: 2.5 } } },
-    'boss-horankiem': { ten: 'Hổ Răng Kiếm Tiền Sử', tenAnh: 'Sabertooth Tiger', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss sát thủ (giảm giáp)', cao: 210, bong: 1.15, nChay: 4, buoc: 0.135,
+    'boss-horankiem': { ten: 'Hổ Răng Kiếm Tiền Sử', tenAnh: 'Sabertooth Tiger', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss sát thủ (giảm giáp)', cao: 210, bong: 1.15, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem.json',
-      danh: { h: 'quat', r: 0.9, g: 55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'tronNguoi', r: 0.9, tam: 2.4, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [3] } },
-      kn: { ten: 'Liên Hoàn Nanh Kiếm', h: 'dai', len: 3.6, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 24,
+      danh: { h: 'quat', r: 0.9, g: 55, fx: 'hoVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'tronNguoi', r: 0.9, tam: 2.4, dong: 'nhay', fx: 'hoDap', pha: { chuan: [0, 1], ra: [2, 3], ket: [3] } },
+      kn: { ten: 'Liên Hoàn Nanh Kiếm', h: 'dai', len: 3.6, w: 0.7, dong: 'lao', fx: 'hoLao', lien: [{}, { T: 0.6, len: 3.0 }, { T: 0.6, len: 3.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 24,
         moTa: 'Lao thẳng cắn xé mục tiêu 10 lần (mỗi lần 12% sát thương, tổng 120%) và giảm 20% giáp trong 10s', tiLe: 1.2, hieu: { soLan: 10, giamGiap: 0.2, giay: 10 } } },
-    'boss-mangxa': { ten: 'Mãng Xà Rừng Sâu', tenAnh: 'Deepwood Python', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế (trói)', cao: 220, bong: 1.3, nChay: 4, buoc: 0.135,
+    'boss-mangxa': { ten: 'Mãng Xà Rừng Sâu', tenAnh: 'Deepwood Python', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế (trói)', cao: 220, bong: 1.3, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa.json',
-      danh: { h: 'quat', r: 0.9, g: 50, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'dai', len: 1.9, w: 0.55, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Siết Chặt Tử Thần', h: 'tron', r: 1.3, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 26,
+      danh: { h: 'quat', r: 0.9, g: 50, fx: 'xaCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'dai', len: 1.9, w: 0.55, fx: 'xaQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Siết Chặt Tử Thần', h: 'tron', r: 1.3, fx: 'xaSiet', T: 1.6, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 26,
         moTa: 'Quấn trói mục tiêu tại chỗ 4s và gây 120% sát thương chuẩn', tiLe: 1.2, hieu: { troi: 4, satThuongChuan: true } } },
-    'boss-tinhlinhcothu': { ten: 'Tinh Linh Cổ Thụ', tenAnh: 'Ancient Treant Guardian', loai: 'bossXa', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss hỗ trợ (hồi máu đồng minh, xóa debuff)', cao: 260, bong: 1.2, nChay: 4, buoc: 0.135,
+    'boss-tinhlinhcothu': { ten: 'Tinh Linh Cổ Thụ', tenAnh: 'Ancient Treant Guardian', loai: 'bossXa', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss hỗ trợ (hồi máu đồng minh, xóa debuff)', cao: 260, bong: 1.2, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu.json',
-      danh: { h: 'quat', r: 0.9, g: 65, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      danh2: { h: 'tron', r: 1.0, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 10, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
+      danh: { h: 'quat', r: 0.9, g: 65, fx: 'cayQuet', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      danh2: { h: 'nhieu', n: 7, r: 0.27, tam: 1.3, T: 1.25, fx: 'cayRe', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
+      kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, fx: 'cayHoi', giay: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 10, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
         moTa: 'Hồi 25% máu tối đa cho đồng minh trong vòng tròn và xóa toàn bộ DEBUFF', tiLe: 0, hieu: { hoiMau: 0.25, xoaDebuff: true, len: 'dongMinh' } } },
     // ĐẦM LẦY - 1b BOSS (10/12/2026, người dùng duyệt đề xuất). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (khung ngang của rết, vua nấm, hydra rộng ~2,5 x cao, nên cho cao nhỏ hơn cá sấu).
     // Bậc 3: boss ~1,5 x thú thường. Chỉ chế độ HOANG (boss không cưỡi / không làm thú cưng).
@@ -675,7 +675,7 @@
       fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,
       x0: x, y0: y, al: 1, hoiT: 0, gk: null,      // B0.6: x0,y0 = chỗ hồi sinh; al = độ đậm (chết mờ dần / hồi sinh hiện dần); hoiT = giờ hồi sinh; gk = ô lưới đang ở
       dv: null, dzv: null,                         // phần tử danh sách vẽ, tạo 1 lần (không cấp phát mỗi khung)      // B0.5: fl = giờ nháy trắng; kbT,kbx,kby = đẩy lùi; hpT = giờ còn hiện thanh máu
-      ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
+      mo: 1, vetD: 0, pb: 0, ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
@@ -687,7 +687,7 @@
     return b;
   }
 
-  function killAll() { beasts.length = 0; luoi.clear(); DAN.length = 0; BOSSES.length = 0; }
+  function killAll() { for (const o of FXS) o.on = false; beasts.length = 0; luoi.clear(); DAN.length = 0; BOSSES.length = 0; }
 
   // ---- B0.6: LƯỚI KHÔNG GIAN (mỗi ô = mảng thú, chỉ dời ô khi thú đi qua ranh ô) ----
   const luoi = new Map();
@@ -712,7 +712,11 @@
   let tNow = 0, vL = 0, vT = 0, vR = -1, vB = -1;   // đồng hồ chung; khung nhìn lần vẽ gần nhất (render() gọi dyn)
   const songDuoc = b => b.st !== 'chet' && b.st !== 'an';
 
-  function chet(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
+  function chet(b, g) {                // (bỏ trạng thái ẩn bóng)
+    b.mo = 1;
+    chet0(b, g);
+  }
+  function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
     b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
     b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.xaT = 0; xoaCay(b);
     if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
@@ -817,7 +821,7 @@
   function donCua(L, kind) { return kind === 'kn' ? L.kn : kind === 'danh2' && L.danh2 ? L.danh2 : L.danh; }   // boss có thêm đòn nặng `danh2` (hàng ảnh danhnang)
   function tamDon(L, kind) {           // tầm THẬT của 1 đòn (px); kỹ năng hỗ trợ (không vùng đỏ) dùng tầm đòn thường
     const z = kind === 'kn' && L.kn.h ? L.kn : donCua(L, kind);
-    return L.cao * (z.h === 'dai' ? z.len : z.h === 'tronNguoi' ? z.tam || 3 : z.r);
+    return L.cao * (z.h === 'dai' ? z.len : z.h === 'tronNguoi' || z.h === 'nhieu' ? z.tam || 3 : z.r);
   }
 
   function duoi(b, L, dt, g) {         // 1 khung đuổi: vào tầm đòn thì đánh, ngoài tầm thì chạy tới. Trả về quãng đường đi được
@@ -840,7 +844,10 @@
     const v = b.z, ang = Math.atan2(g.pl.y - b.y, g.pl.x - b.x);
     v.on = true; v.h = z.h; v.fl = 0; v.a = ang; v.x = b.x; v.y = b.y;
     v.n = z.h === 'dai' && z.tia ? z.tia : 1; v.sp = (z.goc || 0) * Math.PI / 180;      // z.tia = số dải thẳng xòe hình quạt (vd Slime 3 dải, cách nhau z.goc độ); mặc định 1 dải
-    if (z.h === 'quat') { v.h = 'quat'; v.R = L.cao * z.r; v.half = z.g * Math.PI / 180; }
+    if (z.h === 'nhieu') {                    // nhiều vòng nhỏ: 1 vòng ngay chỗ người, còn lại rải quanh (chừa khe để chạy)
+      v.R = L.cao * z.r; v.x = g.pl.x; v.y = g.pl.y; v.pts = v.pts || []; v.pts.length = 0; v.pts.push({ x: g.pl.x, y: g.pl.y });
+      for (let k = 0; k < 60 && v.pts.length < z.n; k++) { const a = rnd(0, 6.283), d = rnd(v.R * 1.8, L.cao * z.tam), x = g.pl.x + Math.cos(a) * d, y = g.pl.y + Math.sin(a) * d; if (v.pts.every(q => Math.hypot(q.x - x, q.y - y) > v.R * 2)) v.pts.push({ x, y }); }
+    } else if (z.h === 'quat') { v.h = 'quat'; v.R = L.cao * z.r; v.half = z.g * Math.PI / 180; }
     else if (z.h === 'dai') { v.len = L.cao * z.len; v.w = L.cao * z.w; }
     else if (z.h === 'tron') { v.h = 'tron'; v.R = L.cao * z.r; }
     else if (z.h === 'tronNguoi') { v.h = 'tron'; v.R = L.cao * z.r; v.x = g.pl.x; v.y = g.pl.y; }
@@ -865,7 +872,7 @@
   function batNhip(b, L, g, ci) {
     const z0 = b.z0, z = nhipCua(z0, ci), kind = b.kind;
     if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;     // quay về phía người
-    b.ci = ci; b.cur = z; b.fr = 0; b.q = 0; b.stk = 0;
+    b.ci = ci; b.cur = z; b.mo = 1; b.vetD = 0; b.pb = 0; b.fr = 0; b.q = 0; b.stk = 0;
     b.dong = z.dong || null; b.pha = z.pha || null; b.vfxDap = z.vfxDap || null; b.zH = 0; b.sx = b.sy = 1; b.landed = false; b.daTrung = false; b.tl = -1;
     if (z.h) {
       datVung(b, L, z, g);
@@ -888,6 +895,7 @@
       let da = Math.atan2(dy, dx) - z.a; da = Math.atan2(Math.sin(da), Math.cos(da));
       return Math.abs(da) <= z.half + Math.asin(Math.min(1, PL_R / d));
     }
+    if (z.h === 'nhieu') return z.pts.some(q => Math.hypot(px - q.x, py - q.y) <= z.R + PL_R);
     for (let i = 0; i < z.n; i++) {                   // 'dai' (có thể nhiều dải xòe quạt: trúng dải nào cũng tính)
       const a = z.a + (i - (z.n - 1) / 2) * z.sp, c = Math.cos(a), s = Math.sin(a), u = dx * c + dy * s, v = -dx * s + dy * c;
       if (u >= -PL_R && u <= z.len + PL_R && Math.abs(v) <= z.w / 2 + PL_R) return true;
@@ -905,7 +913,7 @@
   }
 
   function ketThucDon(b, L, g) {       // hết đòn (hết pha kết): về trạng thái nhìn/đứng/đuổi, hẹn đòn kế
-    b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false;
+    b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false; b.mo = 1;
     b.zH = 0; b.sx = b.sy = 1;
     b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
     if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
@@ -915,6 +923,7 @@
   const laNhay = b => b.dong === 'nhay' || b.dong === 'ngam';   // cả hai kiểu đều đáp đúng tâm vòng đỏ (b.lx, b.ly) rồi kiểm trúng
   function dap(b, g) {                 // nhảy: chạm đất đúng tâm vòng đỏ, đập, kiểm trúng ngay lúc này
     b.landed = true; b.x = b.lx; b.y = b.ly; b.zH = 0; b.tl = 0;
+    const H = b.cur && HIEU[b.cur.fx]; if (H && H.dap) H.dap(b, LOAI[b.id]);
     kiemTra(b, g);
   }
 
@@ -922,6 +931,8 @@
     b.q += dt;
     if (b.st === 'bao') {                                // CHUẨN: lấy đà, đứng tại chỗ, nén xuống (code co giãn lên khung ảnh)
       if (b.dong) { const e = Math.min(1, b.q / b.T), e2 = e * e; b.sx = 1 + 0.10 * e2; b.sy = 1 - 0.16 * e2; }
+      const H = HIEU[b.cur.fx];
+      if (H && H.bao) { const p = Math.min(1, b.q / b.T); H.bao(b, L, p, b.pb); b.pb = p; }
       if (b.q >= b.T) {
         b.st = 'ra'; b.q = 0; b.D = b.cur.giay || (b.kind === 'kn' ? KN_GIAY : DANH_GIAY); b.ox = b.x; b.oy = b.y; b.laT = 0; if (b.cur.hat && b.hat) bungHat(b, L, b.cur.hat);   // `giay` riêng của đòn (vd độn thổ lướt xa cần lâu hơn)
         if (b.kind === 'kn' && L.kn.cayCon) { b.cayT = L.kn.cayCon; b.cayX = b.z.x; b.cayY = b.z.y; b.bbW = CAY_CHO; nap('slimedoc'); }
@@ -932,6 +943,7 @@
         if (b.dong === 'lao') { b.ang = b.z.a; b.dlen = b.z.len; b.z.fl = VUNG_FLASH_S; }   // lao: vùng đỏ mờ dần trong lúc thân chạy theo dải, kiểm trúng theo đường lao
         else if (laNhay(b)) b.z.fl = 0;                                              // nhảy: vùng đỏ giữ nguyên trong lúc bay, loé lúc đáp
         else kiemTra(b, g);
+        b.vetD = 0; if (H && H.ra) H.ra(b, L);
       }
     } else if (b.st === 'ra') {                          // RA: thân di chuyển thật theo đòn
       b.z.fl -= dt;
@@ -956,7 +968,10 @@
         else if (!b.landed) dap(b, g);
         if (b.landed) { const f = Math.max(0, 1 - b.tl / 0.22); b.sx = 1 + 0.18 * f; b.sy = 1 + 0.12 * f; }   // trồi lên: bật cao nhẹ rồi hạ
       }
+      const H = HIEU[b.cur.fx];
+      if (H && H.chay && b.dong === 'lao') H.chay(b, L);
       if (b.q >= b.D) {
+        if (H && H.het) H.het(b, L);
         if (laNhay(b) && !b.landed) dap(b, g);
         if (b.dong === 'lao' && !b.daTrung) THU.ne++;       // lao hết dải mà không chạm người = né
         if (b.ci + 1 < b.nChuoi) { batNhip(b, L, g, b.ci + 1); return; }      // còn nhịp kế của đòn chuỗi: báo hiệu nhịp kế ngay (khóa lại hướng người)
@@ -1018,7 +1033,147 @@
   }
 
   // ---- HẠT LÁ / BÔNG BAY (người dùng yêu cầu 11/12/2026: VFX phải chi tiết như thật). Mỗi thú có `L.hat` ô hạt cố định, tái dùng, không cấp phát mỗi khung ----
-  const HAT_G = { la: 70, bong: 35 };
+  const HAT_G = { la: 70, bong: 35, dat: 420, da: 520, long: 60, mau: 380, nuoc: 380, bao: -14, sang: -45, khoi: -22 };
+  const HAT_MAU = { dat: '#7a5230', da: '#8d8a80', mau: '#c01f2c', nuoc: '#8fd8e8', bao: '#c8ff6a', sang: '#eaffb0', khoi: 'rgba(110,60,170,0.55)' };
+  // Văng n hạt từ (x, y): góc a ± loe, tốc sp0..sp1, tốc lên vz0..vz1, cỡ s0..s1
+  function vang(b, kieu, n, x, y, a, loe, sp0, sp1, vz0, vz1, s0, s1) {
+    if (!b.hat) return;
+    for (let i = 0; i < n; i++) {
+      const p = hatMoi(b, kieu); if (!p) return;
+      const g = a + rnd(-loe, loe), v = rnd(sp0, sp1);
+      p.x = x + rnd(-5, 5); p.y = y + rnd(-4, 4); p.z = rnd(2, 12); p.vx = Math.cos(g) * v; p.vy = Math.sin(g) * v * 0.6; p.vz = rnd(vz0, vz1); p.s = rnd(s0, s1); p.life = rnd(0.7, 1.4);
+    }
+  }
+
+  // ---- HIỆU ỨNG MẶT ĐẤT dùng chung mọi vùng: mảng cố định, không cấp phát mỗi khung.
+  // k: 'nut' vết nứt | 'song' sóng xung kích | 'gai' gai đá trồi | 're' rễ trồi | 'vet' đất xới / vệt nước | 'xe' vệt cào | 'co' vòng đỏ co hẹp | 'bong' khói/bóng tan
+  const FX_DUNG = { gai: 1, re: 1 };     // vật đứng: xếp theo y cùng thú; còn lại nằm trên đất
+  const FXS = Array.from({ length: 260 }, () => { const o = { on: false, t: 0, life: 1, k: '', h: 'tron', x: 0, y: 0, a: 0, R: 0, n: 0, mau: '', seed: 0, z: 0, f: null }; o.f = () => veFx(o); return o; });
+  const FX_DAT = { z: 1e9 - 3.95, f: veFxDat };
+  let fxI = 0, rungT = 0, rungM = 0; const RUNG = { x: 0, y: 0 };
+  function fx(k, x, y, R, life, cho, a, mau, n) {
+    const o = FXS[fxI]; fxI = (fxI + 1) % FXS.length;
+    o.on = true; o.k = k; o.x = x; o.y = y; o.R = R; o.life = life; o.t = -(cho || 0); o.a = a || 0; o.mau = mau || ''; o.n = n || 0; o.seed = Math.random() * 100; o.z = y;
+    return o;
+  }
+  function rung(m, giay) { rungM = Math.max(rungT > 0 ? rungM : 0, m); rungT = Math.max(rungT, giay); }
+  function capNhatFx(dt) {
+    for (let i = 0; i < FXS.length; i++) { const o = FXS[i]; if (o.on && (o.t += dt) >= o.life) o.on = false; }
+    if (rungT > 0) { rungT -= dt; const m = rungT > 0 ? rungM * Math.min(1, rungT / 0.2) : 0; RUNG.x = rnd(-m, m); RUNG.y = rnd(-m, m); } else { RUNG.x = RUNG.y = 0; }
+  }
+  const gia = (o, i) => { const v = Math.sin(o.seed + i * 12.9898) * 43758.5453; return v - Math.floor(v); };   // ngẫu nhiên cố định theo hiệu ứng
+  function veFx(o) {
+    if (!o.on || o.t < 0) return;
+    const ctx = G().ctx, u = o.t / o.life, al = u < 0.65 ? 1 : (1 - u) / 0.35;
+    ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.translate(o.x, o.y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (o.k === 'gai') {                      // 3 mũi đá: trồi nhanh, giữ, rồi tụt xuống đất
+      const h = o.R * Math.min(1, o.t / 0.09) * (u < 0.6 ? 1 : Math.max(0, 1 - (u - 0.6) / 0.4)), w = o.R * 0.42;
+      ctx.fillStyle = 'rgba(60,40,22,0.55)'; ctx.beginPath(); ctx.ellipse(0, 1, w * 1.3, w * 0.45, 0, 0, 6.283); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const x = (i - 1) * w * 0.7, hh = h * (i === 1 ? 1 : 0.6), ng = (i - 1) * w * 0.45 + (gia(o, i) - 0.5) * 6;
+        ctx.beginPath(); ctx.moveTo(x - w * 0.45, 0); ctx.lineTo(x + ng, -hh); ctx.lineTo(x + w * 0.45, 0); ctx.closePath();
+        ctx.fillStyle = '#8b6a48'; ctx.fill(); ctx.strokeStyle = '#3c2814'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - w * 0.45, 0); ctx.lineTo(x + ng, -hh); ctx.lineTo(x - w * 0.05, 0); ctx.closePath(); ctx.fillStyle = '#c29c6e'; ctx.fill();
+      }
+    } else if (o.k === 're') {                // rễ cây xoắn trồi lên, đầu có lá
+      const h = o.R * Math.min(1, o.t / 0.14) * (u < 0.65 ? 1 : Math.max(0, 1 - (u - 0.65) / 0.35));
+      ctx.fillStyle = 'rgba(50,32,16,0.6)'; ctx.beginPath(); ctx.ellipse(0, 1, o.R * 0.45, o.R * 0.16, 0, 0, 6.283); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const x = (i - 1) * o.R * 0.22, hh = h * (i === 1 ? 1 : 0.65), c = (gia(o, i) - 0.5) * o.R * 0.8;
+        ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.quadraticCurveTo(x + c - 3, -hh * 0.6, x + c * 0.3, -hh); ctx.quadraticCurveTo(x + c + 4, -hh * 0.55, x + 5, 0); ctx.closePath();
+        ctx.fillStyle = '#7b5428'; ctx.fill(); ctx.strokeStyle = '#35210c'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x + c * 0.3, -hh, 5, 2.6, c * 0.05, 0, 6.283); ctx.fillStyle = '#86dc4a'; ctx.fill();
+      }
+    } else if (o.k === 'nut') {               // vết nứt ngoằn ngoèo lan từ tâm
+      const L = o.R * Math.min(1, o.t / 0.18), n = o.n || 8;
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.strokeStyle = pass ? '#1e1208' : 'rgba(190,150,100,0.7)'; ctx.lineWidth = pass ? 2.5 : 5.5; ctx.beginPath();
+        for (let i = 0; i < n; i++) { let a = i / n * 6.283 + gia(o, i); ctx.moveTo(0, 0); let x = 0, y = 0; for (let j = 1; j <= 4; j++) { const aa = a + (gia(o, i * 7 + j) - 0.5) * 0.9; x += Math.cos(aa) * L / 4; y += Math.sin(aa) * L / 4; ctx.lineTo(x, y); } }
+        ctx.stroke();
+      }
+    } else if (o.k === 'song') {              // vòng sóng xung kích lan ra tới R
+      const r = o.R * (0.15 + 0.85 * (1 - (1 - u) * (1 - u))); ctx.globalAlpha = (1 - u) * 0.95;
+      ctx.strokeStyle = o.mau || '#fff3d0'; ctx.lineWidth = 3 + 9 * (1 - u); ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, 6.283); ctx.stroke();
+    } else if (o.k === 'co') {                // vòng đỏ siết dần từ 2R về R
+      const r = o.R * (2 - u); ctx.globalAlpha = 0.5 + 0.5 * u; ctx.strokeStyle = '#ff2a1c'; ctx.lineWidth = 4 + 5 * u;
+      ctx.setLineDash([18, 9]); ctx.lineDashOffset = -o.t * 90; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke();
+    } else if (o.k === 'vet') {               // đất xới / vệt nước dọc đường lao
+      ctx.rotate(o.a); ctx.fillStyle = o.mau || 'rgba(86,56,30,0.8)'; ctx.beginPath(); ctx.ellipse(0, 0, o.R, o.R * 0.42, 0, 0, 6.283); ctx.fill();
+      if (!o.mau) for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#b08a5c' : '#4a2f18'; ctx.beginPath(); ctx.arc((gia(o, i) - 0.5) * o.R * 2, (i % 2 ? 1 : -1) * o.R * (0.3 + 0.3 * gia(o, i + 9)), 2 + 2.5 * gia(o, i + 3), 0, 6.283); ctx.fill(); }
+    } else if (o.k === 'xe') {                // n vệt cào song song, quét nhanh dọc hướng a
+      ctx.rotate(o.a); const e = Math.min(1, o.t / 0.09), n = o.n || 3, R = o.R;
+      for (let i = 0; i < n; i++) {
+        const y = (i - (n - 1) / 2) * R * 0.22, x0 = -R / 2, x1 = x0 + R * e;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y - R * 0.14, x1, y); ctx.quadraticCurveTo((x0 + x1) / 2, y - R * 0.05, x0, y); ctx.closePath();
+        ctx.strokeStyle = o.mau || '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fill();
+      }
+    } else if (o.k === 'bong') {              // đám bóng/khói tan dần
+      ctx.globalAlpha = (1 - u) * 0.55; ctx.fillStyle = o.mau || '#4b2a78';
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc((gia(o, i) - 0.5) * o.R, (gia(o, i + 5) - 0.5) * o.R * 0.6 - u * 18, o.R * (0.18 + 0.2 * gia(o, i + 2)) * (1 + u * 0.7), 0, 6.283); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  function veFxDat() { for (let i = 0; i < FXS.length; i++) { const o = FXS[i]; if (o.on && !FX_DUNG[o.k]) veFx(o); } }
+
+  // ---- KỊCH BẢN VFX TỪNG ĐÒN (khai báo `fx` trong đòn / nhịp). bao(b,L,p,p0): mỗi khung lúc báo | ra: lúc đòn ra | chay: mỗi khung lúc đang lao | het: hết pha ra | dap: lúc nhảy đáp
+  const qua = (m, p0, p) => p0 < m && p >= m;
+  function dauDai(b, d) { return { x: b.z.x + Math.cos(b.z.a) * d, y: b.z.y + Math.sin(b.z.a) * d }; }
+  function vetCao(b, L, d, R, mau, n, nghieng) { const p = dauDai(b, d); fx('xe', p.x, p.y, R, 0.45, 0, b.z.a + (nghieng || 0), mau, n); return p; }
+  function moiBuoc(b, buoc) { const d = Math.hypot(b.x - b.ox, b.y - b.oy); if (d - b.vetD < buoc) return false; b.vetD = d; return true; }
+  const HIEU = {
+    // HEO RỪNG: cào đất 2 lần -> lao để lại rãnh đất xới -> cuối dải hất tung đất + lá
+    heoHat: { ra: (b, L) => { const p = vetCao(b, L, L.cao * 0.6, L.cao * 0.6, '#c89a5a', 2, -0.5); vang(b, 'dat', 14, p.x, p.y, b.z.a, 0.9, 40, 170, 90, 200, 2.5, 5.5); fx('nut', p.x, p.y, L.cao * 0.35, 0.9, 0, 0, '', 5); } },
+    heoHuc: {
+      bao: (b, L, p, p0) => { if (qua(0.2, p0, p) || qua(0.55, p0, p) || qua(0.85, p0, p)) { vang(b, 'dat', 12, b.x + b.face * L.cao * 0.4, b.y, b.z.a + 3.14, 0.7, 60, 190, 80, 180, 2.5, 6); fx('vet', b.x + b.face * L.cao * 0.4, b.y + 2, L.cao * 0.2, 2, 0, b.z.a); rung(1.5, 0.12); } },
+      chay: (b, L) => { if (moiBuoc(b, 20)) { fx('vet', b.x, b.y + 2, L.cao * 0.24, 1.8, 0, b.z.a); vang(b, 'dat', 3, b.x, b.y, b.z.a + 3.14, 1.2, 30, 110, 60, 170, 2, 5); } },
+      het: (b, L) => { vang(b, 'dat', 22, b.x, b.y, b.z.a, 1.4, 60, 220, 120, 260, 3, 7); vang(b, 'la', 14, b.x, b.y, 0, 3.14, 50, 170, 60, 150, 4, 7); fx('nut', b.x, b.y, L.cao * 0.7, 1.4); fx('song', b.x, b.y, L.cao * 0.8, 0.35, 0, 0, '#d9b57a'); rung(3.5, 0.2); } },
+    // RAPTOR: lướt rơi lông vũ -> quay đầu vồ lại
+    rapVo: { ra: (b, L) => { const p = vetCao(b, L, b.z.len * 0.7, L.cao * 0.7, '#ff9a2a', 3, 0.35); vang(b, 'long', 8, p.x, p.y, b.z.a, 1.5, 30, 130, 30, 100, 4, 6.5); } },
+    rapLuot: { ra: (b, L) => { vang(b, 'long', 8, b.x, b.y, b.z.a + 3.14, 0.9, 50, 160, 40, 120, 4, 7); vang(b, 'dat', 6, b.x, b.y, b.z.a + 3.14, 0.7, 40, 130, 60, 140, 2, 4); },
+      chay: (b, L) => { if (moiBuoc(b, 16)) { vang(b, 'long', 2, b.x, b.y, b.z.a + 3.14, 1.0, 20, 80, 30, 90, 4, 7); fx('vet', b.x, b.y - L.cao * 0.35, L.cao * 0.28, 0.25, 0, b.z.a, 'rgba(80,230,220,0.5)'); } } },
+    rapQuayDau: { bao: (b, L, p, p0) => { if (qua(0.05, p0, p)) { fx('song', b.x, b.y, L.cao * 0.5, 0.3, 0, 0, '#7ff0e0'); vang(b, 'dat', 10, b.x, b.y, 0, 3.14, 40, 120, 40, 120, 2, 4); } },
+      chay: (b, L) => HIEU.rapLuot.chay(b, L),
+      het: (b, L) => { fx('xe', b.x, b.y - L.cao * 0.25, L.cao * 1.1, 0.5, 0, b.z.a + 0.6, '#ff9a2a', 3); vang(b, 'long', 16, b.x, b.y, 0, 3.14, 50, 190, 50, 150, 4, 7); } },
+    // SÓI XÁM: hú sóng âm + lá cuốn -> xoáy cắn quanh thân
+    soiCan: { ra: (b, L) => { const p = dauDai(b, b.z.len * 0.75); fx('xe', p.x, p.y - 20, L.cao * 0.55, 0.35, 0, b.z.a + 1.2, '#dfe8ff', 2); fx('xe', p.x, p.y - 8, L.cao * 0.55, 0.35, 0.05, b.z.a - 1.2, '#dfe8ff', 2); vang(b, 'dat', 6, p.x, p.y, b.z.a, 1, 30, 110, 50, 120, 2, 4); } },
+    soiHu: { ra: (b, L) => { for (let i = 0; i < 3; i++) fx('song', b.x, b.y, b.z.R, 0.55, i * 0.14, 0, '#cfe0ff'); vang(b, 'la', 24, b.x, b.y, 0, 3.14, 80, 230, 60, 160, 4, 7); rung(2, 0.25); } },
+    soiXoay: { ra: (b, L) => { for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3; fx('xe', b.x + Math.cos(a) * b.z.R * 0.72, b.y + Math.sin(a) * b.z.R * 0.72, L.cao * 0.55, 0.35, i * 0.04, a + 1.57, '#9fc0ff', 3); } vang(b, 'dat', 18, b.x, b.y, 0, 3.14, 90, 220, 50, 130, 2, 5); fx('song', b.x, b.y, b.z.R, 0.35); } },
+    // BÁO ĐEN: ẩn bóng -> vồ 2 nhịp, vệt X tím + máu + bóng tan
+    baoVuot: { ra: (b, L) => { const p = vetCao(b, L, b.z.R * 0.65, L.cao * 0.75, '#b04bff', 3, 1.0); vang(b, 'mau', 7, p.x, p.y, b.z.a, 0.9, 30, 110, 60, 140, 2, 3.5); } },
+    baoAn: { bao: (b, L, p, p0) => { b.mo = 1 - 0.82 * Math.min(1, p * 1.6); if (qua(0.1, p0, p) || qua(0.45, p0, p)) { fx('bong', b.x, b.y - L.cao * 0.35, L.cao * 1.1, 0.9); vang(b, 'khoi', 8, b.x, b.y, 0, 3.14, 10, 60, 10, 50, 5, 9); } },
+      ra: (b) => { b.mo = 0.55; }, chay: (b, L) => HIEU.baoVo.chay(b, L), het: (b, L) => HIEU.baoVo.het(b, L) },
+    baoVo: { bao: (b, L, p) => { b.mo = 0.3; },
+      ra: (b) => { b.mo = 0.8; },
+      chay: (b, L) => { if (moiBuoc(b, 24)) fx('bong', b.x, b.y - L.cao * 0.35, L.cao * 0.75, 0.5); },
+      het: (b, L) => { b.mo = 1; const y = b.y - L.cao * 0.3; fx('xe', b.x, y, L.cao * 1.4, 0.55, 0, 0.78, '#a63cff', 2); fx('xe', b.x, y, L.cao * 1.4, 0.55, 0.07, 2.36, '#a63cff', 2); vang(b, 'mau', 14, b.x, b.y, b.z.a, 1.3, 40, 170, 60, 180, 2, 4); fx('vet', b.x, b.y + 4, L.cao * 0.22, 2.2, 0, 0, 'rgba(120,16,26,0.6)'); } },
+    // GẤU RÊU PHONG: vuốt rêu | dậm gai trồi từng vòng | gầm sóng âm + bào tử
+    gauVuot: { ra: (b, L) => { const p = vetCao(b, L, b.z.R * 0.65, L.cao * 0.7, '#8fdc4a', 4, 0.9); vang(b, 'da', 8, p.x, p.y, b.z.a, 0.8, 50, 170, 100, 220, 3, 5); vang(b, 'la', 8, p.x, p.y, b.z.a, 1, 40, 140, 40, 120, 4, 7); rung(3, 0.15); } },
+    gauDam: { bao: (b, L, p, p0) => { if (qua(0.5, p0, p) || qua(0.8, p0, p)) { vang(b, 'dat', 10, b.x, b.y, 0, 3.14, 30, 90, 80, 170, 2, 4); rung(2, 0.15); } },
+      ra: (b, L) => { const R = b.z.R; fx('nut', b.x, b.y, R, 2.6, 0, 0, '', 11);
+        for (let v = 0; v < 3; v++) { const r = R * (0.38 + 0.31 * v), n = 7 + v * 4; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + v * 0.4; fx('gai', b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, L.cao * (0.2 - 0.025 * v), 0.85, v * 0.13, a); } }
+        fx('song', b.x, b.y, R * 1.05, 0.45, 0, 0, '#d9c08a'); vang(b, 'da', 30, b.x, b.y, 0, 3.14, 90, 260, 140, 320, 3, 7); vang(b, 'dat', 24, b.x, b.y, 0, 3.14, 60, 200, 100, 240, 2.5, 5); rung(9, 0.5); } },
+    gauGam: { bao: (b, L, p, p0) => { if (qua(0.4, p0, p) || qua(0.75, p0, p)) rung(2, 0.2); },
+      ra: (b, L) => { for (let i = 0; i < 4; i++) fx('song', b.x, b.y, b.z.R, 0.65, i * 0.13, 0, i % 2 ? '#b6f07a' : '#f4e6b8'); vang(b, 'bao', 30, b.x, b.y, 0, 3.14, 90, 300, 10, 70, 2.5, 5); vang(b, 'la', 40, b.x, b.y, 0, 3.14, 90, 300, 80, 220, 4.5, 8); rung(7, 0.7); } },
+    // HỔ RĂNG KIẾM: 3 lần lao vệt xé trắng | nhảy đập 4 vệt cào tỏa ra
+    hoVuot: { ra: (b, L) => { const p = vetCao(b, L, b.z.R * 0.65, L.cao * 0.85, '#ffd27a', 3, -0.9); vang(b, 'dat', 12, p.x, p.y, b.z.a, 0.9, 50, 170, 60, 160, 2.5, 5); rung(3, 0.15); } },
+    hoDap: { dap: (b, L) => { const R = b.z.R; for (let i = 0; i < 4; i++) { const a = 0.785 + i * 1.571; fx('xe', b.x + Math.cos(a) * R * 0.55, b.y + Math.sin(a) * R * 0.55, R * 0.9, 0.7, 0, a, '#ffb24a', 3); }
+        fx('nut', b.x, b.y, R * 0.8, 2); fx('song', b.x, b.y, R * 1.1, 0.4); vang(b, 'dat', 40, b.x, b.y, 0, 3.14, 90, 280, 90, 240, 3, 7); rung(7, 0.35); } },
+    hoLao: { ra: (b, L) => { vang(b, 'dat', 14, b.x, b.y, b.z.a + 3.14, 0.7, 60, 200, 60, 160, 2.5, 5); rung(2, 0.12); },
+      chay: (b, L) => { if (moiBuoc(b, 42)) { fx('xe', b.x, b.y - L.cao * 0.3, L.cao * 0.65, 0.35, 0, b.z.a, '#e8f4ff', 3); fx('vet', b.x, b.y + 3, L.cao * 0.14, 1.2, 0, b.z.a); vang(b, 'dat', 4, b.x, b.y, b.z.a + 3.14, 1.2, 40, 120, 60, 150, 2, 5); } },
+      het: (b, L) => { fx('xe', b.x, b.y - L.cao * 0.25, L.cao * 1.1, 0.4, 0, b.z.a + 1.2, '#fff0c0', 4); vang(b, 'dat', 12, b.x, b.y, b.z.a, 1, 60, 180, 60, 160, 3, 6); rung(4, 0.15); } },
+    // MÃNG XÀ: cắn | quật vệt nước + lá | siết: vòng co hẹp, lá hút vào rồi nổ
+    xaCan: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.65); fx('xe', p.x, p.y - 30, L.cao * 0.5, 0.4, 0, b.z.a + 1.25, '#7ee04a', 2); fx('xe', p.x, p.y, L.cao * 0.5, 0.4, 0.05, b.z.a - 1.25, '#7ee04a', 2); vang(b, 'nuoc', 12, p.x, p.y, b.z.a, 1, 40, 150, 70, 170, 2, 4); rung(3, 0.12); } },
+    xaQuat: { ra: (b, L) => { for (let i = 1; i <= 6; i++) { const p = dauDai(b, b.z.len * i / 6.4); fx('vet', p.x, p.y, L.cao * 0.17, 1.8, i * 0.03, b.z.a, 'rgba(70,170,190,0.55)'); vang(b, 'nuoc', 6, p.x, p.y, b.z.a, 1.7, 30, 120, 80, 200, 2, 4.5); } const e = dauDai(b, b.z.len * 0.9); vang(b, 'la', 18, e.x, e.y, 0, 3.14, 50, 170, 60, 160, 4, 7); fx('song', e.x, e.y, L.cao * 0.55, 0.4, 0, 0, '#9fe8f0'); rung(5, 0.2); } },
+    xaSiet: { bao: (b, L, p, p0) => { if (p0 === 0) fx('co', b.x, b.y, b.z.R, b.T);
+        if (qua(0.1, p0, p) || qua(0.35, p0, p) || qua(0.6, p0, p)) for (let i = 0; i < 14; i++) { const q = hatMoi(b, 'la'); if (!q) break; const a = i / 14 * 6.283 + p * 3, r = b.z.R * 1.35; q.x = b.x + Math.cos(a) * r; q.y = b.y + Math.sin(a) * r; q.z = rnd(8, 40); q.vx = -Math.cos(a) * r * 2.2; q.vy = -Math.sin(a) * r * 2.2; q.vz = rnd(0, 40); q.s = rnd(5, 8); q.life = 0.75; } },
+      ra: (b, L) => { fx('song', b.x, b.y, b.z.R * 1.1, 0.4, 0, 0, '#ff8aa0'); fx('song', b.x, b.y, b.z.R, 0.5, 0.1, 0, '#9fe87a'); fx('nut', b.x, b.y, b.z.R * 0.9, 1.8); vang(b, 'la', 30, b.x, b.y, 0, 3.14, 100, 280, 80, 220, 4, 8); vang(b, 'dat', 20, b.x, b.y, 0, 3.14, 80, 220, 90, 200, 2.5, 5); rung(7, 0.4); } },
+    // TINH LINH CỔ THỤ: quét cành | nhiều vòng rễ trồi | hồi: vòng lá lan + hạt sáng bay lên
+    cayQuet: { ra: (b, L) => { for (let i = -2; i <= 2; i++) { const a = b.z.a + i * b.z.half / 2.3, r = b.z.R * 0.72; fx('re', b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, L.cao * 0.2, 0.9, (i + 2) * 0.04); } vang(b, 'la', 28, b.x, b.y, b.z.a, b.z.half, 90, 250, 60, 160, 4, 7); rung(3, 0.2); } },
+    cayRe: { bao: (b, L, p, p0) => { if (qua(0.45, p0, p) || qua(0.75, p0, p)) { for (const q of b.z.pts) vang(b, 'dat', 2, q.x, q.y, 0, 3.14, 10, 40, 50, 120, 2, 4); rung(1.5, 0.15); } },
+      ra: (b, L) => { b.z.pts.forEach((q, i) => { fx('re', q.x, q.y, L.cao * 0.36, 1.1, i * 0.04); fx('nut', q.x, q.y, b.z.R * 1.1, 1.7, i * 0.04, 0, '', 6); vang(b, 'dat', 7, q.x, q.y, 0, 3.14, 30, 110, 100, 220, 2.5, 5); vang(b, 'la', 3, q.x, q.y, 0, 3.14, 30, 90, 80, 160, 4, 6); }); rung(5, 0.35); } },
+    cayHoi: { ra: (b, L) => { for (let i = 0; i < 3; i++) fx('song', b.x, b.y, L.cao * 1.5, 0.9, i * 0.25, 0, '#9dff7a'); vang(b, 'sang', 40, b.x, b.y, 0, 3.14, 20, 200, 20, 70, 2.5, 5); vang(b, 'la', 24, b.x, b.y, 0, 3.14, 60, 180, 90, 200, 4, 7); } },
+  };
   function hatMoi(b, kieu) { const a = b.hat; for (let i = 0; i < a.length; i++) if (a[i].t < 0) { const p = a[i]; b.hatN++; p.t = 0; p.kieu = kieu; p.rot = rnd(0, 6.28); p.vr = rnd(-5, 5); return p; } return null; }
   function phatLa(b) {                 // 1 chiếc lá rơi lại sau lưng khi đang lao
     const p = hatMoi(b, 'la'); if (!p) return;
@@ -1055,7 +1210,12 @@
       const u = p.t / p.life, al = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4, dep = p.z <= 0 ? 0.55 : 1;
       ctx.globalAlpha = al * b.al; ctx.save(); ctx.translate(p.x, p.y - p.z); ctx.rotate(p.rot); ctx.scale(1, dep);
       ctx.beginPath();
-      if (p.kieu === 'bong') { ctx.arc(0, 0, p.s, 0, 6.283); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(205,180,140,0.9)'; ctx.stroke(); }
+      const hm = HAT_MAU[p.kieu];
+      if (hm) {
+        if (p.kieu === 'dat' || p.kieu === 'da') { ctx.moveTo(-p.s, -p.s * 0.3); ctx.lineTo(-p.s * 0.2, -p.s); ctx.lineTo(p.s, -p.s * 0.2); ctx.lineTo(p.s * 0.4, p.s * 0.8); ctx.lineTo(-p.s * 0.6, p.s * 0.6); ctx.closePath(); ctx.fillStyle = hm; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#33230f'; ctx.stroke(); }
+        else { ctx.arc(0, 0, p.s, 0, 6.283); ctx.fillStyle = hm; ctx.fill(); if (p.kieu === 'sang' || p.kieu === 'bao') { ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.arc(0, 0, p.s * 2.2, 0, 6.283); ctx.fill(); } }
+      } else if (p.kieu === 'long') { ctx.ellipse(0, 0, p.s * 1.7, p.s * 0.4, 0, 0, 6.283); ctx.fillStyle = p.vr > 0 ? '#28c8c0' : '#ff9a2a'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-p.s * 2.1, 0); ctx.lineTo(p.s * 1.5, 0); ctx.lineWidth = 1; ctx.strokeStyle = '#143c3a'; ctx.stroke(); }
+      else if (p.kieu === 'bong') { ctx.arc(0, 0, p.s, 0, 6.283); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(205,180,140,0.9)'; ctx.stroke(); }
       else {
         ctx.ellipse(0, 0, p.s, p.s * 0.45, 0, 0, 6.283); ctx.fillStyle = '#86dc4a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#2c7a22'; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-p.s * 0.8, 0); ctx.lineTo(p.s * 0.8, 0); ctx.strokeStyle = 'rgba(30,100,30,0.7)'; ctx.stroke();
@@ -1074,6 +1234,7 @@
     ctx.beginPath();
     if (z.h === 'quat') { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.R, z.a - z.half, z.a + z.half); ctx.closePath(); }
     else if (z.h === 'tron') ctx.arc(z.x, z.y, z.R, 0, Math.PI * 2);
+    else if (z.h === 'nhieu') { for (const q of z.pts) { ctx.moveTo(q.x + z.R, q.y); ctx.arc(q.x, q.y, z.R, 0, Math.PI * 2); } }
     else if (z.n > 1) { for (let i = 0; i < z.n; i++) { const a = z.a + (i - (z.n - 1) / 2) * z.sp, c = Math.cos(a), s = Math.sin(a), hw = z.w / 2;   // nhiều dải xòe quạt: mỗi dải là 1 hình chữ nhật xoay quanh miệng thú
         ctx.moveTo(z.x - s * hw, z.y + c * hw); ctx.lineTo(z.x + c * z.len - s * hw, z.y + s * z.len + c * hw); ctx.lineTo(z.x + c * z.len + s * hw, z.y + s * z.len - c * hw); ctx.lineTo(z.x + s * hw, z.y - c * hw); ctx.closePath(); } }
     else { ctx.translate(z.x, z.y); ctx.rotate(z.a); ctx.rect(0, -z.w / 2, z.len, z.w); }
@@ -1157,7 +1318,7 @@
     if (g.TEDAN5) g.TEDAN5.forEach((t, i) => { if (BOSS_THEO_TEDAN5[i] && datBoss(t, BOSS_THEO_TEDAN5[i], BOSS_LUI5)) n++; });   // Núi Lửa 2b
     return n;
   }
-  function datLaiBoss(b) { b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.fr = 0; b.q = 0; b.fl = 0; b.stk = 0; b.gian = false; b.boCuoc = false; b.z.on = false; b.dau = 0; b.kbT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; luoiDat(b); }
+  function datLaiBoss(b) { b.mo = 1; b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.fr = 0; b.q = 0; b.fl = 0; b.stk = 0; b.gian = false; b.boCuoc = false; b.z.on = false; b.dau = 0; b.kbT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; luoiDat(b); }
   function xuatHien(b, L, g) {
     datLaiBoss(b); b.cho = false; b.st = 'dung'; b.al = 0; b.w = rnd(0.3, 0.8); b.cdD = rnd(1.2, 2.0); b.cdK = rnd(3, 6);
     if (g.puff) { const r = L.cao * 0.35; g.puff(b.x, b.y, L.cao * 0.7, 0.9, 0, -14); g.puff(b.x - r, b.y, L.cao * 0.5, 0.7, -34, -8); g.puff(b.x + r, b.y, L.cao * 0.5, 0.7, 34, -8); g.puff(b.x, b.y + r * 0.4, L.cao * 0.5, 0.7, 0, 10); }
@@ -1184,6 +1345,7 @@
     if (dt > 0.1) dt = 0.1;
     for (const o of so) if (o.t >= 0) { o.t += dt; if (o.t > SO_BAY_S) o.t = -1; }
     tNow += dt;
+    capNhatFx(dt);
     capNhatBoss(g);
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
@@ -1200,6 +1362,7 @@
         if (e >= 1) { b.st = 'an'; b.al = 0; b.sx = b.sy = 1; b.hoiT = tNow + (L.boss ? BOSS_HOI_SINH_S : THU_HOI_SINH_S); b.cho = false; }
         continue;
       }
+      if (b.boCuoc) b.mo = 1;
       if (b.boCuoc) b.al = Math.max(MA_AL, b.al - dt / MA_S);                          // đang chạy về: mờ đi
       else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
@@ -1307,7 +1470,7 @@
     if (b.hatN > 0) veHat(b, ctx);                                   // lá / bông bay: vẽ dưới thân thú
     const phong = b.xaT > 0 && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket' ? 1.09 + 0.02 * Math.sin(tNow * 6) : 1;   // Cừu đang buff: lông phồng lên
     ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
-    if (b.al < 1) ctx.globalAlpha = b.al;                          // B0.6: chết mờ dần / hồi sinh hiện dần
+    if (b.al * b.mo < 1) ctx.globalAlpha = b.al * b.mo;                          // B0.6: chết mờ dần / hồi sinh hiện dần
     ctx.scale((b.face < 0 ? -b.sx : b.sx) * phong, b.sy * phong);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
     ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
     if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
@@ -1455,6 +1618,12 @@
       if (b.bbN > 0) list.push(b.bbv);
       if (b.vetT > 0) for (const o of b.vet) list.push(o);
     }
+    let coDat = false;
+    for (let i = 0; i < FXS.length; i++) {
+      const o = FXS[i]; if (!o.on || o.t < 0 || o.x < left - 400 || o.x > right + 400 || o.y < top - 400 || o.y > bottom + 400) continue;
+      if (FX_DUNG[o.k]) list.push(o); else { coDat = true; vungOn.push(o); }   // hiệu ứng nằm đất cũng được vẽ lại thú + người lên trên
+    }
+    if (coDat) list.push(FX_DAT);
     if (vungOn.length) {                         // có vùng đỏ trong màn hình: vẽ lại thú + người đứng trong vùng, nằm trên vùng đỏ
       if (veNguoi && pl) { NGUOI_LAI.f = veNguoi; NGUOI_LAI.z = pl.y; laiNguoi = NGUOI_LAI; laiPl = pl; } else laiNguoi = null;
       list.push(VUNG_LAI);
@@ -1465,7 +1634,7 @@
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
     dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
-    LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
