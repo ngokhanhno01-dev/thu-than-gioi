@@ -1223,7 +1223,7 @@
   const BUN = 'rgba(88,66,28,1)', DOC = '#5c9a14', NUOC = 'rgba(55,135,130,1)', NOC = 'rgba(190,60,20,1)', NHAM = 'rgba(235,85,15,1)';
   // ---- NÚI LỬA ----
   const NL = 'nui-lua', CHAY_LAU = [0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3];
-  function luaDat(x, y, rong, giay, cho) { sp('chienma', x, y, rong, giay, { cho: cho, sang: true, khung: CHAY_LAU, z: y - 4 }); dauDat(x, y, rong * 0.38, giay * 0.8, (cho || 0) + 0.3); }
+  function luaDat(x, y, rong, giay, cho) { sp('chienma', x, y, rong, giay, { cho: cho, khung: CHAY_LAU, z: y - 4 }); dauDat(x, y, rong * 0.4, giay * 0.8, (cho || 0) + 0.3); }
   function vongNham(b, L, R, hoNham) { fx('nut', b.x, b.y, R, 2.2, 0, 0, '', 9); fx('song', b.x, b.y, R * 1.1, 0.45, 0, 0, '#ffb030'); for (let i = 0; i < 10; i++) { const a = i * 0.628, x = b.x + Math.cos(a) * R * 0.78, y = b.y + Math.sin(a) * R * 0.62; fx('gai', x, y, L.cao * 0.34, 0.9, 0.04, 0, '#4a2a30'); if (i % 2) { mapfx(NL, 'bb', x, y + 6, L.cao * 0.6, 0.9, 0.15); if (hoNham) fx('vung', x, y, L.cao * 0.22, 4, 0.5, 0, NHAM); } } toe(b, 'tan', 18, b.x, b.y, 240); toe(b, 'da', 8, b.x, b.y, 180); rung(4, 0.25); }
   function toe(b, kieu, n, x, y, sp) { vang(b, kieu, n, x, y, 0, 3.14, sp * 0.3, sp, 90, 260, 2.5, 5.5); }
   function gaiDai(b, L, n, mau, cao, tre) { for (let i = 1; i <= n; i++) { const p = dauDai(b, b.z.len * i / (n + 0.3)), l = (i % 2 ? 1 : -1) * b.z.w * 0.22; fx('gai', p.x - Math.sin(b.z.a) * l, p.y + Math.cos(b.z.a) * l, L.cao * cao, 0.9, i * tre, 0, mau); } }
