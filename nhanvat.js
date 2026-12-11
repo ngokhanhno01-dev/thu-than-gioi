@@ -47,8 +47,8 @@
     khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
     khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
     // CƯỠI THÚ (người dùng chốt 12/12/2026): ẨN khiên, kiếm thế chỗ khiên. Neo = chấm xanh người dùng chấm trên ảnh chụp (đo bằng tool, hạt, hình quay trái, gốc = điểm đứng)
-    vkCuoi: [6.6, -6.7],                 // neo bàn tay cầm vũ khí lúc cưỡi (bàn tay phải, vẽ TRÊN thân)
-    vkGocCuoi: -127,                     // hướng cán lúc cưỡi (độ, như vkGoc): đường người dùng vẽ, chĩa xéo xuống ~37° so với ngang, ra phía trước, không che giáp / thú
+    vkCuoi: [6.6, -6.7],                 // neo bàn tay cầm vũ khí lúc cưỡi (bàn tay phải, vẽ SAU thân: thân + tay đè lên kiếm, kiếm đè lên thú)
+    vkGocCuoi: 139,                      // hướng cán lúc cưỡi (độ, như vkGoc): đường người dùng vẽ lần 2 (12/12/2026), chĩa xéo xuống ra SAU lưng (về phía mông thú), kiểu xông pha
     khienDungTruoc: true,                // true = khiên vẽ TRÊN tay + thân (người dùng chốt 12/12/2026, vẽ sau thì bị che hết); false = vẽ sau thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
@@ -495,9 +495,9 @@
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       };
       if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
-      if (this.vk && !ve.sit && !khDo && !cuoi) {                            // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
+      if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        veVuKhi(ctx, this.vk, matTay(than, p, true));
+        if (cuoi) veVuKhi(ctx, this.vk, matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi); else veVuKhi(ctx, this.vk, matTay(than, p, true));   // cưỡi: neo bàn tay phải, góc riêng
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       }
       dua(this.tam.c);
@@ -525,11 +525,6 @@
       }
       ctx.restore();
       if (khDung && KHOP.khienDungTruoc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veKhDung(); ctx.restore(); }
-      if (cuoi && this.vk && !ve.sit && !khDo) {                         // CƯỠI: kiếm vẽ TRÊN thân + giáp (người dùng chốt 12/12/2026, vẽ sau thì thân đè mất kiếm)
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        veVuKhi(ctx, this.vk, matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi);
-        ctx.restore();
-      }
       if (khDo) {                                                        // khiên vẽ sau cùng: che tay + giáp, đi theo tay
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         veKhien(ctx, this.kh, matTay(than, p, true));
