@@ -114,6 +114,10 @@ Tế đàn rừng + đầm lầy không còn vẽ thành 1 khối theo đáy ả
 ## 2i. NÚI LỬA (vùng 7, r 229 -> 264) + 4 TẾ ĐÀN (07/12/2026, XONG cả 4 bước + đã test, chờ người dùng duyệt trong game)
 Ảnh `assets/map/nui-lua/`: `nen.png` (hàng 0 đất nứt đỏ nâu, hàng 1 đá đen lát, hàng 2 dung nham), `vat-gon.png` (34 vật, đóng gói lại từ `vat.png`, bảng `R12`), `tedan.png` (`R13.tedan`: sàn tròn vòng ma pháp, 3 bia khổng lồ có sừng + xích, 2 chậu lửa, bậc thang phía Nam), `vfx.png` (bảng `LV`). Làm theo khuôn núi tuyết (mục 2h): nền (`LDIRT/LROCK/LLAVA`, sông ranh giới có bến cạn đá đen, bờ ngoài `shoreR6`), hồ dung nham `lavaWet`/`lavaBlocked` (chặn đi, chừa đường/lối mòn/sân tế đàn), `TEDAN5` (±174, id 17..20), lối mòn `trailDist5`. Tiến độ từng bước + kết quả test ở `BAN_GIAO.md` mục NÚI LỬA.
 
+## 2j. CỔNG DỊCH CHUYỂN + MÂY CHE VÙNG (11/12/2026, đang làm từng bước)
+Thay bến cạn bằng cổng: sông 6 ô chặn kín, 4 đường cắt sông mỗi bên bờ có 1 cổng (8 cổng vùng giữa), vào xoáy thì sang cổng đối diện; mây vùng ngoài phủ kín khi chưa qua cổng. Hình cổng = vùng NGOÀI của con sông, dùng cả 2 chiều. Chi tiết yêu cầu + tiến độ B1/B2/B3 ở `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN + MÂY".
+- **B1 (xong, chờ duyệt):** `assets/map/cong/cong-<vung>.png` (6 cổng, nền trong) + `assets/map/may/may-<vung>.png` (6 ô mây 502x502 lặp liền mạch), sinh bằng `tools/cat_cong_may.py`. B2 (sông + cổng + dịch chuyển) và B3 (mây) chưa làm.
+
 ## 3. Ranh giới giữa các vùng bằng NƯỚC (ý của người dùng, 06/12/2026)
 Ý: mỗi vùng được bao quanh bởi một dải nước (như hào/sông), người chơi vẫn đi qua được.
 
