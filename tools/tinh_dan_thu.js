@@ -4,9 +4,12 @@
 // Đơn vị: tx, ty = ô tính từ tâm map (ty âm = Bắc); x, y, r_px = px thế giới.
 const fs = require('fs'), path = require('path');
 const T = require('./kiem_thu_node.js');
-const { blocked, roadDist, shoreR, shoreR2, shoreR3, shoreR4, RIVER_W, TEDAN, TEDAN2, TEDAN3, OASES, oasisQ, onDock, PONDS, HALF, TILE, mid } = T;
+const { blocked, roadDist, shoreR, shoreR2, shoreR3, shoreR4, shoreR5, RIVER_W, TEDAN, TEDAN2, TEDAN3, TEDAN4, OASES, oasisQ, onDock, PONDS, HALF, TILE, mid } = T;
 // Sa Mạc: tế đàn chỉ có tx, ty (ô); sân tròn r 8,8 ô, tâm = (tx, ty - 3,4) (xem `awayAltar3` trong game.js). Đổi sang dạng `arena` px như TEDAN / TEDAN2 để dùng chung luật khoảng cách.
 const ARENA3_R = 8.8, ARENAS3 = (TEDAN3 || []).map(a => ({ id: a.id, arena: { x: mid + a.tx * TILE, y: mid + (a.ty - 3.4) * TILE, r: ARENA3_R * TILE } }));
+
+// Núi Tuyết: sân tròn r 8,8 ô, tâm = (tx, ty - 3,2) (game.js: a.arena = {y: a.y - 3.2 * TILE}). TEDAN4 id 13-16 ở (+-149, +-149).
+const ARENA4_R = 8.8, ARENAS4 = (TEDAN4 || []).map(a => ({ id: a.id, arena: { x: mid + a.tx * TILE, y: mid + (a.ty - 3.2) * TILE, r: ARENA4_R * TILE } }));
 
 // rMin/rMax (ô, tính từ tâm map) = dải bán kính để chọn tâm vòng. kieu 'rung' = dải rừng giữa 2 con sông ranh giới, có tế đàn + sân boss.
 const VUNG = {
@@ -20,8 +23,11 @@ const VUNG = {
   // Sa Mạc (2a, 11/12/2026): dải r ~164-191 giữa sông đầm/sa mạc (shoreR3 + RIVER_W) và bờ ngoài sa mạc (shoreR4); 4 tế đàn ở (+-124, +-124); ốc đảo (OASES) là nước nên chỗ đứng KHÔNG đặt trên ốc đảo.
   'sa-mac': { seed: 20261213, kieu: 'rung', sa: true, thuMuc: 'sa-mac-luoi', rMin: 164, rMax: 192, bfsR: 196, loai: ['lacda', 'thanlan', 'dadieu', 'bocap', 'slimecat', 'ranhomang'], danMoiLoai: 3,
     soCon: { lacda: [7, 8], thanlan: [7, 8], dadieu: [7, 8], bocap: [7, 8], slimecat: [7, 8], ranhomang: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8 },
+  // Núi Tuyết (2a, 11/12/2026): dải r ~197-227 giữa sông sa mạc/núi tuyết (shoreR4 + RIVER_W) và bờ ngoài núi tuyết (shoreR5); 4 tế đàn ở (+-149, +-149). 21 đàn (3 đàn x 7 loài), 7-8 con/đàn.
+  'nui-tuyet': { seed: 20261214, kieu: 'rung', tuyet: true, thuMuc: 'nui-tuyet-luoi', rMin: 197, rMax: 227, bfsR: 231, loai: ['soituyet', 'voimamut', 'tuanloc', 'slimephale', 'cutuyet', 'caotuyet', 'tinhlinhtuyet'], danMoiLoai: 3,
+    soCon: { soituyet: [7, 8], voimamut: [7, 8], tuanloc: [7, 8], slimephale: [7, 8], cutuyet: [7, 8], caotuyet: [7, 8], tinhlinhtuyet: [7, 8] }, deu: true, lechGoc: 5, canToiDa: 0.15, cachDan: 0, gapVong: 2, cachCungLoai: 55, cachTedan: 20, leSong: 0.8, heSoCach: 2 },   // heSoCach: 2 thân (mặc định 3) vì voi ma mút (cao 128) + tuần lộc (104) to, 3 thân không đủ chỗ trong vòng ~600 px
 };
-const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580, lacda: 600, thanlan: 560, dadieu: 580, bocap: 560, slimecat: 560, ranhomang: 560 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
+const R_NHA = { cockhonglo: 600, ruada: 600, slimedoc: 560, chuongchuong: 580, hoaanthit: 560, naisungxanh: 800, cuubong: 750, slime: 700, heorung: 640, raptor: 600, soixam: 620, baoden: 580, lacda: 600, thanlan: 560, dadieu: 580, bocap: 560, slimecat: 560, ranhomang: 560, soituyet: 600, voimamut: 600, tuanloc: 580, slimephale: 560, cutuyet: 580, caotuyet: 580, tinhlinhtuyet: 560 };   // bán kính vòng nhà (px). Người dùng chốt 10/12/2026: nhà RỘNG để tạo áp lực khi bị đuổi
 const CACH_DAN = 35, CACH_CUNG_LOAI = 60, CACH_DUONG = 3;   // ô. Đường tính tới MÉP vòng; 2 mức kia tính tâm - tâm
 const CAN_TOI_DA = 0.05;    // tỉ lệ điểm bị chặn cho phép trong vòng (cây, đá lẻ); biển + tường thì 0; ao hồ ĐƯỢC phủ (sau này đi được dưới nước), không tính vào tỉ lệ
 
@@ -51,12 +57,12 @@ const duong = (V, x, y) => roadDist(x, y);   // 'đường đi' = 4 đường ch
 function loiVongRung(tx, ty, R, V) {
   for (let i = 0; i < 72; i++) {
     const a = i * Math.PI / 36, ex = tx + Math.cos(a) * R, ey = ty + Math.sin(a) * R, d = Math.hypot(ex, ey);
-    if (d < (V.sa ? shoreR3(ex, ey) : V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
-    if (d > (V.sa ? shoreR4(ex, ey) : V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
+    if (d < (V.tuyet ? shoreR4(ex, ey) : V.sa ? shoreR3(ex, ey) : V.dam ? shoreR2(ex, ey) : shoreR(ex, ey)) + RIVER_W + V.leSong) return 'chạm sông trong';
+    if (d > (V.tuyet ? shoreR5(ex, ey) : V.sa ? shoreR4(ex, ey) : V.dam ? shoreR3(ex, ey) : shoreR2(ex, ey)) - V.leSong) return 'chạm sông ngoài';
     if (duong(V, ex, ey) < CACH_DUONG) return 'gần đường';
   }
   if (duong(V, tx, ty) < CACH_DUONG + R - 0.5) return 'gần đường';
-  for (const a of (V.sa ? ARENAS3 : V.dam ? TEDAN2 : TEDAN)) {
+  for (const a of (V.tuyet ? ARENAS4 : V.sa ? ARENAS3 : V.dam ? TEDAN2 : TEDAN)) {
     const ax = (a.arena.x - mid) / TILE, ay = (a.arena.y - mid) / TILE, ar = a.arena.r / TILE;
     if (Math.hypot(tx - ax, ty - ay) - R - ar < V.cachTedan) return 'gần tế đàn ' + a.id;
   }
@@ -126,7 +132,7 @@ function tinh(ten) {
   for (let k = 0; k < V.danMoiLoai; k++) for (const id of V.loai) ds.push(id);
   for (let lan = 0; lan < 600; lan++) {
     let dan = [], dem = {};
-    if (V.deu) { const r = danDeu(V, ds, rand); if (!r) continue; dan = r; for (const o of dan) dem[o.goc] = (dem[o.goc] || 0) + 1; }
+    if (V.deu) { if (lan === 0 || !V._deu) V._deu = danDeu(V, ds, rand); const r = V._deu; if (!r) throw new Error('danDeu: không xếp được ' + ds.length + ' nhà đều quanh vòng (dải quá hẹp hoặc quá nhiều vật cản); giảm bán kính nhà / số đàn hoặc nới canToiDa'); dan = r.map(o => ({ ...o })); for (const o of dan) dem[o.goc] = (dem[o.goc] || 0) + 1; }
     const toiDa = Math.ceil(ds.length / 4);
     for (const id of (V.deu ? [] : ds)) {
       const R = R_NHA[id] / TILE;
@@ -148,15 +154,15 @@ function tinh(ten) {
       for (let thu = 0; thu < 2000 && con.length < so; thu++) {
         const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * o.R * TILE * 0.8;
         const x = Math.round(px(o.tx) + Math.cos(a) * d), y = Math.round(px(o.ty) + Math.sin(a) * d);
-        if (dungDuoc(x, y, cao) && con.every(c => Math.hypot(c.x - x, c.y - y) >= cao * 3)) con.push({ x, y });
+        if (dungDuoc(x, y, cao) && con.every(c => Math.hypot(c.x - x, c.y - y) >= cao * (V.heSoCach || 3))) con.push({ x, y });
       }
-      if (con.length < so) du = false;
+      if (con.length < so) { du = false; (V._thieu = V._thieu || {})[o.loai] = (V._thieu[o.loai] || 0) + 1; }
       o.con = con;
     }
     if (!du) continue;
     return { vung: ten, seed: V.seed, dan: dan.map((o, i) => ({ id: `${ten}-${i + 1}`, loai: o.loai, goc: o.goc, tx: o.tx, ty: o.ty, x: px(o.tx), y: px(o.ty), r_px: Math.round(o.R * TILE), con: o.con })) };
   }
-  throw new Error('không tìm được cách rải thoả hết điều kiện');
+  throw new Error('không tìm được cách rải thoả hết điều kiện; đàn thiếu chỗ đứng theo loài: ' + JSON.stringify(V._thieu || {}));
 }
 
 function kiem(J) {
