@@ -84,6 +84,7 @@
   // đường Đông/Tây: cổng nằm BẮC đường, mặt bậc thang sát đường; đường Bắc/Nam: cổng lệch ĐÔNG đường GATE_LAT ô + lối đất ngang dẫn tới mốc trước bậc thang (fx, fy).
   // Mọi số đo là ô, đo theo bờ thật (SHORE) tại chỗ đường cắt qua. gateDist() cho vật rải tránh + nền vẽ như đường.
   const GATE_ROADS = [0, 1, 2, 3], GATE_RIVERS = [0, 1, 2, 3, 4];     // đường đang đặt cổng: 0 Đông, 1 Nam, 2 Tây, 3 Bắc (cả 4 hướng từ 11/12/2026; bước thử chỉ có Đông)
+  const GATE_PAVE = [STONE, FMOSS, FMOSS, DROCK, NICE, LROCK];   // nền lát quanh cổng + lối vào theo vùng: đồng cỏ, rừng, đầm lầy, sa mạc, núi tuyết (băng), núi lửa
   const GATE_HW = 2.15, GATE_DEP = 2.5, GATE_FR = 3.5, GATE_LAT = 5.6, GATE_FRONT = 1.7;   // nửa rộng nền, độ sâu nền (phía bắc chân), đất trước bậc thang tối thiểu, lệch ngang, mốc xuất hiện trước bậc thang
   const roadPt = (k, a) => k === 0 ? [a, roadOff(a, 2)] : k === 1 ? [roadOff(a, 1), a] : k === 2 ? [-a, roadOff(a, 2)] : [roadOff(a, 1), -a];
   const riverAxis = (j, k, w) => { for (let a = 50; a < 300; a += 0.05) { const p = roadPt(k, a); if (Math.hypot(p[0], p[1]) >= SHORE[j](p[0], p[1]) + w) return a; } return 0; };
@@ -379,6 +380,8 @@
             }
           } else if (dd > sr) t = WATER;                                                 // dải sông ranh giới; bến cạn bằng đá rêu ở chỗ đường cắt qua
           else if (dd > sr - 2.4 && t !== WATER) t = DIRT;                                                   // bờ đất phía đồng cỏ                            // biển ngoài đồng cỏ + bờ đất
+          { const gd = gateDist(dx, dy);                                                                       // NỀN LÁT quanh cổng + ĐƯỜNG MÒN lát đá dẫn từ đường tới trước bậc thang (cổng không lơ lửng, người chơi thấy lối vào)
+            if (gd <= 1.4 && t !== WATER) { let ri = 0; for (let q = 0; q < 5; q++) if (dd > SHORE[q](dx, dy) + RIVER_W) ri = q + 1; t = GATE_PAVE[ri]; } }
         }
         map[r * V + c] = t;
       }
@@ -3634,10 +3637,10 @@
       }
       for (const g of GATES) {                                      // CỔNG: cắt DẢI NGANG 12 px như tế đàn (chống lún chân); dải chứa chân người vẫn vẽ TRƯỚC người, người đứng trong hành lang bậc thang hiện trước vòng xoáy
         const img = gateImgs[g.kind - 1], W = img.width, H = img.height, sc = GATE_SC, top = g.y - H * sc;
-        objs.push({ img, sx: 0, sy: 0, sw: W, sh: 1, x: g.x, y: g.y, w: W * sc, h: 0, shadow: 0.3, z: top - 9 });
+        objs.push({ img, sx: 0, sy: 0, sw: W, sh: 1, x: g.x, y: g.y, w: W * sc, h: 0, flip: !!g.side, shadow: 0.3, z: top - 9 });
         for (let k = 0; k < H; k += 12) {
           const s1 = Math.min(12, H - k), over = k + s1 < H ? 1 : 0;
-          objs.push({ img, sx: 0, sy: k, sw: W, sh: s1 + over, x: g.x, y: top + (k + s1 + over) * sc, w: W * sc, h: (s1 + over) * sc, flip: false, shadow: 0, z: top + k * sc - 8 });
+          objs.push({ img, sx: 0, sy: k, sw: W, sh: s1 + over, x: g.x, y: top + (k + s1 + over) * sc, w: W * sc, h: (s1 + over) * sc, flip: !!g.side, shadow: 0, z: top + k * sc - 8 });   // cổng bờ ngoài (cổng về) LẬT NGANG: hai cổng của 1 cặp nhìn ngược nhau
         }
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
