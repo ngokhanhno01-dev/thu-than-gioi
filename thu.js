@@ -475,6 +475,35 @@
       kn: { ten: 'Thân Thể Nóng Chảy', h: 'tron', r: 1.4, vfxK: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 9,
         moTa: 'HOANG: bùng cháy quanh thân: 3 nhịp x 40% + thiêu 15%/s 3s', tiLe: 1.2, hieu: { soNhip: 3, thieu: 0.15, giay: 3 },
         cung: { muc: 'dich', moTa: 'CƯNG: bùng lửa quanh CHỦ, 110% sát thương + thiêu 3s', tiLe: 1.1, hieu: { thieu: 0.15, giay: 3, len: 'chu' } } } },
+    // NÚI LỬA - 1b lượt 2 (11/12/2026). kn.vfxHuong: VFX xoay theo hướng đòn, đặt ở tỉ lệ này của chiều dài vùng đỏ ('bay' = bay từ miệng tới cuối vùng).
+    thanglanbay: { bac: 6, ten: 'Đại Bàng Hỏa Diệm', tenAnh: 'Blaze Eagle', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 82, bong: 0.9, bay: 30, nChay: 4, buoc: 0.135,
+      vai: 'Sát thủ trên không (quắp mục tiêu)', danhPhu: 'Sà cào kẻ địch gần chủ, quắp giữ',
+      anh: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay.json',
+      danh: { h: 'quat', r: 1.0, g: 80, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Gắp Mồi Trên Không', h: 'dai', len: 3.2, w: 0.7, dong: 'lao', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+        moTa: 'HOANG: sà lao quắp mồi: 120% sát thương + quắp 6s, mất 2% máu/s', tiLe: 1.2, hieu: { quap: 6, moiGiay: 0.02 },
+        cung: { muc: 'dich', moTa: 'CƯNG: quắp kẻ địch gần chủ 3s + 110%', tiLe: 1.1, hieu: { quap: 3 } } } },
+    kynhong: { bac: 6, ten: 'Kỳ Nhông Lửa', tenAnh: 'Fire Salamander', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135,
+      vai: 'Xạ thủ cộng tầng Bỏng', danhPhu: 'Cắn kẻ áp sát chủ, khạc cầu nham',
+      anh: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong.json',
+      danh: { h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Liên Hoàn Cầu Nham', h: 'dai', len: 3.6, w: 0.5, vfxHuong: 'bay', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+        moTa: 'HOANG: khạc cầu nham: 5 x 24% + mỗi cầu 1 tầng Bỏng 8s', tiLe: 1.2, hieu: { soCau: 5, bong: true, giay: 8 },
+        cung: { muc: 'dich', moTa: 'CƯNG: khạc cầu vào địch gần chủ, 110% + Bỏng', tiLe: 1.1, hieu: { bong: true, giay: 8 } } } },
+    chosan: { bac: 6, ten: 'Chó Săn Địa Ngục', tenAnh: 'Hellhound', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 80, bong: 1.1, nChay: 4, buoc: 0.135,
+      vai: 'Thợ săn phun lửa (Bỏng, thiêu)', danhPhu: 'Vồ cắn kẻ địch gần chủ, phun lửa',
+      anh: 'assets/thu-game/nui-lua-luoi/chosan/chosan_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/chosan/chosan.json',
+      danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Hơi Thở Địa Ngục', h: 'quat', r: 2.4, g: 60, vfxHuong: 0.6, vfxK: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
+        moTa: 'HOANG: phun lửa hình quạt: 120% + thiêu 15%/s 4s + Bỏng', tiLe: 1.2, hieu: { thieu: 0.15, giay: 4, bong: true },
+        cung: { muc: 'dich', moTa: 'CƯNG: phun lửa kẻ địch gần chủ 110%', tiLe: 1.1, hieu: { thieu: 0.15, giay: 4 } } } },
+    doilua: { bac: 6, ten: 'Dơi Lửa Hang Động', tenAnh: 'Cave Fire Bat', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 60, bong: 0.9, bay: 28, nChay: 4, buoc: 0.135,
+      vai: 'Quấy rối (sóng âm đẩy lùi)', danhPhu: 'Lao cắn kẻ địch gần chủ, bắn sóng âm',
+      anh: 'assets/thu-game/nui-lua-luoi/doilua/doilua_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/doilua/doilua.json',
+      danh: { h: 'dai', len: 1.3, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
+      kn: { ten: 'Sóng Âm Nhiệt Huyết', h: 'quat', r: 2.6, g: 55, vfxHuong: 0.6, vfxK: 1.2, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 13,
+        moTa: 'HOANG: sóng âm hình quạt: 6 nhịp x 20% + đẩy lùi', tiLe: 1.2, hieu: { soNhip: 6, dayLui: true },
+        cung: { muc: 'dich', moTa: 'CƯNG: bắn sóng âm kẻ địch gần chủ 110% + đẩy lùi', tiLe: 1.1, hieu: { dayLui: true } } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
@@ -1121,7 +1150,7 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
     const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham && !L.kn.vfxHuong) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
@@ -1130,6 +1159,13 @@
     if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && L.kn.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
       const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
       if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(L.kn.vfxK || 1, L.kn.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
+    }
+    if (b.st === 'ra' && b.kind === 'kn' && L.kn.vfxHuong && s.meta.rows.vfx) {   // VFX xoay theo hướng đòn (lửa, cầu nham, sóng âm)
+      const row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
+      const d = (b.z.h === 'dai' ? b.z.len : b.z.R) * (L.kn.vfxHuong === 'bay' ? 0.15 + 0.85 * p : L.kn.vfxHuong), m = L.kn.vfxK || 1;
+      ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * d, b.z.y + Math.sin(b.z.a) * d - L.cao * 0.4 - (L.bay || 0)); ctx.rotate(b.z.a);
+      if (Math.cos(b.z.a) < 0) ctx.scale(1, -1);
+      ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m); ctx.restore();
     }
     if (b.dau > 0) veDau(b, ctx, L);
     if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu

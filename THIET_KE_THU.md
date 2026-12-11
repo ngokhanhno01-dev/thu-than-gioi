@@ -160,15 +160,15 @@ Trong khoảng của bậc: hỗ trợ/buff = CD dài nhất (buff chủ), sát 
 3. [CÔNG TẦM GẦN] Tê Giác Vỏ Nham Thạch (Lava Rhino) [3 đàn]
    - Đánh thường: húc lao ngắn. Kỹ năng - Dung Nham Bùng Nổ: dậm, nham phun quanh thân; 120% + Bỏng. CD 12s. Cưng: 110% + Bỏng.
 4. [CÔNG TẦM GẦN] Đại Bàng Hỏa Diệm (Blaze Eagle; trước là Thằn Lằn Bay Cổ Đại, người dùng đổi 11/12/2026 vì vẽ đại bàng; id ảnh `thanglanbay`) [3 đàn]
-   - Kỹ năng ĐƠN - Gắp Mồi Trên Không (đã chỉnh): Lao tới quắp chặt 1 mục tiêu trong 6s (địch không thể đánh trả, mất 2% máu/giây; chủ vẫn tấn công được). CD: 35s.
+   - Đánh thường: sà cào (quạt). Kỹ năng - Gắp Mồi Trên Không: sà lao theo dải; 120% + quắp 6s, mất 2%/s. CD 10s. Cưng: quắp 3s + 110%.
 5. [CÔNG TẦM GẦN] Slime Dung Nham (Magma Lava Slime) [3 đàn]
    - Đánh thường: nhảy đập chỗ người đứng. Kỹ năng - Thân Thể Nóng Chảy: bùng cháy quanh thân, 3 x 40% + thiêu 15%/s 3s. CD 9s. Cưng: lửa quanh chủ, 110% + thiêu 3s.
 6. [CÔNG TẦM XA] Kỳ Nhông Lửa (Fire Salamander) [3 đàn]
-   - Kỹ năng ĐƠN - Liên Hoàn Cầu Nham: Khạc dung nham 5 lần vào địch, mỗi lần trúng cộng thêm 1 tầng Bỏng trong 8s. CD: 25s.
+   - Đánh thường: cắn (quạt). Kỹ năng - Liên Hoàn Cầu Nham: 5 x 24% + Bỏng 8s. CD 10s. Cưng: 110% + Bỏng.
 7. [CÔNG TẦM GẦN] Chó Săn Địa Ngục (Hellhound) [3 đàn]
-   - Kỹ năng AOE - Hơi Thở Địa Ngục: Phun lửa hình quạt trong 5s, thiêu đốt kẻ địch gây 15% sát thương chuẩn mỗi giây trong 4s. CD: 25s.
+   - Đánh thường: vồ cắn lao ngắn. Kỹ năng - Hơi Thở Địa Ngục: phun lửa quạt; 120% + thiêu 15%/s 4s + Bỏng. CD 12s. Cưng: 110%.
 8. [CÔNG TẦM XA] Dơi Lửa Hang Động (Ember Bat) [3 đàn]
-   - Kỹ năng AOE - Sóng Âm Nhiệt Huyết: Bắn sóng âm hình quạt trong 6s đẩy lùi địch và gây 20% sát thương mỗi giây. CD: 25s.
+   - Đánh thường: lao cắn. Kỹ năng - Sóng Âm Nhiệt Huyết: quạt dài, 6 x 20% + đẩy lùi. CD 13s. Cưng: 110% + đẩy lùi.
 
 * Danh sách 4 Boss Núi Lửa (1 con/tế đàn, không cưỡi):
 1. [BOSS TẦM XA] Hỏa Long Cổ Đại (Primordial Volcano Dragon)
