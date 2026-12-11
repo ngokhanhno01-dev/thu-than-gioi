@@ -3041,11 +3041,32 @@
     }
   }
 
+  // ===== VỆT ĐÁNH TAY KHÔNG (12/12/2026; ảnh người dùng gửi `hieu-ung/vet-tay-khong.png`, 4 khung 185x224; chưa test trình duyệt thật) =====
+  // Chỉ khi KHÔNG cầm vũ khí (rig.vk = null). Hiện lúc đòn vung tới (p >= 0.28), phát 4 khung trong ~0,11 x ATK_T mỗi khung, vệt quay theo hướng đánh (pl.ax, pl.ay), đi theo người. Đòn 2 lật dọc.
+  const TK_H = 92, TK_OFF = 12, TK_BODY = -26, TK_FR = 4, TK_FW = 185, TK_FH = 224;   // TK_H: cao vệt (px thế giới); TK_OFF: cách thân; TK_BODY: tâm thân cao hơn chân
+  const tkImg = new Image(); tkImg.src = ASSET + 'hieu-ung/vet-tay-khong.png';
+  const tkFx = [{ t: -1, a: 0, f: 1 }, { t: -1, a: 0, f: 1 }, { t: -1, a: 0, f: 1 }];   // mảng cố định, không tạo đối tượng mỗi khung
+  function tkSpawn(lat) {
+    const e = tkFx.find(o => o.t < 0) || tkFx[0];
+    e.t = 0; e.a = Math.atan2(pl.ay, pl.ax); e.f = lat ? -1 : 1;
+  }
+  function tkUpdate(dt) { for (const e of tkFx) if (e.t >= 0) { e.t += dt; if (e.t >= ATK_T * 0.11 * TK_FR) e.t = -1; } }
+  function drawVetTay() {
+    if (!tkImg.complete || !tkImg.naturalWidth) return;
+    const s = TK_H / TK_FH;
+    for (const e of tkFx) {
+      if (e.t < 0) continue;
+      const i = Math.min(TK_FR - 1, Math.floor(e.t / (ATK_T * 0.11)));
+      ctx.save(); ctx.translate(pl.x, pl.y + TK_BODY); ctx.rotate(e.a); ctx.scale(s, s * e.f);
+      ctx.globalAlpha = 0.95; ctx.drawImage(tkImg, i * TK_FW, 0, TK_FW, TK_FH, TK_OFF / s, -TK_FH / 2, TK_FW, TK_FH); ctx.restore();
+    }
+  }
+
   function updatePlayer(dt) {
     if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
-    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); khUpdate(dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
+    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); khUpdate(dt); tkUpdate(dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
     if (a === 'roll') {
@@ -3060,7 +3081,8 @@
       const dur = ATK_T, p = pl.at / dur;
       const kn = inWater(pl.x, pl.y) ? NUOC_NGUOI : 1;
       if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * ATK_MOVE * kn * dt, inp.vy * PL_SPEED * ATK_MOVE * kn * dt);   // vừa đánh vừa LƯỚT theo cần (10/12/2026, thay cú lao cố định): hướng đòn khoá lúc bắt đầu, thân đi theo cần; thả cần thì đứng đánh
-      if (p < 0.25) pl.daDanh = false;
+      if (p < 0.25) { pl.daDanh = false; pl.daVet = false; }
+      else if (p >= 0.28 && !pl.daVet) { pl.daVet = true; if (!(rig && rig.vk)) tkSpawn(a === 'atk2'); }   // vệt tay không
       else if (p >= 0.4 && !pl.daDanh) { pl.daDanh = true; if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
@@ -3169,7 +3191,7 @@
     }
   }
 
-  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); drawKhienIcon(); };
+  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); drawKhienIcon(); drawVetTay(); };
 
   // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore, SIÊU VIP hư không (5 con), Sự kiện: Lân sư Tết, Tuần lộc Giáng sinh (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.

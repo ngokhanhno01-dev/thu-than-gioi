@@ -149,6 +149,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
 | 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
 | 2 | Khiên | **XONG, người dùng duyệt 12/12/2026.** Gắn tay (Đứng / Đi / Đánh / Đỡ / cưỡi), đỡ mọi hướng, hồi 5 s, icon khi giơ + vỡ khi đỡ. Khiên chỉ đỡ, KHÔNG kỹ năng. Nội tại + chỉ số: chờ người dùng đưa chỉ số (dữ liệu nháp `VK_KHIEN` trong `neo.js`, chưa áp). Chi tiết: mục BƯỚC 2 + `NHAT-KY-VU-KHI.md`. |
+| (tay không) | Vệt đánh tay không | **ĐÃ LÀM 12/12/2026, chờ duyệt** (ảnh người dùng gửi `assets/hieu-ung/vet-tay-khong.png`, 4 khung; chỉ hiện khi không cầm vũ khí). Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
 | 5 | Rìu | chưa làm |
