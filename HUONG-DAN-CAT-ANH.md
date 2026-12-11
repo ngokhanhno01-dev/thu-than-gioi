@@ -53,3 +53,12 @@ python3 tools/tao_meta_luoi.py assets/thu-game/sa-mac-luoi
 ```
 - 4 boss có hàng không cao bằng nhau (như boss Đầm Lầy) nên tool tự cắt theo vạch thật, khung canh giữa ngang + canh đáy.
 - `thanlan` hàng 3 khung 3 là khung mờ (ẩn mình), giữ nguyên độ mờ, không tách sạch.
+
+## Núi Tuyết (11/12/2026)
+Ảnh gốc 1672x941, 7 thú nền xanh chroma, 4 boss nền hồng (thân boss xanh tím nên không bị ăn):
+```
+python3 tools/cat_luoi.py --src assets/thu-vung/nui-tuyet --out assets/thu-game/nui-tuyet-luoi --cols 4 --don-mep \
+    soituyet:4 voimamut:4 tuanloc:4 slimephale:4 cutuyet:4 caotuyet:4 tinhlinhtuyet:4 boss-rongbang:5 boss-gautuyet:5 boss-yeti:5 boss-phuonghoang:5
+python3 tools/tao_meta_luoi.py assets/thu-game/nui-tuyet-luoi
+```
+- `tuanloc` vạch hơi nghiêng nên tool tự bám vạch thật; 4 boss cắt theo vạch thật (hàng không đều).
