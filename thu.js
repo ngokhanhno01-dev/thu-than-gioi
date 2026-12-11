@@ -1958,6 +1958,7 @@
   window.THU = {
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
     dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
+    boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
