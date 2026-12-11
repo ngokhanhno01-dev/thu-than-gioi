@@ -46,6 +46,9 @@
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
     khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
     khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
+    // CƯỠI THÚ (người dùng chấm 12/12/2026 trên ảnh chụp: chấm XANH = khiên, chấm ĐỎ = vũ khí; đo bằng tool, hạt, hình quay trái, gốc = điểm đứng)
+    vkCuoi: [-6.9, -6.0],                // neo bàn tay cầm vũ khí lúc cưỡi
+    khienCuoi: [6.6, -6.7],              // neo tâm khiên lúc cưỡi (vẽ TRÊN thân như lúc đứng)
     khienDungTruoc: true,                // true = khiên vẽ TRÊN tay + thân (người dùng chốt 12/12/2026, vẽ sau thì bị che hết); false = vẽ sau thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
@@ -346,10 +349,10 @@
     return VK_ANH[ten];
   }
   // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
-  function veVuKhi(ctx, vk, m) {
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
+  function veVuKhi(ctx, vk, m, neo) {                                    // neo: điểm bàn tay riêng (lúc cưỡi), không có thì KHOP.vkCam
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam;
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
-    const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
+    const c = diem(m, nc[0] - TAY_T.x, nc[1] - TAY_T.y);
     veVuKhiTai(ctx, vk, c[0], c[1], Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
   }
   // KHIÊN (BƯỚC 2): chỉ hiện lúc Đỡ, lúc đó ẩn vũ khí. Tâm mặt khiên đặt ở bàn tay cầm vũ khí, đứng thẳng, vẽ SAU thân (che tay)
@@ -360,11 +363,11 @@
     veKhienTai(ctx, kh, c[0] + KHOP.khienDx, c[1] + KHOP.khienDy);
   }
   // vẽ khiên có TÂM MẶT KHIÊN đặt tại (cx, cy) hạt, đứng thẳng, ảnh nhìn thẳng
-  function veKhienTai(ctx, kh, cx, cy) {
+  function veKhienTai(ctx, kh, cx, cy, rad) {                          // rad: xoay quanh tâm khiên (bị thương / chết / lăn), không có = đứng thẳng
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h, gh = tt.goc[kh.bac - 1][1];            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
-    ctx.save(); ctx.translate(cx, cy);
+    ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
     ctx.restore();
@@ -481,17 +484,20 @@
       }
       const khDo = !!this.kh && act === 'guard' && !this.roll && !ve.sit;   // Đỡ có khiên: chỉ hiện khiên, ẩn vũ khí
       // ĐỨNG yên (không Đỡ / Thương / Chết / Lăn / cưỡi): khiên hiện ở bàn tay phải (neo KHOP.khienDung), vũ khí vẫn hiện
-      const khDung = !!this.kh && !khDo && !this.roll && !ve.sit && act !== 'guard' && act !== 'hurt' && act !== 'death';
+      // 12/12/2026: khiên hiện cả lúc Thương / Chết / Lăn (xoay theo tay + thân như vũ khí) và lúc CƯỠI (neo riêng KHOP.khienCuoi)
+      const cuoi = !!(o.cuoi || o.muot), xoayKh = !cuoi && (act === 'hurt' || act === 'death' || !!this.roll);
+      const khDung = !!this.kh && !khDo && !ve.sit && !(act === 'guard' && !this.roll);
       const veKhDung = () => {
-        const c = diem(matTay(than, p, false), KHOP.khienDung[0] - TAY_P.x, KHOP.khienDung[1] - TAY_P.y);
+        const nk = cuoi ? KHOP.khienCuoi : KHOP.khienDung, mt = matTay(than, p, false);
+        const c = diem(mt, nk[0] - TAY_P.x, nk[1] - TAY_P.y);
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        veKhienTai(ctx, this.kh, c[0], c[1]);
+        veKhienTai(ctx, this.kh, c[0], c[1], xoayKh ? Math.atan2(mt[1], mt[0]) : 0);
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       };
       if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
       if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        veVuKhi(ctx, this.vk, matTay(than, p, true));
+        veVuKhi(ctx, this.vk, matTay(than, p, true), cuoi ? KHOP.vkCuoi : null);
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       }
       dua(this.tam.c);

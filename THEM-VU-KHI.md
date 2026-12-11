@@ -140,7 +140,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 |---|---|---|
 | 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
 | 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
-| 2 | Khiên | **(a) ĐÃ LÀM 11/12/2026, chờ duyệt trong game (chưa test trình duyệt)**: khiên hiện lúc Đỡ (ẩn vũ khí) + lúc ĐỨNG (neo chấm vàng `KHOP.khienDung`) + lúc ĐI / ĐÁNH (chấm xanh, `VK_NEO.khienDi / khienDanh`, 12/12/2026), dùng cho mọi vũ khí; gắn ở bàn tay, 11 bậc đúng cỡ. Còn (b)-(f). Chi tiết mục BƯỚC 2. |
+| 2 | Khiên | **(a) ĐÃ LÀM 11/12/2026, chờ duyệt trong game (chưa test trình duyệt)**: khiên hiện lúc Đỡ (ẩn vũ khí) + lúc ĐỨNG (neo chấm vàng `KHOP.khienDung`) + lúc ĐI / ĐÁNH (chấm xanh, `VK_NEO.khienDi / khienDanh`, 12/12/2026), dùng cho mọi vũ khí; gắn ở bàn tay, 11 bậc đúng cỡ. **12/12/2026 thêm: khiên + vũ khí hiện lúc CƯỠI (neo riêng `KHOP.khienCuoi / vkCuoi`, chấm người dùng chấm) và khiên hiện lúc Thương / Chết / Lăn (xoay theo tay).** Còn (b)-(f). Chi tiết mục BƯỚC 2 + `NHAT-KY-VU-KHI.md`. |
 | 3 | Kiếm | chưa làm |
 | 4 | Đao | chưa làm |
 | 5 | Rìu | chưa làm |

@@ -3493,7 +3493,7 @@
       ctx.save();
       if (pl.invuln) ctx.globalAlpha = 0.65;
       rig.pxu = u; rig.face = f;
-      drawFlashed(flash, c => rig.draw(c, sx, sy, { bong: false, dung: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE }));       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
+      drawFlashed(flash, c => rig.draw(c, sx, sy, { bong: false, dung: true, cuoi: true, anChan: MOUNT_HIDE_LEG, muot: MOUNT_RIDER_SCALE }));       // draw(x, y) = giữa-đáy chân; face = f nên nhân vật tự quay theo hướng ngựa
       rig.pxu = RIG_PXU; if (inp0) rig.inp = inp0;
       ctx.restore();
     }
