@@ -123,17 +123,23 @@
   // loai: 'gan' = [CÔNG TẦM GẦN] | 'xa' = [CÔNG TẦM XA] | 'hotro' = [HỖ TRỢ] (boss: 'bossGan' | 'bossXa'). tenAnh = tên gốc tiếng Anh trong thiết kế.
   // ĐỒNG CỎ - KHAI BÁO CHÍNH THỨC (bước 1b, 10/12/2026): tên, phân loại, kỹ năng, CD đúng THIET_KE_THU.md; cỡ / tầm / pha giữ như đã chạy thử ở B0 (người dùng duyệt).
   const LOAI = {
-    naisungxanh: { bac: 1, ten: 'Nai Sừng Xanh', tenAnh: 'Meadow Stag', loai: 'gan', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, vai: 'Đột kích + làm chậm (DEBUFF)', danhPhu: 'Hất sừng kẻ địch gần chủ, đứng cạnh chủ đánh phụ (sát thương tính theo chỉ số thú, chưa làm)',
+    naisungxanh: { bac: 1, ten: 'Nai Sừng Xanh', tenAnh: 'Meadow Stag', loai: 'gan', tinh: 'hien', vung: 'dong-co', cao: 100, bong: 1.0, hat: 40, vai: 'Đột kích + làm chậm (DEBUFF)', danhPhu: 'Hất sừng kẻ địch gần chủ, đứng cạnh chủ đánh phụ (sát thương tính theo chỉ số thú, chưa làm)',
       anh: 'assets/thu-game/dong-co/naisungxanh.webp', meta: 'assets/thu-game/dong-co/naisungxanh.json',
-      danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] } },
-      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 18,
-        moTa: 'HOANG: lao húc người gây 80% sát thương + đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true },
+      // 11/12/2026 nâng cấp: đòn thường = HẤT SỪNG 2 NHỊP (nhịp 2 vung ngược, báo ngắn 0,4s, quạt rộng hơn), lá xanh bay theo đường hất. Kỹ năng = LAO 3 LẦN liên tiếp (mỗi lần báo lại, khóa lại hướng người, để vệt lá rơi dọc đường) rồi dừng, sừng sáng, BẮN 3 TIA GIÓ LÁ xòe quạt.
+      danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 9, mode: 'quat' },
+        lien: [{}, { T: 0.4, r: 1.05, g: 62, pha: { chuan: [2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 11, mode: 'quat' } }] },
+      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', laLa: true, pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 18,
+        lien: [{}, { T: 0.5 }, { T: 0.5, len: 2.2 },
+          { T: 0.65, len: 2.8, w: 0.4, tia: 3, goc: 32, dong: null, laLa: false, pha: { chuan: [0, 1], ra: [1], ket: [5] }, vfxBay: { s0: 2, k: 2, xoay: true }, vfxK: 0.55, vfxThuong: true, hat: { kieu: 'la', n: 21, mode: 'tia' } }],
+        moTa: 'HOANG: lao húc người 3 lần liên tiếp (vệt lá) rồi bắn 3 tia gió lá xòe quạt; mỗi nhịp 80% sát thương + đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true },
         cung: { muc: 'dich', moTa: 'CƯNG: lao húc kẻ địch gần chủ nhất, 80% sát thương + đẩy lùi nhẹ + DEBUFF làm chậm 20% tốc chạy kẻ địch 3s', tiLe: 0.8, hieu: { dayLui: true, lamCham: 0.2, giay: 3 } } } },
-    cuubong:     { bac: 1, ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, vai: 'Hỗ trợ phòng thủ (BUFF)', danhPhu: 'Húc nhẹ kẻ địch đang tấn công chủ, đánh phụ yếu, ưu tiên đứng sát chủ',
+    cuubong:     { bac: 1, ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, hat: 40, vai: 'Hỗ trợ phòng thủ (BUFF)', danhPhu: 'Húc nhẹ kẻ địch đang tấn công chủ, đánh phụ yếu, ưu tiên đứng sát chủ',
       anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
-      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 22,      // hỗ trợ: không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
-        moTa: 'HOANG: TỰ BUFF - lớp lông đệm quanh thân, chính nó giảm 15% sát thương nhận trong 5s', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'banThan' },
-        cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI - lớp đệm quanh chủ giảm 15% sát thương nhận trong 5s (và 8% cho chính nó)', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'chu', giamSTThu: 0.08 } } } },
+      // 11/12/2026 nâng cấp: đòn thường = húc xong NẢY LÙI ra sau (bật nhẹ, hở sườn cho người phản công). Kỹ năng = 2 GIAI ĐOẠN: (1) BUFF lông phồng lên 5s (không vùng đỏ, vòm lông sáng) -> (2) XẢ BÔNG: vòng đỏ quanh thân báo 1s rồi bông nổ tung mọi hướng (kn.xa, người chơi phải lùi ra khỏi vòng).
+      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', nay: 0.75, ketGiay: 0.4, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 22,      // giai đoạn 1: hỗ trợ, không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
+        xa: { ten: 'Xả Bông Bùng Nổ', cho: 5, h: 'tron', r: 1.6, T: 1.0, laXa: true, vfxTam: true, vfxK: 3.0, vfxThuong: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, hat: { kieu: 'bong', n: 34, mode: 'tron' }, tiLe: 0.4 },   // giai đoạn 2: hết buff (cho giây) thì xả bông, tiLe = % sát thương (dữ liệu, chưa áp)
+        moTa: 'HOANG: TỰ BUFF - lớp lông đệm quanh thân, chính nó giảm 15% sát thương nhận trong 5s; hết buff thì XẢ BÔNG nổ vòng quanh thân 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'banThan' },
+        cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI - lớp đệm quanh chủ giảm 15% sát thương nhận trong 5s (và 8% cho chính nó); hết buff xả bông nổ lên kẻ địch quanh thú 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'chu', giamSTThu: 0.08 } } } },
     slime:       { bac: 1, ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, vai: 'Gây suy yếu (DEBUFF tốc độ đánh)', danhPhu: 'Nhảy đập tung tóe kẻ địch gần chủ, đánh phụ tầm gần',
       anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
@@ -669,6 +675,7 @@
       fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,
       x0: x, y0: y, al: 1, hoiT: 0, gk: null,      // B0.6: x0,y0 = chỗ hồi sinh; al = độ đậm (chết mờ dần / hồi sinh hiện dần); hoiT = giờ hồi sinh; gk = ô lưới đang ở
       dv: null, dzv: null,                         // phần tử danh sách vẽ, tạo 1 lần (không cấp phát mỗi khung)      // B0.5: fl = giờ nháy trắng; kbT,kbx,kby = đẩy lùi; hpT = giờ còn hiện thanh máu
+      ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
@@ -707,7 +714,7 @@
 
   function chet(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
     b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
-    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; xoaCay(b);
+    b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.xaT = 0; xoaCay(b);
     if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
   }
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
@@ -849,15 +856,26 @@
     }
   }
 
-  function batDau(b, kind) {           // bắt đầu 1 đòn: báo hiệu (nếu có vùng đỏ) rồi ra đòn
-    const g = G(), L = LOAI[b.id], z = donCua(L, kind);
+  // ĐÒN CHUỖI (người dùng yêu cầu 11/12/2026): z.lien = [ {ghi đè nhịp 1}, {ghi đè nhịp 2}, ... ] mỗi nhịp là 1 vùng đỏ riêng (báo `T` riêng, hình riêng, khóa lại hướng người lúc bắt đầu nhịp). Hết nhịp này vào thẳng báo nhịp kế, nhịp cuối mới có pha kết.
+  function nhipCua(z0, ci) {           // nhịp thứ ci của đòn z0 (gộp các trường chung của z0 với phần ghi đè của nhịp), tạo 1 lần
+    if (!z0.lien) return z0;
+    if (!z0.lienM) z0.lienM = z0.lien.map(o => Object.assign({}, z0, o, { lien: null, lienM: null }));
+    return z0.lienM[ci];
+  }
+  function batNhip(b, L, g, ci) {
+    const z0 = b.z0, z = nhipCua(z0, ci), kind = b.kind;
     if (Math.abs(g.pl.x - b.x) > 4) b.face = g.pl.x > b.x ? 1 : -1;     // quay về phía người
-    b.kind = kind; b.fr = 0; b.q = 0; b.stk = 0;
+    b.ci = ci; b.cur = z; b.fr = 0; b.q = 0; b.stk = 0;
     b.dong = z.dong || null; b.pha = z.pha || null; b.vfxDap = z.vfxDap || null; b.zH = 0; b.sx = b.sy = 1; b.landed = false; b.daTrung = false; b.tl = -1;
     if (z.h) {
       datVung(b, L, z, g);
-      b.T = THU_BAO_HIEU_S[L.boss ? (kind === 'kn' ? 'bossKyNang' : 'bossDanh') : (kind === 'kn' ? 'kyNang' : 'danhThuong')]; b.st = 'bao';   // boss báo hiệu lâu hơn (mục 0)
-    } else { b.z.on = false; b.T = 0; b.st = 'ra'; b.D = kind === 'kn' ? KN_GIAY : DANH_GIAY; }      // hỗ trợ: không có vùng đỏ, vào thẳng ra đòn (chỉ hình + VFX)
+      b.T = z.T || THU_BAO_HIEU_S[L.boss ? (kind === 'kn' ? 'bossKyNang' : 'bossDanh') : (kind === 'kn' ? 'kyNang' : 'danhThuong')]; b.st = 'bao';   // boss báo hiệu lâu hơn (mục 0)
+    } else { b.z.on = false; b.T = 0; b.st = 'ra'; b.D = z.giay || (kind === 'kn' ? KN_GIAY : DANH_GIAY); }      // hỗ trợ: không có vùng đỏ, vào thẳng ra đòn (chỉ hình + VFX)
+  }
+  function batDau(b, kind, beat) {     // bắt đầu 1 đòn: báo hiệu (nếu có vùng đỏ) rồi ra đòn. beat = đòn riêng (vd Cừu xả bông) thay cho đòn khai báo của kind
+    const g = G(), L = LOAI[b.id];
+    b.kind = kind; b.z0 = beat || donCua(L, kind); b.nChuoi = b.z0.lien ? b.z0.lien.length : 1;
+    batNhip(b, L, g, 0);
   }
 
   function trongVung(z, px, py) {      // chân người (bán kính PL_R) có chạm vùng đỏ không
@@ -891,6 +909,7 @@
     b.zH = 0; b.sx = b.sy = 1;
     b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
     if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
+    if (b.kind === 'kn' && L.kn.xa) b.xaT = b.cur && b.cur.laXa ? 0 : L.kn.xa.cho;   // Cừu: dùng xong buff thì hẹn giờ XẢ BÔNG; xả xong thì thôi
   }
 
   const laNhay = b => b.dong === 'nhay' || b.dong === 'ngam';   // cả hai kiểu đều đáp đúng tâm vòng đỏ (b.lx, b.ly) rồi kiểm trúng
@@ -904,7 +923,7 @@
     if (b.st === 'bao') {                                // CHUẨN: lấy đà, đứng tại chỗ, nén xuống (code co giãn lên khung ảnh)
       if (b.dong) { const e = Math.min(1, b.q / b.T), e2 = e * e; b.sx = 1 + 0.10 * e2; b.sy = 1 - 0.16 * e2; }
       if (b.q >= b.T) {
-        b.st = 'ra'; b.q = 0; b.D = donCua(L, b.kind).giay || (b.kind === 'kn' ? KN_GIAY : DANH_GIAY); b.ox = b.x; b.oy = b.y;   // `giay` riêng của đòn (vd độn thổ lướt xa cần lâu hơn)
+        b.st = 'ra'; b.q = 0; b.D = b.cur.giay || (b.kind === 'kn' ? KN_GIAY : DANH_GIAY); b.ox = b.x; b.oy = b.y; b.laT = 0; if (b.cur.hat && b.hat) bungHat(b, L, b.cur.hat);   // `giay` riêng của đòn (vd độn thổ lướt xa cần lâu hơn)
         if (b.kind === 'kn' && L.kn.cayCon) { b.cayT = L.kn.cayCon; b.cayX = b.z.x; b.cayY = b.z.y; b.bbW = CAY_CHO; nap('slimedoc'); }
         if (b.kind === 'kn' && b.vet) {                     // rải vệt dọc dải (dải đã cắt ngắn nếu đụng vật cản)
           b.vetT = L.kn.vetNham;
@@ -920,6 +939,7 @@
       if (b.dong === 'lao') {
         const e = 1 - (1 - p) * (1 - p), d = b.dlen * e;      // ease-out: bứt nhanh lúc đầu rồi chậm dần ở cuối dải
         b.x = b.ox + Math.cos(b.ang) * d; b.y = b.oy + Math.sin(b.ang) * d; b.sx = 1.08; b.sy = 0.96;
+        if (b.cur.laLa && b.hat && (b.laT -= dt) <= 0) { b.laT = 0.03; phatLa(b); }   // vệt lá rải dọc đường lao
         if (!b.daTrung && b.dlen > 0) {
           const dx = g.pl.x - b.x, dy = g.pl.y - b.y, r = L.cao * THAN_LAO + PL_R;
           if (dx * dx + dy * dy <= r * r && trongVung(b.z, g.pl.x, g.pl.y)) { b.daTrung = true; danhTrung(g); }   // mỗi đòn trúng 1 lần
@@ -939,15 +959,21 @@
       if (b.q >= b.D) {
         if (laNhay(b) && !b.landed) dap(b, g);
         if (b.dong === 'lao' && !b.daTrung) THU.ne++;       // lao hết dải mà không chạm người = né
-        if (b.pha) { b.st = 'ket'; b.q = 0; } else ketThucDon(b, L, g);
+        if (b.ci + 1 < b.nChuoi) { batNhip(b, L, g, b.ci + 1); return; }      // còn nhịp kế của đòn chuỗi: báo hiệu nhịp kế ngay (khóa lại hướng người)
+        if (b.pha) { b.st = 'ket'; b.q = 0; b.kx = b.x; b.ky = b.y; } else ketThucDon(b, L, g);
       } else if (b.z.fl <= 0 && !laNhay(b)) b.z.on = false;
       else if (laNhay(b) && b.landed && b.z.fl <= 0) b.z.on = false;
     } else {                                             // KẾT: khung hồi, thú đứng "hở sườn" cho người phản công
       b.z.fl -= dt; if (b.z.fl <= 0) b.z.on = false;
       if (b.dong === 'nhay' && b.tl >= 0) { const f = Math.max(0, 1 - b.tl / 0.22); b.sx = 1 + 0.25 * f; b.sy = 1 - 0.22 * f; }
       else if (b.dong === 'ngam' && b.tl >= 0) { const f = Math.max(0, 1 - b.tl / 0.22); b.sx = 1 + 0.18 * f; b.sy = 1 + 0.12 * f; }
+      else if (b.cur.nay) {                               // NẢY LÙI sau đòn (Cừu húc xong bật ra sau): tạo khoảng hở cho người phản công
+        const u = Math.min(1, b.q / (b.cur.ketGiay || KET_PHA)), e = 1 - (1 - u) * (1 - u), d = L.cao * b.cur.nay * e, nx = b.kx - Math.cos(b.ang) * d, ny = b.ky - Math.sin(b.ang) * d, sn = Math.sin(Math.PI * u);
+        if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
+        b.zH = L.cao * 0.9 * u * (1 - u); b.sx = 1 - 0.07 * sn; b.sy = 1 + 0.10 * sn;
+      }
       else { b.sx = b.sy = 1; }
-      if (b.q >= KET_PHA) ketThucDon(b, L, g);
+      if (b.q >= (b.cur.ketGiay || KET_PHA)) ketThucDon(b, L, g);
     }
   }
   function xoaCay(b) { b.cayT = 0; b.vetT = 0; b.bbN = 0; if (b.bb) for (const o of b.bb) o.t = -1; }
@@ -988,7 +1014,55 @@
   function dp2(b, g) { return Math.hypot(g.pl.x - b.x, g.pl.y - b.y); }
 
   function tanCong(b, kind) {          // dùng để test: ép 1 con ra đòn ngay ('danh' | 'kn')
-    if (b && songDuoc(b) && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket') batDau(b, kind === 'kn' ? 'kn' : kind === 'danh2' ? 'danh2' : 'danh');
+    if (b && songDuoc(b) && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket') { if (kind === 'xa' && LOAI[b.id].kn.xa) batDau(b, 'kn', LOAI[b.id].kn.xa); else batDau(b, kind === 'kn' ? 'kn' : kind === 'danh2' ? 'danh2' : 'danh'); }
+  }
+
+  // ---- HẠT LÁ / BÔNG BAY (người dùng yêu cầu 11/12/2026: VFX phải chi tiết như thật). Mỗi thú có `L.hat` ô hạt cố định, tái dùng, không cấp phát mỗi khung ----
+  const HAT_G = { la: 70, bong: 35 };
+  function hatMoi(b, kieu) { const a = b.hat; for (let i = 0; i < a.length; i++) if (a[i].t < 0) { const p = a[i]; b.hatN++; p.t = 0; p.kieu = kieu; p.rot = rnd(0, 6.28); p.vr = rnd(-5, 5); return p; } return null; }
+  function phatLa(b) {                 // 1 chiếc lá rơi lại sau lưng khi đang lao
+    const p = hatMoi(b, 'la'); if (!p) return;
+    p.x = b.x + rnd(-6, 6); p.y = b.y + rnd(-3, 3); p.z = rnd(2, 10); p.vx = rnd(-14, 14); p.vy = rnd(-8, 8); p.vz = rnd(10, 40); p.s = rnd(4, 6.5); p.life = rnd(1.1, 1.7);
+  }
+  function bungHat(b, L, h) {          // 1 loạt hạt tại lúc ra đòn: mode 'quat' (trong hình quạt) | 'tia' (dọc các dải) | 'tron' (mọi hướng quanh thân)
+    const z = b.z, kieu = h.kieu || 'la';
+    for (let i = 0; i < h.n; i++) {
+      const p = hatMoi(b, kieu); if (!p) break;
+      let a, sp = rnd(90, 230), r0 = L.cao * 0.25;
+      if (h.mode === 'quat') a = z.a + rnd(-1, 1) * z.half;
+      else if (h.mode === 'tia') { a = z.a + ((i % z.n) - (z.n - 1) / 2) * z.sp + rnd(-0.06, 0.06); sp = rnd(160, 340); }
+      else { a = rnd(0, 6.283); sp = rnd(60, 190); }
+      p.x = b.x + Math.cos(a) * r0; p.y = b.y + Math.sin(a) * r0 * 0.6; p.z = L.cao * rnd(0.15, 0.45);
+      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp * 0.6; p.vz = rnd(20, 100);
+      p.s = kieu === 'bong' ? rnd(8, 15) : rnd(4.5, 7.5); p.life = kieu === 'bong' ? rnd(1.0, 1.6) : rnd(0.7, 1.3);
+    }
+  }
+  function capNhatHat(b, dt) {
+    let n = 0; const a = b.hat;
+    for (let i = 0; i < a.length; i++) {
+      const p = a[i]; if (p.t < 0) continue;
+      p.t += dt; if (p.t >= p.life) { p.t = -1; continue; } n++;
+      const dr = Math.max(0, 1 - 2.2 * dt); p.vx *= dr; p.vy *= dr;      // cản gió
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if (p.z > 0 || p.vz > 0) { p.z += p.vz * dt; p.vz -= HAT_G[p.kieu] * dt; if (p.z <= 0) { p.z = 0; p.vz = 0; p.vr = 0; } }
+    }
+    b.hatN = n;
+  }
+  function veHat(b, ctx) {             // lá xanh có gân / bông trắng; mờ dần ở 40% cuối đời; nằm trên đất thì dẹt xuống
+    const a = b.hat;
+    for (let i = 0; i < a.length; i++) {
+      const p = a[i]; if (p.t < 0) continue;
+      const u = p.t / p.life, al = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4, dep = p.z <= 0 ? 0.55 : 1;
+      ctx.globalAlpha = al * b.al; ctx.save(); ctx.translate(p.x, p.y - p.z); ctx.rotate(p.rot); ctx.scale(1, dep);
+      ctx.beginPath();
+      if (p.kieu === 'bong') { ctx.arc(0, 0, p.s, 0, 6.283); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(205,180,140,0.9)'; ctx.stroke(); }
+      else {
+        ctx.ellipse(0, 0, p.s, p.s * 0.45, 0, 0, 6.283); ctx.fillStyle = '#86dc4a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#2c7a22'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-p.s * 0.8, 0); ctx.lineTo(p.s * 0.8, 0); ctx.strokeStyle = 'rgba(30,100,30,0.7)'; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
   }
 
   function veVung(b) {                 // vẽ vùng đỏ trên mặt đất (ctx đã có phép biến đổi camera). Vẽ trực tiếp, không tạo đối tượng mới
@@ -1117,6 +1191,7 @@
       const b = thuc[i];
       b.t += dt;
       const L = LOAI[b.id];
+      if (b.hatN > 0) capNhatHat(b, dt);
       if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.vetT > 0) b.vetT -= dt; if (b.cayT > 0 || b.bbN > 0) capNhatCay(b, L, dt, g);
       if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
@@ -1129,6 +1204,11 @@
       else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
       b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
+      if (b.xaT > 0 && (b.xaT -= dt) <= 0) {                                              // Cừu: hết buff -> XẢ BÔNG (vòng đỏ báo rồi nổ)
+        if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') b.xaT = 0.3;                  // đang bận đòn khác: chờ chút
+        else if (b.st !== 've' && !b.boCuoc && g.pl.act !== 'death' && Math.hypot(g.pl.x - b.x, g.pl.y - b.y) < 700) batDau(b, 'kn', L.kn.xa);
+        else b.xaT = 0;
+      }
       if (b.tl >= 0) { b.tl += dt; if (b.tl > VFX_DAP_S) b.tl = -1; }
       if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') { capNhatDon(b, L, dt, g); continue; }       // đang chuẩn / ra đòn / kết: không đi lại tự do (đòn tự điều khiển chuyển động)
       const dp = Math.hypot(g.pl.x - b.x, g.pl.y - b.y), dn = Math.hypot(b.hx - b.x, b.hy - b.y);
@@ -1193,7 +1273,7 @@
       else if (b.st === 'ra') {
         ds = b.pha.ra; p = b.q / b.D;
         if (laNhay(b)) return row[p < (b.dong === 'ngam' ? NGAM_TY_LE : NHAY_TY_LE) ? ds[0] : ds[ds.length - 1]] || row[0];   // bay -> đập xuống, đổi khung đúng lúc chạm đất
-      } else { ds = b.pha.ket; p = b.q / KET_PHA; }
+      } else { ds = b.pha.ket; p = b.q / (b.cur && b.cur.ketGiay || KET_PHA); }
       return row[ds[Math.max(0, Math.min(ds.length - 1, Math.floor(p * ds.length)))]] || row[0];
     }
     if (b.st === 'ra') {               // ra đòn không khai báo pha: chạy hết hàng đánh thường / hàng kỹ năng theo thời gian
@@ -1217,16 +1297,18 @@
     if (!s || s.st !== 2) return;     // ảnh chưa nạp xong: tạm chỉ có bóng
     const f = khung(s, b); if (!f) return;
     const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới
-    const vfxModeD = L.vfxThuong ? 'source-over' : 'lighter';
+    const K = (b.kind === 'kn' && b.cur) || L.kn || {}, vt = K.vfxThuong !== undefined ? K.vfxThuong : L.vfxThuong, vfxModeD = vt ? 'source-over' : 'lighter';
     const veDap = () => {              // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú); độn thổ vẽ TRƯỚC thân để thân trồi lên đè trên vết nứt
       if (!(b.vfxDap && b.tl >= 0 && s.meta.rows.vfx)) return;
       const vr = s.meta.rows.vfx, v = vr[b.vfxDap[Math.min(b.vfxDap.length - 1, Math.floor(b.tl / VFX_DAP_S * b.vfxDap.length))]];
-      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && L.kn.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxModeD; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
+      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && K.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxModeD; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
     };
     if (b.dong === 'ngam') veDap();
+    if (b.hatN > 0) veHat(b, ctx);                                   // lá / bông bay: vẽ dưới thân thú
+    const phong = b.xaT > 0 && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket' ? 1.09 + 0.02 * Math.sin(tNow * 6) : 1;   // Cừu đang buff: lông phồng lên
     ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     if (b.al < 1) ctx.globalAlpha = b.al;                          // B0.6: chết mờ dần / hồi sinh hiện dần
-    ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
+    ctx.scale((b.face < 0 ? -b.sx : b.sx) * phong, b.sy * phong);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
     ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
     if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = b.al * Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
@@ -1234,28 +1316,31 @@
       ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
-    const vfxCuoi = L.kn && L.kn.vfxCuoi, vfxMode = L.vfxThuong ? 'source-over' : 'lighter';
-    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !L.kn.vfxTam && !L.kn.cayCon && !L.kn.vetNham && !L.kn.vfxHuong && !L.kn.vfxBay) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
+    const vfxCuoi = K.vfxCuoi, vfxMode = vt ? 'source-over' : 'lighter';
+    if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && !vfxCuoi && !b.vfxDap && !K.vfxTam && !K.cayCon && !K.vetNham && !K.vfxHuong && !K.vfxBay) {     // VFX kỹ năng (hàng 4): cùng khung, vẽ cộng sáng tại vị trí thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
-      if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
+      if (v) { ctx.globalCompositeOperation = vfxMode; if (K.vfxA) ctx.globalAlpha = K.vfxA * b.al; const m = K.vfxK || 1, gy = (K.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
+    }
+    if (phong > 1 && s.meta.rows.vfx) {                           // Cừu đang buff: vòm lông sáng mờ quanh thân (khung 2 hàng VFX)
+      const v = s.meta.rows.vfx[2]; if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.45 + 0.1 * Math.sin(tNow * 5)) * b.al; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k * 0.8, v[5] * k * 0.8, v[2] * k * 0.8, v[3] * k * 0.8); }
     }
     ctx.restore();
     if (b.dong !== 'ngam') veDap();
-    if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && L.kn.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
+    if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && K.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
       const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
-      if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(L.kn.vfxK || 1, L.kn.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
+      if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(K.vfxK || 1, K.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
     }
-    if (b.st === 'ra' && b.kind === 'kn' && L.kn.vfxHuong && s.meta.rows.vfx) {   // VFX xoay theo hướng đòn (lửa, cầu nham, sóng âm)
+    if (b.st === 'ra' && b.kind === 'kn' && K.vfxHuong && s.meta.rows.vfx) {   // VFX xoay theo hướng đòn (lửa, cầu nham, sóng âm)
       const row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
-      const d = (b.z.h === 'dai' ? b.z.len : b.z.R) * (L.kn.vfxHuong === 'bay' ? 0.15 + 0.85 * p : L.kn.vfxHuong), m = L.kn.vfxK || 1;
+      const d = (b.z.h === 'dai' ? b.z.len : b.z.R) * (K.vfxHuong === 'bay' ? 0.15 + 0.85 * p : K.vfxHuong), m = K.vfxK || 1;
       ctx.save(); ctx.translate(b.z.x + Math.cos(b.z.a) * d, b.z.y + Math.sin(b.z.a) * d - L.cao * 0.4 - (L.bay || 0)); ctx.rotate(b.z.a);
       if (Math.cos(b.z.a) < 0) ctx.scale(1, -1);
       ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, -v[2] * k * m / 2, -v[3] * k * m / 2, v[2] * k * m, v[3] * k * m); ctx.restore();
     }
-    if (b.st === 'ra' && b.kind === 'kn' && L.kn.vfxBay && s.meta.rows.vfx && b.z.h === 'dai') {   // VFX BAY THẬT dọc dải (người dùng yêu cầu 11/12/2026): đạn bay từ miệng tới cuối dải rồi mới nổ ở đầu xa (không còn chỉ hiện ở chỗ thú + điểm cuối)
-      const B = L.kn.vfxBay, row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), nF = B.k, nE = row.length - nF, m = L.kn.vfxK || 1;
+    if (b.st === 'ra' && b.kind === 'kn' && K.vfxBay && s.meta.rows.vfx && b.z.h === 'dai') {   // VFX BAY THẬT dọc dải (người dùng yêu cầu 11/12/2026): đạn bay từ miệng tới cuối dải rồi mới nổ ở đầu xa (không còn chỉ hiện ở chỗ thú + điểm cuối)
+      const B = K.vfxBay, row = s.meta.rows.vfx, p = Math.min(1, b.q / b.D), nF = B.k, s0 = B.s0 || 0, nE = row.length - s0 - nF, m = K.vfxK || 1;   // s0 = khung bắt đầu của đoạn BAY (bỏ qua khung đầu nếu không hợp)
       const bay = p < BAY_PHA, t = bay ? p / BAY_PHA : (p - BAY_PHA) / (1 - BAY_PHA);       // đang bay (t: 0 -> 1 dọc dải) / đang nổ ở đầu xa (t: 0 -> 1 theo các khung nổ)
-      const v = bay ? row[Math.min(nF - 1, Math.floor(t * nF))] : row[nF + Math.min(nE - 1, Math.floor(t * nE))];
+      const v = bay ? row[s0 + Math.min(nF - 1, Math.floor(t * nF))] : row[s0 + nF + Math.min(nE - 1, Math.floor(t * nE))];
       const cao0 = L.cao * 0.4 + (L.bay || 0), dd = bay ? b.z.len * (0.12 + 0.88 * t) : b.z.len;
       const hh = B.xoay ? cao0 : bay && B.roi ? cao0 * (1 - t * t) : 0;                       // xoay: đạn bay ngang tầm miệng; roi: bong bóng bay cung rồi rơi xuống đất
       if (v) for (let i = 0; i < b.z.n; i++) {
