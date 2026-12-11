@@ -973,6 +973,13 @@
     if (!s || s.st !== 2) return;     // ảnh chưa nạp xong: tạm chỉ có bóng
     const f = khung(s, b); if (!f) return;
     const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới
+    const vfxModeD = L.vfxThuong ? 'source-over' : 'lighter';
+    const veDap = () => {              // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú); độn thổ vẽ TRƯỚC thân để thân trồi lên đè trên vết nứt
+      if (!(b.vfxDap && b.tl >= 0 && s.meta.rows.vfx)) return;
+      const vr = s.meta.rows.vfx, v = vr[b.vfxDap[Math.min(b.vfxDap.length - 1, Math.floor(b.tl / VFX_DAP_S * b.vfxDap.length))]];
+      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && L.kn.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxModeD; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
+    };
+    if (b.dong === 'ngam') veDap();
     ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     if (b.al < 1) ctx.globalAlpha = b.al;                          // B0.6: chết mờ dần / hồi sinh hiện dần
     ctx.scale(b.face < 0 ? -b.sx : b.sx, b.sy);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
@@ -989,10 +996,7 @@
       if (v) { ctx.globalCompositeOperation = vfxMode; if (L.kn.vfxA) ctx.globalAlpha = L.kn.vfxA * b.al; const m = L.kn.vfxK || 1, gy = (L.kn.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     ctx.restore();
-    if (b.vfxDap && b.tl >= 0 && s.meta.rows.vfx) {                // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú)
-      const vr = s.meta.rows.vfx, v = vr[b.vfxDap[Math.min(b.vfxDap.length - 1, Math.floor(b.tl / VFX_DAP_S * b.vfxDap.length))]];
-      if (v) { ctx.save(); ctx.translate(b.lx, b.ly); const mk = (b.kind === 'kn' && L.kn.vfxK) || 1; ctx.scale(mk, mk); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k, v[2] * k, v[3] * k); ctx.restore(); }
-    }
+    if (b.dong !== 'ngam') veDap();
     if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && L.kn.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
       const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];
       if (v) { ctx.save(); ctx.translate(b.z.x, b.z.y); ctx.scale(L.kn.vfxK || 1, L.kn.vfxK || 1); ctx.globalCompositeOperation = vfxMode; ctx.drawImage(s.img, v[0], v[1], v[2], v[3], v[4] * k, v[5] * k + v[3] * k * 0.3, v[2] * k, v[3] * k); ctx.restore(); }
