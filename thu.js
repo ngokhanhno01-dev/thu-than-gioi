@@ -1317,18 +1317,40 @@
   }
 
   const SO_DYN = { z: 1e9 - 1, f: veSo };
-  function dyn(list, left, top, right, bottom) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
+  // Vùng đỏ vẽ trên mọi vật (để thấy được cả trên sàn tế đàn/quảng trường), nên sau nó VẼ LẠI thú + người chơi đang đứng trong vùng, để vùng đỏ không phủ lên họ (người dùng yêu cầu 11/12/2026)
+  const VUNG_LAI = { z: 1e9 - 3.9, f: veLai }, lai = [], vungOn = [];
+  let laiNguoi = null, laiPl = null;
+  function trongBat(z, x, y, cao) {    // thân sprite (chân, giữa thân, đỉnh đầu) có chạm vùng đỏ không
+    return trongVung(z, x, y) || trongVung(z, x, y - cao * 0.5) || trongVung(z, x, y - cao);
+  }
+  function veLai() {
+    lai.length = 0;
+    for (let i = 0; i < nhin.length; i++) {
+      const b = nhin[i]; if (b.st === 'an' || b.x < vL - 160 || b.x > vR + 160) continue;
+      for (let k = 0; k < vungOn.length; k++) if (trongBat(vungOn[k], b.x, b.y, LOAI[b.id].cao)) { lai.push(b.dv); break; }
+    }
+    if (laiNguoi) for (let k = 0; k < vungOn.length; k++) if (trongBat(vungOn[k], laiPl.x, laiPl.y, 44)) { lai.push(laiNguoi); break; }
+    lai.sort((a, c) => a.z - c.z);
+    for (let i = 0; i < lai.length; i++) lai[i].f();
+  }
+  const NGUOI_LAI = { z: 0, f: null };
+  function dyn(list, left, top, right, bottom, veNguoi, pl) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
     const m = 160;
     vL = left; vT = top; vR = right; vB = bottom;                  // nhớ khung nhìn cho update() (thú ngoài khung nhìn + NGU_M thì ngủ)
     luoiLay(left - m, top - m * 0.5, right + m, bottom + m, nhin);
+    vungOn.length = 0;
     for (let i = 0; i < nhin.length; i++) {
       const b = nhin[i];
       if (b.st === 'an' || b.x < left - m || b.x > right + m || b.y < top - m * 0.5 || b.y > bottom + m) continue;
-      if (b.z.on) list.push(b.dzv);  // vùng đỏ (z = -1e9 bị các lát sàn ngang z = y đè kín, nên để 1e9 - 4)
+      if (b.z.on) { list.push(b.dzv); vungOn.push(b.z); }  // vùng đỏ (z = -1e9 bị các lát sàn ngang z = y đè kín, nên để 1e9 - 4)
       b.dv.z = LOAI[b.id].bay ? b.y + 40 : b.y; list.push(b.dv);   // thú bay vẽ trên vật thấp
       if (b.cayT > 0) { b.cv.z = b.cayY; list.push(b.cv); }
       if (b.bbN > 0) list.push(b.bbv);
       if (b.vetT > 0) for (const o of b.vet) list.push(o);
+    }
+    if (vungOn.length) {                         // có vùng đỏ trong màn hình: vẽ lại thú + người đứng trong vùng, nằm trên vùng đỏ
+      if (veNguoi && pl) { NGUOI_LAI.f = veNguoi; NGUOI_LAI.z = pl.y; laiNguoi = NGUOI_LAI; laiPl = pl; } else laiNguoi = null;
+      list.push(VUNG_LAI);
     }
     for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }

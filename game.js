@@ -3402,7 +3402,7 @@
     for (const e of lvfx) dyn.push({ z: e.k === 'cr' ? -1e9 : e.k === 'bb' ? e.y : 1e9 - 3, f: () => drawLvfx(e) });   // núi lửa: vết nứt nằm dưới mọi vật, bong bóng xếp theo y, tàn lửa + khói vẽ trên mọi vật
     for (const e of jfx) dyn.push({ z: 1e9 - 2, f: () => drawJfx(e) });   // đom đóm + lá rụng trong rừng: vẽ trên mọi vật
     if (gust) dyn.push({ z: 1e9 + 1, f: drawGust });
-    if (window.THU) THU.dyn(dyn, left, top, right, bottom);   // thú vùng (thu.js): xếp theo y cùng người chơi và vật tĩnh
+    if (window.THU) THU.dyn(dyn, left, top, right, bottom, drawPlayerLayer, pl);   // thú vùng (thu.js): xếp theo y cùng người chơi và vật tĩnh
     dyn.sort((a, b) => a.z - b.z);
     let di = 0;
     for (const o of objs) {
