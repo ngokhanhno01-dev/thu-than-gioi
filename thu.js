@@ -820,7 +820,7 @@
 
   function donCua(L, kind) { return kind === 'kn' ? L.kn : kind === 'danh2' && L.danh2 ? L.danh2 : L.danh; }   // boss có thêm đòn nặng `danh2` (hàng ảnh danhnang)
   function tamDon(L, kind) {           // tầm THẬT của 1 đòn (px); kỹ năng hỗ trợ (không vùng đỏ) dùng tầm đòn thường
-    const z = kind === 'kn' && L.kn.h ? L.kn : donCua(L, kind);
+    const z = donCua(L, kind === 'kn' && !L.kn.h ? 'danh' : kind);
     return L.cao * (z.h === 'dai' ? z.len : z.h === 'tronNguoi' || z.h === 'nhieu' ? z.tam || 3 : z.r);
   }
 
