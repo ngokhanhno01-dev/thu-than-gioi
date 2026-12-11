@@ -606,8 +606,8 @@
 
   // Chỗ đứng hợp lệ cho thú: tâm + 2 điểm hai bên chân đều không bị chặn (bán kính theo cỡ thú)
   function trong(L, x, y) {
-    const g = G(), r = Math.max(6, L.cao * 0.18);
-    return !g.blocked(x, y) && !g.blocked(x - r, y) && !g.blocked(x + r, y);
+    const g = G(), r = Math.max(6, L.cao * 0.18), bl = L.boss && g.blockedBoss ? g.blockedBoss : g.blocked;   // boss đi xuyên tế đàn (người chơi vẫn bị chặn)
+    return !bl(x, y) && !bl(x - r, y) && !bl(x + r, y);
   }
 
   const MA_AL = 0.4;                // thú / boss đang bỏ cuộc chạy về nhà: mờ còn bấy nhiêu độ đậm và đi xuyên vật cản (không kẹt)
@@ -624,7 +624,7 @@
     if (xuyen) { const st = Math.min(v * dt, d); b.x += dx / d * st; b.y += dy / d * st; if (Math.abs(dx) > st * 0.25) b.face = dx > 0 ? 1 : -1; return st; }
     const st = Math.min(v * (g.inWater && g.inWater(b.x, b.y) ? V_NUOC : 1) * dt, d), ux = dx / d, uy = dy / d;
     const thoat = !trong(L, b.x, b.y);                                   // đang kẹt sẵn trong vật cản (vd spawn sát): cho đi ra, chỉ cần tâm không bị chặn
-    const ok = (x, y) => thoat ? !g.blocked(x, y) : trong(L, x, y);
+    const ok = (x, y) => thoat ? !(L.boss && g.blockedBoss ? g.blockedBoss(x, y) : g.blocked(x, y)) : trong(L, x, y);
     let nx = b.x + ux * st, ny = b.y + uy * st;
     if (!ok(nx, ny)) {
       if (Math.abs(ux) > 0.2 && ok(b.x + ux * st, b.y)) { nx = b.x + ux * st; ny = b.y; }

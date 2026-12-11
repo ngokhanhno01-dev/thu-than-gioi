@@ -1837,6 +1837,7 @@
       }
     }
   }
+  let altarOff = false;                                                    // true: bỏ mặt nạ 20 tế đàn (chỉ dùng trong blockedBoss)
   function blocked(x, y) {
     if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return true;
     const tx = (x - mid) / TILE, ty = (y - mid) / TILE, wt = 0.55;         // wt: nửa dày tường (ô)
@@ -1845,11 +1846,13 @@
       if (Math.abs(Math.abs(tx) - HALF) < wt && Math.abs(ty) > GATE_OPEN) return true;  // tường Đông/Tây
     }
     if (platBlocked(x, y)) return true;                                    // bục trung tâm: chỉ đi được bãi cát + cầu thang
-    if (altar1Blocked(x, y)) return true;                                  // 4 tế đàn rừng rậm: mặt nạ phủ kín gốc cây, chừa lối vào hang
-    if (altar3Blocked(x, y)) return true;                                  // 4 tế đàn sa mạc: mặt nạ phủ kín
-    if (altar4Blocked(x, y)) return true;                                  // 4 tế đàn núi tuyết: mặt nạ phủ kín
-    if (altar5Blocked(x, y)) return true;                                  // 4 tế đàn núi lửa: mặt nạ phủ kín
-    if (altar2Blocked(x, y)) return true;                                  // 4 tế đàn đầm lầy: mặt nạ phủ kín (không đi xuyên được)
+    if (!altarOff) {                                                       // boss (thu.js) đi XUYÊN tế đàn để không kẹt; người chơi vẫn bị chặn
+  if (altar1Blocked(x, y)) return true;                                  // 4 tế đàn rừng rậm: mặt nạ phủ kín gốc cây, chừa lối vào hang
+  if (altar3Blocked(x, y)) return true;                                  // 4 tế đàn sa mạc: mặt nạ phủ kín
+  if (altar4Blocked(x, y)) return true;                                  // 4 tế đàn núi tuyết: mặt nạ phủ kín
+  if (altar5Blocked(x, y)) return true;                                  // 4 tế đàn núi lửa: mặt nạ phủ kín
+  if (altar2Blocked(x, y)) return true;                                  // 4 tế đàn đầm lầy: mặt nạ phủ kín (không đi xuyên được)
+    }
     if (!solGrid) buildSolGrid();
     const nearSol = solGrid.get(Math.floor(x / SG) * 100003 + Math.floor(y / SG)) || NOSOL;
     for (const o of nearSol) {                                                 // chân các vật (nhà, sạp, thùng, đá...)
@@ -3469,7 +3472,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
