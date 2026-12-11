@@ -33,9 +33,9 @@ Mỗi bậc nên có chỉ số tăng dần theo bậc (xem mục "CHỈ SỐ" c
 # CÁC BƯỚC
 
 ## BƯỚC 0 - Chuẩn bị ảnh (chưa đụng game)
-- [ ] Chép 9 tấm ảnh gốc vào `assets/vu-khi-goc/`.
-- [ ] Viết tool `tools/vk_cat_anh.py`: tách từng bậc ra file riêng (nền trắng -> trong suốt, cắt sát), cùng một cỡ khung chuẩn cho mỗi loại vũ khí để gắn tay không bị lệch cỡ giữa các bậc. Xuất `assets/vu-khi/<loai>-<bac>.png` (99 file) + `vu-khi.js` (bảng kích thước, điểm cầm mặc định của từng loại).
-- [ ] Ghép thử 1 tấm xem (9 loại x 11 bậc) gửi người dùng xác nhận **thứ tự cắt** (tên 11 bậc đã chốt) trước khi sang bước 1.
+- [x] (xong) Chép 9 tấm ảnh gốc vào `assets/vu-khi-goc/`.
+- [x] (xong) Viết tool `tools/vk_cat_anh.py`: tách từng bậc ra file riêng (nền trắng -> trong suốt, cắt sát), cùng một cỡ khung chuẩn cho mỗi loại vũ khí để gắn tay không bị lệch cỡ giữa các bậc. Xuất `assets/vu-khi/<loai>-<bac>.png` (99 file) + `vu-khi.js` (bảng kích thước, điểm cầm mặc định của từng loại).
+- [x] (xong) Ghép thử 1 tấm xem (9 loại x 11 bậc) gửi người dùng xác nhận **thứ tự cắt** (tên 11 bậc đã chốt) trước khi sang bước 1.
 - Duyệt xong mới sang bước 1.
 
 ## BƯỚC 1 - Điểm neo gắn vũ khí vào tay (làm chung cho mọi loại, chưa làm riêng loại nào)
@@ -102,7 +102,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 ## 📍 BẢNG TRẠNG THÁI
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| 0 | Cắt ảnh 9 loại x 11 bậc | chưa làm |
+| 0 | Cắt ảnh 9 loại x 11 bậc | **ĐÃ LÀM 11/12/2026, chờ duyệt trong repo**: gốc `assets/vu-khi-goc/`, 99 ảnh `assets/vu-khi/<loai>-<01..11>.png` (nền trong, cùng cỡ khung mỗi loại, giữa ngang sát đáy), `assets/vu-khi/vu-khi.js`; chạy lại bằng `python3 tools/vk_cat_anh.py [thư mục xem]` |
 | 1 | Điểm neo gắn vũ khí vào tay | chưa làm |
 | 2 | Khiên | chưa làm |
 | 3 | Kiếm | chưa làm |
