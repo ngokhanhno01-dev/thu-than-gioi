@@ -45,6 +45,8 @@
     // VŨ KHÍ (BƯỚC 1 THEM-VU-KHI.md, người dùng chấm 11/12/2026 trên dáng Đứng, 2 hướng lấy chung):
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
     khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
+    khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
+    khienDungTruoc: false,               // false = khiên vẽ SAU thân (tay che mép khiên); true = vẽ đè lên thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
 
@@ -352,8 +354,14 @@
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
+    veKhienTai(ctx, kh, c[0] + KHOP.khienDx, c[1] + KHOP.khienDy);
+  }
+  // vẽ khiên có TÂM MẶT KHIÊN đặt tại (cx, cy) hạt, đứng thẳng, ảnh nhìn thẳng
+  function veKhienTai(ctx, kh, cx, cy) {
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
+    if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h, gh = tt.goc[kh.bac - 1][1];            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
-    ctx.save(); ctx.translate(c[0] + KHOP.khienDx, c[1] + KHOP.khienDy);
+    ctx.save(); ctx.translate(cx, cy);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
     ctx.restore();
@@ -469,6 +477,15 @@
         ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       }
       const khDo = !!this.kh && act === 'guard' && !this.roll && !ve.sit;   // Đỡ có khiên: chỉ hiện khiên, ẩn vũ khí
+      // ĐỨNG yên (không Đỡ / Thương / Chết / Lăn / cưỡi): khiên hiện ở bàn tay phải (neo KHOP.khienDung), vũ khí vẫn hiện
+      const khDung = !!this.kh && !khDo && !this.roll && !ve.sit && act !== 'guard' && act !== 'hurt' && act !== 'death';
+      const veKhDung = () => {
+        const c = diem(matTay(than, p, false), KHOP.khienDung[0] - TAY_P.x, KHOP.khienDung[1] - TAY_P.y);
+        ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
+        veKhienTai(ctx, this.kh, c[0], c[1]);
+        ctx.restore(); ctx.imageSmoothingEnabled = false;
+      };
+      if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
       if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         veVuKhi(ctx, this.vk, matTay(than, p, true));
@@ -498,6 +515,7 @@
         if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);
       }
       ctx.restore();
+      if (khDung && KHOP.khienDungTruoc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veKhDung(); ctx.restore(); }
       if (khDo) {                                                        // khiên vẽ sau cùng: che tay + giáp, đi theo tay
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         veKhien(ctx, this.kh, matTay(than, p, true));
