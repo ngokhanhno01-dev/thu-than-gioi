@@ -20,3 +20,12 @@ window.VK_NEO = {
   // danhGoc[i] = góc cán riêng (độ, như goc); không có thì dùng goc. Dáng 6 (thứ 4): kiếm chĩa xéo xuống ra sau lưng theo đường người dùng vẽ
   danhGoc: { 6: 138 }
 };
+
+/* CHỈ SỐ KHIÊN (người dùng chốt 12/12/2026). hoi = giây hồi sau khi đỡ 1 đòn (không giơ được lúc hồi, cả 11 bậc như nhau).
+   giam[bac-1] = % giảm sát thương của đòn bị đỡ; kem[bac-1] = hiệu ứng kèm (bậc 9 tăng thủ 30% trong 3 s sau khi đỡ, bậc 10 phản 30% sát thương GỐC, bậc 11 choáng kẻ ra đòn 2 s).
+   Đòn tầm xa / đòn vùng đều đỡ được; phản + choáng đánh vào NGƯỜI RA ĐÒN. CHƯA áp trong code (chưa có máu người chơi, THU_DAME_TEST = 0): hiện đỡ = chặn trọn đòn. */
+window.VK_KHIEN = {
+  hoi: 5,
+  giam: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 100],
+  kem: [null, null, null, null, null, null, null, null, { thuTang: 30, giay: 3 }, { phan: 30 }, { choang: 2 }]
+};

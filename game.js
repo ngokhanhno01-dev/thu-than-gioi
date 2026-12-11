@@ -1759,7 +1759,7 @@
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
-    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null };   // mount: id thú đang cưỡi (A2)
+    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, khCd: 0 };   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
   // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
   let PLAT = null;
   function platBlocked(x, y) {
@@ -2025,7 +2025,7 @@
   // --- Hành động ---
   const atkHeld = new Set();                                  // ngón đang đè nút Đánh: đè là tự đánh liên tục (10/12/2026); phím J / Space giữ cũng vậy
   const btnHeld = new Map(), btnFlash = { atk: 0, roll: 0, guard: 0, hurt: 0, die: 0, sex: 0 };  // btnHeld: pointerId của ngón đang giữ nút Đỡ
-  const guardHeld = () => !pl.mount && (btnHeld.size > 0 || keys.has('l'));   // đang cưỡi: khoá Đỡ (A2)
+  const guardHeld = () => !pl.mount && pl.khCd <= 0 && (btnHeld.size > 0 || keys.has('l'));   // đang cưỡi: khoá Đỡ (A2)
   function setDir(vx, vy) {                                   // hướng nhìn: 0 xuống, 1 chéo 3/4 (đi ngang và chéo xuống), 2 lên; có vùng trễ để không giật ở ranh giới
     const ax = Math.abs(vx), ay = Math.abs(vy);
     if (ax + ay < 0.01) return;
@@ -2976,17 +2976,76 @@
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / ROLL_CD)); ctx.closePath(); ctx.fill();
       }
+      if (k === 'guard' && pl.khCd > 0) {                     // khiên đang hồi sau khi đỡ: vòng hồi chiêu như nút Lăn
+        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
+        ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.khCd / KH_HOI)); ctx.closePath(); ctx.fill();
+      }
       ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.round(b.r * 0.4) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
     }
     ctx.globalAlpha = 0.9;
     ctx.globalAlpha = 1;
   }
 
+  // ===== KHIÊN: ĐỠ MỌI HƯỚNG + ICON + VỠ (12/12/2026, BƯỚC 2 mục d; chưa test trình duyệt) =====
+  // Giơ khiên (act 'guard', có khiên, hết hồi): hiện icon trên đầu. Đòn thú trúng người (g.hurt) lúc đó = ĐỠ: không bị thương, icon vỡ văng ra, hồi KH_HOI s không giơ lại được.
+  // Mức giảm sát thương + hiệu ứng theo bậc: `VK_KHIEN` (assets/vu-khi/neo.js), CHƯA áp vì chưa có máu người chơi (THU_DAME_TEST = 0): hiện chặn trọn đòn.
+  const KH_HOI = (window.VK_KHIEN && window.VK_KHIEN.hoi) || 5, KH_S = 44, KH_DY = -82;   // KH_S: cỡ icon (px thế giới); KH_DY: tâm icon cao hơn chân
+  const khIcon = new Image(); khIcon.src = ASSET + 'vu-khi/icon-do-khien.png';
+  const khManh = [], kh = { fx: 0, fy: 0, fT: 9 };                                    // mảnh vỡ (mảng cố định, tạo 1 lần) + vị trí / giờ của vòng sáng
+  function khTaoManh() {                                                              // chia icon 128x128 thành tam giác (lưới 3x3 lệch nhẹ), bỏ mảnh ở góc trống
+    const J = [[-9, 6], [8, -7], [-6, -9], [7, 8]], P = [];
+    for (let j = 0; j < 4; j++) { P.push([]); for (let i = 0; i < 4; i++) { const inn = i > 0 && i < 3 && j > 0 && j < 3, o = inn ? J[(j - 1) * 2 + (i - 1)] : [0, 0]; P[j].push([i * 128 / 3 + o[0], j * 128 / 3 + o[1]]); } }
+    const add = (a, b, c) => {
+      const ox = (a[0] + b[0] + c[0]) / 3, oy = (a[1] + b[1] + c[1]) / 3;
+      if (Math.hypot(ox - 64, oy - 60) > 64) return;
+      khManh.push({ ox, oy, t: [a[0] - ox, a[1] - oy, b[0] - ox, b[1] - oy, c[0] - ox, c[1] - oy], x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, T: -1 });
+    };
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i], d = P[j + 1][i + 1];
+      if ((i + j) % 2) { add(a, b, d); add(a, d, c); } else { add(a, b, c); add(b, d, c); }
+    }
+  }
+  const khDoDuoc = () => !!(rig && rig.kh) && pl.act === 'guard' && pl.khCd <= 0 && !pl.mount;
+  function khVo() {                                                                   // đỡ xong: icon vỡ văng ra, vào hồi
+    if (!khManh.length) khTaoManh();
+    const s = KH_S / 128; kh.fx = pl.x; kh.fy = pl.y + KH_DY; kh.fT = 0;
+    for (const f of khManh) {
+      const dx = f.ox - 64, dy = f.oy - 60, d = Math.hypot(dx, dy) || 1, sp = 80 + Math.random() * 110;
+      f.x = kh.fx + dx * s; f.y = kh.fy + dy * s; f.vx = dx / d * sp; f.vy = dy / d * sp - 70; f.r = 0; f.vr = (Math.random() - 0.5) * 12; f.T = 0;
+    }
+    pl.khCd = KH_HOI; pl.act = null; pl.at = 0;
+  }
+  function khUpdate(dt) {
+    if (kh.fT < 1) kh.fT += dt;
+    for (const f of khManh) if (f.T >= 0) { f.T += dt; if (f.T > 0.75) f.T = -1; else { f.vy += 420 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt; } }
+  }
+  function drawKhienIcon() {
+    const s = KH_S / 128;
+    if (pl.act === 'guard' && rig && rig.kh && !pl.mount && pl.khCd <= 0 && khIcon.complete && khIcon.naturalWidth) {   // đang giơ khiên: icon hiện lên trên đầu, nảy ra nhẹ
+      const p = Math.min(1, pl.at / 0.14), e = 1 - (1 - p) * (1 - p) * (1 - p), sc = (0.4 + 0.6 * e) * (1 + 0.12 * Math.sin(p * Math.PI));
+      ctx.save(); ctx.globalAlpha = 0.95 * e; ctx.translate(pl.x, pl.y + KH_DY + (1 - e) * 8 + Math.sin(fxT * 4) * 1.2); ctx.scale(sc * s, sc * s);
+      ctx.drawImage(khIcon, -64, -60); ctx.restore();
+    }
+    if (kh.fT < 0.28) {                                                               // vòng sáng nhạt lúc vỡ
+      const q = kh.fT / 0.28;
+      ctx.save(); ctx.globalAlpha = 0.7 * (1 - q); ctx.strokeStyle = '#bfe8ff'; ctx.lineWidth = 0.6 + 2.4 * (1 - q);
+      ctx.beginPath(); ctx.arc(kh.fx, kh.fy, 12 + 34 * q, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    if (!khIcon.complete || !khIcon.naturalWidth) return;
+    for (const f of khManh) {                                                         // mảnh vỡ: mỗi mảnh = tam giác cắt từ ảnh icon, quay + rơi + mờ dần
+      if (f.T < 0) continue;
+      ctx.save(); ctx.globalAlpha = f.T < 0.45 ? 1 : Math.max(0, 1 - (f.T - 0.45) / 0.3);
+      ctx.translate(f.x, f.y); ctx.rotate(f.r); ctx.scale(s, s);
+      ctx.beginPath(); ctx.moveTo(f.t[0], f.t[1]); ctx.lineTo(f.t[2], f.t[3]); ctx.lineTo(f.t[4], f.t[5]); ctx.closePath(); ctx.clip();
+      ctx.drawImage(khIcon, -f.ox, -f.oy); ctx.restore();
+    }
+  }
+
   function updatePlayer(dt) {
     if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
-    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
+    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); khUpdate(dt); pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
     if (a === 'roll') {
@@ -3110,7 +3169,7 @@
     }
   }
 
-  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); };
+  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); drawKhienIcon(); };
 
   // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore, SIÊU VIP hư không (5 con), Sự kiện: Lân sư Tết, Tuần lộc Giáng sinh (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
@@ -3661,7 +3720,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
