@@ -98,7 +98,11 @@
   const K = G.NV_KHUNG;
   const ANH = new Image(); ANH.src = K.anh;
   const DANG = bo => f => K.dang.find(d => d.bo === bo && f >= d.tu && f <= d.den);
-  const tuTheDi = DANG('di'), tuTheDanh = DANG('danh');                  // f = khung 1..24
+  const tuTheDanh = DANG('danh'), NEO = G.VK_NEO || { goc: -50, di: {}, diBo: [] };   // f = khung 1..24
+  const tuTheDi = f => {                                                 // dáng Đi bị gạch bỏ (NEO.diBo): khung của nó giữ dáng kế bên
+    const d = DANG('di')(f);
+    return d && NEO.diBo.includes(K.dang.indexOf(d)) ? K.dang[f <= 15 ? 2 : 4] : d;
+  };
   function tuTheDung(t) {                                               // đứng thở
     const p = T({ zL: 1, zR: 1 }), tho = 0.5 + 0.5 * Math.sin(t * 2.6);
     p.nhay = tho > 0.6 ? 1 : 0; if (tho > 0.85) { p.aL += 4; p.aR -= 4; }
@@ -308,6 +312,8 @@
     }
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (o.eq && o.eq.choang) { ctx.save(); ctx.scale(k, k); veChoang(ctx, o.eq.choang, K.dang.indexOf(d)); ctx.restore(); }   // áo choàng ở phía lưng: vẽ TRƯỚC thân
+    const neo = o.vk && K.dang[0].bo === 'di' && d.bo === 'di' ? NEO.di[K.dang.indexOf(d)] : null;   // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
+    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], NEO.goc * D2R); ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
     if (eq) {
@@ -331,8 +337,15 @@
   function veVuKhi(ctx, vk, m) {
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
-    const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y), s = tt.cam.dai / tt.h;
-    ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
+    const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
+    veVuKhiTai(ctx, vk, c[0], c[1], Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
+  }
+  // vẽ vũ khí có điểm cầm đặt tại (cx, cy) hạt, cán xoay rad
+  function veVuKhiTai(ctx, vk, cx, cy, rad) {
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
+    if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
+    const s = tt.cam.dai / tt.h;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);
     ctx.restore();
@@ -379,7 +392,7 @@
         : this.mv && act !== 'death' && act !== 'hurt' && act !== 'guard' ? tuTheDi(this.khung) : null;
       if (dang) {
         this.pose.lift = 0;
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq }); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq, vk: this.vk }); ctx.restore();
         this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
         return;
       }
