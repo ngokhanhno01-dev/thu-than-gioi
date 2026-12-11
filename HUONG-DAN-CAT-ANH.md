@@ -62,3 +62,15 @@ python3 tools/cat_luoi.py --src assets/thu-vung/nui-tuyet --out assets/thu-game/
 python3 tools/tao_meta_luoi.py assets/thu-game/nui-tuyet-luoi
 ```
 - `tuanloc` vạch hơi nghiêng nên tool tự bám vạch thật; 4 boss cắt theo vạch thật (hàng không đều).
+
+## Núi Lửa (11/12/2026)
+Lệnh đã dùng (ảnh gốc 1672x941, lưới 4 cột; thú thường 4 hàng, boss 5 hàng):
+```
+python3 tools/cat_luoi.py --src assets/thu-vung/nui-lua --out assets/thu-game/nui-lua-luoi --cols 4 --don-mep \
+    chienma:4 khunglongbasung:4 tegiac:4 thanglanbay:4 slimedungnham:4 kynhong:4 chosan:4 doilua:4 \
+    boss-hoalong:5 boss-golem:5 boss-trex:5 boss-tinhlinhhoaphuong:5
+python3 tools/tao_meta_luoi.py assets/thu-game/nui-lua-luoi
+```
+- Nền **hồng** (chienma, khunglongbasung), còn lại nền xanh; tool tự nhận. Thân thú màu cam / đỏ / lửa không bị ăn.
+- `chosan` phải lùi viền 6 px, các ảnh khác 3-4 px; 4 boss: "bám vạch thật".
+- Lỗi đã biết (từ ảnh gốc, chấp nhận): vài hiệu ứng bụi / khói (vd `tegiac` hàng 2-3) chạm vạch lưới nên bị cắt phẳng ở mép khung; viền xanh nhạt nhẹ quanh vài VFX lửa.

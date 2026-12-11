@@ -1,0 +1,338 @@
+{
+ "chienma": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   237,
+   35,
+   244
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 103,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "khunglongbasung": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   254,
+   27,
+   255
+  ],
+  "loai_nen": "hong",
+  "nguong_troi": 103,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "tegiac": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   26,
+   255,
+   20
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 102,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "thanglanbay": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   15,
+   246,
+   18
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 107,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "slimedungnham": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   15,
+   241,
+   18
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 104,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "kynhong": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 4,
+  "frame": [
+   410,
+   227
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   5,
+   243,
+   4
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 110,
+  "frame_sheet": [
+   1640,
+   908
+  ]
+ },
+ "chosan": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 6,
+  "frame": [
+   406,
+   223
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   6,
+   249,
+   7
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 110,
+  "frame_sheet": [
+   1624,
+   892
+  ]
+ },
+ "doilua": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x4",
+  "o": [
+   418.0,
+   235.25
+  ],
+  "lui": 3,
+  "frame": [
+   412,
+   229
+  ],
+  "so_frame": 16,
+  "mau_nen_pho_bien": [
+   22,
+   193,
+   22
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 99,
+  "frame_sheet": [
+   1648,
+   916
+  ]
+ },
+ "boss-hoalong": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   409,
+   193
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   42,
+   249,
+   46
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 90,
+  "frame_sheet": [
+   1636,
+   965
+  ]
+ },
+ "boss-golem": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   409,
+   198
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   27,
+   245,
+   37
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 95,
+  "frame_sheet": [
+   1636,
+   990
+  ]
+ },
+ "boss-trex": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   410,
+   200
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   21,
+   241,
+   36
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 98,
+  "frame_sheet": [
+   1640,
+   1000
+  ]
+ },
+ "boss-tinhlinhhoaphuong": {
+  "anh": [
+   1672,
+   941
+  ],
+  "luoi": "4x5",
+  "o": [
+   418.0,
+   188.2
+  ],
+  "lui": "theo vach, o khong deu",
+  "frame": [
+   410,
+   194
+  ],
+  "so_frame": 20,
+  "mau_nen_pho_bien": [
+   1,
+   251,
+   17
+  ],
+  "loai_nen": "xanh",
+  "nguong_troi": 106,
+  "frame_sheet": [
+   1640,
+   970
+  ]
+ }
+}
