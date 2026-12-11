@@ -57,7 +57,7 @@ Mỗi bước gồm **5 mục**, làm theo thứ tự, người dùng duyệt c�
 Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / sát thương / tốc độ / kỹ năng / nội tại KHÁC NHAU**.
 
 ### BƯỚC 2 - Khiên (0)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): che quạt 120° phía trước, chặn trọn 1 đòn, hồi 5 s.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): che quạt 120° phía trước, chặn trọn 1 đòn, hồi 5 s.
 Khác các loại còn lại: là **đồ tay phụ để đỡ**, không phải để chém.
 - (a) Gắn vào tay phụ (tay còn lại với vũ khí chính); lớp vẽ trước / sau thân theo dáng; mặt khiên nhìn thẳng nên cần góc nghiêng theo tay (xin người dùng nếu cần ảnh nghiêng).
 - (b) Tư thế: giữ khiên (nút Đỡ có sẵn trong game: nối với dáng Đỡ), đập khiên (nếu có).
@@ -67,40 +67,40 @@ Khác các loại còn lại: là **đồ tay phụ để đỡ**, không phải
 - Hỏi người dùng: khiên đi kèm vũ khí một tay nào (kiếm, đao...)? Búa / rìu / thương / cung / nỏ hai tay thì có cho cầm khiên không?
 
 ### BƯỚC 3 - Kiếm (1)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
 Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được), (b) chém ngang / chém chéo chuỗi 2-3 đòn, (c) vệt chém cong (chờ ảnh), (d) quạt vừa, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
 
 ### BƯỚC 4 - Đao (2)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): quạt rộng 150°, tầm 90 px, atkT 0.55 s, chạm 45%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt rộng 150°, tầm 90 px, atkT 0.55 s, chạm 45%.
 Cầm một tay, lưỡi cong. (a)-(f) như khuôn trên; phải khác Kiếm rõ về vệt (chém kéo / bổ chéo) và nhịp.
 
 ### BƯỚC 5 - Rìu (3)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): quạt hẹp 80°, tầm 100 px, atkT 0.80 s, chạm 55%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt hẹp 80°, tầm 100 px, atkT 0.80 s, chạm 55%.
 Nặng hơn Kiếm. (a)-(f) như khuôn trên: nhấn mạnh bổ xuống, ra đòn chậm hơn, sát thương lớn.
 
 ### BƯỚC 6 - Búa (4)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): vòng tròn đập tâm cách người 60 px, bán kính 55 px, atkT 1.10 s, chạm 60%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): vòng tròn đập tâm cách người 60 px, bán kính 55 px, atkT 1.10 s, chạm 60%.
 Nặng nhất cận chiến, đòn đập vùng tròn / choáng. (a)-(f) như khuôn trên, liên hệ hệ thống vùng đập và rung đất sẵn có ở `thu.js` khi cần.
 
 ### BƯỚC 7 - Thương (5)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): dải thẳng dài 160 px rộng 36 px, atkT 0.80 s, chạm 50%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): dải thẳng dài 160 px rộng 36 px, atkT 0.80 s, chạm 50%.
 Tầm xa nhất cận chiến, đòn đâm thẳng dạng dải. (a)-(f) như khuôn trên (vệt đâm, phạm vi dải dài hẹp). Nhân vật có dáng "Thương" tên trùng với trạng thái bị thương: đừng nhầm `hurt` với đòn thương.
 
 ### BƯỚC 8 - Cung (6)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): tầm 380 px, tên bay 650 px/s, trúng 1 con, atkT 0.45 s, thả dây 50%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 380 px, tên bay 650 px/s, trúng 1 con, atkT 0.45 s, thả dây 50%.
 Tầm xa. Không có vệt chém: thay bằng **quỹ đạo mũi tên** (`vfxBay`-kiểu đạn bay thật). (a) cầm cung tay phụ, tay chính kéo dây (tư thế riêng, xin ảnh mẫu), (b) giương - thả, (c) vệt mũi tên + vệt nổ chạm (chờ ảnh), (d) tầm bắn, tốc độ bay, nhịp giương, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số. Nhớ: cần mũi tên (hỏi có tiêu hao không).
 
 ### BƯỚC 9 - Nỏ (7)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): tầm 450 px, bay 1000 px/s, trúng 1 con, atkT 1.30 s, bắn 30%.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 450 px, bay 1000 px/s, trúng 1 con, atkT 1.30 s, bắn 30%.
 Tầm xa, bắn thẳng mạnh, nạp chậm. Khác Cung: nạp đạn, tia bắn thẳng, không giương tay. (a)-(f) như khuôn trên.
 
 ### BƯỚC 10 - Boomerang (8)
-Phạm vi + nhịp (bảng 🎯, chờ duyệt): tầm 300 px, đi 0.45 s + về 0.45 s, rộng 40 px, trúng đi và về, atkT 0.80 s (chưa về chưa ném).
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 300 px, đi 0.45 s + về 0.45 s, rộng 40 px, trúng đi và về, atkT 0.80 s (chưa về chưa ném).
 Ném ra và **bay quay lại**: đòn trúng 2 lần (đi và về). (a) cầm một tay, (b) tư thế ném + đón, (c) vệt xoay (chờ ảnh), (d) tầm ném, đường bay cong, thời gian về; chưa đón lại được thì không ném tiếp, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
 
 ---
 
-## 🎯 PHẠM VI + NHỊP ĐÁNH (đề xuất 11/12/2026, chờ người dùng duyệt; chỉ số thật làm sau)
+## 🎯 PHẠM VI + NHỊP ĐÁNH (người dùng DUYỆT 11/12/2026; chỉ số thật làm sau)
 Mốc đo trong code hiện tại: người cao ~55-60 px thế giới; tay không = `danhGiay 0.6` s (nhanvat.js) + quạt `HIT_R 70` px, nửa góc `NGUOI_NUA_GOC` 60° (= quạt 120°) ở thu.js; đòn chạm lúc 40% thời gian đòn (game.js). Lăn đi 250 px.
 `atkT` = thời gian 1 đòn (cả chuỗi 24 khung) = hồi đòn. "Chạm" = lúc trừ máu (tỉ lệ trong atkT). Tầm xa: đạn bay thật, có tốc bay.
 
