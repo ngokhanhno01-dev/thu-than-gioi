@@ -46,9 +46,9 @@
     vkCam: [-7, -6.2],                   // điểm neo bàn tay cầm vũ khí ở dáng Đứng (hạt, hình quay trái)
     khienDx: 0, khienDy: 0,              // KHIÊN lúc Đỡ: dịch tâm khiên so với bàn tay (hạt), chỉnh nếu lệch
     khienDung: [7, -6.5],                // KHIÊN lúc ĐỨNG: neo tâm khiên ở bàn tay phải (chấm vàng người dùng chấm 11/12/2026, hạt, hình quay trái, gốc = điểm đứng)
-    // CƯỠI THÚ (người dùng chấm 12/12/2026 trên ảnh chụp: chấm XANH = khiên, chấm ĐỎ = vũ khí; đo bằng tool, hạt, hình quay trái, gốc = điểm đứng)
-    vkCuoi: [-6.9, -6.0],                // neo bàn tay cầm vũ khí lúc cưỡi
-    khienCuoi: [6.6, -6.7],              // neo tâm khiên lúc cưỡi (vẽ TRÊN thân như lúc đứng)
+    // CƯỠI THÚ (người dùng chốt 12/12/2026): ẨN khiên, kiếm thế chỗ khiên. Neo = chấm xanh người dùng chấm trên ảnh chụp (đo bằng tool, hạt, hình quay trái, gốc = điểm đứng)
+    vkCuoi: [6.6, -6.7],                 // neo bàn tay cầm vũ khí lúc cưỡi (bàn tay phải, vẽ SAU thân)
+    vkGocCuoi: -127,                     // hướng cán lúc cưỡi (độ, như vkGoc): đường người dùng vẽ, chĩa xéo xuống ~37° so với ngang, ra phía trước, không che giáp / thú
     khienDungTruoc: true,                // true = khiên vẽ TRÊN tay + thân (người dùng chốt 12/12/2026, vẽ sau thì bị che hết); false = vẽ sau thân
     vkGoc: -65,                          // hướng cán so với thẳng đứng (độ; âm = chếch về phía mặt) => ~25° trên mặt đất, chĩa ra trước (người dùng nhờ chúi xuống 12/2026, trước -50)
   };
@@ -349,11 +349,11 @@
     return VK_ANH[ten];
   }
   // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
-  function veVuKhi(ctx, vk, m, neo) {                                    // neo: điểm bàn tay riêng (lúc cưỡi), không có thì KHOP.vkCam
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam;
+  function veVuKhi(ctx, vk, m, neo, part, goc) {                         // neo / part / goc: điểm bàn tay, mảnh tay, hướng cán riêng (lúc cưỡi); không có thì tay trái + KHOP.vkCam + KHOP.vkGoc
+    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
-    const c = diem(m, nc[0] - TAY_T.x, nc[1] - TAY_T.y);
-    veVuKhiTai(ctx, vk, c[0], c[1], Math.atan2(m[1], m[0]) + KHOP.vkGoc * D2R);
+    const c = diem(m, nc[0] - pt.x, nc[1] - pt.y);
+    veVuKhiTai(ctx, vk, c[0], c[1], Math.atan2(m[1], m[0]) + (goc == null ? KHOP.vkGoc : goc) * D2R);
   }
   // KHIÊN (BƯỚC 2): chỉ hiện lúc Đỡ, lúc đó ẩn vũ khí. Tâm mặt khiên đặt ở bàn tay cầm vũ khí, đứng thẳng, vẽ SAU thân (che tay)
   function veKhien(ctx, kh, m) {
@@ -484,11 +484,11 @@
       }
       const khDo = !!this.kh && act === 'guard' && !this.roll && !ve.sit;   // Đỡ có khiên: chỉ hiện khiên, ẩn vũ khí
       // ĐỨNG yên (không Đỡ / Thương / Chết / Lăn / cưỡi): khiên hiện ở bàn tay phải (neo KHOP.khienDung), vũ khí vẫn hiện
-      // 12/12/2026: khiên hiện cả lúc Thương / Chết / Lăn (xoay theo tay + thân như vũ khí) và lúc CƯỠI (neo riêng KHOP.khienCuoi)
+      // 12/12/2026: khiên hiện cả lúc Thương / Chết / Lăn (xoay theo tay + thân như vũ khí); lúc CƯỠI khiên ẨN, kiếm thế chỗ (KHOP.vkCuoi)
       const cuoi = !!(o.cuoi || o.muot), xoayKh = !cuoi && (act === 'hurt' || act === 'death' || !!this.roll);
-      const khDung = !!this.kh && !khDo && !ve.sit && !(act === 'guard' && !this.roll);
+      const khDung = !!this.kh && !khDo && !ve.sit && !cuoi && !(act === 'guard' && !this.roll);
       const veKhDung = () => {
-        const nk = cuoi ? KHOP.khienCuoi : KHOP.khienDung, mt = matTay(than, p, false);
+        const nk = KHOP.khienDung, mt = matTay(than, p, false);
         const c = diem(mt, nk[0] - TAY_P.x, nk[1] - TAY_P.y);
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         veKhienTai(ctx, this.kh, c[0], c[1], xoayKh ? Math.atan2(mt[1], mt[0]) : 0);
@@ -497,7 +497,7 @@
       if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
       if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        veVuKhi(ctx, this.vk, matTay(than, p, true), cuoi ? KHOP.vkCuoi : null);
+        if (cuoi) veVuKhi(ctx, this.vk, matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi); else veVuKhi(ctx, this.vk, matTay(than, p, true));
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       }
       dua(this.tam.c);
