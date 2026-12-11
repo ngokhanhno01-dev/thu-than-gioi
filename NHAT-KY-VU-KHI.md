@@ -14,3 +14,5 @@
 **12/12/2026 (thêm):** lúc cưỡi kiếm trượt dọc lưỡi `KHOP.vkLoCuoi = 1.05` hạt (giảm 30% từ 1.5) cho chuôi lộ ra khỏi tay một chút (người dùng nhờ); 0 = chuôi gọn dưới tay.
 
 **12/12/2026 - Khiên (d): đỡ mọi hướng + icon + vỡ (đã test headless Chrome: giơ khiên hiện icon, `GAME.hurt()` -> đỡ, hồi 5 s, giơ lại được).** `game.js` khối "KHIÊN: ĐỠ MỌI HƯỚNG + ICON + VỠ" (trước `updatePlayer`): `pl.khCd` hồi `KH_HOI` (= `VK_KHIEN.hoi` = 5 s), `guardHeld` khoá lúc hồi, `GAME.hurt` gọi `khDoDuoc()` -> `khVo()` (không bị thương, trả false). Icon `assets/vu-khi/icon-do-khien.png` (từ `khien.png` người dùng gửi, nền đen đã tách trong): vẽ trên đầu (`KH_S` = 44 px, `KH_DY` = -82, nảy ra 0,14 s), vỡ = ~18 mảnh tam giác cắt từ chính ảnh (mảng cố định `khManh`, rơi + quay + mờ dần 0,75 s) + vòng sáng nhạt. Nút Đỡ có vòng hồi như nút Lăn. Bảng chỉ số theo bậc `VK_KHIEN` (`neo.js`) mới là dữ liệu, chưa áp. Đòn đất (DoT) cũng đi qua `GAME.hurt` nên cũng bị đỡ.
+
+**12/12/2026: người dùng DUYỆT Khiên.** Khiên chỉ đỡ, không kỹ năng, không vệt. Nội tại có nhưng chưa có chỉ số nên chưa làm (chờ người dùng).
