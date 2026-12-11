@@ -1908,7 +1908,7 @@
   const tele = { on: false, t: 0, g: null, cd: 0 }, TELE_OUT = 0.28, TELE_IN = 0.34;
   function updateGates(dt) {                                  // đứng vào vòng tròn giữa: tia sáng vút lên + loá -> sang bệ đối diện (xuất hiện trên cầu thang) -> sáng dần; thú đang đuổi bỏ cuộc
     tele.cd = Math.max(0, tele.cd - dt);
-    for (const g of GATES) if (g.boost > 0) g.boost = Math.max(0, g.boost - dt * 1.2);
+    for (const g of GATES) if (g.boost > 0) g.boost = Math.max(0, g.boost - dt * 0.9);
     if (tele.on) {
       const prev = tele.t; tele.t += dt; tele.g.boost = 1;
       if (prev < TELE_OUT && tele.t >= TELE_OUT) {
@@ -2183,9 +2183,9 @@
       ctx.drawImage(glowSpr, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
     }
-    if (e.k === 'tele') {                                      // tia sáng vùng trên bệ dịch chuyển: lung linh nhẹ, sáng hơn khi người chơi lại gần, bùng lên khi dịch chuyển (ánh sáng cộng)
-      const g = e.g, near = Math.max(0, 1 - Math.hypot(pl.x - g.x, pl.y - g.y) / 520), fl = 0.5 + 0.5 * Math.sin(t * 2.3 + g.gx * 0.7 + g.gy * 0.3);
-      const a = Math.min(1, 0.34 + 0.10 * fl + 0.28 * near + 0.7 * g.boost), k = 1 + 0.10 * g.boost, tw = e.tw * k, th = e.th * k;
+    if (e.k === 'tele') {                                      // tia sáng vùng trên bệ dịch chuyển: ẨN bình thường, chỉ hiện khi có người vào bệ (g.boost = 1 lúc bước vào / lúc xuất hiện, tắt dần) (ánh sáng cộng)
+      const g = e.g; if (g.boost <= 0.01) return;
+      const fl = 0.5 + 0.5 * Math.sin(t * 9 + g.gx * 0.7), a = Math.min(1, g.boost * 1.15) * (0.9 + 0.1 * fl), k = 1 + 0.12 * g.boost, tw = e.tw * k, th = e.th * k;
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
       ctx.drawImage(e.tia, g.x - tw / 2, g.y - th * TIA_ANCH, tw, th);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; return;
