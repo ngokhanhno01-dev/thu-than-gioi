@@ -119,6 +119,6 @@
 - 12/12/2026 14:26 người dùng: tầm Cung = 300. Kỹ năng: Liên Xạ / Lộn Tiễn 300, Vũ Tiễn 250, Lưu Tinh Tiễn 360.
 
 ## 12/12/2026 - DÂY CUNG / NỎ (người dùng yêu cầu, chờ duyệt)
-- Dây + tên đang lắp vẽ bằng code (`veDay`, `nhanvat.js`); điểm buộc dây 11 bậc ở `VK_DAY` (`neo.js`, đo bằng `tools/vk_do_day.py`).
+- Dây + tên đang lắp đổi màu theo bậc (`vk.mau` = `TIER_COL`, có quầng từ bậc 5), vẽ bằng code (`veDay`, `nhanvat.js`); điểm buộc dây 11 bậc ở `VK_DAY` (`neo.js`, đo bằng `tools/vk_do_day.py`).
 - Nhịp ở `capNhatDay` (`game.js`): Cung nghỉ dây thẳng, kéo + lắp tên, nhả đúng lúc tên bay, dây rung; khi giương cung dựng gần thẳng (`vk.nham`). Nỏ nghỉ đã lên dây + lắp tên, bắn thì bật, rồi kéo lại.
 - Cung / Nỏ không còn ẩn ở dáng Đánh 12 / 7 / 13 (mượn neo dáng 11 / 8 / 9).

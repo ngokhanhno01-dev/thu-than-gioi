@@ -407,16 +407,20 @@
     const net = (pts, mau, w) => { ctx.strokeStyle = mau; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); };
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const day = [x1, y1, mx, my, x2, y2];
-    net(day, '#1d150e', 0.75); net(day, '#efe4c4', 0.32);
+    const mau = vk.mau || '#efe4c4', pha = t => '#' + [1, 3, 5].map(i => { const v = parseInt(mau.slice(i, i + 2), 16); return Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'); }).join('');   // màu theo bậc, pha trắng t
+    const sang = pha(0.45), rực = vk.bac >= 5;                                     // từ bậc 5 có quầng sáng cùng màu (như kỹ năng)
+    if (rực) { ctx.save(); ctx.globalAlpha *= 0.3; net(day, mau, 1.5); ctx.restore(); }
+    net(day, '#1d150e', 0.75); net(day, sang, 0.36);
     if (!ten) return;
     // mũi tên: đuôi ở điểm giữa dây, đầu chĩa ra trước (cung: -x; nỏ: -y)
     const L = no ? 10 : 12.5, ux = no ? 0 : -1, uy = no ? -1 : 0, px = -uy, py = ux;
     const tx = mx + ux * L, ty = my + uy * L, than = [mx, my, tx, ty];
-    net(than, '#1d150e', no ? 1.4 : 1.1); net(than, no ? '#b9bec6' : '#a8743f', no ? 0.75 : 0.5);
+    if (rực) { ctx.save(); ctx.globalAlpha *= 0.28; net(than, mau, no ? 2.6 : 2.2); ctx.restore(); }
+    net(than, '#1d150e', no ? 1.4 : 1.1); net(than, mau, no ? 0.75 : 0.55);
     const w = no ? 1.5 : 1.15, h = no ? 2.6 : 2.3;
-    ctx.fillStyle = '#e8edf2'; ctx.strokeStyle = '#1d150e'; ctx.lineWidth = 0.4;
+    ctx.fillStyle = pha(0.65); ctx.strokeStyle = '#1d150e'; ctx.lineWidth = 0.4;
     ctx.beginPath(); ctx.moveTo(tx + ux * h, ty + uy * h); ctx.lineTo(tx + px * w, ty + py * w); ctx.lineTo(tx - px * w, ty - py * w); ctx.closePath(); ctx.fill(); ctx.stroke();
-    for (const d of [-1, 1]) net([mx + ux * 2.4, my + uy * 2.4, mx + px * d * 1.3, my + py * d * 1.3], no ? '#8a9099' : '#d9534a', 0.6);   // lông / cánh đuôi
+    for (const d of [-1, 1]) net([mx + ux * 2.4, my + uy * 2.4, mx + px * d * 1.3, my + py * d * 1.3], sang, 0.6);   // lông / cánh đuôi
   }
 
   // ===== RIG cho game =====

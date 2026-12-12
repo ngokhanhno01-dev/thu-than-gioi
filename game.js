@@ -3724,6 +3724,7 @@
   let dayNhaT = 9, dayTruoc = false;
   function capNhatDay(dt) {
     const vk = rig && rig.vk, l = vk && vk.loai; if (l !== 'cung' && l !== 'no') return;
+    vk.mau = TIER_COL[kBac() - 1];                                                // dây + tên đang lắp cùng màu bậc với tên bay
     let p = -1, nha = 0;                                                            // p: giây đã qua của phát bắn đang diễn ra, nha: giây nhả dây
     if ((pl.act === 'atk1' || pl.act === 'atk2') && !pl.mount) {
       if (pl.sk) { if (!(l === 'no' && pl.sk.i === 3)) { p = pl.sk.t; nha = l === 'no' ? 0.08 : [0.1, 0.3, 0.2, 0.3][pl.sk.i]; } }
