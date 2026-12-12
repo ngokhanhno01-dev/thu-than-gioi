@@ -378,7 +378,7 @@
     const tt = ttVK('khien', kh.bac), a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h, gh = tt.goc ? tt.goc[kh.bac - 1][1] : tt.h;            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
-    ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad); ctx.scale(KH_TO, KH_TO);
+    ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad); const to = kh.bac > 11 ? KH_TO * 0.8 : KH_TO; ctx.scale(to, to);   // khiên sự kiện (bậc 12, 13) nhỏ hơn 20%
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
     ctx.restore();

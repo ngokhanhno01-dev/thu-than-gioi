@@ -134,3 +134,6 @@
 
 ## 12/12/2026: phóng to vũ khí
 Người dùng thấy vũ khí nhỏ: vẽ vũ khí x1,3, khiên x1,15 (`VK_TO`, `KH_TO` trong `nhanvat.js`; boomerang đang bay x1,3 ở `boomHinh`, `game.js`). Vùng đánh / sát thương giữ nguyên.
+
+## 12/12/2026: khiên sự kiện
+Thu nhỏ 20% hai khiên bậc 12, 13 (`veKhienTai`, `nhanvat.js`).
