@@ -55,7 +55,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Duyệt / cân bằng 5 vùng còn lại và boss (cần lên cấp nhân vật trước: công 200 không đánh nổi vùng cao).
 
 ## Nhân vật (chốt 12/12/2026, đã code trong `game.js`, khối "CHỈ SỐ NHÂN VẬT")
-- Cấp 1 tay trắng: Máu 1500, Công 200, Thủ 40. Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
+- Cấp 1 tay trắng: Máu 1000, Công 100, Thủ 40 (hạ từ 1500/200/40 ngày 12/12 vì quá mạnh). Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
 - Thú đánh trừ máu: Công thú^2 / (Công thú + Thủ) x % đòn, +-10%. Đòn nhiều nhịp chia đều (riêng kỹ năng Nai: 80% mỗi nhịp). Đất lửa / độc: 20% đòn thường mỗi giây.
 - Hết máu: 3 s sau hồi sinh ở bục quảng trường còn 1 máu. Đứng trên bục hồi 5% máu tối đa mỗi giây. Nơi khác không tự hồi.
 
@@ -65,3 +65,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `game.js` khối "HUD KIỂU KHUNG ĐÁ-GỖ-DÂY" (`veMauNguoi`, toạ độ ô ở `UI_MT`, `UI_DUOI`). Thanh máu cũ góc trên trái đã bỏ.
 - Việc kế: khung bản đồ tròn; sau đó lên cấp nhân vật (kinh nghiệm) rồi cân bằng Rừng Rậm.
 - Sửa lần 2 (12/12/2026): khung mục tiêu nhỏ lại (<= 280 px) + sửa lỗi ảnh thú bị khung che (vẽ khung trước, ảnh thú sau); thanh dưới nhỏ lại (<= 300 px), nằm giữa cần trái và nút Lăn; THÊM hiệu ứng hồi máu ở bục (vòng xanh dưới chân, dấu + bay lên, số +X mỗi giây): `game.js` khối "HIỆU ỨNG HỒI MÁU Ở BỤC" (`hoiFx`, `veHoiVong`, `veHoiHat`).
+
+## Chỉnh chỉ số nhân vật + phạt chênh cấp (12/12/2026, chờ người dùng duyệt trong game)
+- Lý do: cấp 1 tay không hạ được thú cấp 15 (22 đòn), kỹ năng vũ khí gần one hit. Công thức Công^2/(Công+Thủ) gần như bỏ qua chênh cấp.
+- Cấp 1 mới: Máu 1000, Công 100, Thủ 40.
+- Chênh = cấp thú - cấp người (`thu.js`, `heChenhCapDanh` / `heChenhCapNhan`): người gây sát thương x0,8^chênh (sàn 2%); thú thấp cấp hơn thì +5%/cấp (trần x1,5). Người nhận sát thương x1,15^chênh (trần x4); thú thấp cấp hơn thì -10%/cấp (sàn x0,3).
+- Hệ số vũ khí (`dame`) giữ nguyên; chỉ giảm sức mạnh gốc + phạt chênh cấp. Cần lên cấp nhân vật để vượt phạt.

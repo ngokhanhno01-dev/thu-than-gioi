@@ -114,8 +114,11 @@
     b.toc = he.toc || 1;
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = G().pl.cong; return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu)));
+    const c = G().pl.cong; return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
   }
+  // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
+  function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
+  function heChenhCapNhan(ch) { return ch > 0 ? Math.min(4, Math.pow(1.15, ch)) : Math.max(0.3, Math.pow(0.9, -ch)); }         // người nhận: 1,15^chênh (trần x4); thú thấp cấp: -10% mỗi cấp (sàn x0,3)
   function tiLeDon(b) {            // % công của đòn đang ra. Đòn nhiều nhịp (`lien`) chia đều, trừ kỹ năng ghi rõ sát thương mỗi nhịp (`moiNhip`)
     const L = LOAI[b.id], kn = b.kind === 'kn';
     if (b.cur && b.cur.laXa) return b.cur.tiLe;
@@ -123,7 +126,7 @@
     return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
   }
   function satThuongNguoi(b, tl) {      // sát thương người chơi thực nhận = Công^2 / (Công + Thủ người chơi) x tỉ lệ đòn, +-10%
-    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu) * tl * rnd(0.9, 1.1))) : 0;
+    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu) * tl * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;

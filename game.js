@@ -1757,7 +1757,7 @@
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, khCd: 0 };   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
   // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng. Chưa có lên cấp. ----
-  Object.assign(pl, { lv: 1, hp: 1500, hpMax: 1500, cong: 200, thu: 40 });
+  Object.assign(pl, { lv: 1, hp: 1000, hpMax: 1000, cong: 100, thu: 40 });   // 12/12/2026 hạ từ 1500 / 200 (quá mạnh: tay không hạ được thú cấp 15)
   const HOI_SINH_S = 3, HOI_BUC = 0.05;      // chết 3 s thì hồi sinh còn 1 máu; đứng trên bục quảng trường hồi 5% máu tối đa mỗi giây
   const NHA = { x: pl.x, y: pl.y };          // chỗ vào game + hồi sinh (trên bục quảng trường)
   function trenBuc(x, y) {                   // đứng trên bục (bãi cát + cầu thang)
