@@ -2946,21 +2946,21 @@
     rig.setVuKhi(ds[(i + 1) % ds.length]);
   }
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 284, y: H - 46, r: 35, t: 'Lăn' }, guard: { x: W - 60, y: H - 311, r: 36, t: 'Đỡ' },   // bố trí người dùng vẽ 12/12/2026: Đánh góc dưới phải, Đỡ phía trên, Kỹ năng cung bên trái, Lăn ngoài cùng bên trái
-     
-      // 5 nút thử xếp 1 hàng ngang trên cùng, canh phải (từ phải sang trái: Thương, Chết, Nam/Nữ, Giáp, Mũ)
-      hurt: { x: W - 36, y: 36, r: 24, t: 'Thương' }, die: { x: W - 92, y: 36, r: 24, t: pl.act === 'death' ? 'Sống' : 'Chết' },
-      sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
-      giap: { x: W - 204, y: 36, r: 24, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
-      mu: { x: W - 260, y: 36, r: 24, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
-      choang: { x: W - 316, y: 36, r: 24, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
-      cuoi: { x: W - 372, y: 36, r: 24, t: pl.mount ? 'Xuống' : 'Cưỡi' },
-      thu: { x: W - 428, y: 36, r: 24, t: 'Gọi thú' },
-      vk: { x: W - 484, y: 36, r: 24, t: rig && rig.vk ? (VK_TEN[rig.vk.loai] || rig.vk.loai) : 'Tay' }, ...skBtns() };   // nút thử đổi vũ khí: Tay không -> từng vũ khí đã neo vào tay; phím V   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
+    // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 9 nút thử r 17, cách 40 px.
+    return { atk: { x: W - 66, y: H - 66, r: 38, t: 'Đánh' }, roll: { x: W - 206, y: H - 38, r: 27, t: 'Lăn' }, guard: { x: W - 36, y: H - 214, r: 27, t: 'Đỡ' },
+      // 9 nút thử xếp 1 hàng ngang trên cùng, canh phải (từ phải sang trái: Thương, Chết, Nam/Nữ, Giáp, Mũ, Choàng, Cưỡi, Gọi thú, vũ khí)
+      hurt: { x: W - 26, y: 26, r: 17, t: 'Thương' }, die: { x: W - 66, y: 26, r: 17, t: pl.act === 'death' ? 'Sống' : 'Chết' },
+      sex: { x: W - 106, y: 26, r: 17, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
+      giap: { x: W - 146, y: 26, r: 17, t: rig && rig.eq.giap ? 'Giáp ' + (rig.equipList('giap').indexOf(rig.eq.giap) + 1) : 'Giáp' },
+      mu: { x: W - 186, y: 26, r: 17, t: rig && rig.eq.mu ? 'Mũ ' + (rig.equipList('mu').indexOf(rig.eq.mu) + 1) : 'Mũ' },
+      choang: { x: W - 226, y: 26, r: 17, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
+      cuoi: { x: W - 266, y: 26, r: 17, t: pl.mount ? 'Xuống' : 'Cưỡi' },
+      thu: { x: W - 306, y: 26, r: 17, t: 'Gọi thú' },
+      vk: { x: W - 346, y: 26, r: 17, t: rig && rig.vk ? (VK_TEN[rig.vk.loai] || rig.vk.loai) : 'Tay' }, ...skBtns() };   // nút thử đổi vũ khí: Tay không -> từng vũ khí đã neo vào tay; phím V   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
-      if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) continue;
+      if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + (b.r < 20 ? 3 : 8)) continue;   // nút nhỏ xếp sát nhau: vùng chạm thừa ít thôi để không đè nút bên cạnh
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
       if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'vk') doiVuKhi(); else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
@@ -2984,7 +2984,7 @@
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.khCd / KH_HOI)); ctx.closePath(); ctx.fill();
       }
-      ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.round(b.r * 0.4) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
+      ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
     }
     ctx.globalAlpha = 0.9;
     ctx.globalAlpha = 1;
@@ -3134,8 +3134,8 @@
   }
   function skBtns() {                                                               // 4 nút cung góc trên-trái nút Đánh; nút 4 (tuyệt chiêu) to hơn, ra xa hơn
     if (!kiemOn()) return {};
-    const cx = W - 98, cy = H - 98, o = {};
-    [[-102, 55, 32], [-105, -34, 32], [-56, -103, 32], [32, -119, 34]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: KS_DEF[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
+    const cx = W - 66, cy = H - 66, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
+    [[-82, 24, 22], [-76, -24, 22], [-46, -66, 22], [4, -82, 25]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: KS_DEF[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
   function skHuong() {                                                              // không kéo: mục tiêu trong tầm -> cần -> hướng đang quay (giống đòn Đánh)
