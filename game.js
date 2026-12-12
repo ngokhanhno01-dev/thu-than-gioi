@@ -1750,7 +1750,7 @@
   const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
   const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
   const ATK_NHAM_R = 200;                                     // mục tiêu trong bấy nhiêu px thì bấm Đánh tự quay đòn về phía nó
-  const ATK_T = NV.CFG.danhGiay, HURT_T = 0.3;                // thời gian mỗi đòn đánh (24 khung, chỉnh ở nhanvat.js), thời gian bị thương
+  let ATK_T = NV.CFG.danhGiay; const HURT_T = 0.3;                // thời gian mỗi đòn đánh (24 khung, chỉnh ở nhanvat.js), thời gian bị thương
   const RUN_STEP_PX = 7;                                      // CHẠY NƯỚC RÚT: mỗi khung hình ứng với 7 px thế giới đã đi => 8 khung = 56 px/vòng, mỗi bước 28 px (~nửa thân người), chân luôn khớp quãng đường nên không bị lướt. Nhỏ hơn = bước ngắn, nhanh hơn
   const FOOT_FRAMES = 4;                                      // chạy 8 khung = 2 lần chạm đất (khung 1 và 5) để tung bụi
   const ATK_MOVE = 0.8;                                       // tốc độ lướt khi đang đánh = 80% tốc độ chạy (chỉnh khi test; 1 = chạy bình thường)
@@ -1946,7 +1946,7 @@
     ctx.fillStyle = gr; ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
   let altarOff = false;                                                    // true: bỏ mặt nạ 20 tế đàn (chỉ dùng trong blockedBoss)
-  function blocked(x, y) {
+  function blocked(x, y, vatChi) {                                         // vatChi = true: chỉ tính VẬT CẢN (tường, cổng, bục, tế đàn, nhà / đá / cây, NPC), bỏ sông / biển / dung nham (đạn bay qua được)
     if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return true;
     const tx = (x - mid) / TILE, ty = (y - mid) / TILE, wt = 0.55;         // wt: nửa dày tường (ô)
     if (Math.abs(tx) < HALF + wt && Math.abs(ty) < HALF + wt) {
@@ -1968,7 +1968,7 @@
       if (o.k === 'e') { const dx = (x - o.x) / (o.hw + PL_R), dy = (y - o.cy) / (o.d / 2 + 5); if (dx * dx + dy * dy < 1) return true; }
       else if (Math.abs(x - o.x) < o.hw + PL_R && y > o.y - o.d - 5 && y < o.y + 5) return true;
     }
-    {
+    if (!vatChi) {
       const dr = Math.hypot(tx, ty), sr0 = shoreR(tx, ty);
       if (dr > sr0 - 0.7) {
         if (dr < sr0 + RIVER_W + 0.7) return true;                 // dải sông: chỉ qua ở bến cạn (đường đất)
@@ -2946,7 +2946,8 @@
     rig.setVuKhi(ds[(i + 1) % ds.length]);
   }
   function btnLayout() {
-    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 205, y: H - 58, r: 34, t: 'Lăn' }, guard: { x: W - 62, y: H - 208, r: 34, t: 'Đỡ' },
+    return { atk: { x: W - 98, y: H - 98, r: 52, t: 'Đánh' }, roll: { x: W - 284, y: H - 46, r: 35, t: 'Lăn' }, guard: { x: W - 60, y: H - 311, r: 36, t: 'Đỡ' },   // bố trí người dùng vẽ 12/12/2026: Đánh góc dưới phải, Đỡ phía trên, Kỹ năng cung bên trái, Lăn ngoài cùng bên trái
+     
       // 5 nút thử xếp 1 hàng ngang trên cùng, canh phải (từ phải sang trái: Thương, Chết, Nam/Nữ, Giáp, Mũ)
       hurt: { x: W - 36, y: 36, r: 24, t: 'Thương' }, die: { x: W - 92, y: 36, r: 24, t: pl.act === 'death' ? 'Sống' : 'Chết' },
       sex: { x: W - 148, y: 36, r: 24, t: rig ? (rig.g === 'nam' ? 'Nam' : 'Nữ') : 'Nam' },
@@ -3104,16 +3105,37 @@
       kVe('vet', Math.floor(e.t / (ATK_T * 0.11)), pl.x + Math.cos(e.a) * KV_OFF, pl.y + TK_BODY + Math.sin(e.a) * KV_OFF, e.a, KV_H / KS.vet.fh, e.f, 0.95, 0);
     }
   }
-  const KS_DEF = [{ ten: 'Nhất Thiểm', hoi: 4, dur: 0.42, dame: 12, tam: 130 }, { ten: 'Kiếm Khí', hoi: 6, dur: 0.36, dame: 12, tam: 270 },   // TẠM: hồi (s), sát thương, tầm (px)
-    { ten: 'Phong Vũ', hoi: 8, dur: 0.64, dame: 8, tam: 100 }, { ten: 'Thập Tự Trảm', hoi: 14, dur: 0.5, dame: 30, tam: 170 }];
+  // PHẠM VI + HỒI CHIÊU (người dùng giao mình chọn, 12/12/2026). tam = tầm (px thế giới), r = nửa bề rộng (lướt / đạn) hoặc bán kính nổ, hoi = hồi (s), v = tốc độ đạn (px/s). SÁT THƯƠNG + chí mạng vẫn là số TẠM chờ bảng chỉ số.
+  // Kiếm đánh thường: quạt 120 độ, tầm KIEM_TAM = 95 px, nhịp KIEM_ATK_T = 0,5 s (bảng 🎯 đã duyệt). Nhất Thiểm lướt 1,5 lần tầm đánh; Kiếm Khí bay hơn 3 lần tầm đánh (đòn xa duy nhất); Phong Vũ vòng r 110; Thập Tự đặt xa tối đa 190 px.
+  const KIEM_TAM = 95, KIEM_ATK_T = 0.5;
+  const KS_DEF = [{ ten: 'Nhất Thiểm', hoi: 5, dur: 0.42, dame: 12, tam: 140, r: 28 }, { ten: 'Kiếm Khí', hoi: 7, dur: 0.36, dame: 12, tam: 300, r: 24, v: 460 },
+    { ten: 'Phong Vũ', hoi: 10, dur: 0.64, dame: 8, tam: 110, r: 110 }, { ten: 'Thập Tự Trảm', hoi: 16, dur: 0.5, dame: 30, tam: 190, r: 90 }];
   const KS_CRIT = 0.35, KS_CRIT_X = 1.5, KA_DEAD = 16, KA_MAX = 90;                 // tỉ lệ + nhân chí mạng TẠM; vùng chết 16 px; kéo tối đa 90 px
   const sk = { cd: [0, 0, 0, 0] }, ka = { i: -1, id: null, bx: 0, by: 0, dx: 1, dy: 0, len: 0, keo: false };
   const skFx = [], skDan = [];                                                      // hiệu ứng đang chạy + đạn Kiếm Khí (chỉ tạo đối tượng lúc tung, không mỗi khung)
   const gay = (k, d, set, c, m) => window.THU && THU.nguoiGayVung ? THU.nguoiGayVung(k, d, set, c, m) : 0;
+  // ---- ĐÒN KHÔNG XUYÊN VẬT (12/12/2026): đạn, lướt, đòn vùng đều bị tường / nhà / đá / tế đàn / NPC chặn; sông và nước KHÔNG chặn (đạn bay qua) ----
+  function diemDung(x1, y1, x2, y2) {                                               // điểm xa nhất đi tới được trên đoạn (x1,y1)-(x2,y2) trước khi chạm vật: [x, y, chamVat]
+    const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.ceil(L / 5));
+    let lx = x1, ly = y1;
+    for (let i = 1; i <= n; i++) {
+      const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+      if (blocked(x, y, true)) return [lx, ly, true];
+      lx = x; ly = y;
+    }
+    return [x2, y2, false];
+  }
+  function chanTia(x1, y1, x2, y2) {                                                // true nếu có vật nằm giữa 2 điểm (bỏ 14 px cuối: thú đứng sát vật vẫn đánh được từ phía trước)
+    const L = Math.hypot(x2 - x1, y2 - y1) - 14;
+    if (L <= 0) return false;
+    const n = Math.ceil(L / 6);
+    for (let i = 1; i <= n; i++) { const t = i / n * L / (L + 14); if (blocked(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, true)) return true; }
+    return false;
+  }
   function skBtns() {                                                               // 4 nút cung góc trên-trái nút Đánh; nút 4 (tuyệt chiêu) to hơn, ra xa hơn
     if (!kiemOn()) return {};
     const cx = W - 98, cy = H - 98, o = {};
-    [[155, 140, 28], [128, 142, 28], [101, 140, 28], [135, 225, 32]].forEach((q, i) => { const r = q[0] * Math.PI / 180; o['sk' + i] = { x: cx + Math.cos(r) * q[1], y: cy - Math.sin(r) * q[1], r: q[2], t: KS_DEF[i].ten }; });
+    [[-102, 55, 32], [-105, -34, 32], [-56, -103, 32], [32, -119, 34]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: KS_DEF[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
   function skHuong() {                                                              // không kéo: mục tiêu trong tầm -> cần -> hướng đang quay (giống đòn Đánh)
@@ -3138,7 +3160,7 @@
       if (S.t >= 0.06 && S.t < 0.24) {
         const v = D.tam / 0.18, px = pl.x, py = pl.y; pl.invuln = true;
         tryMove(S.ax * v * dt, S.ay * v * dt);
-        gay({ t: 'doan', x1: px, y1: py, x2: pl.x, y2: pl.y, w: 26 }, D.dame, S.daTrung, KS_CRIT, KS_CRIT_X);
+        gay({ t: 'doan', x1: px, y1: py, x2: pl.x, y2: pl.y, w: D.r }, D.dame, S.daTrung, KS_CRIT, KS_CRIT_X);
       }
     } else if (S.i === 1) {                                                         // Kiếm Khí: sau 0,12 s bắn lưỡi trăng bay D.tam px, xuyên mọi thú
       if (S.t >= 0.12 && !S.ok) { S.ok = true; skDan.push({ x: pl.x + S.ax * 22, y: pl.y + TK_BODY + S.ay * 10, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set() }); }
@@ -3147,7 +3169,7 @@
       if (!S.ok) { S.ok = true; skFx.push({ i: 2, t: 0 }); }
       while (S.n < 4 && S.t >= 0.08 + S.n * 0.12) { S.n++; gay({ t: 'tron', x: pl.x, y: pl.y - 10, r: D.tam }, D.dame, null, KS_CRIT, KS_CRIT_X); }
     } else if (!S.ok) {                                                             // Thập Tự Trảm: đánh dấu điểm ngắm (kéo xa = đánh xa, tối đa D.tam); nổ sau 0,3 s (xem skUpdate)
-      S.ok = true; skFx.push({ i: 3, t: 0, x: pl.x + S.ax * S.dist, y: pl.y + S.ay * S.dist, hit: false });
+      S.ok = true; const dd = diemDung(pl.x, pl.y, pl.x + S.ax * Math.min(S.dist, D.tam), pl.y + S.ay * Math.min(S.dist, D.tam)); skFx.push({ i: 3, t: 0, x: dd[0], y: dd[1], hit: false });   // điểm đặt bị vật cản chặn thì dừng trước vật
     }
   }
   function skUpdate(dt) {
@@ -3155,13 +3177,15 @@
     for (let j = skFx.length - 1; j >= 0; j--) {
       const f = skFx[j]; f.t += dt;
       if (f.i === 0 && f.t < 0.3) f.L = Math.max(f.L, Math.hypot(pl.x - f.x0, pl.y - f.y0));
-      if (f.i === 3 && !f.hit && f.t >= 0.3) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: 88 }, KS_DEF[3].dame, null, 1, 2); }   // luôn chí mạng x2
+      if (f.i === 3 && !f.hit && f.t >= 0.3) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: KS_DEF[3].r }, KS_DEF[3].dame, null, 1, 2); }   // luôn chí mạng x2
       if (f.t >= (f.i === 0 ? 0.5 : f.i === 1 ? 0.27 : f.i === 2 ? 0.64 : 0.66)) skFx.splice(j, 1);
     }
     for (let j = skDan.length - 1; j >= 0; j--) {
-      const q = skDan[j], px = q.x, py = q.y, st = 420 * dt; q.t += dt; q.x += q.ax * st; q.y += q.ay * st; q.d += st;
-      gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: 22 }, KS_DEF[1].dame, q.daTrung, KS_CRIT, KS_CRIT_X);
-      if (q.d >= KS_DEF[1].tam) { skFx.push({ i: 1, t: 0, x: q.x, y: q.y }); skDan.splice(j, 1); }
+      const q = skDan[j], px = q.x, py = q.y, st = Math.min(KS_DEF[1].v * dt, KS_DEF[1].tam - q.d); q.t += dt;
+      const dd = diemDung(px, py, px + q.ax * st, py + q.ay * st);               // chạm tường / vật thì dừng ngay trước vật, nổ tại đó
+      q.x = dd[0]; q.y = dd[1]; q.d += Math.hypot(q.x - px, q.y - py);
+      gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: KS_DEF[1].r }, KS_DEF[1].dame, q.daTrung, KS_CRIT, KS_CRIT_X);
+      if (dd[2] || q.d >= KS_DEF[1].tam - 0.01) { skFx.push({ i: 1, t: 0, x: q.x, y: q.y }); skDan.splice(j, 1); }
     }
   }
   function skDown(id, i, p, b) { if (!kiemOn() || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; }
@@ -3196,11 +3220,11 @@
     const i = ka.i, D = KS_DEF[i], ang = Math.atan2(ka.dy, ka.dx), col = TIER_COL[kBac() - 1], bx = pl.x, by = pl.y + TK_BODY;
     const z = 1 / (cam.zoom || 1);                                                  // nét vẽ tính theo màn hình (zoom nhỏ thì nét thế giới phải dày lên)
     ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5 * z; ctx.setLineDash([8 * z, 6 * z]);
-    if (i === 0 || i === 1) { ctx.translate(bx, by); ctx.rotate(ang); const w = i === 0 ? 26 : 22; ctx.globalAlpha = 0.3; ctx.fillRect(0, -w, D.tam, w * 2); ctx.globalAlpha = 0.9; ctx.strokeRect(0, -w, D.tam, w * 2); }
+    if (i === 0 || i === 1) { ctx.translate(bx, by); ctx.rotate(ang); const w = D.r; ctx.globalAlpha = 0.3; ctx.fillRect(0, -w, D.tam, w * 2); ctx.globalAlpha = 0.9; ctx.strokeRect(0, -w, D.tam, w * 2); }
     else if (i === 2) { ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(pl.x, pl.y - 10, D.tam, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.9; ctx.stroke(); }
     else {
-      const d = Math.max(40, Math.min(1, ka.len / KA_MAX) * D.tam), tx = pl.x + ka.dx * d, ty = pl.y + ka.dy * d;
-      ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(tx, ty, 88, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.9; ctx.stroke();
+      const d = Math.max(40, Math.min(1, ka.len / KA_MAX) * D.tam), dd = diemDung(pl.x, pl.y, pl.x + ka.dx * d, pl.y + ka.dy * d), tx = dd[0], ty = dd[1];
+      ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.arc(tx, ty, D.r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.9; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
     }
     ctx.restore();
@@ -3210,8 +3234,8 @@
     for (const f of skFx) {
       if (f.i === 0) kVe('dash', Math.floor(f.t / 0.5 * 6), f.x0, f.y0 + TK_BODY, Math.atan2(f.ay, f.ax), Math.max(70, f.L + 24) / KS.dash.fw, 1, 1, 0);
       else if (f.i === 1) kVe('no', Math.floor(f.t / 0.09), f.x, f.y, 0, 100 / KS.no.fh, 1, 1, 0.5);
-      else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, 200 / KS.xoay.fw, 1, 1, 0.5);
-      else kVe('thap', Math.floor(f.t / 0.66 * 6), f.x, f.y - 8, 0, 190 / KS.thap.fw, 1, 1, 0.5);
+      else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, KS_DEF[2].r * 2 / KS.xoay.fw, 1, 1, 0.5);
+      else kVe('thap', Math.floor(f.t / 0.66 * 6), f.x, f.y - 8, 0, KS_DEF[3].r * 2.16 / KS.thap.fw, 1, 1, 0.5);
     }
     for (const q of skDan) kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, Math.atan2(q.ay, q.ax), 90 / KS.bay.fh, 1, 1, 0.5);
   }
@@ -3219,6 +3243,7 @@
 
   function updatePlayer(dt) {
     if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
+    ATK_T = rig && rig.vk && rig.vk.loai === 'kiem' ? KIEM_ATK_T : NV.CFG.danhGiay;       // nhịp đánh theo vũ khí (Kiếm nhanh hơn tay không)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
     pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); khUpdate(dt); tkUpdate(dt); skUpdate(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
@@ -3240,7 +3265,7 @@
       if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * ATK_MOVE * kn * dt, inp.vy * PL_SPEED * ATK_MOVE * kn * dt);   // vừa đánh vừa LƯỚT theo cần (10/12/2026, thay cú lao cố định): hướng đòn khoá lúc bắt đầu, thân đi theo cần; thả cần thì đứng đánh
       if (p < 0.25) { pl.daDanh = false; pl.daVet = false; }
       else if (p >= 0.28 && !pl.daVet) { pl.daVet = true; if (!(rig && rig.vk) || rig.vk.loai === 'kiem') tkSpawn(a === 'atk2'); }   // vệt tay không / vệt Kiếm
-      else if (p >= 0.4 && !pl.daDanh) { pl.daDanh = true; if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
+      else if (p >= 0.4 && !pl.daDanh) { pl.daDanh = true; if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, rig && rig.vk && rig.vk.loai === 'kiem' ? KIEM_TAM : 0); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
@@ -3899,7 +3924,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

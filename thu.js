@@ -806,15 +806,15 @@
     if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
   }
 
-  function nguoiDanh(x, y, ax, ay) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
-    const a = Math.atan2(ay, ax), trung = [], m = HIT_R + 80;
+  function nguoiDanh(x, y, ax, ay, tam) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
+    const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G();   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
     luoiLay(x - m, y - m, x + m, y + m, quanh);
     for (const b of quanh) {
       if (!songDuoc(b)) continue;
       const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
-      if (d > HIT_R + than) continue;
+      if (d > R + than) continue;
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
-      if (d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) trung.push(b);
+      if ((d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
     for (const b of trung) trungDon(b, LOAI[b.id], x, y);
     return trung.length;
@@ -831,13 +831,13 @@
     for (const b of quanh) {
       if (!songDuoc(b) || (daTrung && daTrung.has(b))) continue;
       const than = LOAI[b.id].cao * 0.25;
-      let d;
-      if (tron) d = Math.hypot(b.x - k.x, b.y - k.y) - k.r;
+      let d, sx, sy;                                                                   // (sx, sy): điểm gần thú nhất của đòn, để kiểm vật cản chắn giữa
+      if (tron) { d = Math.hypot(b.x - k.x, b.y - k.y) - k.r; sx = k.x; sy = k.y; }
       else {
         const vx = k.x2 - k.x1, vy = k.y2 - k.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((b.x - k.x1) * vx + (b.y - k.y1) * vy) / L2));
-        d = Math.hypot(b.x - (k.x1 + vx * u), b.y - (k.y1 + vy * u)) - k.w;
+        sx = k.x1 + vx * u; sy = k.y1 + vy * u; d = Math.hypot(b.x - sx, b.y - sy) - k.w;
       }
-      if (d <= than) trung.push(b);
+      if (d <= than && !(G().chanTia && G().chanTia(sx, sy, b.x, b.y))) trung.push(b);   // có vật cản chắn thì không trúng
     }
     const ox = tron ? k.x : k.x1, oy = tron ? k.y : k.y1;
     for (const b of trung) {

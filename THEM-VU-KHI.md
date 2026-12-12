@@ -157,7 +157,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 1 | Điểm neo gắn vũ khí vào tay | **XONG, người dùng duyệt 11/12/2026** (Đứng, Đi, Đánh đã neo; chưa làm: lúc cưỡi thú). Chi tiết (neo, góc, bảng `vu-khi/neo.js`, thứ tự dáng): `NHAT-KY-VU-KHI.md` |
 | 2 | Khiên | **XONG, người dùng duyệt 12/12/2026.** Gắn tay (Đứng / Đi / Đánh / Đỡ / cưỡi), đỡ mọi hướng, hồi 5 s, icon khi giơ + vỡ khi đỡ. Khiên chỉ đỡ, KHÔNG kỹ năng. Nội tại + chỉ số: chờ người dùng đưa chỉ số (dữ liệu nháp `VK_KHIEN` trong `neo.js`, chưa áp). Chi tiết: mục BƯỚC 2 + `NHAT-KY-VU-KHI.md`. |
 | (tay không) | Vệt đánh tay không | **ĐÃ LÀM 12/12/2026, chờ duyệt** (ảnh người dùng gửi `assets/hieu-ung/vet-tay-khong.png`, 4 khung; chỉ hiện khi không cầm vũ khí). Chi tiết `NHAT-KY-VU-KHI.md`. |
-| 3 | Kiếm | **(c) vệt chém đổi màu theo bậc + (e) 4 kỹ năng nút kéo ngắm: ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (số liệu kỹ năng là TẠM). Chưa làm: (b) chuỗi chém 2-3 đòn riêng, (d) quạt 120° tầm 95 px / atkT 0.5 s (Kiếm hiện dùng quạt + nhịp của tay không), (f) nội tại + chỉ số. Chi tiết `NHAT-KY-VU-KHI.md`. |
+| 3 | Kiếm | **(c) vệt chém đổi màu theo bậc + (e) 4 kỹ năng nút kéo ngắm: ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (số liệu kỹ năng là TẠM). **(d) phạm vi + nhịp ĐÃ LÀM 12/12/2026** (quạt 120°, tầm 95 px, nhịp 0,5 s; hồi + tầm 4 kỹ năng đã chốt; đòn không xuyên vật). Bố trí nút theo hình người dùng vẽ. Chưa làm: (b) chuỗi chém 2-3 đòn riêng, (f) nội tại + chỉ số + sát thương / chí mạng thật. Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 4 | Đao | chưa làm |
 | 5 | Rìu | chưa làm |
 | 6 | Búa | chưa làm |
