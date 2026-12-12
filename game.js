@@ -3098,7 +3098,7 @@
     lonC: { src: 'cung-lon.png', n: 6, fw: 244, fh: 140 }, vuC: { src: 'cung-vu.png', n: 6, fw: 231, fh: 174 }, luuC: { src: 'cung-luu.png', n: 6, fw: 262, fh: 230 },
     tenN: { src: 'no-ten.png', n: 6, fw: 269, fh: 164 }, noN: { src: 'no-no.png', n: 6, fw: 277, fh: 184 }, dayN: { src: 'no-day.png', n: 6, fw: 272, fh: 184 },
     tuN: { src: 'no-tu.png', n: 6, fw: 290, fh: 170 }, thanN: { src: 'no-than.png', n: 6, fw: 295, fh: 254 },
-    boomT: { src: 'boom-thuong.png', n: 6, fw: 223, fh: 171 }, boomD: { src: 'boom-doi.png', n: 6, fw: 234, fh: 182 }, boomL: { src: 'boom-loc.png', n: 6, fw: 249, fh: 176 },
+    boomT: { src: 'boom-thuong.png', n: 6, fw: 223, fh: 171 }, boomD: { src: 'boom-doi.png', n: 6, fw: 234, fh: 182 }, boomL: { src: 'boom-loc.png', n: 6, fw: 273, fh: 200 },
     boomH: { src: 'boom-lien.png', n: 6, fw: 251, fh: 181 }, boomN: { src: 'boom-nguyet.png', n: 6, fw: 260, fh: 258 } };
   for (const k in KS) { const S = KS[k]; S.img = new Image(); S.img.src = ASSET + 'hieu-ung/' + S.src; S.cache = {}; }
   function kNhuom(img, hex) {
@@ -3407,7 +3407,7 @@
       const k = q.k, fr = Math.floor(q.t / 0.05) % 3, y = q.y + CH_Y;
       boomVet(q, k === 3 ? 34 * kBoost() : k === -1 ? 13 : 16);
       if (q.xong) continue;
-      if (k === 1 && q.pha === 2) boomVe('boomL', q.t < 0.1 ? 1 : q.t > KM_DEF[1].giay - 0.15 ? 4 : 2 + Math.floor(q.t / 0.08) % 2, q.x, y, BM_LOC_S, 0.95, true, q.t * BM_XOAY, 50);
+      if (k === 1 && q.pha === 2) boomVe('boomL', q.t < 0.1 ? 1 : q.t > KM_DEF[1].giay - 0.15 ? 4 : 2 + Math.floor(q.t / 0.08) % 2, q.x, y, BM_LOC_S, 0.95, true, q.t * 30, 50 * kBoost());
       else if (k === 2) boomVe('boomH', fr === 1 ? 2 : 0, q.x, y, BM_S * 1.1, 1, true, q.t * BM_XOAY, 42);
       else if (k === 3) {
         if (q.t < 0.25) kVe('boomN', 0, pl.x, pl.y + CH_Y, 0, BM_TO_S * 1.4, 1, 0.8, 0.5, true);

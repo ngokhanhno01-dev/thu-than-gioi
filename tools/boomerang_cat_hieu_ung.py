@@ -52,10 +52,6 @@ XOA = {
                     2: [(103,125),(125,125),(228,188),(335,122),(352,140),(345,160),(230,280),(110,160)]},
     'boom-lien': {0: [(175,230),(215,195),(290,127),(305,135),(392,245),(388,265),(370,260),(290,195),(185,245)],
                   2: [(265,170),(395,85),(418,88),(410,115),(345,170),(400,270),(392,280),(365,275)]},
-    'boom-loc': {1: [(182,115),(215,116),(260,145),(305,116),(328,120),(325,140),(265,200),(190,140)],
-                 2: [(175,120),(205,118),(245,145),(295,118),(320,122),(315,145),(248,202),(180,145)],
-                 3: [(170,128),(195,130),(240,155),(285,130),(310,135),(305,155),(242,215),(175,155)],
-                 4: [(183,140),(215,138),(255,165),(300,138),(328,143),(322,165),(255,222),(188,165)]},
 }
 for name, khung in XOA.items():
     path = os.path.join(R, 'assets/hieu-ung', name + '.png'); strip = Image.open(path).convert('RGBA'); fw = strip.width // 6
@@ -65,3 +61,20 @@ for name, khung in XOA.items():
     mask = mask.filter(ImageFilter.MaxFilter(7))
     px = np.array(strip); px[np.array(mask) > 0, 3] = 0
     Image.fromarray(px).save(path, optimize=True)
+
+# LỐC XOÁY (skill 2): dời mỗi khung cho MẮT LỐC nằm đúng giữa khung, rồi KHOÉT LỖ TRÒN bán kính LO px ở giữa để boomerang thật xoay bên trong.
+MAT = {1: (128, 78), 2: (125, 80), 3: (121, 86), 4: (128, 89)}     # mắt lốc đo trên khung gốc (px); khung 0, 5 lấy giữa khung
+LO, DEM = 46, 12
+path = os.path.join(R, 'assets/hieu-ung/boom-loc.png'); strip = Image.open(path).convert('RGBA')
+fw, fh = strip.width // 6, strip.height; W2, H2 = fw + 2 * DEM, fh + 2 * DEM
+out = Image.new('RGBA', (W2 * 6, H2), (0, 0, 0, 0))
+yy, xx = np.mgrid[0:H2, 0:W2]
+ria = np.clip((np.hypot(xx + 0.5 - W2 / 2, yy + 0.5 - H2 / 2) - LO) / 3.0, 0, 1)    # 0 trong lỗ, mép mềm 3 px
+for i in range(6):
+    ex, ey = MAT.get(i, (fw / 2, fh / 2))
+    o = Image.new('RGBA', (W2, H2), (0, 0, 0, 0))
+    o.paste(strip.crop((i * fw, 0, (i + 1) * fw, fh)), (int(round(W2 / 2 - ex)), int(round(H2 / 2 - ey))))
+    px = np.array(o); px[:, :, 3] = (px[:, :, 3] * ria).astype(np.uint8)
+    out.paste(Image.fromarray(px), (i * W2, 0))
+out.save(path, optimize=True)
+print('boom-loc (khoét lỗ) fw=%d fh=%d' % (W2, H2))
