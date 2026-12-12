@@ -101,8 +101,8 @@
     raptor: 'satThu', baoden: 'satThu', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
   };
   const CS_BOSS = { mau: 15, cong: 1.6, thu: 1.3 };   // boss nhân thêm
-  const NGUOI_CONG = 200;          // công người chơi (chưa có cấp người chơi)
-  const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng NGUOI_CONG
+  const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng công người chơi (GAME.pl.cong)
+  const DAT_HE = 0.2;              // đất lửa / độc: mỗi giây đứng trong chịu 20% một đòn thường của con tạo ra nó
   const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
     const L = LOAI[b.id], cap = CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
@@ -114,7 +114,16 @@
     b.toc = he.toc || 1;
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    return Math.max(1, Math.round(dame / DON_CHUAN * NGUOI_CONG * NGUOI_CONG / (NGUOI_CONG + b.thu)));
+    const c = G().pl.cong; return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu)));
+  }
+  function tiLeDon(b) {            // % công của đòn đang ra. Đòn nhiều nhịp (`lien`) chia đều, trừ kỹ năng ghi rõ sát thương mỗi nhịp (`moiNhip`)
+    const L = LOAI[b.id], kn = b.kind === 'kn';
+    if (b.cur && b.cur.laXa) return b.cur.tiLe;
+    const don = kn ? L.kn : donCua(L, b.kind), tl = kn ? (L.kn.tiLe || 0) : 1;
+    return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
+  }
+  function satThuongNguoi(b, tl) {      // sát thương người chơi thực nhận = Công^2 / (Công + Thủ người chơi) x tỉ lệ đòn, +-10%
+    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu) * tl * rnd(0.9, 1.1))) : 0;
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;
@@ -153,7 +162,7 @@
       // 11/12/2026 nâng cấp: đòn thường = HẤT SỪNG 2 NHỊP (nhịp 2 vung ngược, báo ngắn 0,4s, quạt rộng hơn), lá xanh bay theo đường hất. Kỹ năng = LAO 3 LẦN liên tiếp (mỗi lần báo lại, khóa lại hướng người, để vệt lá rơi dọc đường) rồi dừng, sừng sáng, BẮN 3 TIA GIÓ LÁ xòe quạt.
       danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 9, mode: 'quat' },
         lien: [{}, { T: 0.4, r: 1.05, g: 62, pha: { chuan: [2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 11, mode: 'quat' } }] },
-      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', laLa: true, pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cdThat: 18,
+      kn: { ten: 'Húc Sừng Đồng Cỏ', moiNhip: true, h: 'dai', len: 2.0, w: 0.55, dong: 'lao', laLa: true, pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cdThat: 18,
         lien: [{}, { T: 0.5 }, { T: 0.5, len: 2.2 },
           { T: 0.65, len: 2.8, w: 0.4, tia: 3, goc: 32, dong: null, laLa: false, pha: { chuan: [0, 1], ra: [1], ket: [5] }, vfxBay: { s0: 2, k: 2, xoay: true }, vfxK: 0.55, vfxThuong: true, hat: { kieu: 'la', n: 21, mode: 'tia' } }],
         moTa: 'HOANG: lao húc người 3 lần liên tiếp (vệt lá) rồi bắn 3 tia gió lá xòe quạt; mỗi nhịp 80% sát thương + đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true },
@@ -162,7 +171,7 @@
       anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
       // 11/12/2026 nâng cấp: đòn thường = húc xong NẢY LÙI ra sau (bật nhẹ, hở sườn cho người phản công). Kỹ năng = 2 GIAI ĐOẠN: (1) BUFF lông phồng lên 5s (không vùng đỏ, vòm lông sáng) -> (2) XẢ BÔNG: vòng đỏ quanh thân báo 1s rồi bông nổ tung mọi hướng (kn.xa, người chơi phải lùi ra khỏi vòng).
       danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', nay: 0.75, ketGiay: 0.4, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cdThat: 22,      // giai đoạn 1: hỗ trợ, không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
-        xa: { ten: 'Xả Bông Bùng Nổ', cho: 5, h: 'tron', r: 1.6, T: 1.0, laXa: true, vfxTam: true, vfxK: 3.0, vfxThuong: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, hat: { kieu: 'bong', n: 34, mode: 'tron' }, tiLe: 0.4 },   // giai đoạn 2: hết buff (cho giây) thì xả bông, tiLe = % sát thương (dữ liệu, chưa áp)
+        xa: { ten: 'Xả Bông Bùng Nổ', cho: 5, h: 'tron', r: 1.6, T: 1.0, laXa: true, tiLe: 0.4, vfxTam: true, vfxK: 3.0, vfxThuong: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, hat: { kieu: 'bong', n: 34, mode: 'tron' }, tiLe: 0.4 },   // giai đoạn 2: hết buff (cho giây) thì xả bông, tiLe = % sát thương (dữ liệu, chưa áp)
         moTa: 'HOANG: TỰ BUFF - lớp lông đệm quanh thân, chính nó giảm 15% sát thương nhận trong 5s; hết buff thì XẢ BÔNG nổ vòng quanh thân 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI - lớp đệm quanh chủ giảm 15% sát thương nhận trong 5s (và 8% cho chính nó); hết buff xả bông nổ lên kẻ địch quanh thú 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'chu', giamSTThu: 0.08 } } } },
     slime:       { bac: 1, ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, vai: 'Gây suy yếu (DEBUFF tốc độ đánh)', danhPhu: 'Nhảy đập tung tóe kẻ địch gần chủ, đánh phụ tầm gần',
@@ -1010,10 +1019,12 @@
   function kiemTra(b, g) {             // KHOẢNH KHẮC đòn ra: chỉ lúc này mới kiểm vị trí người. Chưa trừ máu người chơi, chưa đẩy lùi
     b.z.fl = VUNG_FLASH_S;
     if (!b.z.on) return;
-    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g);
+    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g, satThuongNguoi(b, tiLeDon(b)));
   }
-  function danhTrung(g) {              // nháy đỏ nhẹ (hoạt ảnh bị thương có sẵn của người chơi); lăn (bất tử) thì hurt() trả false = né
-    if (g.hurt) g.hurt();
+  function danhTrung(g, dm) {          // trừ máu + nháy đỏ + số bay; lăn (bất tử) hoặc đỡ khiên thì hurt() trả false
+    if (!dm || !g.hurt || !g.hurt(dm)) return false;
+    bay(g.pl.x, g.pl.y - 70, '-' + gon(dm), '#ff6a52');
+    return true;
   }
 
   function ketThucDon(b, L, g) {       // hết đòn (hết pha kết): về trạng thái nhìn/đứng/đuổi, hẹn đòn kế
@@ -1032,7 +1043,7 @@
   }
 
   function capNhatDon(b, L, dt, g) {
-    b.q += dt;
+    b.q += dt; nguoiRa = b;
     if (b.st === 'bao') {                                // CHUẨN: lấy đà, đứng tại chỗ, nén xuống (code co giãn lên khung ảnh)
       if (b.dong) { const e = Math.min(1, b.q / b.T), e2 = e * e; b.sx = 1 + 0.10 * e2; b.sy = 1 - 0.16 * e2; }
       const H = HIEU[b.cur.fx];
@@ -1058,7 +1069,7 @@
         if (b.cur.laLa && b.hat && (b.laT -= dt) <= 0) { b.laT = 0.03; phatLa(b); }   // vệt lá rải dọc đường lao
         if (!b.daTrung && b.dlen > 0) {
           const dx = g.pl.x - b.x, dy = g.pl.y - b.y, r = L.cao * THAN_LAO + PL_R;
-          if (dx * dx + dy * dy <= r * r && trongVung(b.z, g.pl.x, g.pl.y)) { b.daTrung = true; danhTrung(g); }   // mỗi đòn trúng 1 lần
+          if (dx * dx + dy * dy <= r * r && trongVung(b.z, g.pl.x, g.pl.y)) { b.daTrung = true; danhTrung(g, satThuongNguoi(b, tiLeDon(b))); }   // mỗi đòn trúng 1 lần
         }
       } else if (b.dong === 'nhay') {
         if (p < NHAY_TY_LE) {
@@ -1110,7 +1121,7 @@
     for (const o of b.bb) {
       if (o.t < 0) continue;
       o.t += dt;
-      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g); }
+      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g, satThuongNguoi(b, LOAI[b.id].kn.tiLe)); }
       if (o.t >= CAY_BAY + CAY_NO) o.t = -1; else n++;
     }
     b.bbN = n;
@@ -1157,14 +1168,14 @@
     if (k === 'vung' && (mau === DOC || mau === NOC || mau === NHAM)) dauDat(x, y, R, life * 0.8, (cho || 0) + 0.4);
     return o;
   }
-  // ---- ĐẤT GÂY SÁT THƯƠNG THEO GIÂY (lửa, dung nham, độc; mọi vùng). Đứng trong thì trúng mỗi DAT_NHIP giây, nhiều vũng chồng nhau KHÔNG cộng dồn. Chưa có máu người chơi nên mới nháy đỏ.
-  const DAT_NHIP = 1, DATS = Array.from({ length: 96 }, () => ({ t: 0, het: 0, x: 0, y: 0, R: 0, on: false }));
-  let datI = 0, datCho = 0;
-  function dauDat(x, y, R, giay, cho) { const o = DATS[datI]; datI = (datI + 1) % DATS.length; o.on = true; o.x = x; o.y = y; o.R = R; o.t = -(cho || 0); o.het = giay; }
+  // ---- ĐẤT GÂY SÁT THƯƠNG THEO GIÂY (lửa, dung nham, độc; mọi vùng). Đứng trong thì trúng mỗi DAT_NHIP giây, nhiều vũng chồng nhau KHÔNG cộng dồn. Mỗi vũng nhớ sát thương của con tạo ra nó.
+  const DAT_NHIP = 1, DATS = Array.from({ length: 96 }, () => ({ t: 0, het: 0, x: 0, y: 0, R: 0, dm: 0, on: false }));
+  let datI = 0, datCho = 0, nguoiRa = null;   // nguoiRa: con đang ra đòn (để đất nó tạo ra biết gây bao nhiêu)
+  function dauDat(x, y, R, giay, cho) { const o = DATS[datI]; datI = (datI + 1) % DATS.length; o.on = true; o.x = x; o.y = y; o.R = R; o.t = -(cho || 0); o.het = giay; o.dm = nguoiRa ? satThuongNguoi(nguoiRa, DAT_HE) : 0; }
   function capNhatDat(dt, g) {
-    let trongDat = false; datCho -= dt;
-    for (let i = 0; i < DATS.length; i++) { const o = DATS[i]; if (!o.on) continue; if ((o.t += dt) >= o.het) { o.on = false; continue; } if (o.t < 0) continue; const dx = g.pl.x - o.x, dy = (g.pl.y - o.y) / 0.72; if (dx * dx + dy * dy <= (o.R + PL_R * 0.5) * (o.R + PL_R * 0.5)) trongDat = true; }
-    if (trongDat && datCho <= 0 && g.hurt && g.hurt()) datCho = DAT_NHIP;
+    let dm = 0; datCho -= dt;
+    for (let i = 0; i < DATS.length; i++) { const o = DATS[i]; if (!o.on) continue; if ((o.t += dt) >= o.het) { o.on = false; continue; } if (o.t < 0) continue; const dx = g.pl.x - o.x, dy = (g.pl.y - o.y) / 0.72; if (dx * dx + dy * dy <= (o.R + PL_R * 0.5) * (o.R + PL_R * 0.5)) dm = Math.max(dm, o.dm); }
+    if (dm && datCho <= 0 && danhTrung(g, dm)) datCho = DAT_NHIP;
   }
   function rung(m, giay) { rungM = Math.max(rungT > 0 ? rungM : 0, m); rungT = Math.max(rungT, giay); }
   function capNhatFx(dt) {

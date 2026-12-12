@@ -1756,6 +1756,38 @@
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, khCd: 0 };   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
+  // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng. Chưa có lên cấp. ----
+  Object.assign(pl, { lv: 1, hp: 1500, hpMax: 1500, cong: 200, thu: 40 });
+  const HOI_SINH_S = 3, HOI_BUC = 0.05;      // chết 3 s thì hồi sinh còn 1 máu; đứng trên bục quảng trường hồi 5% máu tối đa mỗi giây
+  const NHA = { x: pl.x, y: pl.y };          // chỗ vào game + hồi sinh (trên bục quảng trường)
+  function trenBuc(x, y) {                   // đứng trên bục (bãi cát + cầu thang)
+    if (!PLAT || platBlocked(x, y)) return false;
+    const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy;
+    return ((ix - 768) / 665) ** 2 + ((iy - 615) / 372) ** 2 < 1;
+  }
+  function matMau(dm) {                      // trừ máu; hết máu thì chết
+    pl.hp = Math.max(0, pl.hp - dm);
+    if (pl.hp <= 0) { pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); }
+  }
+  function capNhatMau(dt) {
+    if (pl.act === 'death') {
+      if (pl.at < HOI_SINH_S) return;
+      pl.act = null; pl.at = 0; pl.hp = 1; pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
+      if (window.THU && THU.boDuoi) THU.boDuoi();
+      spawnAura(pl.x, pl.y);
+    } else if (pl.hp < pl.hpMax && trenBuc(pl.x, pl.y)) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * HOI_BUC * dt);
+  }
+  function veMauNguoi() {                    // thanh máu góc trên trái
+    const x = 12, y = 12, w = Math.min(220, W * 0.4), h = 16, p = pl.hp / pl.hpMax;
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = p > 0.5 ? '#5fa852' : p > 0.25 ? '#d3a83c' : '#c2463a'; ctx.fillRect(x, y, w * p, h);
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2';
+    ctx.fillText('Lv.' + pl.lv + '   ' + Math.ceil(pl.hp) + ' / ' + pl.hpMax, x + w / 2, y + h / 2 + 1);
+    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
+    ctx.restore();
+  }
+
   // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
   let PLAT = null;
   function platBlocked(x, y) {
@@ -4556,7 +4588,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
-    drawStick(); drawButtons();
+    drawStick(); drawButtons(); veMauNguoi();
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
@@ -4569,11 +4601,11 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: () => { if (pl.act === 'death' || pl.invuln) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: dm => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return true; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); if (window.THU) THU.update(dt);
+    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); if (window.THU) THU.update(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
@@ -4621,7 +4653,7 @@
       }
       // sinh ra giữa bãi cát
       const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (472 - PLAT.oy) * cs];
-      pl.x = sp[0]; pl.y = sp[1]; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30;
+      pl.x = sp[0]; pl.y = sp[1]; NHA.x = pl.x; NHA.y = pl.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30;
       spawnAura(pl.x, pl.y);                                    // hào quang lúc xuất hiện
       for (const [sh, r, x, y, sc, shd, fl] of D) {
         const img = sheets[sh];

@@ -44,3 +44,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Chỉ số NGƯỜI CHƠI (phải tăng cùng nhịp; gợi ý chưa chốt: cấp 1 đánh ~200, cấp 100 vài trăm nghìn, tính cả vũ khí 11 bậc).
 - Xếp từng loài thú vào loại.
 - Cân bằng lại sau khi có chỉ số người chơi (nhất là máu boss x15).
+
+## Nhân vật (chốt 12/12/2026, đã code trong `game.js`, khối "CHỈ SỐ NHÂN VẬT")
+- Cấp 1 tay trắng: Máu 1500, Công 200, Thủ 40. Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
+- Thú đánh trừ máu: Công thú^2 / (Công thú + Thủ) x % đòn, +-10%. Đòn nhiều nhịp chia đều (riêng kỹ năng Nai: 80% mỗi nhịp). Đất lửa / độc: 20% đòn thường mỗi giây.
+- Hết máu: 3 s sau hồi sinh ở bục quảng trường còn 1 máu. Đứng trên bục hồi 5% máu tối đa mỗi giây. Nơi khác không tự hồi.
+- Làm sau: nút BIẾN VỀ (kiểu Liên Minh Huyền Thoại), lên cấp, hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...).
