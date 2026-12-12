@@ -77,4 +77,5 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - KN mỗi thú: 20 x 1,1^(cấp thú - 1), boss x15. Chênh cấp: thú cao cấp hơn +10%/cấp chênh (trần x2); thú thấp cấp hơn -15%/cấp chênh (sàn 10%).
 - Mỗi cấp: Máu +7%, Công +8%, Thủ +7% so với cấp trước (tính từ cấp 1: 1000 / 100 / 40). Lên cấp thì đầy máu.
 - Hiệu ứng: số "+X KN" xanh bay lên mỗi lần hạ thú; lên cấp có vòng vàng lan ra + chữ "LÊN CẤP N!". Thanh Kinh nghiệm ở thanh dưới chạy theo `pl.xp / pl.xpMax`.
+- Người dùng báo (12/12): đây chỉ là bản TẠM; hệ kinh nghiệm thật sẽ làm sau. Đừng đầu tư thêm vào phần này.
 - CHƯA có lưu game: vào lại là về cấp 1. Việc kế: khung bản đồ tròn; cân bằng Rừng Rậm và 5 vùng còn lại.
