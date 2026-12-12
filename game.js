@@ -1769,13 +1769,45 @@
     pl.hp = Math.max(0, pl.hp - dm);
     if (pl.hp <= 0) { pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); }
   }
+  // ---- HIỆU ỨNG HỒI MÁU Ở BỤC (12/12/2026): vòng xanh lan ra dưới chân + dấu "+" xanh bay lên + số "+X" mỗi giây. Chỉ vẽ khi đang hồi. ----
+  const hFx = { a: 0, t: 0, sp: 0, num: 0, ps: [], so: [] };
+  function hoiFx(dt, on) {
+    hFx.a = on ? Math.min(1, hFx.a + dt * 4) : Math.max(0, hFx.a - dt * 3);
+    if (on) {
+      hFx.t += dt; hFx.sp -= dt; hFx.num -= dt;
+      if (hFx.sp <= 0) { hFx.sp = 0.08; hFx.ps.push({ x: pl.x + (Math.random() - 0.5) * 44, y: pl.y - Math.random() * 14, v: 34 + Math.random() * 26, age: 0, life: 0.9 + Math.random() * 0.4, z: 3 + Math.random() * 2 }); }
+      if (hFx.num <= 0) { hFx.num = 1; hFx.so.push({ x: pl.x, y: pl.y - 78, age: 0, txt: '+' + Math.round(pl.hpMax * HOI_BUC) }); }
+    }
+    for (let i = hFx.ps.length - 1; i >= 0; i--) { const q = hFx.ps[i]; q.age += dt; q.y -= q.v * dt; if (q.age >= q.life) hFx.ps.splice(i, 1); }
+    for (let i = hFx.so.length - 1; i >= 0; i--) { const q = hFx.so[i]; q.age += dt; q.y -= 22 * dt; if (q.age >= 1.1) hFx.so.splice(i, 1); }
+  }
+  function veHoiVong() {                       // dưới chân người: vòng xanh nhịp thở + 2 vòng lan ra
+    if (hFx.a <= 0) return;
+    ctx.save(); ctx.translate(pl.x, pl.y + 2);
+    ctx.globalAlpha = hFx.a * 0.28; ctx.fillStyle = '#7bff9a'; ctx.beginPath(); ctx.ellipse(0, 0, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 2; i++) { const u = ((hFx.t * 0.9 + i * 0.5) % 1); ctx.globalAlpha = hFx.a * (1 - u) * 0.75; ctx.strokeStyle = '#a8ffb8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 14 + 30 * u, 5 + 11 * u, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  function veHoiHat() {                        // trên người: dấu + xanh bay lên + số hồi
+    if (!hFx.ps.length && !hFx.so.length) return;
+    ctx.save();
+    for (const q of hFx.ps) { const p = q.age / q.life; ctx.globalAlpha = Math.min(1, p * 6) * (1 - p); ctx.fillStyle = '#8dff9f'; ctx.fillRect(q.x - q.z / 2, q.y - 1, q.z, 2); ctx.fillRect(q.x - 1, q.y - q.z / 2, 2, q.z); }
+    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    for (const q of hFx.so) { ctx.globalAlpha = Math.min(1, (1.1 - q.age) * 2.5); ctx.strokeStyle = 'rgba(10,40,16,0.85)'; ctx.fillStyle = '#8dff9f'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y); }
+    ctx.restore();
+  }
   function capNhatMau(dt) {
     if (pl.act === 'death') {
+      hoiFx(dt, false);
       if (pl.at < HOI_SINH_S) return;
       pl.act = null; pl.at = 0; pl.hp = 1; pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
       if (window.THU && THU.boDuoi) THU.boDuoi();
       spawnAura(pl.x, pl.y);
-    } else if (pl.hp < pl.hpMax && trenBuc(pl.x, pl.y)) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * HOI_BUC * dt);
+    } else {
+      const hoi = pl.hp < pl.hpMax && trenBuc(pl.x, pl.y);
+      if (hoi) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * HOI_BUC * dt);
+      hoiFx(dt, hoi);
+    }
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
@@ -1793,11 +1825,12 @@
     ctx.save(); ctx.lineJoin = 'round';
     const T = window.THU && THU.mucTieu, im = UI['khung-muc-tieu'];
     if (T && im && T.hp > 0) {                       // khung mục tiêu: ảnh thú, máu, tên + cấp
-      const w = Math.min(500, W * 0.5), k = w / UI_MT.w, x = (W - w) / 2, y = 8;
+      const w = Math.min(280, W * 0.3), k = w / UI_MT.w, x = (W - w) / 2, y = 6;
       ctx.save(); ctx.translate(x, y);
-      ctx.fillStyle = '#16120e'; ctx.fillRect(UI_MT.anh[0] * k, UI_MT.anh[1] * k, UI_MT.anh[2] * k, UI_MT.anh[3] * k);
+      ctx.drawImage(im, 0, 0, w, UI_MT.h * k);                  // khung trước (ô trong của khung là màu tối đặc), ảnh thú vẽ đè lên sau
+      ctx.save(); ctx.beginPath(); ctx.rect(UI_MT.anh[0] * k + 2, UI_MT.anh[1] * k + 2, UI_MT.anh[2] * k - 4, UI_MT.anh[3] * k - 4); ctx.clip();
       THU.chanDung(ctx, T, UI_MT.anh[0] * k + 3, UI_MT.anh[1] * k + 3, UI_MT.anh[2] * k - 6, UI_MT.anh[3] * k - 6);
-      ctx.drawImage(im, 0, 0, w, UI_MT.h * k);
+      ctx.restore();
       const L = THU.LOAI[T.id];
       uiThanh(k, UI_MT.mau, Math.max(0, T.hp / T.hpMax), ['#b23a30', '#d9675a'], Math.ceil(T.hp) + ' / ' + T.hpMax);
       uiThanh(k, UI_MT.ten, 0, null, 'Lv.' + T.lv + ' ' + (L ? L.ten : ''));
@@ -1805,7 +1838,8 @@
     }
     const bd = UI['thanh-duoi'];
     if (bd) {                                        // thanh dưới: Cấp, Máu, Kinh nghiệm, 8 ô trống
-      const w = Math.min(430, W * 0.44), k = w / UI_DUOI.w, x = (W - w) / 2, y = H - UI_DUOI.h * k - 6;
+      const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;   // nằm giữa cần trái và nút Lăn, không đè nút
+      const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w, x = Math.max(trai, Math.min((W - w) / 2, phai - w)), y = H - UI_DUOI.h * k - 6;
       ctx.save(); ctx.translate(x, y);
       ctx.drawImage(bd, 0, 0, w, UI_DUOI.h * k);
       uiThanh(k, UI_DUOI.cap, 0, null, String(pl.lv));
@@ -4548,7 +4582,7 @@
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     drawPrints();
-    const dyn = [{ z: pl.y, f: drawPlayerLayer }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
+    const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật

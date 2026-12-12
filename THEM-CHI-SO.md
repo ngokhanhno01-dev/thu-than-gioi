@@ -64,3 +64,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Khung mục tiêu (giữa trên, hiện khi có thú bị khóa): ảnh thú (`THU.chanDung`), máu, "Lv + tên". Thanh dưới (giữa dưới): ô Cấp, thanh Máu, thanh Kinh nghiệm (chưa có `pl.xp`, đang 0%), 8 ô trống.
 - Code: `game.js` khối "HUD KIỂU KHUNG ĐÁ-GỖ-DÂY" (`veMauNguoi`, toạ độ ô ở `UI_MT`, `UI_DUOI`). Thanh máu cũ góc trên trái đã bỏ.
 - Việc kế: khung bản đồ tròn; sau đó lên cấp nhân vật (kinh nghiệm) rồi cân bằng Rừng Rậm.
+- Sửa lần 2 (12/12/2026): khung mục tiêu nhỏ lại (<= 280 px) + sửa lỗi ảnh thú bị khung che (vẽ khung trước, ảnh thú sau); thanh dưới nhỏ lại (<= 300 px), nằm giữa cần trái và nút Lăn; THÊM hiệu ứng hồi máu ở bục (vòng xanh dưới chân, dấu + bay lên, số +X mỗi giây): `game.js` khối "HIỆU ỨNG HỒI MÁU Ở BỤC" (`hoiFx`, `veHoiVong`, `veHoiHat`).
