@@ -79,3 +79,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Hiệu ứng: số "+X KN" xanh bay lên mỗi lần hạ thú; lên cấp có vòng vàng lan ra + chữ "LÊN CẤP N!". Thanh Kinh nghiệm ở thanh dưới chạy theo `pl.xp / pl.xpMax`.
 - Người dùng báo (12/12): đây chỉ là bản TẠM; hệ kinh nghiệm thật sẽ làm sau. Đừng đầu tư thêm vào phần này.
 - CHƯA có lưu game: vào lại là về cấp 1. Việc kế: khung bản đồ tròn; cân bằng Rừng Rậm và 5 vùng còn lại.
+
+## Bản đồ nhỏ tròn (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Góc phải trên, dùng `assets/ui/khung-ban-do.png`. Code: `game.js` khối "BẢN ĐỒ NHỎ" (`dungMini`, `veBanDo`, `tenVung`). Ảnh 1 px/ô dựng 1 lần từ mảng nền `map` (màu theo loại nền ở `MINI_MAU`), hiện bán kính `MINI_R` = 75 ô quanh người.
+- Chấm trắng = người chơi. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. CHƯA có: chấm thú, tế đàn, cổng, phóng to/thu nhỏ, mở bản đồ lớn.

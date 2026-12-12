@@ -1853,7 +1853,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
@@ -1862,6 +1862,47 @@
     const m = Math.max(2, 3 * k), ix = x + m, iy = y + m, iw = w - 2 * m, ih = h - 2 * m;
     if (p > 0) { ctx.fillStyle = mau[0]; ctx.fillRect(ix, iy, iw * p, ih); ctx.fillStyle = mau[1]; ctx.fillRect(ix, iy, iw * p, ih * 0.35); }
     if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
+  }
+  // ---- BẢN ĐỒ NHỎ (12/12/2026): ảnh 1 px / ô dựng 1 lần từ mảng nền `map`, hiện vùng bán kính MINI_R ô quanh người trong khung tròn góc phải trên. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. ----
+  const UI_BD = { w: 337, h: 403, cx: 169.5, cy: 170, r: 106, nhan: [60, 328, 210, 40] };   // lỗ tròn trong suốt của khung (đo từ ảnh) + ô nhãn
+  const MINI_R = 75, MINI_MAU = {
+    0: '#6f9a4e', 1: '#a58459', 2: '#8d8d86', 3: '#3f7fae', 4: '#3f7a3a', 5: '#7a5a3a', 6: '#5b6e4a', 7: '#5a4a35', 8: '#5b5b3a', 9: '#4a6a5a', 10: '#7a4a8a', 11: '#5a9a4a',
+    12: '#d8bc78', 13: '#b0603a', 14: '#8a7a62', 15: '#3fa0b0', 16: '#eef2f6', 17: '#8a929a', 18: '#a8d8ec', 19: '#7a4a3a', 20: '#3a3636', 21: '#e0561e' };
+  let miniCv = null;
+  function dungMini() {
+    miniCv = document.createElement('canvas'); miniCv.width = miniCv.height = COLS;
+    const c2 = miniCv.getContext('2d'), id = c2.createImageData(COLS, COLS), d = id.data, tab = {};
+    for (const k in MINI_MAU) { const h = MINI_MAU[k]; tab[k] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    for (let r = 0; r < COLS; r++) for (let c = 0; c < COLS; c++) { const m = tab[map[r * V + c]] || [90, 90, 90], o = (r * COLS + c) * 4; d[o] = m[0]; d[o + 1] = m[1]; d[o + 2] = m[2]; d[o + 3] = 255; }
+    c2.putImageData(id, 0, 0);
+  }
+  function tenVung(dt) {                               // dt = khoảng cách (ô) từ tâm map
+    if (dt < 54) return 'Quảng Trường';
+    const ten = ['Đồng Cỏ', 'Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'];
+    for (let k = 0; k < 6; k++) if (dt <= RZ(k)) return ten[k];
+    return 'Biển';
+  }
+  function veBanDo() {
+    const fr = UI['khung-ban-do']; if (!fr) return;
+    if (!miniCv) dungMini();
+    const w = Math.min(150, W * 0.2), k = w / UI_BD.w, x = W - w - 8, y = 8;
+    ctx.save(); ctx.translate(x, y);
+    const cx = UI_BD.cx * k, cy = UI_BD.cy * k, r = UI_BD.r * k;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#3f7fae'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);                       // ngoài rìa thế giới = biển
+    const tx = pl.x / TILE, ty = pl.y / TILE;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(miniCv, tx - MINI_R, ty - MINI_R, 2 * MINI_R, 2 * MINI_R, cx - r, cy - r, 2 * r, 2 * r);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);              // phủ tối nhẹ cho khung dễ nhìn
+    ctx.restore();
+    ctx.drawImage(fr, 0, 0, w, UI_BD.h * k);
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(3, 4 * k * 2), 0, Math.PI * 2);                  // chấm người chơi
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#2a1a0a'; ctx.stroke();
+    const dt = Math.hypot(tx - COLS / 2, ty - COLS / 2), tg = tenVung(dt) + ' (' + Math.round(tx - COLS / 2) + ', ' + Math.round(ty - COLS / 2) + ')';
+    const nh = UI_BD.nhan, nw = nh[2] * k; let fs = Math.max(8, Math.round(nh[3] * k * 0.6)); ctx.font = 'bold ' + fs + 'px sans-serif';
+    while (fs > 7 && ctx.measureText(tg).width > nw - 4) { fs--; ctx.font = 'bold ' + fs + 'px sans-serif'; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(tg, (nh[0] + nh[2] / 2) * k, (nh[1] + nh[3] / 2) * k);
+    ctx.restore();
   }
   function veMauNguoi() {
     ctx.save(); ctx.lineJoin = 'round';
@@ -1878,6 +1919,7 @@
       uiThanh(k, UI_MT.ten, 0, null, 'Lv.' + T.lv + ' ' + (L ? L.ten : ''));
       ctx.restore();
     }
+    veBanDo();
     const bd = UI['thanh-duoi'];
     if (bd) {                                        // thanh dưới: Cấp, Máu, Kinh nghiệm, 8 ô trống
       const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;   // nằm giữa cần trái và nút Lăn, không đè nút
