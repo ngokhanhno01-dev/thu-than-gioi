@@ -213,3 +213,8 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 
 ## VÒNG TẦM ĐÁNH (người dùng yêu cầu 12/12/2026, áp MỌI vũ khí kể cả tay không)
 Vòng tròn nét đứt mờ quanh chân nhân vật, bán kính = tầm đòn thường (`tamDanhVk()` trong `game.js`: tay không 70, Kiếm 95, Đao 90, Rìu 100, Búa 115 = tâm 60 + r 55, Thương 160, Cung 300, Nỏ 350, Boomerang 300), màu theo bậc vũ khí. Nút `Tầm` (hàng nút thử trên cùng, bên trái nút Khiên) bật / tắt; mặc định BẬT. Ẩn khi cưỡi thú / chết. Chờ duyệt: nếu vòng Cung (r 380) quá to thì cho đổi.
+
+## 🛠️ CÔNG CỤ (12/12/2026)
+- Người dùng chốt: công cụ tách khỏi vũ khí, 11 bậc như vũ khí.
+- Cúp (`cuoc`): ĐÃ GẮN VÀO TAY, chờ duyệt. Gốc `assets/vu-khi-goc/cuoc.png`, cắt bằng `tools/vk_cat_anh.py`. Thử bằng nút Vũ khí + Bậc. Đánh tạm như tay không; CHƯA có khai thác (chưa có mỏ đá / quặng), không có kỹ năng.
+- Chưa có ảnh: Liềm, Rìu đốn củi.

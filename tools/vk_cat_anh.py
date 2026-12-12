@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-LOAI = ['khien', 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang']
+LOAI = ['khien', 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang', 'cuoc']
 BAC = ['go', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'lucbao', 'hacdiem', 'dungnham', 'hukhong']
 GOC = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi-goc')
 RA = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi')
@@ -18,6 +18,7 @@ RA = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi')
 # dai = chiều cao khung khi vẽ lên nhân vật (hạt nhân vật). Ảnh đứng thẳng: hướng cán = đầu vũ khí chĩa LÊN.
 # None = chưa đo (làm ở bước của loại đó).
 CAM = {
+    'cuoc': {'cam': [0.5, 0.8], 'dai': 22},      # Cúp (công cụ): tay nắm chỗ quấn cuối cán
     'boomerang': {'cam': [0.38, 0.66], 'dai': 18},   # Boomerang (12/12/2026): tay nắm chỗ quấn giữa thân
     'khien': {'cam': [0.5, 0.5], 'dai': 20},    # khiên: tâm mặt khiên tại bàn tay; code vẽ lại theo cỡ thật từng bậc (nhanvat.js veKhien)
     'kiem': {'cam': [0.5, 0.817], 'dai': 22},   # giữa chuôi (dưới chắn tay, trên núm)

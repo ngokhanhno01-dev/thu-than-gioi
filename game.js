@@ -2939,7 +2939,7 @@
   }
 
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
-  const VK_TEN = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boom' };
+  const VK_TEN = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boom', cuoc: 'Cúp' };
   function dsVuKhi() { const t = window.VU_KHI_ANH || {}; return [null].concat(Object.keys(t).filter(k => k !== 'khien' && t[k].cam)); }   // tay không + các vũ khí đã đo điểm cầm (loại mới đo xong tự vào vòng)
   function doiVuKhi() {
     if (!rig) return;
