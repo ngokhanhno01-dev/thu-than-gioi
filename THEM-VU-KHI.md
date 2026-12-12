@@ -137,8 +137,8 @@ Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 380 px, tên bay 650 px/s,
 Tầm xa. Không có vệt chém: thay bằng **quỹ đạo mũi tên** (`vfxBay`-kiểu đạn bay thật). (a) cầm cung tay phụ, tay chính kéo dây (tư thế riêng, xin ảnh mẫu), (b) giương - thả, (c) vệt mũi tên + vệt nổ chạm (chờ ảnh), (d) tầm bắn, tốc độ bay, nhịp giương, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số. Nhớ: cần mũi tên (hỏi có tiêu hao không).
 
 ### BƯỚC 9 - Nỏ (7)
-**ĐỀ XUẤT 12/12/2026 (Claude, CHỜ NGƯỜI DÙNG DUYỆT, chưa làm gì trong code). Người dùng chốt: tầm Nỏ GIỮ 450, không giảm như Cung.** Nỏ = bắn CHẬM, công CAO, chí mạng TRUNG, hai tay (không khiên / Đỡ); nội tại PHÁ GIÁP (thú trúng tên nhận thêm 20% sát thương trong 3 s). Đòn thường: tên ngắn 1000 px/s, trúng 1 con, 1,30 s, 24 sát thương. Kỹ năng (số TẠM): 1 Tên Nổ (nổ r 70, 30 sát thương, hồi 6 s) | 2 Tên Ghim (20 sát thương, ghim chân 2 s, hồi 9 s) | 3 Bẫy Chông (đặt tối đa 200 px, tồn tại 10 s, r 60, 25 sát thương, hồi 10 s) | 4 Nỏ Thần (đặt trụ nỏ 6 s, mỗi 0,5 s bắn thú gần nhất trong 450, 14 sát thương, hồi 25 s). Ảnh: `PROMPT_HIEU_UNG_NO.md`.
-Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 450 px, bay 1000 px/s, trúng 1 con, atkT 1.30 s, bắn 30%.
+**ĐỀ XUẤT 12/12/2026 (Claude, CHỜ NGƯỜI DÙNG DUYỆT, chưa làm gì trong code). Người dùng chốt 12/12/2026: tầm Nỏ = 350.** Nỏ = bắn CHẬM, công CAO, chí mạng TRUNG, hai tay (không khiên / Đỡ); nội tại PHÁ GIÁP (thú trúng tên nhận thêm 20% sát thương trong 3 s). Đòn thường: tên ngắn 1000 px/s, trúng 1 con, 1,30 s, 24 sát thương. Kỹ năng (số TẠM): 1 Tên Nổ (nổ r 70, 30 sát thương, hồi 6 s) | 2 Tên Ghim (20 sát thương, ghim chân 2 s, hồi 9 s) | 3 Bẫy Chông (đặt tối đa 200 px, tồn tại 10 s, r 60, 25 sát thương, hồi 10 s) | 4 Nỏ Thần (đặt trụ nỏ 6 s, mỗi 0,5 s bắn thú gần nhất trong 350, 14 sát thương, hồi 25 s). Ảnh: `PROMPT_HIEU_UNG_NO.md`.
+Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 350 px (chốt 12/12), bay 1000 px/s, trúng 1 con, atkT 1.30 s, bắn 30%.
 Tầm xa, bắn thẳng mạnh, nạp chậm. Khác Cung: nạp đạn, tia bắn thẳng, không giương tay. (a)-(f) như khuôn trên.
 
 ### BƯỚC 10 - Boomerang (8)
@@ -160,7 +160,7 @@ Mốc đo trong code hiện tại: người cao ~55-60 px thế giới; tay khô
 | Búa | gần, chậm | vòng tròn đập: tâm cách người 60 px, bán kính 55 px | ~115 px | 1.10 s | 60% |
 | Thương | trung, trung | dải thẳng hẹp, rộng 36 px | 160 px | 0.80 s | 50% |
 | Cung | xa, nhanh | mũi tên, trúng 1 con | 260 px (giảm từ 380, người dùng 12/12), bay 650 px/s | 0.45 s | 50% (thả dây) |
-| Nỏ | xa, chậm | tên nỏ bay thẳng, trúng 1 con | 450 px, bay 1000 px/s | 1.30 s | 30% (nạp sau khi bắn) |
+| Nỏ | xa, chậm | tên nỏ bay thẳng, trúng 1 con | 350 px (chốt 12/12), bay 1000 px/s | 1.30 s | 30% (nạp sau khi bắn) |
 | Boomerang | xa, trung | bay đi rồi về, rộng 40 px, mỗi chiều trúng mỗi con 1 lần | 300 px, đi 0.45 s + về 0.45 s | 0.80 s, nhưng chưa về thì chưa ném lại (thực tế ~1 s) | 40% |
 | Khiên | đỡ 1 đòn | che quạt 120° phía trước khi giơ | - | chặn trọn 1 đòn rồi hồi 5 s (trong lúc hồi vẫn giơ được nhưng chỉ giảm sát thương như Đỡ hiện có) | - |
 
@@ -200,4 +200,4 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 10 | Boomerang | chưa làm |
 
 ## VÒNG TẦM ĐÁNH (người dùng yêu cầu 12/12/2026, áp MỌI vũ khí kể cả tay không)
-Vòng tròn nét đứt mờ quanh chân nhân vật, bán kính = tầm đòn thường (`tamDanhVk()` trong `game.js`: tay không 70, Kiếm 95, Đao 90, Rìu 100, Búa 115 = tâm 60 + r 55, Thương 160, Cung 260, Nỏ 450, Boomerang 300), màu theo bậc vũ khí. Nút `Tầm` (hàng nút thử trên cùng, bên trái nút Khiên) bật / tắt; mặc định BẬT. Ẩn khi cưỡi thú / chết. Chờ duyệt: nếu vòng Cung (r 380) quá to thì cho đổi.
+Vòng tròn nét đứt mờ quanh chân nhân vật, bán kính = tầm đòn thường (`tamDanhVk()` trong `game.js`: tay không 70, Kiếm 95, Đao 90, Rìu 100, Búa 115 = tâm 60 + r 55, Thương 160, Cung 260, Nỏ 350, Boomerang 300), màu theo bậc vũ khí. Nút `Tầm` (hàng nút thử trên cùng, bên trái nút Khiên) bật / tắt; mặc định BẬT. Ẩn khi cưỡi thú / chết. Chờ duyệt: nếu vòng Cung (r 380) quá to thì cho đổi.
