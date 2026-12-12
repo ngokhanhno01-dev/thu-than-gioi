@@ -146,6 +146,7 @@ Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 300 px, đi 0.45 s + về 
 Ném ra và **bay quay lại**: đòn trúng 2 lần (đi và về). (a) cầm một tay, (b) tư thế ném + đón, (c) vệt xoay (chờ ảnh), (d) tầm ném, đường bay cong, thời gian về; chưa đón lại được thì không ném tiếp, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
 
 ---
+**ĐỀ XUẤT 12/12/2026 16:00 (Claude, CHỜ NGƯỜI DÙNG DUYỆT, chưa làm trong code; số TẠM):** Boomerang = tốc đánh TRUNG, công TRUNG, chí mạng TRUNG, tầm TRUNG-XA 300; cầm một tay (khiên được). Nội tại ĐÀ XOAY: đòn lượt VỀ mạnh hơn 30%. Đòn thường: bay đường cong, đi 0.45 s + về 0.45 s, 10 sát thương mỗi lượt, chưa về chưa ném. Kỹ năng (nút kéo ngắm): 1 Song Nguyệt (2 lưỡi cong hai bên, gặp nhau ở cuối rồi về; 14 mỗi lần trúng; chỗ giao nhau thêm 20; hồi 6 s) | 2 Lốc Xoáy (bay tới điểm ngắm, xoay tại chỗ 1.5 s, r 70, hút thú vào tâm, 6 x 6 sát thương, hồi 10 s) | 3 Liên Hoàn (nảy qua tối đa 5 thú cách nhau <= 150 px rồi về; 22 sát thương; hồi 9 s) | 4 Nhật Nguyệt Luân (tuyệt chiêu: boomerang khổng lồ xoáy 2 vòng quanh người, bán kính mở từ 60 tới 180, mỗi vòng trúng 1 lần 35 sát thương, kết thúc nổ đẩy lùi; hồi 22 s). Ảnh: `PROMPT_HIEU_UNG_BOOMERANG.md`.
 
 ## 🎯 PHẠM VI + NHỊP ĐÁNH (người dùng DUYỆT 11/12/2026; chỉ số thật làm sau)
 Mốc đo trong code hiện tại: người cao ~55-60 px thế giới; tay không = `danhGiay 0.6` s (nhanvat.js) + quạt `HIT_R 70` px, nửa góc `NGUOI_NUA_GOC` 60° (= quạt 120°) ở thu.js; đòn chạm lúc 40% thời gian đòn (game.js). Lăn đi 250 px.
