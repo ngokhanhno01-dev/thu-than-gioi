@@ -42,3 +42,5 @@
 **12/12/2026 - THU NHỎ + XẾP LẠI NÚT (chờ duyệt; chưa test trên máy người dùng).** Người dùng báo nút quá to. Thu ~0,72 lần, sửa `btnLayout` / `skBtns` trong `game.js`: Đánh r 38 tại (W-66, H-66); 4 kỹ năng r 22 (nút 4 r 25) lệch tâm Đánh (-82,+24) (-76,-24) (-46,-66) (+4,-82); Đỡ r 27 tại (W-36, H-214); Lăn r 27 tại (W-206, H-38); 9 nút thử r 17, 1 hàng trên cùng cách nhau 40 px (chữ tối thiểu 8 px, vùng chạm thừa 3 px cho nút nhỏ). Muốn chỉnh tiếp: đổi số trong 2 hàm đó.
 
 **12/12/2026 - NÚT THỬ ĐỔI BẬC (chờ duyệt).** Thêm nút `Bậc N` (hàng nút thử trên cùng, bên trái nút vũ khí, `btnLayout` key `bac`, hàm `doiBac`): mỗi lần bấm tăng bậc vũ khí đang mang 1 -> 11 rồi về 1 (màu vệt chém + kỹ năng Kiếm đổi theo bậc). Đổi loại vũ khí (nút vũ khí) giờ GIỮ bậc đang thử. Không cầm vũ khí thì nút không làm gì.
+
+**12/12/2026 - NÚT THỬ ĐỔI BẬC KHIÊN (chờ duyệt).** Nút `Khiên N` (hàng nút thử trên cùng, bên trái nút Bậc, key `khien`, hàm `doiBacKhien`): bấm tăng bậc khiên 1 -> 11 rồi về 1. Khiên đang có sẵn (tạm `setKhien(1)` lúc vào game).
