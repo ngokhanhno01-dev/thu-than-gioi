@@ -3271,19 +3271,23 @@
     else kVe('luuC', Math.min(1, Math.floor(f.t / 0.15)), bx + Math.cos(a) * 8, by + Math.sin(a) * 8, a, LT_S, fl, 0.95, 0.3, true);             // Lưu Tinh: gom ánh sáng
   }
   // ===== VÒNG TẦM ĐÁNH quanh nhân vật (12/12/2026, mọi vũ khí kể cả tay không; nút "Tầm" bật / tắt) =====
-  let vongTam = true;
+  let vongTam = true, vtA = 0, vtT = 0;                            // vtA: độ hiện 0..1 (mờ dần khi đứng yên), vtT: mốc giờ khung trước
   const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? 450 : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
   function drawVongTam() {
-    if (!vongTam || pl.mount || pl.act === 'death') return;
+    const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - vtT)); vtT = now;
+    if (!vongTam || pl.mount || pl.act === 'death') { vtA = 0; return; }
+    const dong = pl.moving || pl.act === 'roll' || /^atk/.test(pl.act || '');   // đứng yên thì ẩn vòng; đi / lăn / đánh thì hiện
+    vtA = Math.max(0, Math.min(1, vtA + (dong ? dt / 0.1 : -dt / 0.25)));
+    if (vtA <= 0) return;
     const r = tamDanhVk(), z = 1 / (cam.zoom || 1);
     ctx.save(); ctx.beginPath(); ctx.arc(pl.x, pl.y, r, 0, Math.PI * 2);
     ctx.setLineDash([6 * z, 7 * z]);
     if (window.THU && THU.coThuTrongTam && THU.coThuTrongTam(pl.x, pl.y, r)) {                    // có thú trong tầm: vòng sáng ĐỎ (quầng rộng rất mờ + nét đỏ)
-      ctx.globalAlpha = 0.22; ctx.strokeStyle = '#ff3b28'; ctx.lineWidth = 4 * z; ctx.stroke();
-      ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff5542'; ctx.lineWidth = 1.3 * z; ctx.stroke();
+      ctx.globalAlpha = 0.22 * vtA; ctx.strokeStyle = '#ff3b28'; ctx.lineWidth = 4 * z; ctx.stroke();
+      ctx.globalAlpha = 0.9 * vtA; ctx.strokeStyle = '#ff5542'; ctx.lineWidth = 1.3 * z; ctx.stroke();
     } else {
-      ctx.globalAlpha = 0.4; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 2.4 * z; ctx.stroke();    // viền tối rất nhẹ để còn thấy trên nền sáng
-      ctx.globalAlpha = 0.75; ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 1.2 * z; ctx.stroke();     // nét kem mảnh, không tô nền: chỉ báo tầm, không che cảnh
+      ctx.globalAlpha = 0.4 * vtA; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 2.4 * z; ctx.stroke();    // viền tối rất nhẹ để còn thấy trên nền sáng
+      ctx.globalAlpha = 0.75 * vtA; ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 1.2 * z; ctx.stroke();     // nét kem mảnh, không tô nền: chỉ báo tầm, không che cảnh
     }
     ctx.restore();
   }
