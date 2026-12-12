@@ -184,7 +184,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 - Bước 1: cách trang bị / đổi vũ khí (nút nào, ô đồ nào); vũ khí hai tay hay một tay; có cầm khiên cùng không.
 - Từng loại: ảnh vệt chém, ảnh kỹ năng, nội tại, chỉ số.
 
-**PHẦN VŨ KHÍ THƯỜNG ĐÃ XONG (người dùng xác nhận 12/12/2026).** Các mục "chưa làm" (nội tại, chỉ số thật, icon nút riêng, dáng đánh riêng) để khi người dùng yêu cầu.
+**✅ VŨ KHÍ ĐÃ LÀM XONG, gồm cả 2 bộ sự kiện Giáng Sinh + Tết (người dùng xác nhận 12/12/2026).** Các mục "chưa làm" (nội tại, chỉ số thật, icon nút riêng, dáng đánh riêng) để khi người dùng yêu cầu.
 
 ## 📍 BẢNG TRẠNG THÁI
 | Bước | Nội dung | Trạng thái |
@@ -201,13 +201,14 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 8 | Cung | **XONG (người dùng xác nhận 12/12/2026).** Ghi chú cũ: **ĐÃ LÀM 12/12/2026, đã xong** (chưa test điện thoại thật): gắn tay (điểm cầm `[0.52, 0.48]`, dài 21 hạt, nghiêng `VK_GOC_LOAI.cung` = -49), dùng dáng đánh hiện tại, đòn thường = mũi tên bay thật (650 px/s, tầm 300 (người dùng chốt), nhịp 0,45 s, thả dây 50%, trúng con đầu thì dừng, chặn bởi vật cản), 4 kỹ năng nút kéo ngắm (Liên Xạ, Lộn Tiễn kèm LÀM CHẬM 50% 2 s, Vũ Tiễn, Lưu Tinh Tiễn), KHÔNG khiên / KHÔNG nút Đỡ. Số liệu sát thương / hồi / tầm là TẠM. Chưa làm: (b) dáng giương cung riêng, (f) nội tại làm chậm + chỉ số thật, icon nút kỹ năng Cung (đang dùng icon tạm của Kiếm), bảng chỉ số. Chi tiết `NHAT-KY-VU-KHI.md`. **Sửa chiều 12/12:** cung nghiêng -49 độ, dài 21, vẽ sau thân và tay; vòng tầm vẽ trên mọi vật, nét rõ hơn (xem `NHAT-KY-VU-KHI.md`). |
 | 9 | Nỏ | **XONG (người dùng xác nhận 12/12/2026).** Ghi chú cũ: **ĐÃ LÀM 12/12/2026, đã xong** (chạy thử Playwright, chưa test điện thoại thật): gắn tay (điểm cầm `[0.5, 0.66]`, dài 21 hạt, cúi xéo theo tay `VK_GOC_LOAI.no`), hai tay (không khiên / Đỡ), tên bay 1000 px/s tầm 350 nhịp 1,3 s 24 sát thương, PHÁ GIÁP +20% 3 s, 4 kỹ năng (Tên Nổ, Tên Đẩy Lùi, Tụ Lực giữ tối đa 1,2 s, Nỏ Thần tự xoay về địch). Ảnh cắt bằng `tools/no_cat_hieu_ung.py`. Số liệu là TẠM. Chưa làm: dáng bắn riêng (3 dáng Đánh chưa chấm neo thì nỏ vẫn ẩn như vũ khí khác), icon nút riêng (đang dùng icon tạm), "bỏ qua phòng thủ" (thú chưa có chỉ số thủ). Đang ra đòn thì thú không bị đẩy lùi. |
 | 10 | Boomerang | **XONG (người dùng xác nhận 12/12/2026).** Ghi chú cũ: **ĐÃ LÀM 12/12/2026, đã xong**: cầm một tay (khiên được), ném đi 0,45 s + về 0,45 s, chưa về chưa ném, lượt về +30%, vệt sáng kéo dài màu theo bậc (người dùng yêu cầu), 4 kỹ năng nút kéo ngắm (Song Nguyệt, Lốc Xoáy, Liên Hoàn, Nhật Nguyệt Luân). Số liệu là TẠM. Chưa làm: dáng ném / đón riêng, chí mạng + chỉ số thật, icon nút riêng. Chi tiết `NHAT-KY-VU-KHI.md`. |
-| SK | Vũ khí sự kiện: Giáng Sinh (bậc 12: Kiếm, Búa, Cung, Khiên) + Tết (bậc 13: Búa, Thương, Cung, Khiên) + hiệu ứng | **ĐÃ LÀM 12/12/2026, chờ duyệt trong game.** Xem mục SỰ KIỆN. |
+| SK | Vũ khí sự kiện: Giáng Sinh (bậc 12: Kiếm, Búa, Cung, Khiên) + Tết (bậc 13: Búa, Thương, Cung, Khiên) + hiệu ứng | **XONG (người dùng xác nhận 12/12/2026).** Xem mục SỰ KIỆN. |
 
 ## 🎄 SỰ KIỆN (12/12/2026)
 - Ảnh gốc `assets/vu-khi-goc/su-kien-noel.png`, `su-kien-tet.png`; cắt bằng `python3 tools/vk_su_kien.py` (điểm cầm, cỡ, đầu dây cung khai trong tool) => `assets/vu-khi/<loai>-12|13.png` + `su-kien.js`.
 - Bậc 12 = Giáng Sinh, 13 = Tết. Thử: nút "Vũ khí" đổi loại, nút "Bậc" / "Khiên" chạy tới 12, 13.
 - Hiệu ứng `sukien.js` (40 hạt cố định): Noel = bông tuyết, tinh thể băng, hộp quà; Tết = mai vàng, pháo, lì xì, tia pháo. Bám theo vệt / đạn / kỹ năng, nổ khi khiên đỡ, lấp lánh nhẹ quanh người.
 - Vệt nhuộm: Noel xanh băng, Tết vàng cam. Chỉ số / độ to kỹ năng tính như bậc 11.
+- Cỡ vẽ (đã chỉnh theo người dùng): vũ khí x1,3, khiên x1,15, riêng khiên sự kiện nhỏ lại 20%. Cung giữ vẽ sau thân (người dùng chốt: tay cầm là tay sau).
 - Chưa làm: cách nhận đồ sự kiện, chỉ số riêng, icon nút riêng.
 
 ## VÒNG TẦM ĐÁNH (người dùng yêu cầu 12/12/2026, áp MỌI vũ khí kể cả tay không)
