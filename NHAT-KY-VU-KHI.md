@@ -128,3 +128,4 @@
 - Điểm cầm `[0.38, 0.66]`, dài 18 hạt. Ảnh cắt bằng `tools/boomerang_cat_hieu_ung.py` -> `assets/hieu-ung/boom-*.png`.
 - Vệt sáng: ghi 18 vị trí cũ của mỗi lưỡi, vẽ 2 lớp (màu bậc + lõi trắng), ngắn dần sau khi về tay. Nhật Nguyệt Luân vệt to hơn.
 - Liên Hoàn: lượt về không gây sát thương. Lốc Xoáy: không hút boss. Nổ cuối Nhật Nguyệt Luân chỉ đẩy lùi.
+- Lần 2 (người dùng yêu cầu): boomerang đang bay dùng HÌNH THẬT theo bậc, vẽ đè lên boomerang trắng trong VFX (`boomVe`, `boomHinh`, bảng `BM_CHO` trong `game.js`).
