@@ -50,12 +50,11 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 ## Chưa làm / còn lại
 - Nút BIẾN VỀ (kiểu Liên Minh Huyền Thoại).
-- Lên cấp nhân vật (hiện đứng ở cấp 1).
 - Chỉ số đặc biệt + hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...), chí mạng.
 - Duyệt / cân bằng 5 vùng còn lại và boss (cần lên cấp nhân vật trước: công 200 không đánh nổi vùng cao).
 
 ## Nhân vật (chốt 12/12/2026, đã code trong `game.js`, khối "CHỈ SỐ NHÂN VẬT")
-- Cấp 1 tay trắng: Máu 1000, Công 100, Thủ 40 (hạ từ 1500/200/40 ngày 12/12 vì quá mạnh). Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
+- Cấp 1 tay trắng: Máu 1000, Công 100, Thủ 40 (hạ từ 1500/200/40 ngày 12/12 vì quá mạnh). Mỗi cấp: Máu +7%, Công +8%, Thủ +7% (đã code lên cấp, xem mục Kinh nghiệm bên dưới).
 - Thú đánh trừ máu: Công thú^2 / (Công thú + Thủ) x % đòn, +-10%. Đòn nhiều nhịp chia đều (riêng kỹ năng Nai: 80% mỗi nhịp). Đất lửa / độc: 20% đòn thường mỗi giây.
 - Hết máu: 3 s sau hồi sinh ở bục quảng trường còn 1 máu. Đứng trên bục hồi 5% máu tối đa mỗi giây. Nơi khác không tự hồi.
 
@@ -71,3 +70,11 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Cấp 1 mới: Máu 1000, Công 100, Thủ 40.
 - Chênh = cấp thú - cấp người (`thu.js`, `heChenhCapDanh` / `heChenhCapNhan`): người gây sát thương x0,8^chênh (sàn 2%); thú thấp cấp hơn thì +5%/cấp (trần x1,5). Người nhận sát thương x1,15^chênh (trần x4); thú thấp cấp hơn thì -10%/cấp (sàn x0,3).
 - Hệ số vũ khí (`dame`) giữ nguyên; chỉ giảm sức mạnh gốc + phạt chênh cấp. Cần lên cấp nhân vật để vượt phạt.
+
+## Kinh nghiệm + lên cấp nhân vật (12/12/2026, chờ người dùng duyệt trong game)
+- Code: `game.js` khối "CHỈ SỐ NHÂN VẬT" (`nhanKinhNghiem`, `datChiSoTheoCap`, `knFx`), gọi từ `thu.js` hàm `chet()` khi người chơi hạ thú.
+- KN cần lên từ cấp L: 100 x 1,15^(L-1). Cấp tối đa 100.
+- KN mỗi thú: 20 x 1,1^(cấp thú - 1), boss x15. Chênh cấp: thú cao cấp hơn +10%/cấp chênh (trần x2); thú thấp cấp hơn -15%/cấp chênh (sàn 10%).
+- Mỗi cấp: Máu +7%, Công +8%, Thủ +7% so với cấp trước (tính từ cấp 1: 1000 / 100 / 40). Lên cấp thì đầy máu.
+- Hiệu ứng: số "+X KN" xanh bay lên mỗi lần hạ thú; lên cấp có vòng vàng lan ra + chữ "LÊN CẤP N!". Thanh Kinh nghiệm ở thanh dưới chạy theo `pl.xp / pl.xpMax`.
+- CHƯA có lưu game: vào lại là về cấp 1. Việc kế: khung bản đồ tròn; cân bằng Rừng Rậm và 5 vùng còn lại.

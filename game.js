@@ -1756,8 +1756,50 @@
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
     rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, khCd: 0 };   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
-  // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng. Chưa có lên cấp. ----
-  Object.assign(pl, { lv: 1, hp: 1000, hpMax: 1000, cong: 100, thu: 40 });   // 12/12/2026 hạ từ 1500 / 200 (quá mạnh: tay không hạ được thú cấp 15)
+  // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng, lên cấp bằng kinh nghiệm hạ thú. ----
+  // Cấp 1: Máu 1000, Công 100, Thủ 40 (12/12/2026 hạ từ 1500/200: quá mạnh). Mỗi cấp +7% máu, +8% công, +7% thủ. Tối đa cấp LV_MAX. Chưa có lưu game: vào lại là về cấp 1.
+  const LV_MAX = 100;
+  const xpCan = lv => Math.round(100 * Math.pow(1.15, lv - 1));        // kinh nghiệm cần để lên từ cấp lv lên lv+1
+  function datChiSoTheoCap() {
+    pl.hpMax = Math.round(1000 * Math.pow(1.07, pl.lv - 1)); pl.cong = Math.round(100 * Math.pow(1.08, pl.lv - 1)); pl.thu = Math.round(40 * Math.pow(1.07, pl.lv - 1)); pl.xpMax = xpCan(pl.lv);
+  }
+  Object.assign(pl, { lv: 1, hp: 1000, xp: 0 }); datChiSoTheoCap();
+  const knFx = { t: 0, ring: 0, so: [] };                                // hiệu ứng: số +KN bay lên, vòng vàng + chữ LÊN CẤP
+  function nhanKinhNghiem(b) {                                           // gọi từ thu.js khi người chơi hạ một con thú
+    if (pl.act === 'death' || !b) return;
+    const L = THU.LOAI[b.id], boss = !!(L && /^boss/i.test(L.loai || ''));
+    const ch = b.lv - pl.lv;                                             // thú thấp cấp cho ít hơn (sàn 10%), thú cao cấp cho nhiều hơn (trần x2)
+    const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
+    const xp = Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - 1) * (boss ? 15 : 1) * he));
+    knFx.so.push({ x: pl.x, y: pl.y - 60, age: 0, txt: '+' + xp + ' KN', lv: false });
+    if (pl.lv >= LV_MAX) return;
+    pl.xp += xp;
+    while (pl.lv < LV_MAX && pl.xp >= pl.xpMax) {
+      pl.xp -= pl.xpMax; pl.lv++; datChiSoTheoCap(); pl.hp = pl.hpMax;
+      knFx.ring = 1.6; knFx.t = 0; knFx.so.push({ x: pl.x, y: pl.y - 88, age: -0.15, txt: 'LÊN CẤP ' + pl.lv + '!', lv: true });
+    }
+    if (pl.lv >= LV_MAX) pl.xp = 0;
+  }
+  function updateKn(dt) {
+    if (knFx.ring > 0) { knFx.ring -= dt; knFx.t += dt; }
+    for (let i = knFx.so.length - 1; i >= 0; i--) { const q = knFx.so[i]; q.age += dt; if (q.age > 0) q.y -= (q.lv ? 14 : 24) * dt; if (q.age >= (q.lv ? 2.2 : 1.2)) knFx.so.splice(i, 1); }
+  }
+  function veKnVong() {                                                  // dưới chân: vòng vàng lan ra khi lên cấp
+    if (knFx.ring <= 0) return;
+    const u = 1 - knFx.ring / 1.6; ctx.save(); ctx.translate(pl.x, pl.y + 2); ctx.globalAlpha = (1 - u) * 0.8; ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3;
+    for (let i = 0; i < 2; i++) { const v = Math.min(1, u * 1.4 - i * 0.25); if (v <= 0) continue; ctx.globalAlpha = (1 - v) * 0.8; ctx.beginPath(); ctx.ellipse(0, 0, 16 + 56 * v, 6 + 22 * v, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  function veKnChu() {                                                   // trên người: +KN và LÊN CẤP
+    if (!knFx.so.length) return;
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const q of knFx.so) {
+      if (q.age < 0) continue; const tot = q.lv ? 2.2 : 1.2; ctx.globalAlpha = Math.min(1, (tot - q.age) * 2.5, q.age * 8 + 0.2);
+      ctx.font = 'bold ' + (q.lv ? 22 : 14) + 'px sans-serif'; ctx.lineWidth = q.lv ? 4 : 3; ctx.strokeStyle = 'rgba(40,24,0,0.9)'; ctx.fillStyle = q.lv ? '#ffe27a' : '#9fd0ff'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y);
+    }
+    ctx.restore();
+  }
+  window.nhanKinhNghiem = nhanKinhNghiem;
   const HOI_SINH_S = 3, HOI_BUC = 0.05;      // chết 3 s thì hồi sinh còn 1 máu; đứng trên bục quảng trường hồi 5% máu tối đa mỗi giây
   const NHA = { x: pl.x, y: pl.y };          // chỗ vào game + hồi sinh (trên bục quảng trường)
   function trenBuc(x, y) {                   // đứng trên bục (bãi cát + cầu thang)
@@ -4582,7 +4624,7 @@
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     drawPrints();
-    const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
+    const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }, { z: pl.y - 0.9, f: veKnVong }, { z: 1e9 - 3, f: veKnChu }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
@@ -4668,7 +4710,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); if (window.THU) THU.update(dt);
+    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);

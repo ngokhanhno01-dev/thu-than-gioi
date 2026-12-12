@@ -752,6 +752,7 @@
 
   function chet(b, g) {                // (bỏ trạng thái ẩn bóng)
     b.mo = 1; xoaChay(b);
+    if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
     chet0(b, g);
   }
   function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
