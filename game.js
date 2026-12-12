@@ -3278,8 +3278,13 @@
     const r = tamDanhVk(), z = 1 / (cam.zoom || 1);
     ctx.save(); ctx.beginPath(); ctx.arc(pl.x, pl.y, r, 0, Math.PI * 2);
     ctx.setLineDash([6 * z, 7 * z]);
-    ctx.globalAlpha = 0.25; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 2 * z; ctx.stroke();      // viền tối rất nhẹ để còn thấy trên nền sáng
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 1 * z; ctx.stroke();       // nét kem mảnh, không tô nền: chỉ báo tầm, không che cảnh
+    if (window.THU && THU.coThuTrongTam && THU.coThuTrongTam(pl.x, pl.y, r)) {                    // có thú trong tầm: vòng sáng ĐỎ (quầng rộng rất mờ + nét đỏ)
+      ctx.globalAlpha = 0.22; ctx.strokeStyle = '#ff3b28'; ctx.lineWidth = 4 * z; ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff5542'; ctx.lineWidth = 1.3 * z; ctx.stroke();
+    } else {
+      ctx.globalAlpha = 0.25; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 2 * z; ctx.stroke();    // viền tối rất nhẹ để còn thấy trên nền sáng
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 1 * z; ctx.stroke();     // nét kem mảnh, không tô nền: chỉ báo tầm, không che cảnh
+    }
     ctx.restore();
   }
   const SKDf = () => vkLoai() === 'cung' ? KC_DEF : vkLoai() === 'bua' ? KB_DEF : vkLoai() === 'dao' ? KD_DEF : vkLoai() === 'thuong' ? KT_DEF : vkLoai() === 'riu' ? KR_DEF : KS_DEF;   // bảng kỹ năng của vũ khí đang cầm

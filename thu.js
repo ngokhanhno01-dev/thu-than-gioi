@@ -2026,6 +2026,11 @@
     }
     if (best && (!cur || bs + MT_DOI < mtDiem(cur, p))) mt.b = best;
   }
+  function coThuTrongTam(x, y, R) {    // vòng tầm đánh (game.js): có thú còn đánh được nằm trong bán kính R không (cùng luật trúng đòn: cộng bề người thú, vật cản chắn thì không tính)
+    const m = R + 80, g = G(); luoiLay(x - m, y - m, x + m, y + m, quanh);
+    for (const b of quanh) if (songDuoc(b) && Math.hypot(b.x - x, b.y - y) <= R + LOAI[b.id].cao * 0.25 && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) return true;
+    return false;
+  }
   function huongDen(x, y, R) {         // game.js gọi lúc bấm Đánh: hướng (vector đơn vị) từ người tới mục tiêu nếu nó trong R px, không thì null
     const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return null;
     const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
@@ -2095,7 +2100,7 @@
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
     dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, huongDen, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
