@@ -3276,13 +3276,14 @@
   function drawVongTam() {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - vtT)); vtT = now;
     if (!vongTam || pl.mount || pl.act === 'death') { vtA = 0; return; }
-    const dong = pl.moving || pl.act === 'roll' || /^atk/.test(pl.act || '');   // đứng yên thì ẩn vòng; đi / lăn / đánh thì hiện
+    const r = tamDanhVk(), coThu = !!(window.THU && THU.coThuTrongTam && THU.coThuTrongTam(pl.x, pl.y, r));
+    const dong = coThu || pl.moving || pl.act === 'roll' || /^atk/.test(pl.act || '');   // đứng yên thì ẩn vòng; đi / lăn / đánh hoặc CÓ THÚ TRONG TẦM thì hiện
     vtA = Math.max(0, Math.min(1, vtA + (dong ? dt / 0.1 : -dt / 0.25)));
     if (vtA <= 0) return;
-    const r = tamDanhVk(), z = 1 / (cam.zoom || 1);
+    const z = 1 / (cam.zoom || 1);
     ctx.save(); ctx.beginPath(); ctx.arc(pl.x, pl.y, r, 0, Math.PI * 2);
     ctx.setLineDash([6 * z, 7 * z]);
-    if (window.THU && THU.coThuTrongTam && THU.coThuTrongTam(pl.x, pl.y, r)) {                    // có thú trong tầm: vòng sáng ĐỎ (quầng rộng rất mờ + nét đỏ)
+    if (coThu) {                    // có thú trong tầm: vòng sáng ĐỎ (quầng rộng rất mờ + nét đỏ)
       ctx.globalAlpha = 0.22 * vtA; ctx.strokeStyle = '#ff3b28'; ctx.lineWidth = 4 * z; ctx.stroke();
       ctx.globalAlpha = 0.9 * vtA; ctx.strokeStyle = '#ff5542'; ctx.lineWidth = 1.3 * z; ctx.stroke();
     } else {
