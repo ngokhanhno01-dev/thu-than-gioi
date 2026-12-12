@@ -327,7 +327,7 @@
     const neo = o.vk && bang ? bang[di] : null;                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
     const gl = o.vk && G.VK_GOC_LOAI && G.VK_GOC_LOAI[o.vk.loai];                // góc riêng theo loại (Thương)
     const gocVk = gl && gl[d.bo] != null ? gl[d.bo] : d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
-    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], (G.VK_LAT && G.VK_LAT[o.vk.loai] ? 180 - gocVk : gocVk) * D2R)   /* VK_LAT: cầm NGƯỢC = lật hướng cán theo chiều dọc (180 - góc), đầu chỉa xuống ra phía ngoài, không xoay vào người */; ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], (G.VK_LAT && G.VK_LAT[o.vk.loai] ? latGoc(gocVk) : gocVk) * D2R)   /* VK_LAT: cầm NGƯỢC = lật hướng cán theo chiều dọc (180 - góc), đầu chỉa xuống ra phía ngoài, không xoay vào người */; ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
     if (eq) {
@@ -356,7 +356,7 @@
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const c = diem(m, nc[0] - pt.x, nc[1] - pt.y);
     const gl = G.VK_GOC_LOAI && G.VK_GOC_LOAI[vk.loai];                      // góc riêng theo loại (Thương): chỉ khi không truyền góc (lúc cưỡi vẫn dùng góc cưỡi)
-    let gd = goc == null ? (gl && gl.dung != null ? gl.dung : KHOP.vkGoc) : goc; if (G.VK_LAT && G.VK_LAT[vk.loai]) gd = 180 - gd;   // VK_LAT: lật dọc hướng cán (giữ nguyên chuyển động theo tay)
+    let gd = goc == null ? (gl && gl.dung != null ? gl.dung : KHOP.vkGoc) : goc; if (G.VK_LAT && G.VK_LAT[vk.loai]) gd = latGoc(gd);   // VK_LAT: lật dọc hướng cán (giữ nguyên chuyển động theo tay)
     const rad = Math.atan2(m[1], m[0]) + gd * D2R;
     if (lo) { c[0] += Math.sin(rad) * lo; c[1] -= Math.cos(rad) * lo; }   // lo (hạt): trượt kiếm dọc theo lưỡi => lộ chuôi ra khỏi tay
     veVuKhiTai(ctx, vk, c[0], c[1], rad);
@@ -379,6 +379,8 @@
     ctx.restore();
   }
   // vẽ vũ khí có điểm cầm đặt tại (cx, cy) hạt, cán xoay rad
+  // CẦM NGƯỢC (VK_LAT, Rìu): đầu rìu chỉa XUỐNG đất. Góc mới = 180 - 0,4 x góc Kiếm: cùng phía chếch như Kiếm / Đao nhưng thoải hơn nhiều (góc Kiếm -65 -> 206 độ = thẳng xuống, chếch ra ngoài 26 độ); dáng nào Kiếm vung sang sau thì rìu cũng vung theo (tỉ lệ 0,4). Chỉnh hệ số 0,4 nếu muốn chếch nhiều / ít hơn.
+  const latGoc = g => 180 - 0.4 * g;
   function veVuKhiTai(ctx, vk, cx, cy, rad) {
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
