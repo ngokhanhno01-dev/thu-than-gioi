@@ -3279,7 +3279,7 @@
   // Ném ra rồi bay về, trúng cả đi lẫn về. Nội tại ĐÀ XOAY: lượt về mạnh hơn 30%. Chưa về thì chưa ném lại. Cầm một tay (khiên được).
   // Vệt sáng kéo dài sau lưỡi = các vị trí cũ của nó (mảng cố định BM_VET điểm mỗi lưỡi, tạo lúc ném).
   const BM_TAM = 300, BM_T = 0.45, BM_ATK_T = 0.80, BM_CHAM = 0.40, BM_DAME = 10, BM_VE = 1.3, BM_R = 20, BM_CRIT = 0.2, BM_CONG = 30, BM_VET = 18;
-  const KM_DEF = [{ ten: 'Song Nguyệt', hoi: 6, dur: 0.45, dame: 14, giao: 20, giaoR: 45, tam: 300, r: 20, cong: 90 },
+  const KM_DEF = [{ ten: 'Song Nguyệt', hoi: 6, dur: 0.45, dame: 14, giao: 20, giaoR: 45, tam: 300, r: 30, cong: 45 },
     { ten: 'Lốc Xoáy', hoi: 10, dur: 0.45, dame: 6, nhip: 6, giay: 1.5, tam: 260, r: 70, hut: 130, v: 620 },
     { ten: 'Liên Hoàn', hoi: 9, dur: 0.45, dame: 22, so: 5, nay: 150, tam: 300, r: 14, v: 760 },
     { ten: 'Nhật Nguyệt Luân', hoi: 22, dur: 0.45, dame: 35, giay: 1.6, vong: 2, r0: 60, tam: 180, r: 180, day: 110 }];
@@ -3314,7 +3314,7 @@
     if (q.pha === 1) {                                                              // LƯỢT VỀ: đuổi theo người
       const p = Math.min(1, q.t / BM_T), e = p * p, c = (k === -1 ? -q.cong : k === 0 ? q.cong : 0) * Math.sin(Math.PI * p);
       q.x = q.ex + (pl.x - q.ex) * e + nx * c; q.y = q.ey + (pl.y - q.ey) * e + ny * c;
-      if (k === -1 || k === 0) gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: BM_R }, Math.round((k === -1 ? BM_DAME : KM_DEF[0].dame) * BM_VE), q.daTrung, BM_CRIT, KS_CRIT_X);
+      if (k === -1 || k === 0) gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: k === 0 ? KM_DEF[0].r : BM_R }, Math.round((k === -1 ? BM_DAME : KM_DEF[0].dame) * BM_VE), q.daTrung, BM_CRIT, KS_CRIT_X);
       if (p >= 1) q.xong = true;
       return;
     }
@@ -3322,7 +3322,7 @@
       const p = Math.min(1, q.t / BM_T), u = Math.sin(p * Math.PI / 2) * BM_TAM, c = q.cong * Math.sin(Math.PI * p);
       const dd = diemDung(px, py, q.sx + q.ax * u + nx * c, q.sy + q.ay * u + ny * c);
       q.x = dd[0]; q.y = dd[1];
-      const n = gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: BM_R }, k === -1 ? BM_DAME : KM_DEF[0].dame, q.daTrung, BM_CRIT, KS_CRIT_X);
+      const n = gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: k === 0 ? KM_DEF[0].r : BM_R }, k === -1 ? BM_DAME : KM_DEF[0].dame, q.daTrung, BM_CRIT, KS_CRIT_X);
       if (n > 0) boomNo(q.x, q.y);
       if (p >= 1 || dd[2]) {
         if (k === 0 && ++q.cap.n === 2) {                                           // hai lưỡi gặp nhau: nổ chữ X

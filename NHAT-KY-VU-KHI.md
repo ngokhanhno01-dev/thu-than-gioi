@@ -130,3 +130,4 @@
 - Liên Hoàn: lượt về không gây sát thương. Lốc Xoáy: không hút boss. Nổ cuối Nhật Nguyệt Luân chỉ đẩy lùi.
 - Lần 2 (người dùng yêu cầu): boomerang đang bay dùng HÌNH THẬT theo bậc, vẽ đè lên boomerang trắng trong VFX (`boomVe`, `boomHinh`, bảng `BM_CHO` trong `game.js`).
 - Lốc Xoáy: khoét lỗ tròn (r 46 px ảnh) giữa lốc, boomerang thật xoay 30 rad/s trong lỗ (người dùng yêu cầu). Skill 4 giữ nguyên.
+- Song Nguyệt đánh hụt thú thẳng trước mặt (người dùng báo): thu đường cong 90 -> 45, bán kính trúng mỗi lưỡi 20 -> 30.
