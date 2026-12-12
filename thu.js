@@ -806,24 +806,24 @@
     if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
   }
 
-  function nguoiDanh(x, y, ax, ay, tam) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
-    const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G();   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
+  function nguoiDanh(x, y, ax, ay, tam, nuaGoc) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
+    const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G(), NG = nuaGoc || NGUOI_NUA_GOC;   // nuaGoc: nửa góc quạt theo vũ khí (Đao 75 độ = quạt 150), không truyền = quạt 120   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
     luoiLay(x - m, y - m, x + m, y + m, quanh);
     for (const b of quanh) {
       if (!songDuoc(b)) continue;
       const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
       if (d > R + than) continue;
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
-      if ((d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
+      if ((d <= than + PL_R || Math.abs(da) <= NG) && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
     for (const b of trung) trungDon(b, LOAI[b.id], x, y);
     return trung.length;
   }
 
-  // KỸ NĂNG VŨ KHÍ (12/12/2026, Kiếm): game.js gọi mỗi lần kỹ năng chạm. k = {t:'tron', x, y, r} (hình tròn) | {t:'doan', x1, y1, x2, y2, w} (đoạn thẳng, w = nửa bề rộng).
+  // KỸ NĂNG VŨ KHÍ (12/12/2026, Kiếm + Đao): game.js gọi mỗi lần kỹ năng chạm. k = {t:'tron', x, y, r} (hình tròn) | {t:'doan', x1, y1, x2, y2, w} (đoạn thẳng, w = nửa bề rộng) | {t:'quat', x, y, ax, ay, r, g, lui?} (hình quạt: hướng (ax, ay), tầm r, nửa góc g rad; lui = nhân lực đẩy lùi).
   // daTrung (Set, tuỳ chọn): con nào đã trúng thì bỏ qua (đạn xuyên / đòn lướt chỉ trúng mỗi con 1 lần). tiLeCrit 0..1 + nhanCrit: mỗi con tự tung chí mạng. Trả về số con trúng.
   function nguoiGayVung(k, dame, daTrung, tiLeCrit, nhanCrit) {
-    const tron = k.t === 'tron', m = 80;
+    const quat = k.t === 'quat', tron = k.t === 'tron' || quat, m = 80;
     const l = tron ? k.x - k.r - m : Math.min(k.x1, k.x2) - k.w - m, r = tron ? k.x + k.r + m : Math.max(k.x1, k.x2) + k.w + m;
     const t = tron ? k.y - k.r - m : Math.min(k.y1, k.y2) - k.w - m, bt = tron ? k.y + k.r + m : Math.max(k.y1, k.y2) + k.w + m;
     luoiLay(l, t, r, bt, quanh);
@@ -832,7 +832,10 @@
       if (!songDuoc(b) || (daTrung && daTrung.has(b))) continue;
       const than = LOAI[b.id].cao * 0.25;
       let d, sx, sy;                                                                   // (sx, sy): điểm gần thú nhất của đòn, để kiểm vật cản chắn giữa
-      if (tron) { d = Math.hypot(b.x - k.x, b.y - k.y) - k.r; sx = k.x; sy = k.y; }
+      if (tron) {
+        d = Math.hypot(b.x - k.x, b.y - k.y) - k.r; sx = k.x; sy = k.y;
+        if (quat && d + k.r > than + PL_R) { let da = Math.atan2(b.y - k.y, b.x - k.x) - Math.atan2(k.ay, k.ax); da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > k.g) continue; }   // quạt: thú sát người thì luôn trúng, xa hơn phải nằm trong góc
+      }
       else {
         const vx = k.x2 - k.x1, vy = k.y2 - k.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((b.x - k.x1) * vx + (b.y - k.y1) * vy) / L2));
         sx = k.x1 + vx * u; sy = k.y1 + vy * u; d = Math.hypot(b.x - sx, b.y - sy) - k.w;
@@ -844,6 +847,7 @@
       if (daTrung) daTrung.add(b);
       const c = Math.random() < (tiLeCrit || 0);
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+      if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
     }
     return trung.length;
   }

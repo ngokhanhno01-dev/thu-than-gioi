@@ -76,6 +76,7 @@ Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / 
 ### BƯỚC 3 - Kiếm (1)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
 Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được), (b) chém ngang / chém chéo chuỗi 2-3 đòn, (c) vệt chém cong (chờ ảnh), (d) quạt vừa, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
+**HOÀNH TRÁNG THEO BẬC (người dùng chốt 12/12/2026, áp Kiếm + Đao):** kỹ năng bậc cao nhìn to và rực hơn bậc thấp (hình to dần tới x1,4 ở bậc 11 + vầng sáng cộng màu từ bậc 5). Chỉ là HÌNH, vùng trúng giữ nguyên. Hàm `kVe(..., bs)` + `kBoost()` trong `game.js`.
 **Ý TƯỞNG ĐÃ CHỐT 12/12/2026 (người dùng):** Kiếm = tốc đánh nhanh, sát thương trung, chí mạng cao. (c) 1 vệt chém, MÀU ĐỔI THEO BẬC (vẽ trắng bạc, code nhuộm theo 11 bậc; bảng màu đề xuất: Gỗ nâu, Đá xám, Xương kem, Đồng cam đồng, Bạc trắng xanh, Vàng vàng, Kim cương xanh ngọc, Lục bảo lục, Hắc diệm xanh tím, Dung nham cam đỏ, Hư không tím hồng). (e) 4 KỸ NĂNG, mỗi kỹ năng MỘT NÚT RIÊNG kiểu Liên Quân Mobile (vòng cung quanh nút Đánh, vòng tối hồi chiêu như nút Lăn):
 1. Nhất Thiểm: lướt chém thẳng một đoạn ngắn, chém mọi thứ trên đường, lúc lướt không bị trúng; hồi ngắn nhất.
 2. Kiếm Khí: bắn lưỡi trăng dựng đứng bay xa, xuyên nhiều thú (đòn xa duy nhất của Kiếm).
@@ -84,8 +85,9 @@ Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được
 **CÁCH NGẮM (người dùng chốt 12/12/2026): KÉO NÚT để ngắm, kiểu Liên Quân.** Giữ nút kỹ năng + kéo ngón: hướng ngắm = hướng kéo từ tâm nút, hiện vạch báo trước trên sân; thả ngón = tung. Thả mà gần như không kéo (vùng chết nhỏ) = tung theo hướng nhân vật đang quay. Kéo ngược về tâm nút rồi thả = huỷ (không tốn hồi chiêu). Vạch báo theo kỹ năng: Nhất Thiểm = vạch thẳng dài bằng đoạn lướt; Kiếm Khí = dải thẳng mảnh dài bằng tầm bay; Phong Vũ = vòng tròn quanh người (không cần hướng, bấm là tung); Thập Tự Trảm = vòng đánh dấu, độ dài kéo = khoảng cách (giới hạn tầm tối đa). Cần theo dõi pointerId từng nút (như `btnHeld`) để vừa kéo ngắm vừa giữ cần trái; bàn phím: phím tung theo hướng đang quay (kéo chuột thay kéo ngón nếu cần). Làm lúc gắn kỹ năng.
 Tấm vẽ GPT (nền xanh lá, trắng bạc, 4-6 khung): vệt chém thường (4 khung ngang) + 4 kỹ năng (lưới 3x2). Ảnh chưa về. Số liệu (sát thương, hồi, tầm) chờ người dùng đưa cùng bảng chỉ số. Bố trí nút: nút Đánh ở (W-98, H-98, r 52), Lăn bên trái, Đỡ phía trên; cung nút kỹ năng nằm góc trên-trái của nút Đánh, có thể phải thu nhỏ Lăn / Đỡ cho vừa (làm lúc gắn).
 
-### BƯỚC 4 - Đao (2)
+### BƯỚC 4 - Đao (2)  (ĐÃ LÀM 12/12/2026, CHỜ DUYỆT TRONG GAME; chưa test trình duyệt, xem `NHAT-KY-VU-KHI.md`)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt rộng 150°, tầm 90 px, atkT 0.55 s, chạm 45%.
+**4 KỸ NĂNG ĐAO (người dùng chốt 12/12/2026, nút kéo ngắm như Kiếm, ảnh 1 tấm 5 hàng: vệt + 4 kỹ năng):** 1 Cuồng Đao (3 nhát nhanh quạt 150°, lao nhẹ) | 2 Liệt Phong (quét nửa vòng 180°, đẩy lùi mạnh) | 3 Nguyệt Đao (vầng trăng bay, trúng con đầu thì NỔ, không xuyên) | 4 Trảm Sơn (tuyệt chiêu: bổ cực lớn xuống điểm ngắm). Đao đi CHUNG với khiên. Kỹ năng hiệu ứng HOÀNH TRÁNG THEO BẬC (xem dưới, áp cho cả Kiếm).
 Cầm một tay, lưỡi cong. (a)-(f) như khuôn trên; phải khác Kiếm rõ về vệt (chém kéo / bổ chéo) và nhịp.
 **BẢN SẮC ĐÃ CHỐT 12/12/2026 (người dùng):** Kiếm = nhanh, công TRUNG, chí mạng CAO. Đao = nhanh, công CAO, chí mạng TRUNG. Kỹ năng Đao chưa chốt (Claude chỉ đề xuất, chờ người dùng duyệt); không dùng ý "nặng tay / chậm" cho Đao.
 
@@ -159,7 +161,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 2 | Khiên | **XONG, người dùng duyệt 12/12/2026.** Gắn tay (Đứng / Đi / Đánh / Đỡ / cưỡi), đỡ mọi hướng, hồi 5 s, icon khi giơ + vỡ khi đỡ. Khiên chỉ đỡ, KHÔNG kỹ năng. Nội tại + chỉ số: chờ người dùng đưa chỉ số (dữ liệu nháp `VK_KHIEN` trong `neo.js`, chưa áp). Chi tiết: mục BƯỚC 2 + `NHAT-KY-VU-KHI.md`. |
 | (tay không) | Vệt đánh tay không | **ĐÃ LÀM 12/12/2026, chờ duyệt** (ảnh người dùng gửi `assets/hieu-ung/vet-tay-khong.png`, 4 khung; chỉ hiện khi không cầm vũ khí). Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 3 | Kiếm | **(c) vệt chém đổi màu theo bậc + (e) 4 kỹ năng nút kéo ngắm: ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (số liệu kỹ năng là TẠM). **(d) phạm vi + nhịp ĐÃ LÀM 12/12/2026** (quạt 120°, tầm 95 px, nhịp 0,5 s; hồi + tầm 4 kỹ năng đã chốt; đòn không xuyên vật). Bố trí nút theo hình người dùng vẽ. Chưa làm: (b) chuỗi chém 2-3 đòn riêng, (f) nội tại + chỉ số + sát thương / chí mạng thật. Chi tiết `NHAT-KY-VU-KHI.md`. |
-| 4 | Đao | chưa làm |
+| 4 | Đao | **ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (chưa test trình duyệt): gắn tay (điểm cầm `[0.52, 0.8]`, 24 hạt), quạt 150° tầm 90 nhịp 0,55 s chạm 45%, vệt chém riêng nhuộm theo bậc, 4 kỹ năng nút kéo ngắm, dùng chung khiên. Số liệu sát thương / hồi / tầm là TẠM. Chưa làm: (b) chuỗi chém riêng, (f) nội tại + chỉ số thật, icon nút kỹ năng Đao (đang dùng icon tạm của Kiếm). Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 5 | Rìu | chưa làm |
 | 6 | Búa | chưa làm |
 | 7 | Thương | chưa làm |
