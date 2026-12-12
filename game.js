@@ -2064,7 +2064,7 @@
     if (pl.rollCd > 0) { if (pl.rollCd <= BUF_T) { pl.buf = 'roll'; pl.bufT = BUF_T; } return; }       // còn hồi: chỉ nhớ lệnh nếu sắp hết
     startAct('roll');                                         // lăn cắt được đòn đánh/đỡ
   }
-  function hurtPlayer() { if (pl.act === 'death' || pl.invuln) return; pl.noKnock = false; pl.act = 'hurt'; pl.at = 0; pl.buf = null; }   // chưa có kẻ địch: thử bằng phím H
+  function hurtPlayer() { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return; pl.noKnock = false; pl.act = 'hurt'; pl.at = 0; pl.buf = null; }   // chưa có kẻ địch: thử bằng phím H
   addEventListener('keydown', e => {
     if (e.repeat) return;
     const k = e.key.toLowerCase();
@@ -3094,7 +3094,9 @@
     thienB: { src: 'bua-thien.png', n: 6, fw: 266, fh: 194 }, sonB: { src: 'bua-son.png', n: 6, fw: 262, fh: 270 },
     // CUNG (ảnh người dùng nhờ GPT vẽ 12/12/2026, tách bằng tools/cung_cat_hieu_ung.py): mũi tên bay 3 khung + chạm 3 khung (neo GIỮA); Liên Xạ / Lộn Tiễn / Lưu Tinh Tiễn giữ vị trí theo ô lưới (neo 'F'); Vũ Tiễn neo GIỮA
     bayC: { src: 'cung-bay.png', n: 3, fw: 243, fh: 98 }, chamC: { src: 'cung-cham.png', n: 3, fw: 251, fh: 140 }, lienC: { src: 'cung-lien.png', n: 6, fw: 242, fh: 136 },
-    lonC: { src: 'cung-lon.png', n: 6, fw: 244, fh: 140 }, vuC: { src: 'cung-vu.png', n: 6, fw: 231, fh: 174 }, luuC: { src: 'cung-luu.png', n: 6, fw: 262, fh: 230 } };
+    lonC: { src: 'cung-lon.png', n: 6, fw: 244, fh: 140 }, vuC: { src: 'cung-vu.png', n: 6, fw: 231, fh: 174 }, luuC: { src: 'cung-luu.png', n: 6, fw: 262, fh: 230 },
+    tenN: { src: 'no-ten.png', n: 6, fw: 269, fh: 164 }, noN: { src: 'no-no.png', n: 6, fw: 277, fh: 184 }, dayN: { src: 'no-day.png', n: 6, fw: 272, fh: 184 },
+    tuN: { src: 'no-tu.png', n: 6, fw: 290, fh: 170 }, thanN: { src: 'no-than.png', n: 6, fw: 295, fh: 254 } };
   for (const k in KS) { const S = KS[k]; S.img = new Image(); S.img.src = ASSET + 'hieu-ung/' + S.src; S.cache = {}; }
   function kNhuom(img, hex) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -3126,7 +3128,7 @@
     }
   }
   const vkLoai = () => rig && rig.vk ? rig.vk.loai : null;
-  const kiemOn = () => (vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua' || vkLoai() === 'cung') && !pl.mount && pl.act !== 'death';   // Kiếm, Đao, Thương, Rìu, Búa, Cung đều có 4 nút kỹ năng (tên hàm giữ từ lúc chỉ có Kiếm)
+  const kiemOn = () => (vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua' || vkLoai() === 'cung' || vkLoai() === 'no') && !pl.mount && pl.act !== 'death';   // Kiếm, Đao, Thương, Rìu, Búa, Cung đều có 4 nút kỹ năng (tên hàm giữ từ lúc chỉ có Kiếm)
   const KV_H = 104, KV_OFF = 10;                                                    // vệt chém thường của Kiếm: cao 104 px, cách thân 10 px (tầm ~95 px)
   function drawVetKiem() {
     for (const e of tkFx) {
@@ -3216,7 +3218,7 @@
     { ten: 'Vũ Tiễn', hoi: 12, dur: 0.5, dame: 7, tam: 250, r: 90, dot: 6 },
     { ten: 'Lưu Tinh Tiễn', hoi: 20, dur: 0.7, dame: 40, tam: 360, r: 20, v: 700, no: 100, dameNo: 35 }];
   const CH_Y = -24, CGB_S = 0.34, CGC_S = 0.5, LX_S = 0.95, LN_S = 0.85, VT_S = 0.95, LT_S = 0.95;   // CH_Y: tên bay cao hơn mặt đất; *_S: cỡ ảnh (CGB_S mũi tên bay, CGC_S chạm, LX_S Liên Xạ, LN_S Lộn Tiễn, VT_S Vũ Tiễn, LT_S Lưu Tinh)
-  const nhamR = () => vkLoai() === 'cung' ? CUNG_TAM : ATK_NHAM_R;                   // tầm tự quay đòn về phía mục tiêu: Cung bắn xa nên nhắm xa hơn
+  const nhamR = () => vkLoai() === 'cung' ? CUNG_TAM : vkLoai() === 'no' ? NO_TAM : ATK_NHAM_R;                   // tầm tự quay đòn về phía mục tiêu: Cung bắn xa nên nhắm xa hơn
   function cungBan() {                                                              // đòn thường: thả dây -> 1 mũi tên theo hướng đánh (pl.ax, pl.ay)
     skDan.push({ w: 'cung', k: 0, x: pl.x + pl.ax * 16, y: pl.y + pl.ay * 8, ax: pl.ax, ay: pl.ay, d: 0, t: 0, daTrung: new Set() });
   }
@@ -3270,9 +3272,93 @@
     else if (f.i === 5) kVe('lonC', Math.min(2, Math.floor(f.t / 0.1)), bx, by + 12, a, LN_S, fl, 0.95, 0.35, true);                            // Lộn Tiễn: xoáy gió lúc lộn
     else kVe('luuC', Math.min(1, Math.floor(f.t / 0.15)), bx + Math.cos(a) * 8, by + Math.sin(a) * 8, a, LT_S, fl, 0.95, 0.3, true);             // Lưu Tinh: gom ánh sáng
   }
+  // ===== NỎ (12/12/2026; thiết kế đã duyệt ở THEM-VU-KHI.md BƯỚC 9; chờ duyệt trong game; SỐ LIỆU TẠM) =====
+  // Bắn CHẬM, công CAO, hai tay. Mọi đòn Nỏ PHÁ GIÁP: thú trúng nhận thêm 20% sát thương trong 3 s (thu.js). Đòn thường + Tên Nổ + Tên Đẩy Lùi trúng 1 con; Tụ Lực xuyên; Nỏ Thần 3 đợt quạt 120 độ.
+  const NO_TAM = 350, NO_V = 1000, NO_ATK_T = 1.30, NO_CHAM = 0.30, NO_DAME = 24, NO_R = 9, KN_CRIT = 0.2;
+  const PHA_GIAP = { he: 1.2, giay: 3 };
+  const KN_DEF = [{ ten: 'Tên Nổ', hoi: 6, dur: 0.45, dame: 30, tam: 350, r: 11, no: 70 },
+    { ten: 'Tên Đẩy Lùi', hoi: 8, dur: 0.45, dame: 20, tam: 350, r: 13, day: 120 },
+    { ten: 'Tụ Lực Xuyên Giáp', hoi: 11, dur: 0.45, dame: 30, dameMax: 55, tu: 1.2, tam: 350, r: 18 },
+    { ten: 'Nỏ Thần', hoi: 22, dur: 1.55, dame: 30, tam: 350, r: 60, g: Math.PI / 3, dot: [0.45, 0.8, 1.15], day: 90 }];
+  const NB_S = 0.3, NC_S = 0.45, NN_S = 0.82, ND_S = 0.55, NT_S = 0.5, NTH_S = 0.62;   // cỡ ảnh: tên bay, chạm, nổ, đẩy lùi, tụ lực, Nỏ Thần
+  function noBan() { skDan.push({ w: 'no', k: -1, x: pl.x + pl.ax * 16, y: pl.y + pl.ay * 8, ax: pl.ax, ay: pl.ay, d: 0, t: 0, daTrung: new Set() }); }
+  function skTickNo(S, dt) {
+    const D = KN_DEF[S.i];
+    if (S.i < 3) {                                                                  // 3 kỹ năng đầu: bắn 1 phát ở 0,08 s
+      if (!S.ok && S.t >= 0.08) {
+        S.ok = true; const luc = S.luc || 0;
+        skDan.push({ w: 'no', k: S.i, x: pl.x + S.ax * 18, y: pl.y + S.ay * 8, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set(), luc });
+        if (S.i === 2) skFx.push({ w: 'no', i: 2, t: 0, ax: S.ax, ay: S.ay, luc });
+      }
+    } else if (!S.ok) { S.ok = true; skFx.push({ w: 'no', i: 3, t: 0, n: 0, ang: Math.atan2(S.ay, S.ax), dich: Math.atan2(S.ay, S.ax), dot: [0, 0, 0] }); }
+  }
+  function noDan(q, dt) {                                                           // tên nỏ bay (k -1 thường, 0 nổ, 1 đẩy lùi, 2 tụ lực). Trả true khi xong
+    const k = q.k, D = k < 0 ? null : KN_DEF[k], tam = k < 0 ? NO_TAM : D.tam, r = k < 0 ? NO_R : D.r;
+    const px = q.x, py = q.y, st = Math.min(NO_V * dt, tam - q.d); q.t += dt;
+    const dd = diemDung(px, py, px + q.ax * st, py + q.ay * st);
+    q.x = dd[0]; q.y = dd[1]; q.d += Math.hypot(q.x - px, q.y - py);
+    const o = { t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: r, phaGiap: PHA_GIAP };
+    const het = dd[2] || q.d >= tam - 0.01;
+    if (k === 2) {                                                                  // Tụ Lực: xuyên mọi thú, sát thương theo lực giữ
+      gay(o, Math.round(D.dame + (D.dameMax - D.dame) * q.luc), q.daTrung, KN_CRIT, KS_CRIT_X);
+      if (!het) return false; skFx.push({ w: 'no', i: 4, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return true;
+    }
+    o.mot = true; if (k === 1) o.day = D.day;
+    if (k === 0) o.thu = true;                                                      // Tên Nổ: chỉ dò va chạm, sát thương tính trong vùng nổ
+    const n = gay(o, k < 0 ? NO_DAME : D.dame, q.daTrung, KN_CRIT, KS_CRIT_X);
+    if (!(n > 0 || het)) return false;
+    if (k === 0) gay({ t: 'tron', x: q.x, y: q.y, r: D.no, phaGiap: PHA_GIAP }, D.dame, null, KN_CRIT, KS_CRIT_X);
+    skFx.push({ w: 'no', i: k < 0 ? -1 : k, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return true;
+  }
+  function noFx(f, dt) {
+    if (f.i === 3) {                                                                // Nỏ Thần: tự xoay nỏ về phía mục tiêu trong tầm, 3 đợt
+      const D = KN_DEF[3], h = window.THU && THU.huongDen ? THU.huongDen(pl.x, pl.y, D.tam) : null;
+      if (h && f.t < D.dot[2]) f.dich = Math.atan2(h.ay, h.ax);
+      let da = f.dich - f.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); f.ang += Math.max(-14 * dt, Math.min(14 * dt, da));
+      const ax = Math.cos(f.ang), ay = Math.sin(f.ang);
+      if (f.t < D.dot[2] && pl.sk) { if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay); }
+      while (f.n < 3 && f.t >= D.dot[f.n]) {
+        const cuoi = f.n === 2; f.dot[f.n] = f.ang;
+        gay({ t: 'quat', x: pl.x, y: pl.y, ax, ay, r: D.tam, g: D.g, phaGiap: PHA_GIAP, day: cuoi ? D.day : 0, no: cuoi ? skFx : null }, D.dame, null, KN_CRIT, KS_CRIT_X);
+        f.n++;
+      }
+      return f.t >= D.dur;
+    }
+    return f.t >= (f.i === 0 ? 0.42 : f.i === 1 ? 0.4 : f.i === 2 ? 0.18 : f.i === 4 ? 0.3 : 0.36);
+  }
+  function drawNoDan(q) {
+    const a = Math.atan2(q.ay, q.ax), fl = q.ax < 0 ? -1 : 1, fr = Math.floor(q.t / 0.05) % 2, y = q.y + CH_Y;
+    if (q.k < 0) kVe('tenN', fr, q.x, y, a, NB_S, fl, 1, 0.74);
+    else if (q.k === 0) kVe('noN', fr, q.x, y, a, NB_S * 1.15, fl, 1, 0.74, true);
+    else if (q.k === 1) kVe('dayN', fr, q.x, y, a, NB_S * 1.2, fl, 1, 0.72, true);
+    else kVe('tuN', 3, q.x, y, a, NT_S * (0.8 + 0.3 * q.luc), fl, 1, 0.78, true);
+  }
+  function drawNoFx(f) {
+    const a = Math.atan2(f.ay || 0, f.ax || 1), L = Math.cos(a) < 0, fl = L ? -1 : 1;
+    if (f.i === -1) kVe('tenN', 2 + Math.min(3, Math.floor(f.t / 0.09)), f.x, f.y + CH_Y, a, NC_S, fl, 0.95, 0.58);
+    else if (f.i === 0) kVe('noN', 2 + Math.min(3, Math.floor(f.t / 0.105)), f.x, f.y + CH_Y * 0.6, 0, NN_S, 1, 1, 0.5, true);
+    else if (f.i === 1) kVe('dayN', 2 + Math.min(3, Math.floor(f.t / 0.1)), f.x, f.y + CH_Y, a, ND_S, fl, 1, 0.5, true);
+    else if (f.i === 2) kVe('tuN', 2, pl.x + Math.cos(a) * 34, pl.y + TK_BODY + Math.sin(a) * 34, a, NT_S, fl, 1, 0.5, true);
+    else if (f.i === 4) kVe('tuN', 4 + Math.min(1, Math.floor(f.t / 0.15)), f.x, f.y + CH_Y, a, NT_S, fl, 1, 0.6, true);
+    else if (f.i === 5) kVe('tenN', 2 + Math.min(3, Math.floor(f.t / 0.09)), f.x, f.y + CH_Y, 0, NC_S * 1.5, 1, 1, 0.5, true);
+    else {
+      const D = KN_DEF[3], ax = Math.cos(f.ang), ay = Math.sin(f.ang);
+      let fr = f.t < 0.15 ? 0 : f.t < 0.3 ? 1 : 2;
+      for (let n = 0; n < f.n; n++) { const u = f.t - D.dot[n]; if (u < 0.12) fr = 3; else if (u < 0.24) fr = 4; }
+      if (f.t > D.dot[2] + 0.22) fr = 5;
+      kVe('thanN', fr, pl.x - ax * 44, pl.y + TK_BODY - 10 - ay * 44, f.ang, NTH_S, ax < 0 ? -1 : 1, 0.82, 0.42, true);   // lùi ra SAU LƯNG, hơi trong để còn thấy người
+      for (let n = 0; n < f.n; n++) {                                                // mưa tên mỗi đợt: 13 mũi toả quạt (chỉ là hình, sát thương đã tính)
+        const u = f.t - D.dot[n], d = 40 + u * 900; if (d > D.tam) continue;
+        for (let j = -6; j <= 6; j++) {
+          const b = f.dot[n] + j * D.g / 6.4 + (n - 1) * 0.03, c = Math.cos(b), s = Math.sin(b);
+          kVe('tenN', (j & 1), pl.x + c * d, pl.y + CH_Y + s * d, b, NB_S * 0.9, c < 0 ? -1 : 1, 0.95, 0.74);
+        }
+      }
+    }
+  }
   // ===== VÒNG TẦM ĐÁNH quanh nhân vật (12/12/2026, mọi vũ khí kể cả tay không; nút "Tầm" bật / tắt) =====
   let vongTam = true, vtA = 0, vtT = 0;                            // vtA: độ hiện 0..1 (mờ dần khi đứng yên), vtT: mốc giờ khung trước
-  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? 350 : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
+  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? NO_TAM : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
   function drawVongTam() {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - vtT)); vtT = now;
     if (!vongTam || pl.mount || pl.act === 'death') { vtA = 0; return; }
@@ -3292,7 +3378,7 @@
     }
     ctx.restore();
   }
-  const SKDf = () => vkLoai() === 'cung' ? KC_DEF : vkLoai() === 'bua' ? KB_DEF : vkLoai() === 'dao' ? KD_DEF : vkLoai() === 'thuong' ? KT_DEF : vkLoai() === 'riu' ? KR_DEF : KS_DEF;   // bảng kỹ năng của vũ khí đang cầm
+  const SKDf = () => vkLoai() === 'no' ? KN_DEF : vkLoai() === 'cung' ? KC_DEF : vkLoai() === 'bua' ? KB_DEF : vkLoai() === 'dao' ? KD_DEF : vkLoai() === 'thuong' ? KT_DEF : vkLoai() === 'riu' ? KR_DEF : KS_DEF;   // bảng kỹ năng của vũ khí đang cầm
   const KS_CRIT = 0.35, KS_CRIT_X = 1.5, KA_DEAD = 16, KA_MAX = 90;                 // tỉ lệ + nhân chí mạng TẠM; vùng chết 16 px; kéo tối đa 90 px
   const sk = { cd: [0, 0, 0, 0], w: null }, ka = { i: -1, id: null, bx: 0, by: 0, dx: 1, dy: 0, len: 0, keo: false };
   const skFx = [], skDan = [];                                                      // hiệu ứng đang chạy + đạn Kiếm Khí (chỉ tạo đối tượng lúc tung, không mỗi khung)
@@ -3327,11 +3413,11 @@
     if (inp.l > 0.2) return [inp.vx / inp.l, inp.vy / inp.l];
     return [pl.dir === 1 ? pl.face : 0, pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0];
   }
-  function skCast(i, ax, ay, dist) {
+  function skCast(i, ax, ay, dist, luc) {
     if (!kiemOn() || sk.cd[i] > 0) return false;
     const a = pl.act; if (a === 'roll' || a === 'hurt' || a === 'death') return false;
     const L = Math.hypot(ax, ay) || 1; ax /= L; ay /= L;
-    pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, daTrung: new Set() };
+    pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, daTrung: new Set() };
     pl.act = 'atk1'; pl.at = 0; pl.buf = null; pl.ax = ax; pl.ay = ay; pl.lunge = false;
     if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay);
     sk.cd[i] = SKDf()[i].hoi; return true;
@@ -3343,6 +3429,7 @@
     if (S.w === 'riu') { skTickRiu(S, dt); return; }
     if (S.w === 'bua') { skTickBua(S, dt); return; }
     if (S.w === 'cung') { skTickCung(S, dt); return; }
+    if (S.w === 'no') { skTickNo(S, dt); return; }
     if (S.i === 0) {                                                                // Nhất Thiểm: gồng 0,06 s rồi lướt D.tam px trong 0,18 s, miễn sát thương, chém mọi thú trên đường
       if (S.t >= 0.06 && !S.ok) { S.ok = true; skFx.push({ i: 0, t: 0, x0: pl.x, y0: pl.y, ax: S.ax, ay: S.ay, L: 0 }); puff(pl.x, pl.y + 1, 34, 0.35, -S.ax * 60, -S.ay * 60); }
       if (S.t >= 0.06 && S.t < 0.24) {
@@ -3483,6 +3570,7 @@
       if (f.w === 'riu') { if (riuFx(f)) skFx.splice(j, 1); continue; }
       if (f.w === 'bua') { if (buaFx(f)) skFx.splice(j, 1); continue; }
       if (f.w === 'cung') { if (cungFx(f)) skFx.splice(j, 1); continue; }
+      if (f.w === 'no') { if (noFx(f, dt)) skFx.splice(j, 1); continue; }
       if (f.w === 'dao') {                                                           // hiệu ứng Đao: Trảm Sơn nổ ở 0,25 s; thời lượng từng hiệu ứng
         if (f.i === 3 && !f.hit && f.t >= 0.25) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: KD_DEF[3].r }, KD_DEF[3].dame, null, KD_CRIT, KS_CRIT_X); }
         if (f.t >= (f.i === 0 ? 0.5 : f.i === 1 ? 0.46 : f.i === 2 ? 0.27 : 0.66)) skFx.splice(j, 1);
@@ -3493,7 +3581,7 @@
       if (f.t >= (f.i === 0 ? 0.5 : f.i === 1 ? 0.27 : f.i === 2 ? 0.64 : 0.66)) skFx.splice(j, 1);
     }
     for (let j = skDan.length - 1; j >= 0; j--) {
-      const q = skDan[j]; if (q.w === 'cung') { if (cungDan(q, dt)) skDan.splice(j, 1); continue; } if (q.w === 'thuong') { if (thuongDan(q, dt)) skDan.splice(j, 1); continue; } if (q.w === 'riu') { if (riuDan(q, dt)) skDan.splice(j, 1); continue; }
+      const q = skDan[j]; if (q.w === 'no') { if (noDan(q, dt)) skDan.splice(j, 1); continue; } if (q.w === 'cung') { if (cungDan(q, dt)) skDan.splice(j, 1); continue; } if (q.w === 'thuong') { if (thuongDan(q, dt)) skDan.splice(j, 1); continue; } if (q.w === 'riu') { if (riuDan(q, dt)) skDan.splice(j, 1); continue; }
       const dao = q.w === 'dao', D = dao ? KD_DEF[2] : KS_DEF[1], px = q.x, py = q.y, st = Math.min(D.v * dt, D.tam - q.d); q.t += dt;
       const dd = diemDung(px, py, px + q.ax * st, py + q.ay * st);               // chạm tường / vật thì dừng ngay trước vật, nổ tại đó
       q.x = dd[0]; q.y = dd[1]; q.d += Math.hypot(q.x - px, q.y - py);
@@ -3505,13 +3593,15 @@
       if (dd[2] || q.d >= D.tam - 0.01) { skFx.push(dao ? { w: 'dao', i: 2, t: 0, x: q.x, y: q.y } : { i: 1, t: 0, x: q.x, y: q.y }); skDan.splice(j, 1); }
     }
   }
-  function skDown(id, i, p, b) { if (!kiemOn() || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; }
+  function skDown(id, i, p, b) { if (!kiemOn() || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; ka.t0 = performance.now(); }
   function skMove(p) { const vx = p.x - ka.bx, vy = p.y - ka.by, L = Math.hypot(vx, vy); ka.len = L; if (L > KA_DEAD) { ka.keo = true; ka.dx = vx / L; ka.dy = vy / L; } }
+  const tuLuc = t0 => Math.max(0, Math.min(1, (performance.now() - t0) / 1000 / KN_DEF[2].tu));   // lực tụ 0..1 theo thời gian giữ
   function skUp() {
     const i = ka.i; if (i < 0) return; ka.i = -1; ka.id = null;
-    if (!ka.keo) { const h = skHuong(); skCast(i, h[0], h[1], 110); return; }      // không kéo: tung theo hướng đang quay
+    const luc = vkLoai() === 'no' && i === 2 ? tuLuc(ka.t0) : 0;
+    if (!ka.keo) { const h = skHuong(); skCast(i, h[0], h[1], 110, luc); return; }      // không kéo: tung theo hướng đang quay
     if (ka.len < KA_DEAD) return;                                                   // kéo rồi đưa về tâm nút: huỷ
-    skCast(i, ka.dx, ka.dy, Math.max(40, Math.min(1, ka.len / KA_MAX) * SKDf()[(vkLoai() === 'bua' || vkLoai() === 'cung') && i === 2 ? 2 : 3].tam));
+    skCast(i, ka.dx, ka.dy, Math.max(40, Math.min(1, ka.len / KA_MAX) * SKDf()[(vkLoai() === 'bua' || vkLoai() === 'cung') && i === 2 ? 2 : 3].tam), luc);
   }
   function skIcon(i, x, y, r) {                                                     // icon nút TẠM vẽ bằng nét (người dùng chốt: vẽ tạm)
     ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.5, r * 0.12);
@@ -3537,7 +3627,12 @@
     const i = ka.i, D = SKDf()[i], dao = vkLoai() === 'dao', tv = vkLoai() === 'thuong' || (vkLoai() === 'riu' && i < 3), ang = Math.atan2(ka.dy, ka.dx), col = TIER_COL[kBac() - 1], bx = pl.x, by = pl.y + TK_BODY;
     const z = 1 / (cam.zoom || 1);                                                  // nét vẽ tính theo màn hình (zoom nhỏ thì nét thế giới phải dày lên)
     ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5 * z; ctx.setLineDash([8 * z, 6 * z]);
-    if (vkLoai() === 'cung' && i !== 2) {                                          // Cung: Liên Xạ = quạt hẹp ±12 độ; Lộn Tiễn + Lưu Tinh Tiễn = dải thẳng mảnh (Lộn Tiễn thêm vạch lùi); Vũ Tiễn = vòng đánh dấu (nhánh cuối)
+    if (vkLoai() === 'no') {                                                        // Nỏ: 3 kỹ năng đầu là dải thẳng, Nỏ Thần là quạt 120 độ
+      ctx.translate(bx, by); ctx.rotate(ang); ctx.globalAlpha = 0.25; ctx.beginPath();
+      if (i === 3) { ctx.moveTo(0, 0); ctx.arc(0, 0, D.tam, -D.g, D.g); ctx.closePath(); } else ctx.rect(0, -D.r, D.tam, D.r * 2);
+      ctx.fill(); ctx.globalAlpha = 0.9; ctx.stroke();
+    }
+    else if (vkLoai() === 'cung' && i !== 2) {                                          // Cung: Liên Xạ = quạt hẹp ±12 độ; Lộn Tiễn + Lưu Tinh Tiễn = dải thẳng mảnh (Lộn Tiễn thêm vạch lùi); Vũ Tiễn = vòng đánh dấu (nhánh cuối)
       ctx.translate(bx, by); ctx.rotate(ang);
       if (i === 0) { ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, D.tam, -D.g, D.g); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 0.9; ctx.stroke(); }
       else { ctx.globalAlpha = 0.3; ctx.fillRect(0, -D.r, D.tam, D.r * 2); ctx.globalAlpha = 0.9; ctx.strokeRect(0, -D.r, D.tam, D.r * 2); if (i === 1) { ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-D.lui, 0); ctx.stroke(); } }
@@ -3558,18 +3653,24 @@
   }
   function drawKiemSkill() {
     if (ka.i >= 0 && ka.keo && ka.len >= KA_DEAD && kiemOn()) skVach();
+    if (kiemOn() && vkLoai() === 'no' && ((ka.i === 2) || phimTu)) {               // đang giữ Tụ Lực: cầu sáng + vòng đầy dần
+      const l = tuLuc(phimTu || ka.t0), y = pl.y + TK_BODY;
+      kVe('tuN', l < 0.5 ? 0 : 1, pl.x + pl.face * 26, y, 0, NT_S * (0.45 + 0.4 * l), 1, 0.9, 0.5);
+      ctx.save(); ctx.strokeStyle = l >= 1 ? '#ffd24a' : '#efe6cc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pl.x, pl.y - 70, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * l); ctx.stroke(); ctx.restore();
+    }
     for (const f of skFx) {
       if (f.w === 'dao') { drawDaoFx(f); continue; }
       if (f.w === 'thuong') { drawThuongFx(f); continue; }
       if (f.w === 'riu') { drawRiuFx(f); continue; }
       if (f.w === 'bua') { drawBuaFx(f); continue; }
       if (f.w === 'cung') { drawCungFx(f); continue; }
+      if (f.w === 'no') { drawNoFx(f); continue; }
       if (f.i === 0) kVe('dash', Math.floor(f.t / 0.5 * 6), f.x0, f.y0 + TK_BODY, Math.atan2(f.ay, f.ax), Math.max(70, f.L + 24) / KS.dash.fw, 1, 1, 0, true);
       else if (f.i === 1) kVe('no', Math.floor(f.t / 0.09), f.x, f.y, 0, 100 / KS.no.fh, 1, 1, 0.5, true);
       else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, KS_DEF[2].r * 2 / KS.xoay.fw, 1, 1, 0.5, true);
       else kVe('thap', Math.floor(f.t / 0.66 * 6), f.x, f.y - 8, 0, KS_DEF[3].r * 2.16 / KS.thap.fw, 1, 1, 0.5, true);
     }
-    for (const q of skDan) { if (q.w === 'cung') { drawCungDan(q); continue; } const a = Math.atan2(q.ay, q.ax); if (q.w === 'riu') { kVe('phiBayR', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, RP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
+    for (const q of skDan) { if (q.w === 'no') { drawNoDan(q); continue; } if (q.w === 'cung') { drawCungDan(q); continue; } const a = Math.atan2(q.ay, q.ax); if (q.w === 'riu') { kVe('phiBayR', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, RP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
   }
   // Hình 4 kỹ năng Đao. Cuồng Đao: 3 vệt xước phía trước | Liệt Phong: xoáy quét quanh người | Nguyệt Đao: vầng trăng bay (đuôi chĩa sau) + nổ | Trảm Sơn: gai chém mọc lên từ điểm ngắm (đáy ảnh = điểm ngắm). Chỉnh cỡ: DC_S, DL_S, DN_S, DNO_S, DT_S.
   const DC_S = 0.6, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
@@ -3615,11 +3716,13 @@
     else if (f.i === 2) kVe('noD', Math.floor(f.t / 0.09), f.x, f.y, 0, DNO_S, 1, 1, 0.5, true);
     else { const sc = DT_S * kBoost(); kVe('tram', Math.floor(f.t / 0.66 * 6), f.x, f.y - KS.tram.fh * sc / 2 + 6, 0, DT_S, 1, 1, 0.5, true); }
   }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const n = '1234'.indexOf(e.key); if (n >= 0 && kiemOn()) { const h = skHuong(); skCast(n, h[0], h[1], 110); } });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const n = '1234'.indexOf(e.key); if (n >= 0 && kiemOn()) { if (n === 2 && vkLoai() === 'no') { phimTu = performance.now(); return; } const h = skHuong(); skCast(n, h[0], h[1], 110); } });
+  let phimTu = 0;
+  addEventListener('keyup', e => { if (e.key !== '3' || !phimTu) return; const l = tuLuc(phimTu); phimTu = 0; if (kiemOn() && vkLoai() === 'no') { const h = skHuong(); skCast(2, h[0], h[1], 110, l); } });
 
   function updatePlayer(dt) {
     if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
-    ATK_T = vkLoai() === 'cung' ? CUNG_ATK_T : vkLoai() === 'kiem' ? KIEM_ATK_T : vkLoai() === 'dao' ? DAO_ATK_T : vkLoai() === 'thuong' ? THUONG_ATK_T : vkLoai() === 'riu' ? RIU_ATK_T : vkLoai() === 'bua' ? BUA_ATK_T : NV.CFG.danhGiay;       // nhịp đánh theo vũ khí (Kiếm nhanh hơn tay không)
+    ATK_T = vkLoai() === 'no' ? NO_ATK_T : vkLoai() === 'cung' ? CUNG_ATK_T : vkLoai() === 'kiem' ? KIEM_ATK_T : vkLoai() === 'dao' ? DAO_ATK_T : vkLoai() === 'thuong' ? THUONG_ATK_T : vkLoai() === 'riu' ? RIU_ATK_T : vkLoai() === 'bua' ? BUA_ATK_T : NV.CFG.danhGiay;       // nhịp đánh theo vũ khí (Kiếm nhanh hơn tay không)
     if (sk.w !== vkLoai()) { sk.w = vkLoai(); sk.cd.fill(0); ka.i = -1; }               // đổi loại vũ khí: hồi chiêu kỹ năng làm lại từ đầu (đổi bậc thì giữ)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
@@ -3642,7 +3745,7 @@
       if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * ATK_MOVE * kn * dt, inp.vy * PL_SPEED * ATK_MOVE * kn * dt);   // vừa đánh vừa LƯỚT theo cần (10/12/2026, thay cú lao cố định): hướng đòn khoá lúc bắt đầu, thân đi theo cần; thả cần thì đứng đánh
       if (p < 0.25) { pl.daDanh = false; pl.daVet = false; }
       else if (p >= 0.28 && !pl.daVet) { pl.daVet = true; if (!(rig && rig.vk) || vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua') tkSpawn(a === 'atk2'); }   // vệt tay không / Kiếm / Đao / Thương / Rìu / Búa
-      else if (p >= (vkLoai() === 'cung' ? CUNG_CHAM : vkLoai() === 'dao' ? DAO_CHAM : vkLoai() === 'thuong' ? THUONG_CHAM : vkLoai() === 'riu' ? RIU_CHAM : vkLoai() === 'bua' ? BUA_CHAM : 0.4) && !pl.daDanh) { pl.daDanh = true; if (vkLoai() === 'cung') cungBan(); else if (window.THU && vkLoai() === 'bua') { const dd = diemDung(pl.x, pl.y - 10, pl.x + pl.ax * BUA_TAM, pl.y - 10 + pl.ay * BUA_TAM); THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R }, BUA_DAME, null, KB_CRIT, KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? RIU_CHAY : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
+      else if (p >= (vkLoai() === 'no' ? NO_CHAM : vkLoai() === 'cung' ? CUNG_CHAM : vkLoai() === 'dao' ? DAO_CHAM : vkLoai() === 'thuong' ? THUONG_CHAM : vkLoai() === 'riu' ? RIU_CHAM : vkLoai() === 'bua' ? BUA_CHAM : 0.4) && !pl.daDanh) { pl.daDanh = true; if (vkLoai() === 'no') noBan(); else if (vkLoai() === 'cung') cungBan(); else if (window.THU && vkLoai() === 'bua') { const dd = diemDung(pl.x, pl.y - 10, pl.x + pl.ax * BUA_TAM, pl.y - 10 + pl.ay * BUA_TAM); THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R }, BUA_DAME, null, KB_CRIT, KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? RIU_CHAY : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi

@@ -789,7 +789,7 @@
   }
 
   function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định NGUOI_DAME_TEST) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
-    const dm = dame || NGUOI_DAME_TEST, mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + dm + (crit ? '!' : '');
+    const dm = Math.round((dame || NGUOI_DAME_TEST) * (b.giapT > 0 ? b.giapK : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + dm + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
@@ -884,12 +884,17 @@
       if (d <= than && !(G().chanTia && G().chanTia(sx, sy, b.x, b.y))) trung.push(b);   // có vật cản chắn thì không trúng
     }
     const ox = tron ? k.x : k.x1, oy = tron ? k.y : k.y1;
+    if (k.mot && trung.length > 1) { trung.sort((p, q) => Math.hypot(p.x - ox, p.y - oy) - Math.hypot(q.x - ox, q.y - oy)); trung.length = 1; }   // tên trúng 1 con: lấy con gần nhất
+    if (k.thu) return trung.length;                                                  // chỉ dò va chạm (Tên Nổ)
     for (const b of trung) {
       if (daTrung) daTrung.add(b);
       const c = Math.random() < (tiLeCrit || 0);
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
+      if (k.phaGiap) { b.giapT = k.phaGiap.giay; b.giapK = k.phaGiap.he; }              // PHÁ GIÁP (Nỏ): đòn SAU trong 3 s mạnh hơn 20%
+      if (k.day && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'chet') { const dx = b.x - ox, dy = b.y - oy, d = Math.hypot(dx, dy) || 1; b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * k.day / 0.18; b.dayY = dy / d * k.day / 0.18; }   // đẩy lùi k.day px (đang ra đòn thì không bị đẩy)
+      if (k.no) k.no.push({ w: 'no', i: 5, t: 0, x: b.x, y: b.y });                  // hình nổ trên từng con (đợt cuối Nỏ Thần)
       if (k.cham) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
       if (k.choang) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
@@ -1770,7 +1775,8 @@
       if (b.boCuoc) b.al = Math.max(MA_AL, b.al - dt / MA_S);                          // đang chạy về: mờ đi
       else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
-      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt; if (b.chamT > 0) b.chamT -= dt;
+      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt; if (b.chamT > 0) b.chamT -= dt; if (b.giapT > 0) b.giapT -= dt;
+      if (b.dayT > 0) { const s = Math.min(b.dayT, dt), nx = b.x + b.dayX * s, ny = b.y + b.dayY * s; b.dayT -= s; if (trong(L, nx, ny)) { b.x = nx; b.y = ny; } else b.dayT = 0; }   // đẩy lùi mạnh của Nỏ
       if (b.xaT > 0 && (b.xaT -= dt) <= 0) {                                              // Cừu: hết buff -> XẢ BÔNG (vòng đỏ báo rồi nổ)
         if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') b.xaT = 0.3;                  // đang bận đòn khác: chờ chút
         else if (b.st !== 've' && !b.boCuoc && g.pl.act !== 'death' && Math.hypot(g.pl.x - b.x, g.pl.y - b.y) < 700) batDau(b, 'kn', L.kn.xa);
