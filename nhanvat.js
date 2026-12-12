@@ -5,8 +5,7 @@
    TRANG BỊ: 10 bộ, assets/trang-bi/ (tools/nv_xuat_dung.js rồi tools/nv_trang_bi_khung.py).
    Hình gốc quay mặt sang TRÁI (tai bên phải); nhìn sang phải thì lật.
    Phải nạp bo-phan.js + khung.js TRƯỚC file này.
-   game.js gọi: new NV.Rig(); rig.update(dt, inp); rig.draw(ctx, x, y, {sit}); rig.startRoll(dur);
-   Trang xem thử: test-nhan-vat.html */
+   game.js gọi: new NV.Rig(); rig.update(dt, inp); rig.draw(ctx, x, y, {sit}); rig.startRoll(dur); */
 (function (G) {
   'use strict';
   const PI = Math.PI, D2R = PI / 180;

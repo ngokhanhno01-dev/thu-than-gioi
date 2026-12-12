@@ -1,13 +1,13 @@
 /* THÚ VÙNG (nhánh the-gioi-mo) - xem THEM-THU.md.
    B0.1: khối hằng số + bảng loài.
    B0.2: danh sách thú sống, nạp ảnh lười theo loài, vẽ đứng yên (hàng chạy khung 1) đúng neo chân + bóng, xếp theo y qua `dyn` trong render(),
-         nút thử "Gọi thú" (phím B), window.__g.spawnBeast / beasts / killAll (khi ?dbg).
+.
    B0.3: hành vi đi lại (đứng / lang thang quanh nhà / quay về phía người khi < 140 px / chạy về nhà khi bị xa nhà), không xuyên vật cản, hàng chạy theo quãng đường đi.
    B0.4: vùng đỏ báo hiệu (khóa vị trí) -> ra đòn (hàng đánh thường / hàng kỹ năng + hàng VFX cộng sáng) -> kiểm người còn trong vùng thì nháy đỏ + console.log('trúng'). KHÔNG trừ máu, KHÔNG đẩy lùi.
    B0.4b: tính cách dữ/hiền, đuổi theo + bỏ cuộc về nhà, tầm đánh theo từng đòn (cách 1), bị đánh thì chỉ con bị đánh đuổi (đã bỏ kéo đàn 10/12/2026).
           Đòn Đánh của người mới chỉ CHỌC GIẬN thú (chưa trừ máu: để B0.5).
    B0.4c: đòn có chuyển động (Slime nhảy đập tại chỗ người đứng, Nai lao theo dải, Cừu húc ngắn) + sprite theo pha chuẩn/ra/kết + co giãn/độ cao/VFX điểm đáp.
-   B0.5: người đánh trúng thú (quạt HIT_R) -> trừ NGUOI_DAME_TEST, nháy trắng, đẩy lùi nhẹ, số "-10" bay lên, thanh máu nhỏ trên đầu (tự ẩn sau vài giây).
+   B0.5: người đánh trúng thú (quạt HIT_R) -> trừ máu, nháy trắng, đẩy lùi nhẹ, số "-10" bay lên, thanh máu nhỏ trên đầu (tự ẩn sau vài giây).
          Thú đang về nhà (bỏ cuộc) thì KHÔNG nhận sát thương (hiện chữ "Miễn"), về tới nhà hồi đầy máu. Hết máu: chưa chết (B0.6), máu dừng ở 0.
    B0.6: hết máu -> nháy trắng, co + mờ dần + bụi, biến mất; sau THU_HOI_SINH_S hồi sinh ở chỗ cũ (chỗ gọi/đặt) đầy máu, hiện dần. Chết lúc đang báo hiệu thì hủy vùng đỏ.
          Hiệu năng: lưới không gian (ô LUOI px), chỉ cập nhật thú trong + quanh màn hình (NGU_M), thú xa "ngủ" (thú chết ở xa hồi sinh khi người quay lại gần),
@@ -17,9 +17,6 @@
   'use strict';
 
   // ---- HẰNG SỐ TEST CHUNG (chỉnh 1 chỗ, người dùng đã chốt 09/12/2026) ----
-  const THU_HP_TEST = 50;          // máu mọi thú thường + boss
-  const THU_DAME_TEST = 0;         // thú đánh/tung skill chỉ phát animation + VFX, KHÔNG trừ máu người chơi
-  const NGUOI_DAME_TEST = 10;      // mỗi đòn của người chơi trừ 10 máu thú => 5 đòn giết 1 con
   const THU_HOI_SINH_S = 20;       // thú chết hồi sinh ở chỗ cũ sau 20 giây
   const BOSS_HOI_SINH_S = 30;      // boss hồi sinh ở tế đàn sau 30 giây
   const BOSS_KICH_THEM = 640;      // 2b Rừng Rậm: khu vực tế đàn = bán kính sân + bấy nhiêu px (~10 ô); người vào khu thì boss hiện ra, ra khỏi khu thì boss thôi đuổi
@@ -31,7 +28,6 @@
   const THU_BAO_HIEU_S = { danhThuong: 0.6, kyNang: 0.9, bossDanh: 1.0, bossKyNang: 1.4 };
 
   // ---- THAM SỐ B0.2 ----
-  const GOI_CACH = 110;            // gọi thú: đứng cách người chơi bấy nhiêu px thế giới (phía trước mặt)
   const BONG_RONG = 0.40;          // nửa bề rộng bóng dưới chân = cao thân * hệ số này (nhân thêm `bong` của loài)
   const BONG_ALPHA = 0.20;         // cùng độ đậm bóng với sinh vật đồng cỏ
 
@@ -71,8 +67,6 @@
   const CAY_R = 18;                // bán kính vòng nổ (px)
   const CAY_DAU = [[42, 152], [78, 91], [161, 66], [190, 120], [260, 152]];   // đầu 5 cây con trong khung VFX cuối (px sheet hoaanthit)
   const BONG_DOC = [697, 979, 67, 62];                                        // 1 bong bóng trong sheet slimedoc (hàng VFX, khung 3)
-  let TU_DANH = true;              // false: thú không tự ra đòn (dùng khi test, gọi THU.tanCong tay)
-  let CD_THAT = false;             // Đồng Cỏ 1b: true = kỹ năng dùng CD thật (kn.cdThat, theo THIET_KE_THU.md); false = CD rút ngắn kn.cd để test/duyệt. Đổi khi chơi thật (THU.cdThat = true để thử)
 
   // ---- THAM SỐ B0.4b (đuổi theo; số đề xuất, chỉnh khi test) ----
   const V_DUOI = 0.87;             // tốc độ đuổi = tốc người đi bộ * hệ số này (người chạy thoát được)
@@ -96,27 +90,31 @@
   const LUOI = 256;                // cạnh ô lưới không gian (px thế giới)
   const NGU_M = 500;               // thú cách mép màn hình quá bấy nhiêu px thì "ngủ" (không cập nhật)
 
-  // ---- CHỈ SỐ CƠ BẢN (THEM-CHI-SO.md, 12/12/2026). Mới làm Đồng Cỏ; loài không có trong CS_HE vẫn dùng THU_HP_TEST / NGUOI_DAME_TEST ----
-  const CS_CAP = { 'dong-co': [1, 15] };          // cấp ngẫu nhiên của mỗi con theo vùng
-  const CS_HE = {                                  // hệ số loài: máu, công, thủ, tốc (tốc đi + tốc đánh)
-    slime:       { mau: 0.75, cong: 1.35, thu: 0.8, toc: 1 },     // thiên công
-    cuubong:     { mau: 1.4,  cong: 0.8,  thu: 1.3, toc: 1 },     // thiên thủ
-    naisungxanh: { mau: 1,    cong: 1,    thu: 1,   toc: 1.3 },   // thiên tốc độ
+  // ---- CHỈ SỐ (THEM-CHI-SO.md, 12/12/2026): cả 6 vùng + boss ----
+  const CS_CAP = { 'dong-co': [1, 15], 'rung-ram': [16, 30], 'dam-lay': [31, 45], 'sa-mac': [46, 62], 'nui-tuyet': [63, 80], 'nui-lua': [81, 100] };   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
+  const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
+    canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
+    tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
   };
-  const NGUOI_CONG_TAM = 200;      // TẠM tới khi có chỉ số người chơi: công người chơi cấp 1
-  const NGUOI_HE_TAM = NGUOI_CONG_TAM / NGUOI_DAME_TEST;   // nhân sát thương vũ khí cũ (đòn 10 -> 200) khi đánh thú có cấp
+  const CS_RIENG = {                               // loài có kiểu riêng; loài khác suy từ `loai` (xa -> tầm xa, hotro -> hỗ trợ, còn lại cân bằng)
+    slime: 'satThu', cuubong: 'trau', naisungxanh: 'tocDo',     // Đồng Cỏ (người dùng chốt: công / thủ / tốc độ)
+    raptor: 'satThu', baoden: 'satThu', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
+  };
+  const CS_BOSS = { mau: 15, cong: 1.6, thu: 1.3 };   // boss nhân thêm
+  const NGUOI_CONG = 200;          // công người chơi (chưa có cấp người chơi)
+  const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng NGUOI_CONG
   const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
-    const L = LOAI[b.id], cap = CS_CAP[L.vung], he = CS_HE[b.id];
-    if (!cap || !he) { b.lv = 0; b.cong = 0; b.thu = 0; b.toc = 1; b.hp = b.hpMax = THU_HP_TEST; return; }
-    b.lv = cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
-    b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau);
-    b.cong = Math.round(100 * Math.pow(1.07, b.lv - 1) * he.cong);
-    b.thu = Math.round(40 * Math.pow(1.07, b.lv - 1) * he.thu);
-    b.toc = he.toc;
+    const L = LOAI[b.id], cap = CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
+    const k = L.boss ? CS_BOSS : CS_KIEU.canBang;
+    b.lv = L.boss ? cap[1] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
+    b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau * k.mau);
+    b.cong = Math.round(100 * Math.pow(1.07, b.lv - 1) * he.cong * k.cong);
+    b.thu = Math.round(40 * Math.pow(1.07, b.lv - 1) * he.thu * k.thu);
+    b.toc = he.toc || 1;
   }
-  function satThuong(b, goc) {     // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    return b.lv ? Math.max(1, Math.round(goc * NGUOI_HE_TAM * NGUOI_CONG_TAM / (NGUOI_CONG_TAM + b.thu))) : Math.round(goc);
+  function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
+    return Math.max(1, Math.round(dame / DON_CHUAN * NGUOI_CONG * NGUOI_CONG / (NGUOI_CONG + b.thu)));
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;
@@ -134,8 +132,8 @@
   // B0.4c: dong = 'lao' (thân chạy theo dải đỏ, cắt ngắn nếu đụng vật cản) | 'nhay' (bay theo cung, đập đúng tâm vòng đỏ khóa tại chỗ người đứng; `tam` x cao = tầm nhảy; vfxDap = các khung hàng VFX vẽ ở điểm đáp).
   //   pha = { chuan: [...], ra: [...], ket: [...] } chỉ số khung trong hàng đánh thường / kỹ năng: CHUẨN (lấy đà, đúng thời gian báo hiệu) -> RA (đòn, kèm chuyển động) -> KẾT (hồi). Không khai báo pha thì chạy tuần tự hết hàng như cũ.
   // kn = kỹ năng: h 'dai' (dải thẳng từ thú, len/w x cao) | 'tron' (vòng quanh thân, r x cao) | 'tronNguoi' (vòng tại điểm người đứng lúc BẮT ĐẦU báo, r x cao) | null (hỗ trợ: không có vùng đỏ, chỉ phát hình + VFX).
-  //     cd = CD dùng khi test (rút ngắn), cdThat = CD thật trong THIET_KE_THU.md (dùng khi CD_THAT = true).
-  //     moTa / tiLe / hieu = kỹ năng theo THIET_KE_THU.md: tiLe = % sát thương, hieu = hiệu ứng phụ. CHỈ LÀ DỮ LIỆU, chưa áp (THU_DAME_TEST = 0, chưa có giảm sát thương / giảm tốc đánh / đẩy người).
+  //     cdThat = CD kỹ năng theo THIET_KE_THU.md.
+  //     moTa / tiLe / hieu = kỹ năng theo THIET_KE_THU.md: tiLe = % sát thương, hieu = hiệu ứng phụ. CHỈ LÀ DỮ LIỆU, chưa áp (chưa có máu người chơi, chưa có giảm sát thương / giảm tốc đánh / đẩy người).
   // KỸ NĂNG LÀM LẠI 10/12/2026 (xem THEM-THU.md mục "LÀM LẠI KỸ NĂNG THÚ"): thú cưỡi đã tách khỏi thú, sau này thú là THÚ CƯNG đi theo người. Mỗi loài có `vai` (vai trò), `danhPhu` (đòn thường khi đánh phụ chủ),
   //   kn = kỹ năng ở chế độ HOANG (tác động lên chính nó hoặc đánh người; hình + vùng đỏ + pha như đang chạy), kn.cung = cùng kỹ năng ở chế độ CƯNG (muc: 'chu' = buff người chơi | 'dich' = đánh/debuff kẻ địch). Chỉ là DỮ LIỆU, chưa áp, cơ chế thú cưng chưa làm.
   // BẢNG BẬC 6 VÙNG (người dùng nhắc 10/12/2026: thấp -> cao, kỹ năng + CD phải tăng dần cho hợp lý). `bac` = số vùng (1 Đồng Cỏ ... 6 Núi Lửa). Khoảng đề xuất cho thú THƯỜNG (tiLe = % sát thương, buff/debuff = hieu, cdThat = CD thật giây):
@@ -155,7 +153,7 @@
       // 11/12/2026 nâng cấp: đòn thường = HẤT SỪNG 2 NHỊP (nhịp 2 vung ngược, báo ngắn 0,4s, quạt rộng hơn), lá xanh bay theo đường hất. Kỹ năng = LAO 3 LẦN liên tiếp (mỗi lần báo lại, khóa lại hướng người, để vệt lá rơi dọc đường) rồi dừng, sừng sáng, BẮN 3 TIA GIÓ LÁ xòe quạt.
       danh: { h: 'quat', r: 0.95, g: 55, pha: { chuan: [0, 1, 2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 9, mode: 'quat' },
         lien: [{}, { T: 0.4, r: 1.05, g: 62, pha: { chuan: [2], ra: [3, 4], ket: [5] }, hat: { kieu: 'la', n: 11, mode: 'quat' } }] },
-      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', laLa: true, pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cd: 6, cdThat: 18,
+      kn: { ten: 'Húc Sừng Đồng Cỏ', h: 'dai', len: 2.0, w: 0.55, dong: 'lao', laLa: true, pha: { chuan: [0, 1], ra: [2, 3, 4], ket: [5] }, cdThat: 18,
         lien: [{}, { T: 0.5 }, { T: 0.5, len: 2.2 },
           { T: 0.65, len: 2.8, w: 0.4, tia: 3, goc: 32, dong: null, laLa: false, pha: { chuan: [0, 1], ra: [1], ket: [5] }, vfxBay: { s0: 2, k: 2, xoay: true }, vfxK: 0.55, vfxThuong: true, hat: { kieu: 'la', n: 21, mode: 'tia' } }],
         moTa: 'HOANG: lao húc người 3 lần liên tiếp (vệt lá) rồi bắn 3 tia gió lá xòe quạt; mỗi nhịp 80% sát thương + đẩy lùi nhẹ', tiLe: 0.8, hieu: { dayLui: true },
@@ -163,14 +161,14 @@
     cuubong:     { bac: 1, ten: 'Cừu Bông Khổng Lồ', tenAnh: 'Fluffy Giant Sheep', loai: 'hotro', tinh: 'hien', vung: 'dong-co', cao: 72,  bong: 1.0, hat: 40, vai: 'Hỗ trợ phòng thủ (BUFF)', danhPhu: 'Húc nhẹ kẻ địch đang tấn công chủ, đánh phụ yếu, ưu tiên đứng sát chủ',
       anh: 'assets/thu-game/dong-co/cuubong.webp',     meta: 'assets/thu-game/dong-co/cuubong.json',
       // 11/12/2026 nâng cấp: đòn thường = húc xong NẢY LÙI ra sau (bật nhẹ, hở sườn cho người phản công). Kỹ năng = 2 GIAI ĐOẠN: (1) BUFF lông phồng lên 5s (không vùng đỏ, vòm lông sáng) -> (2) XẢ BÔNG: vòng đỏ quanh thân báo 1s rồi bông nổ tung mọi hướng (kn.xa, người chơi phải lùi ra khỏi vòng).
-      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', nay: 0.75, ketGiay: 0.4, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cd: 8, cdThat: 22,      // giai đoạn 1: hỗ trợ, không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
+      danh: { h: 'dai', len: 1.2, w: 0.85, dong: 'lao', nay: 0.75, ketGiay: 0.4, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] } }, kn: { ten: 'Bộ Lông Êm Ái', h: null, cdThat: 22,      // giai đoạn 1: hỗ trợ, không vùng đỏ, phát hình kỹ năng + VFX đệm quanh thân
         xa: { ten: 'Xả Bông Bùng Nổ', cho: 5, h: 'tron', r: 1.6, T: 1.0, laXa: true, vfxTam: true, vfxK: 3.0, vfxThuong: true, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, hat: { kieu: 'bong', n: 34, mode: 'tron' }, tiLe: 0.4 },   // giai đoạn 2: hết buff (cho giây) thì xả bông, tiLe = % sát thương (dữ liệu, chưa áp)
         moTa: 'HOANG: TỰ BUFF - lớp lông đệm quanh thân, chính nó giảm 15% sát thương nhận trong 5s; hết buff thì XẢ BÔNG nổ vòng quanh thân 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI - lớp đệm quanh chủ giảm 15% sát thương nhận trong 5s (và 8% cho chính nó); hết buff xả bông nổ lên kẻ địch quanh thú 40% sát thương', tiLe: 0, hieu: { giamST: 0.15, giay: 5, len: 'chu', giamSTThu: 0.08 } } } },
     slime:       { bac: 1, ten: 'Slime Lá Xanh', tenAnh: 'Leaf Slime', loai: 'gan', tinh: 'du', vung: 'dong-co', cao: 50,  bong: 1.0, vai: 'Gây suy yếu (DEBUFF tốc độ đánh)', danhPhu: 'Nhảy đập tung tóe kẻ địch gần chủ, đánh phụ tầm gần',
       anh: 'assets/thu-game/dong-co/slime.webp',       meta: 'assets/thu-game/dong-co/slime.json',
       danh: { h: 'tronNguoi', r: 1.1, tam: 2.6, dong: 'nhay', pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, vfxDap: [2, 3, 4, 5] },
-      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.5, tia: 3, goc: 28, vfxBay: { k: 2, roi: true }, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cd: 5, cdThat: 16,
+      kn: { ten: 'Bong Bóng Nhựa Cây', h: 'dai', len: 3.5, w: 0.5, tia: 3, goc: 28, vfxBay: { k: 2, roi: true }, pha: { chuan: [0, 1], ra: [2, 3], ket: [4, 5] }, cdThat: 16,
         moTa: 'HOANG: phun 3 bong bóng xòe hình quạt (3 dải), trúng dải nào cũng gây 50% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.5, hieu: { giamTocDanh: 0.15, giay: 5 },
         cung: { muc: 'dich', moTa: 'CƯNG: phun bong bóng vào kẻ địch đang đánh chủ, 50% sát thương + DEBUFF giảm 15% tốc độ đánh 5s', tiLe: 0.5, hieu: { giamTocDanh: 0.15, giay: 5 } } } },
     // RỪNG RẬM - 1b lượt 1 (10/12/2026). Ảnh = bản CẮT LƯỚI (tools/cat_luoi.py + tools/tao_meta_luoi.py): hàng chạy chỉ 4 khung (nChay 4, buoc = BUOC x 6/4 để bước chân giữ nhịp),
@@ -181,14 +179,14 @@
       vai: 'Khống chế + tiên phong (DEBUFF choáng)', danhPhu: 'Hất ngà kẻ địch đang áp sát chủ, chắn phía trước chủ',
       anh: 'assets/thu-game/rung-ram-luoi/heorung/heorung_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/heorung/heorung.json',
       danh: { h: 'quat', r: 0.95, g: 55, fx: 'heoHat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', fx: 'heoHuc', T: 1.1, laLa: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 16,
+      kn: { ten: 'Húc Ngà Xuyên Rừng', h: 'dai', len: 3.2, w: 0.6, dong: 'lao', fx: 'heoHuc', T: 1.1, laLa: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 16,
         moTa: 'HOANG: lao húc người gây 80% sát thương, hất văng sang 2 bên khi tông trúng', tiLe: 0.8, hieu: { hatVang: true },
         cung: { muc: 'dich', moTa: 'CƯNG: lao thẳng chắn trước chủ, hất văng kẻ địch sang 2 bên (KHỐNG CHẾ AOE) 80% sát thương + DEBUFF choáng 1,5s', tiLe: 0.8, hieu: { hatVang: true, choang: 1.5 } } } },
     raptor:  { bac: 2, ten: 'Raptor Lông Vũ Cổ Đại', tenAnh: 'Feathered Velociraptor', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 86, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Sát thủ cơ động (BUFF tốc chạy)', danhPhu: 'Vồ cào kẻ địch ở rìa, đánh phụ nhanh, thích nhắm kẻ yếu máu',
       anh: 'assets/thu-game/rung-ram-luoi/raptor/raptor_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/raptor/raptor.json',
       danh: { h: 'dai', len: 1.4, w: 0.9, fx: 'rapVo', dong: 'lao', fx: 'rapLuot', lien: [{}, { T: 0.55, len: 2.6, fx: 'rapQuayDau' }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 5, cdThat: 12,
+      kn: { ten: 'Bước Nhảy Săn Mồi', h: 'dai', len: 3.4, w: 0.6, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 12,
         moTa: 'HOANG: lướt xuyên người gây 80% sát thương + TỰ BUFF +25% tốc chạy 4s', tiLe: 0.8, hieu: { xuyen: true, tangToc: 0.25, giay: 4, len: 'banThan' },
         cung: { muc: 'dich', moTa: 'CƯNG: lướt xuyên kẻ địch trên đường 80% sát thương + BUFF chủ +20% tốc chạy 4s', tiLe: 0.8, hieu: { xuyen: true, tangToc: 0.2, giay: 4, len: 'chu' } } } },
     // RỪNG RẬM - 1b lượt 2 (10/12/2026). Cỡ `cao` TẠM chờ duyệt (hn: soixam 224 px, baoden 205 px). Mỗi hàng ảnh 4 khung.
@@ -198,14 +196,14 @@
       vai: 'Hỗ trợ tốc đánh (BUFF) + cắn xé', danhPhu: 'Vồ cắn kẻ địch cùng mục tiêu với chủ, cộng dồn nhẹ tốc đánh lên mục tiêu chung',
       anh: 'assets/thu-game/rung-ram-luoi/soixam/soixam_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/soixam/soixam.json',
       danh: { h: 'dai', len: 1.5, w: 0.8, fx: 'soiCan', dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, lien: [{ r: 1.7, fx: 'soiHu', vfxA: 0.35, pha: { chuan: [0], ra: [1], ket: [3] } }, { T: 0.55, fx: 'soiXoay' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 16,
+      kn: { ten: 'Bản Năng Bầy Đàn', h: 'tron', r: 1.1, lien: [{ r: 1.7, fx: 'soiHu', vfxA: 0.35, pha: { chuan: [0], ra: [1], ket: [3] } }, { T: 0.55, fx: 'soiXoay' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 16,
         moTa: 'HOANG: hú rồi xoáy cắn quanh thân 60% sát thương + TỰ BUFF +25% tốc độ đánh 6s', tiLe: 0.6, hieu: { tangTocDanh: 0.25, giay: 6, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: tiếng hú BUFF NGƯỜI CHƠI +20% tốc độ đánh 6s, xoáy cắn kẻ địch quanh thân 60% sát thương', tiLe: 0.6, hieu: { tangTocDanh: 0.2, giay: 6, len: 'chu' } } } },
     baoden:  { bac: 2, ten: 'Báo Đen Bóng Tối', tenAnh: 'Shadow Panther', loai: 'gan', tinh: 'du', vung: 'rung-ram', cao: 70, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Sát thủ + gây suy yếu (DEBUFF chảy máu, giảm giáp)', danhPhu: 'Vung vuốt kẻ địch gần chủ, đánh phụ tầm gần, lảng vảng ở sườn kẻ địch',
       anh: 'assets/thu-game/rung-ram-luoi/baoden/baoden_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/baoden/baoden.json',
       danh: { h: 'quat', r: 1.0, g: 60, fx: 'baoVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, fx: 'baoVo', lien: [{ fx: 'baoAn' }, { T: 0.55, len: 2.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
+      kn: { ten: 'Vuốt Xé Bóng Đêm', h: 'dai', len: 2.8, w: 0.6, dong: 'lao', vfxCuoi: true, fx: 'baoVo', lien: [{ fx: 'baoAn' }, { T: 0.55, len: 2.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 14,
         moTa: 'HOANG: vồ người gây chảy máu 6s (tổng 80% sát thương)', tiLe: 0.8, hieu: { chayMau: true, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: vồ kẻ địch gần chủ, chảy máu 6s (tổng 80%) + DEBUFF giảm 20% giáp 6s', tiLe: 0.8, hieu: { chayMau: true, giay: 6, giamGiap: 0.2 } } } },
     // ĐẦM LẦY - 1b lượt 1 (10/12/2026, người dùng duyệt đề xuất ở THEM-THU.md). Bậc 3. Cỡ `cao` TẠM (hn: cóc 166, rùa 231, slime 157 px). Mỗi hàng ảnh 4 khung.
@@ -217,21 +215,21 @@
       vai: 'Đột kích + làm chậm (DEBUFF)', danhPhu: 'Quất lưỡi kẻ địch gần chủ, đánh phụ tầm trung',
       anh: 'assets/thu-game/dam-lay-luoi/cockhonglo/cockhonglo_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/cockhonglo/cockhonglo.json',
       danh: { h: 'dai', len: 1.8, w: 0.35, fx: 'cocLuoi', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Cú Bật Đầm Lầy', h: 'tronNguoi', r: 1.0, tam: 3.0, dong: 'nhay', fx: 'cocNhay', lien: [{}, { T: 0.7 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, vfxDap: [0, 1, 2, 3], cd: 6, cdThat: 13,
+      kn: { ten: 'Cú Bật Đầm Lầy', h: 'tronNguoi', r: 1.0, tam: 3.0, dong: 'nhay', fx: 'cocNhay', lien: [{}, { T: 0.7 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, vfxDap: [0, 1, 2, 3], cdThat: 13,
         moTa: 'HOANG: nhảy đập chỗ người đứng, 80% sát thương + làm chậm 20% tốc chạy 5s', tiLe: 0.8, hieu: { lamCham: 0.2, giay: 5 },
         cung: { muc: 'dich', moTa: 'CƯNG: nhảy đập kẻ địch, 75% sát thương + làm chậm 20% tốc chạy 5s', tiLe: 0.75, hieu: { lamCham: 0.2, giay: 5 } } } },
     ruada: { bac: 3, ten: 'Rùa Đá Cổ Đại', tenAnh: 'Ancient Snapping Tortoise', loai: 'hotro', tinh: 'hien', vung: 'dam-lay', cao: 92, bong: 1.25, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Hỗ trợ phòng thủ (khiên)', danhPhu: 'Đớp kẻ địch áp sát chủ, đứng chắn trước chủ',
       anh: 'assets/thu-game/dam-lay-luoi/ruada/ruada_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/ruada/ruada.json',
       danh: { h: 'quat', r: 0.85, g: 50, fx: 'ruaDop', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Mai Đá Hộ Mệnh', h: 'tron', r: 1.2, fx: 'ruaMai', vfxK: 1.7, vfxA: 0.8, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 17,
+      kn: { ten: 'Mai Đá Hộ Mệnh', h: 'tron', r: 1.2, fx: 'ruaMai', vfxK: 1.7, vfxA: 0.8, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 17,
         moTa: 'HOANG: rụt vào mai, TỰ khiên 25% máu tối đa 5s + sóng đá quanh thân 70% sát thương', tiLe: 0.7, hieu: { khien: 0.25, giay: 5, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: khiên cho NGƯỜI CHƠI bằng 20% máu tối đa của chủ 5s + sóng đá quanh thân 60%', tiLe: 0.6, hieu: { khien: 0.2, giay: 5, len: 'chu' } } } },
     slimedoc: { bac: 3, ten: 'Slime Độc Axit', tenAnh: 'Toxic Acid Slime', loai: 'gan', tinh: 'du', vung: 'dam-lay', cao: 62, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Gây suy yếu (độc, giảm hồi máu)', danhPhu: 'Nhún đập toé kẻ địch gần chủ',
       anh: 'assets/thu-game/dam-lay-luoi/slimedoc/slimedoc_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/slimedoc/slimedoc.json',
       danh: { h: 'tron', r: 1.1, fx: 'docDap', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Vũng Bùn Ăn Mòn', h: 'tronNguoi', r: 1.1, tam: 3.2, fx: 'docVung', vfxTam: true, vfxK: 1.3, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 15,
+      kn: { ten: 'Vũng Bùn Ăn Mòn', h: 'tronNguoi', r: 1.1, tam: 3.2, fx: 'docVung', vfxTam: true, vfxK: 1.3, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 15,
         moTa: 'HOANG: phun vũng độc chỗ người đứng 6s, tổng 90% sát thương, giảm 20% hồi máu', tiLe: 0.9, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 },
         cung: { muc: 'dich', moTa: 'CƯNG: vũng độc dưới chân kẻ địch 6s, tổng 80% sát thương, giảm 20% hồi máu', tiLe: 0.8, hieu: { vungDoc: true, giay: 6, giamHoiMau: 0.2 } } } },
     // ĐẦM LẦY - 1b lượt 2 (10/12/2026). CHUỒN CHUỒN bay (`bay` = độ cao px, bóng nằm dưới đất, vỗ cánh cả khi đứng): đánh thường = LAO CHÉM theo dải; kỹ năng = lốc gió quanh thân.
@@ -240,14 +238,14 @@
       vai: 'Cơ động + gây suy yếu (DEBUFF tốc đánh)', danhPhu: 'Lao chém kẻ địch gần chủ, bay vòng quanh chủ',
       anh: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/chuongchuong/chuongchuong.json',
       danh: { h: 'dai', len: 2.0, w: 0.7, dong: 'lao', fx: 'chuonLao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Lốc Cánh Độc Tố', h: 'tron', r: 1.4, fx: 'chuonLoc', vfxK: 1.6, vfxGiua: 85, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 14,
+      kn: { ten: 'Lốc Cánh Độc Tố', h: 'tron', r: 1.4, fx: 'chuonLoc', vfxK: 1.6, vfxGiua: 85, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 14,
         moTa: 'HOANG: lốc gió độc quanh thân 80% sát thương + đẩy lùi + giảm 20% tốc độ đánh 5s', tiLe: 0.8, hieu: { dayLui: true, giamTocDanh: 0.2, giay: 5 },
         cung: { muc: 'dich', moTa: 'CƯNG: bay quanh chủ, lốc gió 70% sát thương + đẩy lùi quái', tiLe: 0.7, hieu: { dayLui: true, quanhChu: true } } } },
     hoaanthit: { bac: 3, ten: 'Cây Ăn Thịt Đầm Lầy', tenAnh: 'Venom Flytrap', loai: 'xa', tinh: 'du', vung: 'dam-lay', cao: 90, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Gọi cây con hỗ trợ', danhPhu: 'Ngoạm kẻ địch áp sát chủ',
       anh: 'assets/thu-game/dam-lay-luoi/hoaanthit/hoaanthit_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/hoaanthit/hoaanthit.json',
       danh: { h: 'quat', r: 0.9, g: 55, fx: 'hoaNgoam', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Gieo Mầm Tử Thần', h: 'tronNguoi', r: 1.0, tam: 3.2, cayCon: 15, fx: 'hoaGieo', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 17,
+      kn: { ten: 'Gieo Mầm Tử Thần', h: 'tronNguoi', r: 1.0, tam: 3.2, cayCon: 15, fx: 'hoaGieo', pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 17,
         moTa: 'HOANG: phun hạt xuống chỗ người, mọc tối đa 5 cây con 15s, mỗi cây 6% sát thương/đòn', tiLe: 0.06, hieu: { cayCon: 5, giay: 15 },
         cung: { muc: 'dich', moTa: 'CƯNG: mọc cây con cạnh kẻ địch, mỗi cây 5% sát thương/đòn', tiLe: 0.05, hieu: { cayCon: 5, giay: 15 } } } },
     // RỪNG RẬM - 1b BOSS (10/12/2026). Ảnh cắt lưới 4 cột x 5 hàng: chay / danh / danhnang / kynang / vfx. Cỡ `cao` TẠM (hn: gấu 215, hổ 178, mãng xà 196, tinh linh 249 px), to hơn hẳn người + thú thường.
@@ -260,25 +258,25 @@
       anh: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-gaucodai/boss-gaucodai.json',
       danh: { h: 'quat', r: 0.85, g: 60, fx: 'gauVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.25, fx: 'gauDam', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Tiếng Gầm Sơn Lâm', h: 'tron', r: 1.7, fx: 'gauGam', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
+      kn: { ten: 'Tiếng Gầm Sơn Lâm', h: 'tron', r: 1.7, fx: 'gauGam', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 22,
         moTa: 'Gầm vang làm choáng diện rộng 2,5s và gây 100% sát thương (AOE)', tiLe: 1.0, hieu: { choang: 2.5 } } },
     'boss-horankiem': { ten: 'Hổ Răng Kiếm Tiền Sử', tenAnh: 'Sabertooth Tiger', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss sát thủ (giảm giáp)', cao: 210, bong: 1.15, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-horankiem/boss-horankiem.json',
       danh: { h: 'quat', r: 0.9, g: 55, fx: 'hoVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tronNguoi', r: 0.9, tam: 2.4, dong: 'nhay', fx: 'hoDap', pha: { chuan: [0, 1], ra: [2, 3], ket: [3] } },
-      kn: { ten: 'Liên Hoàn Nanh Kiếm', h: 'dai', len: 3.6, w: 0.7, dong: 'lao', fx: 'hoLao', lien: [{}, { T: 0.6, len: 3.0 }, { T: 0.6, len: 3.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 24,
+      kn: { ten: 'Liên Hoàn Nanh Kiếm', h: 'dai', len: 3.6, w: 0.7, dong: 'lao', fx: 'hoLao', lien: [{}, { T: 0.6, len: 3.0 }, { T: 0.6, len: 3.4 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 24,
         moTa: 'Lao thẳng cắn xé mục tiêu 10 lần (mỗi lần 12% sát thương, tổng 120%) và giảm 20% giáp trong 10s', tiLe: 1.2, hieu: { soLan: 10, giamGiap: 0.2, giay: 10 } } },
     'boss-mangxa': { ten: 'Mãng Xà Rừng Sâu', tenAnh: 'Deepwood Python', loai: 'bossGan', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss khống chế (trói)', cao: 220, bong: 1.3, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-mangxa/boss-mangxa.json',
       danh: { h: 'quat', r: 0.9, g: 50, fx: 'xaCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 1.9, w: 0.55, fx: 'xaQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Siết Chặt Tử Thần', h: 'tron', r: 1.3, fx: 'xaSiet', T: 1.6, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 26,
+      kn: { ten: 'Siết Chặt Tử Thần', h: 'tron', r: 1.3, fx: 'xaSiet', T: 1.6, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 26,
         moTa: 'Quấn trói mục tiêu tại chỗ 4s và gây 120% sát thương chuẩn', tiLe: 1.2, hieu: { troi: 4, satThuongChuan: true } } },
     'boss-tinhlinhcothu': { ten: 'Tinh Linh Cổ Thụ', tenAnh: 'Ancient Treant Guardian', loai: 'bossXa', boss: true, tinh: 'du', vung: 'rung-ram', bac: 2, vai: 'Boss hỗ trợ (hồi máu đồng minh, xóa debuff)', cao: 260, bong: 1.2, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu_sheet.webp', meta: 'assets/thu-game/rung-ram-luoi/boss-tinhlinhcothu/boss-tinhlinhcothu.json',
       danh: { h: 'quat', r: 0.9, g: 65, fx: 'cayQuet', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'nhieu', n: 7, r: 0.27, tam: 1.3, T: 1.25, fx: 'cayRe', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, fx: 'cayHoi', giay: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 10, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
+      kn: { ten: 'Nhựa Sống Đại Ngàn', h: null, fx: 'cayHoi', giay: 1.1, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 28,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX vòng lá
         moTa: 'Hồi 25% máu tối đa cho đồng minh trong vòng tròn và xóa toàn bộ DEBUFF', tiLe: 0, hieu: { hoiMau: 0.25, xoaDebuff: true, len: 'dongMinh' } } },
     // ĐẦM LẦY - 1b BOSS (10/12/2026, người dùng duyệt đề xuất). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (khung ngang của rết, vua nấm, hydra rộng ~2,5 x cao, nên cho cao nhỏ hơn cá sấu).
     // Bậc 3: boss ~1,5 x thú thường. Chỉ chế độ HOANG (boss không cưỡi / không làm thú cưng).
@@ -290,25 +288,25 @@
       anh: 'assets/thu-game/dam-lay-luoi/boss-casau/boss-casau_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-casau/boss-casau.json',
       danh: { h: 'quat', r: 0.95, g: 60, fx: 'sauDuoi', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 2.2, w: 0.8, dong: 'lao', fx: 'sauLao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Gầm Đầm Lầy', h: 'tron', r: 1.6, fx: 'sauGam', vfxK: 1.4, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 22,
+      kn: { ten: 'Gầm Đầm Lầy', h: 'tron', r: 1.6, fx: 'sauGam', vfxK: 1.4, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 22,
         moTa: 'Dựng đứng gầm, bùn bắn quanh thân: 120% sát thương, chảy máu 3s (20% sát thương gây ra) + làm chậm', tiLe: 1.2, hieu: { chayMau: 0.2, giay: 3, lamCham: 0.2 } } },
     'boss-retdoc': { ten: 'Rết Độc Khổng Lồ', tenAnh: 'Giant Venom Centipede', loai: 'bossXa', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss tầm xa (độc theo thời gian)', cao: 200, bong: 1.4, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/dam-lay-luoi/boss-retdoc/boss-retdoc_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-retdoc/boss-retdoc.json',
       danh: { h: 'quat', r: 0.9, g: 60, fx: 'retQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 1.6, w: 0.7, fx: 'retDap', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Mưa Gai Kịch Độc', h: 'dai', len: 4.2, w: 1.5, vfxCuoi: true, fx: 'retPhun', lien: [{}, { h: 'nhieu', n: 9, r: 0.3, tam: 1.5, T: 1.15, fx: 'retMua' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 9, cdThat: 25,
+      kn: { ten: 'Mưa Gai Kịch Độc', h: 'dai', len: 4.2, w: 1.5, vfxCuoi: true, fx: 'retPhun', lien: [{}, { h: 'nhieu', n: 9, r: 0.3, tam: 1.5, T: 1.15, fx: 'retMua' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 25,
         moTa: 'Phun mưa gai hình nón: 110% sát thương + trúng độc 4% máu/giây trong 8s', tiLe: 1.1, hieu: { doc: 0.04, giay: 8 } } },
     'boss-vuanam': { ten: 'Vua Nấm Huyền Huyễn', tenAnh: 'Myconid Spore King', loai: 'bossGan', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss hỗ trợ (tự buff tốc đánh, gây mê)', cao: 220, bong: 1.2, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/dam-lay-luoi/boss-vuanam/boss-vuanam_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-vuanam/boss-vuanam.json',
       danh: { h: 'quat', r: 0.9, g: 60, fx: 'namDam', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.0, fx: 'namMoc', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Bào Tử Hưng Phấn', h: 'tron', r: 1.8, fx: 'namSuong', vfxK: 1.7, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 9, cdThat: 22,
+      kn: { ten: 'Bào Tử Hưng Phấn', h: 'tron', r: 1.8, fx: 'namSuong', vfxK: 1.7, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 22,
         moTa: 'HOANG: tỏa sương bào tử quanh thân, tự buff +35% tốc đánh và +20% né 8s; người trong sương bị gây mê 2s', tiLe: 0, hieu: { tangTocDanh: 0.35, tangNe: 0.2, giay: 8, len: 'banThan', gayMe: 2 } } },
     'boss-hydra': { ten: 'Mãng Xà Thủy Quái Hydra', tenAnh: 'Swamp Hydra', loai: 'bossXa', boss: true, tinh: 'du', vung: 'dam-lay', bac: 3, vai: 'Boss tầm xa (hóa đá, giảm giáp)', cao: 210, bong: 1.4, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/dam-lay-luoi/boss-hydra/boss-hydra_sheet.webp', meta: 'assets/thu-game/dam-lay-luoi/boss-hydra/boss-hydra.json',
       danh: { h: 'quat', r: 0.9, g: 55, fx: 'hyCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'quat', r: 1.1, g: 90, fx: 'hyBaDau', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Ánh Nhìn Hóa Đá', h: 'dai', len: 4.5, w: 1.3, vfxCuoi: true, fx: 'hyDa', lien: [{}, { T: 1.0 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 35,
+      kn: { ten: 'Ánh Nhìn Hóa Đá', h: 'dai', len: 4.5, w: 1.3, vfxCuoi: true, fx: 'hyDa', lien: [{}, { T: 1.0 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 35,
         moTa: 'Bắn tia sáng hình quạt: 140% sát thương, hóa đá 3,5s, giảm 20% giáp 10s', tiLe: 1.4, hieu: { hoaDa: 3.5, giamGiap: 0.2, giay: 10 } } },
     // SA MẠC - 1b lượt 1 (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 4. Cỡ `cao` TẠM (hn: lạc đà 175, thằn lằn 187, đà điểu 168, bọ cạp 199 px). Mỗi hàng ảnh 4 khung.
     // Động tác (nhìn từng khung): LẠC ĐÀ - đánh thường = cúi đầu -> HÚC lao ngắn (vệt trắng) -> hồi; kỹ năng = hỗ trợ (không vùng đỏ): quầng nước bao thân -> PHUN nước ra trước, VFX vòng nước + dấu cộng ở thân.
@@ -320,28 +318,28 @@
       vai: 'Hỗ trợ hồi máu', danhPhu: 'Húc kẻ địch áp sát chủ, đứng sát chủ, ưu tiên hồi máu',
       anh: 'assets/thu-game/sa-mac-luoi/lacda/lacda_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/lacda/lacda.json',
       danh: { fx: 'ldHuc', h: 'dai', len: 1.3, w: 0.85, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Nguồn Nước Dự Trữ', h: null, fx: 'ldNuoc', cd: 8, cdThat: 14,
+      kn: { ten: 'Nguồn Nước Dự Trữ', h: null, fx: 'ldNuoc', cdThat: 14,
         moTa: 'HOANG: phun nước TỰ hồi 2% máu tối đa mỗi giây trong 6s (tổng 12%)', tiLe: 0, hieu: { hoiMauGiay: 0.02, giay: 6, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: hồi 2% máu tối đa mỗi giây cho NGƯỜI CHƠI trong 6s', tiLe: 0, hieu: { hoiMauGiay: 0.02, giay: 6, len: 'chu' } } } },
     thanlan: { bac: 4, ten: 'Thằn Lằn Gai Khổng Lồ', tenAnh: 'Giant Thorny Lizard', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 66, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Sát thủ ẩn mình (BUFF tàng hình)', danhPhu: 'Quật đuôi gai kẻ địch gần chủ, ẩn mình rồi đánh bất ngờ',
       anh: 'assets/thu-game/sa-mac-luoi/thanlan/thanlan_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/thanlan/thanlan.json',
       danh: { fx: 'tlQuet', h: 'quat', r: 1.0, g: 90, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Ẩn Mình Trong Cát', h: null, fx: 'tlAn', cd: 8, cdThat: 15,
+      kn: { ten: 'Ẩn Mình Trong Cát', h: null, fx: 'tlAn', cdThat: 15,
         moTa: 'HOANG: vùi cát, TỰ tàng hình 6s; đòn đầu tiên khi lộ diện +90% sát thương', tiLe: 0, hieu: { tangHinh: true, giay: 6, donDauThem: 0.9, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: phủ cát lên chủ, NGƯỜI CHƠI ẩn nấp 5s; đòn đầu tiên khi lộ diện +30% sát thương', tiLe: 0, hieu: { tangHinh: true, giay: 5, donDauThem: 0.3, len: 'chu' } } } },
     dadieu: { bac: 4, ten: 'Đà Điểu Sa Mạc Cổ Đại', tenAnh: 'Ancient Desert Ostrich', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 100, bong: 1.0, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Sát thủ cơ động (BUFF tốc đánh + tốc chạy)', danhPhu: 'Đá thẳng kẻ địch gần chủ, chạy nhanh bám sát chủ',
       anh: 'assets/thu-game/sa-mac-luoi/dadieu/dadieu_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/dadieu/dadieu.json',
       danh: { fx: 'ddDa', h: 'dai', len: 1.5, w: 0.7, dong: 'lao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Cuồng Phong Sa Mạc', h: null, fx: 'ddLoc', cd: 8, cdThat: 14,
+      kn: { ten: 'Cuồng Phong Sa Mạc', h: null, fx: 'ddLoc', cdThat: 14,
         moTa: 'HOANG: dang cánh, lốc cát quanh thân, TỰ BUFF +30% tốc đánh và +25% tốc chạy trong 7s', tiLe: 0, hieu: { tangTocDanh: 0.3, tangToc: 0.25, giay: 7, len: 'banThan' },
         cung: { muc: 'chu', moTa: 'CƯNG: BUFF NGƯỜI CHƠI +25% tốc đánh và +20% tốc chạy trong 6s', tiLe: 0, hieu: { tangTocDanh: 0.25, tangToc: 0.2, giay: 6, len: 'chu' } } } },
     bocap: { bac: 4, ten: 'Bọ Cạp Đuôi Độc', tenAnh: 'Venomous Scorpion', loai: 'xa', tinh: 'du', vung: 'sa-mac', cao: 68, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Xạ thủ gây suy yếu (DEBUFF Nóng)', danhPhu: 'Kẹp kẻ địch áp sát chủ, bắn gai độc từ sau lưng chủ',
       anh: 'assets/thu-game/sa-mac-luoi/bocap/bocap_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/bocap/bocap.json',
       danh: { fx: 'bcKep', h: 'quat', r: 0.9, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'bcChich', lien: [{}, { T: 0.6 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 6, cdThat: 14,
+      kn: { ten: 'Đuôi Chích Nọc Nóng', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'bcChich', lien: [{}, { T: 0.6 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 14,
         moTa: 'HOANG: bắn gai độc theo dải, 90% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.9, hieu: { nong: 0.03, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn gai độc kẻ địch gần chủ, 80% sát thương + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 0.8, hieu: { nong: 0.03, giay: 6 } } } },
     // SA MẠC - 1b lượt 2 (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Cỡ `cao` TẠM (hn: slime cát 139, rắn 137 px).
@@ -351,14 +349,14 @@
       vai: 'Gây suy yếu (DEBUFF làm mù)', danhPhu: 'Nhún đập toé cát kẻ địch gần chủ',
       anh: 'assets/thu-game/sa-mac-luoi/slimecat/slimecat_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/slimecat/slimecat.json',
       danh: { fx: 'scDap', h: 'tron', r: 1.1, pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Bão Cát Tí Hon', h: 'tronNguoi', r: 1.3, tam: 3.0, fx: 'scBao', vfxTam: true, vfxK: 1.4, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 16,
+      kn: { ten: 'Bão Cát Tí Hon', h: 'tronNguoi', r: 1.3, tam: 3.0, fx: 'scBao', vfxTam: true, vfxK: 1.4, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 16,
         moTa: 'HOANG: lốc cát hút nhẹ chỗ người đứng, 80% sát thương + làm mù (giảm 25% chính xác) 5s', tiLe: 0.8, hieu: { hutNhe: true, lamMu: 0.25, giay: 5 },
         cung: { muc: 'dich', moTa: 'CƯNG: lốc cát dưới chân kẻ địch gần chủ, 70% sát thương + làm mù (giảm 25% chính xác) 5s', tiLe: 0.7, hieu: { hutNhe: true, lamMu: 0.25, giay: 5 } } } },
     ranhomang: { bac: 4, ten: 'Rắn Hổ Mang Cát', tenAnh: 'Dune Cobra', loai: 'gan', tinh: 'du', vung: 'sa-mac', cao: 64, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135,
       vai: 'Sát thủ phun nọc (sát thương chuẩn)', danhPhu: 'Cắn kẻ địch gần chủ, phun nọc từ sườn chủ',
       anh: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/ranhomang/ranhomang.json',
       danh: { fx: 'rnCan', h: 'quat', r: 1.0, g: 60, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Nọc Độc Xuyên Tâm', h: 'dai', len: 3.0, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'rnNoc', lien: [{}, { T: 0.55 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 16,
+      kn: { ten: 'Nọc Độc Xuyên Tâm', h: 'dai', len: 3.0, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'rnNoc', lien: [{}, { T: 0.55 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 16,
         moTa: 'HOANG: phun nọc độc theo dải, 85% sát thương chuẩn (bỏ qua giáp)', tiLe: 0.85, hieu: { chuan: true },
         cung: { muc: 'dich', moTa: 'CƯNG: phun nọc kẻ địch gần chủ, 80% sát thương chuẩn', tiLe: 0.8, hieu: { chuan: true } } } },
     // SA MẠC - 1b BOSS (10/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (hn: giun 146, nhân sư 183, bọ hung 167, chim ưng 179 px).
@@ -371,25 +369,25 @@
       anh: 'assets/thu-game/sa-mac-luoi/boss-giuncat/boss-giuncat_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-giuncat/boss-giuncat.json',
       danh: { fx: 'gcQuat', h: 'quat', r: 1.0, g: 80, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 0.9, fx: 'gcDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Địa Chấn Độn Thổ', h: 'tronNguoi', r: 1.8, tam: 2.6, dong: 'ngam', giay: 0.9, fx: 'gcNgam', vfxDap: [0, 1, 2, 3], vfxK: 1.5, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Địa Chấn Độn Thổ', h: 'tronNguoi', r: 1.8, tam: 2.6, dong: 'ngam', giay: 0.9, fx: 'gcNgam', vfxDap: [0, 1, 2, 3], vfxK: 1.5, pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 30,
         moTa: 'Chui xuống, lướt ngầm tới chỗ người đứng rồi trồi lên: 130% sát thương, giảm 50% tốc chạy + 20% tốc đánh 8s', tiLe: 1.3, hieu: { giamTocChay: 0.5, giamTocDanh: 0.2, giay: 8 } } },
     'boss-nhansu': { ten: 'Nhân Sư Đá Sa Thạch', tenAnh: 'Sandstone Sphinx', loai: 'bossGan', boss: true, tinh: 'du', vung: 'sa-mac', bac: 4, vai: 'Boss hỗ trợ (khiên giảm sát thương)', cao: 240, bong: 1.2, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/sa-mac-luoi/boss-nhansu/boss-nhansu_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-nhansu/boss-nhansu.json',
       danh: { fx: 'nsVuot', h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 1.6, w: 1.2, fx: 'nsCot', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Hộ Thuẫn Kim Tự Tháp', h: null, fx: 'nsKhien', pha: { chuan: [0], ra: [0, 1, 2], ket: [3] }, cd: 12, cdThat: 30,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX kim tự tháp
+      kn: { ten: 'Hộ Thuẫn Kim Tự Tháp', h: null, fx: 'nsKhien', pha: { chuan: [0], ra: [0, 1, 2], ket: [3] }, cdThat: 30,      // hỗ trợ: không vùng đỏ, chỉ phát hình + VFX kim tự tháp
         moTa: 'Dựng khiên cát: TỰ giảm 30% sát thương nhận trong 12s', tiLe: 0, hieu: { giamST: 0.3, giay: 12, len: 'banThan' } } },
     'boss-bohung': { ten: 'Bọ Hung Hoàng Kim Huyền Huyễn', tenAnh: 'Golden Scarab Monarch', loai: 'bossGan', boss: true, tinh: 'du', vung: 'sa-mac', bac: 4, vai: 'Boss xạ kích (bắn đạn cát, đẩy lùi)', cao: 210, bong: 1.3, nChay: 4, hat: 100, buoc: 0.135,
       anh: 'assets/thu-game/sa-mac-luoi/boss-bohung/boss-bohung_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-bohung/boss-bohung.json',
       danh: { fx: 'bhKep', h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'dai', len: 2.2, w: 0.9, dong: 'lao', fx: 'bhUi', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Bão Đạn Cát Vàng', h: 'dai', len: 4.0, w: 0.7, vfxBay: { k: 3, xoay: true }, fx: 'bhBan', lien: [{}, { h: 'nhieu', n: 8, r: 0.32, tam: 1.6, T: 1.2, fx: 'bhRoi' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 10, cdThat: 25,
+      kn: { ten: 'Bão Đạn Cát Vàng', h: 'dai', len: 4.0, w: 0.7, vfxBay: { k: 3, xoay: true }, fx: 'bhBan', lien: [{}, { h: 'nhieu', n: 8, r: 0.32, tam: 1.6, T: 1.2, fx: 'bhRoi' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 25,
         moTa: 'Bắn 15 viên đạn cát liên tục phía trước, mỗi viên 6% sát thương chuẩn (tổng 90%) + đẩy lùi nhẹ', tiLe: 0.9, hieu: { soVien: 15, moiVien: 0.06, chuan: true, dayLui: true } } },
     'boss-daibang': { ten: 'Chim Ưng Sa Mạc', tenAnh: 'Desert Sun Roc', loai: 'bossXa', boss: true, tinh: 'du', vung: 'sa-mac', bac: 4, vai: 'Boss tầm xa (lốc xoáy, Nóng)', cao: 220, bong: 1.2, bay: 36, nChay: 4, hat: 100, buoc: 0.135, vfxThuong: true,
       anh: 'assets/thu-game/sa-mac-luoi/boss-daibang/boss-daibang_sheet.webp', meta: 'assets/thu-game/sa-mac-luoi/boss-daibang/boss-daibang.json',
       danh: { fx: 'dbCao', h: 'quat', r: 1.0, g: 70, pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'quat', r: 1.3, g: 120, fx: 'dbGio', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Lốc Xoáy Hủy Diệt', h: 'tron', r: 2.0, fx: 'dbLoc', vfxTam: true, vfxK: 1.6, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 11, cdThat: 28,
+      kn: { ten: 'Lốc Xoáy Hủy Diệt', h: 'tron', r: 2.0, fx: 'dbLoc', vfxTam: true, vfxK: 1.6, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 28,
         moTa: 'Lốc cát hút địch vào tâm rồi nổ đẩy văng: 150% sát thương chuẩn + DEBUFF Nóng (bỏng 3% máu mỗi giây) 6s', tiLe: 1.5, hieu: { hutVao: true, dayLui: true, chuan: true, nong: 0.03, giay: 6 } } },
     // NÚI TUYẾT - 1b lượt 1 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 5. Cỡ `cao` TẠM (hn: sói 162, voi 190, tuần lộc 180, slime 160 px). Mỗi hàng ảnh 4 khung.
     // Động tác (nhìn từng khung): SÓI TUYẾT - đánh thường = gầm gừ [0] -> VỒ CẮN lao ngắn (vệt trăng băng) [1,2] -> hồi [3]; kỹ năng Tiếng Tru = ngồi ngửa đầu [0,1] -> HÚ, sóng băng quanh thân [2] -> hồi [3] (tự buff, không vùng đỏ).
@@ -401,28 +399,28 @@
       vai: 'Sát thủ đầu đàn (BUFF tốc đánh + tốc chạy)', danhPhu: 'Vồ cắn kẻ địch gần chủ, hú buff cho chủ',
       anh: 'assets/thu-game/nui-tuyet-luoi/soituyet/soituyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/soituyet/soituyet.json',
       danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', fx: 'stVo', lien: [{}, { T: 0.45, len: 1.3 }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Tiếng Tru Đầu Đàn', h: null, fx: 'stTru', cd: 8, cdThat: 15,
+      kn: { ten: 'Tiếng Tru Đầu Đàn', h: null, fx: 'stTru', cdThat: 15,
         moTa: 'HOANG: hú, sóng băng quanh thân, TỰ BUFF +25% sát thương, +25% tốc đánh, +25% tốc chạy trong 6s (đủ 2 con cùng đàn quanh: 30% trong 8s)', tiLe: 0, hieu: { tangST: 0.25, tangTocDanh: 0.25, tangToc: 0.25, giay: 6, len: 'banThan', dongDoi: { so: 2, tang: 0.3, giay: 8 } },
         cung: { muc: 'chu', moTa: 'CƯNG: hú BUFF NGƯỜI CHƠI +25% tốc đánh và +25% tốc chạy trong 6s', tiLe: 0, hieu: { tangTocDanh: 0.25, tangToc: 0.25, giay: 6, len: 'chu' } } } },
     voimamut: { bac: 5, ten: 'Voi Ma Mút Cổ Đại', tenAnh: 'Ancient Woolly Mammoth', loai: 'gan', tinh: 'hien', vung: 'nui-tuyet', cao: 128, bong: 1.3, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Trụ cột đóng băng (AOE đóng băng)', danhPhu: 'Hất ngà kẻ địch áp sát chủ, dẫm đất đóng băng cả nhóm',
       anh: 'assets/thu-game/nui-tuyet-luoi/voimamut/voimamut_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/voimamut/voimamut.json',
       danh: { h: 'quat', r: 1.0, g: 90, fx: 'vmHat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Kỷ Băng Hà', h: 'tron', r: 1.3, vfxK: 1.0, fx: 'vmDam', lien: [{}, { T: 0.75, r: 1.75 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 15,
+      kn: { ten: 'Kỷ Băng Hà', h: 'tron', r: 1.3, vfxK: 1.0, fx: 'vmDam', lien: [{}, { T: 0.75, r: 1.75 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 15,
         moTa: 'HOANG: dẫm đất 2 lần (vòng sau rộng hơn), gai băng trồi quanh thân: 110% sát thương + đóng băng 1,5s', tiLe: 1.1, hieu: { dongBang: 1.5 },
         cung: { muc: 'dich', moTa: 'CƯNG: dẫm dưới chân kẻ địch gần chủ, 100% sát thương + đóng băng 1s', tiLe: 1.0, hieu: { dongBang: 1 } } } },
     tuanloc: { bac: 5, ten: 'Tuần Lộc Sừng Pha Lê', tenAnh: 'Crystal Reindeer', loai: 'gan', tinh: 'hien', vung: 'nui-tuyet', cao: 104, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Đột kích khống chế (hất văng, choáng)', danhPhu: 'Húc kẻ địch gần chủ, đá hậu hất văng kẻ áp sát',
       anh: 'assets/thu-game/nui-tuyet-luoi/tuanloc/tuanloc_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/tuanloc/tuanloc.json',
       danh: { h: 'dai', len: 1.4, w: 0.8, dong: 'lao', fx: 'tlcHuc', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Cú Đá Hậu Pha Lê', h: 'quat', r: 1.3, g: 70, vfxK: 1.1, fx: 'tlcDa', lien: [{}, { T: 0.5, r: 1.45, g: 60 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 7, cdThat: 13,
+      kn: { ten: 'Cú Đá Hậu Pha Lê', h: 'quat', r: 1.3, g: 70, vfxK: 1.1, fx: 'tlcDa', lien: [{}, { T: 0.5, r: 1.45, g: 60 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 13,
         moTa: 'HOANG: bật lên đá hậu hình quạt 2 lần: 120% sát thương + hất văng; va vật cản choáng 2s', tiLe: 1.2, hieu: { hatVang: true, choangVaCan: 2 },
         cung: { muc: 'dich', moTa: 'CƯNG: đá kẻ địch gần chủ, 110% sát thương + hất văng; va vật cản choáng 1s', tiLe: 1.1, hieu: { hatVang: true, choangVaCan: 1 } } } },
     slimephale: { bac: 5, ten: 'Slime Pha Lê Băng', tenAnh: 'Ice Crystal Slime', loai: 'xa', tinh: 'du', vung: 'nui-tuyet', cao: 56, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Xạ thủ gây suy yếu (DEBUFF Lạnh)', danhPhu: 'Đập gai băng kẻ địch gần chủ, bắn mũi tên băng từ sau lưng chủ',
       anh: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/slimephale/slimephale.json',
       danh: { h: 'tron', r: 1.1, fx: 'spDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'spTen', lien: [{}, { T: 0.55, tia: 3, goc: 22 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 12,
+      kn: { ten: 'Mũi Tên Băng Giá', h: 'dai', len: 3.6, w: 0.5, vfxBay: { k: 3, xoay: true }, fx: 'spTen', lien: [{}, { T: 0.55, tia: 3, goc: 22 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 12,
         moTa: 'HOANG: bắn 1 mũi tên băng rồi loạt 3 mũi xòe quạt, 110% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { lanh: 0.25, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6 } } } },
     // NÚI TUYẾT - 1b lượt 2 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 5. Cỡ `cao` TẠM (hn: cú 174, cáo 182, tinh linh 173 px). Mỗi hàng ảnh 4 khung.
@@ -433,21 +431,21 @@
       vai: 'Xạ thủ trên không (DEBUFF Lạnh)', danhPhu: 'Sà xuống cào kẻ địch gần chủ, bay quanh chủ bắn lông vũ băng',
       anh: 'assets/thu-game/nui-tuyet-luoi/cutuyet/cutuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/cutuyet/cutuyet.json',
       danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', fx: 'ctSa', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Băng Vũ Liên Hoàn', h: 'dai', len: 3.6, w: 0.6, vfxBay: { k: 3, xoay: true }, vfxK: 0.7, tia: 3, goc: 16, fx: 'ctVu', lien: [{}, { T: 0.55, goc: 24 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 13,
+      kn: { ten: 'Băng Vũ Liên Hoàn', h: 'dai', len: 3.6, w: 0.6, vfxBay: { k: 3, xoay: true }, vfxK: 0.7, tia: 3, goc: 16, fx: 'ctVu', lien: [{}, { T: 0.55, goc: 24 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 13,
         moTa: 'HOANG: 2 loạt lông vũ băng, mỗi loạt 3 dải xòe quạt, mỗi lông 22% (tổng 110%) + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 6s', tiLe: 1.1, hieu: { soLong: 5, moiLong: 0.22, lanh: 0.25, giay: 6 },
         cung: { muc: 'dich', moTa: 'CƯNG: bay quanh chủ, bắn lông vũ vào kẻ địch gần chủ, 100% sát thương + DEBUFF Lạnh 6s', tiLe: 1.0, hieu: { lanh: 0.25, giay: 6, quanhChu: true } } } },
     caotuyet: { bac: 5, ten: 'Cáo Tuyết Chín Đuôi Nhỏ', tenAnh: 'Frost Kitsune', loai: 'xa', tinh: 'du', vung: 'nui-tuyet', cao: 72, bong: 1.1, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Pháp sư băng (sát thương liên tục, đóng băng)', danhPhu: 'Quật đuôi kẻ địch áp sát chủ, phun lửa lạnh từ sau lưng chủ',
       anh: 'assets/thu-game/nui-tuyet-luoi/caotuyet/caotuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/caotuyet/caotuyet.json',
       danh: { h: 'quat', r: 1.0, g: 90, fx: 'cyQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Hàn Băng Hồ Hỏa', h: 'dai', len: 3.4, w: 0.7, vfxBay: { k: 3, xoay: true }, fx: 'cyPhun', lien: [{}, { T: 0.5 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 15,
+      kn: { ten: 'Hàn Băng Hồ Hỏa', h: 'dai', len: 3.4, w: 0.7, vfxBay: { k: 3, xoay: true }, fx: 'cyPhun', lien: [{}, { T: 0.5 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 15,
         moTa: 'HOANG: phun lửa lạnh theo dải, 5 nhịp x 24% (tổng 120%), mỗi nhịp 10% đóng băng 1,5s', tiLe: 1.2, hieu: { soNhip: 5, moiNhip: 0.24, tiLeDongBang: 0.1, dongBang: 1.5 },
         cung: { muc: 'dich', moTa: 'CƯNG: phun kẻ địch gần chủ, 110% sát thương + 10% mỗi nhịp đóng băng 1,5s', tiLe: 1.1, hieu: { soNhip: 5, tiLeDongBang: 0.1, dongBang: 1.5 } } } },
     tinhlinhtuyet: { bac: 5, ten: 'Tinh Linh Tuyết Nhỏ', tenAnh: 'Snow Wisp', loai: 'hotro', tinh: 'hien', vung: 'nui-tuyet', cao: 56, bong: 0.9, bay: 20, nChay: 4, hat: 60, buoc: 0.135, vfxThuong: true,
       vai: 'Hỗ trợ gây suy yếu (DEBUFF giảm tốc chạy)', danhPhu: 'Bắn bóng băng kẻ địch gần chủ, bay sát chủ rải bão tuyết',
       anh: 'assets/thu-game/nui-tuyet-luoi/tinhlinhtuyet/tinhlinhtuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/tinhlinhtuyet/tinhlinhtuyet.json',
       danh: { h: 'dai', len: 2.6, w: 0.5, fx: 'tltBan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Vòng Xoáy Bão Tuyết', h: 'tron', r: 1.6, vfxK: 1.3, vfxGiua: 40, fx: 'tltBao', lien: [{}, { T: 0.7, r: 2.1 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 15,
+      kn: { ten: 'Vòng Xoáy Bão Tuyết', h: 'tron', r: 1.6, vfxK: 1.3, vfxGiua: 40, fx: 'tltBao', lien: [{}, { T: 0.7, r: 2.1 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 15,
         moTa: 'HOANG: xoáy bão tuyết quanh thân 7s, tổng 100% sát thương + giảm 30% tốc chạy địch trong vòng', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3 },
         cung: { muc: 'dich', moTa: 'CƯNG: bão tuyết quanh CHỦ 7s, địch trong vòng chịu tổng 100% sát thương + giảm 30% tốc chạy', tiLe: 1.0, hieu: { vungBao: true, giay: 7, giamTocChay: 0.3, len: 'chu' } } } },
     // NÚI TUYẾT - 1b BOSS (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Ảnh cắt lưới 4 cột x 5 hàng (chay / danh / danhnang / kynang / vfx). Cỡ `cao` TẠM (hn: rồng 154, gấu 191, yeti 164, phượng 195 px).
@@ -460,53 +458,53 @@
       anh: 'assets/thu-game/nui-tuyet-luoi/boss-rongbang/boss-rongbang_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-rongbang/boss-rongbang.json',
       danh: { h: 'quat', r: 1.1, g: 80, fx: 'rbCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.0, fx: 'rbGio', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Hơi Thở Băng Giá', h: 'dai', len: 3.6, w: 1.4, vfxCuoi: true, fx: 'rbTho', lien: [{}, { h: 'nhieu', n: 8, r: 0.3, tam: 1.6, T: 1.15, fx: 'rbMua' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 28,
+      kn: { ten: 'Hơi Thở Băng Giá', h: 'dai', len: 3.6, w: 1.4, vfxCuoi: true, fx: 'rbTho', lien: [{}, { h: 'nhieu', n: 8, r: 0.3, tam: 1.6, T: 1.15, fx: 'rbMua' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 28,
         moTa: 'Phun băng theo dải rồi MƯA BĂNG 8 điểm quanh người: 120% sát thương + đóng băng 2s (nội tại: bay qua hồ nước)', tiLe: 1.2, hieu: { dongBang: 2, bayQuaNuoc: true } } },
     'boss-gautuyet': { ten: 'Gấu Tuyết Khổng Lồ Bọc Băng', tenAnh: 'Glacier Behemoth', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss cận chiến (địa chấn băng, Lạnh)', cao: 250, bong: 1.4, nChay: 4, hat: 100, buoc: 0.135, vfxThuong: true,
       anh: 'assets/thu-game/nui-tuyet-luoi/boss-gautuyet/boss-gautuyet_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-gautuyet/boss-gautuyet.json',
       danh: { h: 'quat', r: 1.0, g: 90, fx: 'gtVuot', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.0, fx: 'gtDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Đại Địa Chấn Băng', h: 'tron', r: 1.8, vfxK: 1.5, fx: 'gtChan', lien: [{ r: 1.0 }, { T: 0.55, r: 1.45 }, { T: 0.55, r: 1.9 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 28,
+      kn: { ten: 'Đại Địa Chấn Băng', h: 'tron', r: 1.8, vfxK: 1.5, fx: 'gtChan', lien: [{ r: 1.0 }, { T: 0.55, r: 1.45 }, { T: 0.55, r: 1.9 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 28,
         moTa: 'Gai băng liên hoàn LAN RỘNG DẦN quanh thân: 3 nhịp x 40% (tổng 120%) + DEBUFF Lạnh (giảm 25% tốc đánh + tốc chạy) 8s', tiLe: 1.2, hieu: { soNhip: 3, moiNhip: 0.4, lanh: 0.25, giay: 8 } } },
     'boss-yeti': { ten: 'Người Tuyết Cổ Đại Yeti', tenAnh: 'Ancient Frost Yeti', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss cận chiến (ném thiên thạch băng, sân băng)', cao: 240, bong: 1.3, nChay: 4, hat: 100, buoc: 0.135, vfxThuong: true,
       anh: 'assets/thu-game/nui-tuyet-luoi/boss-yeti/boss-yeti_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-yeti/boss-yeti.json',
       danh: { h: 'dai', len: 1.6, w: 0.9, dong: 'lao', fx: 'ytDam', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 0.95, fx: 'ytDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Thiên Thạch Băng', h: 'dai', len: 3.8, w: 1.0, vfxKhong: true, fx: 'ytNem', lien: [{}, { h: 'nhieu', n: 7, r: 0.3, tam: 1.5, T: 1.0, fx: 'ytVo' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Thiên Thạch Băng', h: 'dai', len: 3.8, w: 1.0, vfxKhong: true, fx: 'ytNem', lien: [{}, { h: 'nhieu', n: 7, r: 0.3, tam: 1.5, T: 1.0, fx: 'ytVo' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 30,
         moTa: 'Ném tảng băng khổng lồ BAY theo dải, nổ văng mảnh băng xuống 7 điểm quanh người, 150% sát thương, tạo sân băng giảm 50% tốc chạy địch trong 8s', tiLe: 1.5, hieu: { sanBang: true, giamTocChay: 0.5, giay: 8 } } },
     'boss-phuonghoang': { ten: 'Phượng Hoàng Băng Huyền Huyễn', tenAnh: 'Cryo Phoenix', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-tuyet', bac: 5, vai: 'Boss hỗ trợ (vùng pha lê, tái sinh)', cao: 230, bong: 1.2, bay: 36, nChay: 4, hat: 100, buoc: 0.135, vfxThuong: true,
       anh: 'assets/thu-game/nui-tuyet-luoi/boss-phuonghoang/boss-phuonghoang_sheet.webp', meta: 'assets/thu-game/nui-tuyet-luoi/boss-phuonghoang/boss-phuonghoang.json',
       danh: { h: 'quat', r: 1.0, g: 70, fx: 'phCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'quat', r: 1.3, g: 120, fx: 'phCanh', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Tái Sinh Trong Băng', h: 'tron', r: 1.6, vfxK: 1.4, vfxGiua: 40, fx: 'phTai', lien: [{}, { T: 0.85, r: 2.3, fx: 'phNo' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Tái Sinh Trong Băng', h: 'tron', r: 1.6, vfxK: 1.4, vfxGiua: 40, fx: 'phTai', lien: [{}, { T: 0.85, r: 2.3, fx: 'phNo' }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 30,
         moTa: 'Bọc mình trong pha lê rồi NỔ pha lê vòng rộng: vùng quanh thân 8s, 25%/s sát thương (~100% tổng) + giảm 30% tốc chạy; (ghi dữ liệu: hồi sinh chủ 1 lần 50% máu khi tử trận)', tiLe: 1.0, hieu: { vungPhaLe: true, giay: 8, moiGiay: 0.25, giamTocChay: 0.3, taiSinhChu: 0.5 } } },
     // NÚI LỬA - 1b lượt 1 (11/12/2026, người dùng DUYỆT đề xuất ở THEM-THU.md). Bậc 6. Cỡ `cao` TẠM. VFX cộng sáng (nền tối). kn.vetNham = số giây vệt dung nham còn lại dọc đường lướt (chỉ hình).
     chienma: { bac: 6, ten: 'Chiến Mã Hắc Diện Thạch', tenAnh: 'Obsidian Hellsteed', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 96, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Đột kích để lại vệt dung nham (DEBUFF Bỏng)', danhPhu: 'Đá vó kẻ địch gần chủ, lướt qua để lại vệt dung nham',
       anh: 'assets/thu-game/nui-lua-luoi/chienma/chienma_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/chienma/chienma.json',
       danh: { h: 'quat', r: 1.0, g: 80, fx: 'cmDa', lien: [{}, { T: 0.45 }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Bước Chân Địa Ngục', h: 'dai', len: 3.4, w: 0.7, dong: 'lao', fx: 'cmLuot', vfxKhong: true, lien: [{}, { T: 0.65, len: 2.8 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cd: 8, cdThat: 14,
+      kn: { ten: 'Bước Chân Địa Ngục', h: 'dai', len: 3.4, w: 0.7, dong: 'lao', fx: 'cmLuot', vfxKhong: true, lien: [{}, { T: 0.65, len: 2.8 }], pha: { chuan: [0], ra: [1, 2], ket: [3] }, cdThat: 14,
         moTa: 'HOANG: lướt thẳng, để lại vệt dung nham 5s: 120% sát thương + DEBUFF Bỏng', tiLe: 1.2, hieu: { vetNham: 5, bong: true },
         cung: { muc: 'dich', moTa: 'CƯNG: lướt vào kẻ địch gần chủ, vệt dung nham gây Bỏng', tiLe: 1.1, hieu: { vetNham: 5, bong: true } } } },
     khunglongbasung: { bac: 6, ten: 'Khủng Long Ba Sừng Lửa', tenAnh: 'Magma Triceratops', loai: 'gan', tinh: 'hien', vung: 'nui-lua', cao: 100, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Húc phá đội hình (hất tung, Bỏng)', danhPhu: 'Hất sừng kẻ địch áp sát chủ, lao húc kẻ địch',
       anh: 'assets/thu-game/nui-lua-luoi/khunglongbasung/khunglongbasung_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/khunglongbasung/khunglongbasung.json',
       danh: { h: 'quat', r: 1.0, g: 70, fx: 'bsHat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Sừng Lửa Hất Tung', h: 'dai', len: 3.0, w: 0.9, dong: 'lao', fx: 'bsLao', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
+      kn: { ten: 'Sừng Lửa Hất Tung', h: 'dai', len: 3.0, w: 0.9, dong: 'lao', fx: 'bsLao', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 12,
         moTa: 'HOANG: lao húc, hất tung + hồ dung nham 8s: 130% sát thương + DEBUFF Bỏng', tiLe: 1.3, hieu: { hatTung: true, hoNham: 8, bong: true },
         cung: { muc: 'dich', moTa: 'CƯNG: lao húc kẻ địch gần chủ, 120% sát thương + hất tung', tiLe: 1.2, hieu: { hatTung: true } } } },
     tegiac: { bac: 6, ten: 'Tê Giác Vỏ Nham Thạch', tenAnh: 'Lava Rhino', loai: 'gan', tinh: 'hien', vung: 'nui-lua', cao: 92, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Trụ cận chiến (nổ dung nham quanh thân)', danhPhu: 'Húc kẻ địch gần chủ, dậm nổ dung nham',
       anh: 'assets/thu-game/nui-lua-luoi/tegiac/tegiac_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/tegiac/tegiac.json',
       danh: { h: 'dai', len: 1.4, w: 0.8, dong: 'lao', fx: 'tgHuc', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Dung Nham Bùng Nổ', h: 'tron', r: 1.5, vfxK: 1.2, lien: [{ r: 1.1, fx: 'tgDam1' }, { T: 0.6, r: 1.9, fx: 'tgDam2' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
+      kn: { ten: 'Dung Nham Bùng Nổ', h: 'tron', r: 1.5, vfxK: 1.2, lien: [{ r: 1.1, fx: 'tgDam1' }, { T: 0.6, r: 1.9, fx: 'tgDam2' }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 12,
         moTa: 'HOANG: dậm đất, dung nham phun quanh thân: 120% sát thương + DEBUFF Bỏng', tiLe: 1.2, hieu: { bong: true },
         cung: { muc: 'dich', moTa: 'CƯNG: dậm dưới chân kẻ địch gần chủ, 110% sát thương + Bỏng', tiLe: 1.1, hieu: { bong: true } } } },
     slimedungnham: { bac: 6, ten: 'Slime Dung Nham', tenAnh: 'Magma Lava Slime', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 58, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Áp sát thiêu đốt', danhPhu: 'Nhảy đập kẻ địch gần chủ, bùng lửa quanh chủ',
       anh: 'assets/thu-game/nui-lua-luoi/slimedungnham/slimedungnham_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/slimedungnham/slimedungnham.json',
       danh: { h: 'tronNguoi', r: 0.9, tam: 2.6, dong: 'nhay', fx: 'slDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Thân Thể Nóng Chảy', h: 'tron', r: 1.4, vfxK: 1.2, fx: 'slNo', lien: [{ r: 0.9 }, { T: 0.45, r: 1.3 }, { T: 0.45, r: 1.8 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 9,
+      kn: { ten: 'Thân Thể Nóng Chảy', h: 'tron', r: 1.4, vfxK: 1.2, fx: 'slNo', lien: [{ r: 0.9 }, { T: 0.45, r: 1.3 }, { T: 0.45, r: 1.8 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 9,
         moTa: 'HOANG: bùng cháy quanh thân: 3 nhịp x 40% + thiêu 15%/s 3s', tiLe: 1.2, hieu: { soNhip: 3, thieu: 0.15, giay: 3 },
         cung: { muc: 'dich', moTa: 'CƯNG: bùng lửa quanh CHỦ, 110% sát thương + thiêu 3s', tiLe: 1.1, hieu: { thieu: 0.15, giay: 3, len: 'chu' } } } },
     // NÚI LỬA - 1b lượt 2 (11/12/2026). kn.vfxHuong: VFX xoay theo hướng đòn, đặt ở tỉ lệ này của chiều dài vùng đỏ ('bay' = bay từ miệng tới cuối vùng).
@@ -514,28 +512,28 @@
       vai: 'Sát thủ trên không (quắp mục tiêu)', danhPhu: 'Sà cào kẻ địch gần chủ, quắp giữ',
       anh: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/thanglanbay/thanglanbay.json',
       danh: { h: 'quat', r: 1.0, g: 80, fx: 'dbCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Gắp Mồi Trên Không', h: 'dai', len: 3.2, w: 0.7, dong: 'lao', fx: 'dbSa', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+      kn: { ten: 'Gắp Mồi Trên Không', h: 'dai', len: 3.2, w: 0.7, dong: 'lao', fx: 'dbSa', vfxCuoi: true, pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 10,
         moTa: 'HOANG: sà lao quắp mồi: 120% sát thương + quắp 6s, mất 2% máu/s', tiLe: 1.2, hieu: { quap: 6, moiGiay: 0.02 },
         cung: { muc: 'dich', moTa: 'CƯNG: quắp kẻ địch gần chủ 3s + 110%', tiLe: 1.1, hieu: { quap: 3 } } } },
     kynhong: { bac: 6, ten: 'Kỳ Nhông Lửa', tenAnh: 'Fire Salamander', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 74, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Xạ thủ cộng tầng Bỏng', danhPhu: 'Cắn kẻ áp sát chủ, khạc cầu nham',
       anh: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/kynhong/kynhong.json',
       danh: { h: 'quat', r: 1.0, g: 90, fx: 'knQuat', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Liên Hoàn Cầu Nham', h: 'dai', len: 3.6, w: 0.5, tia: 3, goc: 22, vfxBay: { k: 3, xoay: true }, fx: 'knKhac', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 6, cdThat: 10,
+      kn: { ten: 'Liên Hoàn Cầu Nham', h: 'dai', len: 3.6, w: 0.5, tia: 3, goc: 22, vfxBay: { k: 3, xoay: true }, fx: 'knKhac', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 10,
         moTa: 'HOANG: khạc cầu nham: 5 x 24% + mỗi cầu 1 tầng Bỏng 8s', tiLe: 1.2, hieu: { soCau: 5, bong: true, giay: 8 },
         cung: { muc: 'dich', moTa: 'CƯNG: khạc cầu vào địch gần chủ, 110% + Bỏng', tiLe: 1.1, hieu: { bong: true, giay: 8 } } } },
     chosan: { bac: 6, ten: 'Chó Săn Địa Ngục', tenAnh: 'Hellhound', loai: 'gan', tinh: 'du', vung: 'nui-lua', cao: 80, bong: 1.1, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Thợ săn phun lửa (Bỏng, thiêu)', danhPhu: 'Vồ cắn kẻ địch gần chủ, phun lửa',
       anh: 'assets/thu-game/nui-lua-luoi/chosan/chosan_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/chosan/chosan.json',
       danh: { h: 'dai', len: 1.5, w: 0.8, dong: 'lao', fx: 'csVo', lien: [{}, { T: 0.45 }], pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Hơi Thở Địa Ngục', h: 'quat', r: 2.4, g: 60, vfxHuong: 0.6, vfxK: 1.2, fx: 'csPhun', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 7, cdThat: 12,
+      kn: { ten: 'Hơi Thở Địa Ngục', h: 'quat', r: 2.4, g: 60, vfxHuong: 0.6, vfxK: 1.2, fx: 'csPhun', pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 12,
         moTa: 'HOANG: phun lửa hình quạt: 120% + thiêu 15%/s 4s + Bỏng', tiLe: 1.2, hieu: { thieu: 0.15, giay: 4, bong: true },
         cung: { muc: 'dich', moTa: 'CƯNG: phun lửa kẻ địch gần chủ 110%', tiLe: 1.1, hieu: { thieu: 0.15, giay: 4 } } } },
     doilua: { bac: 6, ten: 'Dơi Lửa Hang Động', tenAnh: 'Cave Fire Bat', loai: 'xa', tinh: 'du', vung: 'nui-lua', cao: 60, bong: 0.9, bay: 28, nChay: 4, buoc: 0.135, hat: 40,
       vai: 'Quấy rối (sóng âm đẩy lùi)', danhPhu: 'Lao cắn kẻ địch gần chủ, bắn sóng âm',
       anh: 'assets/thu-game/nui-lua-luoi/doilua/doilua_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/doilua/doilua.json',
       danh: { h: 'dai', len: 1.3, w: 0.7, dong: 'lao', fx: 'dlCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Sóng Âm Nhiệt Huyết', h: 'quat', r: 2.6, g: 55, vfxKhong: true, fx: 'dlSong', lien: [{}, { T: 0.5 }, { T: 0.5 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cd: 8, cdThat: 13,
+      kn: { ten: 'Sóng Âm Nhiệt Huyết', h: 'quat', r: 2.6, g: 55, vfxKhong: true, fx: 'dlSong', lien: [{}, { T: 0.5 }, { T: 0.5 }], pha: { chuan: [0, 1], ra: [2], ket: [3] }, cdThat: 13,
         moTa: 'HOANG: sóng âm hình quạt: 6 nhịp x 20% + đẩy lùi', tiLe: 1.2, hieu: { soNhip: 6, dayLui: true },
         cung: { muc: 'dich', moTa: 'CƯNG: bắn sóng âm kẻ địch gần chủ 110% + đẩy lùi', tiLe: 1.1, hieu: { dayLui: true } } } },
     // NÚI LỬA - 1b BOSS (11/12/2026, người dùng DUYỆT đề xuất). Bậc 6, chỉ chế độ HOANG. Cỡ `cao` TẠM. T-Rex dùng sóng gầm.
@@ -543,32 +541,31 @@
       anh: 'assets/thu-game/nui-lua-luoi/boss-hoalong/boss-hoalong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-hoalong/boss-hoalong.json',
       danh: { h: 'quat', r: 1.1, g: 80, fx: 'hlCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.2, fx: 'hlDuoi', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Tận Thế Thiên Thạch', h: 'nhieu', n: 6, r: 0.24, tam: 1.1, vfxKhong: true, fx: 'hlRoi', lien: [{}, { T: 1.05 }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Tận Thế Thiên Thạch', h: 'nhieu', n: 6, r: 0.24, tam: 1.1, vfxKhong: true, fx: 'hlRoi', lien: [{}, { T: 1.05 }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cdThat: 30,
         moTa: 'Mưa 12 thiên thạch (2 đợt): 200% + vũng nham giữ chân + Bỏng', tiLe: 2.0, hieu: { soNhip: 5, giuChan: true, bong: true } } },
     'boss-golem': { ten: 'Quái Vật Dung Nham Golem', tenAnh: 'Lava Golem', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (nhốt, thiêu)', cao: 245, bong: 1.3, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-golem/boss-golem_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-golem/boss-golem.json',
       danh: { h: 'dai', len: 1.6, w: 0.9, dong: 'lao', fx: 'glDam', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'tron', r: 1.0, fx: 'glDap', pha: { chuan: [0, 1], ra: [2], ket: [3] } },
-      kn: { ten: 'Ngục Tù Hắc Diện Thạch', h: 'nhieu', vong: 0.85, n: 11, r: 0.2, tam: 3.0, vfxKhong: true, lien: [{ fx: 'glNguc' }, { giu: true, r: 0.55, T: 1.1, fx: 'glPhun' }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Ngục Tù Hắc Diện Thạch', h: 'nhieu', vong: 0.85, n: 11, r: 0.2, tam: 3.0, vfxKhong: true, lien: [{ fx: 'glNguc' }, { giu: true, r: 0.55, T: 1.1, fx: 'glPhun' }], pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cdThat: 30,
         moTa: 'Gai nham nhốt mục tiêu: 120% + thiêu 15%/s 8s', tiLe: 1.2, hieu: { tuongNham: 8, thieu: 0.15, giay: 8 } } },
     'boss-trex': { ten: 'Khủng Long Bạo Chúa Lửa', tenAnh: 'Inferno T-Rex', loai: 'bossGan', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss cận chiến (gầm suy yếu)', cao: 240, bong: 1.3, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-trex/boss-trex_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-trex/boss-trex.json',
       danh: { h: 'quat', r: 1.1, g: 70, fx: 'trCan', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'quat', r: 1.2, g: 150, fx: 'trDuoi', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Tiếng Gầm Bá Chủ', h: 'tron', r: 2.0, vfxK: 1.8, fx: 'trGam', lien: [{ r: 1.0 }, { r: 1.5, T: 0.7 }, { r: 2.0, T: 0.7 }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Tiếng Gầm Bá Chủ', h: 'tron', r: 2.0, vfxK: 1.8, fx: 'trGam', lien: [{ r: 1.0 }, { r: 1.5, T: 0.7 }, { r: 2.0, T: 0.7 }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cdThat: 30,
         moTa: 'Sóng gầm: 100%, địch giảm 30% công/tốc đánh/giáp/tốc chạy 15s, boss +50% công', tiLe: 1.0, hieu: { giam: 0.3, tuTangCong: 0.5, giay: 15 } } },
     'boss-tinhlinhhoaphuong': { ten: 'Hỏa Phượng Hoàng', tenAnh: 'Fire Phoenix', loai: 'bossXa', boss: true, tinh: 'du', vung: 'nui-lua', bac: 6, vai: 'Boss hỗ trợ (niết bàn)', cao: 230, bong: 1.3, bay: 36, nChay: 4, buoc: 0.135, hat: 80,
       anh: 'assets/thu-game/nui-lua-luoi/boss-tinhlinhhoaphuong/boss-tinhlinhhoaphuong_sheet.webp', meta: 'assets/thu-game/nui-lua-luoi/boss-tinhlinhhoaphuong/boss-tinhlinhhoaphuong.json',
       danh: { h: 'quat', r: 1.0, g: 70, fx: 'phCao', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
       danh2: { h: 'quat', r: 1.3, g: 120, fx: 'phVo', pha: { chuan: [0], ra: [1, 2], ket: [3] } },
-      kn: { ten: 'Niết Bàn Bất Diệt', h: 'tron', r: 1.7, vfxK: 1.5, lien: [{ fx: 'phKen' }, { h: 'nhieu', n: 7, r: 0.22, tam: 1.5, T: 1.1, fx: 'phRoi' }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cd: 12, cdThat: 30,
+      kn: { ten: 'Niết Bàn Bất Diệt', h: 'tron', r: 1.7, vfxK: 1.5, lien: [{ fx: 'phKen' }, { h: 'nhieu', n: 7, r: 0.22, tam: 1.5, T: 1.1, fx: 'phRoi' }], vfxGiua: 40, pha: { chuan: [0, 1], ra: [2, 3], ket: [3] }, cdThat: 30,
         moTa: 'Kén lửa bùng nổ: 120% + Bỏng; khiên 50% máu 12s, miễn nhiễm 5s', tiLe: 1.2, hieu: { khien: 0.5, giay: 12, mienNhiem: 5, bong: true } } },
   };
 
   // ---- LÕI: danh sách thú sống (mảng phẳng) ----
   const beasts = [];                 // mỗi con: { id, x, y, hx, hy (nhà), face (1 = nhìn phải, -1 = trái), hp, hpMax, st (trạng thái), t }
   const sheets = {};                 // id loài -> { st: 0 chưa / 1 đang nạp / 2 xong / -1 lỗi, img, meta }
-  const goiIdx = {};                 // vùng -> chỉ số loài kế tiếp sẽ gọi
   const G = () => window.GAME;
 
   // Nạp ảnh: giải mã sẵn (decode) rồi ImageBitmap như thú cưỡi. NẠP TRƯỚC theo vùng (11/12/2026): người đang ở vùng nào thì tải sẵn cả vùng đó (kèm boss), gần ranh thì tải thêm vùng kề; vùng xa >= 2 bậc thì giải phóng. Hàng đợi tối đa NAP_SONG ảnh cùng lúc để không nghẽn mạng.
@@ -584,7 +581,7 @@
       if (im.decode) await im.decode().catch(() => {});       // giải mã ngoài luồng chính, vẽ lần đầu không giật
       s.meta = meta;
       const dpr = Math.min(window.devicePixelRatio || 1, 2), can = L.cao / meta.hn * dpr * 0.7;   // tỉ lệ ảnh -> màn hình ở zoom ~0,7
-      const sc = (can >= 0.9 || /khongthunho/.test(location.search)) ? 1 : can >= 0.6 ? 0.75 : can >= 0.4 ? 0.5 : 0.25;                    // thu nhỏ sheet theo cỡ thật trên màn hình: ít bộ nhớ + nhẹ GPU hơn nhiều
+      const sc = (can >= 0.9) ? 1 : can >= 0.6 ? 0.75 : can >= 0.4 ? 0.5 : 0.25;                    // thu nhỏ sheet theo cỡ thật trên màn hình: ít bộ nhớ + nhẹ GPU hơn nhiều
       let bm = null;
       if (window.createImageBitmap) {
         if (sc < 1) { const rw = Math.round(meta.w * sc), rh = Math.round(meta.h * sc); try { bm = await createImageBitmap(im, { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'high' }); } catch (e) { bm = null; } if (bm && Math.abs(bm.width - rw) > 1) { if (bm.close) bm.close(); bm = null; } }   // trình duyệt không hỗ trợ thu nhỏ thì dùng ảnh gốc
@@ -693,11 +690,11 @@
   function spawn(id, x, y, face, dan) {   // dan (tuỳ chọn): {cx, cy, r} = vòng nhà chung của đàn (Đồng Cỏ 2b); không có thì thú dùng nhà riêng như B0
     const L = LOAI[id]; if (!L) { console.warn('thu: không có loài', id); return null; }
     const g = G();
-    if (x === undefined && g) { x = g.pl.x + g.pl.face * GOI_CACH; y = g.pl.y; }
+    if (x === undefined && g) { x = g.pl.x + g.pl.face * 110; y = g.pl.y; }
     if (face === undefined) face = g && x < g.pl.x ? 1 : -1;       // mặc định quay về phía người chơi
     // st: 'dung' (nghỉ) / 'di' (lang thang tới điểm tx,ty) / 'nhin' (đứng quay về phía người) / 've' (chạy về nhà); fr: khung hàng chạy (số thực); w: hẹn giờ nghỉ; stk: thời gian kẹt
     // B0.4: st thêm 'bao' (báo hiệu, vùng đỏ đậm dần) / 'ra' (ra đòn); kind 'danh'|'kn'; q = giờ trong pha; T = thời gian báo; D = thời gian ra đòn; cdD/cdK = hẹn giờ đòn thường / kỹ năng; z = vùng đỏ (tạo 1 lần, tái dùng)
-    const b = { id, x, y, hx: x, hy: y, face, hp: THU_HP_TEST, hpMax: THU_HP_TEST, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
+    const b = { id, x, y, hx: x, hy: y, face, hp: 0, hpMax: 0, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
       kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0, n: 1, sp: 0 },
       gian: false, boCuoc: false, tre: 0, dau: 0, dan: dan || null,
       fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,
@@ -759,22 +756,6 @@
     if (g.puff) g.puff(b.x, b.y, L.cao * 0.45, 0.4, 0, -8);
   }
 
-  function goi() {                   // nút thử: gọi con kế tiếp của vùng, đứng trước mặt người chơi
-    const g = G(); if (!g) return null;
-    const v = vungCua(g.pl.x, g.pl.y) || 'dong-co';
-    const ids = Object.keys(LOAI).filter(k => LOAI[k].vung === v);
-    if (!ids.length) return null;
-    const i = (goiIdx[v] || 0) % ids.length; goiIdx[v] = i + 1;
-    const f = g.pl.face || 1;
-    const thu = [[f * GOI_CACH, 0], [-f * GOI_CACH, 0], [0, GOI_CACH], [0, -GOI_CACH], [f * GOI_CACH * 0.7, GOI_CACH * 0.7], [-f * GOI_CACH * 0.7, -GOI_CACH * 0.7]];   // trước mặt, rồi các hướng khác nếu bị chặn
-    for (const [dx, dy] of thu) {
-      const x = g.pl.x + dx, y = g.pl.y + dy;
-      if (!g.blocked(x, y)) return spawn(ids[i], x, y, x < g.pl.x ? 1 : -1);
-    }
-    console.warn('thu: chỗ trước mặt bị chặn, không gọi được');
-    return null;
-  }
-
   // ---- B0.4b: ĐUỔI THEO + KÉO ĐÀN ----
   function trongDan(b, g) {
     if (g.pl.act === 'death') return false;
@@ -816,8 +797,8 @@
     ctx.restore();
   }
 
-  function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định NGUOI_DAME_TEST) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
-    const dm = satThuong(b, (dame || NGUOI_DAME_TEST) * (b.giapT > 0 ? b.giapK : 1) * (b.lv ? rnd(0.9, 1.1) : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
+  function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định DON_CHUAN) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
+    const dm = satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
@@ -951,7 +932,7 @@
     if (!chon && (kn || d1 || d2) && (b.knT = (b.knT || 0) + dt) >= 1.2) chon = kn ? 'kn' : d1 && d2 ? (Math.random() < 0.5 ? 'danh' : 'danh2') : d2 ? 'danh2' : 'danh';
     if (chon) {
       b.stk = 0;
-      if (TU_DANH && b.cdD <= 0) { b.knT = 0; b.muc = null; batDau(b, chon); }
+      if (b.cdD <= 0) { b.knT = 0; b.muc = null; batDau(b, chon); }
       return 0;
     }
     const m = di(b, g.pl.x, g.pl.y, g.speed * Math.min(DUOI_TOC_MAX, V_DUOI * (b.toc || 1)), dt);
@@ -1027,20 +1008,20 @@
     return false;
   }
 
-  function kiemTra(b, g) {             // KHOẢNH KHẮC đòn ra: chỉ lúc này mới kiểm vị trí người. Chưa trừ máu (THU_DAME_TEST = 0), chưa đẩy lùi
+  function kiemTra(b, g) {             // KHOẢNH KHẮC đòn ra: chỉ lúc này mới kiểm vị trí người. Chưa trừ máu người chơi, chưa đẩy lùi
     b.z.fl = VUNG_FLASH_S;
     if (!b.z.on) return;
-    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g); else THU.ne++;
+    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g);
   }
   function danhTrung(g) {              // nháy đỏ nhẹ (hoạt ảnh bị thương có sẵn của người chơi); lăn (bất tử) thì hurt() trả false = né
-    if (g.hurt && g.hurt()) { THU.trung++; console.log('trúng'); } else THU.ne++;
+    if (g.hurt) g.hurt();
   }
 
   function ketThucDon(b, L, g) {       // hết đòn (hết pha kết): về trạng thái nhìn/đứng/đuổi, hẹn đòn kế
     b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false; b.mo = 1;
     b.zH = 0; b.sx = b.sy = 1;
     b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) / (b.toc || 1) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
-    if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
+    if (b.kind === 'kn') b.cdK = L.kn.cdThat || L.kn.cd;
     if (b.kind === 'kn' && L.kn.xa) b.xaT = b.cur && b.cur.laXa ? 0 : L.kn.xa.cho;   // Cừu: dùng xong buff thì hẹn giờ XẢ BÔNG; xả xong thì thôi
   }
 
@@ -1098,7 +1079,6 @@
       if (b.q >= b.D) {
         if (H && H.het) H.het(b, L);
         if (laNhay(b) && !b.landed) dap(b, g);
-        if (b.dong === 'lao' && !b.daTrung) THU.ne++;       // lao hết dải mà không chạm người = né
         if (b.ci + 1 < b.nChuoi) { batNhip(b, L, g, b.ci + 1); return; }      // còn nhịp kế của đòn chuỗi: báo hiệu nhịp kế ngay (khóa lại hướng người)
         if (b.pha) { b.st = 'ket'; b.q = 0; b.kx = b.x; b.ky = b.y; } else ketThucDon(b, L, g);
       } else if (b.z.fl <= 0 && !laNhay(b)) b.z.on = false;
@@ -1131,7 +1111,7 @@
     for (const o of b.bb) {
       if (o.t < 0) continue;
       o.t += dt;
-      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g); else THU.ne++; }
+      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g); }
       if (o.t >= CAY_BAY + CAY_NO) o.t = -1; else n++;
     }
     b.bbN = n;
@@ -1182,14 +1162,14 @@
     if (k === 'vung' && (mau === DOC || mau === NOC || mau === NHAM)) dauDat(x, y, R, life * 0.8, (cho || 0) + 0.4);
     return o;
   }
-  // ---- ĐẤT GÂY SÁT THƯƠNG THEO GIÂY (lửa, dung nham, độc; mọi vùng). Đứng trong thì trúng mỗi DAT_NHIP giây, nhiều vũng chồng nhau KHÔNG cộng dồn. THU_DAME_TEST = 0 nên mới nháy đỏ + log.
+  // ---- ĐẤT GÂY SÁT THƯƠNG THEO GIÂY (lửa, dung nham, độc; mọi vùng). Đứng trong thì trúng mỗi DAT_NHIP giây, nhiều vũng chồng nhau KHÔNG cộng dồn. Chưa có máu người chơi nên mới nháy đỏ.
   const DAT_NHIP = 1, DATS = Array.from({ length: 96 }, () => ({ t: 0, het: 0, x: 0, y: 0, R: 0, on: false }));
   let datI = 0, datCho = 0;
   function dauDat(x, y, R, giay, cho) { const o = DATS[datI]; datI = (datI + 1) % DATS.length; o.on = true; o.x = x; o.y = y; o.R = R; o.t = -(cho || 0); o.het = giay; }
   function capNhatDat(dt, g) {
     let trongDat = false; datCho -= dt;
     for (let i = 0; i < DATS.length; i++) { const o = DATS[i]; if (!o.on) continue; if ((o.t += dt) >= o.het) { o.on = false; continue; } if (o.t < 0) continue; const dx = g.pl.x - o.x, dy = (g.pl.y - o.y) / 0.72; if (dx * dx + dy * dy <= (o.R + PL_R * 0.5) * (o.R + PL_R * 0.5)) trongDat = true; }
-    if (trongDat && datCho <= 0 && g.hurt && g.hurt()) { datCho = DAT_NHIP; THU.dot = (THU.dot || 0) + 1; console.log('trúng đất'); }
+    if (trongDat && datCho <= 0 && g.hurt && g.hurt()) datCho = DAT_NHIP;
   }
   function rung(m, giay) { rungM = Math.max(rungT > 0 ? rungM : 0, m); rungT = Math.max(rungT, giay); }
   function capNhatFx(dt) {
@@ -2167,24 +2147,17 @@
   }
 
   window.THU = {
-    CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
-    dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
-    get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
-    trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
-    get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
-    get cdThat() { return CD_THAT; }, set cdThat(v) { CD_THAT = !!v; },
+    rung: RUNG, LOAI, beasts, spawn, killAll, update, dyn, tanCong, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
   };
-  addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'b') goi(); });
-  // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt (thêm ?khongdan vào địa chỉ để tắt khi test riêng từng con)
-  if (typeof fetch === 'function' && typeof location !== 'undefined' && !/khongdan/.test(location.search)) {
+  // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
+  if (typeof fetch === 'function' && typeof location !== 'undefined') {
     fetch('assets/thu-game/dong-co/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json', e));
     fetch('assets/thu-game/rung-ram-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Rừng Rậm)', e));   // Rừng Rậm 2b: 12 đàn
     fetch('assets/thu-game/dam-lay-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Đầm Lầy)', e));    // Đầm Lầy 2b: 15 đàn
     fetch('assets/thu-game/sa-mac-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Sa Mạc)', e));         // Sa Mạc 2
     fetch('assets/thu-game/nui-tuyet-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Núi Tuyết)', e));   // Núi Tuyết 2b: 21 đàn
     fetch('assets/thu-game/nui-lua-luoi/dan.json').then(r => r.json()).then(napDan).catch(e => console.warn('thu: không nạp được dan.json (Núi Lửa)', e));   // Núi Lửa 2b: 24 đàn
-    if (!/khongboss/.test(location.search)) napBoss();      // Rừng Rậm + Đầm Lầy 2b: 8 boss ẩn ở 8 tế đàn (thêm ?khongboss để tắt khi test)
+    napBoss();      // Rừng Rậm + Đầm Lầy 2b: 8 boss ẩn ở 8 tế đàn
   }   // phím B = nút Gọi thú
 })();

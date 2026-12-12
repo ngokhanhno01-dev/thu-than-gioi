@@ -50,3 +50,6 @@ Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật k
 - Bấm Đánh: mục tiêu trong 200 px (`ATK_NHAM_R`, `game.js`) thì đòn quay về phía nó, kể cả khi đang đẩy cần.
 - Nút `Tay/Kiếm` (hàng nút trên cùng, phím V): đổi vòng Tay không -> các vũ khí đã đo điểm cầm (`VU_KHI_ANH[loai].cam`). Hiện chỉ Kiếm có; loại mới đo xong tự vào vòng.
 
+
+## 8. Đã bỏ đồ test (12/12/2026)
+Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat.html`, `tools/test_thu_cuoi.py`. Các dòng cũ nhắc tới chúng (kể cả nút `Tay/Kiếm`, `window.__g.blocked`) không còn đúng. Cần test thì chèn hook tạm trong bản sao cục bộ, KHÔNG commit. `?bake` chỉ dành cho `tools/bake_thu_cuoi.py`.

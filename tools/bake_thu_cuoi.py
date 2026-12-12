@@ -24,7 +24,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--no-sandbox']); pg = b.new_page(viewport={'width': 900, 'height': 600})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto('http://localhost:8123/index.html?dbg'); time.sleep(3)
+        pg.goto('http://localhost:8123/index.html?bake'); time.sleep(3)
         todo = ids or pg.evaluate("window.__g.mounts.map(m => m.id)")
         tot = 0
         for i in todo:
