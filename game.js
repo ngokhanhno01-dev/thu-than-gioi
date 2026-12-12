@@ -2946,8 +2946,8 @@
     const ds = dsVuKhi(), i = ds.indexOf(rig.vk ? rig.vk.loai : null);
     rig.setVuKhi(ds[(i + 1) % ds.length], rig.vk ? rig.vk.bac : 1);   // giữ nguyên bậc đang thử
   }
-  function doiBacKhien() { if (rig) rig.setKhien(rig.kh ? rig.kh.bac % 11 + 1 : 1); }   // nút thử: tăng bậc khiên 1..11 rồi về 1
-  function doiBac() { if (rig && rig.vk) rig.setVuKhi(rig.vk.loai, rig.vk.bac % 11 + 1); }   // nút thử: tăng bậc vũ khí đang mang 1..11 rồi quay về 1
+  function doiBacKhien() { if (rig) rig.setKhien(rig.kh ? rig.kh.bac % 13 + 1 : 1); }   // nút thử: tăng bậc khiên 1..11 rồi về 1
+  function doiBac() { if (!rig || !rig.vk) return; const l = rig.vk.loai; let b = rig.vk.bac; do b = b % 13 + 1; while (b > 11 && !window.VU_KHI_ANH[l].rieng?.[b]); rig.setVuKhi(l, b); }   // nút thử: tăng bậc vũ khí đang mang 1..11 rồi quay về 1
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 9 nút thử r 17, cách 40 px.
     return { atk: { x: W - 66, y: H - 66, r: 38, t: 'Đánh' }, roll: { x: W - 206, y: H - 38, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 214, r: 27, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
@@ -3024,6 +3024,7 @@
       f.x = kh.fx + dx * s; f.y = kh.fy + dy * s; f.vx = dx / d * sp; f.vy = dy / d * sp - 70; f.r = 0; f.vr = (Math.random() - 0.5) * 12; f.T = 0;
     }
     pl.khCd = KH_HOI; pl.act = null; pl.at = 0;
+    if (rig && rig.kh) SK.phun(rig.kh.bac, kh.fx, kh.fy, 24, 14);
   }
   function khUpdate(dt) {
     if (kh.fT < 1) kh.fT += dt;
@@ -3077,7 +3078,7 @@
 
   // ===== KIẾM: VỆT CHÉM ĐỔI MÀU THEO BẬC + 4 KỸ NĂNG NÚT KÉO NGẮM (12/12/2026; ảnh người dùng nhờ GPT vẽ; chờ duyệt; SỐ LIỆU KỸ NĂNG LÀ TẠM, chờ bảng chỉ số) =====
   // Ảnh vẽ màu trắng bạc/xanh nhạt -> `kNhuom` nhuộm theo màu bậc (TIER_COL, 11 bậc) bằng bản đồ độ sáng, cache từng bậc. Kỹ năng: nút 1-4 quanh nút Đánh, giữ + kéo để ngắm (thả không kéo = theo hướng đang quay, kéo về tâm rồi thả = huỷ), phím 1-4 = tung theo hướng quay.
-  const TIER_COL = ['#b07a3c', '#9aa3ad', '#efe3bf', '#e08a3c', '#cfe0f5', '#ffd23c', '#6fe9ff', '#35e08a', '#7a6bff', '#ff6a1f', '#d24dff'];   // Gỗ, Đá, Xương, Đồng, Bạc, Vàng, Kim cương, Lục bảo, Hắc diệm, Dung nham, Hư không
+  const TIER_COL = ['#b07a3c', '#9aa3ad', '#efe3bf', '#e08a3c', '#cfe0f5', '#ffd23c', '#6fe9ff', '#35e08a', '#7a6bff', '#ff6a1f', '#d24dff', '#bfeaff', '#ffb52e'];   // Gỗ, Đá, Xương, Đồng, Bạc, Vàng, Kim cương, Lục bảo, Hắc diệm, Dung nham, Hư không
   const KS = { vet: { src: 'kiem-vet.png', n: 6, fw: 260, fh: 199 }, dash: { src: 'kiem-nhatthiem.png', n: 6, fw: 260, fh: 113 },
     bay: { src: 'kiem-kiemkhi-bay.png', n: 3, fw: 252, fh: 177 }, no: { src: 'kiem-kiemkhi-no.png', n: 3, fw: 260, fh: 177 },
     xoay: { src: 'kiem-phongvu.png', n: 6, fw: 260, fh: 163 }, thap: { src: 'kiem-thaptu.png', n: 6, fw: 260, fh: 285 },
@@ -3117,11 +3118,12 @@
     } catch (e) { return img; }                                                    // mở bằng file:// thì canvas bị khoá: dùng ảnh gốc chưa nhuộm
     return c;
   }
-  const kBac = () => Math.max(1, Math.min(11, (rig && rig.vk && rig.vk.bac) || 1));
+  const kBac = () => Math.max(1, Math.min(13, (rig && rig.vk && rig.vk.bac) || 1));
   function kSheet(k) { const S = KS[k]; if (!S.img.complete || !S.img.naturalWidth) return null; const b = kBac(); return S.cache[b] || (S.cache[b] = kNhuom(S.img, TIER_COL[b - 1])); }
-  const kBoost = () => 1 + 0.04 * (kBac() - 1);                                      // HOÀNH TRÁNG THEO BẬC (12/12/2026): kỹ năng bậc 11 to hơn bậc 1 40%
+  const kBoost = () => 1 + 0.04 * (Math.min(11, kBac()) - 1);                                      // HOÀNH TRÁNG THEO BẬC (12/12/2026): kỹ năng bậc 11 to hơn bậc 1 40%
   function kVe(k, i, x, y, ang, sc, flip, al, ox, bs, rot) {                        // khung i của tấm k tại (x, y), quay ang, co sc; ox = điểm neo ngang (0 mép trái, 0.5 giữa); bs = kỹ năng (to dần + vầng sáng cộng màu từ bậc 5); rot = góc xoay riêng của hình (rad, trước lật)
     const sh = kSheet(k); if (!sh) return; const S = KS[k], b = kBac(), m = bs ? kBoost() : 1, fr = Math.min(S.n - 1, Math.max(0, i)) * S.fw;
+    if (b > 11) SK.phun(b, x + Math.cos(ang) * S.fw * sc * (0.5 - ox), y + Math.sin(ang) * S.fw * sc * (0.5 - ox), S.fw * sc * 0.3);   // hiệu ứng sự kiện bám theo vệt / đạn / kỹ năng
     for (let pass = 0; pass < 2; pass++) {
       if (pass === 1 && !(bs && b >= 5)) break;
       const s2 = pass ? sc * m * 1.14 : sc * m;
@@ -4543,6 +4545,7 @@
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
     while (di < dyn.length) dyn[di++].f();
+    SK.ve(ctx, rig && rig.vk ? rig.vk.bac : 0, pl.x, pl.y);
     drawVongTam();                                            // vẽ SAU mọi vật để nền bục / vật cản không che vòng
     drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
     drawNpcTags(left, top, right, bottom);

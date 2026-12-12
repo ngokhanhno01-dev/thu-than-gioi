@@ -352,9 +352,11 @@
     if (!VK_ANH[ten]) { VK_ANH[ten] = new Image(); VK_ANH[ten].src = 'assets/vu-khi/' + ten + '.png'; }
     return VK_ANH[ten];
   }
+  // khung + điểm cầm của (loại, bậc): đồ sự kiện (bậc 12, 13) có số liệu riêng (su-kien.js)
+  const ttVK = (loai, bac) => { const t = G.VU_KHI_ANH && G.VU_KHI_ANH[loai]; return t && t.rieng && t.rieng[bac] || t; };
   // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
   function veVuKhi(ctx, vk, m, neo, part, goc, lo) {                         // neo / part / goc: điểm bàn tay, mảnh tay, hướng cán riêng (lúc cưỡi); không có thì tay trái + KHOP.vkCam + KHOP.vkGoc
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;
+    const tt = ttVK(vk.loai, vk.bac), a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const c = diem(m, nc[0] - pt.x, nc[1] - pt.y);
     const gl = G.VK_GOC_LOAI && G.VK_GOC_LOAI[vk.loai];                      // góc riêng theo loại (Thương): chỉ khi không truyền góc (lúc cưỡi vẫn dùng góc cưỡi)
@@ -365,16 +367,16 @@
   }
   // KHIÊN (BƯỚC 2): chỉ hiện lúc Đỡ, lúc đó ẩn vũ khí. Tâm mặt khiên đặt ở bàn tay cầm vũ khí, đứng thẳng, vẽ SAU thân (che tay)
   function veKhien(ctx, kh, m) {
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
+    const tt = ttVK('khien', kh.bac), a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const c = diem(m, KHOP.vkCam[0] - TAY_T.x, KHOP.vkCam[1] - TAY_T.y);
     veKhienTai(ctx, kh, c[0] + KHOP.khienDx, c[1] + KHOP.khienDy);
   }
   // vẽ khiên có TÂM MẶT KHIÊN đặt tại (cx, cy) hạt, đứng thẳng, ảnh nhìn thẳng
   function veKhienTai(ctx, kh, cx, cy, rad) {                          // rad: xoay quanh tâm khiên (bị thương / chết / lăn), không có = đứng thẳng
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH.khien, a = anhVuKhi('khien', kh.bac);
+    const tt = ttVK('khien', kh.bac), a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
-    const s = tt.cam.dai / tt.h, gh = tt.goc[kh.bac - 1][1];            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
+    const s = tt.cam.dai / tt.h, gh = tt.goc ? tt.goc[kh.bac - 1][1] : tt.h;            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
     ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
@@ -385,7 +387,7 @@
   const latGoc = g => 180 - 0.4 * g;
   function veVuKhiTai(ctx, vk, cx, cy, rad) {
     if (vk.an) return;                                                    // Boomerang đang bay: tay trống
-    const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
+    const tt = ttVK(vk.loai, vk.bac), a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
@@ -437,6 +439,7 @@
     }
     hai() { return !!this.vk && (this.vk.loai === 'cung' || this.vk.loai === 'no'); }                  // vũ khí HAI TAY (Cung, Nỏ): không có khiên, không có nút Đỡ (người dùng chốt 12/12/2026)
     setVuKhi(loai, bac) {
+      if (bac > 11 && !G.VU_KHI_ANH[loai]?.rieng?.[bac]) bac = [12, 13].find(b => G.VU_KHI_ANH[loai]?.rieng?.[b]) || 1;   // đổi loại: loại mới không có bậc sự kiện này
       this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac);
       if (this.hai() && this.kh) { this.khLuu = this.kh.bac; this.kh = null; }                          // đổi sang Cung / Nỏ: cất khiên (nhớ bậc)
       else if (!this.hai() && !this.kh && this.khLuu) { const b = this.khLuu; this.khLuu = 0; this.kh = { bac: b }; anhVuKhi('khien', b); }   // đổi lại vũ khí một tay: khiên hiện lại
