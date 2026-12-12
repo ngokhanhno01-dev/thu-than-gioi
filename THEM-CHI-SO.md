@@ -82,4 +82,6 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 ## Bản đồ nhỏ tròn (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
 - Góc phải trên, dùng `assets/ui/khung-ban-do.png`. Code: `game.js` khối "BẢN ĐỒ NHỎ" (`dungMini`, `veBanDo`, `tenVung`). Ảnh 1 px/ô dựng 1 lần từ mảng nền `map` (màu theo loại nền ở `MINI_MAU`), hiện bán kính `MINI_R` = 75 ô quanh người.
-- Chấm trắng = người chơi. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. CHƯA có: chấm thú, tế đàn, cổng, phóng to/thu nhỏ, mở bản đồ lớn.
+- Người chơi = mũi tên trắng chỉ hướng (đang đi: theo cần; đứng yên: theo hướng đang quay). Nhãn dưới: tên vùng + toạ độ ô so với tâm map.
+- Chấm: thú đỏ, boss tím to, tế đàn hình thoi vàng, cổng vòng tròn theo màu vùng (`veDauBanDo`).
+- Nút +/- bên trái khung: 4 mức bán kính 40 / 75 / 130 / 220 ô (`MINI_ZOOM`). Chạm vào bản đồ tròn: mở bản đồ lớn (cả thế giới, có vòng + tên vùng); chạm bất kỳ đâu để đóng (`hudDown`, `veBanDoLon`). Game vẫn chạy khi bản đồ lớn mở.
