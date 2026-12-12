@@ -1,6 +1,6 @@
 # THÊM CHỈ SỐ (nhánh `the-gioi-mo`), chốt 12/12/2026
 
-**Trạng thái: CHƯA CODE** (`thu.js` vẫn 50 máu, thú chưa gây sát thương). Làm chỉ số THÚ trước.
+**Trạng thái (12/12/2026): đã code chỉ số cơ bản cho thú ĐỒNG CỎ** (`thu.js`, khối "CHỈ SỐ CƠ BẢN"), chờ người dùng duyệt trong game. Mỗi con cấp ngẫu nhiên 1-15 (hồi sinh tung lại), tên có "Lv.". Slime thiên công (0,75 / 1,35 / 0,8), Cừu thiên thủ (1,4 / 0,8 / 1,3), Nai thiên tốc độ (1 / 1 / 1, tốc x1,3). Sát thương người chơi TẠM x20 (đòn thường ~200, +-10%) với thú có cấp. Công thú đã tính nhưng chưa trừ máu (chưa có máu người chơi). Vùng khác vẫn 50 máu.
 
 ## Phạm vi
 - 6 vùng: Đồng Cỏ (thấp) -> Núi Lửa (cao). Cấp tối đa tạm thời 100. Void tính riêng, làm sau.

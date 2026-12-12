@@ -96,6 +96,33 @@
   const LUOI = 256;                // cạnh ô lưới không gian (px thế giới)
   const NGU_M = 500;               // thú cách mép màn hình quá bấy nhiêu px thì "ngủ" (không cập nhật)
 
+  // ---- CHỈ SỐ CƠ BẢN (THEM-CHI-SO.md, 12/12/2026). Mới làm Đồng Cỏ; loài không có trong CS_HE vẫn dùng THU_HP_TEST / NGUOI_DAME_TEST ----
+  const CS_CAP = { 'dong-co': [1, 15] };          // cấp ngẫu nhiên của mỗi con theo vùng
+  const CS_HE = {                                  // hệ số loài: máu, công, thủ, tốc (tốc đi + tốc đánh)
+    slime:       { mau: 0.75, cong: 1.35, thu: 0.8, toc: 1 },     // thiên công
+    cuubong:     { mau: 1.4,  cong: 0.8,  thu: 1.3, toc: 1 },     // thiên thủ
+    naisungxanh: { mau: 1,    cong: 1,    thu: 1,   toc: 1.3 },   // thiên tốc độ
+  };
+  const NGUOI_CONG_TAM = 200;      // TẠM tới khi có chỉ số người chơi: công người chơi cấp 1
+  const NGUOI_HE_TAM = NGUOI_CONG_TAM / NGUOI_DAME_TEST;   // nhân sát thương vũ khí cũ (đòn 10 -> 200) khi đánh thú có cấp
+  const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
+  function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
+    const L = LOAI[b.id], cap = CS_CAP[L.vung], he = CS_HE[b.id];
+    if (!cap || !he) { b.lv = 0; b.cong = 0; b.thu = 0; b.toc = 1; b.hp = b.hpMax = THU_HP_TEST; return; }
+    b.lv = cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
+    b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau);
+    b.cong = Math.round(100 * Math.pow(1.07, b.lv - 1) * he.cong);
+    b.thu = Math.round(40 * Math.pow(1.07, b.lv - 1) * he.thu);
+    b.toc = he.toc;
+  }
+  function satThuong(b, goc) {     // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
+    return b.lv ? Math.max(1, Math.round(goc * NGUOI_HE_TAM * NGUOI_CONG_TAM / (NGUOI_CONG_TAM + b.thu))) : Math.round(goc);
+  }
+  function gon(n) {                // 950, 12,5K, 3,2M
+    const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;
+    return n >= 1e6 ? f(n / 1e6, 'M') : n >= 1000 ? f(n / 1000, 'K') : String(n);
+  }
+
   // ---- BẢNG LOÀI ----
   // Ảnh nhẹ do `python3 tools/xu_ly_thu.py` tạo ra (atlas WebP + JSON khung/neo chân), ảnh gốc ở assets/thu-vung/ KHÔNG nạp.
   // Các hàng trong JSON: chay / danh (đánh thường) / kynang (dùng kỹ năng) / vfx (VFX kỹ năng, vẽ ở vị trí thú).
@@ -678,6 +705,7 @@
       dv: null, dzv: null,                         // phần tử danh sách vẽ, tạo 1 lần (không cấp phát mỗi khung)      // B0.5: fl = giờ nháy trắng; kbT,kbx,kby = đẩy lùi; hpT = giờ còn hiện thanh máu
       mo: 1, vetD: 0, ngx: 0, ngy: 0, pb: 0, ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
+    ganChiSo(b);
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     b.cm = null; b.cmOn = false; b.cmA = 0;      // chảy máu (Rìu): mảng tầng tạo lười lúc trúng lần đầu
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
@@ -725,7 +753,7 @@
   }
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
     xoaCay(b);
-    b.x = b.hx = b.x0; b.y = b.hy = b.y0; b.hp = b.hpMax; b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.fr = 0; b.q = 0;
+    b.x = b.hx = b.x0; b.y = b.hy = b.y0; ganChiSo(b); b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.fr = 0; b.q = 0;
     b.al = 0; b.fl = 0; b.cdD = rnd(0.8, 1.6); b.cdK = rnd(1.5, 3.5); b.stk = 0;
     luoiDat(b);
     if (g.puff) g.puff(b.x, b.y, L.cao * 0.45, 0.4, 0, -8);
@@ -789,7 +817,7 @@
   }
 
   function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định NGUOI_DAME_TEST) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
-    const dm = Math.round((dame || NGUOI_DAME_TEST) * (b.giapT > 0 ? b.giapK : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + dm + (crit ? '!' : '');
+    const dm = satThuong(b, (dame || NGUOI_DAME_TEST) * (b.giapT > 0 ? b.giapK : 1) * (b.lv ? rnd(0.9, 1.1) : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
@@ -821,7 +849,8 @@
     let tong = 0, on = false;
     for (const q of b.cm) if (q.t > 0) { on = true; if (tick) tong += q.d; q.t -= dt; }
     if (tick && tong > 0) {
-      b.hp = Math.max(0, b.hp - tong); b.hpT = THANH_MAU_S; bay(b.x, b.y - L.cao - 20, '-' + tong, '#e8453a');
+      tong = satThuong(b, tong);
+      b.hp = Math.max(0, b.hp - tong); b.hpT = THANH_MAU_S; bay(b.x, b.y - L.cao - 20, '-' + gon(tong), '#e8453a');
       if (b.hp <= 0) { chet(b, g); return; }
     }
     if (!on) b.cmOn = false;
@@ -925,7 +954,7 @@
       if (TU_DANH && b.cdD <= 0) { b.knT = 0; b.muc = null; batDau(b, chon); }
       return 0;
     }
-    const m = di(b, g.pl.x, g.pl.y, g.speed * V_DUOI, dt);
+    const m = di(b, g.pl.x, g.pl.y, g.speed * Math.min(DUOI_TOC_MAX, V_DUOI * (b.toc || 1)), dt);
     if (m <= 0) { b.stk += dt; if (b.stk > KET_S) thoiGian(b); } else b.stk = 0;
     return m;
   }
@@ -1010,7 +1039,7 @@
   function ketThucDon(b, L, g) {       // hết đòn (hết pha kết): về trạng thái nhìn/đứng/đuổi, hẹn đòn kế
     b.st = b.gian ? 'duoi' : dp2(b, g) < NHIN_RA ? 'nhin' : 'dung'; b.w = rnd(0.3, 1.2); b.fr = 0; b.z.on = false; b.mo = 1;
     b.zH = 0; b.sx = b.sy = 1;
-    b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
+    b.cdD = Math.max(0.3, NHIP_DANH - THU_BAO_HIEU_S[L.boss ? 'bossDanh' : 'danhThuong'] - DANH_GIAY - KET_PHA) / (b.toc || 1) + rnd(0, 0.4);   // NHIP_DANH = cả chu kỳ báo hiệu + ra đòn + kết + chờ
     if (b.kind === 'kn') b.cdK = CD_THAT ? L.kn.cdThat : L.kn.cd;
     if (b.kind === 'kn' && L.kn.xa) b.xaT = b.cur && b.cur.laXa ? 0 : L.kn.xa.cho;   // Cừu: dùng xong buff thì hẹn giờ XẢ BÔNG; xả xong thì thôi
   }
@@ -1804,7 +1833,7 @@
         const dn = Math.hypot(b.hx - b.x, b.hy - b.y);          // tính lại: thoiGian/lọt ngoài vòng vừa đổi nhà (về trung tâm) trong khung này
         if (dn < (b.dan && b.boCuoc ? VE_TT_R : 5)) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.stk = 0; if (b.boCuoc) { b.boCuoc = false; b.hp = b.hpMax; if (L.boss) giauBoss(b, g); } }       // boss về tới tế đàn: hồi đầy máu rồi ẩn đi
         else {
-          m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY, dt, b.boCuoc);   // bỏ cuộc: mờ + xuyên vật cản
+          m = di(b, b.hx, b.hy, b.boCuoc ? g.speed * V_DUOI * 0.7 : L.cao * V_CHAY * (b.toc || 1), dt, b.boCuoc);   // bỏ cuộc: mờ + xuyên vật cản
           if (m <= 0) {
             b.stk += dt;
             if (b.stk > 1.5) {
@@ -1817,7 +1846,7 @@
       } else if (b.st === 'di') {
         if (Math.hypot(b.tx - b.x, b.ty - b.y) < 4) { b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); }
         else {
-          m = di(b, b.tx, b.ty, L.cao * V_DI, dt);
+          m = di(b, b.tx, b.ty, L.cao * V_DI * (b.toc || 1), dt);
           if (m <= 0) { b.stk += dt; if (b.stk > 0.4) { b.st = 'dung'; b.w = rnd(0.5, 1.5); b.stk = 0; } }                // vướng vật cản: nghỉ rồi chọn hướng khác
           else b.stk = 0;
         }
@@ -1965,19 +1994,20 @@
     return b.gian || b.st === 'bao' || b.st === 'ra' || b.st === 'ket' || b.st === 'duoi';
   }
   const tenAnh = {};                // tên vẽ SẴN thành ảnh (1 lần / loài): strokeText + fillText mỗi khung cho mỗi con rất nặng trên điện thoại
-  function anhTen(L) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), key = L.ten + '|' + L.tinh + '|' + dpr;
+  function anhTen(L, lv) {
+    const ten = lv ? 'Lv.' + lv + ' ' + L.ten : L.ten;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), key = ten + '|' + L.tinh + '|' + dpr;
     let a = tenAnh[key]; if (a) return a;
     const fs = Math.round(TEN_PX * dpr), pad = Math.ceil(fs * 0.3), cv = document.createElement('canvas'), c2 = cv.getContext('2d');
-    c2.font = 'bold ' + fs + 'px sans-serif'; const w = Math.ceil(c2.measureText(L.ten).width);
+    c2.font = 'bold ' + fs + 'px sans-serif'; const w = Math.ceil(c2.measureText(ten).width);
     cv.width = w + pad * 2; cv.height = Math.ceil(fs * 1.4) + pad * 2; const base = pad + Math.round(fs * 1.05);
     c2.font = 'bold ' + fs + 'px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
     c2.lineJoin = 'round'; c2.lineWidth = fs * 0.28; c2.strokeStyle = 'rgba(20,10,6,0.85)'; c2.fillStyle = TEN_MAU[L.tinh] || '#fff';
-    c2.strokeText(L.ten, cv.width / 2, base); c2.fillText(L.ten, cv.width / 2, base);
+    c2.strokeText(ten, cv.width / 2, base); c2.fillText(ten, cv.width / 2, base);
     return tenAnh[key] = { cv, base, dpr };
   }
   function veTen(b, ctx, L) {
-    const c = cuTen(b, L), a = anhTen(L), z = (G().cam && G().cam.zoom) || 1, k = 1 / (a.dpr * z);
+    const c = cuTen(b, L), a = anhTen(L, b.lv), z = (G().cam && G().cam.zoom) || 1, k = 1 / (a.dpr * z);
     const ga = ctx.globalAlpha; ctx.globalAlpha = ga * b.al;
     ctx.drawImage(a.cv, b.x - a.cv.width * k / 2, c.y - a.base * k, a.cv.width * k, a.cv.height * k);
     ctx.globalAlpha = ga;
