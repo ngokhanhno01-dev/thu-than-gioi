@@ -3278,7 +3278,10 @@
     const r = tamDanhVk(), z = 1 / (cam.zoom || 1), col = rig && rig.vk ? TIER_COL[kBac() - 1] : '#e8dfc4';
     ctx.save(); ctx.beginPath(); ctx.arc(pl.x, pl.y, r, 0, Math.PI * 2);
     ctx.globalAlpha = 0.07; ctx.fillStyle = col; ctx.fill();
-    ctx.globalAlpha = 0.4; ctx.strokeStyle = col; ctx.lineWidth = 1.6 * z; ctx.setLineDash([7 * z, 7 * z]); ctx.stroke();
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 4.5 * z; ctx.stroke();   // viền tối lót dưới: nổi trên cả nền đất lẫn nền đá
+    ctx.setLineDash([9 * z, 6 * z]); ctx.lineWidth = 2.2 * z;
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#efe6cc'; ctx.stroke();                              // nét kem sáng
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = col; ctx.stroke();                                    // phủ nhẹ màu bậc
     ctx.restore();
   }
   const SKDf = () => vkLoai() === 'cung' ? KC_DEF : vkLoai() === 'bua' ? KB_DEF : vkLoai() === 'dao' ? KD_DEF : vkLoai() === 'thuong' ? KT_DEF : vkLoai() === 'riu' ? KR_DEF : KS_DEF;   // bảng kỹ năng của vũ khí đang cầm
@@ -3739,7 +3742,7 @@
     }
   }
 
-  const drawPlayerLayer = () => { drawVongTam(); drawDust(); drawRipples(); drawPlayer(); drawKhienIcon(); drawVetTay(); drawKiemSkill(); };
+  const drawPlayerLayer = () => { drawDust(); drawRipples(); drawPlayer(); drawKhienIcon(); drawVetTay(); drawKiemSkill(); };
 
   // ===== THÚ CƯỠI: Ngựa, Báo, Hổ răng kiếm, Sói, Heo rừng, Gấu khổng lồ, Tê giác, Trike, Lạc đà, Hươu sừng tấm, VIP: Sư tử dung nham, Báo tuyết băng giá, Kỳ lân sấm sét, Hổ bão tố, Sói lửa địa ngục, Magmasaur, Megalania độc, Manticore, SIÊU VIP hư không (5 con), Sự kiện: Lân sư Tết, Tuần lộc Giáng sinh (sheet kiểu mới 4x4; xem HUONG-DAN-THEM-THU-CUOI.md) =====
   // toc = cộng thêm vào tốc độ chạy (0,20 = +20%). h = chiều cao thân lúc đứng trong thế giới (px). grid = sheet nền trắng chia lưới đều.
@@ -4236,6 +4239,7 @@
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
     }
     while (di < dyn.length) dyn[di++].f();
+    drawVongTam();                                            // vẽ SAU mọi vật để nền bục / vật cản không che vòng
     drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
     drawNpcTags(left, top, right, bottom);
   }

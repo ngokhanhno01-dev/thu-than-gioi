@@ -23,7 +23,7 @@ CAM = {
     'dao': {'cam': [0.52, 0.8], 'dai': 24},     # giữa chuôi Đao (12/12/2026; dài hơn Kiếm một chút: ảnh cao 487 so với 443)
     'thuong': {'cam': [0.5, 0.62], 'dai': 38},  # Thương (12/12/2026): cầm quãng 62% từ mũi xuống (mũi dài ra trước, đuôi ngắn sau); dài 38 hạt ~ 1,6 lần Kiếm
     'bua': {'cam': [0.49, 0.83], 'dai': 24},     # Búa (12/12/2026): tay nắm CUỐI cán (83% từ trên xuống, cán dài ~ nửa dưới ảnh, đầu búa chiếm 13%-48% từ trên), dài 24 hạt; không soi gương / không lật (đầu búa đối xứng, đầu ở phía trước như Kiếm)
-    'cung': {'cam': [0.52, 0.48], 'dai': 26},     # Cung (12/12/2026): tay nắm GIỮA thân cung (tay cầm quấn da ở giữa ảnh), cung dựng đứng, dài 26 hạt
+    'cung': {'cam': [0.52, 0.48], 'dai': 21},     # Cung (12/12/2026): tay nắm GIỮA thân cung (tay cầm quấn da ở giữa ảnh), cung dựng đứng, dài 26 hạt
     'riu': {'cam': [0.49, 0.75], 'dai': 22},     # Rìu (sửa 12/12/2026): tay nắm CUỐI cán (85% từ trên xuống) như Kiếm 0.817 / Đao 0.8, đầu rìu ở phía trước (trước là 0.62 = giữa cán nên đầu rìu sát tay); dài 22 hạt như Kiếm
 }
 

@@ -103,3 +103,10 @@
 - Làm chậm (`thu.js`): `nguoiGayVung` nhận `k.cham = {giay, he}` -> `b.chamT / b.chamK`; `di()` nhân tốc độ đi (không áp lúc chạy về nhà), `update` đếm ngược. Chưa có hình báo thú đang chậm.
 - VÒNG TẦM: xem cuối `THEM-VU-KHI.md`.
 
+
+## 12/12/2026 (chiều) - SỬA GÓC CUNG + VÒNG TẦM ĐÁNH (chờ duyệt)
+- Người dùng gửi ảnh chụp có gạch đỏ: cung nghiêng theo đường gạch. `VK_GOC_LOAI.cung` = -49 (dung / di / danh), `dai` 26 -> 21, Cung vẽ TRƯỚC thân (`nhanvat.js`: `truoc`, `vkTruoc`), loại khác vẫn vẽ sau thân.
+- Vòng tầm không thấy vì: nằm ở lớp người chơi nên nền bục vẽ đè, màu bậc Gỗ gần trùng màu đất, nét mảnh. Đã vẽ sau mọi vật (dưới mây), viền tối + nét kem + phủ màu bậc.
+- Cung r 380: zoom từ khoảng 1,1 trở lên thì vòng nằm ngoài màn hình (đúng tầm thật, chưa đổi).
+- Dáng đánh chưa chấm neo tay (12, 7, 13) vẫn ẩn vũ khí, kể cả cung (có từ trước).
+- Đã chạy Playwright khung điện thoại ngang: đứng, đi, mặc mũ + giáp, vòng tay không / Kiếm / Cung, 0 lỗi trang. Chưa test điện thoại thật.

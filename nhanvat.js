@@ -327,7 +327,9 @@
     const neo = o.vk && bang ? bang[di] : null;                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
     const gl = o.vk && G.VK_GOC_LOAI && G.VK_GOC_LOAI[o.vk.loai];                // góc riêng theo loại (Thương)
     const gocVk = gl && gl[d.bo] != null ? gl[d.bo] : d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
-    if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], (G.VK_LAT && G.VK_LAT[o.vk.loai] ? latGoc(gocVk) : gocVk) * D2R)   /* VK_LAT: cầm NGƯỢC = lật hướng cán theo chiều dọc (180 - góc), đầu chỉa xuống ra phía ngoài, không xoay vào người */; ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+    const veCam = () => { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], (G.VK_LAT && G.VK_LAT[o.vk.loai] ? latGoc(gocVk) : gocVk) * D2R)   /* VK_LAT: cầm NGƯỢC = lật hướng cán theo chiều dọc (180 - góc), đầu chỉa xuống ra phía ngoài, không xoay vào người */; ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; };
+    const truoc = neo && o.vk.loai === 'cung';                               // Cung cầm phía TRƯỚC thân, không bị người che
+    if (neo && !truoc) veCam();
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
     if (eq) {
@@ -336,6 +338,7 @@
       if (eq.giap) { veMon(ctx, 'quan-' + eq.giap, i); veMon(ctx, 'ao-' + eq.giap, i); }
       if (eq.mu) veMon(ctx, 'mu-' + eq.mu, i);
     }
+    if (truoc) { ctx.save(); if (eq) ctx.scale(1 / k, 1 / k); veCam(); ctx.restore(); }   // đã scale k khi có trang bị nên bù lại
     // KHIÊN lúc Đi / Đánh (12/12/2026): tâm mặt khiên ở chấm xanh người dùng chấm (NEO.khienDi / khienDanh), vẽ TRÊN dáng + giáp (đè lên tay), đứng thẳng
     const bk = o.kh && (d.bo === 'di' ? NEO.khienDi : d.bo === 'danh' ? NEO.khienDanh : null), kn = bk && bk[di];
     if (kn) { ctx.save(); if (!eq) ctx.scale(k, k); veKhienTai(ctx, o.kh, kn[0], kn[1]); ctx.restore(); }
@@ -509,11 +512,13 @@
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       };
       if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
-      if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
+      const vkHien = this.vk && !ve.sit && !khDo, vkTruoc = vkHien && !cuoi && this.vk.loai === 'cung';   // Cung vẽ TRƯỚC thân; loại khác vẽ SAU thân (bàn tay che chuôi)
+      const veCamTay = () => {
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         if (cuoi) veVuKhi(ctx, this.vk, matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi, KHOP.vkLoCuoi); else veVuKhi(ctx, this.vk, matTay(than, p, true));   // cưỡi: neo bàn tay phải, góc riêng
         ctx.restore(); ctx.imageSmoothingEnabled = false;
-      }
+      };
+      if (vkHien && !vkTruoc) veCamTay();
       dua(this.tam.c);
       if (ve.nen) dua(this.tam.cn);                                      // lót màu giáp dưới ảnh giáp
       if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
@@ -538,6 +543,7 @@
         if (this.eq.mu) veMon(ctx, 'mu-' + this.eq.mu, TB_O.dung);
       }
       ctx.restore();
+      if (vkTruoc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veCamTay(); ctx.restore(); }
       if (khDung && KHOP.khienDungTruoc) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veKhDung(); ctx.restore(); }
       if (khDo) {                                                        // khiên vẽ sau cùng: che tay + giáp, đi theo tay
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
