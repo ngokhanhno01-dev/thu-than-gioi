@@ -806,7 +806,7 @@
     if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
   }
 
-  function nguoiDanh(x, y, ax, ay, tam, nuaGoc) {   // game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
+  function nguoiDanh(x, y, ax, ay, tam, nuaGoc, rong) {   // rong (tuỳ chọn, Thương 12/12/2026): nửa bề rộng DẢI THẲNG dài `tam` phía trước thay cho quạt. game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
     const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G(), NG = nuaGoc || NGUOI_NUA_GOC;   // nuaGoc: nửa góc quạt theo vũ khí (Đao 75 độ = quạt 150), không truyền = quạt 120   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
     luoiLay(x - m, y - m, x + m, y + m, quanh);
     for (const b of quanh) {
@@ -814,7 +814,10 @@
       const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
       if (d > R + than) continue;
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
-      if ((d <= than + PL_R || Math.abs(da) <= NG) && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
+      let ok;
+      if (rong) { const ux = Math.cos(a), uy = Math.sin(a), u = Math.max(0, Math.min(R, dx * ux + dy * uy)); ok = d <= than + PL_R || Math.hypot(dx - ux * u, dy - uy * u) <= rong + than; }   // dải: khoảng cách từ thú tới đoạn thẳng [người, người + R]
+      else ok = d <= than + PL_R || Math.abs(da) <= NG;
+      if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
     for (const b of trung) trungDon(b, LOAI[b.id], x, y);
     return trung.length;
@@ -848,6 +851,7 @@
       const c = Math.random() < (tiLeCrit || 0);
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
+      if (k.choang) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     return trung.length;
   }

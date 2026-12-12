@@ -99,7 +99,7 @@ Nặng hơn Kiếm. (a)-(f) như khuôn trên: nhấn mạnh bổ xuống, ra đ
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): vòng tròn đập tâm cách người 60 px, bán kính 55 px, atkT 1.10 s, chạm 60%.
 Nặng nhất cận chiến, đòn đập vùng tròn / choáng. (a)-(f) như khuôn trên, liên hệ hệ thống vùng đập và rung đất sẵn có ở `thu.js` khi cần.
 
-### BƯỚC 7 - Thương (5)
+### BƯỚC 7 - Thương (5)  (ĐÃ LÀM 12/12/2026, CHỜ DUYỆT TRONG GAME; chưa test trình duyệt, xem `NHAT-KY-VU-KHI.md`)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): dải thẳng dài 160 px rộng 36 px, atkT 0.80 s, chạm 50%.
 Tầm xa nhất cận chiến, đòn đâm thẳng dạng dải. (a)-(f) như khuôn trên (vệt đâm, phạm vi dải dài hẹp). Nhân vật có dáng "Thương" tên trùng với trạng thái bị thương: đừng nhầm `hurt` với đòn thương.
 **BẢN SẮC ĐÃ CHỐT 12/12/2026 (người dùng):** Thương = tốc đánh TRUNG, sát thương TRUNG, chí mạng TRUNG, tầm TRUNG. Ý thiết kế (Claude đề xuất, chờ người dùng duyệt): Thương = "đường thẳng" (đâm, xuyên, dải), KHÔNG quay vòng / quét cung (Kiếm có Phong Vũ, Đao có Liệt Phong rồi).
@@ -109,7 +109,8 @@ Tầm xa nhất cận chiến, đòn đâm thẳng dạng dải. (a)-(f) như kh
 2. Phi Thương: ném thương bay thẳng xa 320 px, xuyên mọi thú, cắm xuống cuối đường rồi nổ xung kích nhỏ r 50; hồi 8 s, 30 sát thương (xuyên) + 20 nổ.
 3. Địa Thứ: gai đá trồi lần lượt thành dải thẳng dài 220 rộng 50 theo hướng ngắm, hất choáng 1 s; hồi 10 s, 32 sát thương.
 4. Long Xuyên (tuyệt chiêu): lao tới 140 px khoan xoáy hình đầu rồng, dải 260 x 70 xuyên mọi thứ, cuối đường nổ r 70; hồi 18 s, 60 sát thương.
-Hiệu ứng HOÀNH TRÁNG THEO BẬC áp như Kiếm / Đao (`kBoost`). Ảnh: nhờ GPT vẽ theo `PROMPT_HIEU_UNG_THUONG.md` (1 tấm 5 hàng: vệt 4 khung, Liên Thích 6, Phi Thương 3 bay + 3 cắm nổ, Địa Thứ 6, Long Xuyên 6). Ảnh chưa về.
+Hiệu ứng HOÀNH TRÁNG THEO BẬC áp như Kiếm / Đao (`kBoost`). Ảnh: nhờ GPT vẽ theo `PROMPT_HIEU_UNG_THUONG.md` (1 tấm 5 hàng: vệt 4 khung, Liên Thích 6, Phi Thương 3 bay + 3 cắm nổ, Địa Thứ 6, Long Xuyên 6). Ảnh ĐÃ VỀ 12/12/2026 (gốc `assets/vu-khi-goc/thuong-hieu-ung-goc.png`, tool `tools/thuong_cat_hieu_ung.py`).
+**TƯ THẾ (người dùng chốt 12/12/2026):** thương cầm MỘT TAY, đi chung với khiên, dùng lại dáng Đi / Đánh có sẵn (không vẽ dáng mới). Mũi chĩa ngang ra trước nhờ bảng góc riêng `VK_GOC_LOAI` (`neo.js`). Cung / Nỏ cần dáng riêng, tính sau (nếu làm thì chung 1 bộ ảnh "giơ nhắm bắn").
 
 ### BƯỚC 8 - Cung (6)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 380 px, tên bay 650 px/s, trúng 1 con, atkT 0.45 s, thả dây 50%.
@@ -172,7 +173,7 @@ Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), t�
 | 4 | Đao | **ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (chưa test trình duyệt): gắn tay (điểm cầm `[0.52, 0.8]`, 24 hạt), quạt 150° tầm 90 nhịp 0,55 s chạm 45%, vệt chém riêng nhuộm theo bậc, 4 kỹ năng nút kéo ngắm, dùng chung khiên. Số liệu sát thương / hồi / tầm là TẠM. Chưa làm: (b) chuỗi chém riêng, (f) nội tại + chỉ số thật, icon nút kỹ năng Đao (đang dùng icon tạm của Kiếm). Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 5 | Rìu | chưa làm |
 | 6 | Búa | chưa làm |
-| 7 | Thương | **THIẾT KẾ XONG 12/12/2026, chờ người dùng duyệt + gửi ảnh** (chưa đụng code): bản sắc trung-trung-trung-trung, vệt đâm + 4 kỹ năng (Liên Thích, Phi Thương, Địa Thứ, Long Xuyên), prompt vẽ ở `PROMPT_HIEU_UNG_THUONG.md`. Chưa làm: gắn tay, (b)(d), ảnh, số liệu thật. |
+| 7 | Thương | **ĐÃ LÀM 12/12/2026, chờ duyệt trong game** (chưa test trình duyệt): cầm một tay (điểm cầm `[0.5, 0.62]`, dài 38 hạt, góc cán riêng `VK_GOC_LOAI`), dải đâm 160 x 36 nhịp 0,8 s chạm 50%, vệt đâm nhuộm theo bậc, 4 kỹ năng nút kéo ngắm (Liên Thích, Phi Thương, Địa Thứ, Long Xuyên), dùng chung khiên. Số liệu sát thương / hồi / tầm là TẠM. Chưa làm: (b) chuỗi đâm riêng, (f) nội tại + chỉ số thật, icon nút kỹ năng Thương (đang dùng icon tạm của Kiếm). Chi tiết `NHAT-KY-VU-KHI.md`. |
 | 8 | Cung | chưa làm |
 | 9 | Nỏ | chưa làm |
 | 10 | Boomerang | chưa làm |

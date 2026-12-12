@@ -325,7 +325,8 @@
     if (o.eq && o.eq.choang) { ctx.save(); ctx.scale(k, k); veChoang(ctx, o.eq.choang, K.dang.indexOf(d)); ctx.restore(); }   // áo choàng ở phía lưng: vẽ TRƯỚC thân
     const di = K.dang.indexOf(d), bang = d.bo === 'di' ? NEO.di : d.bo === 'danh' ? NEO.danh : null;
     const neo = o.vk && bang ? bang[di] : null;                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
-    const gocVk = d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
+    const gl = o.vk && G.VK_GOC_LOAI && G.VK_GOC_LOAI[o.vk.loai];                // góc riêng theo loại (Thương)
+    const gocVk = gl && gl[d.bo] != null ? gl[d.bo] : d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
     if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], gocVk * D2R); ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
@@ -354,7 +355,8 @@
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const c = diem(m, nc[0] - pt.x, nc[1] - pt.y);
-    const rad = Math.atan2(m[1], m[0]) + (goc == null ? KHOP.vkGoc : goc) * D2R;
+    const gl = G.VK_GOC_LOAI && G.VK_GOC_LOAI[vk.loai];                      // góc riêng theo loại (Thương): chỉ khi không truyền góc (lúc cưỡi vẫn dùng góc cưỡi)
+    const rad = Math.atan2(m[1], m[0]) + (goc == null ? (gl && gl.dung != null ? gl.dung : KHOP.vkGoc) : goc) * D2R;
     if (lo) { c[0] += Math.sin(rad) * lo; c[1] -= Math.cos(rad) * lo; }   // lo (hạt): trượt kiếm dọc theo lưỡi => lộ chuôi ra khỏi tay
     veVuKhiTai(ctx, vk, c[0], c[1], rad);
   }

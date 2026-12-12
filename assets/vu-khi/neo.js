@@ -21,6 +21,10 @@ window.VK_NEO = {
   danhGoc: { 6: 138 }
 };
 
+/* GÓC CÁN RIÊNG THEO LOẠI (Thương 12/12/2026; loại không có ở đây dùng goc / danhGoc / KHOP.vkGoc như Kiếm). Cùng quy ước `goc` (độ, 0 = cán dựng thẳng, âm = chếch về phía mặt).
+   dung = dáng ghép mảnh (Đứng, Lăn, Đỡ, ...), di = dáng Đi, danh = dáng Đánh (mọi dáng): Thương chĩa mũi gần NGANG ra trước để đòn "đâm" nhìn đúng dù thân vẫn chạy dáng vung. Chỉnh số này nếu thấy lệch. */
+window.VK_GOC_LOAI = { thuong: { dung: -30, di: -72, danh: -82 } };
+
 /* CHỈ SỐ KHIÊN (người dùng chốt 12/12/2026). hoi = giây hồi sau khi đỡ 1 đòn (không giơ được lúc hồi, cả 11 bậc như nhau).
    giam[bac-1] = % giảm sát thương của đòn bị đỡ; kem[bac-1] = hiệu ứng kèm (bậc 9 tăng thủ 30% trong 3 s sau khi đỡ, bậc 10 phản 30% sát thương GỐC, bậc 11 choáng kẻ ra đòn 2 s).
    Đòn tầm xa / đòn vùng đều đỡ được; phản + choáng đánh vào NGƯỜI RA ĐÒN. CHƯA áp trong code (chưa có máu người chơi, THU_DAME_TEST = 0): hiện đỡ = chặn trọn đòn. */
