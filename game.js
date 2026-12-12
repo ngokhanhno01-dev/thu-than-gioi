@@ -3275,13 +3275,11 @@
   const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? 450 : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
   function drawVongTam() {
     if (!vongTam || pl.mount || pl.act === 'death') return;
-    const r = tamDanhVk(), z = 1 / (cam.zoom || 1), col = rig && rig.vk ? TIER_COL[kBac() - 1] : '#e8dfc4';
+    const r = tamDanhVk(), z = 1 / (cam.zoom || 1);
     ctx.save(); ctx.beginPath(); ctx.arc(pl.x, pl.y, r, 0, Math.PI * 2);
-    ctx.globalAlpha = 0.07; ctx.fillStyle = col; ctx.fill();
-    ctx.globalAlpha = 0.55; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 4.5 * z; ctx.stroke();   // viền tối lót dưới: nổi trên cả nền đất lẫn nền đá
-    ctx.setLineDash([9 * z, 6 * z]); ctx.lineWidth = 2.2 * z;
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#efe6cc'; ctx.stroke();                              // nét kem sáng
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = col; ctx.stroke();                                    // phủ nhẹ màu bậc
+    ctx.setLineDash([6 * z, 7 * z]);
+    ctx.globalAlpha = 0.25; ctx.strokeStyle = '#14120c'; ctx.lineWidth = 2 * z; ctx.stroke();      // viền tối rất nhẹ để còn thấy trên nền sáng
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#efe6cc'; ctx.lineWidth = 1 * z; ctx.stroke();       // nét kem mảnh, không tô nền: chỉ báo tầm, không che cảnh
     ctx.restore();
   }
   const SKDf = () => vkLoai() === 'cung' ? KC_DEF : vkLoai() === 'bua' ? KB_DEF : vkLoai() === 'dao' ? KD_DEF : vkLoai() === 'thuong' ? KT_DEF : vkLoai() === 'riu' ? KR_DEF : KS_DEF;   // bảng kỹ năng của vũ khí đang cầm

@@ -111,3 +111,4 @@
 - Dáng đánh chưa chấm neo tay (12, 7, 13) vẫn ẩn vũ khí, kể cả cung (có từ trước).
 - Đã chạy Playwright khung điện thoại ngang: đứng, đi, mặc mũ + giáp, vòng tay không / Kiếm / Cung, 0 lỗi trang. Chưa test điện thoại thật.
 - 12/12/2026 14:11 người dùng chốt: Cung KHÔNG đè lên thân và tay. Đã trả `nhanvat.js` về vẽ sau thân (bỏ `truoc` / `vkTruoc` ở mục trên), giữ góc -49 và `dai` 21.
+- 12/12/2026 14:13 người dùng: vòng dày quá. Còn 1 nét kem 1 px (mờ 0,5) + viền tối 2 px (mờ 0,25), bỏ tô nền và màu bậc.
