@@ -116,3 +116,4 @@
 - 12/12/2026 14:20 người dùng: tầm Cung quá xa + vòng thường hơi mờ. `CUNG_TAM` 380 -> 260; kỹ năng Cung giảm theo: Liên Xạ / Lộn Tiễn 260, Vũ Tiễn 220, Lưu Tinh Tiễn 320. Vòng thường: nét kem 1,2 px mờ 0,75, viền tối 2,4 px mờ 0,4.
 - 12/12/2026 14:22 người dùng: đứng yên thì ẩn vòng tầm. Hiện khi đi / lăn / đánh, mờ dần 0,25 s khi dừng.
 - 12/12/2026 14:23 người dùng: đứng yên mà thú lại gần (trong tầm) vẫn hiện vòng đỏ.
+- 12/12/2026 14:26 người dùng: tầm Cung = 300. Kỹ năng: Liên Xạ / Lộn Tiễn 300, Vũ Tiễn 250, Lưu Tinh Tiễn 360.

@@ -3208,13 +3208,13 @@
   // ===== CUNG (12/12/2026; thiết kế đã duyệt ở THEM-VU-KHI.md BƯỚC 8; ảnh người dùng nhờ GPT vẽ; chờ duyệt trong game; SỐ LIỆU TẠM chờ bảng chỉ số) =====
   // Cung = TẦM XA nhất, nhanh, công thấp-trung, chí mạng trung-cao, ĐẠN BAY THẬT (mũi tên). HAI TAY: không khiên, không nút Đỡ (rig.hai()). Dáng đánh dùng nguyên dáng sẵn có (người dùng chốt: cứ dùng tư thế hiện tại).
   // Đòn thường: thả dây ở 50% đòn, mũi tên bay 650 px/s tới tối đa 380 px, trúng con đầu thì DỪNG, chạm vật cản thì dừng (diemDung). Không tiêu hao mũi tên. Tên bay ở mặt đất (x, y) và VẼ nâng lên CH_Y (cùng tầm thân).
-  const CUNG_TAM = 260, CUNG_V = 650, CUNG_ATK_T = 0.45, CUNG_CHAM = 0.5, CUNG_DAME = 8, CUNG_R = 9, KC_CRIT = 0.25;   // CUNG_DAME / KC_CRIT: TẠM chờ bảng chỉ số (tay không / Rìu = 10)
+  const CUNG_TAM = 300, CUNG_V = 650, CUNG_ATK_T = 0.45, CUNG_CHAM = 0.5, CUNG_DAME = 8, CUNG_R = 9, KC_CRIT = 0.25;   // CUNG_DAME / KC_CRIT: TẠM chờ bảng chỉ số (tay không / Rìu = 10)
   // 4 KỸ NĂNG CUNG (số liệu TẠM). tam = tầm (px), r = nửa bề rộng đạn / bán kính vùng, g = nửa góc quạt (rad), lui = lùi (px), cham = làm chậm {giay, he}.
   // Liên Xạ: 3 mũi quạt ±12 độ, mỗi mũi trúng 1 con | Lộn Tiễn: lộn ngược lùi 120 px (miễn sát thương) rồi bắn 1 mũi + LÀM CHẬM 50% 2 s | Vũ Tiễn: mưa tên vòng r 90 xuống điểm ngắm (tối đa 300), 6 đợt trong 1,2 s | Lưu Tinh Tiễn (tuyệt chiêu): mũi tên ánh sáng bay 420 px xuyên mọi thú, chắc chắn chí mạng, cuối đường nổ r 100.
-  const KC_DEF = [{ ten: 'Liên Xạ', hoi: 5, dur: 0.5, dame: 8, tam: 260, r: 9, v: CUNG_V, g: 12 * Math.PI / 180 },
-    { ten: 'Lộn Tiễn', hoi: 8, dur: 0.7, dame: 16, tam: 260, r: 11, v: CUNG_V, lui: 120, cham: { giay: 2, he: 0.5 } },
-    { ten: 'Vũ Tiễn', hoi: 12, dur: 0.5, dame: 7, tam: 220, r: 90, dot: 6 },
-    { ten: 'Lưu Tinh Tiễn', hoi: 20, dur: 0.7, dame: 40, tam: 320, r: 20, v: 700, no: 100, dameNo: 35 }];
+  const KC_DEF = [{ ten: 'Liên Xạ', hoi: 5, dur: 0.5, dame: 8, tam: 300, r: 9, v: CUNG_V, g: 12 * Math.PI / 180 },
+    { ten: 'Lộn Tiễn', hoi: 8, dur: 0.7, dame: 16, tam: 300, r: 11, v: CUNG_V, lui: 120, cham: { giay: 2, he: 0.5 } },
+    { ten: 'Vũ Tiễn', hoi: 12, dur: 0.5, dame: 7, tam: 250, r: 90, dot: 6 },
+    { ten: 'Lưu Tinh Tiễn', hoi: 20, dur: 0.7, dame: 40, tam: 360, r: 20, v: 700, no: 100, dameNo: 35 }];
   const CH_Y = -24, CGB_S = 0.34, CGC_S = 0.5, LX_S = 0.95, LN_S = 0.85, VT_S = 0.95, LT_S = 0.95;   // CH_Y: tên bay cao hơn mặt đất; *_S: cỡ ảnh (CGB_S mũi tên bay, CGC_S chạm, LX_S Liên Xạ, LN_S Lộn Tiễn, VT_S Vũ Tiễn, LT_S Lưu Tinh)
   const nhamR = () => vkLoai() === 'cung' ? CUNG_TAM : ATK_NHAM_R;                   // tầm tự quay đòn về phía mục tiêu: Cung bắn xa nên nhắm xa hơn
   function cungBan() {                                                              // đòn thường: thả dây -> 1 mũi tên theo hướng đánh (pl.ax, pl.ay)
