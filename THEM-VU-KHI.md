@@ -87,6 +87,7 @@ Tấm vẽ GPT (nền xanh lá, trắng bạc, 4-6 khung): vệt chém thường
 ### BƯỚC 4 - Đao (2)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt rộng 150°, tầm 90 px, atkT 0.55 s, chạm 45%.
 Cầm một tay, lưỡi cong. (a)-(f) như khuôn trên; phải khác Kiếm rõ về vệt (chém kéo / bổ chéo) và nhịp.
+**BẢN SẮC ĐÃ CHỐT 12/12/2026 (người dùng):** Kiếm = nhanh, công TRUNG, chí mạng CAO. Đao = nhanh, công CAO, chí mạng TRUNG. Kỹ năng Đao chưa chốt (Claude chỉ đề xuất, chờ người dùng duyệt); không dùng ý "nặng tay / chậm" cho Đao.
 
 ### BƯỚC 5 - Rìu (3)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt hẹp 80°, tầm 100 px, atkT 0.80 s, chạm 55%.
