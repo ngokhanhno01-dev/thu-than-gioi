@@ -113,3 +113,4 @@
 - 12/12/2026 14:11 người dùng chốt: Cung KHÔNG đè lên thân và tay. Đã trả `nhanvat.js` về vẽ sau thân (bỏ `truoc` / `vkTruoc` ở mục trên), giữ góc -49 và `dai` 21.
 - 12/12/2026 14:13 người dùng: vòng dày quá. Còn 1 nét kem 1 px (mờ 0,5) + viền tối 2 px (mờ 0,25), bỏ tô nền và màu bậc.
 - 12/12/2026 14:14: có thú trong tầm thì vòng sáng đỏ (THU.coThuTrongTam).
+- 12/12/2026 14:20 người dùng: tầm Cung quá xa + vòng thường hơi mờ. `CUNG_TAM` 380 -> 260; kỹ năng Cung giảm theo: Liên Xạ / Lộn Tiễn 260, Vũ Tiễn 220, Lưu Tinh Tiễn 320. Vòng thường: nét kem 1,2 px mờ 0,75, viền tối 2,4 px mờ 0,4.
