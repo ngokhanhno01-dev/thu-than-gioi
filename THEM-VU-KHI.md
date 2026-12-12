@@ -218,3 +218,6 @@ Vòng tròn nét đứt mờ quanh chân nhân vật, bán kính = tầm đòn t
 - Người dùng chốt: công cụ tách khỏi vũ khí, 11 bậc như vũ khí.
 - Cúp (`cuoc`): ĐÃ GẮN VÀO TAY, chờ duyệt. Gốc `assets/vu-khi-goc/cuoc.png`, cắt bằng `tools/vk_cat_anh.py`. Thử bằng nút Vũ khí + Bậc. Đánh tạm như tay không; CHƯA có khai thác (chưa có mỏ đá / quặng), không có kỹ năng.
 - Chưa có ảnh: Liềm, Rìu đốn củi.
+
+## 🛠️ CÔNG CỤ (12/12/2026)
+Cuốc (`cuoc`), Liềm (`liem`), Rìu đốn củi (`riu`), 11 bậc như vũ khí. Ảnh đã cắt ở `assets/cong-cu/` (gốc `assets/cong-cu-goc/`, tool `tools/cc_cat_anh.py`). **CHƯA gắn vào game** (người dùng: chưa làm tới).
