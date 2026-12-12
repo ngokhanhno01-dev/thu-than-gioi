@@ -714,7 +714,6 @@
     return b;
   }
 
-  function killAll() { mt.b = null; mt.khoa = 0; for (const o of FXS) o.on = false; for (const o of DATS) o.on = false; beasts.length = 0; luoi.clear(); DAN.length = 0; BOSSES.length = 0; }
 
   // ---- B0.6: LƯỚI KHÔNG GIAN (mỗi ô = mảng thú, chỉ dời ô khi thú đi qua ranh ô) ----
   const luoi = new Map();
@@ -1132,10 +1131,6 @@
     }
   }
   function dp2(b, g) { return Math.hypot(g.pl.x - b.x, g.pl.y - b.y); }
-
-  function tanCong(b, kind) {          // dùng để test: ép 1 con ra đòn ngay ('danh' | 'kn')
-    if (b && songDuoc(b) && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket') { if (kind === 'xa' && LOAI[b.id].kn.xa) batDau(b, 'kn', LOAI[b.id].kn.xa); else batDau(b, kind === 'kn' ? 'kn' : kind === 'danh2' ? 'danh2' : 'danh'); }
-  }
 
   // ---- HẠT LÁ / BÔNG BAY (người dùng yêu cầu 11/12/2026: VFX phải chi tiết như thật). Mỗi thú có `L.hat` ô hạt cố định, tái dùng, không cấp phát mỗi khung ----
   const HAT_G = { la: 70, bong: 35, dat: 420, da: 520, long: 60, mau: 380, nuoc: 380, bao: -14, sang: -45, khoi: -22, bun: 430, doc: 340, gaidoc: 620, tan: 230, tuyet: 240, bang: 560 };
@@ -2148,7 +2143,7 @@
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, killAll, update, dyn, tanCong, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {

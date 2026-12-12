@@ -1,6 +1,6 @@
 # THÊM CHỈ SỐ (nhánh `the-gioi-mo`), chốt 12/12/2026
 
-**Trạng thái (12/12/2026): đã code cho CẢ 6 VÙNG + boss** (`thu.js`, khối "CHỈ SỐ"), chờ người dùng duyệt trong game. Đã bỏ số liệu test (50 máu, đòn 10), CD rút ngắn, nút thử, phím tắt thử, `?dbg`, `test-nhan-vat.html`. Công người chơi cố định 200 (`dame` vũ khí / 10 là hệ số). Công thú chưa trừ máu (chưa có máu người chơi). Người chơi mặc định Kiếm + Khiên bậc 1, CHƯA có cách đổi vũ khí / đồ / thú cưỡi trong game.
+**Trạng thái (12/12/2026): đã code cho CẢ 6 VÙNG + boss** (`thu.js`, khối "CHỈ SỐ"), chờ người dùng duyệt trong game. Đã bỏ số liệu test (50 máu, đòn 10), CD rút ngắn, nút thử, phím tắt thử, `?dbg`, `test-nhan-vat.html`. Công người chơi cố định 200 (`dame` vũ khí / 10 là hệ số). Công thú chưa trừ máu (chưa có máu người chơi). Nhân vật mới vào game KHÔNG có gì (không vũ khí, khiên, giáp, thú cưỡi). Người dùng chốt: làm THÚ trước, nhân vật làm sau.
 
 ## Phạm vi
 - 6 vùng: Đồng Cỏ (thấp) -> Núi Lửa (cao). Cấp tối đa tạm thời 100. Void tính riêng, làm sau.
