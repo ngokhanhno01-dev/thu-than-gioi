@@ -1,6 +1,6 @@
 # PROMPT VẼ HIỆU ỨNG NỎ (gửi GPT, 1 ảnh 1536x1024, 5 hàng)
 
-Dán nguyên khối dưới đây vào ChatGPT (tạo ảnh), gửi ảnh trả về lại cho Claude. Thiết kế đang CHỜ NGƯỜI DÙNG DUYỆT (xem THEM-VU-KHI.md BƯỚC 9).
+Dán nguyên khối dưới đây vào ChatGPT (tạo ảnh), gửi ảnh trả về lại cho Claude. Thiết kế đã được người dùng DUYỆT 12/12/2026 (xem THEM-VU-KHI.md BƯỚC 9).
 
 ```
 Create ONE game-effect sprite sheet, landscape 1536x1024, on a perfectly flat solid bright green background (#00FF00), no gradient, no shadow on the background. The sheet has exactly 5 horizontal rows, each row about 200 px tall, with clear empty green space between rows. Each row has exactly 6 animation frames laid out left to right in equal-width cells, with clear empty green gaps so that no two frames touch or overlap. No text, no labels, no numbers, no grid lines, no borders, no characters, no hands.
