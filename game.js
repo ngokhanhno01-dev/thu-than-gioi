@@ -3272,7 +3272,7 @@
   }
   // ===== VÒNG TẦM ĐÁNH quanh nhân vật (12/12/2026, mọi vũ khí kể cả tay không; nút "Tầm" bật / tắt) =====
   let vongTam = true, vtA = 0, vtT = 0;                            // vtA: độ hiện 0..1 (mờ dần khi đứng yên), vtT: mốc giờ khung trước
-  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? 450 : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
+  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? 350 : l === 'boomerang' ? 300 : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Nỏ / Boomerang theo bảng 🎯 (chưa làm trong code)
   function drawVongTam() {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - vtT)); vtT = now;
     if (!vongTam || pl.mount || pl.act === 'death') { vtA = 0; return; }
