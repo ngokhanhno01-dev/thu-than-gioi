@@ -3058,7 +3058,8 @@
     const e = tkFx.find(o => o.t < 0) || tkFx[0];
     e.t = 0; e.a = Math.atan2(pl.ay, pl.ax); e.f = lat ? -1 : 1;
   }
-  function tkUpdate(dt) { for (const e of tkFx) if (e.t >= 0) { e.t += dt; if (e.t >= ATK_T * 0.11 * TK_FR) e.t = -1; } }
+  function tkSoKhung() { const l = vkLoai(); return l === 'kiem' ? KS.vet.n : l === 'dao' ? KS.vetD.n : l === 'thuong' ? KS.vetT.n : TK_FR; }   // số khung vệt của vũ khí đang cầm: vệt chạy hết ảnh, mỗi khung 0,11 x nhịp đòn (ảnh nhiều khung thì vệt dài hơn)
+  function tkUpdate(dt) { for (const e of tkFx) if (e.t >= 0) { e.t += dt; if (e.t >= ATK_T * 0.11 * tkSoKhung()) e.t = -1; } }
   function drawVetTay() {
     if (rig && rig.vk) { if (rig.vk.loai === 'kiem') drawVetKiem(); else if (rig.vk.loai === 'dao') drawVetDao(); else if (rig.vk.loai === 'thuong') drawVetThuong(); return; }
     if (!tkImg.complete || !tkImg.naturalWidth) return;
@@ -3119,22 +3120,22 @@
   function drawVetKiem() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
-      kVe('vet', Math.floor(e.t / (ATK_T * 0.11) * KS.vet.n / TK_FR), pl.x + Math.cos(e.a) * KV_OFF, pl.y + TK_BODY + Math.sin(e.a) * KV_OFF, e.a, KV_H / KS.vet.fh, e.f, 0.95, 0);
+      kVe('vet', Math.floor(e.t / (ATK_T * 0.11)), pl.x + Math.cos(e.a) * KV_OFF, pl.y + TK_BODY + Math.sin(e.a) * KV_OFF, e.a, KV_H / KS.vet.fh, e.f, 0.95, 0);
     }
   }
   // ĐAO đánh thường (bảng 🎯 đã duyệt): quạt RỘNG 150 độ (nửa góc 75), tầm 90 px, nhịp 0,55 s, chạm ở 45% đòn. Vệt chém riêng `dao-vet.png` (4 khung, nhuộm theo bậc), vẽ vòng cung rộng phía trước.
   const DAO_TAM = 90, DAO_ATK_T = 0.55, DAO_GOC = Math.PI * 75 / 180, DAO_CHAM = 0.45;
-  const DV_S = 0.514, DV_OFF = 46, DV_ROT = 0.8;                                      // DV_S: co ảnh vệt (khung 318 px -> ~134 px); DV_OFF: tâm vệt cách thân; DV_ROT: xoay ảnh cho bụng cung chĩa thẳng ra trước
+  const DV_S = 0.42, DV_OFF = 46, DV_ROT = 0.8;                                      // DV_S: co ảnh vệt (khung 318 px -> ~134 px); DV_OFF: tâm vệt cách thân; DV_ROT: xoay ảnh cho bụng cung chĩa thẳng ra trước
   function drawVetDao() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
-      kVe('vetD', Math.floor(e.t / (ATK_T * 0.11) * KS.vetD.n / TK_FR), pl.x + Math.cos(e.a) * DV_OFF, pl.y + TK_BODY + Math.sin(e.a) * DV_OFF, e.a, DV_S, e.f, 0.95, 0.5, false, DV_ROT);
+      kVe('vetD', Math.floor(e.t / (ATK_T * 0.11)), pl.x + Math.cos(e.a) * DV_OFF, pl.y + TK_BODY + Math.sin(e.a) * DV_OFF, e.a, DV_S, e.f, 0.95, 0.5, false, DV_ROT);
     }
   }
   // THƯƠNG đánh thường (người dùng chốt 12/12/2026: tốc độ / sát thương / chí mạng / tầm đều TRUNG; bảng 🎯 đã duyệt): DẢI THẲNG dài 160 px, rộng 36 px (nửa bề rộng 18), nhịp 0,8 s, chạm ở 50% đòn.
   // Vệt đâm `thuong-vet.png` (4 khung, nhuộm theo bậc, neo mép trái): mọc từ người ra trước. Thân vẫn chạy dáng vung của tay không / Kiếm; mũi thương chĩa ngang ra trước nhờ `VK_GOC_LOAI` (neo.js).
   const THUONG_TAM = 160, THUONG_RONG = 18, THUONG_ATK_T = 0.80, THUONG_CHAM = 0.50;
-  const TV_S = 0.445, TV_OFF = 12;                                                    // TV_S: co ảnh vệt (khung dài ~350 px -> ~175 px); TV_OFF: gốc vệt cách thân
+  const TV_S = 0.5, TV_OFF = 12;                                                    // TV_S: co ảnh vệt (khung dài ~350 px -> ~175 px); TV_OFF: gốc vệt cách thân
   function drawVetThuong() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
@@ -3362,9 +3363,9 @@
     for (const q of skDan) { const a = Math.atan2(q.ay, q.ax); if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
   }
   // Hình 4 kỹ năng Đao. Cuồng Đao: 3 vệt xước phía trước | Liệt Phong: xoáy quét quanh người | Nguyệt Đao: vầng trăng bay (đuôi chĩa sau) + nổ | Trảm Sơn: gai chém mọc lên từ điểm ngắm (đáy ảnh = điểm ngắm). Chỉnh cỡ: DC_S, DL_S, DN_S, DNO_S, DT_S.
-  const DC_S = 0.538, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
+  const DC_S = 0.6, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
   // Hình 4 kỹ năng Thương. Liên Thích: chùm vệt đâm mọc từ người | Phi Thương: thương bay (mũi chĩa trước) + vòng xung kích lúc cắm | Địa Thứ: cụm gai đá trồi dọc dải (đáy ảnh = mặt đất) | Long Xuyên: mũi khoan đầu rồng mọc từ người, nổ cuối. Chỉnh cỡ: TL_S, TP_S, TPN_S, TD_S, TLX_S.
-  const TL_S = 0.622, TP_S = 0.535, TPN_S = 0.432, TD_S = 0.369, TLX_S = 0.594;
+  const TL_S = 0.7, TP_S = 0.5, TPN_S = 0.45, TD_S = 0.38, TLX_S = 0.6;
   function drawThuongFx(f) {
     const a = Math.atan2(f.ay || 0, f.ax || 1), fl = Math.cos(a) < 0 ? -1 : 1;      // quay về trái thì lật dọc để đầu rồng không bị úp ngược
     if (f.i === 0) kVe('lienT', Math.floor(f.t / 0.66 * 6), pl.x + Math.cos(a) * 10, pl.y + TK_BODY + Math.sin(a) * 10, a, TL_S, 1, 1, 0, true);
