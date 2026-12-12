@@ -386,6 +386,7 @@
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
+    if (G.VK_GUONG && G.VK_GUONG[vk.loai]) ctx.scale(-1, 1);              // soi gương quanh cán (Rìu): lưỡi nằm phía dưới, cán / điểm cầm giữ nguyên
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);
     ctx.restore();
