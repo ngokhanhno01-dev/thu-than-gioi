@@ -382,6 +382,7 @@
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h;
+    if (G.VK_LAT && G.VK_LAT[vk.loai]) rad += Math.PI;                       // vũ khí cầm NGƯỢC (Rìu: lưỡi chỉa xuống đất, xoay 180 độ quanh bàn tay); áp mọi dáng + lúc cưỡi
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);
