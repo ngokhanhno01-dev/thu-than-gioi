@@ -3370,11 +3370,9 @@
   }
   const BM_S = 0.3, BM_LOC_S = 0.62, BM_TO_S = 0.5;                                // cỡ ảnh: lưỡi thường, lốc xoáy, lưỡi khổng lồ
   // HÌNH THẬT của Boomerang (đúng bậc đang cầm) vẽ ĐÈ lên chỗ boomerang trắng trong khung VFX (người dùng yêu cầu 12/12/2026). VFX giữ nguyên.
-  // BM_CHO[tấm][khung] = [tâm x, tâm y (px trong khung), dài đầu-tới-đầu (px), góc (độ; 0 = hình "<" như ảnh gốc)]. Đổi ảnh VFX thì đo lại.
-  const BM_CHO = {
-    boomT: { 0: [97, 106, 130, 90], 1: [68, 81, 106, 0], 2: [113, 101, 123, -90], 3: [86, 116, 98, -45] },
-    boomH: { 0: [141, 97, 108, 90], 2: [171, 90, 98, 0], 3: [155, 95, 92, -45], 4: [133, 99, 76, -90] },
-    boomL: { 1: [128, 78, 74, -90], 2: [125, 80, 74, -90], 3: [121, 86, 74, -90], 4: [128, 89, 74, -90] } };
+  // Khung bay: hình thật đặt đúng tâm đạn và xoay liên tục. BM_CHO[tấm][khung] = [tâm x, tâm y (px trong khung), dài đầu-tới-đầu (px), góc (độ; 0 = hình "<" như ảnh gốc)]. Đổi ảnh VFX thì đo lại.
+  const BM_CHO = { boomT: { 3: [86, 116, 98, -45] }, boomH: { 3: [155, 95, 92, -45], 4: [133, 99, 76, -90] } };   // chỉ còn khung trúng đòn; khung BAY đã xoá boomerang trắng (tools/boomerang_cat_hieu_ung.py)
+  const BM_XOAY = 20;                                                              // tốc độ xoay của hình thật khi bay (rad/giây, ~3 vòng/giây)
   const bmAnh = [];
   function boomHinh(x, y, dai, goc, al) {                                          // vẽ boomerang thật: tâm tại (x, y), dài `dai` px thế giới, xoay goc (rad)
     const b = kBac(), tt = window.VU_KHI_ANH && VU_KHI_ANH.boomerang; if (!tt) return;
@@ -3383,8 +3381,9 @@
     const gh = tt.goc[b - 1][1], s = dai / gh;                                     // hình thật nằm giữa ngang, sát đáy khung
     ctx.save(); ctx.globalAlpha = al == null ? 1 : al; ctx.translate(x, y); ctx.rotate(goc); ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s); ctx.restore();
   }
-  function boomVe(k, i, x, y, sc, al, bs) {                                        // khung VFX + boomerang thật đè lên
+  function boomVe(k, i, x, y, sc, al, bs, xoay, dai) {                           // xoay (rad) + dai (px): khung bay, hình thật xoay tại tâm (x, y)                                        // khung VFX + boomerang thật đè lên
     kVe(k, i, x, y, 0, sc, 1, al, 0.5, bs);
+    if (xoay != null) { boomHinh(x, y, dai, xoay, al); return; }
     const c = BM_CHO[k] && BM_CHO[k][i], S = KS[k]; if (!c) return;
     const s = sc * (bs ? kBoost() : 1);
     boomHinh(x + (c[0] - S.fw / 2) * s, y + (c[1] - S.fh / 2) * s, c[2] * s * 1.12, c[3] * Math.PI / 180, al);
@@ -3408,13 +3407,13 @@
       const k = q.k, fr = Math.floor(q.t / 0.05) % 3, y = q.y + CH_Y;
       boomVet(q, k === 3 ? 34 * kBoost() : k === -1 ? 13 : 16);
       if (q.xong) continue;
-      if (k === 1 && q.pha === 2) boomVe('boomL', q.t < 0.1 ? 1 : q.t > KM_DEF[1].giay - 0.15 ? 4 : 2 + Math.floor(q.t / 0.08) % 2, q.x, y, BM_LOC_S, 0.95, true);
-      else if (k === 2) boomVe('boomH', fr === 1 ? 2 : 0, q.x, y, BM_S * 1.1, 1, true);
+      if (k === 1 && q.pha === 2) boomVe('boomL', q.t < 0.1 ? 1 : q.t > KM_DEF[1].giay - 0.15 ? 4 : 2 + Math.floor(q.t / 0.08) % 2, q.x, y, BM_LOC_S, 0.95, true, q.t * BM_XOAY, 50);
+      else if (k === 2) boomVe('boomH', fr === 1 ? 2 : 0, q.x, y, BM_S * 1.1, 1, true, q.t * BM_XOAY, 42);
       else if (k === 3) {
         if (q.t < 0.25) kVe('boomN', 0, pl.x, pl.y + CH_Y, 0, BM_TO_S * 1.4, 1, 0.8, 0.5, true);
         kVe('boomN', 2 + Math.floor(q.t / 0.06) % 2, q.x, y, 0, BM_TO_S, 1, 1, 0.5, true);
         boomHinh(q.x, y, 96 * kBoost(), q.t * 16);                              // lưỡi khổng lồ: hình thật xoay giữa vòng trống đồng
-      } else boomVe('boomT', fr, q.x, y, k === 0 ? BM_S * 1.15 : BM_S, 1, k === 0);
+      } else boomVe('boomT', fr, q.x, y, k === 0 ? BM_S * 1.15 : BM_S, 1, k === 0, (q.cong < 0 ? -1 : 1) * q.t * BM_XOAY + q.pha * 2, k === 0 ? 44 : 40);
     }
   }
   function drawBoomFx(f) {
