@@ -3074,15 +3074,15 @@
   // ===== KIẾM: VỆT CHÉM ĐỔI MÀU THEO BẬC + 4 KỸ NĂNG NÚT KÉO NGẮM (12/12/2026; ảnh người dùng nhờ GPT vẽ; chờ duyệt; SỐ LIỆU KỸ NĂNG LÀ TẠM, chờ bảng chỉ số) =====
   // Ảnh vẽ màu trắng bạc/xanh nhạt -> `kNhuom` nhuộm theo màu bậc (TIER_COL, 11 bậc) bằng bản đồ độ sáng, cache từng bậc. Kỹ năng: nút 1-4 quanh nút Đánh, giữ + kéo để ngắm (thả không kéo = theo hướng đang quay, kéo về tâm rồi thả = huỷ), phím 1-4 = tung theo hướng quay.
   const TIER_COL = ['#b07a3c', '#9aa3ad', '#efe3bf', '#e08a3c', '#cfe0f5', '#ffd23c', '#6fe9ff', '#35e08a', '#7a6bff', '#ff6a1f', '#d24dff'];   // Gỗ, Đá, Xương, Đồng, Bạc, Vàng, Kim cương, Lục bảo, Hắc diệm, Dung nham, Hư không
-  const KS = { vet: { src: 'kiem-vet.png', n: 4, fw: 192, fh: 226 }, dash: { src: 'kiem-nhatthiem.png', n: 6, fw: 254, fh: 77 },
-    bay: { src: 'kiem-kiemkhi-bay.png', n: 3, fw: 212, fh: 188 }, no: { src: 'kiem-kiemkhi-no.png', n: 3, fw: 256, fh: 241 },
-    xoay: { src: 'kiem-phongvu.png', n: 6, fw: 240, fh: 197 }, thap: { src: 'kiem-thaptu.png', n: 6, fw: 256, fh: 256 },
+  const KS = { vet: { src: 'kiem-vet.png', n: 6, fw: 260, fh: 199 }, dash: { src: 'kiem-nhatthiem.png', n: 6, fw: 260, fh: 113 },
+    bay: { src: 'kiem-kiemkhi-bay.png', n: 3, fw: 252, fh: 177 }, no: { src: 'kiem-kiemkhi-no.png', n: 3, fw: 260, fh: 177 },
+    xoay: { src: 'kiem-phongvu.png', n: 6, fw: 260, fh: 163 }, thap: { src: 'kiem-thaptu.png', n: 6, fw: 260, fh: 285 },
     // ĐAO (ảnh người dùng nhờ GPT vẽ 12/12/2026, tách bằng tools/dao_cat_hieu_ung.py): vệt chém thường + 4 kỹ năng
-    vetD: { src: 'dao-vet.png', n: 4, fw: 318, fh: 177 }, cuong: { src: 'dao-cuong.png', n: 6, fw: 233, fh: 151 }, liet: { src: 'dao-liet.png', n: 6, fw: 260, fh: 149 },
-    bayD: { src: 'dao-nguyet-bay.png', n: 3, fw: 260, fh: 170 }, noD: { src: 'dao-nguyet-no.png', n: 3, fw: 255, fh: 170 }, tram: { src: 'dao-tram.png', n: 6, fw: 260, fh: 231 },
+    vetD: { src: 'dao-vet.png', n: 6, fw: 260, fh: 175 }, cuong: { src: 'dao-cuong.png', n: 6, fw: 260, fh: 158 }, liet: { src: 'dao-liet.png', n: 6, fw: 260, fh: 166 },
+    bayD: { src: 'dao-nguyet-bay.png', n: 3, fw: 260, fh: 179 }, noD: { src: 'dao-nguyet-no.png', n: 3, fw: 260, fh: 179 }, tram: { src: 'dao-tram.png', n: 6, fw: 260, fh: 252 },
     // THƯƠNG (ảnh người dùng nhờ GPT vẽ 12/12/2026, tách bằng tools/thuong_cat_hieu_ung.py): vệt đâm + 4 kỹ năng. Vệt / Liên Thích / Long Xuyên neo mép TRÁI (mọc ra từ người); Phi Thương bay / nổ + Địa Thứ neo GIỮA
-    vetT: { src: 'thuong-vet.png', n: 4, fw: 351, fh: 44 }, lienT: { src: 'thuong-lien.png', n: 6, fw: 248, fh: 58 }, phiBay: { src: 'thuong-phi-bay.png', n: 3, fw: 276, fh: 72 },
-    phiNo: { src: 'thuong-phi-no.png', n: 3, fw: 241, fh: 92 }, diaT: { src: 'thuong-dia.png', n: 6, fw: 243, fh: 110 }, longT: { src: 'thuong-long.png', n: 6, fw: 289, fh: 184 } };
+    vetT: { src: 'thuong-vet.png', n: 4, fw: 394, fh: 126 }, lienT: { src: 'thuong-lien.png', n: 6, fw: 279, fh: 114 }, phiBay: { src: 'thuong-phi-bay.png', n: 3, fw: 258, fh: 124 },
+    phiNo: { src: 'thuong-phi-no.png', n: 3, fw: 251, fh: 140 }, diaT: { src: 'thuong-dia.png', n: 6, fw: 250, fh: 148 }, longT: { src: 'thuong-long.png', n: 6, fw: 292, fh: 280 } };
   for (const k in KS) { const S = KS[k]; S.img = new Image(); S.img.src = ASSET + 'hieu-ung/' + S.src; S.cache = {}; }
   function kNhuom(img, hex) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -3119,22 +3119,22 @@
   function drawVetKiem() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
-      kVe('vet', Math.floor(e.t / (ATK_T * 0.11)), pl.x + Math.cos(e.a) * KV_OFF, pl.y + TK_BODY + Math.sin(e.a) * KV_OFF, e.a, KV_H / KS.vet.fh, e.f, 0.95, 0);
+      kVe('vet', Math.floor(e.t / (ATK_T * 0.11) * KS.vet.n / TK_FR), pl.x + Math.cos(e.a) * KV_OFF, pl.y + TK_BODY + Math.sin(e.a) * KV_OFF, e.a, KV_H / KS.vet.fh, e.f, 0.95, 0);
     }
   }
   // ĐAO đánh thường (bảng 🎯 đã duyệt): quạt RỘNG 150 độ (nửa góc 75), tầm 90 px, nhịp 0,55 s, chạm ở 45% đòn. Vệt chém riêng `dao-vet.png` (4 khung, nhuộm theo bậc), vẽ vòng cung rộng phía trước.
   const DAO_TAM = 90, DAO_ATK_T = 0.55, DAO_GOC = Math.PI * 75 / 180, DAO_CHAM = 0.45;
-  const DV_S = 0.42, DV_OFF = 46, DV_ROT = 0.8;                                      // DV_S: co ảnh vệt (khung 318 px -> ~134 px); DV_OFF: tâm vệt cách thân; DV_ROT: xoay ảnh cho bụng cung chĩa thẳng ra trước
+  const DV_S = 0.514, DV_OFF = 46, DV_ROT = 0.8;                                      // DV_S: co ảnh vệt (khung 318 px -> ~134 px); DV_OFF: tâm vệt cách thân; DV_ROT: xoay ảnh cho bụng cung chĩa thẳng ra trước
   function drawVetDao() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
-      kVe('vetD', Math.floor(e.t / (ATK_T * 0.11)), pl.x + Math.cos(e.a) * DV_OFF, pl.y + TK_BODY + Math.sin(e.a) * DV_OFF, e.a, DV_S, e.f, 0.95, 0.5, false, DV_ROT);
+      kVe('vetD', Math.floor(e.t / (ATK_T * 0.11) * KS.vetD.n / TK_FR), pl.x + Math.cos(e.a) * DV_OFF, pl.y + TK_BODY + Math.sin(e.a) * DV_OFF, e.a, DV_S, e.f, 0.95, 0.5, false, DV_ROT);
     }
   }
   // THƯƠNG đánh thường (người dùng chốt 12/12/2026: tốc độ / sát thương / chí mạng / tầm đều TRUNG; bảng 🎯 đã duyệt): DẢI THẲNG dài 160 px, rộng 36 px (nửa bề rộng 18), nhịp 0,8 s, chạm ở 50% đòn.
   // Vệt đâm `thuong-vet.png` (4 khung, nhuộm theo bậc, neo mép trái): mọc từ người ra trước. Thân vẫn chạy dáng vung của tay không / Kiếm; mũi thương chĩa ngang ra trước nhờ `VK_GOC_LOAI` (neo.js).
   const THUONG_TAM = 160, THUONG_RONG = 18, THUONG_ATK_T = 0.80, THUONG_CHAM = 0.50;
-  const TV_S = 0.5, TV_OFF = 12;                                                    // TV_S: co ảnh vệt (khung dài ~350 px -> ~175 px); TV_OFF: gốc vệt cách thân
+  const TV_S = 0.445, TV_OFF = 12;                                                    // TV_S: co ảnh vệt (khung dài ~350 px -> ~175 px); TV_OFF: gốc vệt cách thân
   function drawVetThuong() {
     for (const e of tkFx) {
       if (e.t < 0) continue;
@@ -3362,9 +3362,9 @@
     for (const q of skDan) { const a = Math.atan2(q.ay, q.ax); if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
   }
   // Hình 4 kỹ năng Đao. Cuồng Đao: 3 vệt xước phía trước | Liệt Phong: xoáy quét quanh người | Nguyệt Đao: vầng trăng bay (đuôi chĩa sau) + nổ | Trảm Sơn: gai chém mọc lên từ điểm ngắm (đáy ảnh = điểm ngắm). Chỉnh cỡ: DC_S, DL_S, DN_S, DNO_S, DT_S.
-  const DC_S = 0.6, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
+  const DC_S = 0.538, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
   // Hình 4 kỹ năng Thương. Liên Thích: chùm vệt đâm mọc từ người | Phi Thương: thương bay (mũi chĩa trước) + vòng xung kích lúc cắm | Địa Thứ: cụm gai đá trồi dọc dải (đáy ảnh = mặt đất) | Long Xuyên: mũi khoan đầu rồng mọc từ người, nổ cuối. Chỉnh cỡ: TL_S, TP_S, TPN_S, TD_S, TLX_S.
-  const TL_S = 0.7, TP_S = 0.5, TPN_S = 0.45, TD_S = 0.38, TLX_S = 0.6;
+  const TL_S = 0.622, TP_S = 0.535, TPN_S = 0.432, TD_S = 0.369, TLX_S = 0.594;
   function drawThuongFx(f) {
     const a = Math.atan2(f.ay || 0, f.ax || 1), fl = Math.cos(a) < 0 ? -1 : 1;      // quay về trái thì lật dọc để đầu rồng không bị úp ngược
     if (f.i === 0) kVe('lienT', Math.floor(f.t / 0.66 * 6), pl.x + Math.cos(a) * 10, pl.y + TK_BODY + Math.sin(a) * 10, a, TL_S, 1, 1, 0, true);

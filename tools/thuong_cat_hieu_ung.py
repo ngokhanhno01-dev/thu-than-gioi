@@ -47,7 +47,7 @@ def tach_khung(y0, y1, n):
 OUT = [('thuong-vet', 0, 4, 0, 4, 'L'), ('thuong-lien', 1, 6, 0, 6, 'L'),
        ('thuong-phi-bay', 2, 6, 0, 3, 'C'), ('thuong-phi-no', 2, 6, 3, 3, 'C'),
        ('thuong-dia', 3, 6, 0, 6, 'C'), ('thuong-long', 4, 6, 0, 6, 'L')]
-MANUAL = {4: [225, 465, 742, 1027, 1290]}                   # hàng 5 (Long Xuyên): vạch cắt x giữa các khung
+MANUAL = {4: [228, 497, 757, 1043, 1308]}                   # hàng 5 (Long Xuyên): vạch cắt x giữa các khung
 os.makedirs(os.path.join(R, 'assets/hieu-ung'), exist_ok=True)
 for name, ri, tong, c0, n, neo in OUT:
     y0, y1 = rows[ri]

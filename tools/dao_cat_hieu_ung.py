@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tách ảnh hiệu ứng Đao (nền xanh lá, 5 hàng) thành các dải khung trong suốt.
 Dùng: python3 tools/dao_cat_hieu_ung.py   (đọc assets/vu-khi-goc/dao-hieu-ung-goc.png, ghi assets/hieu-ung/dao-*.png)
-Hàng 1: vệt chém 4 khung | 2 Cuồng Đao 6 | 3 Liệt Phong 6 | 4 Nguyệt Đao 3 bay + 3 nổ | 5 Trảm Sơn 6.
+Hàng 1: vệt chém 6 khung | 2 Cuồng Đao 6 | 3 Liệt Phong 6 | 4 Nguyệt Đao 3 bay + 3 nổ | 5 Trảm Sơn 6.
 Cột chia đều theo số khung; mỗi dải cắt chung một hộp bao (giữ đúng tâm giữa các khung)."""
 import numpy as np, os
 from PIL import Image
@@ -26,8 +26,13 @@ for y, v in enumerate(m):
     if not v and s is not None: rows.append((s, y)); s = None
 if s is not None: rows.append((s, len(m)))
 rows = [r for r in rows if r[1] - r[0] > 20]   # bỏ vệt mỏng sót ở mép
+while len(rows) < 5:                                         # hai hàng dính nhau (hiệu ứng chạm nhau theo chiều dọc): tách tại chỗ ít điểm ảnh nhất, trong hàng cao nhất
+    i = max(range(len(rows)), key=lambda k: rows[k][1] - rows[k][0]); y0, y1 = rows[i]
+    cnt = (al[y0:y1] > 0.05).sum(1); lo, hi = int((y1 - y0) * 0.25), int((y1 - y0) * 0.75)
+    cut = y0 + lo + int(np.argmin(cnt[lo:hi]))
+    rows[i:i + 1] = [(y0, cut), (cut, y1)]
 assert len(rows) == 5, rows
-OUT = [('dao-vet', 0, 4, 0), ('dao-cuong', 1, 6, 0), ('dao-liet', 2, 6, 0), ('dao-nguyet-bay', 3, 6, 0), ('dao-nguyet-no', 3, 6, 3), ('dao-tram', 4, 6, 0)]
+OUT = [('dao-vet', 0, 6, 0), ('dao-cuong', 1, 6, 0), ('dao-liet', 2, 6, 0), ('dao-nguyet-bay', 3, 6, 0), ('dao-nguyet-no', 3, 6, 3), ('dao-tram', 4, 6, 0)]
 os.makedirs(os.path.join(R, 'assets/hieu-ung'), exist_ok=True)
 meta = {}
 for name, ri, ncol, c0 in OUT:
