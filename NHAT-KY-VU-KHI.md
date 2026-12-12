@@ -131,3 +131,6 @@
 - Lần 2 (người dùng yêu cầu): boomerang đang bay dùng HÌNH THẬT theo bậc, vẽ đè lên boomerang trắng trong VFX (`boomVe`, `boomHinh`, bảng `BM_CHO` trong `game.js`).
 - Lốc Xoáy: khoét lỗ tròn (r 46 px ảnh) giữa lốc, boomerang thật xoay 30 rad/s trong lỗ (người dùng yêu cầu). Skill 4 giữ nguyên.
 - Song Nguyệt đánh hụt thú thẳng trước mặt (người dùng báo): thu đường cong 90 -> 45, bán kính trúng mỗi lưỡi 20 -> 30.
+
+## 12/12/2026: phóng to vũ khí
+Người dùng thấy vũ khí nhỏ: vẽ vũ khí x1,3, khiên x1,15 (`VK_TO`, `KH_TO` trong `nhanvat.js`; boomerang đang bay x1,3 ở `boomHinh`, `game.js`). Vùng đánh / sát thương giữ nguyên.

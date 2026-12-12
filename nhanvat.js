@@ -347,6 +347,7 @@
   // ===== VŨ KHÍ CẦM TAY =====
   // ảnh: assets/vu-khi/<loai>-<bac 01..11>.png, số liệu window.VU_KHI_ANH (assets/vu-khi/vu-khi.js, tools/vk_cat_anh.py)
   const VK_ANH = {};
+  const VK_TO = 1.3, KH_TO = 1.15;   // phóng to khi vẽ (vũ khí / khiên), quanh điểm cầm; khiên to hơn nữa sẽ che gần hết người
   function anhVuKhi(loai, bac) {
     const ten = loai + '-' + String(bac).padStart(2, '0');
     if (!VK_ANH[ten]) { VK_ANH[ten] = new Image(); VK_ANH[ten].src = 'assets/vu-khi/' + ten + '.png'; }
@@ -377,7 +378,7 @@
     const tt = ttVK('khien', kh.bac), a = anhVuKhi('khien', kh.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h, gh = tt.goc ? tt.goc[kh.bac - 1][1] : tt.h;            // gh = cao thật của khiên bậc này trong khung (khiên nằm sát đáy khung)
-    ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad);
+    ctx.save(); ctx.translate(cx, cy); if (rad) ctx.rotate(rad); ctx.scale(KH_TO, KH_TO);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s);   // tâm mặt khiên = bàn tay
     ctx.restore();
@@ -390,7 +391,7 @@
     const tt = ttVK(vk.loai, vk.bac), a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad); ctx.scale(VK_TO, VK_TO);
     if (G.VK_GUONG && G.VK_GUONG[vk.loai]) ctx.scale(-1, 1);              // soi gương quanh cán (Rìu): lưỡi nằm phía dưới, cán / điểm cầm giữ nguyên
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);

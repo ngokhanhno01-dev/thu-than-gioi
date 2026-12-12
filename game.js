@@ -3380,7 +3380,7 @@
     const b = kBac(), tt = window.VU_KHI_ANH && VU_KHI_ANH.boomerang; if (!tt) return;
     const a = bmAnh[b] || (bmAnh[b] = Object.assign(new Image(), { src: ASSET + 'vu-khi/boomerang-' + String(b).padStart(2, '0') + '.png' }));
     if (!a.complete || !a.naturalWidth) return;
-    const gh = tt.goc[b - 1][1], s = dai / gh;                                     // hình thật nằm giữa ngang, sát đáy khung
+    const gh = tt.goc[b - 1][1], s = 1.3 * dai / gh;                                   // hình thật nằm giữa ngang, sát đáy khung
     ctx.save(); ctx.globalAlpha = al == null ? 1 : al; ctx.translate(x, y); ctx.rotate(goc); ctx.drawImage(a, -tt.w * s / 2, -(tt.h - gh / 2) * s, tt.w * s, tt.h * s); ctx.restore();
   }
   function boomVe(k, i, x, y, sc, al, bs, xoay, dai) {                           // xoay (rad) + dai (px): khung bay, hình thật xoay tại tâm (x, y)                                        // khung VFX + boomerang thật đè lên
