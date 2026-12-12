@@ -137,6 +137,7 @@ Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 380 px, tên bay 650 px/s,
 Tầm xa. Không có vệt chém: thay bằng **quỹ đạo mũi tên** (`vfxBay`-kiểu đạn bay thật). (a) cầm cung tay phụ, tay chính kéo dây (tư thế riêng, xin ảnh mẫu), (b) giương - thả, (c) vệt mũi tên + vệt nổ chạm (chờ ảnh), (d) tầm bắn, tốc độ bay, nhịp giương, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số. Nhớ: cần mũi tên (hỏi có tiêu hao không).
 
 ### BƯỚC 9 - Nỏ (7)
+**ĐỀ XUẤT 12/12/2026 (Claude, CHỜ NGƯỜI DÙNG DUYỆT, chưa làm gì trong code). Người dùng chốt: tầm Nỏ GIỮ 450, không giảm như Cung.** Nỏ = bắn CHẬM, công CAO, chí mạng TRUNG, hai tay (không khiên / Đỡ); nội tại PHÁ GIÁP (thú trúng tên nhận thêm 20% sát thương trong 3 s). Đòn thường: tên ngắn 1000 px/s, trúng 1 con, 1,30 s, 24 sát thương. Kỹ năng (số TẠM): 1 Tên Nổ (nổ r 70, 30 sát thương, hồi 6 s) | 2 Tên Ghim (20 sát thương, ghim chân 2 s, hồi 9 s) | 3 Bẫy Chông (đặt tối đa 200 px, tồn tại 10 s, r 60, 25 sát thương, hồi 10 s) | 4 Nỏ Thần (đặt trụ nỏ 6 s, mỗi 0,5 s bắn thú gần nhất trong 450, 14 sát thương, hồi 25 s). Ảnh: `PROMPT_HIEU_UNG_NO.md`.
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 450 px, bay 1000 px/s, trúng 1 con, atkT 1.30 s, bắn 30%.
 Tầm xa, bắn thẳng mạnh, nạp chậm. Khác Cung: nạp đạn, tia bắn thẳng, không giương tay. (a)-(f) như khuôn trên.
 
