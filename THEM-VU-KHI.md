@@ -76,6 +76,12 @@ Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / 
 ### BƯỚC 3 - Kiếm (1)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
 Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được), (b) chém ngang / chém chéo chuỗi 2-3 đòn, (c) vệt chém cong (chờ ảnh), (d) quạt vừa, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
+**Ý TƯỞNG ĐÃ CHỐT 12/12/2026 (người dùng):** Kiếm = tốc đánh nhanh, sát thương trung, chí mạng cao. (c) 1 vệt chém, MÀU ĐỔI THEO BẬC (vẽ trắng bạc, code nhuộm theo 11 bậc; bảng màu đề xuất: Gỗ nâu, Đá xám, Xương kem, Đồng cam đồng, Bạc trắng xanh, Vàng vàng, Kim cương xanh ngọc, Lục bảo lục, Hắc diệm xanh tím, Dung nham cam đỏ, Hư không tím hồng). (e) 4 KỸ NĂNG, mỗi kỹ năng MỘT NÚT RIÊNG kiểu Liên Quân Mobile (vòng cung quanh nút Đánh, vòng tối hồi chiêu như nút Lăn):
+1. Nhất Thiểm: lướt chém thẳng một đoạn ngắn, chém mọi thứ trên đường, lúc lướt không bị trúng; hồi ngắn nhất.
+2. Kiếm Khí: bắn lưỡi trăng dựng đứng bay xa, xuyên nhiều thú (đòn xa duy nhất của Kiếm).
+3. Phong Vũ: xoay 360 độ chém 4-5 nhát quanh người, mỗi nhát tính chí mạng riêng.
+4. Thập Tự Trảm (tuyệt chiêu): chém chữ X xuống vùng trước mặt, chắc chắn chí mạng, hồi lâu nhất.
+Tấm vẽ GPT (nền xanh lá, trắng bạc, 4-6 khung): vệt chém thường (4 khung ngang) + 4 kỹ năng (lưới 3x2). Ảnh chưa về. Số liệu (sát thương, hồi, tầm) chờ người dùng đưa cùng bảng chỉ số. Bố trí nút: nút Đánh ở (W-98, H-98, r 52), Lăn bên trái, Đỡ phía trên; cung nút kỹ năng nằm góc trên-trái của nút Đánh, có thể phải thu nhỏ Lăn / Đỡ cho vừa (làm lúc gắn).
 
 ### BƯỚC 4 - Đao (2)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt rộng 150°, tầm 90 px, atkT 0.55 s, chạm 45%.
