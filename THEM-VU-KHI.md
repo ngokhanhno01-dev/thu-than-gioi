@@ -125,6 +125,13 @@ Hiệu ứng HOÀNH TRÁNG THEO BẬC áp như Kiếm / Đao (`kBoost`). Ảnh: 
 **TƯ THẾ (người dùng chốt 12/12/2026):** thương cầm MỘT TAY, đi chung với khiên, dùng lại dáng Đi / Đánh có sẵn (không vẽ dáng mới). Mũi chĩa ngang ra trước nhờ bảng góc riêng `VK_GOC_LOAI` (`neo.js`). Cung / Nỏ cần dáng riêng, tính sau (nếu làm thì chung 1 bộ ảnh "giơ nhắm bắn").
 
 ### BƯỚC 8 - Cung (6)
+**ĐỀ XUẤT 12/12/2026 (Claude, CHỜ NGƯỜI DÙNG DUYỆT, chưa làm gì trong code):** Cung = tốc đánh NHANH, công THẤP-TRUNG, chí mạng TRUNG-CAO, tầm XA NHẤT, nội tại LÀM CHẬM. Ý thiết kế: Cung = "đạn bay thật" (mũi tên), khác Thương (đường thẳng cận chiến, xuyên) và mọi vũ khí cận chiến.
+(c) 1 mũi tên bay (3 khung lặp) + 3 khung chạm, trắng bạc, code nhuộm theo 11 bậc. (e) 4 KỸ NĂNG, nút kéo ngắm, số liệu TẠM:
+1. Liên Xạ: bắn 3 mũi cùng lúc quạt hẹp ±12 độ, mỗi mũi trúng 1 con, 8 sát thương mỗi mũi, hồi 5 s, tầm 380. Ngắm = hướng.
+2. Lộn Tiễn: lộn ngược lùi 120 px (miễn sát thương) rồi bắn 1 mũi 16 sát thương + LÀM CHẬM 50% trong 2 s, hồi 8 s (kỹ năng cơ động duy nhất). Ngắm = hướng bắn (người lùi ngược lại).
+3. Vũ Tiễn: mưa tên rơi xuống điểm ngắm (tối đa 300 px), vòng r 90, 6 đợt trong 1,2 s, 7 sát thương mỗi đợt, hồi 12 s. Ngắm = vòng đánh dấu.
+4. Lưu Tinh Tiễn (tuyệt chiêu): mũi tên ánh sáng khổng lồ bay 420 px xuyên mọi thú (40 sát thương), cuối đường nổ r 100 (35 sát thương), chắc chắn chí mạng, hồi 20 s. Ngắm = hướng.
+Đòn thường: mũi tên bay 650 px/s, tầm 380, nhịp 0,45 s, thả dây ở 50%, trúng con đầu thì dừng, chặn bởi vật cản (`diemDung`). Cần mũi tên? ĐỀ XUẤT: KHÔNG tiêu hao (người dùng quyết). Ảnh: nhờ GPT vẽ theo `PROMPT_HIEU_UNG_CUNG.md` (1 tấm 5 hàng: mũi tên 3 bay + 3 chạm, Liên Xạ 6, Lộn Tiễn 6, Vũ Tiễn 6, Lưu Tinh Tiễn 6). **Cần thêm: ảnh mẫu dáng nhân vật giương cung (Cung cầm tay phụ, tay chính kéo dây), không xoay bộ phận được.**
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): tầm 380 px, tên bay 650 px/s, trúng 1 con, atkT 0.45 s, thả dây 50%.
 Tầm xa. Không có vệt chém: thay bằng **quỹ đạo mũi tên** (`vfxBay`-kiểu đạn bay thật). (a) cầm cung tay phụ, tay chính kéo dây (tư thế riêng, xin ảnh mẫu), (b) giương - thả, (c) vệt mũi tên + vệt nổ chạm (chờ ảnh), (d) tầm bắn, tốc độ bay, nhịp giương, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số. Nhớ: cần mũi tên (hỏi có tiêu hao không).
 
