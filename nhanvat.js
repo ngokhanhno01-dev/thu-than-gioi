@@ -324,9 +324,11 @@
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (o.eq && o.eq.choang) { ctx.save(); ctx.scale(k, k); veChoang(ctx, o.eq.choang, K.dang.indexOf(d)); ctx.restore(); }   // áo choàng ở phía lưng: vẽ TRƯỚC thân
     const di = K.dang.indexOf(d), bang = d.bo === 'di' ? NEO.di : d.bo === 'danh' ? NEO.danh : null;
-    const neo = o.vk && bang ? bang[di] : null;                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
+    let neo = o.vk && bang ? bang[di] : null;
+    if (!neo && o.vk && d.bo === 'danh' && (o.vk.loai === 'cung' || o.vk.loai === 'no')) neo = NEO.danh[{ 12: 11, 7: 8, 13: 9 }[di]];   // bắn: giữ vũ khí ở neo dáng liền trước để thấy dây (dáng 12 / 7 / 13 chưa chấm neo)                          // vũ khí vẽ SAU thân (dưới ảnh dáng): bàn tay che chuôi; dáng chưa chấm neo thì ẩn
     const gl = o.vk && G.VK_GOC_LOAI && G.VK_GOC_LOAI[o.vk.loai];                // góc riêng theo loại (Thương)
-    const gocVk = gl && gl[d.bo] != null ? gl[d.bo] : d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
+    let gocVk = gl && gl[d.bo] != null ? gl[d.bo] : d.bo === 'danh' && NEO.danhGoc && NEO.danhGoc[di] != null ? NEO.danhGoc[di] : NEO.goc;
+    if (o.vk && o.vk.loai === 'cung' && o.vk.nham > 0) gocVk += (-8 - gocVk) * o.vk.nham;   // đang giương: cung dựng gần thẳng
     if (neo) { ctx.save(); ctx.scale(k, k); veVuKhiTai(ctx, o.vk, neo[0], neo[1], (G.VK_LAT && G.VK_LAT[o.vk.loai] ? latGoc(gocVk) : gocVk) * D2R)   /* VK_LAT: cầm NGƯỢC = lật hướng cán theo chiều dọc (180 - góc), đầu chỉa xuống ra phía ngoài, không xoay vào người */; ctx.restore(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
     if (ANH.complete && ANH.naturalWidth) ctx.drawImage(ANH, d.x, d.y, d.w, d.h, d.ox * s, d.oy * s, d.w * s, d.h * s);
     const eq = o.eq;
@@ -389,7 +391,32 @@
     if (G.VK_GUONG && G.VK_GUONG[vk.loai]) ctx.scale(-1, 1);              // soi gương quanh cán (Rìu): lưỡi nằm phía dưới, cán / điểm cầm giữ nguyên
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(a, -tt.cam.cam[0] * tt.w * s, -tt.cam.cam[1] * tt.h * s, tt.w * s, tt.h * s);
+    veDay(ctx, vk, tt, s);
     ctx.restore();
+  }
+  // DÂY CUNG / NỎ + tên đang lắp. Hệ toạ độ vũ khí (gốc = điểm cầm, hạt). game.js đặt: vk.keo 0..1 (độ kéo dây), vk.ten (đang lắp tên), vk.rung (giây từ lúc nhả dây).
+  // Cung: dây kéo về +x (phía người bắn), tên chĩa -x. Nỏ: dây kéo xuống báng (+y), tên nằm dọc thân chĩa -y.
+  function veDay(ctx, vk, tt, s) {
+    const D = G.VK_DAY && G.VK_DAY[vk.loai]; if (!D) return;
+    const no = vk.loai === 'no', P = D[vk.bac - 1];
+    const x1 = (P[0][0] - tt.cam.cam[0] * tt.w) * s, y1 = (P[0][1] - tt.cam.cam[1] * tt.h) * s;
+    const x2 = (P[1][0] - tt.cam.cam[0] * tt.w) * s, y2 = (P[1][1] - tt.cam.cam[1] * tt.h) * s;
+    const keo = vk.keo == null ? (no ? 1 : 0) : vk.keo, ten = vk.ten == null ? no : vk.ten;
+    const rung = vk.rung >= 0 && vk.rung < 0.3 ? Math.sin(vk.rung * 75) * Math.exp(-vk.rung * 12) * 1.3 : 0;
+    const mx = (x1 + x2) / 2 + (no ? 0 : keo * 5 + rung), my = (y1 + y2) / 2 + (no ? keo * 3.4 + rung : 0);
+    const net = (pts, mau, w) => { ctx.strokeStyle = mau; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const day = [x1, y1, mx, my, x2, y2];
+    net(day, '#1d150e', 0.75); net(day, '#efe4c4', 0.32);
+    if (!ten) return;
+    // mũi tên: đuôi ở điểm giữa dây, đầu chĩa ra trước (cung: -x; nỏ: -y)
+    const L = no ? 10 : 12.5, ux = no ? 0 : -1, uy = no ? -1 : 0, px = -uy, py = ux;
+    const tx = mx + ux * L, ty = my + uy * L, than = [mx, my, tx, ty];
+    net(than, '#1d150e', no ? 1.4 : 1.1); net(than, no ? '#b9bec6' : '#a8743f', no ? 0.75 : 0.5);
+    const w = no ? 1.5 : 1.15, h = no ? 2.6 : 2.3;
+    ctx.fillStyle = '#e8edf2'; ctx.strokeStyle = '#1d150e'; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.moveTo(tx + ux * h, ty + uy * h); ctx.lineTo(tx + px * w, ty + py * w); ctx.lineTo(tx - px * w, ty - py * w); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (const d of [-1, 1]) net([mx + ux * 2.4, my + uy * 2.4, mx + px * d * 1.3, my + py * d * 1.3], no ? '#8a9099' : '#d9534a', 0.6);   // lông / cánh đuôi
   }
 
   // ===== RIG cho game =====

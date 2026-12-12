@@ -3720,6 +3720,29 @@
   let phimTu = 0;
   addEventListener('keyup', e => { if (e.key !== '3' || !phimTu) return; const l = tuLuc(phimTu); phimTu = 0; if (kiemOn() && vkLoai() === 'no') { const h = skHuong(); skCast(2, h[0], h[1], 110, l); } });
 
+  // DÂY CUNG / NỎ theo nhịp bắn (chỉ là hình). Cung: nghỉ = dây thẳng; kéo dần kèm tên, nhả đúng lúc tên bay ra, dây rung. Nỏ: nghỉ = đã lên dây + lắp tên; bắn thì dây bật, sau đó kéo lại.
+  let dayNhaT = 9, dayTruoc = false;
+  function capNhatDay(dt) {
+    const vk = rig && rig.vk, l = vk && vk.loai; if (l !== 'cung' && l !== 'no') return;
+    let p = -1, nha = 0;                                                            // p: giây đã qua của phát bắn đang diễn ra, nha: giây nhả dây
+    if ((pl.act === 'atk1' || pl.act === 'atk2') && !pl.mount) {
+      if (pl.sk) { if (!(l === 'no' && pl.sk.i === 3)) { p = pl.sk.t; nha = l === 'no' ? 0.08 : [0.1, 0.3, 0.2, 0.3][pl.sk.i]; } }
+      else { p = pl.at; nha = l === 'no' ? NO_ATK_T * NO_CHAM : CUNG_ATK_T * CUNG_CHAM; }
+    }
+    const daNha = p >= 0 && p >= nha;
+    if (daNha && !dayTruoc) dayNhaT = 0; else dayNhaT += dt;
+    dayTruoc = daNha; vk.rung = dayNhaT;
+    if (l === 'cung') {
+      const keo = p >= 0 && !daNha ? Math.min(1, p / (nha * 0.85)) : 0;
+      vk.keo = keo; vk.ten = p >= 0 && !daNha;
+      vk.nham = p < 0 ? 0 : !daNha ? Math.min(1, p / (nha * 0.5)) : Math.max(0, 1 - (p - nha) / 0.18);
+    } else {
+      const dai = p >= 0 && pl.sk ? 0.3 : NO_ATK_T * 0.5;                           // thời gian lên lại dây
+      const keo = daNha ? Math.max(0, Math.min(1, (p - nha - 0.2) / dai)) : 1;
+      vk.keo = keo; vk.ten = keo >= 1;
+    }
+  }
+
   function updatePlayer(dt) {
     if ((atkHeld.size > 0 || keys.has('j') || keys.has(' ')) && !pl.mount) pressAttack();   // đè nút/phím Đánh: tự nối đòn (lúc bận thì pressAttack nhớ lệnh, đòn xong đánh tiếp)
     ATK_T = vkLoai() === 'no' ? NO_ATK_T : vkLoai() === 'cung' ? CUNG_ATK_T : vkLoai() === 'kiem' ? KIEM_ATK_T : vkLoai() === 'dao' ? DAO_ATK_T : vkLoai() === 'thuong' ? THUONG_ATK_T : vkLoai() === 'riu' ? RIU_ATK_T : vkLoai() === 'bua' ? BUA_ATK_T : NV.CFG.danhGiay;       // nhịp đánh theo vũ khí (Kiếm nhanh hơn tay không)
@@ -3787,6 +3810,7 @@
     const went = Math.hypot(pl.x - rigPX, pl.y - rigPY); rigPX = pl.x; rigPY = pl.y;
     rig.pxu = RIG_PXU;
     if (pl.act === 'roll' && !rig.roll) { rig.dir = pl.dir; rig.face = pl.face; rig.startRoll(ROLL_T); }
+    capNhatDay(dt);
     rig.update(dt, { moving: !pl.mount && pl.moving && pl.act !== 'roll' && pl.act !== 'death', dist: pl.act === 'roll' || pl.mount ? 0 : went, dir: pl.mount ? 1 : pl.dir, face: pl.face, act: pl.act, at: pl.at, atkT: ATK_T, hurtT: HURT_T });
     rig.events.length = 0;                                    // bụi chân đã do game xử lý
   }
