@@ -20,3 +20,5 @@
 **12/12/2026 - Vệt đánh TAY KHÔNG (chờ duyệt; đã test headless Chrome từng khung, hướng 0 / 90 / 180 độ ok).** Ảnh người dùng gửi (4 khung trên nền xanh lá) đã tách nền (khử ám xanh), cắt chung hộp, xuất `assets/hieu-ung/vet-tay-khong.png` (4 khung 185x224 nằm ngang). `game.js` khối "VỆT ĐÁNH TAY KHÔNG" (trước `updatePlayer`): chỉ khi `rig.vk` = null; sinh lúc đòn tới p >= 0,28, 4 khung mỗi khung 0,11 x `ATK_T`, quay theo hướng đánh (`pl.ax, pl.ay`), đi theo người, đòn 2 (`atk2`) lật dọc; vẽ sau người (`drawPlayerLayer`). Chỉnh: `TK_H` (cao 92 px), `TK_OFF` (cách thân 12 px), `TK_BODY` (tâm cao -26), `0.28` (lúc vệt xuất hiện), `0.11` (nhanh chậm mỗi khung). Vệt chỉ là hình, chưa đổi phạm vi trúng (vẫn quạt 120°, 70 px).
 
 **12/12/2026: chốt ý tưởng Kiếm** (vệt chém đổi màu theo bậc + 4 kỹ năng, nút riêng kiểu Liên Quân). Chi tiết ở mục BƯỚC 3 `THEM-VU-KHI.md`. Đang chờ người dùng gửi ảnh vệt chém + 4 kỹ năng (nhờ GPT vẽ theo prompt đã soạn).
+
+**12/12/2026: chốt cách ngắm kỹ năng = kéo nút kiểu Liên Quân** (thả không kéo = theo hướng đang quay, kéo về tâm = huỷ). Chi tiết mục BƯỚC 3 `THEM-VU-KHI.md`.

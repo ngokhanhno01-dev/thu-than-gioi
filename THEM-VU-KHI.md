@@ -81,6 +81,7 @@ Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được
 2. Kiếm Khí: bắn lưỡi trăng dựng đứng bay xa, xuyên nhiều thú (đòn xa duy nhất của Kiếm).
 3. Phong Vũ: xoay 360 độ chém 4-5 nhát quanh người, mỗi nhát tính chí mạng riêng.
 4. Thập Tự Trảm (tuyệt chiêu): chém chữ X xuống vùng trước mặt, chắc chắn chí mạng, hồi lâu nhất.
+**CÁCH NGẮM (người dùng chốt 12/12/2026): KÉO NÚT để ngắm, kiểu Liên Quân.** Giữ nút kỹ năng + kéo ngón: hướng ngắm = hướng kéo từ tâm nút, hiện vạch báo trước trên sân; thả ngón = tung. Thả mà gần như không kéo (vùng chết nhỏ) = tung theo hướng nhân vật đang quay. Kéo ngược về tâm nút rồi thả = huỷ (không tốn hồi chiêu). Vạch báo theo kỹ năng: Nhất Thiểm = vạch thẳng dài bằng đoạn lướt; Kiếm Khí = dải thẳng mảnh dài bằng tầm bay; Phong Vũ = vòng tròn quanh người (không cần hướng, bấm là tung); Thập Tự Trảm = vòng đánh dấu, độ dài kéo = khoảng cách (giới hạn tầm tối đa). Cần theo dõi pointerId từng nút (như `btnHeld`) để vừa kéo ngắm vừa giữ cần trái; bàn phím: phím tung theo hướng đang quay (kéo chuột thay kéo ngón nếu cần). Làm lúc gắn kỹ năng.
 Tấm vẽ GPT (nền xanh lá, trắng bạc, 4-6 khung): vệt chém thường (4 khung ngang) + 4 kỹ năng (lưới 3x2). Ảnh chưa về. Số liệu (sát thương, hồi, tầm) chờ người dùng đưa cùng bảng chỉ số. Bố trí nút: nút Đánh ở (W-98, H-98, r 52), Lăn bên trái, Đỡ phía trên; cung nút kỹ năng nằm góc trên-trái của nút Đánh, có thể phải thu nhỏ Lăn / Đỡ cho vừa (làm lúc gắn).
 
 ### BƯỚC 4 - Đao (2)
