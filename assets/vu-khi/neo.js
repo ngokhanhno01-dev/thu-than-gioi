@@ -27,7 +27,7 @@ window.VK_NEO = {
 window.VK_LAT = {};   // 12/12/2026: Rìu KHÔNG còn lật cán (xoá riu), cầm cùng hướng cán với Kiếm / Đao, xem VK_GUONG
 /* VK_GUONG[loai] = true: soi gương ảnh vũ khí theo chiều ngang quanh cán (không đổi hướng cán, không đổi điểm cầm). Rìu (12/12/2026): tay nắm cuối cán, đầu rìu ra phía trước như mũi kiếm, LƯỠI rìu chúc xuống đất (ảnh gốc lưỡi quay phải => soi gương cho lưỡi nằm phía dưới khi cán chếch lên về phía mặt). Muốn lưỡi chỉa lên thì xoá `riu` ở đây. */
 window.VK_GUONG = { riu: true };
-window.VK_GOC_LOAI = { thuong: { dung: -30, di: -72, danh: -82 } };
+window.VK_GOC_LOAI = { thuong: { dung: -30, di: -72, danh: -82 }, cung: { dung: 0, di: 0, danh: 0 } };   // Cung (12/12/2026): cầm DỰNG ĐỨNG ở mọi dáng (thân cung dọc, bụng cung quay ra trước); chỉnh số nếu lệch
 
 /* CHỈ SỐ KHIÊN (người dùng chốt 12/12/2026). hoi = giây hồi sau khi đỡ 1 đòn (không giơ được lúc hồi, cả 11 bậc như nhau).
    giam[bac-1] = % giảm sát thương của đòn bị đỡ; kem[bac-1] = hiệu ứng kèm (bậc 9 tăng thủ 30% trong 3 s sau khi đỡ, bậc 10 phản 30% sát thương GỐC, bậc 11 choáng kẻ ra đòn 2 s).

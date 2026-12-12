@@ -403,8 +403,13 @@
       this.vk = null;                                                    // vũ khí đang cầm { loai, bac }
       this.kh = null;                                                    // khiên { bac }: hiện lúc Đỡ, Đứng, Đi, Đánh
     }
-    setVuKhi(loai, bac) { this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac); }
-    setKhien(bac) { this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
+    hai() { return !!this.vk && (this.vk.loai === 'cung' || this.vk.loai === 'no'); }                  // vũ khí HAI TAY (Cung, Nỏ): không có khiên, không có nút Đỡ (người dùng chốt 12/12/2026)
+    setVuKhi(loai, bac) {
+      this.vk = loai ? { loai, bac: bac || 1 } : null; if (this.vk) anhVuKhi(loai, this.vk.bac);
+      if (this.hai() && this.kh) { this.khLuu = this.kh.bac; this.kh = null; }                          // đổi sang Cung / Nỏ: cất khiên (nhớ bậc)
+      else if (!this.hai() && !this.kh && this.khLuu) { const b = this.khLuu; this.khLuu = 0; this.kh = { bac: b }; anhVuKhi('khien', b); }   // đổi lại vũ khí một tay: khiên hiện lại
+    }
+    setKhien(bac) { if (this.hai()) { this.khLuu = bac || 0; return; } this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
     equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ, 'choang' = áo choàng

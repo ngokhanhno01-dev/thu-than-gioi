@@ -628,6 +628,7 @@
     const L = LOAI[b.id], g = G();
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
     if (d < 0.01) return 0;
+    if (b.chamT > 0 && !xuyen) v *= b.chamK || 0.5;                                     // đang bị làm chậm
     if (xuyen) { const st = Math.min(v * dt, d); b.x += dx / d * st; b.y += dy / d * st; if (Math.abs(dx) > st * 0.25) b.face = dx > 0 ? 1 : -1; return st; }
     const st = Math.min(v * (g.inWater && g.inWater(b.x, b.y) ? V_NUOC : 1) * dt, d), ux = dx / d, uy = dy / d;
     const thoat = !trong(L, b.x, b.y);                                   // đang kẹt sẵn trong vật cản (vd spawn sát): cho đi ra, chỉ cần tâm không bị chặn
@@ -889,6 +890,7 @@
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
+      if (k.cham) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
       if (k.choang) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     return trung.length;
@@ -1768,7 +1770,7 @@
       if (b.boCuoc) b.al = Math.max(MA_AL, b.al - dt / MA_S);                          // đang chạy về: mờ đi
       else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
-      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt;
+      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt; if (b.chamT > 0) b.chamT -= dt;
       if (b.xaT > 0 && (b.xaT -= dt) <= 0) {                                              // Cừu: hết buff -> XẢ BÔNG (vòng đỏ báo rồi nổ)
         if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') b.xaT = 0.3;                  // đang bận đòn khác: chờ chút
         else if (b.st !== 've' && !b.boCuoc && g.pl.act !== 'death' && Math.hypot(g.pl.x - b.x, g.pl.y - b.y) < 700) batDau(b, 'kn', L.kn.xa);
