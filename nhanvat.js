@@ -384,6 +384,7 @@
   // CẦM NGƯỢC (VK_LAT, Rìu): đầu rìu chỉa XUỐNG đất. Góc mới = 180 - 0,4 x góc Kiếm: cùng phía chếch như Kiếm / Đao nhưng thoải hơn nhiều (góc Kiếm -65 -> 206 độ = thẳng xuống, chếch ra ngoài 26 độ); dáng nào Kiếm vung sang sau thì rìu cũng vung theo (tỉ lệ 0,4). Chỉnh hệ số 0,4 nếu muốn chếch nhiều / ít hơn.
   const latGoc = g => 180 - 0.4 * g;
   function veVuKhiTai(ctx, vk, cx, cy, rad) {
+    if (vk.an) return;                                                    // Boomerang đang bay: tay trống
     const tt = G.VU_KHI_ANH && G.VU_KHI_ANH[vk.loai], a = anhVuKhi(vk.loai, vk.bac);
     if (!tt || !tt.cam || !a.complete || !a.naturalWidth) return;
     const s = tt.cam.dai / tt.h;

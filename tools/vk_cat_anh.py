@@ -18,6 +18,7 @@ RA = os.path.join(os.path.dirname(__file__), '..', 'assets', 'vu-khi')
 # dai = chiều cao khung khi vẽ lên nhân vật (hạt nhân vật). Ảnh đứng thẳng: hướng cán = đầu vũ khí chĩa LÊN.
 # None = chưa đo (làm ở bước của loại đó).
 CAM = {
+    'boomerang': {'cam': [0.38, 0.66], 'dai': 18},   # Boomerang (12/12/2026): tay nắm chỗ quấn giữa thân
     'khien': {'cam': [0.5, 0.5], 'dai': 20},    # khiên: tâm mặt khiên tại bàn tay; code vẽ lại theo cỡ thật từng bậc (nhanvat.js veKhien)
     'kiem': {'cam': [0.5, 0.817], 'dai': 22},   # giữa chuôi (dưới chắn tay, trên núm)
     'dao': {'cam': [0.52, 0.8], 'dai': 24},     # giữa chuôi Đao (12/12/2026; dài hơn Kiếm một chút: ảnh cao 487 so với 443)

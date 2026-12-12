@@ -122,3 +122,9 @@
 - Dây + tên đang lắp đổi màu theo bậc (`vk.mau` = `TIER_COL`, có quầng từ bậc 5), vẽ bằng code (`veDay`, `nhanvat.js`); điểm buộc dây 11 bậc ở `VK_DAY` (`neo.js`, đo bằng `tools/vk_do_day.py`).
 - Nhịp ở `capNhatDay` (`game.js`): Cung nghỉ dây thẳng, kéo + lắp tên, nhả đúng lúc tên bay, dây rung; khi giương cung dựng gần thẳng (`vk.nham`). Nỏ nghỉ đã lên dây + lắp tên, bắn thì bật, rồi kéo lại.
 - Cung / Nỏ không còn ẩn ở dáng Đánh 12 / 7 / 13 (mượn neo dáng 11 / 8 / 9).
+
+## Boomerang (12/12/2026)
+- Code: khối "BOOMERANG" trong `game.js` (`BM_*`, `KM_DEF`, `boomBay`); `thu.js` thêm `timThu / danhMot / hutVao / dayRa`; `nhanvat.js`: `vk.an` ẩn vũ khí trên tay khi đang bay.
+- Điểm cầm `[0.38, 0.66]`, dài 18 hạt. Ảnh cắt bằng `tools/boomerang_cat_hieu_ung.py` -> `assets/hieu-ung/boom-*.png`.
+- Vệt sáng: ghi 18 vị trí cũ của mỗi lưỡi, vẽ 2 lớp (màu bậc + lõi trắng), ngắn dần sau khi về tay. Nhật Nguyệt Luân vệt to hơn.
+- Liên Hoàn: lượt về không gây sát thương. Lốc Xoáy: không hút boss. Nổ cuối Nhật Nguyệt Luân chỉ đẩy lùi.

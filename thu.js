@@ -2037,6 +2037,40 @@
     for (const b of quanh) if (songDuoc(b) && Math.hypot(b.x - x, b.y - y) <= R + LOAI[b.id].cao * 0.25 && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) return true;
     return false;
   }
+  // BOOMERANG (12/12/2026). timThu: thú gần (x, y) nhất trong R px, bỏ con đã trúng (Set) và con bị vật cản chắn; có (ax, ay) thì ưu tiên con nằm gần hướng ngắm (bỏ con lệch > 60 độ).
+  function timThu(x, y, R, boQua, ax, ay) {
+    const m = R + 80, g = G(); luoiLay(x - m, y - m, x + m, y + m, quanh);
+    let best = null, bs = 1e9;
+    for (const b of quanh) {
+      if (!songDuoc(b) || (boQua && boQua.has(b))) continue;
+      const d = Math.hypot(b.x - x, b.y - y); if (d > R || (g.chanTia && g.chanTia(x, y, b.x, b.y))) continue;
+      let lech = 0;
+      if (ax || ay) { lech = Math.atan2(b.y - y, b.x - x) - Math.atan2(ay, ax); lech = Math.abs(Math.atan2(Math.sin(lech), Math.cos(lech))); if (lech > 1.05) continue; }
+      const s = d + lech * 200; if (s < bs) { bs = s; best = b; }
+    }
+    return best;
+  }
+  function danhMot(b, dame, ox, oy, tiLeCrit, nhanCrit) {                      // đánh đúng 1 con (Liên Hoàn)
+    if (!songDuoc(b)) return; const c = Math.random() < (tiLeCrit || 0);
+    trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+  }
+  function hutVao(x, y, R, buoc) {                                             // Lốc Xoáy: kéo thú (trừ boss, con đang ra đòn) về tâm thêm `buoc` px
+    luoiLay(x - R - 80, y - R - 80, x + R + 80, y + R + 80, quanh);
+    for (const b of quanh) {
+      if (!songDuoc(b) || BOSSES.includes(b) || b.st === 'ra' || b.st === 'chet') continue;
+      const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy); if (d > R || d < 6) continue;
+      const st = Math.min(buoc, d - 6), nx = b.x + dx / d * st, ny = b.y + dy / d * st;
+      if (trong(LOAI[b.id], nx, ny)) { b.x = nx; b.y = ny; }
+    }
+  }
+  function dayRa(x, y, R, xa) {                                                // đẩy văng thú (trừ boss) ra xa `xa` px, không gây sát thương
+    luoiLay(x - R - 80, y - R - 80, x + R + 80, y + R + 80, quanh);
+    for (const b of quanh) {
+      if (!songDuoc(b) || BOSSES.includes(b) || b.st === 'bao' || b.st === 'ra' || b.st === 'chet') continue;
+      const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; if (d > R) continue;
+      b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * xa / 0.18; b.dayY = dy / d * xa / 0.18;
+    }
+  }
   function huongDen(x, y, R) {         // game.js gọi lúc bấm Đánh: hướng (vector đơn vị) từ người tới mục tiêu nếu nó trong R px, không thì null
     const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return null;
     const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
@@ -2106,7 +2140,7 @@
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
     dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
