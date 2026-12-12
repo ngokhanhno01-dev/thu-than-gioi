@@ -43,6 +43,7 @@ git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-tha
 Không `cat` / `view` nguyên `game.js`, `thu.js`, `THEM-THU.md`, `BAN_GIAO.md`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
 
 ## 6. Việc đang làm
+**Chỉ số (12/12/2026): XONG cơ bản Đồng Cỏ + nhân vật cấp 1.** Chi tiết + việc còn lại: `THEM-CHI-SO.md`. Người dùng chốt: làm chỉ số xong mới tới nút biến về.
 Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật ký chi tiết ở `NHAT-KY-VU-KHI.md`). Thêm thú: `THEM-THU.md`. Cổng dịch chuyển + mây che vùng: `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN" (dòng ~32).
 
 ## 7. Chọn mục tiêu + nút đổi vũ khí (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)

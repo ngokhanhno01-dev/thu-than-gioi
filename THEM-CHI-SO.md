@@ -1,6 +1,14 @@
 # THÊM CHỈ SỐ (nhánh `the-gioi-mo`), chốt 12/12/2026
 
-**Trạng thái (12/12/2026): đã code cho CẢ 6 VÙNG + boss** (`thu.js`, khối "CHỈ SỐ"), chờ người dùng duyệt trong game. Đã bỏ số liệu test (50 máu, đòn 10), CD rút ngắn, nút thử, phím tắt thử, `?dbg`, `test-nhan-vat.html`. Công người chơi cố định 200 (`dame` vũ khí / 10 là hệ số). Công thú chưa trừ máu (chưa có máu người chơi). Nhân vật mới vào game KHÔNG có gì (không vũ khí, khiên, giáp, thú cưỡi). Người dùng chốt: làm THÚ trước, nhân vật làm sau.
+**Trạng thái (12/12/2026): XONG chỉ số cơ bản ĐỒNG CỎ + NHÂN VẬT cấp 1** (người dùng xác nhận).
+
+| Phần | Trạng thái |
+|---|---|
+| Thú Đồng Cỏ (cấp 1-15, máu / công / thủ / tốc) | Xong. Slime thiên công, Cừu thiên thủ, Nai thiên tốc độ |
+| Nhân vật cấp 1 (máu, công, thủ, chết, hồi sinh, bục hồi máu) | Xong |
+| 5 vùng còn lại + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+
+Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
 ## Phạm vi
 - 6 vùng: Đồng Cỏ (thấp) -> Núi Lửa (cao). Cấp tối đa tạm thời 100. Void tính riêng, làm sau.
@@ -41,12 +49,12 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Mỗi đòn dao động +-10%.
 
 ## Chưa làm / còn lại
-- Chỉ số NGƯỜI CHƠI (phải tăng cùng nhịp; gợi ý chưa chốt: cấp 1 đánh ~200, cấp 100 vài trăm nghìn, tính cả vũ khí 11 bậc).
-- Xếp từng loài thú vào loại.
-- Cân bằng lại sau khi có chỉ số người chơi (nhất là máu boss x15).
+- Nút BIẾN VỀ (kiểu Liên Minh Huyền Thoại).
+- Lên cấp nhân vật (hiện đứng ở cấp 1).
+- Chỉ số đặc biệt + hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...), chí mạng.
+- Duyệt / cân bằng 5 vùng còn lại và boss (cần lên cấp nhân vật trước: công 200 không đánh nổi vùng cao).
 
 ## Nhân vật (chốt 12/12/2026, đã code trong `game.js`, khối "CHỈ SỐ NHÂN VẬT")
 - Cấp 1 tay trắng: Máu 1500, Công 200, Thủ 40. Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
 - Thú đánh trừ máu: Công thú^2 / (Công thú + Thủ) x % đòn, +-10%. Đòn nhiều nhịp chia đều (riêng kỹ năng Nai: 80% mỗi nhịp). Đất lửa / độc: 20% đòn thường mỗi giây.
 - Hết máu: 3 s sau hồi sinh ở bục quảng trường còn 1 máu. Đứng trên bục hồi 5% máu tối đa mỗi giây. Nơi khác không tự hồi.
-- Làm sau: nút BIẾN VỀ (kiểu Liên Minh Huyền Thoại), lên cấp, hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...).
