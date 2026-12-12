@@ -76,6 +76,7 @@ Nhớ: người dùng đã dặn **mỗi vũ khí có vệt chém / phạm vi / 
 ### BƯỚC 3 - Kiếm (1)
 Phạm vi + nhịp (bảng 🎯, ĐÃ DUYỆT): quạt 120°, tầm 95 px, atkT 0.50 s, chạm 40%.
 Cân bằng: tầm vừa, nhanh vừa. (a) cầm một tay (kèm khiên được), (b) chém ngang / chém chéo chuỗi 2-3 đòn, (c) vệt chém cong (chờ ảnh), (d) quạt vừa, (e) kỹ năng (chờ ảnh), (f) nội tại + chỉ số.
+**VẼ LẠI VFX KIẾM (người dùng yêu cầu 12/12/2026):** prompt gửi GPT ở `PROMPT_HIEU_UNG_KIEM.md` (1 tấm 5 hàng, số khung giữ nguyên như `KS` trong game.js: vệt 4, Nhất Thiểm 6, Kiếm Khí 3+3, Phong Vũ 6, Thập Tự Trảm 6). Ảnh mới về thì thay `assets/hieu-ung/kiem-*.png`, kích thước khung có thể đổi nên cập nhật `fw/fh` trong `KS`.
 **HOÀNH TRÁNG THEO BẬC (người dùng chốt 12/12/2026, áp Kiếm + Đao):** kỹ năng bậc cao nhìn to và rực hơn bậc thấp (hình to dần tới x1,4 ở bậc 11 + vầng sáng cộng màu từ bậc 5). Chỉ là HÌNH, vùng trúng giữ nguyên. Hàm `kVe(..., bs)` + `kBoost()` trong `game.js`.
 **Ý TƯỞNG ĐÃ CHỐT 12/12/2026 (người dùng):** Kiếm = tốc đánh nhanh, sát thương trung, chí mạng cao. (c) 1 vệt chém, MÀU ĐỔI THEO BẬC (vẽ trắng bạc, code nhuộm theo 11 bậc; bảng màu đề xuất: Gỗ nâu, Đá xám, Xương kem, Đồng cam đồng, Bạc trắng xanh, Vàng vàng, Kim cương xanh ngọc, Lục bảo lục, Hắc diệm xanh tím, Dung nham cam đỏ, Hư không tím hồng). (e) 4 KỸ NĂNG, mỗi kỹ năng MỘT NÚT RIÊNG kiểu Liên Quân Mobile (vòng cung quanh nút Đánh, vòng tối hồi chiêu như nút Lăn):
 1. Nhất Thiểm: lướt chém thẳng một đoạn ngắn, chém mọi thứ trên đường, lúc lướt không bị trúng; hồi ngắn nhất.
