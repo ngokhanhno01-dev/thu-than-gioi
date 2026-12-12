@@ -1979,6 +1979,12 @@
     if (b.boCuoc) return false;
     return b.gian || b.st === 'bao' || b.st === 'ra' || b.st === 'ket' || b.st === 'duoi';
   }
+  function chanDung(ctx, b, x, y, w, h) {   // vẽ khung hình hiện tại của thú vừa khít ô (x, y, w, h): ảnh chân dung ở khung mục tiêu
+    const s = sheets[b.id]; if (!s || s.st !== 2) return;
+    const f = khung(s, b); if (!f) return;
+    const sw = f[2] * s.sc, sh = f[3] * s.sc, k = Math.min(w / sw, h / sh);
+    ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k);
+  }
   const tenAnh = {};                // tên vẽ SẴN thành ảnh (1 lần / loài): strokeText + fillText mỗi khung cho mỗi con rất nặng trên điện thoại
   function anhTen(L, lv) {
     const ten = lv ? 'Lv.' + lv + ' ' + L.ten : L.ten;
@@ -2154,7 +2160,7 @@
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDan, dan: DAN, napBoss, bosses: BOSSES,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {

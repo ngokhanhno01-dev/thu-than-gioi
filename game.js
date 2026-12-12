@@ -1777,14 +1777,43 @@
       spawnAura(pl.x, pl.y);
     } else if (pl.hp < pl.hpMax && trenBuc(pl.x, pl.y)) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * HOI_BUC * dt);
   }
-  function veMauNguoi() {                    // thanh máu góc trên trái
-    const x = 12, y = 12, w = Math.min(220, W * 0.4), h = 16, p = pl.hp / pl.hpMax;
-    ctx.save();
-    ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-    ctx.fillStyle = p > 0.5 ? '#5fa852' : p > 0.25 ? '#d3a83c' : '#c2463a'; ctx.fillRect(x, y, w * p, h);
-    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2';
-    ctx.fillText('Lv.' + pl.lv + '   ' + Math.ceil(pl.hp) + ' / ' + pl.hpMax, x + w / 2, y + h / 2 + 1);
-    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
+  // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
+  const UI = {};
+  for (const n of ['khung-muc-tieu', 'thanh-duoi']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
+  const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
+  const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
+  function uiThanh(k, r, p, mau, chu) {            // đổ màu theo p (0..1) vào ô r của khung đang vẽ ở tỉ lệ k, rồi viết chữ giữa ô
+    const x = r[0] * k, y = r[1] * k, w = r[2] * k, h = r[3] * k;
+    const m = Math.max(2, 3 * k), ix = x + m, iy = y + m, iw = w - 2 * m, ih = h - 2 * m;
+    if (p > 0) { ctx.fillStyle = mau[0]; ctx.fillRect(ix, iy, iw * p, ih); ctx.fillStyle = mau[1]; ctx.fillRect(ix, iy, iw * p, ih * 0.35); }
+    if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
+  }
+  function veMauNguoi() {
+    ctx.save(); ctx.lineJoin = 'round';
+    const T = window.THU && THU.mucTieu, im = UI['khung-muc-tieu'];
+    if (T && im && T.hp > 0) {                       // khung mục tiêu: ảnh thú, máu, tên + cấp
+      const w = Math.min(500, W * 0.5), k = w / UI_MT.w, x = (W - w) / 2, y = 8;
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = '#16120e'; ctx.fillRect(UI_MT.anh[0] * k, UI_MT.anh[1] * k, UI_MT.anh[2] * k, UI_MT.anh[3] * k);
+      THU.chanDung(ctx, T, UI_MT.anh[0] * k + 3, UI_MT.anh[1] * k + 3, UI_MT.anh[2] * k - 6, UI_MT.anh[3] * k - 6);
+      ctx.drawImage(im, 0, 0, w, UI_MT.h * k);
+      const L = THU.LOAI[T.id];
+      uiThanh(k, UI_MT.mau, Math.max(0, T.hp / T.hpMax), ['#b23a30', '#d9675a'], Math.ceil(T.hp) + ' / ' + T.hpMax);
+      uiThanh(k, UI_MT.ten, 0, null, 'Lv.' + T.lv + ' ' + (L ? L.ten : ''));
+      ctx.restore();
+    }
+    const bd = UI['thanh-duoi'];
+    if (bd) {                                        // thanh dưới: Cấp, Máu, Kinh nghiệm, 8 ô trống
+      const w = Math.min(430, W * 0.44), k = w / UI_DUOI.w, x = (W - w) / 2, y = H - UI_DUOI.h * k - 6;
+      ctx.save(); ctx.translate(x, y);
+      ctx.drawImage(bd, 0, 0, w, UI_DUOI.h * k);
+      uiThanh(k, UI_DUOI.cap, 0, null, String(pl.lv));
+      uiThanh(k, UI_DUOI.mau, pl.hp / pl.hpMax, ['#b23a30', '#d9675a'], Math.ceil(pl.hp) + ' / ' + pl.hpMax);
+      uiThanh(k, UI_DUOI.kn, (pl.xp || 0) / (pl.xpMax || 1), ['#3f78b8', '#6aa0d8'], 'KN ' + Math.floor(100 * (pl.xp || 0) / (pl.xpMax || 1)) + '%');
+      ctx.restore();
+    }
+    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
     ctx.restore();
   }
 

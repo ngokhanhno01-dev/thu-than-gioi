@@ -58,3 +58,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Cấp 1 tay trắng: Máu 1500, Công 200, Thủ 40. Đề xuất tăng mỗi cấp (CHƯA code lên cấp): Máu +7%, Công +8%, Thủ +7%.
 - Thú đánh trừ máu: Công thú^2 / (Công thú + Thủ) x % đòn, +-10%. Đòn nhiều nhịp chia đều (riêng kỹ năng Nai: 80% mỗi nhịp). Đất lửa / độc: 20% đòn thường mỗi giây.
 - Hết máu: 3 s sau hồi sinh ở bục quảng trường còn 1 máu. Đứng trên bục hồi 5% máu tối đa mỗi giây. Nơi khác không tự hồi.
+
+## HUD khung đá-gỗ-dây (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Ảnh khung cắt từ ảnh người dùng gửi: `assets/ui/khung-muc-tieu.png`, `thanh-duoi.png`, `khung-ban-do.png` (tròn, CHƯA dùng). Khung chat: bỏ.
+- Khung mục tiêu (giữa trên, hiện khi có thú bị khóa): ảnh thú (`THU.chanDung`), máu, "Lv + tên". Thanh dưới (giữa dưới): ô Cấp, thanh Máu, thanh Kinh nghiệm (chưa có `pl.xp`, đang 0%), 8 ô trống.
+- Code: `game.js` khối "HUD KIỂU KHUNG ĐÁ-GỖ-DÂY" (`veMauNguoi`, toạ độ ô ở `UI_MT`, `UI_DUOI`). Thanh máu cũ góc trên trái đã bỏ.
+- Việc kế: khung bản đồ tròn; sau đó lên cấp nhân vật (kinh nghiệm) rồi cân bằng Rừng Rậm.
