@@ -786,14 +786,15 @@
     ctx.restore();
   }
 
-  function trungDon(b, L, x, y) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương
+  function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định NGUOI_DAME_TEST) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
+    const dm = dame || NGUOI_DAME_TEST, mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + dm + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
-    b.hp = Math.max(0, b.hp - NGUOI_DAME_TEST);
-    if (b.hp <= 0) { bay(b.x, dau, '-' + NGUOI_DAME_TEST, '#ffffff'); chet(b, G()); return; }
+    b.hp = Math.max(0, b.hp - dm);
+    if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); return; }
     b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
-    bay(b.x, dau, '-' + NGUOI_DAME_TEST, '#ffffff');
+    bay(b.x, dau, chuSo, mauSo);
     const moving = b.st === 'bao' || b.st === 'ra';                     // đang báo hiệu / ra đòn: không đẩy lùi (giữ đúng vùng đỏ đã khóa + đường lao/nhảy)
     if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
     biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
@@ -816,6 +817,34 @@
       if (d <= than + PL_R || Math.abs(da) <= NGUOI_NUA_GOC) trung.push(b);
     }
     for (const b of trung) trungDon(b, LOAI[b.id], x, y);
+    return trung.length;
+  }
+
+  // KỸ NĂNG VŨ KHÍ (12/12/2026, Kiếm): game.js gọi mỗi lần kỹ năng chạm. k = {t:'tron', x, y, r} (hình tròn) | {t:'doan', x1, y1, x2, y2, w} (đoạn thẳng, w = nửa bề rộng).
+  // daTrung (Set, tuỳ chọn): con nào đã trúng thì bỏ qua (đạn xuyên / đòn lướt chỉ trúng mỗi con 1 lần). tiLeCrit 0..1 + nhanCrit: mỗi con tự tung chí mạng. Trả về số con trúng.
+  function nguoiGayVung(k, dame, daTrung, tiLeCrit, nhanCrit) {
+    const tron = k.t === 'tron', m = 80;
+    const l = tron ? k.x - k.r - m : Math.min(k.x1, k.x2) - k.w - m, r = tron ? k.x + k.r + m : Math.max(k.x1, k.x2) + k.w + m;
+    const t = tron ? k.y - k.r - m : Math.min(k.y1, k.y2) - k.w - m, bt = tron ? k.y + k.r + m : Math.max(k.y1, k.y2) + k.w + m;
+    luoiLay(l, t, r, bt, quanh);
+    const trung = [];
+    for (const b of quanh) {
+      if (!songDuoc(b) || (daTrung && daTrung.has(b))) continue;
+      const than = LOAI[b.id].cao * 0.25;
+      let d;
+      if (tron) d = Math.hypot(b.x - k.x, b.y - k.y) - k.r;
+      else {
+        const vx = k.x2 - k.x1, vy = k.y2 - k.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((b.x - k.x1) * vx + (b.y - k.y1) * vy) / L2));
+        d = Math.hypot(b.x - (k.x1 + vx * u), b.y - (k.y1 + vy * u)) - k.w;
+      }
+      if (d <= than) trung.push(b);
+    }
+    const ox = tron ? k.x : k.x1, oy = tron ? k.y : k.y1;
+    for (const b of trung) {
+      if (daTrung) daTrung.add(b);
+      const c = Math.random() < (tiLeCrit || 0);
+      trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+    }
     return trung.length;
   }
 
@@ -2016,7 +2045,7 @@
     CFG: { THU_HP_TEST, THU_DAME_TEST, NGUOI_DAME_TEST, THU_HOI_SINH_S, BOSS_HOI_SINH_S, HIT_R, THU_BAO_HIEU_S },
     dbgSheets: () => { const o = { ok: 0, pending: 0, loi: 0, ids: [], sc: {}, mb: 0 }; for (const id in sheets) { const t = sheets[id].st; if (t === 2) { o.ok++; o.ids.push(id); o.sc[id] = +sheets[id].sc.toFixed(2); o.mb += sheets[id].img.width * sheets[id].img.height * 4 / 1048576; } else if (t < 0) o.loi++; else o.pending++; } return o; },
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, huongDen, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, killAll, goi, update, dyn, tanCong, nguoiDanh, nguoiGayVung, huongDen, get mucTieu() { return mt.b; }, napDan, dan: DAN, napBoss, bosses: BOSSES,
     get soThuc() { return thuc.length; },        // test hiệu năng: số thú đang được cập nhật (thức)
     trung: 0, ne: 0,                               // đếm để test: lần người còn trong vùng lúc đòn ra / lần né được
     get tuDanh() { return TU_DANH; }, set tuDanh(v) { TU_DANH = !!v; },
