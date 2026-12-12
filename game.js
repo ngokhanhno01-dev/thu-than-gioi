@@ -2943,8 +2943,9 @@
   function doiVuKhi() {
     if (!rig) return;
     const ds = dsVuKhi(), i = ds.indexOf(rig.vk ? rig.vk.loai : null);
-    rig.setVuKhi(ds[(i + 1) % ds.length]);
+    rig.setVuKhi(ds[(i + 1) % ds.length], rig.vk ? rig.vk.bac : 1);   // giữ nguyên bậc đang thử
   }
+  function doiBac() { if (rig && rig.vk) rig.setVuKhi(rig.vk.loai, rig.vk.bac % 11 + 1); }   // nút thử: tăng bậc vũ khí đang mang 1..11 rồi quay về 1
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 9 nút thử r 17, cách 40 px.
     return { atk: { x: W - 66, y: H - 66, r: 38, t: 'Đánh' }, roll: { x: W - 206, y: H - 38, r: 27, t: 'Lăn' }, guard: { x: W - 36, y: H - 214, r: 27, t: 'Đỡ' },
@@ -2956,14 +2957,15 @@
       choang: { x: W - 226, y: 26, r: 17, t: rig && rig.eq.choang ? 'Choàng ' + (rig.equipList('choang').indexOf(rig.eq.choang) + 1) : 'Choàng' },
       cuoi: { x: W - 266, y: 26, r: 17, t: pl.mount ? 'Xuống' : 'Cưỡi' },
       thu: { x: W - 306, y: 26, r: 17, t: 'Gọi thú' },
-      vk: { x: W - 346, y: 26, r: 17, t: rig && rig.vk ? (VK_TEN[rig.vk.loai] || rig.vk.loai) : 'Tay' }, ...skBtns() };   // nút thử đổi vũ khí: Tay không -> từng vũ khí đã neo vào tay; phím V   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
+      vk: { x: W - 346, y: 26, r: 17, t: rig && rig.vk ? (VK_TEN[rig.vk.loai] || rig.vk.loai) : 'Tay' },
+      bac: { x: W - 386, y: 26, r: 17, t: rig && rig.vk ? 'Bậc ' + rig.vk.bac : 'Bậc' }, ...skBtns() };   // nút thử đổi vũ khí: Tay không -> từng vũ khí đã neo vào tay; phím V   // nút thử Gọi thú (thu.js, B0.2): gọi con kế tiếp của vùng trước mặt người; phím B   // nút thử cưỡi: bấm để lên / xuống ngựa; phím M   // bấm lại Chết để hồi sinh
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
     for (const [k, b] of Object.entries(btnLayout())) {
       if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + (b.r < 20 ? 3 : 8)) continue;   // nút nhỏ xếp sát nhau: vùng chạm thừa ít thôi để không đè nút bên cạnh
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'vk') doiVuKhi(); else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 'hurt') hurtPlayer(); else if (k === 'sex') { if (rig) rig.setGender(rig.g === 'nam' ? 'nu' : 'nam'); } else if (k === 'giap' || k === 'mu' || k === 'choang') { if (rig) rig.equipNext(k); } else if (k === 'vk') doiVuKhi(); else if (k === 'bac') doiBac(); else if (k === 'cuoi') rideNext(); else if (k === 'thu') { if (window.THU) THU.goi(); } else if (k === 'die') { if (pl.act === 'death') { pl.act = null; pl.at = 0; } else { pl.act = 'death'; pl.at = 0; pl.buf = null; } } else btnHeld.set(id, 1);
       return true;
     }
     return false;
