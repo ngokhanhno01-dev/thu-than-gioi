@@ -678,6 +678,7 @@
       mo: 1, vetD: 0, ngx: 0, ngy: 0, pb: 0, ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
+    b.cm = null; b.cmOn = false; b.cmA = 0;      // chảy máu (Rìu): mảng tầng tạo lười lúc trúng lần đầu
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
     b.vetT = 0; b.vet = L.kn && L.kn.vetNham ? Array.from({ length: VET_N }, (_, i) => { const o = { x: 0, y: 0, z: 0, f: () => veVet(b, o, i) }; return o; }) : null;   // vệt dung nham (tạo 1 lần)
     b.bb = L.kn && L.kn.cayCon ? [0, 1, 2].map(() => ({ t: -1, x0: 0, y0: 0, x1: 0, y1: 0, no: false })) : null;   // bong bóng đang bay (tạo 1 lần)
@@ -713,7 +714,7 @@
   const songDuoc = b => b.st !== 'chet' && b.st !== 'an';
 
   function chet(b, g) {                // (bỏ trạng thái ẩn bóng)
-    b.mo = 1;
+    b.mo = 1; xoaChay(b);
     chet0(b, g);
   }
   function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
@@ -800,13 +801,49 @@
     biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
   }
 
+  // ---- CHẢY MÁU (12/12/2026, Rìu): sát thương theo thời gian lên thú. Tối đa 4 tầng/con (mảng cố định, tạo 1 lần). Mỗi 1 s trừ tổng dps các tầng còn hạn, hiện số đỏ + thanh máu.
+  // key: cùng key thì LÀM MỚI tầng cũ (không cộng dồn); xep = true: luôn thêm tầng mới (Toàn Phong Phủ, tối đa 4, đầy thì ghi đè tầng sắp hết hạn nhất). Thú về nhà / độn thổ / đã chết: miễn.
+  function xoaChay(b) { if (b.cm) for (const q of b.cm) q.t = 0; b.cmOn = false; b.cmA = 0; }
+  function chayMau(b, giay, dps, key, xep) {
+    if (!(giay > 0) || !(dps > 0) || b.hp <= 0 || b.st === 'chet' || b.st === 'an' || b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) return;
+    const c = b.cm || (b.cm = [{ t: 0, d: 0, k: '' }, { t: 0, d: 0, k: '' }, { t: 0, d: 0, k: '' }, { t: 0, d: 0, k: '' }]);
+    let o = null;
+    if (!xep && key) for (const q of c) if (q.t > 0 && q.k === key) { o = q; break; }
+    if (!o) for (const q of c) if (q.t <= 0) { o = q; break; }
+    if (!o) { o = c[0]; for (const q of c) if (q.t < o.t) o = q; }
+    if (!b.cmOn) { b.cmOn = true; b.cmA = 0; }
+    o.t = giay; o.d = dps; o.k = xep ? '' : (key || '');
+  }
+  function capNhatChay(b, L, dt, g) {          // mỗi khung (thu.js update): đếm giờ các tầng, mỗi 1 s trừ máu
+    if (b.st === 'an' || b.st === 'chet' || b.boCuoc || !b.cm) { xoaChay(b); return; }
+    b.cmA += dt; const tick = b.cmA >= 1; if (tick) b.cmA -= 1;
+    let tong = 0, on = false;
+    for (const q of b.cm) if (q.t > 0) { on = true; if (tick) tong += q.d; q.t -= dt; }
+    if (tick && tong > 0) {
+      b.hp = Math.max(0, b.hp - tong); b.hpT = THANH_MAU_S; bay(b.x, b.y - L.cao - 20, '-' + tong, '#e8453a');
+      if (b.hp <= 0) { chet(b, g); return; }
+    }
+    if (!on) b.cmOn = false;
+  }
+  function veGiotMau(b, ctx, L) {              // giọt máu đỏ rơi trên thú đang chảy máu (vẽ bằng code, không ảnh; nhiều tầng thì nhiều giọt hơn)
+    let m = 0; for (const q of b.cm) if (q.t > 0) m++;
+    if (!m) return;
+    const n = 2 + m, top = b.y - (L.bay || 0) - L.cao * 0.9;
+    ctx.save(); ctx.fillStyle = '#c2231b';
+    for (let i = 0; i < n; i++) {
+      const ph = (tNow * 1.15 + i / n) % 1, x = b.x + Math.sin(i * 2.7 + 0.8) * L.cao * 0.2, y = top + (i % 3) * L.cao * 0.08 + ph * L.cao * 0.6;
+      ctx.globalAlpha = b.al * (1 - ph * ph) * 0.95; ctx.beginPath(); ctx.ellipse(x, y, 1.7, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function dayLui(b, L, dt) {          // đẩy lùi nhẹ theo thời gian, không đẩy vào vật cản
     const st = Math.min(b.kbT, dt); b.kbT -= dt;
     const v = DAY_LUI / DAY_LUI_S * (b.kbT / DAY_LUI_S + 0.3), nx = b.x + b.kbx * v * st, ny = b.y + b.kby * v * st;
     if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
   }
 
-  function nguoiDanh(x, y, ax, ay, tam, nuaGoc, rong) {   // rong (tuỳ chọn, Thương 12/12/2026): nửa bề rộng DẢI THẲNG dài `tam` phía trước thay cho quạt. game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
+  function nguoiDanh(x, y, ax, ay, tam, nuaGoc, rong, chay) {   // rong (tuỳ chọn, Thương 12/12/2026): nửa bề rộng DẢI THẲNG dài `tam` phía trước thay cho quạt. game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
     const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G(), NG = nuaGoc || NGUOI_NUA_GOC;   // nuaGoc: nửa góc quạt theo vũ khí (Đao 75 độ = quạt 150), không truyền = quạt 120   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
     luoiLay(x - m, y - m, x + m, y + m, quanh);
     for (const b of quanh) {
@@ -819,7 +856,7 @@
       else ok = d <= than + PL_R || Math.abs(da) <= NG;
       if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
-    for (const b of trung) trungDon(b, LOAI[b.id], x, y);
+    for (const b of trung) { trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs) chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
     return trung.length;
   }
 
@@ -851,6 +888,7 @@
       const c = Math.random() < (tiLeCrit || 0);
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
+      if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
       if (k.choang) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     return trung.length;
@@ -1718,6 +1756,7 @@
       const L = LOAI[b.id];
       if (b.hatN > 0) capNhatHat(b, dt);
       if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.vetT > 0) b.vetT -= dt; if (b.cayT > 0 || b.bbN > 0) capNhatCay(b, L, dt, g);
+      if (b.cmOn) capNhatChay(b, L, dt, g);                                           // chảy máu (Rìu): trừ máu theo thời gian
       if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
         b.q += dt; const e = Math.min(1, b.q / CHET_S);
@@ -1851,6 +1890,7 @@
       const v = s.meta.rows.vfx[2]; if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.45 + 0.1 * Math.sin(tNow * 5)) * b.al; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k * 0.8, v[5] * k * 0.8, v[2] * k * 0.8, v[3] * k * 0.8); }
     }
     ctx.restore();
+    if (b.cmOn && b.cm) veGiotMau(b, ctx, L);                            // giọt máu chảy (Rìu)
     if (b.dong !== 'ngam') veDap();
     if ((b.st === 'ra' || b.st === 'ket') && b.kind === 'kn' && K.vfxTam && s.meta.rows.vfx) {   // VFX ở TÂM vòng đỏ (vũng độc)
       const row = s.meta.rows.vfx, p = (b.st === 'ra' ? b.q : b.D + b.q) / (b.D + KET_PHA), v = row[Math.min(row.length - 1, Math.floor(p * row.length))];

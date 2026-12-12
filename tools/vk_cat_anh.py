@@ -22,6 +22,7 @@ CAM = {
     'kiem': {'cam': [0.5, 0.817], 'dai': 22},   # giữa chuôi (dưới chắn tay, trên núm)
     'dao': {'cam': [0.52, 0.8], 'dai': 24},     # giữa chuôi Đao (12/12/2026; dài hơn Kiếm một chút: ảnh cao 487 so với 443)
     'thuong': {'cam': [0.5, 0.62], 'dai': 38},  # Thương (12/12/2026): cầm quãng 62% từ mũi xuống (mũi dài ra trước, đuôi ngắn sau); dài 38 hạt ~ 1,6 lần Kiếm
+    'riu': {'cam': [0.5, 0.62], 'dai': 22},      # Rìu (12/12/2026): cầm giữa đoạn cán bọc dây (62% từ trên xuống); dài 22 hạt như Kiếm (đầu rìu 2 lưỡi rộng nên nhìn to hơn Kiếm)
 }
 
 def nen_trong(rgb):
