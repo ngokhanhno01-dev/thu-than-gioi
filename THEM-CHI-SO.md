@@ -10,7 +10,7 @@
 | Đầm Lầy (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 45 |
 | Sa Mạc (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 62 |
 | Núi Tuyết (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 80 |
-| Núi Lửa (thú thường + boss) | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+| Núi Lửa (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 100 | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
 
 Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
@@ -78,6 +78,15 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `thu.js` `CS_CAP_LOAI` (thêm 7 loài) và `CS_RIENG` (thêm 7 loài + 4 boss).
 - Cần chơi thử: máu Slime Pha Lê (88K) nhảy gấp hơn đôi lên Voi (208K); Gấu Tuyết 9,2 triệu máu là trận boss dài nhất; thứ tự Cú / Cáo / Sói đoán theo mô tả đòn.
 - Chưa làm: Núi Lửa.
+
+## Núi Lửa: chia cấp theo nhà + đặc tính (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- 8 loài thường xếp theo độ khó chơi, từ yếu đến mạnh, kèm cấp và đặc tính: Slime Dung Nham 81-83 (công) < Tê Giác 84-86 (thủ, trâu) < Khủng Long Ba Sừng 87-89 (công) < Kỳ Nhông Lửa 90-91 (tầm xa) < Dơi Lửa 92-93 (tốc độ) < Chó Săn Địa Ngục 94-95 (công) < Chiến Mã Hắc Diện 96-97 (công + tốc độ) < Đại Bàng Hỏa Diệm 98-99 (tốc độ; quắp mồi 6 s). Cấp 100 chừa cho boss.
+- Boss cấp 100, đặc tính: Hỏa Long = tầm xa; Golem Dung Nham = thủ (trâu); T-Rex Lửa = công; Hỏa Phượng Hoàng = hỗ trợ.
+- Chỉ số (máu / công / thủ): Slime 353.966 / 30.272 / 7.176 -> 412.866 / 34.658 / 8.215. Tê Giác 832.338 / 21.976 / 14.284 -> 970.839 / 25.160 / 16.354. Ba Sừng 561.700 / 45.430 / 10.768 -> 655.167 / 52.012 / 12.329. Kỳ Nhông 754.752 / 47.408 / 13.192 -> 815.132 / 50.727 / 14.115. Dơi 1.100.428 / 47.198 / 18.879 -> 1.188.463 / 50.502 / 20.201. Chó Săn 962.655 / 72.950 / 17.292 -> 1.039.667 / 78.056 / 18.502. Chiến Mã 1.122.840 / 83.520 / 19.797 -> 1.212.668 / 89.367 / 21.183. Đại Bàng 1.746.241 / 70.831 / 28.333 -> 1.885.941 / 75.790 / 30.316.
+- Boss cấp 100: Hỏa Long 24.441.792 / 149.215 / 33.736; Golem 42.773.136 / 103.802 / 54.820; T-Rex 22.914.180 / 175.165 / 33.736; Hỏa Phượng 27.497.016 / 110.289 / 42.169.
+- Code: `thu.js` `CS_CAP_LOAI` (thêm 8 loài) và `CS_RIENG` (thêm 7 loài + 4 boss; `tegiac` đã là trâu từ trước).
+- Cần chơi thử: Đại Bàng có máu cao nhất (1,75 triệu) nhưng công thấp hơn Chiến Mã / Chó Săn; Golem 42,8 triệu máu là trận boss dài nhất game.
+- Còn lại: Void tính riêng, làm sau.
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
