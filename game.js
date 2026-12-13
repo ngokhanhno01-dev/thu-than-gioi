@@ -4021,7 +4021,7 @@
         S.ok = true; const dd = diemDung(pl.x, pl.y, pl.x + S.ax * D.tam, pl.y + S.ay * D.tam), L = Math.hypot(dd[0] - pl.x, dd[1] - pl.y);
         skFx.push({ w: 'thuong', i: 2, t: 0, x0: pl.x, y0: pl.y, ax: S.ax, ay: S.ay, m: Math.max(1, Math.floor(L / TS_STEP)), n: 0, daTrung: new Set() });
       }
-    } else {                                                                        // Long Xuyên: gồng 0,1 s rồi lao D.lao px trong 0,2 s; dải khoan D.tam x (2 x D.r) từ chỗ đứng cũ, nổ ở cuối dải (xem skUpdate)
+    } else {                                                                        // Long Xuyên: gồng 0,1 s rồi lao D.lao px trong 0,2 s; dải khoan D.tam x (2 x D.r) từ chỗ đứng cũ quét LIÊN TỤC 8 nhịp (LX_NHIP), nổ ở cuối dải (xem skUpdate)
       if (S.t >= 0.1 && S.t < 0.3) tryMove(S.ax * D.lao / 0.2 * dt, S.ay * D.lao / 0.2 * dt);
       if (S.t >= 0.1 && !S.ok) {
         S.ok = true; const dd = diemDung(pl.x, pl.y - 10, pl.x + S.ax * D.tam, pl.y - 10 + S.ay * D.tam);
@@ -4029,6 +4029,9 @@
       }
     }
   }
+  // SÁT THƯƠNG LIÊN TỤC KHI LAO (13/12/2026, người dùng yêu cầu): thay 1 nhát / 4 nhát rời bằng nhiều nhịp dày, mỗi nhịp nhẹ hơn, tổng ~ +20-30%. LUI = nhân lực đẩy lùi mỗi nhịp (thấp để thú không bị văng ra khỏi vùng đòn giữa chừng).
+  const LX_NHIP = 8, LX_GAP = 0.045, LX_K = 0.16, LX_LUI = 0.3;                       // Long Xuyên: 8 nhịp cách 0,045 s từ 0,04 s, mỗi nhịp 16% sát thương gốc dọc cả dải khoan
+  const TP_NHIP = 8, TP_GAP = 0.055, TP_K = 0.55, TP_LUI = 0.3;                       // Toàn Phong Phủ: 8 nhịp cách 0,055 s từ 0,08 s, mỗi nhịp 55% sát thương gốc, chảy máu cách nhịp (4 tầng như cũ)
   function thuongFx(f) {                                                            // cập nhật hiệu ứng Thương mỗi khung (gây sát thương đúng nhịp); trả true khi xong để xoá
     const D = KT_DEF[f.i];
     if (f.i === 2) {
@@ -4036,7 +4039,8 @@
       return f.t >= 0.08 + 0.08 * f.m + 0.45;
     }
     if (f.i === 3) {
-      if (!f.hit && f.t >= 0.04) { f.hit = true; gay({ t: 'doan', x1: f.x0, y1: f.y0, x2: f.ex, y2: f.ey, w: D.r }, D.dame, f.daTrung, KT_CRIT, KS_CRIT_X); }
+      f.nt = f.nt || 0;                                                             // Long Xuyên: mũi khoan quét liên tục cả dải (LX_NHIP nhịp), không dùng daTrung nên mỗi nhịp trúng lại mọi con trong dải
+      while (f.nt < LX_NHIP && f.t >= 0.04 + LX_GAP * f.nt) { f.nt++; f.hit = true; gay({ t: 'doan', x1: f.x0, y1: f.y0, x2: f.ex, y2: f.ey, w: D.r, lui: LX_LUI }, Math.max(1, Math.round(D.dame * LX_K)), null, KT_CRIT, KS_CRIT_X); }
       if (!f.hit2 && f.t >= 0.42) { f.hit2 = true; gay({ t: 'tron', x: f.ex, y: f.ey, r: D.no }, D.dameNo, null, KT_CRIT, KS_CRIT_X); }
       return f.t >= 0.72;
     }
@@ -4054,10 +4058,10 @@
     const D = KR_DEF[S.i];
     if (S.i === 0) {                                                                // Phách Lạc: gồng 0,2 s, nhát bổ chạm cả dải D.tam x (2 x D.r) trước mặt (bị vật cản chặn thì ngắn lại) + chảy máu
       if (!S.ok) { S.ok = true; const dd = diemDung(pl.x, pl.y - 10, pl.x + S.ax * D.tam, pl.y - 10 + S.ay * D.tam), L = Math.hypot(dd[0] - pl.x, dd[1] - (pl.y - 10)); skFx.push({ w: 'riu', i: 0, t: 0, cx: pl.x + S.ax * L / 2, cy: pl.y + S.ay * L / 2 + 2, x1: pl.x, y1: pl.y - 10, x2: dd[0], y2: dd[1], hit: false, daTrung: new Set() }); }
-    } else if (S.i === 1) {                                                         // Toàn Phong Phủ: gồng 0,08 s rồi lướt D.lao px trong 0,4 s, 4 nhát vòng r D.r ở 0,1 / 0,22 / 0,34 / 0,46 s, mỗi nhát +1 tầng chảy máu
+    } else if (S.i === 1) {                                                         // Toàn Phong Phủ: gồng 0,08 s rồi lướt D.lao px trong 0,4 s, 8 nhịp vòng r D.r cách 0,055 s từ 0,08 s (TP_NHIP), nhịp chẵn +1 tầng chảy máu
       if (S.t >= 0.08 && S.t < 0.48) tryMove(S.ax * D.lao / 0.4 * dt, S.ay * D.lao / 0.4 * dt);
       if (!S.ok) { S.ok = true; skFx.push({ w: 'riu', i: 1, t: 0, ax: S.ax }); }
-      while (S.n < 4 && S.t >= 0.1 + S.n * 0.12) { S.n++; gay({ t: 'tron', x: pl.x, y: pl.y - 10, r: D.r, chay: D.chay }, D.dame, null, KR_CRIT, KS_CRIT_X); }
+      while (S.n < TP_NHIP && S.t >= 0.08 + TP_GAP * S.n) { const cm = S.n % 2 === 0; S.n++; gay({ t: 'tron', x: pl.x, y: pl.y - 10, r: D.r, lui: TP_LUI, chay: cm ? D.chay : null }, Math.max(1, Math.round(D.dame * TP_K)), null, KR_CRIT, KS_CRIT_X); }   // vòng xoáy bám theo người suốt lúc lướt
     } else if (S.i === 2) {                                                         // Phi Phủ: sau 0,12 s ném rìu bay D.tam px; trúng con đầu / hết tầm / chạm vật thì cắm + bắn mảnh vỡ (xem riuDan)
       if (S.t >= 0.12 && !S.ok) { S.ok = true; skDan.push({ w: 'riu', x: pl.x + S.ax * 22, y: pl.y + TK_BODY + S.ay * 10, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set() }); }
     } else if (!S.ok) {                                                             // Thiên Phủ: điểm ngắm (kéo xa = xa, tối đa D.tam), nổ ở 0,3 s (xem riuFx); bị vật cản chặn thì dừng trước vật
