@@ -59,5 +59,5 @@ Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat
 
 ## 9. Nút bàn tay + nút yên ngựa (13/12/2026, chờ người dùng duyệt)
 - Bàn tay (`nhat`, chỉ hiện khi gần vật, phím F) ở chỗ người dùng chấm; trên đầu vật chỉ còn tên + mũi tên (`nhat.js`). Chặt / đào sau này dùng chung nút.
-- Yên ngựa (`cuoi`, phím M) bên phải Lăn; Lăn dời sang trái (W-236) để không đè cung kỹ năng.
+- Yên ngựa (`cuoi`, phím M, W-236) bên TRÁI Lăn (W-178); thanh dưới né theo nút yên.
 - `pl.thuCuoi` = thú đang trang bị. TẠM gắn `'ngua-thuong'`; làm màn hình trang bị thì đổi thành `null` mặc định.

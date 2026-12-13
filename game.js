@@ -1956,7 +1956,7 @@
   }
   const UI_NIEM = { w: 295, h: 50, mau: [11, 7, 274, 31] };   // khung thanh niệm (assets/ui/khung-niem.png) + ô thanh bên trong
   function duoiGeo() {                                      // vị trí thanh dưới (Cấp, Máu, KN, 8 ô): dùng cho HUD + hàng buff / debuff
-    const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;
+    const rl = btnLayout().cuoi, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;
     const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w;
     return { w, k, x: Math.max(trai, Math.min((W - w) / 2, phai - w)), y: H - UI_DUOI.h * k - 6 };
   }
@@ -3714,7 +3714,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 236, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 178, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
