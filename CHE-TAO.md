@@ -1,0 +1,121 @@
+# THU THẬP + CHẾ TẠO (nhánh `the-gioi-mo`), bản đề xuất 13/12/2026
+
+**Trạng thái: CHỜ NGƯỜI DÙNG DUYỆT danh sách + vẽ icon. CHƯA code gì. Số lượng công thức là số TẠM.**
+
+## 1. Cách lấy nguyên liệu
+| Cách | Công cụ | Ra gì |
+|---|---|---|
+| Nhặt tay | không cần | cành khô (Gỗ), đá cuội (Đá), lá |
+| Chặt cây | Rìu đốn củi | Gỗ, Lá |
+| Đào mỏ | Cuốc | Đá, quặng, đá quý |
+| Cắt cỏ / bụi | Liềm | Cỏ sợi, Lá |
+| Giết thú | vũ khí / tay | da, xương, lông, nanh... |
+| Giết boss | vũ khí | Lõi boss |
+
+- Mới vào game tay trắng: nhặt cành + đá cuội -> chế Rìu, Cuốc, Liềm bậc 1.
+- Cuốc bậc N đào được mỏ tới bậc N+1.
+- Nung quặng thành thỏi ở lửa trại: 2 quặng + 1 Gỗ = 1 thỏi. Xe dây: 3 Cỏ sợi = 1 Dây thừng.
+
+## 2. Bậc đồ, vùng, nguyên liệu chính
+| Bậc | Vũ khí / khiên / công cụ | Nguyên liệu | Giáp + mũ | Nguyên liệu | Vùng | Thêm |
+|---|---|---|---|---|---|---|
+| 1 | Gỗ | Gỗ | Lá | Lá | Đồng Cỏ | |
+| 2 | Đá | Đá | Da | Da thú | Đồng Cỏ | |
+| 3 | Xương | Xương | Xương | Xương | Rừng Rậm | |
+| 4 | Đồng | Thỏi đồng | Đồng | Thỏi đồng | Rừng Rậm | Lõi Rừng |
+| 5 | Bạc | Thỏi bạc | Sắt | Thỏi sắt | Đầm Lầy | Túi độc, Lõi Đầm |
+| 6 | Vàng | Thỏi vàng | Vàng | Thỏi vàng | Sa Mạc | Vảy cứng, Lõi Sa Mạc |
+| 7 | Kim cương | Kim cương | Kim cương | Kim cương | Núi Tuyết | Mảnh băng |
+| 8 | Lục bảo | Lục bảo | Lục bảo | Lục bảo | Núi Tuyết | Mảnh băng, Lõi Tuyết |
+| 9 | Hắc diệm | Đá hắc diệm | Hắc diệm | Đá hắc diệm | Núi Lửa | Tim lửa |
+| 10 | Dung nham | Quặng dung nham | Dung nham | Quặng dung nham | Núi Lửa | Tim lửa, Lõi Lửa |
+| 11 | Hư không | (làm sau, cùng Void) | chưa có ảnh giáp | | Void | |
+
+Cột "Thêm": mỗi món cần 2 vật đặc trưng vùng; Lõi boss x1 chỉ cho vũ khí và giáp. Đồng Cỏ không có boss.
+
+## 3. Công thức (M = nguyên liệu chính của bậc đó)
+| Món | M | Gỗ | Da thú | Dây thừng |
+|---|---|---|---|---|
+| Kiếm | 8 | 2 | 1 | |
+| Đao | 9 | 2 | 1 | |
+| Rìu chiến | 10 | 4 | | |
+| Búa | 14 | 4 | | |
+| Thương | 6 | 6 | | 1 |
+| Cung | 3 | 8 | | 3 |
+| Nỏ | 6 | 8 | | 2 |
+| Boomerang | 4 | 8 | | |
+| Khiên | 10 | 4 | 2 | |
+| Mũ | 6 | | 2 | 1 |
+| Giáp | 12 | | 4 | 2 |
+| Rìu đốn củi / Cuốc / Liềm | 5 | 3 | | |
+
+Cấp vũ khí = cấp người chơi lúc chế (đã chốt ở `THEM-CHI-SO.md`).
+
+## 4. Thú rơi gì
+| Vùng | Thú | Rơi |
+|---|---|---|
+| Đồng Cỏ | Slime / Cừu / Nai | Gel slime / Lông len, Da thú, Thịt / Da thú, Thịt |
+| Rừng Rậm | Heo, Sói, Raptor, Báo Đen | Da thú, Xương, Nanh vuốt, Thịt (Sói thêm Lông len) |
+| Đầm Lầy | Slime Độc, Rùa, Cóc, Chuồn Chuồn, Cây Ăn Thịt | Túi độc (cả 5); Slime thêm Gel, Rùa thêm Xương |
+| Sa Mạc | Slime Cát, Lạc Đà, Bọ Cạp, Thằn Lằn, Rắn, Đà Điểu | Vảy cứng (trừ Slime, Lạc Đà); Lạc Đà: Da thú, Thịt; Slime: Gel |
+| Núi Tuyết | 7 loài | Mảnh băng; thú có lông thêm Lông len, Da thú |
+| Núi Lửa | 8 loài | Tim lửa; thú lớn thêm Xương, Nanh vuốt |
+| Boss | 4 boss mỗi vùng | Lõi boss của vùng |
+
+Thịt chưa có công dụng (chưa có hệ đói), để dành cho phần nấu ăn.
+
+## 5. Icon cần vẽ: 32 cái (4 tấm x 8)
+Đồ (vũ khí, giáp, mũ, công cụ) đã có ảnh, không cần vẽ lại.
+Lưu `assets/vat-pham/<tên>.png`, 128x128, nền trong suốt.
+
+| Tấm | Nền | Tên file theo thứ tự trái -> phải, trên -> dưới |
+|---|---|---|
+| 1 | hồng | go, la, co-soi, da, day-thung, da-thu, xuong, long-len |
+| 2 | hồng | quang-dong, quang-sat, quang-bac, quang-vang, thoi-dong, thoi-sat, thoi-bac, thoi-vang |
+| 3 | hồng | kim-cuong, luc-bao, quang-dung-nham, manh-bang, tim-lua, vay-cung, nanh-vuot, thit |
+| 4 | xanh lá | hac-diem, tui-doc, gel-slime, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua |
+
+(`da` = đá, `da-thu` = da thú.)
+
+### Khối phong cách chung (dán đầu mọi prompt, tấm 4 đổi màu nền)
+```
+Game inventory item icons for a 2D top-down fantasy survival RPG. Hand-painted pixel-art style, thick crisp dark-brown outlines, soft warm colors (not harsh or glaring), readable when shrunk to 32 px.
+Layout: a 4 x 2 grid of 8 separate items on a wide 2:1 canvas (2048x1024), evenly spaced, generous empty space between items, each item centered in its cell and drawn at the same scale.
+Background: flat solid pure magenta (#FF00FF), no gradient, no shadows, no glow spilling onto the background.
+No frames, no slots, no text, no letters, no numbers, no watermark.
+```
+
+### Tấm 1
+```
+Items in order, row 1: (1) a small bundle of two cut wooden logs, (2) a few broad green leaves, (3) a tied bunch of long straw-green plant fibers, (4) a chunk of grey stone.
+Row 2: (5) a coil of tan rope, (6) a folded brown animal hide, (7) two crossed ivory bones, (8) a fluffy tuft of cream wool.
+```
+
+### Tấm 2
+```
+Items in order, row 1: raw ore rocks, same grey-brown rock shape with embedded metal nuggets: (1) copper orange with teal patina, (2) dull iron grey with rusty specks, (3) bright silver-white, (4) rich gold.
+Row 2: smelted metal ingots, same trapezoid bar shape: (5) copper, (6) iron (darker grey), (7) silver (bright pale), (8) gold.
+```
+
+### Tấm 3
+```
+Items in order, row 1: (1) a cluster of pale cyan diamond crystals, (2) a cluster of deep green emerald crystals, (3) a black rock with glowing orange lava cracks, (4) a sharp shard of pale blue ice.
+Row 2: (5) a glowing red-orange ember heart crystal, (6) two overlapping tough sand-brown scales, (7) a curved fang and a claw, (8) a raw red meat chunk with a bone.
+```
+
+### Tấm 4 (nền xanh lá)
+```
+Use a flat solid pure green (#00FF00) background instead of magenta. None of the items may contain bright green.
+Items in order, row 1: (1) a glossy black-violet obsidian shard, (2) a purple venom sac dripping, (3) a soft blob of light blue jelly, (4) a boss core orb wrapped in brown tree roots, amber glow.
+Row 2: boss core orbs, same size and round shape, each with its own setting: (5) murky violet with a fang clasp, (6) sandy gold with scarab-wing clasp, (7) icy blue with frost spikes, (8) fiery red with black horn clasp.
+```
+
+## 6. Còn thiếu ảnh ngoài icon
+- Mỏ quặng / đá quý đặt trên map (đồng, sắt, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham): chưa có.
+- Cây / đá / bụi: dùng vật sẵn trên map.
+
+## 7. Thứ tự làm đề xuất (mỗi bước duyệt rồi mới sang bước sau)
+1. Balo + rơi đồ từ thú + nhặt.
+2. Gắn Rìu, Cuốc, Liềm; chặt cây, đào đá ở Đồng Cỏ.
+3. Bảng chế tạo bậc 1-2.
+4. Mỏ quặng + nung thỏi + bậc 3 trở lên.
