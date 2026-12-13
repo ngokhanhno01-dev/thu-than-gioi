@@ -38,3 +38,9 @@ Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. M
 
 ## Bục bản trầm màu (14/12/2026)
 `diem-nhan.png` thay bằng bản mới, đã hạ bão hoà (x0,70), hạ tương phản (x0,86) và pha nhẹ tông đất gạch quảng trường; vùng phát sáng (vòng ma pháp, rune) chỉ giảm nhẹ để còn nổi. Mặt nạ đi được giữ nguyên vùng người dùng tô, chỉ cắt lại theo hình dáng bục mới (cầu thang Bắc thấp hơn bản cũ).
+
+## Chỉnh bục + gom trạm NPC (14/12/2026)
+- Bục dời lên Bắc `PLAT_DY = 26` px (~0,4 ô) trong game.js: chân 2 cầu thang Đông / Tây nằm giữa đường lớn ngang (y = 0). Spawn, mặt nạ đi được, 4 chậu lửa đều tính theo `PLAT` nên tự dời theo. Muốn nhích thêm: tăng `PLAT_DY` (64 px = 1 ô).
+- NPC đứng sát cửa nhà: `NPC_DY = -0.3` (trước là +2,6): NPC cách đáy nhà ~1,1 ô.
+- Vật nghề xếp SÁT NPC: hàm `tram()` xếp mỗi bên lần lượt từ NPC ra ngoài (vật gần nhất = |dx| nhỏ nhất), cách nhau 0,25 ô, dùng bề rộng thật của từng vật; hàng sau đứng ngang đáy nhà, hàng trước (dy >= 2) ngang NPC. Các trạm đều nằm trong khung cột (đã kiểm: không đè đường nhỏ x = +-22, không vượt mép 36,5).
+- Chưa chơi thử bằng tay: cần xem trong game xem vật nào đè nhau / cầu thang đã khớp đường chưa.

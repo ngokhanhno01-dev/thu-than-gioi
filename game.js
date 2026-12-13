@@ -20,6 +20,7 @@
   const EDGE_SOFT = 0.34;          // độ mềm mép pha trộn (đơn vị trọng số 0..1)
   const EDGE_NOISE = 0.32;         // độ gợn của mép
   const CENTER_W = 20 * TILE;      // bề ngang điểm nhấn trung tâm (bục có bãi cát để chạy)
+  const PLAT_DY = 26;               // (14/12/2026) nhích bục lên (Bắc) ~0,4 ô để chân 2 cầu thang Đông / Tây nằm đúng giữa đường lớn ngang (y = 0)
   const GRASS = 0, DIRT = 1, STONE = 2, WATER = 3; // số lớn hơn thì "lấn" sang ô số nhỏ khi pha trộn
   const FGRASS = 4, FDIRT = 5, FMOSS = 6, FMUD = 7;  // nền rừng rậm: cỏ rừng, đất mục có rễ, đá lát rêu (sân tế đàn + bến cạn), bùn
   const SMUD = 8, SWATER = 9, SPURP = 10, SGREEN = 11;  // nền đầm lầy: bùn có cây nước, nước đục có sen, vũng độc tím, vũng độc xanh
@@ -837,12 +838,19 @@
   const NOM = [];                                              // hình nộm tập luyện [x px, y px]; thu.js đọc window.QT_NOM để tính sát thương
   (function quyHoach() {
     const n = (r, x, y, sc, f, o) => add(r, x, y, sc, Object.assign(f ? { f: true } : {}, o || {}));
-    for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + 2.6];
+    const NPC_DY = -0.3;                                        // NPC đứng ngay trước cửa nhà (nhà đặt đáy ở yp - 1,4 => cách cửa ~1,1 ô)
+    for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + NPC_DY];
     // TRẠM: nhà (nền sau, giữa) + NPC đứng trước nhà + vật nghề 2 bên. props = [khung, dx, dy, tỉ lệ, lật]. Cột ngoài thu dx 0,8 cho vừa khung.
     const tram = (ten, nha, nhaSc, flip, props) => {
-      const [, x, yp] = QT_TRAM.find(t => t[0] === ten), ngoai = Math.abs(x) > 20, FH = 1.5, FP = 1.25;   // nhà phóng 1,5x, vật nghề 1,25x (trước quá nhỏ so với ô đất + NPC)
+      const [, x, yp] = QT_TRAM.find(t => t[0] === ten), FH = 1.5, FP = 1.25;   // nhà phóng 1,5x, vật nghề 1,25x
       n(nha, x, yp - 1.4, nhaSc * FH, flip);
-      for (const [r, dx, dy, sc, f] of props) { if (ngoai && Math.abs(dx) > 5.2) continue; n(r, x + dx * (ngoai ? 1 : 1.2), yp + dy, sc * FP, f); }   // cột ngoài hẹp hơn: bỏ vật phụ ở xa
+      // 14/12/2026: vật nghề XẾP SÁT NPC: mỗi bên xếp lần lượt từ NPC ra ngoài (gần NPC nhất = vật có |dx| nhỏ nhất), vật cách nhau 0,25 ô; hàng sau đứng ngang đáy nhà, hàng trước (dy >= 2) đứng ngang NPC
+      const cur = { 1: 0.95, '-1': 0.95 };                                       // mép đã dùng mỗi bên NPC (nửa bề rộng NPC ~0,5 + chừa lối)
+      for (const [r, dx, dy, sc, f] of props.slice().sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))) {
+        const w = r[2] * sc * FP / TILE, side = dx > 0 ? 1 : -1;
+        const c = cur[side] + w / 2; cur[side] += w + 0.25;
+        n(r, x + side * c, yp + NPC_DY - (dy >= 2 ? 0 : 0.55), sc * FP, f);
+      }
     };
     const R = { nha: R2.nha, leu: R2.leu, hang: R2.hang };
     const lua = (x, y) => { add(R1.lua, x, y - 0.4, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, x, y, 0.95, { sh: 0 }); n(R1.ghe2, x - 3.6, y, 0.25, true); n(R1.ghe1, x + 3.6, y, 0.25); };   // đống lửa chung + 2 ghế
@@ -5599,7 +5607,7 @@
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
       // trước vành sau và cột sau, nhưng sau vành trước (đúng chiều sâu); đi lên cầu thang thì ở trước các dải phía trên
-      const cs = CENTER_W / center.width, cw = CENTER_W, ch = center.height * cs, cBottom = WORLD / 2 + ch / 2 - 6;
+      const cs = CENTER_W / center.width, cw = CENTER_W, ch = center.height * cs, cBottom = WORLD / 2 + ch / 2 - 6 - PLAT_DY;
       PLAT = { s: cs, left: WORLD / 2 - cw / 2, top: cBottom - ch, ox: center.ox, oy: center.oy };
       const STRIP = 12;
       for (let sy = 0; sy < center.height; sy += STRIP) {
