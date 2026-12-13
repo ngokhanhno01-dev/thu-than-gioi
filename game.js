@@ -1879,18 +1879,17 @@
     if (window.THU && THU.boDuoi) THU.boDuoi();             // thú đang đuổi bỏ cuộc
     spawnAura(pl.x, pl.y);                                  // hiện ở bục
   }
-  function veThanhVe() {                                    // thanh niệm ngay trên thanh dưới (như LoL)
+  const UI_NIEM = { w: 295, h: 50, mau: [11, 7, 274, 31] };   // khung thanh niệm (assets/ui/khung-niem.png, cắt từ ảnh người dùng 13/12/2026) + ô thanh bên trong
+  function veThanhVe() {                                    // thanh niệm ngay trên thanh dưới (như LoL), chữ nằm trong khung
     if (!ve.on) return;
     const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;
-    const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w, x = Math.max(trai, Math.min((W - w) / 2, phai - w)), y = H - UI_DUOI.h * k - 6;
-    const bw = w * 0.8, bx = x + (w - bw) / 2, by = y - 20, bh = 11, p = Math.min(1, ve.t / VE_S);
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#4f8fd0'); g.addColorStop(1, '#bfe4ff');
-    ctx.fillStyle = g; ctx.fillRect(bx, by, bw * p, bh);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
-    ctx.font = 'bold 10px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
-    const tx = 'Biến về  ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's'; ctx.strokeText(tx, bx + bw / 2, by - 8); ctx.fillText(tx, bx + bw / 2, by - 8);
+    const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), kd = w / UI_DUOI.w, xd = Math.max(trai, Math.min((W - w) / 2, phai - w)), yd = H - UI_DUOI.h * kd - 6;
+    const bw = Math.min(230, w * 0.9), k = bw / UI_NIEM.w, bx = xd + (w - bw) / 2, by = yd - 4 - UI_NIEM.h * k, p = Math.min(1, ve.t / VE_S);
+    const tx = 'Biến về  ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's', fr = UI['khung-niem'];
+    ctx.save(); ctx.translate(bx, by);
+    if (fr) ctx.drawImage(fr, 0, 0, bw, UI_NIEM.h * k);
+    else { ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(0, 0, bw, UI_NIEM.h * k); }
+    uiThanh(k, UI_NIEM.mau, p, ['#4f8fd0', '#bfe4ff'], tx);
     ctx.restore();
   }
   function capNhatMau(dt) {
@@ -1910,7 +1909,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
