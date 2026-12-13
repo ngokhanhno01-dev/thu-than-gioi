@@ -91,7 +91,8 @@
   const NGU_M = 500;               // thú cách mép màn hình quá bấy nhiêu px thì "ngủ" (không cập nhật)
 
   // ---- CHỈ SỐ (THEM-CHI-SO.md, 12/12/2026): cả 6 vùng + boss ----
-  const CS_CAP = { 'dong-co': [1, 15], 'rung-ram': [16, 30], 'dam-lay': [31, 45], 'sa-mac': [46, 62], 'nui-tuyet': [63, 80], 'nui-lua': [81, 100] };   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
+  const CS_CAP = { 'dong-co': [1, 15], 'rung-ram': [16, 30], 'dam-lay': [31, 45], 'sa-mac': [46, 62], 'nui-tuyet': [63, 80], 'nui-lua': [81, 100] };
+  const CS_CAP_LOAI = { slime: [1, 5], cuubong: [6, 10], naisungxanh: [11, 15] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
   const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
     canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
     tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
@@ -105,7 +106,7 @@
   const DAT_HE = 0.2;              // đất lửa / độc: mỗi giây đứng trong chịu 20% một đòn thường của con tạo ra nó
   const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
-    const L = LOAI[b.id], cap = CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
+    const L = LOAI[b.id], cap = CS_CAP_LOAI[b.id] || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
     const k = L.boss ? CS_BOSS : CS_KIEU.canBang;
     b.lv = L.boss ? cap[1] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
     b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau * k.mau);

@@ -19,12 +19,20 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 | Vùng | Cấp | Máu thú | Công thú | Máu boss |
 |---|---|---|---|---|
-| Đồng Cỏ | 1-15 | 1K -> 2,9K | 100 -> 260 | 44K |
+| Đồng Cỏ | 1-15 | 1K -> 2,9K | 100 -> 260 | không có boss |
 | Rừng Rậm | 16-30 | 3,2K -> 9,3K | 280 -> 710 | 140K |
 | Đầm Lầy | 31-45 | 10K -> 30K | 760 -> 2K | 450K |
 | Sa Mạc | 46-62 | 32K -> 109K | 2,1K -> 6,2K | 1,6M |
 | Núi Tuyết | 63-80 | 118K -> 437K | 6,6K -> 21K | 6,6M |
 | Núi Lửa | 81-100 | 472K -> 2,04M | 22K -> 81K | 30M |
+
+## Đồng Cỏ chia cấp theo nhà (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- Đồng Cỏ KHÔNG có boss.
+- Thú xếp theo độ khó chơi (không theo chỉ số): Slime yếu nhất (đòn dễ đoán, dễ combo), Cừu thường (nhịp đơn giản, trâu, đánh lâu để bù), Nai mạnh nhất (lối đánh khó nắm bắt; người chơi quen nhịp thì dễ hơn).
+- Cấp spawn ngẫu nhiên theo nhà, không chồng nhau: Nhà Slime 1-5, Nhà Cừu 6-10, Nhà Nai 11-15.
+- Code: `thu.js` hằng `CS_CAP_LOAI` (cạnh `CS_CAP`), `ganChiSo` dùng `CS_CAP_LOAI[b.id] || CS_CAP[L.vung]`. Loài không khai trong `CS_CAP_LOAI` vẫn dùng khoảng cấp của vùng, nên 5 vùng còn lại chưa bị đổi.
+- Giữ nguyên hệ chỉ số: Slime thiên công, Cừu thiên thủ (trâu), Nai thiên tốc độ. Không thêm hệ số KN cho Cừu.
+- Chưa làm: chia nhà tương tự cho Rừng Rậm và 4 vùng sau (mỗi vùng 3 loài; cần chốt vùng nào có boss).
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
