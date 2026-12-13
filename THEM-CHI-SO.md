@@ -110,4 +110,5 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Kiểu LoL: bấm -> đứng yên niệm `VE_S` = 8 s; thanh niệm "Biến về 6.4s" nằm ngay trên thanh dưới + vòng xanh tiến độ quanh nút. Xong thì về bục quảng trường (`NHA`), thú đang đuổi bỏ cuộc (`THU.boDuoi`). Bục tự hồi 5% máu/giây.
 - Ngắt: đi (> 3 px), lăn, đánh, kỹ năng, giơ khiên, trúng đòn (`matMau`), chết, qua cổng dịch chuyển. Bấm nút lần nữa = huỷ. Không có thời gian hồi.
 - Hiệu ứng = hào quang spawn (`spawnAura`): lặp dưới chân lúc niệm (to dần), nổ ở chỗ đi, hiện ở bục. Code: `game.js` khối "BIẾN VỀ" (`ve`, `veBatDau`, `veHuy`, `pressVe`, `veCapNhat`, `veThanhVe`), nút trong `btnLayout` / `btnDown` / `drawButtons`.
-- Icon: chưa có, tạm chữ "Về". Prompt vẽ ở `PROMPT_ICON_BIEN_VE.md`; ảnh đặt `assets/ui/nut-icon-ve.png` (128x128, nền trong suốt).
+- Icon: `assets/ui/nut-icon-ve.png` (13/12/2026, người dùng vẽ theo `PROMPT_ICON_BIEN_VE.md`, đã tách nền hồng, 128x128).
+- Chữ dưới khung (13/12/2026): Lăn, Đỡ, Biến về có tên 8 px như kỹ năng (`skTenVe` giờ duyệt cả `btnLayout`, bỏ Đánh). Để chừa chỗ chữ: Lăn nhích lên 10 px (y = H-43), Đỡ + Về nhích lên 6 px (y = H-196-NUT_NANG).
