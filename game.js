@@ -1756,11 +1756,22 @@
     const m = Math.min(1, L / stick.R);
     stick.dx = vx / L * (m < 0.15 ? 0 : m); stick.dy = vy / L * (m < 0.15 ? 0 : m);
   };
+  function chamIconBalo(p) {                                 // ô thứ 2 của thanh dưới (icon balo)
+    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('balo')];
+    return p.x >= x + r[0] * k - 2 && p.x <= x + (r[0] + r[2]) * k + 2 && p.y >= y + r[1] * k - 8 && p.y <= y + (r[1] + r[3]) * k + 8;
+  }
+  function moBalo() {                                        // mở balo: nhả cần + nút đang giữ
+    if (pl.act === 'death') return;
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.mo();
+  }
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
     if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
+    if (BALO.down(p, e.pointerId)) return;                   // balo đang mở: nhận hết cú chạm
     if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
+    if (chamIconBalo(p)) { moBalo(); return; }
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
@@ -1768,6 +1779,7 @@
   });
   canvas.addEventListener('pointermove', e => {
     const p = toLocal(e);
+    if (BALO.move(p, e.pointerId)) return;
     if (e.pointerId === ka.id) { skMove(p); return; }
     if (e.pointerId === stick.id) { setStick(p); return; }
     if (!ptrs.has(e.pointerId)) return;
@@ -1775,6 +1787,8 @@
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
   const up = e => { if (xemDb && e.pointerId === xemDb.id) xemDb = null; if (e.pointerId === ka.id) skUp(); btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
+  canvas.addEventListener('pointerup', e => BALO.up(e.pointerId));
+  canvas.addEventListener('pointercancel', e => BALO.up(e.pointerId));
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
@@ -2335,7 +2349,7 @@
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
     o: [[45, 90, 85, 87], [145, 90, 84, 87], [244, 90, 85, 87], [344, 90, 85, 87], [442, 90, 86, 87], [539, 90, 84, 87], [633, 90, 78, 87], [720, 90, 76, 87]], oIcon: 74 };   // 8 ô vuông (toạ độ ảnh gốc 837x212, đo từ vùng tối của thanh-duoi.png); oIcon = cỡ icon vẽ trong ô
-  // 8 NÚT CHỨC NĂNG (13/12/2026, người dùng vẽ icon): CHỈ HIỂN THỊ, CHƯA CÓ CHỨC NĂNG (chưa bấm được). Thứ tự trái -> phải; ảnh assets/ui/menu-<tên>.png (128x128).
+  // 8 NÚT CHỨC NĂNG (13/12/2026, người dùng vẽ icon): mới bấm được Balo (balo.js), còn lại chỉ hiển thị. Thứ tự trái -> phải; ảnh assets/ui/menu-<tên>.png (128x128).
   const MENU_DS = ['nhan-vat', 'balo', 'trang-bi', 'thu-cung', 'thu-cuoi', 'hop-thu', 'cai-dat', 'tai-khoan'];
   function veOMenu(k) {                                            // ctx đã translate về góc thanh dưới; k = tỉ lệ thu nhỏ của khung
     for (let i = 0; i < MENU_DS.length; i++) {
@@ -5484,7 +5498,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff();
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H);
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống

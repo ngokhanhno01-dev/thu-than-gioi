@@ -61,3 +61,6 @@ Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat
 - Bàn tay (`nhat`, chỉ hiện khi gần vật, phím F) ở chỗ người dùng chấm; trên đầu vật chỉ còn tên + mũi tên (`nhat.js`). Chặt / đào sau này dùng chung nút.
 - Yên ngựa (`cuoi`, phím M, W-236) bên TRÁI Lăn (W-178); thanh dưới né theo nút yên.
 - `pl.thuCuoi` = thú đang trang bị. TẠM gắn `'ngua-thuong'`; làm màn hình trang bị thì đổi thành `null` mặc định.
+
+## 10. Balo (13/12/2026, chờ duyệt)
+`balo.js`: mở bằng icon balo ở thanh dưới / phím I. 20 ô, cùng loại gộp 1 ô; đồ nhặt vào balo (chỉ lưu trong bộ nhớ). Vứt bỏ bấm 2 lần. Sử dụng CHƯA có công dụng. Ảnh `assets/ui/balo-*.png` cắt bằng `tools/cat_balo.py`. Vật chưa có icon hiện tên trong ô.

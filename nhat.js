@@ -1,5 +1,5 @@
 // ===== NHẶT BẰNG TAY (13/12/2026): vật nhỏ sẵn có trên map của 6 vùng. Lại gần -> tên vật + mũi tên trên đầu vật, hiện nút bàn tay cạnh Lăn -> vòng tiến độ đếm giây, vật rung lắc -> biến mất -> mọc lại.
-// CHƯA có item / balo (làm sau): xong chỉ hiện chữ nổi tên vật. Phím F = bấm nút bàn tay. game.js gọi: NHAT.dung / co / batDau / tienDo / capNhat / ve / huy.
+// Nhặt xong thì vào balo (balo.js). Phím F = bấm nút bàn tay. game.js gọi: NHAT.dung / co / batDau / tienDo / capNhat / ve / huy.
 (function () {
   const TAM = 62;        // px thế giới: đứng cách gốc vật bấy nhiêu thì hiện nút
   const MOC_LAI = 90;    // giây: sau khi nhặt bao lâu thì mọc lại
@@ -66,8 +66,9 @@
 
   function batDau() {
     if (lam || !gan || ban()) return;
-    if (veHuyFn) veHuyFn();
     const p = G().pl;
+    if (!BALO.conCho(gan.nhat.k.nhan)) { G().chuNoi(p.x, p.y - 104, 'Balo đầy', '#ffb347', true); return; }
+    if (veHuyFn) veHuyFn();
     lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
@@ -87,7 +88,8 @@
         lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * 0.09;
         if (lam.t >= o.nhat.k.giay) {
           o.nhat.rung = 0; o.nhat.an = true; o.nhat.moc = gio + MOC_LAI; an.push(o); lam = null;
-          G().chuNoi(o.x, o.nhat.y - o.h * 0.6, o.nhat.k.nhan, '#f3e7b0');
+          BALO.them(o.nhat.k.nhan);
+          G().chuNoi(o.x, o.nhat.y - o.h * 0.6, '+1 ' + o.nhat.k.nhan, '#f3e7b0');
           for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, 16, 0.45, i * 18, -6);
         }
       }
