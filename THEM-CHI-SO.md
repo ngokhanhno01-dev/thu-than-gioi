@@ -102,3 +102,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Rune đổi màu theo bậc vũ khí (13/12/2026, người dùng duyệt màu 13 bậc): `game.js` `runeBac` chỉ nhuộm phần khảm cam theo `TIER_COL`. Nút tạm "Đổi vũ khí" đang cho bậc 1 (màu Gỗ). Rune mới (Đao...) vẽ cùng kiểu khảm cam là dùng được.
 - Tên kỹ năng (13/12/2026, người dùng yêu cầu): chữ 8 px viền đậm, nằm HẲN dưới khung nút, không đè. Nút kỹ năng r 19/19/19/22, nút 3 cao thêm 6 px (`skBtns`, `skTenVe`).
 - Rune tự thu cho lọt vòng khung nút (13/12/2026, `runeBac`: điểm xa tâm nhất <= 1,08 nửa cạnh).
+- Nút Lăn dùng icon `assets/ui/nut-icon-lan.png` thay chữ (13/12/2026).
