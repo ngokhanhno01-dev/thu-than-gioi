@@ -5,7 +5,7 @@
   const TILE = 64, COLS = 890, WORLD = TILE * COLS;  // map 540x540 ô (vùng xếp vòng tròn đồng tâm quanh quảng trường, xem THIET_KE_MAP.md mục 4a), mỗi ô 64 px thế giới
   const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
   const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
-  const CORE = 12.5;               // nửa cạnh lõi đá lát quanh bục (ô); phần còn lại của quảng trường là đường lưới + sân trạm (QT_*)
+  const CORE = 6.5;                // nửa cạnh lõi đá lát quanh bục (ô); phần còn lại của quảng trường là đường lưới + sân trạm (QT_*)
   const ZOOM_MIN = 0.55, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
@@ -294,15 +294,18 @@
   // ===== QUY HOẠCH QUẢNG TRƯỜNG (13/12/2026) =====
   // Đường lưới đá lát rộng 3 ô chia quảng trường thành các khung. Mỗi NPC có 1 TRẠM [tên, x, y đáy vật nghề] (ô, so với tâm):
   // vật nghề + nhà ở phía sau, NPC đứng phía trước (y + 2,5) trên sân đá 3 ô nối ra đường phía Nam. Cột trạm: +-8,5 / +-19 / +-30,5; hàng: |y| = 9 / 19 / 29.
-  const QT_H = [-23.7, -13.7, 14.3, 24.3, 34.3], QT_V = [-24.5, -13.75, 13.75, 24.5], QT_RONG = 1.5, QT_BIEN = 36.5;   // đường ngang (y), đường dọc (x), nửa bề rộng, mép
-  const QT_Y_DUONG = [-23.7, -13.7, 0, 14.3, 24.3, 34.3];                                                              // tâm các đường ngang kể cả trục chính (để kéo sân trạm tới đường)
+  // Sơ đồ người dùng vẽ (13/12/2026): đường hồng = đường lớn (trục, rộng 5 ô), đường xanh = đường nhỏ (rộng 3 ô), chấm xanh = NPC (4 cột x 3 hàng phía Bắc).
+  const QT_H = [-24, -13, 12, 22], QT_V = [-20, 20], QT_RONG = 1.5, QT_BIEN = 36.5;   // đường nhỏ ngang (y), dọc (x), nửa bề rộng, mép
+  const QT_Y_DUONG = [-24, -13, 0, 12, 22];                                           // tâm các đường ngang kể cả trục chính (để kéo sân trạm tới đường)
+  const QT_COT = [-29.5, -10.5, 10.5, 29.5];                                          // tâm 4 cột trạm
   const QT_TRAM = [
-    ['Thương nhân', 19, -9], ['Thợ săn', 30.5, -9], ['Ngư phủ', 19, -19], ['Chủ trại thú cưỡi', 30.5, -19], ['Người nuôi thú cưng', 30.5, -29],   // Đông Bắc: chợ
-    ['Thợ rèn', -30.5, -29], ['Thợ khai thác', -19, -29],                                                                                      // Tây Bắc: lò rèn
-    ['Kho', -19, 9], ['Thu thập', -30.5, 9], ['Đầu bếp', -19, 19], ['Dược sư', -30.5, 19], ['Thợ may', -30.5, 29],                             // Tây Nam: dân cư
-    ['Trưởng làng', 19, 9], ['Ly Ly', 30.5, 9]                                                                                                 // Đông Nam: công cộng
+    // hàng 1 (y -29,5)            hàng 2 (y -18,5)                hàng 3 (y -7,5)
+    ['Thợ rèn', QT_COT[0], -29.5], ['Thợ khai thác', QT_COT[1], -29.5], ['Ngư phủ', QT_COT[2], -29.5], ['Người nuôi thú cưng', QT_COT[3], -29.5],
+    ['Đầu bếp', QT_COT[0], -18.5], ['Dược sư', QT_COT[1], -18.5], ['Thương nhân', QT_COT[2], -18.5], ['Chủ trại thú cưỡi', QT_COT[3], -18.5],
+    ['Thợ may', QT_COT[0], -7.5], ['Kho', QT_COT[1], -7.5], ['Thợ săn', QT_COT[2], -7.5], ['Thu thập', QT_COT[3], -7.5],
+    ['Trưởng làng', QT_COT[1], 7.6], ['Ly Ly', QT_COT[2], 7.6]                       // phía Nam trục ngang, cạnh bục xuất hiện
   ];
-  const QT_LUYEN = [-35, -15.5, -22.2, -15.4];                                                                         // sân luyện tập (Tây Bắc): x0, x1, y0, y1
+  const QT_LUYEN = [-36.5, -22, 13.8, 20.2];                                          // sân luyện tập (Tây Nam): x0, x1, y0, y1
   const qtDuong = (u, v) => {
     if (Math.abs(u) > QT_BIEN || Math.abs(v) > QT_BIEN) return false;
     for (const y of QT_H) if (Math.abs(v - y) <= QT_RONG) return true;
@@ -816,12 +819,13 @@
     }
   })();
 
-  // Đường chính: đuốc 2 bên, cứ ~7 ô một cặp, từ quanh bục tới cổng
+  // Đường chính: đuốc 2 bên, xếp đối xứng, né các ngã tư đường nhỏ
   (function roadLamps() {
-    for (let d = 12; d < HALF - 4; d += 7) for (const s of [-1, 1]) {
+    const DY = [-33, -18.5, -7, 7, 17, 30], DX = [-34, -27.5, -15.5, -5.5, 5.5, 15.5, 27.5, 34];
+    for (const s of [-1, 1]) {
       const R = s < 0 ? R1.duoc1 : R1.duoc2;
-      add(R, s * 3.3, -d, 0.32); add(R, s * 3.3, d, 0.32);
-      add(R, -d, s * 3.3, 0.32); add(R, d, s * 3.3, 0.32);
+      for (const y of DY) add(R, s * 3.3, y, 0.32);
+      for (const x of DX) add(R, x, s * 3.3, 0.32);
     }
   })();
 
@@ -831,63 +835,62 @@
   const NOM = [];                                              // hình nộm tập luyện [x px, y px]; thu.js đọc window.QT_NOM để tính sát thương
   (function quyHoach() {
     const n = (r, x, y, sc, f, o) => add(r, x, y, sc, Object.assign(f ? { f: true } : {}, o || {}));
-    for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + 2.5];
-    const nhaTram = (ten, nha, nhaSc, vat, vatSc, x, yp) => {      // trạm có nhà: nhà lùi sau-trái, vật nghề phía trước-phải, NPC đứng giữa phía trước
-      n(nha, x - 1.7, yp - 1.1, nhaSc); n(vat, x + 1.8, yp, vatSc); NPC_POS[ten] = [x + 0.2, yp + 2.6];
+    for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + 2.6];
+    // TRẠM: nhà (nền sau, giữa) + NPC đứng trước nhà + vật nghề 2 bên. props = [khung, dx, dy, tỉ lệ, lật]
+    const tram = (ten, nha, nhaSc, flip, props) => {
+      const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
+      n(nha, x, yp - 1.4, nhaSc, flip);
+      for (const [r, dx, dy, sc, f] of props) n(r, x + dx, yp + dy, sc, f);
     };
+    const R = { nha: R2.nha, leu: R2.leu, hang: R2.hang };
 
-    // --- Quanh bục trung tâm: 4 tô-tem ở góc, đuốc 2 bên cầu thang, ghế
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) n(R2.totem, sx * 11.5, sy * 8.4, 0.72, sx > 0);
-    n(R1.duoc1, -3.9, 8.2, 0.34); n(R1.duoc2, 3.9, 8.2, 0.34); n(R1.duoc1, -3.9, -8.0, 0.34); n(R1.duoc2, 3.9, -8.0, 0.34);
-    n(R1.ghe1, -8.8, 10.8, 0.27); n(R1.ghe2, 8.8, 10.8, 0.27, true); n(R1.ghe2, -8.8, -10.8, 0.27, true); n(R1.ghe1, 8.8, -10.8, 0.27);
-    n(R2.bacDa, -6.6, 12.8, 0.55, false, { nb: true }); n(R2.bacDa, 6.6, 12.8, 0.55, true, { nb: true });
+    // --- Đuốc ở các ngã tư đường nhỏ
+    for (const x of QT_V) for (const y of QT_H) n(x < 0 ? R1.duoc1 : R1.duoc2, x + 2.0, y + 2.0, 0.30);
 
-    // --- Đuốc ở các ngã tư đường lưới
-    for (const x of QT_V) for (const y of QT_H) {
-      const tx = x + 2.0, ty = y + 2.0;
-      if (tx >= QT_LUYEN[0] - 1 && tx <= QT_LUYEN[1] + 1 && ty >= QT_LUYEN[2] - 1 && ty <= QT_LUYEN[3] + 1) continue;
-      n(x < 0 ? R1.duoc1 : R1.duoc2, tx, ty, 0.30);
+    // --- Cổng vòm đá đánh dấu 4 lối đường nhỏ nối ra đường lớn ngang (không chặn đường)
+    for (const x of QT_V) for (const y of [-4.2, 4.2]) n(R2.vomDa2, x, y, 0.62, false, { nb: true });
+
+    // --- Cờ đôi ở 2 bên đường nhỏ dọc, đặt giữa mỗi hàng trạm; bụi cây 2 bên đường nhỏ ngang
+    for (const x of QT_V) for (const y of [-29.5, -18.5, -7.5, 7.6, 17.5, 30]) { n(R2.coCo, x - 2.1, y, 0.5); n(R2.coCo, x + 2.1, y, 0.5, true); }
+    for (const y of [-24, -13]) for (const x of [-25, -15.5, 15.5, 25]) n((x < 0 ? R2.bui1 : R2.bui3), x, y + 2.1, 0.5, x > 0);
+    for (const y of [12, 22]) for (const x of [-15.5, 15.5, 25]) n((x < 0 ? R2.bui3 : R2.bui1), x, y + 2.1, 0.5, x > 0);
+
+    // ================= PHÍA BẮC TÂY: LÒ RÈN / BẾP / THUỐC / MAY / KHO =================
+    tram('Thợ rèn', R.nha, 0.58, true, [[R2.lo1, -4.6, 0.7, 0.5], [R2.ren2, 4.4, 0.9, 0.5], [R15.giaVuKhi, 6.9, 0.0, 0.30], [R15.giaGiap, -6.9, 0.0, 0.29]]);   // lò nung (có lửa + khói) + đe + kệ vũ khí / giáp
+    tram('Thợ khai thác', R.hang, 0.56, false, [[R14.mo, 4.5, 0.8, 0.46], [R2.daDong, -4.3, 0.8, 0.5, true], [R2.chong, -6.6, 0.3, 0.45]]);
+    tram('Đầu bếp', R.hang, 0.58, true, [[R14.bep, 4.4, 0.8, 0.5], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.4, 0.6, 0.5, true]]);                              // bếp lửa dưới vạc
+    tram('Dược sư', R.leu, 0.62, false, [[R14.thuoc, 4.5, 0.8, 0.48], [R15.quayThuoc, -4.6, 0.6, 0.30], [R2.binh, -6.7, 0.7, 0.5]]);
+    tram('Thợ may', R.nha, 0.52, true, [[R14.det, 4.5, 0.8, 0.48], [R2.coCo, -4.4, 0.7, 0.55], [R2.hop2, -6.2, 0.7, 0.5]]);
+    tram('Kho', R.nha, 0.50, false, [[R14.kho, 4.5, 0.8, 0.5], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.3, 0.7, 0.5]]);
+
+    // ================= PHÍA BẮC ĐÔNG: KHU CHỢ =================
+    tram('Ngư phủ', R.leu, 0.58, true, [[R14.ca, 4.5, 0.8, 0.54], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.binh, -6.3, 0.7, 0.5, true]]);
+    tram('Người nuôi thú cưng', R.hang, 0.52, false, [[R3.chuong, -4.8, 0.6, 0.8], [R3.rom1, -7.0, 0.5, 0.4]]);                                                // 3 ổ trứng đặt bên phải NPC (O_TRUNG)
+    tram('Thương nhân', R.nha, 0.55, false, [[R1.quan, 4.6, 0.9, 0.40], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.3, 0.7, 0.5, true]]);
+    tram('Chủ trại thú cưỡi', R.leu, 0.60, true, [[R14.trai, 4.6, 0.8, 0.46], [R3.rom1, -4.4, 0.6, 0.45], [R2.coCo, -6.6, 0.6, 0.5]]);
+    tram('Thợ săn', R.leu, 0.62, false, [[R14.san, 4.5, 0.8, 0.54], [R15.giaCung, -4.4, 0.6, 0.30], [R15.bia3, -6.8, 0.6, 0.34]]);
+    tram('Thu thập', R.hang, 0.52, true, [[R14.hai, 4.5, 0.8, 0.54], [R2.co, -4.3, 0.8, 0.5], [R2.binh, -6.0, 0.7, 0.5]]);
+
+    // ================= PHÍA NAM, CẠNH BỤC: TRƯỞNG LÀNG (nhà to nhất) + LY LY =================
+    tram('Trưởng làng', R.nha, 0.86, false, [[R1.bang, 5.6, 1.0, 0.38], [R15.chauLua, -5.6, 0.9, 0.30], [R2.coCo, -7.2, 0.8, 0.55]]);
+    tram('Ly Ly', R.leu, 0.66, true, [[R2.gieng, 4.8, 1.0, 0.8], [R15.chauLua, -4.6, 0.9, 0.30], [R2.bia, -6.8, 0.8, 0.7]]);
+    // 2 góc Nam (cạnh trục): vườn nhỏ chờ làm sau
+    for (const sx of [-1, 1]) { n(R2.totem, sx * 29.5, 6.8, 0.72, sx > 0); n(R2.bui1, sx * 26.5, 7.6, 0.6, sx > 0); n(R2.bui3, sx * 32.5, 7.8, 0.6, sx < 0); n(R2.da1, sx * 29.5, 9.4, 0.55); }
+
+    // ================= KHU LUYỆN TẬP (Tây Nam, y 13,8 -> 20,2) =================
+    n(R15.giaVuKhi, -35.2, 16.2, 0.34); n(R15.giaGiap, -32.2, 16.2, 0.33); n(R15.giaKhien, -29.2, 16.2, 0.34); n(R15.bia3, -26.2, 16.2, 0.40); n(R15.giaCung, -23.4, 16.2, 0.34);
+    n(R15.coSung, -36.2, 18.6, 0.28); n(R15.coSung, -22.4, 18.6, 0.28, true);
+    for (const x of [-34.5, -31.5, -28.5, -25.5, -22.8]) { n(R16.nom, x, 18.4, 0.115); NOM.push([mid + x * TILE, mid + 18.4 * TILE - 14]); }
+    for (let i = 0, x = -36.0; x <= -22.4; i++, x += 1.75) { if (x > -30.2 && x < -26.8) continue; n(i % 2 ? R2.rao2 : R2.rao1, x, QT_LUYEN[3] + 0.1, 0.58, i % 3 === 0); }   // hàng rào, chừa cửa ở giữa
+
+    // ================= KHU NGHỈ GIỮA (2 đống lửa chung + ghế) và KHU GIẢI TRÍ (chừa trống phía Nam) =================
+    for (const sx of [-1, 1]) {
+      const x = sx * 10.5, y = 17.5;
+      add(R1.lua, x, y - 0.4, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, x, y, 0.95, { sh: 0 });
+      n(R1.ghe2, x - 3.6, y, 0.25, true); n(R1.ghe1, x + 3.6, y, 0.25);
     }
-
-    // --- ĐÔNG BẮC: KHU CHỢ (Thương nhân, Thợ săn, Ngư phủ, Chủ trại thú cưỡi, Người nuôi thú cưng)
-    n(R1.quan, 19, -9, 0.50); n(R2.thungBinh, 15.9, -8.5, 0.5); n(R2.hop1, 22.4, -8.6, 0.5, true);
-    n(R14.san, 30.5, -9, 0.56);
-    n(R14.ca, 19, -19, 0.56);
-    n(R14.trai, 30.5, -19, 0.48);
-    n(R3.chuong, 30.3, -29.6, 0.95); n(R3.rom1, 34.0, -29.0, 0.5); NPC_POS['Người nuôi thú cưng'] = [29.6, -26.5];
-    n(R15.bangTin, 19, -29, 0.40);                                              // bảng tin chợ
-    n(R15.chauLua, 8.5, -19, 0.30); n(R15.coSung, 8.5, -29, 0.30);
-
-    // --- TÂY BẮC: LÒ RÈN (Thợ rèn có nhà rèn phía sau, lò nung + đe phía trước; Thợ khai thác có xe quặng) + KHU LUYỆN TẬP
-    n(R2.ren1, -32.1, -30.2, 0.62, true); n(R2.lo1, -34.2, -28.2, 0.50); n(R2.ren2, -26.9, -28.6, 0.50);
-    n(R14.mo, -19, -29, 0.56); n(R2.daDong, -15.6, -28.4, 0.50, true);
-    n(R15.chauLua, -8.5, -29, 0.30); n(R15.coSung, -8.5, -19, 0.30);
-    n(R15.chauLua, -19, -9, 0.30); n(R1.ghe2, -21.6, -8.6, 0.26, true); n(R1.ghe1, -16.4, -8.6, 0.26);      // chỗ nghỉ sau khu luyện tập
-    n(R2.totem, -30.5, -9, 0.70); n(R2.da1, -33.3, -8.4, 0.60); n(R2.co, -28.0, -8.2, 0.50);
-    // khu luyện tập: giá vũ khí / giáp / khiên / bia dọc phía sau, 5 hình nộm hàng giữa, hàng rào có cửa ở phía đường
-    n(R15.giaVuKhi, -33.6, -21.2, 0.38); n(R15.giaGiap, -30.4, -21.2, 0.36); n(R15.giaKhien, -27.2, -21.2, 0.38);
-    n(R15.bia3, -23.2, -21.2, 0.44); n(R15.giaCung, -19.6, -21.2, 0.40); n(R15.quayThuoc, -17.0, -21.2, 0.36);
-    n(R15.coSung, -35.0, -16.2, 0.30); n(R15.coSung, -15.9, -16.2, 0.30);
-    for (let i = 0, x = -34.4; x <= -15.8; i++, x += 1.75) { if (x > -27.8 && x < -23.2) continue; n(i % 2 ? R2.rao2 : R2.rao1, x, QT_LUYEN[3] + 0.1, 0.58, i % 3 === 0); }
-    for (const x of [-32, -29, -26, -23, -20]) { n(R16.nom, x, -18.0, 0.115); NOM.push([mid + x * TILE, mid - 18.0 * TILE - 14]); }
-
-    // --- TÂY NAM: DÂN CƯ (Kho, Thu thập, Đầu bếp, Dược sư, Thợ may)
-    n(R14.kho, -19, 9, 0.56);
-    n(R14.hai, -30.5, 9, 0.56);
-    nhaTram('Đầu bếp', R2.hang, 0.55, R14.bep, 0.50, -19, 19);
-    nhaTram('Dược sư', R2.leu, 0.62, R14.thuoc, 0.50, -30.5, 19);
-    nhaTram('Thợ may', R2.nha, 0.62, R14.det, 0.50, -30.5, 29);
-    add(R1.lua, -19, 30.2, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, -19, 30.6, 0.95, { sh: 0 }); n(R1.ghe2, -22.4, 30.2, 0.25); n(R1.ghe1, -15.6, 30.2, 0.25, true);   // đống lửa chung + ghế
-    n(R15.chauLua, -8.5, 19, 0.30); n(R2.leu, -8.5, 29, 0.6, true);
-
-    // --- ĐÔNG NAM: CÔNG CỘNG (Trưởng làng trước bảng tin, Ly Ly cạnh giếng) + chỗ để làm khu giải trí
-    n(R1.bang, 19, 9, 0.38); n(R2.coCo, 15.8, 8.6, 0.55);
-    n(R2.gieng, 30.5, 9, 0.8);
-    n(R2.bia, 19, 19, 0.90); n(R2.vongDa, 19, 19.6, 0.80, false, { sh: 0 });
-    n(R2.totem, 30.5, 19, 0.78, true); n(R2.coCo, 27.6, 19, 0.55); n(R2.coCo, 33.6, 19, 0.55, true);
-    add(R1.lua, 19, 30.2, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, 19, 30.6, 0.95, { sh: 0 }); n(R1.ghe2, 15.6, 30.2, 0.25); n(R1.ghe1, 22.4, 30.2, 0.25, true);
-    n(R15.daSo, 30.5, 29, 0.40); n(R15.coSung, 27.6, 29, 0.30); n(R15.coSung, 33.6, 29, 0.30);
-    n(R15.chauLua, 8.5, 19, 0.30); n(R15.coSung, 8.5, 29, 0.30);
+    n(R15.daSo, 29.5, 17.5, 0.40); n(R2.coCo, 26.5, 18.0, 0.55); n(R2.coCo, 32.5, 18.0, 0.55, true);
+    for (const sx of [-1, 1]) { n(R2.totem, sx * 29.5, 33.5, 0.78, sx > 0); n(R2.coCo, sx * 10.5, 33.0, 0.55); n(R2.coCo, sx * 15.0, 33.0, 0.55, true); }
     window.QT_NOM = NOM.map(([x, y]) => ({ x, y }));
   })();
 

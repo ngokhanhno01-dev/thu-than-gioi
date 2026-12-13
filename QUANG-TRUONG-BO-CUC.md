@@ -1,29 +1,26 @@
-# BỐ CỤC QUẢNG TRƯỜNG (13/12/2026, chờ người dùng duyệt trong game)
+# BỐ CỤC QUẢNG TRƯỜNG v2 (13/12/2026) — làm theo sơ đồ người dùng vẽ
 
-Đã xoá hết vật cũ trong tường (chợ / lò rèn / dân cư / công cộng + vật rải ngẫu nhiên) và xếp lại theo đường lưới + trạm NPC. Test headless (Chromium + Playwright): 0 lỗi, cả 14 NPC đều đi tới được (BFS trên `GAME.blocked`).
+## Sơ đồ -> game
+- Đường hồng = ĐƯỜNG LỚN: trục Bắc-Nam (x=0) và Đông-Tây (y=0), rộng 5 ô, bục xuất hiện ở giao điểm.
+- Đường xanh = ĐƯỜNG NHỎ rộng 3 ô: dọc x = -20, +20; ngang y = -24, -13 (Bắc) và y = 12, 22 (Nam). Hằng số `QT_V`, `QT_H` trong `game.js`.
+- Chấm xanh lam = NPC: lưới 4 cột (x = -29,5 / -10,5 / 10,5 / 29,5) x 3 hàng (y = -29,5 / -18,5 / -7,5) phía Bắc trục ngang = 12 trạm. Bảng `QT_TRAM`.
+- 2 trạm còn lại (Trưởng làng, Ly Ly) ở phía Nam trục ngang, ngay cạnh bục.
 
-## Đường lưới (đá lát, rộng 3 ô) — `game.js` `QT_H`, `QT_V`, `qtDuong`, `qtSan`
-- Ngang (y): -23,7 | -13,7 | trục chính | 14,3 | 24,3 | 34,3. Dọc (x): -24,5 | -13,75 | trục chính | 13,75 | 24,5.
-- Mỗi trạm có sân đá 3 ô nối từ chỗ NPC ra đường phía Nam. Lõi đá quanh bục co từ 19 xuống 12,5 ô (`CORE`). Bỏ `YARDS` (sân đá ngẫu nhiên).
-- Vật luôn ở PHÍA BẮC NPC (góc nhìn 3/4), nên mỗi hàng trạm quay mặt ra đường ở phía Nam.
-
-## Trạm NPC — bảng `QT_TRAM` [tên, x, y đáy vật nghề]
-| Khu | NPC (vật đi kèm) |
+## Mỗi trạm
+Nhà ở phía sau (chọn trong vat-2.png: nhà tranh to `nha`, lều `leu`, nhà hang đá `hang`), NPC đứng trước nhà, vật nghề đặt 2 bên NPC. Hàm `tram()` trong `quyHoach()`.
+| Khu | NPC: nhà + vật đi kèm |
 |---|---|
-| Đông Bắc (chợ) | Thương nhân (quầy sạp), Thợ săn (giá da + cung + bia), Ngư phủ (giá phơi cá + lưới), Chủ trại thú cưỡi (yên + rơm + cờ ngựa), Người nuôi thú cưng (chuồng + rơm + 3 ổ trứng) |
-| Tây Bắc (lò rèn) | Thợ rèn (nhà rèn phía sau, lò nung + đe phía trước), Thợ khai thác (xe quặng + cuốc) |
-| Tây Bắc (dưới) | KHU LUYỆN TẬP: giá vũ khí / giáp / khiên / bia / cung / thuốc, 5 hình nộm, hàng rào có cửa |
-| Tây Nam (dân cư) | Kho (rương), Thu thập (giỏ), Đầu bếp (nhà + vạc có lửa), Dược sư (nhà + bàn thuốc), Thợ may (nhà + khung dệt); đống lửa chung + ghế |
-| Đông Nam (công cộng) | Trưởng làng (bảng tin), Ly Ly (giếng); đài tưởng niệm, đống lửa + ghế, bia đá (chỗ để làm khu giải trí sau) |
+| Tây Bắc | Thợ rèn: nhà tranh + lò nung (có lửa, khói) + đe + kệ vũ khí + kệ giáp. Thợ khai thác: hang + xe quặng. Đầu bếp: hang + bếp vạc lửa. Dược sư: lều + bàn thuốc. Thợ may: nhà + khung dệt. Kho: nhà + rương |
+| Đông Bắc (chợ) | Ngư phủ: lều + giá phơi cá. Người nuôi thú cưng: hang + chuồng + rơm + 3 ổ trứng. Thương nhân: nhà + quầy sạp. Chủ trại thú cưỡi: lều + yên ngựa. Thợ săn: lều + giá da + kệ cung + bia. Thu thập: hang + giỏ |
+| Nam, cạnh bục | Trưởng làng: NHÀ TO NHẤT (cột 1 hàng 1 của vat-2) + bảng tin. Ly Ly: lều + giếng |
 
-Ảnh mới: `assets/map/quang-truong/vat-npc.png` (R14, 9 vật nghề), `luyen-tap.png` (R15), `hinh-nom.png` (R16), icon `assets/ui/nut-icon-tuongtac.png`. Khung cắt đo bằng tách vùng liền nhau. Ảnh nền hồng, game tách lúc nạp (`keyOut`).
-Toạ độ NPC lấy từ trạm (`NPC_POS`); ổ trứng đặt cạnh NPC nuôi thú cưng. Hàm xếp vật: `quyHoach()` trong `game.js`.
+## Khu luyện tập (Tây Nam, y 13,8 -> 20,2)
+Kệ vũ khí / giáp / khiên / bia / cung phía sau, 5 hình nộm hàng giữa, hàng rào có cửa ra đường phía Nam.
 
-## Hình nộm test sát thương
-`window.QT_NOM` (game.js) -> `thu.js` `nomTrung` / `nomDs`: đòn thường và kỹ năng trúng thì hiện số (trắng, chí mạng vàng có "!"), thủ 0, không chết, không phản đòn. Chưa có hiệu ứng rung / bảng DPS.
+## Trang trí đường
+- Đường lớn: đuốc đối xứng 2 bên, né các ngã tư.
+- Đường nhỏ: đuốc ở mọi ngã tư, cờ đôi 2 bên đường dọc ở giữa mỗi hàng trạm, bụi cây hai bên đường ngang, cổng vòm đá ở 4 lối đường nhỏ nối ra đường lớn ngang.
+- Giữa: 2 đống lửa chung + ghế (y=17,5). Phía Nam (y > 23) chừa trống làm khu giải trí, mới đặt 2 tô-tem + cờ.
 
-## Nút tương tác (icon tin nhắn)
-Lại gần NPC bất kỳ (`NPC_TAM` = 100 px): nút bàn tay đổi thành icon tin nhắn, nhãn "Nói chuyện" (NPC Kho: "Kho"). Đè lên nút Nhặt: gần NPC thì chỉ tương tác, không nhặt. Phím F tương tác theo cùng luật. Kho mở Kho; NPC khác tạm hiện "Tên: Chào bạn!" (hội thoại / nhiệm vụ làm sau). Cưỡi thú vẫn tương tác + nhặt được (`nhat.js` `ban()` bỏ `p.mount`; nút không còn mờ khi cưỡi). Code: `ganNpcO`, `tuongTac` trong `game.js`.
-
-## Việc kế
-Khu giải trí (xích đu, bàn cờ, ghế dài, đài nước) cho Đông Nam; hội thoại NPC; chưa chơi thử bằng tay trên điện thoại.
+## Chưa làm
+Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. Mình chưa chơi thử bằng tay; cần xem trong game xem có vật nào đè nhau.
