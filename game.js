@@ -807,7 +807,7 @@
     add(R1.lua, 17.5, -21.4, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, 17.5, -21, 0.95, { sh: 0 });
     add(R1.ghe1, 13.2, -21.6, 0.25); add(R1.ghe2, 21.8, -20.6, 0.25, { f: true });
     add(R2.xeCo, 20.5, -14.3, 0.55); add(R2.xeGo, 26.3, -14.6, 0.55, { f: true });
-    add(R1.quan, 14.2, -15.4, 0.42, { f: true }); add(R1.quan, 32.8, -15, 0.42);
+    add(R1.quan, 14.2, -13.6, 0.42, { f: true }); add(R1.quan, 32.8, -15, 0.42);
     add(R1.bang, 23.4, -10.0, 0.33); add(R2.vomDa, 15.8, -10.4, 0.8);
     add(R2.coCo, 9.8, -13.2, 0.6); add(R2.coCo, 35.2, -17.5, 0.6, { f: true }); add(R2.bien, 9.9, -29, 0.55);
     add(R2.co, 34.2, -33.4, 0.62); add(R2.co, 9.4, -34.2, 0.58, { f: true }); add(R2.co, 35.4, -29.2, 0.5, { f: true });
@@ -893,6 +893,12 @@
   for (const n of NPCS) {
     place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]);   // giữ chỗ, vật nhỏ không rải đè
     BLOCK.push([mid + n.tx * TILE, mid + n.ty * TILE - 14, 26]);
+  }
+  // 3 ổ trứng trước Người nuôi thú cưng (npc/o-trung.png) [ô x, ô y của đáy ổ]
+  const O_TRUNG = [[12.0, -17.9], [14.0, -17.6], [16.0, -17.9]];
+  for (const [tx, ty] of O_TRUNG) {
+    place.push([mid + tx * TILE, mid + ty * TILE - 30, 56]);
+    BLOCK.push([mid + tx * TILE, mid + ty * TILE - 30, 34]);
   }
   const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
 
@@ -5497,7 +5503,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
@@ -5505,7 +5511,7 @@
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
                loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
@@ -5588,6 +5594,7 @@
         const o = { img: n.nghe ? ngheImg : npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
+      for (const [tx, ty] of O_TRUNG) objs.push({ img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();

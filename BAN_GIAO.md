@@ -291,6 +291,7 @@ Người dùng gửi bộ phận tách sẵn trên nền xanh #00FF00 (Đầu na
 
 ## NPC (bước 3, xong 05/12/2026)
 - **13/12/2026, thêm 10 NPC nghề/thú (chờ duyệt):** ảnh gốc nền xanh gộp bằng `tools/tao_npc_nghe.py` thành `assets/npc/nghe.png`; khai báo cuối mảng `NPCS` (`nghe: true`, sc 0.48). Thợ rèn mới thay Thợ rèn cũ. Chưa có chức năng khi bấm.
+- 3 ổ trứng (`assets/npc/o-trung.png`, mảng `O_TRUNG`) trước Người nuôi thú cưng; dời quầy chợ (14.2,-15.4) xuống -13.6 để không che ổ.
 - Ảnh `assets/npc/dan-lang.png` (1024x1536), lấy cột trái, mỗi người 1 khung. Khai báo ở mảng `NPCS` trong `game.js` (mục "NPC đứng yên"): tên, vai trò, khung cắt, toạ độ ô (chân), tỉ lệ `sc = 0.36`, vị trí bụng `belly`, pha thở `ph`, màu dấu "!".
 - **Đứng đúng chỗ, hợp vật:**
   - Trưởng làng (ô 11.8, 22.6): đứng trước **bảng tin** khu công cộng. Dấu "!" vàng + nhãn "Nhiệm vụ chính".
