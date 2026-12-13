@@ -5667,7 +5667,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { gio, hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

@@ -732,6 +732,7 @@
       mo: 1, vetD: 0, ngx: 0, ngy: 0, pb: 0, ci: 0, cur: null, z0: null, nChuoi: 1, xaT: 0, hat: L.hat ? Array.from({ length: L.hat }, () => ({ t: -1, kieu: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, s: 5, life: 1 })) : null, hatN: 0, laT: 0, kx: 0, ky: 0,   // B0+ nâng cấp 11/12/2026: ci/cur/z0/nChuoi = đòn CHUỖI nhiều nhịp; xaT = giờ chờ xả bông (Cừu); hat = hạt lá/bông bay; kx,ky = chỗ bắt đầu pha kết (nảy lùi)
       dong: null, pha: null, vfxDap: null, ox: 0, oy: 0, ang: 0, dlen: 0, lx: 0, ly: 0, daTrung: false, landed: false, tl: -1, zH: 0, sx: 1, sy: 1 };   // B0.4c: dong/pha của đòn đang dùng; ox,oy = chỗ bắt đầu ra đòn; ang,dlen = hướng + độ dài lao; lx,ly = điểm đáp; tl = giờ từ lúc đáp (-1 = không); zH = độ cao khi nhảy; sx,sy = co giãn   // B0.4b: gian = đang đuổi người; boCuoc = đang về nhà sau khi bỏ cuộc; tre = trễ trước khi đuổi; dau = giờ hiện "!"
     ganChiSo(b);
+    b.nd = rnd(0, NGU_DAN_S); b.ngu = false; b.nguA = 0; b.thucT = 0; b.lenT = -1;
     b.fve = () => ve(b); b.fz = () => veVung(b);     // tạo 1 lần để mỗi khung không phải tạo hàm mới
     b.cm = null; b.cmOn = false; b.cmA = 0;      // chảy máu (Rìu): mảng tầng tạo lười lúc trúng lần đầu
     b.cayT = 0; b.cayX = 0; b.cayY = 0; b.cv = { z: 0, f: () => veCay(b) };   // cây con (kn.cayCon)
@@ -780,9 +781,35 @@
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
     xoaCay(b);
     b.x = b.hx = b.x0; b.y = b.hy = b.y0; ganChiSo(b); b.st = 'dung'; b.w = rnd(NGHI_S[0], NGHI_S[1]); b.fr = 0; b.q = 0;
-    b.al = 0; b.fl = 0; b.cdD = rnd(0.8, 1.6); b.cdK = rnd(1.5, 3.5); b.stk = 0;
+    b.al = 0; b.fl = 0; b.cdD = rnd(0.8, 1.6); b.cdK = rnd(1.5, 3.5); b.stk = 0; b.ngu = false; b.nguA = 0; b.thucT = 0; b.hpT = 0;
     luoiDat(b);
     if (g.puff) g.puff(b.x, b.y, L.cao * 0.45, 0.4, 0, -8);
+  }
+
+  // ---- NGÀY ĐÊM BƯỚC 3b (THIET_KE_NGAY_DEM.md mục 3): mọi thú thường NGỦ trong đêm sâu, chỉ thức khi bị đánh. Boss không ngủ. ----
+  const NGU_DAN_S = 20;            // vào / hết đêm sâu: cả bầy ngủ dần / thức dần trong bấy nhiêu giây (mỗi con lệch 1 nhịp ngẫu nhiên b.nd)
+  const NGU_LAI_S = 10;            // bị đánh thức, hết giao tranh bấy nhiêu giây thì ngủ lại (nếu còn đêm sâu)
+  const THUC_DAN_O = 12;           // đánh 1 con đang ngủ: cả đàn trong bán kính này (ô) thức theo
+  const MAT_NGUOI_O = 25;          // đêm sâu: người cách con thú quá bấy nhiêu ô thì nó bỏ cuộc
+  const LEN_THEM = 0.3;            // đánh lén: đòn đầu lên thú đang ngủ +30%
+  function gioNgu(b, L, G0) {      // con này có đang trong giờ ngủ không (tính theo đồng hồ chung, đúng cả với thú ngoài màn hình vừa được cập nhật lại)
+    if (!G0 || L.boss) return false;
+    const qua = (G0.phut - G0.p.a) * 60;
+    return G0.doan === 'dem-sau' ? qua >= b.nd : G0.doan === 'dem-muon' && qua < b.nd;
+  }
+  function capNhatNgu(b, L, dt, G0) {
+    if (!gioNgu(b, L, G0)) { b.ngu = false; b.thucT = 0; }
+    else if (b.gian || b.boCuoc || b.st === 'bao' || b.st === 'ra' || b.st === 'ket' || b.st === 'duoi' || b.hpT > 0 || b.xaT > 0 || b.cmOn || b.cayT > 0 || b.bbN > 0) { b.ngu = false; b.thucT = NGU_LAI_S; }   // đang giao tranh: thức
+    else if (b.thucT > 0) b.thucT -= dt;
+    else if (!b.ngu && b.st !== 've' && !(b.kbT > 0) && !(b.dayT > 0)) { b.ngu = true; b.st = 'dung'; b.fr = 0; b.dau = 0; }
+    b.nguA = Math.max(0, Math.min(1, b.nguA + (b.ngu ? dt : -dt * 3)));         // nằm xuống 1 s, bật dậy 0,33 s (chỉ hình)
+  }
+  function danhThuc(b) {           // đánh trúng con đang ngủ: nó + cả đàn trong bán kính THUC_DAN_O ô thức, đánh trả
+    const R = THUC_DAN_O * G().TILE;
+    const thuc1 = o => { o.ngu = false; o.thucT = NGU_LAI_S; o.lenT = tNow; };   // lenT: các con cùng trúng 1 đòn đánh lan đều được tính đánh lén
+    thuc1(b);
+    if (!b.dan) return;
+    for (const o of beasts) if (o !== b && o.dan === b.dan && o.ngu && songDuoc(o) && Math.hypot(o.x - b.x, o.y - b.y) <= R) { thuc1(o); noiGian(o, 0); }
   }
 
   // ---- B0.4b: ĐUỔI THEO + KÉO ĐÀN ----
@@ -853,10 +880,13 @@
       if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; nt1 = ['Liên Trảm', '#ff9a4a']; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
       else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) { dame *= 1 + nt.them; nt1 = ['Kết Liễu', '#ff7ad0']; }   // Thương - Kết Liễu
     }
-    const dm = satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
+    const len = b.ngu || b.lenT === tNow;                             // đánh lén thú đang ngủ
+    const dm = Math.round(satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)) * (len ? 1 + LEN_THEM : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
-    if (nt1) baoNt(b, nt1[0], nt1[1]);
+    if (len) baoNt(b, 'Đánh lén', '#c9b8ff');
+    else if (nt1) baoNt(b, nt1[0], nt1[1]);
+    if (b.ngu) danhThuc(b);
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
     b.hp = Math.max(0, b.hp - dm);
     if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); return; }
@@ -1858,6 +1888,7 @@
     capNhatMt(dt, g);
     capNhatFx(dt); capNhatDat(dt, G());
     capNhatBoss(g);
+    const G0 = g.gio ? g.gio() : null, sau = !!(G0 && G0.sau), anToan = sau && !!(g.anToan && g.anToan());   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
     for (let i = 0; i < thuc.length; i++) {
@@ -1887,11 +1918,13 @@
         else b.xaT = 0;
       }
       if (b.tl >= 0) { b.tl += dt; if (b.tl > VFX_DAP_S) b.tl = -1; }
+      capNhatNgu(b, L, dt, G0); if (b.ngu) continue;                                   // đang ngủ: không nhìn, không đuổi, không đi
       if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') { capNhatDon(b, L, dt, g); continue; }       // đang chuẩn / ra đòn / kết: không đi lại tự do (đòn tự điều khiển chuyển động)
       const dp = Math.hypot(g.pl.x - b.x, g.pl.y - b.y), dn = Math.hypot(b.hx - b.x, b.hy - b.y);
       // 1) chọn trạng thái
       if (b.gian && (!trongDan(b, g) || (b.dan && Math.hypot(b.x - b.dan.cx, b.y - b.dan.cy) > b.dan.r - 12))) thoiGian(b);   // người rời phạm vi đàn (hoặc chết) / thú đuổi tới RANH vòng nhà: thôi đuổi, về trung tâm
-      else if (!b.gian && !b.boCuoc && L.tinh === 'du' && dp < NHIN_VAO) noiGian(b, 0);   // thú dữ thấy người là đuổi
+      else if (b.gian && sau && !L.boss && (dp > MAT_NGUOI_O * g.TILE || (anToan && !(b.hpT > 0)))) thoiGian(b);   // đêm sâu: mất người chơi (quá xa / vào chỗ sáng) thì về tâm đàn rồi ngủ lại
+      else if (!b.gian && !b.boCuoc && L.tinh === 'du' && dp < NHIN_VAO && !(anToan && !L.boss)) noiGian(b, 0);   // thú dữ thấy người là đuổi
       if (b.gian || b.boCuoc) { /* đang đuổi / đang về: không xét nhìn, lang thang */ }
       else if (b.st === 'nhin') { if (dp > NHIN_RA) { b.st = 'dung'; b.w = rnd(0.3, 1.2); } }
       else if (dp < NHIN_VAO) { b.st = 'nhin'; }                                       // người lại gần: dừng mọi việc, quay mặt
@@ -1957,7 +1990,7 @@
       const row = (b.kind === 'kn' ? rows.kynang : b.kind === 'danh2' ? rows.danhnang : rows.danh) || r;
       return row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))] || row[0];
     }
-    if (LOAI[b.id].bay) return r[Math.floor(tNow * 10) % r.length];
+    if (LOAI[b.id].bay && !(b.nguA > 0.5)) return r[Math.floor(tNow * 10) % r.length];
     if (b.fr === 0 && rows.danh && rows.danh[0]) return rows.danh[0];
     const i = Math.floor(b.fr) % r.length;
     return r[i] || r.find(f => f) || null;
@@ -1968,7 +2001,7 @@
     ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * b.al + ')';
     const hh = b.zH > 0 ? Math.min(1, b.zH / (L.cao * NHAY_CAO)) : 0;          // nhảy: bóng nhỏ + nhạt dần theo độ cao
     const rx = L.cao * BONG_RONG * L.bong * (1 - 0.35 * hh);
-    const cao = L.bay ? L.bay + Math.sin(tNow * 5 + b.x0) * 4 : 0;          // thú bay: thân cách mặt đất, bóng ở lại
+    const cao = L.bay ? (L.bay + Math.sin(tNow * 5 + b.x0) * 4) * (1 - b.nguA) : 0;          // thú bay: thân cách mặt đất, bóng ở lại (ngủ thì đậu xuống)
     if (hh > 0) ctx.fillStyle = 'rgba(25,22,12,' + (BONG_ALPHA * b.al * (1 - 0.4 * hh)) + ')';
     ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     if (!s || s.st !== 2) return;     // ảnh chưa nạp xong: tạm chỉ có bóng
@@ -1985,7 +2018,8 @@
     const phong = b.xaT > 0 && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'ket' ? 1.09 + 0.02 * Math.sin(tNow * 6) : 1;   // Cừu đang buff: lông phồng lên
     ctx.save(); ctx.translate(b.x, b.y - b.zH - cao);             // zH: độ cao khi nhảy (bóng ở lại mặt đất)
     if (b.al * b.mo < 1) ctx.globalAlpha = b.al * b.mo;                          // B0.6: chết mờ dần / hồi sinh hiện dần
-    ctx.scale((b.face < 0 ? -b.sx : b.sx) * phong, b.sy * phong);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
+    const nx = 1 + 0.04 * b.nguA, ny = 1 - b.nguA * (0.12 - 0.025 * Math.sin(tNow * 1.8 + b.x0));   // ngủ: cúi thấp + thở chậm
+    ctx.scale((b.face < 0 ? -b.sx : b.sx) * phong * nx, b.sy * phong * ny);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
     ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
     if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = b.al * Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
@@ -2031,7 +2065,7 @@
       }
     }
     if (b.dau > 0) veDau(b, ctx, L);
-    if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
+    if (b.st !== 'chet') { veTen(b, ctx, L); if (chienDau(b)) veMau(b, ctx, L); if (b.nguA > 0) veZzz(b, ctx, L); }   // tên luôn hiện; thanh máu (trên tên) chỉ hiện khi chiến đấu
     if (b.st === 'ra' && b.kind === 'kn' && s.meta.rows.vfx && vfxCuoi && b.z.h === 'dai') {   // VFX ở đầu xa của dải (điểm bong bóng rơi/nổ), không lật theo hướng thú
       const row = s.meta.rows.vfx, v = row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))];
       if (v) {
@@ -2061,7 +2095,18 @@
   const TEN_MAU = { hien: '#bff5b0', du: '#ffc2b0' };   // thú hiền xanh nhạt, thú dữ đỏ nhạt
   function cuTen(b, L) {            // cỡ chữ (thế giới) + y đường nền của tên: ngay trên đầu thú
     const z = (G().cam && G().cam.zoom) || 1, fs = TEN_PX / z;
-    return { fs, y: b.y - b.zH - (L.bay || 0) - L.cao - 4 / z };
+    return { fs, y: b.y - b.zH - (L.bay || 0) * (1 - b.nguA) - L.cao - 4 / z };
+  }
+  let zAnh = null;                  // chữ 'z' vẽ sẵn 1 lần (như tên, khỏi strokeText mỗi khung)
+  function veZzz(b, ctx, L) {      // 3 chữ z nhỏ bay lên chéo từ trên tên, to dần rồi mờ
+    if (!zAnh) { zAnh = document.createElement('canvas'); zAnh.width = zAnh.height = 40; const c2 = zAnh.getContext('2d'); c2.font = 'bold 30px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.lineJoin = 'round'; c2.lineWidth = 6; c2.strokeStyle = 'rgba(20,16,50,0.85)'; c2.fillStyle = '#d9e2ff'; c2.strokeText('z', 20, 20); c2.fillText('z', 20, 20); }
+    const c = cuTen(b, L), z = (G().cam && G().cam.zoom) || 1, ga = ctx.globalAlpha;
+    for (let i = 0; i < 3; i++) {
+      const p = (tNow * 0.4 + i / 3 + b.nd) % 1, s = (10 + 9 * p) * 1.3 / z;
+      ctx.globalAlpha = ga * b.al * b.nguA * Math.min(1, p * 4) * (1 - p * p);
+      ctx.drawImage(zAnh, b.x + (6 + 20 * p) / z - s / 2, c.y - c.fs - (4 + 28 * p) / z - s / 2, s, s);
+    }
+    ctx.globalAlpha = ga;
   }
   function chienDau(b) {            // đang chiến đấu: vừa bị đánh, đang đuổi, hoặc đang báo hiệu / ra đòn / hồi đòn. Đang bỏ cuộc chạy về thì không tính
     if (b.hpT > 0) return true;
