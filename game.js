@@ -3956,23 +3956,33 @@
     [[-82, 24, 19], [-76, -24, 19], [-46, -72, 19], [4, -82, 22]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
+  // NHẮM LẠI KỸ NĂNG (13/12/2026): kỹ năng tung KHÔNG kéo (tự nhắm) thì mỗi khung bám mục tiêu đang khóa (hướng S.ax / S.ay + khoảng cách S.dist), vì đòn chạm sau 0,1-0,6 s. Kéo tay ngắm = người chơi tự quyết, không đụng tới.
+  const skNhamR = () => Math.max(nhamR(), 260);                                      // kỹ năng tầm xa hơn đòn thường (Phi Thương 320, Vũ Tiễn 300...) nên nhắm xa hơn
+  function skNhamLai(S) {
+    if (!S.tu || !window.THU || !THU.nhamLai) return;
+    const h = THU.nhamLai(pl.x, pl.y, skNhamR(), 0.2, vanToc());
+    if (!h || h.d < 25) return;                                                      // sát người / vừa lao tới nơi: giữ hướng cũ cho khỏi đảo chiều
+    S.ax = h.ax; S.ay = h.ay; S.dist = Math.max(40, h.d); pl.ax = h.ax; pl.ay = h.ay;
+    if (S.t < 0.15) { if (Math.abs(h.ax) > 0.2) pl.face = h.ax > 0 ? 1 : -1; setDir(h.ax, h.ay); }
+  }
   function skHuong() {                                                              // không kéo: mục tiêu trong tầm -> cần -> hướng đang quay (giống đòn Đánh)
-    const inp = dirInput(), mtd = window.THU && THU.huongDen ? THU.huongDen(pl.x, pl.y, nhamR()) : null;
-    if (mtd) return [mtd.ax, mtd.ay];
+    const inp = dirInput(); if (window.THU && THU.khoaMucTieu) THU.khoaMucTieu(pl.x, pl.y, skNhamR());   // bấm kỹ năng không kéo: khóa con gần nhất ngay
+    const mtd = window.THU && THU.nhamLai ? THU.nhamLai(pl.x, pl.y, skNhamR(), 0.2, vanToc()) : null;
+    if (mtd) return [mtd.ax, mtd.ay, Math.max(40, mtd.d)];                          // phần tử 3 = khoảng cách tới mục tiêu (kỹ năng ngắm ĐIỂM đặt thẳng vào chỗ thú)
     if (inp.l > 0.2) return [inp.vx / inp.l, inp.vy / inp.l];
     return [pl.dir === 1 ? pl.face : 0, pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0];
   }
-  function skCast(i, ax, ay, dist, luc) {
+  function skCast(i, ax, ay, dist, luc, tu) {
     if (!kiemOn() || !daMoKn(i) || sk.cd[i] > 0) return false;
     const a = pl.act; if (a === 'roll' || a === 'hurt' || a === 'death') return false;
     const L = Math.hypot(ax, ay) || 1; ax /= L; ay /= L;
-    pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, daTrung: new Set() };
+    pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, tu: !!tu, daTrung: new Set() };
     pl.act = 'atk1'; pl.at = 0; pl.buf = null; pl.ax = ax; pl.ay = ay; pl.lunge = false;
     if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay);
     sk.cd[i] = SKDf()[i].hoi; return true;
   }
   function skTick(dt, inp) {                                                        // mỗi khung của kỹ năng đang tung (act 'atk1' mượn dáng đánh)
-    const S = pl.sk, D = KS_DEF[S.i]; S.t += dt;
+    const S = pl.sk, D = KS_DEF[S.i]; S.t += dt; skNhamLai(S);
     if (S.w === 'dao') { skTickDao(S, dt); return; }
     if (S.w === 'thuong') { skTickThuong(S, dt); return; }
     if (S.w === 'riu') { skTickRiu(S, dt); return; }
@@ -4151,7 +4161,7 @@
   function skUp() {
     const i = ka.i; if (i < 0) return; ka.i = -1; ka.id = null;
     const luc = vkLoai() === 'no' && i === 2 ? tuLuc(ka.t0) : 0;
-    if (!ka.keo) { const h = skHuong(); skCast(i, h[0], h[1], 110, luc); return; }      // không kéo: tung theo hướng đang quay
+    if (!ka.keo) { const h = skHuong(); skCast(i, h[0], h[1], h[2] || 110, luc, true); return; }      // không kéo: tung theo hướng đang quay
     if (ka.len < KA_DEAD) return;                                                   // kéo rồi đưa về tâm nút: huỷ
     skCast(i, ka.dx, ka.dy, Math.max(40, Math.min(1, ka.len / KA_MAX) * SKDf()[vkLoai() === 'boomerang' ? 1 : (vkLoai() === 'bua' || vkLoai() === 'cung') && i === 2 ? 2 : 3].tam), luc);
   }
@@ -4305,9 +4315,9 @@
     else if (f.i === 2) kVe('noD', Math.floor(f.t / 0.09), f.x, f.y, 0, DNO_S, 1, 1, 0.5, true);
     else { const sc = DT_S * kBoost(); kVe('tram', Math.floor(f.t / 0.66 * 6), f.x, f.y - KS.tram.fh * sc / 2 + 6, 0, DT_S, 1, 1, 0.5, true); }
   }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const n = '1234'.indexOf(e.key); if (n >= 0 && kiemOn()) { if (n === 2 && vkLoai() === 'no') { phimTu = performance.now(); return; } const h = skHuong(); skCast(n, h[0], h[1], 110); } });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const n = '1234'.indexOf(e.key); if (n >= 0 && kiemOn()) { if (n === 2 && vkLoai() === 'no') { phimTu = performance.now(); return; } const h = skHuong(); skCast(n, h[0], h[1], h[2] || 110, 0, true); } });
   let phimTu = 0;
-  addEventListener('keyup', e => { if (e.key !== '3' || !phimTu) return; const l = tuLuc(phimTu); phimTu = 0; if (kiemOn() && vkLoai() === 'no') { const h = skHuong(); skCast(2, h[0], h[1], 110, l); } });
+  addEventListener('keyup', e => { if (e.key !== '3' || !phimTu) return; const l = tuLuc(phimTu); phimTu = 0; if (kiemOn() && vkLoai() === 'no') { const h = skHuong(); skCast(2, h[0], h[1], h[2] || 110, l, true); } });
 
   // DÂY CUNG / NỎ theo nhịp bắn (chỉ là hình). Cung: nghỉ = dây thẳng; kéo dần kèm tên, nhả đúng lúc tên bay ra, dây rung. Nỏ: nghỉ = đã lên dây + lắp tên; bắn thì dây bật, sau đó kéo lại.
   let dayNhaT = 9, dayTruoc = false;
