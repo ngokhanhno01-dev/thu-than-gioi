@@ -4069,13 +4069,21 @@
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     try {
       const id = g.getImageData(0, 0, c.width, c.height), d = id.data, m = [1, 3, 5].map(i => parseInt(TIER_COL[b - 1].slice(i, i + 2), 16));
+      const nx = c.width / 2, ny = c.height / 2; let xa = 0;                        // xa: điểm hình xa tâm nhất
       for (let i = 0; i < d.length; i += 4) {
         const R = d[i], G = d[i + 1], B = d[i + 2];
+        if (d[i + 3] > 128) xa = Math.max(xa, Math.hypot((i / 4) % c.width + 0.5 - nx, Math.floor(i / 4 / c.width) + 0.5 - ny));
         if (!d[i + 3] || R <= 110 || R - B <= 70 || R - G <= 30) continue;          // không phải phần khảm cam
         const l = (0.3 * R + 0.59 * G + 0.11 * B) / 150;
         d[i] = Math.min(255, m[0] * l); d[i + 1] = Math.min(255, m[1] * l); d[i + 2] = Math.min(255, m[2] * l);
       }
       g.putImageData(id, 0, 0);
+      const k = Math.min(1, 1.08 * nx / xa);                                        // hình vuông / dài (Địa Thứ...) thu vào cho lọt vòng khung
+      if (k < 1) {
+        const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;
+        c2.getContext('2d').drawImage(c, nx * (1 - k), ny * (1 - k), c.width * k, c.height * k);
+        return (runeCache[key] = c2);
+      }
     } catch (e) { return img; }                                                    // file://: canvas bị khóa, dùng màu gốc
     return (runeCache[key] = c);
   }
