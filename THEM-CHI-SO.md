@@ -6,7 +6,8 @@
 |---|---|
 | Thú Đồng Cỏ (cấp 1-15, máu / công / thủ / tốc) | Xong. Slime thiên công, Cừu thiên thủ, Nai thiên tốc độ |
 | Nhân vật cấp 1 (máu, công, thủ, chết, hồi sinh, bục hồi máu) | Xong |
-| 5 vùng còn lại + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+| Rừng Rậm (thú thường) | Xong (13/12/2026, người dùng chốt): lấy chỉ số Đồng Cỏ tính lên theo công thức, chia cấp theo nhà. Chưa chơi thử thực tế |
+| 4 vùng còn lại + boss mọi vùng | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
 
 Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
