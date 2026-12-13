@@ -1963,10 +1963,20 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
-  const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
+  const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
+    o: [[45, 90, 85, 87], [145, 90, 84, 87], [244, 90, 85, 87], [344, 90, 85, 87], [442, 90, 86, 87], [539, 90, 84, 87], [633, 90, 78, 87], [720, 90, 76, 87]], oIcon: 74 };   // 8 ô vuông (toạ độ ảnh gốc 837x212, đo từ vùng tối của thanh-duoi.png); oIcon = cỡ icon vẽ trong ô
+  // 8 NÚT CHỨC NĂNG (13/12/2026, người dùng vẽ icon): CHỈ HIỂN THỊ, CHƯA CÓ CHỨC NĂNG (chưa bấm được). Thứ tự trái -> phải; ảnh assets/ui/menu-<tên>.png (128x128).
+  const MENU_DS = ['nhan-vat', 'balo', 'trang-bi', 'thu-cung', 'thu-cuoi', 'hop-thu', 'cai-dat', 'tai-khoan'];
+  function veOMenu(k) {                                            // ctx đã translate về góc thanh dưới; k = tỉ lệ thu nhỏ của khung
+    for (let i = 0; i < MENU_DS.length; i++) {
+      const im = UI['menu-' + MENU_DS[i]], r = UI_DUOI.o[i]; if (!im) continue;
+      const s = UI_DUOI.oIcon * k, cx = (r[0] + r[2] / 2) * k, cy = (r[1] + r[3] / 2) * k;
+      ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s);
+    }
+  }
   const UI_TT = { w: 444, h: 68, cap: [20, 13, 49, 49], kn: [99, 18, 325, 41] };
   const TT_W = 100, NUT_NANG = 8;                    // khung thông thạo rộng 100 px dưới nút Đánh; Đánh + kỹ năng + Đỡ nâng 8 px để chừa chỗ
   function veThongThao() {
@@ -2127,6 +2137,7 @@
       uiThanh(k, UI_DUOI.cap, 0, null, String(pl.lv));
       uiThanh(k, UI_DUOI.mau, pl.hp / pl.hpMax, ['#b23a30', '#d9675a'], Math.ceil(pl.hp) + ' / ' + pl.hpMax);
       uiThanh(k, UI_DUOI.kn, (pl.xp || 0) / (pl.xpMax || 1), ['#3f78b8', '#6aa0d8'], 'KN ' + Math.floor(100 * (pl.xp || 0) / (pl.xpMax || 1)) + '%');
+      veOMenu(k);                                          // 8 icon chức năng trong 8 ô (chưa bấm được)
       ctx.restore();
     }
     veBuffHud();
