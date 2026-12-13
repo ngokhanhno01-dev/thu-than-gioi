@@ -2052,7 +2052,7 @@
   // ===== THỂ LỰC + THỜI TIẾT (13/12/2026, người dùng chốt) =====
   // Ra khỏi quảng trường thì mất thể lực theo vùng (Đồng Cỏ ít nhất, Núi Lửa nhiều nhất); thời tiết mất gấp đôi. Trong vòng sáng trại lửa: hồi TL_LUA/s; trong quảng trường: gấp đôi.
   // 3 mốc: <= 100 giảm 25% công / thủ / tốc đánh / tốc chạy; <= 50 thêm cấm lăn + cấm cưỡi; 0 giảm 50%, cấm lăn + cưỡi, viền đỏ gân máu. Đỡ khiên dùng được ở mọi mốc.
-  const TL_MAX = 200, TL_MOC1 = 100, TL_MOC2 = 50, TL_LUA = 10, TL_QT = 20, TL_TT_X = 2;
+  const TL_MAX = 200, TL_MOC1 = 100, TL_MOC2 = 50, TL_LUA = 10, TL_QT = 20, TL_TT_X = 2, TL_DEM_X = 1.25;
   const TL_MAT = [0.2, 0.3, 0.4, 0.5, 0.65, 0.8];                    // mất mỗi giây theo playerZone()
   const TL_K = [1, 0.75, 0.75, 0.5], TL_TEN = ['', 'Thấm mệt', 'Đuối sức', 'Kiệt sức'];
   const LUA_RX = 260, LUA_RY = 210;                                   // vòng sáng trại lửa (elip, px thế giới)
@@ -2099,7 +2099,7 @@
     const song = pl.act !== 'death';
     db.luaT = song && trongLua() && !trongTuong() ? db.luaT + dt : 0;
     const sach = db.luaT >= DB_LUA_S;
-    db.cur = song && !sach && tt.cur && tt.cur.vung.includes(playerZone()) ? tt.cur.id : null;
+    db.cur = song && !sach && tt.cur && tt.cur.vung.includes(playerZone()) ? tt.cur.id : (song && !sach && playerZone() === 3 && gio().pha === 'dem' ? 'tuyet' : null);   // ngày đêm: đêm ở Sa Mạc lạnh (dùng debuff Lạnh của Núi Tuyết), đứng lửa trại 3 giây thì sạch
     if (!song || sach) xoaDebuff();
     db.uot = db.cur === 'mua' ? UOT_DU : Math.max(0, db.uot - dt);
     if (db.cur === 'suong') { pl.hp = Math.max(0, pl.hp - pl.hpMax * DOC_TI * dt); if (pl.hp <= 0) matMau(0); }   // trừ thẳng máu: không ngắt biến về
@@ -2149,7 +2149,7 @@
     if (pl.act !== 'death') {
       if (trongTuong()) pl.tl += TL_QT * dt;
       else if (trongLua()) pl.tl += TL_LUA * dt;
-      else pl.tl -= TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * dt;
+      else pl.tl -= TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * (playerZone() !== 5 && gio().pha === 'dem' ? TL_DEM_X : 1) * dt;   // đêm x1,25 (Núi Lửa nóng quanh năm không đổi)
       pl.tl = Math.max(0, Math.min(TL_MAX, pl.tl));
     }
     const m = tlMoc(); pl.tlK = TL_K[m];
@@ -2451,16 +2451,21 @@
     gioLech += ((nx.a - G.phut) * 60 + NGAY_S) % NGAY_S + 0.5;
   }
   const toiCv = document.createElement('canvas'), toiCtx = toiCv.getContext('2d'), TOI_MAX = 0.55;
+  const ZONE_TOI = [[14, 22, 70, 1], [8, 38, 40, 1], [10, 40, 74, 1], [44, 22, 84, 1], [34, 66, 120, 0.75], [76, 18, 14, 0.3]];   // màu đêm theo vùng [r, g, b, hệ số độ tối]: Đồng Cỏ xanh dương, Rừng lục thẫm, Đầm Lầy lam xanh, Sa Mạc tím lạnh, Núi Tuyết xanh băng (ít tối), Núi Lửa ám đỏ (gần như không tối)
+  const zt = { v: [14, 22, 70, 1], t: 0 };
   const TOI_K = [[11, [255, 140, 50], 0], [13, [255, 125, 55], 0.3], [15, [14, 20, 62], 0.55], [20, [14, 20, 62], 0.55], [22, [150, 80, 95], 0.3], [24, [255, 160, 90], 0]];   // mốc màu phủ theo phút: hoàng hôn cam dần, đêm xanh tím, bình minh hồng cam nhạt dần
   function veToi() {                                                    // lớp tối phủ chung: canvas phụ 1/4 độ phân giải, phóng to cho mềm (bước 2 sẽ đục sáng quanh lửa ở đây)
     const G = gio(), ph = G.phut; if (ph < TOI_K[0][0]) return;
     let n = 1; while (n < TOI_K.length - 1 && ph > TOI_K[n][0]) n++;
     const A = TOI_K[n - 1], B = TOI_K[n], f = Math.min(1, Math.max(0, (ph - A[0]) / (B[0] - A[0]))), e = f * f * (3 - 2 * f);
-    const a = A[2] + (B[2] - A[2]) * e; if (a < 0.01) return;
+    let a = A[2] + (B[2] - A[2]) * e; if (a < 0.01) return;
+    const wz = Math.min(1, Math.max(0, (G.toi - 0.6) / 0.4)), zi = ZONE_TOI[playerZone()], dz = Math.min(0.1, Math.max(0, fxT - zt.t)), kz = 1 - Math.exp(-dz * 1.5);   // màu đêm theo vùng, đổi mượt ~2 giây khi sang vùng khác
+    zt.t = fxT; for (let m = 0; m < 4; m++) zt.v[m] += (zi[m] - zt.v[m]) * kz;
+    a *= 1 + (zt.v[3] - 1) * wz;
     const q = 0.25, cw = Math.max(2, Math.round(W * q)), ch = Math.max(2, Math.round(H * q));
     if (toiCv.width !== cw || toiCv.height !== ch) { toiCv.width = cw; toiCv.height = ch; }
     toiCtx.setTransform(1, 0, 0, 1, 0, 0); toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1; toiCtx.clearRect(0, 0, cw, ch);
-    toiCtx.fillStyle = 'rgb(' + A[1].map((v, m) => Math.round(v + (B[1][m] - v) * e)).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
+    toiCtx.fillStyle = 'rgb(' + A[1].map((v, m) => { const c0 = v + (B[1][m] - v) * e; return Math.round(c0 + (zt.v[m] - c0) * wz); }).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
     // ĐỤC SÁNG (bước 2): mỗi nguồn sáng xoá một vầng tròn khỏi lớp tối (destination-out), kèm vầng cam cộng nhẹ lên cảnh
     if (!luaSpr) taoLuaSpr();
     if (luaN !== fxObjs.length) { luaN = fxObjs.length; luaDs = taoDsSang(); }
