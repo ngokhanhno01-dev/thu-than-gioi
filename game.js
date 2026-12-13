@@ -4060,6 +4060,25 @@
     else { ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y + r * 0.5); ctx.moveTo(x + r * 0.5, y - r * 0.5); ctx.lineTo(x - r * 0.5, y + r * 0.5); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, r * 0.12, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
+  // Rune trên nút: chỉ nhuộm phần khảm cam theo màu bậc (đá + viền giữ nguyên), cache từng ảnh + bậc
+  const runeCache = {};
+  function runeBac(ten) {
+    const img = UI[ten]; if (!img) return null;
+    const b = kBac(), key = ten + ':' + b; if (runeCache[key]) return runeCache[key];
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    try {
+      const id = g.getImageData(0, 0, c.width, c.height), d = id.data, m = [1, 3, 5].map(i => parseInt(TIER_COL[b - 1].slice(i, i + 2), 16));
+      for (let i = 0; i < d.length; i += 4) {
+        const R = d[i], G = d[i + 1], B = d[i + 2];
+        if (!d[i + 3] || R <= 110 || R - B <= 70 || R - G <= 30) continue;          // không phải phần khảm cam
+        const l = (0.3 * R + 0.59 * G + 0.11 * B) / 150;
+        d[i] = Math.min(255, m[0] * l); d[i + 1] = Math.min(255, m[1] * l); d[i + 2] = Math.min(255, m[2] * l);
+      }
+      g.putImageData(id, 0, 0);
+    } catch (e) { return img; }                                                    // file://: canvas bị khóa, dùng màu gốc
+    return (runeCache[key] = c);
+  }
   function skBtnVe(k, b) {
     const i = +k[2], cd = sk.cd[i], on = ka.i === i || btnFlash[k] > 0, col = TIER_COL[kBac() - 1];
     const mo = daMoKn(i);
@@ -4070,7 +4089,7 @@
       ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Cấp ' + MO_KN[i], b.x, b.y + b.r * 0.3);
       ctx.restore(); return;
     }
-    const ru = vkLoai() === 'kiem' && UI['kn-kiem-' + (i + 1)], cr = b.r * 1.32;   // Kiếm: biểu tượng rune; vũ khí khác tạm vẽ nét
+    const ru = vkLoai() === 'kiem' && runeBac('kn-kiem-' + (i + 1)), cr = b.r * 1.32;   // Kiếm: biểu tượng rune; vũ khí khác tạm vẽ nét
     if (ru) ctx.drawImage(ru, b.x - cr / 2, b.y - cr / 2, cr, cr); else skIcon(i, b.x, b.y, b.r * 0.78);
     if (cd > 0) {                                                                   // vòng hồi chiêu + số giây còn lại
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / SKDf()[i].hoi)); ctx.closePath(); ctx.fill();
