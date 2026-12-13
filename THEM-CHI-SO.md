@@ -85,3 +85,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Người chơi = mũi tên trắng chỉ hướng (đang đi: theo cần; đứng yên: theo hướng đang quay). Nhãn dưới: tên vùng + toạ độ ô so với tâm map.
 - Chấm: thú đỏ, boss tím to, tế đàn hình thoi vàng, cổng vòng tròn theo màu vùng (`veDauBanDo`).
 - Nút +/- bên trái khung: 4 mức bán kính 40 / 75 / 130 / 220 ô (`MINI_ZOOM`). Chạm vào bản đồ tròn: mở bản đồ lớn (cả thế giới, có vòng + tên vùng); chạm bất kỳ đâu để đóng (`hudDown`, `veBanDoLon`). Game vẫn chạy khi bản đồ lớn mở.
+- Sửa (13/12/2026): bản đồ tròn phủ kín lỗ khung (`UI_BD.r` 115, khung vẽ đè lên phần thừa); khung dính sát góc phải trên (ảnh có lề trong suốt 10 px, đã trừ trong `miniGeo`).

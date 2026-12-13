@@ -1865,7 +1865,7 @@
     if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
   }
   // ---- BẢN ĐỒ NHỎ (12/12/2026): ảnh 1 px / ô dựng 1 lần từ mảng nền `map`, hiện vùng bán kính MINI_R ô quanh người trong khung tròn góc phải trên. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. ----
-  const UI_BD = { w: 337, h: 403, cx: 169.5, cy: 170, r: 106, nhan: [60, 328, 210, 40] };   // lỗ tròn trong suốt của khung (đo từ ảnh) + ô nhãn
+  const UI_BD = { w: 337, h: 403, cx: 169.5, cy: 170, r: 115, nhan: [60, 328, 210, 40] };   // lỗ tròn trong suốt của khung (đo từ ảnh) + ô nhãn
   const MINI_MAU = {
     0: '#6f9a4e', 1: '#a58459', 2: '#8d8d86', 3: '#3f7fae', 4: '#3f7a3a', 5: '#7a5a3a', 6: '#5b6e4a', 7: '#5a4a35', 8: '#5b5b3a', 9: '#4a6a5a', 10: '#7a4a8a', 11: '#5a9a4a',
     12: '#d8bc78', 13: '#b0603a', 14: '#8a7a62', 15: '#3fa0b0', 16: '#eef2f6', 17: '#8a929a', 18: '#a8d8ec', 19: '#7a4a3a', 20: '#3a3636', 21: '#e0561e' };
@@ -1886,8 +1886,8 @@
   // ---- BẢN ĐỒ NHỎ, phần 2 (12/12/2026): mũi tên hướng, chấm thú/boss, tế đàn, cổng, nút +/- thu phóng, chạm khung để mở bản đồ lớn ----
   const MINI_ZOOM = [40, 75, 130, 220]; let miniZ = 1, bigMap = false;
   function miniGeo() {                                  // vị trí khung trên màn hình (px CSS)
-    const w = Math.min(150, W * 0.2), k = w / UI_BD.w, x = W - w - 8, y = 8, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
-    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x - 13, y: cy - 16 }, zout: { x: x - 13, y: cy + 16 }, zr: 12 };
+    const w = Math.min(150, W * 0.2), k = w / UI_BD.w, x = W - 329 * k - 2, y = 2 - 10 * k, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;   // ảnh khung có lề trong suốt 10 px: lùi để phần khung thật sát góc phải trên
+    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + 10 * k - 13, y: cy - 16 }, zout: { x: x + 10 * k - 13, y: cy + 16 }, zr: 12 };
   }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
