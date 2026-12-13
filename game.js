@@ -1879,20 +1879,65 @@
     if (window.THU && THU.boDuoi) THU.boDuoi();             // thú đang đuổi bỏ cuộc
     spawnAura(pl.x, pl.y);                                  // hiện ở bục
   }
-  const UI_NIEM = { w: 295, h: 50, mau: [11, 7, 274, 31] };   // khung thanh niệm (assets/ui/khung-niem.png, cắt từ ảnh người dùng 13/12/2026) + ô thanh bên trong
-  function veThanhVe() {                                    // thanh niệm ngay trên thanh dưới (như LoL), chữ nằm trong khung
-    if (!ve.on) return;
+  const UI_NIEM = { w: 295, h: 50, mau: [11, 7, 274, 31] };   // khung thanh niệm (assets/ui/khung-niem.png) + ô thanh bên trong
+  function duoiGeo() {                                      // vị trí thanh dưới (Cấp, Máu, KN, 8 ô): dùng cho HUD + hàng buff / debuff
     const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;
-    const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), kd = w / UI_DUOI.w, xd = Math.max(trai, Math.min((W - w) / 2, phai - w)), yd = H - UI_DUOI.h * kd - 6;
-    const bw = Math.min(230, w * 0.9), k = bw / UI_NIEM.w, bx = xd + (w - bw) / 2, by = yd - 4 - UI_NIEM.h * k, p = Math.min(1, ve.t / VE_S);
-    const tx = 'Biến về  ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's', fr = UI['khung-niem'];
+    const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w;
+    return { w, k, x: Math.max(trai, Math.min((W - w) / 2, phai - w)), y: H - UI_DUOI.h * k - 6 };
+  }
+  function veThanhVe() {                                    // 13/12/2026: thanh niệm DẸP, nằm dưới chân nhân vật (chừa chỗ trên thanh Máu / KN cho icon buff / debuff)
+    if (!ve.on) return;
+    const sx = W / 2 + (pl.x - cam.x) * cam.zoom, sy = H / 2 + (pl.y - cam.y) * cam.zoom;
+    const bw = 130, k = bw / UI_NIEM.w, bh = UI_NIEM.h * k, bx = sx - bw / 2, by = Math.min(sy + 12, H - bh - 4), p = Math.min(1, ve.t / VE_S);
+    const fr = UI['khung-niem'];
     ctx.save(); ctx.translate(bx, by);
-    if (fr) ctx.drawImage(fr, 0, 0, bw, UI_NIEM.h * k);
-    else { ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(0, 0, bw, UI_NIEM.h * k); }
-    uiThanh(k, UI_NIEM.mau, p, ['#4f8fd0', '#bfe4ff'], tx);
+    if (fr) ctx.drawImage(fr, 0, 0, bw, bh); else { ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(0, 0, bw, bh); }
+    uiThanh(k, UI_NIEM.mau, p, ['#4f8fd0', '#bfe4ff'], null);
+    const r = UI_NIEM.mau, tx = 'Biến về ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's';
+    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2';
+    ctx.strokeText(tx, (r[0] + r[2] / 2) * k, (r[1] + r[3] / 2) * k + 0.5); ctx.fillText(tx, (r[0] + r[2] / 2) * k, (r[1] + r[3] / 2) * k + 0.5);
     ctx.restore();
   }
+  // ---- BUFF TĂNG TỐC QUẢNG TRƯỜNG (13/12/2026; chờ người dùng duyệt) ----
+  // Đứng trong quảng trường (trong tường bao, hoặc chỉ trên bục nếu TOC_CHI_BUC = true): chạy nhanh +100%, thời gian giữ đầy BUFF_TOC_S giây. Ra khỏi quảng trường mới bắt đầu đếm ngược. Chết thì mất buff (hồi sinh ở bục lại có).
+  const BUFF_TOC_S = 10, BUFF_TOC_X = 2, TOC_CHI_BUC = false;
+  const toc = { on: false, t: 0, trong: false };
+  function trongQuangTruong() { return TOC_CHI_BUC ? trenBuc(pl.x, pl.y) : Math.abs(pl.x - mid) < HALF * TILE && Math.abs(pl.y - mid) < HALF * TILE; }
+  function tocNhan() { return toc.on ? BUFF_TOC_X : 1; }            // nhân vào tốc độ chạy (updatePlayer)
+  function tocCapNhat(dt) {
+    if (pl.act === 'death') { toc.on = false; toc.t = 0; toc.trong = false; return; }
+    if (trongQuangTruong()) { toc.on = true; toc.t = BUFF_TOC_S; toc.trong = true; return; }
+    toc.trong = false;
+    if (toc.on) { toc.t -= dt; if (toc.t <= 0) { toc.on = false; toc.t = 0; } }
+  }
+  // ---- HÀNG ICON BUFF (trên thanh Máu) / DEBUFF (trên thanh KN): icon nhỏ BUFF_S px; ngoài khu giữ thì có vòng tối quét + số giây còn lại ----
+  const BUFF_S = 20;
+  function buffDs() { const a = []; if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); return a; }
+  function debuffDs() { return []; }                          // chưa có debuff nào
+  function veHangBuff(ds, x, yDay) {
+    for (let i = 0; i < ds.length; i++) {
+      const d = ds[i], bx = x + i * (BUFF_S + 3), by = yDay - BUFF_S, im = UI[d.icon];
+      ctx.save();
+      ctx.fillStyle = 'rgba(20,12,8,0.78)'; ctx.fillRect(bx, by, BUFF_S, BUFF_S);
+      if (im) ctx.drawImage(im, bx + 1, by + 1, BUFF_S - 2, BUFF_S - 2);
+      if (!d.giu) {                                           // đang đếm ngược: phần đã hết tối đi + số giây
+        ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.moveTo(bx + BUFF_S / 2, by + BUFF_S / 2);
+        ctx.arc(bx + BUFF_S / 2, by + BUFF_S / 2, BUFF_S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - d.t / d.tot)); ctx.closePath();
+        ctx.save(); ctx.beginPath(); ctx.rect(bx, by, BUFF_S, BUFF_S); ctx.clip(); ctx.fill(); ctx.restore();
+        ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
+        const tx = String(Math.ceil(d.t)); ctx.strokeText(tx, bx + BUFF_S - 1, by + BUFF_S - 2); ctx.fillText(tx, bx + BUFF_S - 1, by + BUFF_S - 2);
+      }
+      ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, by + 0.5, BUFF_S - 1, BUFF_S - 1);
+      ctx.restore();
+    }
+  }
+  function veBuffHud() {
+    const { k, x, y } = duoiGeo();
+    veHangBuff(buffDs(), x + UI_DUOI.mau[0] * k, y - 1);       // buff: trên thanh Máu
+    veHangBuff(debuffDs(), x + UI_DUOI.kn[0] * k, y - 1);      // debuff: trên thanh KN
+  }
   function capNhatMau(dt) {
+    tocCapNhat(dt);
     if (pl.act === 'death') {
       veHuy();
       hoiFx(dt, false);
@@ -1909,7 +1954,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
@@ -2067,8 +2112,7 @@
     veBanDo();
     const bd = UI['thanh-duoi'];
     if (bd) {                                        // thanh dưới: Cấp, Máu, Kinh nghiệm, 8 ô trống
-      const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;   // nằm giữa cần trái và nút Lăn, không đè nút
-      const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w, x = Math.max(trai, Math.min((W - w) / 2, phai - w)), y = H - UI_DUOI.h * k - 6;
+      const { w, k, x, y } = duoiGeo();                   // nằm giữa cần trái và nút Lăn, không đè nút
       ctx.save(); ctx.translate(x, y);
       ctx.drawImage(bd, 0, 0, w, UI_DUOI.h * k);
       uiThanh(k, UI_DUOI.cap, 0, null, String(pl.lv));
@@ -2076,6 +2120,7 @@
       uiThanh(k, UI_DUOI.kn, (pl.xp || 0) / (pl.xpMax || 1), ['#3f78b8', '#6aa0d8'], 'KN ' + Math.floor(100 * (pl.xp || 0) / (pl.xpMax || 1)) + '%');
       ctx.restore();
     }
+    veBuffHud();
     veThanhVe();
     veThongThao();
     veNutThu();
@@ -4316,7 +4361,7 @@
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
         const uot = inWater(pl.x, pl.y);
-        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * dt;   // cưỡi: tốc độ gốc x (1 + % của thú) (A3)
+        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * tocNhan() * dt;   // buff tăng tốc quảng trường x2; cưỡi: tốc độ gốc x (1 + % của thú) (A3)
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
