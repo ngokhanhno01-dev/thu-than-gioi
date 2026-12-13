@@ -64,3 +64,6 @@ Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat
 
 ## 10. Balo (13/12/2026, chờ duyệt)
 `balo.js`: mở bằng icon balo ở thanh dưới / phím I. 100 ô (5 cột, vuốt / thanh cuộn), cùng loại gộp 1 ô; đồ nhặt vào balo (chỉ lưu trong bộ nhớ). Vứt bỏ bấm 2 lần. Sử dụng CHƯA có công dụng. Ảnh `assets/ui/balo-*.png` cắt bằng `tools/cat_balo.py`. Đủ icon cho 30 vật nhặt (+ go, day-thung để sẵn cho chế tạo).
+
+## 11. Ô khóa + NPC Kho (13/12/2026, chờ duyệt)
+Balo mở 50/100 ô, Kho mở 10/100 (`TUI.mo`, `KHO.mo` trong `balo.js`; hệ thống tiền tệ sau này tăng 2 số này). NPC Kho (`game.js` NPCS `kho: true`, `assets/npc/kho.png`): lại gần -> nút bàn tay / F -> Mở Kho (Lấy Đồ Ra) / Cất Đồ Vào Kho / Thôi. Đồ trong kho cũng chỉ lưu trong bộ nhớ.

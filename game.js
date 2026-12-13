@@ -889,6 +889,7 @@
       ['Người nuôi thú cưng', 1829, 169, 14.0, -19.8]
     ].map((a, i) => ({ name: a[0], role: '', nghe: true, r: [a[1], 0, a[2], 260], tx: a[3], ty: a[4], sc: 0.48, belly: 0.72, ph: i * 0.7, mark: null }))
   ];
+  NPCS.push({ name: 'Kho', role: 'Gửi đồ', kho: true, r: [0, 0, 163, 260], tx: -10.5, ty: 5.5, sc: 0.48, belly: 0.72, ph: 1.3, mark: null });   // NPC Kho (npc/kho.png)
   const BLOCK = [];                                           // vòng chặn [x, y, r] của NPC
   for (const n of NPCS) {
     place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]);   // giữ chỗ, vật nhỏ không rải đè
@@ -1760,11 +1761,13 @@
     const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('balo')];
     return p.x >= x + r[0] * k - 2 && p.x <= x + (r[0] + r[2]) * k + 2 && p.y >= y + r[1] * k - 8 && p.y <= y + (r[1] + r[3]) * k + 8;
   }
-  function moBalo() {                                        // mở balo: nhả cần + nút đang giữ
+  const KHO_TAM = 95;                                        // px thế giới: đứng gần NPC Kho thì hiện nút bàn tay
+  const ganKho = () => pl.act !== 'death' && npcs.some(o => o.npc.kho && Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2) < KHO_TAM);
+  function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
-    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.mo();
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.mo(kieu);
   }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); else if (k === 'f' && !BALO.dangMo() && ganKho()) moBalo('hoi'); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
@@ -3729,7 +3732,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganKho() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganKho() ? 'Kho' : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
@@ -3745,7 +3748,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') NHAT.batDau(); else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') { if (ganKho()) moBalo('hoi'); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     return false;
@@ -5482,6 +5485,11 @@
       if (n.role) { ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
       ctx.font = 'bold 13px sans-serif'; const nw = ctx.measureText(n.name).width + 12;
       ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.fillRect(sx - nw / 2, y - 9, nw, 18); ctx.fillStyle = '#f3ecd6'; ctx.fillText(n.name, sx, y); y -= 22;
+      if (n.kho && ganKho()) {                                 // tương tác được: mũi tên chỉ xuống như vật nhặt
+        const by = y + Math.sin(t * 5) * 2.5;
+        ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.closePath();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
+      }
       if (n.mark) { // dấu "!" nảy nhẹ
         const by = y - 4 + Math.sin(t * 3 + n.ph) * 2;
         ctx.fillStyle = n.mark; ctx.beginPath(); ctx.arc(sx, by, 11, 0, Math.PI * 2); ctx.fill();
@@ -5529,7 +5537,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
@@ -5537,7 +5545,7 @@
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
                loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
@@ -5617,7 +5625,7 @@
       objs.push(...buildWalls(sheets[2]));
       const npcSheet = keyOut(npcImg, MUTE.vat, false);
       for (const n of NPCS) {
-        const o = { img: n.nghe ? ngheImg : npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
+        const o = { img: n.kho ? khoImg : n.nghe ? ngheImg : npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
       for (const [tx, ty] of O_TRUNG) objs.push({ img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });

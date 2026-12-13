@@ -1,14 +1,16 @@
-// ===== BALO (13/12/2026): khung 100 ô cuộn dọc bên trái, thông tin + thanh số lượng + nút bên phải. Mở bằng icon balo ở thanh dưới (phím I).
+// ===== BALO + KHO (13/12/2026): khung 100 ô cuộn dọc bên trái, thông tin + thanh số lượng + nút bên phải. Mở bằng icon balo ở thanh dưới (phím I).
 // Đồ lưu trong bộ nhớ (tải lại game là mất, chưa có lưu game). Sử dụng: CHƯA có công dụng (chờ thiết kế). game.js gọi: BALO.mo / down / move / up / wheel / ve.
 (function () {
   const SO_O = 100, COT = 5;
+  const TUI = { o: new Array(SO_O).fill(null), mo: 50 }, KHO = { o: new Array(SO_O).fill(null), mo: 10 };   // mo = số ô đã mở; ô còn lại khóa (sau này mở bằng tiền)
   const ICON = { 'Quả mọng': 'qua-mong', 'Lá cây': 'la-cay', 'Lá to': 'la-to', 'Lá thùa': 'la-thua', 'Cỏ sợi': 'co-soi', 'Cỏ rừng': 'co-rung', 'Cỏ đuôi mèo': 'co-duoi-meo', 'Cỏ băng': 'co-bang', 'Nấm đỏ': 'nam-do', 'Nấm lớn': 'nam-lon', 'Nấm nâu': 'nam-nau', 'Nấm tím': 'nam-tim', 'Hoa đỏ': 'hoa-do', 'Lan rừng': 'lan-rung', 'Hoa đầm lầy': 'hoa-dam-lay', 'Hoa sa mạc': 'hoa-sa-mac', 'Đá cuội': 'da-cuoi', 'Đá dung nham vụn': 'da-dung-nham', 'Cành khô': 'canh-kho', 'Cành băng': 'canh-bang', 'Lá thông tuyết': 'la-thong-tuyet', 'Xương': 'xuong', 'Quả đỏ': 'qua-do', 'Quả tím': 'qua-tim', 'Quả lê gai': 'le-gai', 'Quả tuyết': 'qua-tuyet', 'Nấm rừng': 'nam-rung', 'Nấm độc': 'nam-doc', 'Hoa oải hương': 'hoa-oai-huong', 'Hoa sen': 'hoa-sen' };   // đủ icon cho mọi vật nhặt; vật mới thiếu icon thì hiện tên trong ô
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f + '.png'; };
   for (const n of ['khung', 'nut', 'nut-nhan', 'tru', 'cong', 'ray', 'num']) nap(n, 'ui/balo-' + n);
+  nap('khoa', 'ui/nut-o-khoa');
   for (const n in ICON) nap(n, 'vat-pham/' + ICON[n]);
 
-  const o = new Array(SO_O).fill(null);        // { ten, n }
+  let cur = TUI, che = 'balo';                 // che: 'balo' | 'lay' (mở kho) | 'cat' (cất vào kho) | 'hoi' (menu 3 lựa chọn ở NPC Kho); ô = { ten, n }
   let dangMo = false, chon = -1, nhieu = false, sl = 1, keo = null, hoi = 0, hp0 = 0, nhan = null, nhanT = 0, bao = '', baoT = 0;
   const danh = new Set();                      // ô được đánh dấu ở chế độ Chọn
   let X = 0, Y = 0, K = 1;                     // góc + tỉ lệ khung trên màn hình
@@ -30,37 +32,55 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const oCo = ten => o.findIndex(v => v && v.ten === ten);
-  const conCho = ten => oCo(ten) >= 0 || o.indexOf(null) >= 0;
-  function them(ten) {                         // cùng loại thì gộp 1 ô
-    let i = oCo(ten);
-    if (i >= 0) { o[i].n++; return true; }
-    i = o.indexOf(null); if (i < 0) return false;
-    o[i] = { ten, n: 1 }; return true;
+  // chỉ dùng ô đã mở; cùng loại gộp 1 ô
+  const choCua = (tui, ten) => { const i = tui.o.findIndex(v => v && v.ten === ten); if (i >= 0) return i; const j = tui.o.indexOf(null); return j < tui.mo ? j : -1; };
+  const conCho = ten => choCua(TUI, ten) >= 0;
+  function them(ten, sln = 1, tui = TUI) {
+    const i = choCua(tui, ten); if (i < 0) return false;
+    if (tui.o[i]) tui.o[i].n += sln; else tui.o[i] = { ten, n: sln };
+    return true;
   }
-  function mo() { tay = null; da = 0; dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp; }
+  const dem = tui => tui.o.filter(Boolean).length;
+  function chuyen() {                          // Lấy Đồ Ra (kho -> balo) / Cất Vào Kho (balo -> kho)
+    const dich = che === 'lay' ? TUI : KHO;
+    let het = false;
+    for (const i of nhieu ? [...danh] : [chon]) {
+      const v = cur.o[i]; if (!v) continue;
+      const n = nhieu ? v.n : sl;
+      if (!them(v.ten, n, dich)) { het = true; continue; }
+      if ((v.n -= n) <= 0) { cur.o[i] = null; danh.delete(i); if (i === chon) chon = -1; }
+      sl = 1;
+    }
+    if (het) { bao = dich === KHO ? 'Kho đầy' : 'Balo đầy'; baoT = 2; }
+  }
+  function mo(kieu = 'balo') { che = kieu; cur = kieu === 'lay' ? KHO : TUI; cuon = 0; bao = ''; tay = null; da = 0; dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp; }
   function dong() { dangMo = false; keo = null; tay = null; }
   const boChon = () => { chon = -1; sl = 1; hoi = 0; };
-  const coGi = () => nhieu ? danh.size > 0 : chon >= 0 && !!o[chon];
-  const datSl = v => { if (chon >= 0 && o[chon]) sl = Math.max(1, Math.min(o[chon].n, Math.round(v))); hoi = 0; };
-  const keoSl = p => { const a = P(V.ray); if (chon >= 0 && o[chon]) datSl(1 + (o[chon].n - 1) * Math.max(0, Math.min(1, (p.x - a.x) / a.w))); };
+  const coGi = () => nhieu ? danh.size > 0 : chon >= 0 && !!cur.o[chon];
+  const datSl = v => { if (chon >= 0 && cur.o[chon]) sl = Math.max(1, Math.min(cur.o[chon].n, Math.round(v))); hoi = 0; };
+  const keoSl = p => { const a = P(V.ray); if (chon >= 0 && cur.o[chon]) datSl(1 + (cur.o[chon].n - 1) * Math.max(0, Math.min(1, (p.x - a.x) / a.w))); };
 
   function bam(k) {                            // bấm 1 nút
     nhan = k; nhanT = 0.15;
     if (k === 'chon') { nhieu = !nhieu; danh.clear(); boChon(); }
     else if (k === 'tatCa') {
-      const co = o.map((v, i) => v ? i : -1).filter(i => i >= 0), het = nhieu && co.length && danh.size === co.length;
+      const co = cur.o.map((v, i) => v ? i : -1).filter(i => i >= 0), het = nhieu && co.length && danh.size === co.length;
       nhieu = true; boChon(); danh.clear(); if (!het) for (const i of co) danh.add(i);
-    } else if (k === 'dung') { if (coGi()) { bao = 'Vật phẩm này chưa dùng được'; baoT = 2; } }
+    } else if (k === 'dung' && coGi()) { if (che === 'balo') { bao = 'Vật phẩm này chưa dùng được'; baoT = 2; } else chuyen(); hoi = 0; }
     else if (k === 'vut' && coGi()) {
       if (hoi <= 0) { hoi = 3; return; }       // vứt là mất hẳn: bấm lần 2 mới vứt
-      if (nhieu) { for (const i of danh) o[i] = null; danh.clear(); }
-      else { if ((o[chon].n -= sl) <= 0) { o[chon] = null; chon = -1; } sl = 1; }
+      if (nhieu) { for (const i of danh) cur.o[i] = null; danh.clear(); }
+      else { if ((cur.o[chon].n -= sl) <= 0) { cur.o[chon] = null; chon = -1; } sl = 1; }
       hoi = 0;
     }
   }
   function down(p, id) {                       // đang mở: nuốt mọi cú chạm
     if (!dangMo) return false;
+    if (che === 'hoi') {                                       // menu ở NPC Kho; chạm ra ngoài = Thôi
+      const k = oMenu.findIndex(a => p.x >= a.x && p.x <= a.x + a.w && p.y >= a.y && p.y <= a.y + a.h);
+      if (k === 0) mo('lay'); else if (k === 1) mo('cat'); else dong();
+      return true;
+    }
     if (trong(p, V.dong, 6)) { dong(); return true; }
     if (trong(p, THANH, 12)) { tay = { id, thanh: true }; keoThanh(p); da = 0; return true; }
     if (trong(p, LUOI)) { tay = { id, y0: p.y, y: p.y, t: performance.now(), keo: Math.abs(da) > 60, p }; da = 0; return true; }   // chưa biết chạm hay vuốt: quyết lúc nhả tay
@@ -75,8 +95,9 @@
   function keoThanh(p) { const a = P(THANH); datCuon((p.y - a.y) / a.h * (CUON_MAX + LUOI.h) - LUOI.h / 2); }
   function chamO(p) {
     for (let i = 0; i < SO_O; i++) if (trong(p, oR(i), 1)) {
-      if (nhieu) { if (o[i]) danh.has(i) ? danh.delete(i) : danh.add(i); hoi = 0; }
-      else { boChon(); if (o[i]) chon = i; }
+      if (nhieu) { if (i >= cur.mo) { bao = 'Ô đang khóa'; baoT = 1.5; return; }
+      if (cur.o[i]) danh.has(i) ? danh.delete(i) : danh.add(i); hoi = 0; }
+      else { boChon(); if (cur.o[i]) chon = i; }
       return;
     }
   }
@@ -100,6 +121,18 @@
   }
   function wheel(d) { if (!dangMo) return false; datCuon(cuon + d / K); da = 0; return true; }
 
+  const MENU = ['Mở Kho', 'Cất Đồ Vào Kho', 'Thôi'];
+  let oMenu = [];
+  function veMenu(ctx, W, H) {
+    const w = 230, h = 62, kh = 10, x = (W - w) / 2, y0 = (H - (3 * h + 2 * kh)) / 2 + 14;
+    oMenu = MENU.map((_, i) => ({ x, y: y0 + i * (h + kh), w, h }));
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+    ctx.font = 'bold 22px sans-serif'; ctx.strokeText('Kho', W / 2, y0 - 22); ctx.fillStyle = '#ffe9a8'; ctx.fillText('Kho', W / 2, y0 - 22);
+    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#f3ead2';
+    oMenu.forEach((a, i) => { if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); ctx.strokeText(MENU[i], W / 2, a.y + h / 2 + 1); ctx.fillText(MENU[i], W / 2, a.y + h / 2 + 1); });
+    ctx.restore();
+  }
   let truoc = 0;
   function ve(ctx, W, H) {
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
@@ -107,6 +140,7 @@
     const pl = window.GAME.pl;
     if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
     hp0 = pl.hp; nhanT -= dt; baoT -= dt; hoi -= dt;
+    if (che === 'hoi') { veMenu(ctx, W, H); return; }
     const im = anh.khung, fw = im ? im.width : 1501, fh = im ? im.height : 902;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();
@@ -120,7 +154,7 @@
       if (anh[ten]) ctx.drawImage(anh[ten], x - s / 2, y - s / 2, s, s);
       else { const t = ten.split(' '), m = Math.ceil(t.length / 2), d = t.length > 1 ? [t.slice(0, m).join(' '), t.slice(m).join(' ')] : t; d.forEach((c, i) => chu(c, x, y + (i - (d.length - 1) / 2) * co * 1.15 * K, co, '#f3e7b0', a.w * 0.9)); }
     };
-    chu('Balo', ...giua(V.tieuDe).slice(0, 2), 46, '#ffe9a8');
+    chu(che === 'cat' ? 'Cất Vào Kho' : (che === 'lay' ? 'Kho ' : 'Balo ') + dem(cur) + '/' + cur.mo, ...giua(V.tieuDe).slice(0, 2), 40, '#ffe9a8', P(V.tieuDe).w * 0.94);
     if (!tay && da) { datCuon(cuon + da * dt); da *= Math.exp(-4 * dt); if (Math.abs(da) < 20 || cuon <= 0 || cuon >= CUON_MAX) da = 0; }   // trôi theo đà sau khi vuốt
     const lg = P(LUOI);
     ctx.save(); ctx.beginPath(); ctx.rect(lg.x, lg.y, lg.w, lg.h); ctx.clip();
@@ -128,7 +162,13 @@
     for (let i = 0; i < SO_O; i++) {
       const r = oR(i), a = P(r); if (a.y + a.h < lg.y || a.y > lg.y + lg.h) continue;
       if (im) ctx.drawImage(im, MAU_O.x, MAU_O.y, MAU_O.w, MAU_O.h, a.x, a.y, a.w, a.h);
-      const v = o[i]; if (!v) continue;
+      const v = cur.o[i];
+      if (i >= cur.mo) {                                    // ô khóa: tối đi + ổ khóa
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(a.x + 3, a.y + 3, a.w - 6, a.h - 6);
+        const s = a.h * 0.62; if (anh.khoa) ctx.drawImage(anh.khoa, a.x + (a.w - s) / 2, a.y + (a.h - s) / 2, s, s);
+        continue;
+      }
+      if (!v) continue;
       veVat(v.ten, r, 28);
       ctx.textAlign = 'right'; chu(String(v.n), a.x + a.w - 12 * K, a.y + a.h - 24 * K, 32); ctx.textAlign = 'center';
       if (i === chon || danh.has(i)) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd04a'; ctx.strokeRect(a.x + 3, a.y + 3, a.w - 6, a.h - 6); }
@@ -138,24 +178,25 @@
     { const a = P(THANH), h = a.h * LUOI.h / (CUON_MAX + LUOI.h);       // thanh cuộn
       ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(a.x, a.y, a.w, a.h);
       ctx.fillStyle = '#e8a53a'; ctx.fillRect(a.x + 1, a.y + (a.h - h) * cuon / CUON_MAX + 1, a.w - 2, h - 2); }
-    const v = !nhieu && chon >= 0 ? o[chon] : null, [tx, ty, ta] = giua(V.ten);
+    const v = !nhieu && chon >= 0 ? cur.o[chon] : null, [tx, ty, ta] = giua(V.ten);
     if (v) {
       veVat(v.ten, V.hinh, 40);
       chu(v.ten, tx, ty - 28 * K, 40, '#ffe9a8', ta.w * 0.92); chu('Đang có: ' + v.n, tx, ty + 34 * K, 32);
     } else chu(nhieu ? 'Đã chọn ' + danh.size + ' ô' : 'Chạm vào vật để xem', tx, ty, 32, '#cdbfa0', ta.w * 0.92);
     if (baoT > 0) chu(bao, tx, P(V.soChu).y + P(V.soChu).h / 2, 28, '#ffb347', ta.w);
     else if (v) chu('Số lượng: ' + sl, tx, P(V.soChu).y + P(V.soChu).h / 2, 30);
+    else if (che !== 'balo') chu(che === 'cat' ? 'Kho: ' + dem(KHO) + '/' + KHO.mo + ' ô' : 'Balo: ' + dem(TUI) + '/' + TUI.mo + ' ô', tx, P(V.soChu).y + P(V.soChu).h / 2, 30);
     const veAnh = (k, r) => { const a = P(r); if (anh[k]) ctx.drawImage(anh[k], a.x, a.y, a.w, a.h); };
     ctx.globalAlpha = v ? 1 : 0.35;
     for (const k of ['tru', 'cong']) { const r = V[k], d = nhanT > 0 && nhan === k ? 4 : 0; veAnh(k, { x: r.x + d, y: r.y + d, w: r.w - 2 * d, h: r.h - 2 * d }); }
     veAnh('ray', V.ray);
     { const a = P(V.ray), u = v && v.n > 1 ? (sl - 1) / (v.n - 1) : 0, s = 74 * K; if (anh.num) ctx.drawImage(anh.num, a.x + 20 * K + (a.w - 40 * K) * u - s / 2, a.y + a.h / 2 - s / 2, s, s); }
-    for (const [k, t, bat] of [['dung', 'Sử dụng', coGi()], ['vut', hoi > 0 ? 'Chắc chắn?' : 'Vứt bỏ', coGi()], ['chon', nhieu ? 'Bỏ chọn' : 'Chọn', true], ['tatCa', 'Chọn tất cả', true]]) {
+    for (const [k, t, bat] of [['dung', che === 'lay' ? 'Lấy Đồ Ra' : che === 'cat' ? 'Cất Vào Kho' : 'Sử dụng', coGi()], ['vut', hoi > 0 ? 'Chắc chắn?' : 'Vứt bỏ', coGi()], ['chon', nhieu ? 'Bỏ chọn' : 'Chọn', true], ['tatCa', 'Chọn tất cả', true]]) {
       ctx.globalAlpha = bat ? 1 : 0.45;
       veAnh(nhanT > 0 && nhan === k ? 'nut-nhan' : 'nut', V[k]);
       const [x, y, a] = giua(V[k]); chu(t, x, y + 1, 32, k === 'vut' && hoi > 0 ? '#ff8a6a' : '#f3ead2', a.w * 0.7);
     }
     ctx.restore();
   }
-  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, dangMo: () => dangMo };
+  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, tui: TUI, kho: KHO, dangMo: () => dangMo };
 })();
