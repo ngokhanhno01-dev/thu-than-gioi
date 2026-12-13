@@ -88,6 +88,28 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Cần chơi thử: Đại Bàng có máu cao nhất (1,75 triệu) nhưng công thấp hơn Chiến Mã / Chó Săn; Golem 42,8 triệu máu là trận boss dài nhất game.
 - Còn lại: Void tính riêng, làm sau.
 
+## Chỉ số VŨ KHÍ (13/12/2026, người dùng DUYỆT bảng, chưa test trình duyệt thật; mới kiểm cú pháp `node --check` + nạp game bằng Playwright, 0 lỗi)
+- 8 loại vũ khí x 11 bậc (12, 13 sự kiện tính như bậc 11), cấp vũ khí 1-100 (chế theo cấp người chơi; chưa có hệ chế tạo nên tạm lấy cấp người chơi, sau này ghi `rig.vk.cap`).
+- Đặc tính mỗi loại CỐ ĐỊNH như thú: tốc độ đánh + tầm KHÔNG tăng theo bậc / cấp (số ở bảng 🎯 `THEM-VU-KHI.md`). Chỉ CÔNG tăng theo cấp + bậc, CHÍ MẠNG chỉ tăng theo bậc.
+- Công vũ khí = 100 x 1,08^(cấp - 1) x hệ số bậc x hệ số công loại, CỘNG vào công nhân vật (`pl.congVk`, `thu.js` `satThuong`). Hệ số bậc = 0,25 x 1,2^(bậc - 1): 0,25 (Gỗ) -> 1,55 (Hư không).
+- Chí mạng = gốc của loại + 1% mỗi bậc; sát thương chí mạng x1,5. Đòn thường giờ cũng tung chí mạng (trước đây chỉ kỹ năng).
+
+| Loại | Tốc đánh | Công (hệ số) | Chí mạng gốc (bậc 1 -> 11) |
+|---|---|---|---|
+| Kiếm | nhanh | trung (x1,0) | cao 30% -> 40% |
+| Đao | nhanh | cao (x1,25) | thấp 10% -> 20% |
+| Rìu | chậm vừa | rất cao (x1,5) | thấp 10% -> 20% |
+| Búa | chậm nhất | cao nhất (x1,9) | thấp 10% -> 20% |
+| Thương | trung | trung (x1,2) | trung 20% -> 30% |
+| Cung | nhanh | thấp-trung (x0,75) | trung-cao 25% -> 35% |
+| Nỏ | chậm | cao (x1,9) | trung 20% -> 30% |
+| Boomerang | trung | trung (x1,0) | trung 20% -> 30% |
+
+- Công vũ khí bậc 11 cấp 100: Kiếm 315.286, Đao 394.107, Rìu 472.929, Búa / Nỏ 599.043, Thương 378.343, Cung 236.464, Boomerang 315.286 (công người cấp 100 = 203.682).
+- Code: `assets/vu-khi/chiso.js` (`VK_CHISO`), `game.js` (`vkCrit`, `vkCapNhatChiSo`, gọi đầu `updatePlayer`; bỏ các hằng `K?_CRIT` cũ), `thu.js` (`satThuong`, `trungDon`). Đòn thường Búa / Cung / Nỏ hạ `dame` về 10 (chuẩn); chênh lệch loại nay nằm ở hệ số công. `dame` của kỹ năng giữ nguyên (số tạm), nay nhân theo công tổng gồm cả công vũ khí.
+- Cần chơi thử: cấp ảnh hưởng nhiều hơn bậc (Gỗ cấp 100 mạnh hơn Hư không cấp 50); kỹ năng Búa / Nỏ có thể hơi mạnh vì cộng hệ số loại; chưa có bảng chỉ số khiên.
+- Chưa làm: nội tại từng bậc, hệ chế tạo (cấp vũ khí), lưu game.
+
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
 - Công = 100 x 1,07^(cấp - 1)

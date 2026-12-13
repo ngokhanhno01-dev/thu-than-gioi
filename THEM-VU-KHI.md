@@ -176,7 +176,7 @@ Giảm sát thương của đòn bị đỡ (đỡ 1 đòn rồi hồi 5 s, khô
 | Kèm | - | - | - | - | - | - | - | - | tăng thủ 30% trong 3 s sau khi đỡ xong | phản 30% sát thương | choáng mục tiêu 2 s |
 **ĐÃ CHỐT 12/12/2026:** (1) phản 30% tính trên sát thương GỐC của đòn bị đỡ; (2) choáng = choáng kẻ vừa đánh; (3) đòn tầm xa / đòn vùng đều tính là đỡ được, phản + choáng đánh vào NGƯỜI RA ĐÒN; (4) hồi 5 s giống nhau cả 11 bậc.
 
-## 📊 CHỈ SỐ (người dùng sẽ nói khi tới bước, chỗ này để điền)
+## 📊 CHỈ SỐ (ĐÃ LÀM 13/12/2026: công + chí mạng theo đặc tính, xem mục "Chỉ số VŨ KHÍ" trong `THEM-CHI-SO.md`; còn nội tại từng bậc)
 Mỗi loại x mỗi bậc cần: sát thương, tốc độ đánh (`atkT`), tầm, kỹ năng (tên, hồi chiêu, hiệu ứng), nội tại. Đặt thành bảng dữ liệu một chỗ (`vu-khi.js`), không rải trong code.
 
 ## ❓ CÂU HỎI CHỜ NGƯỜI DÙNG (hỏi dần tới bước cần, không hỏi dồn)

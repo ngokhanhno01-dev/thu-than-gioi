@@ -131,7 +131,7 @@
     b.toc = he.toc || 1;
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = G().pl.cong; return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
+    const c = G().pl.cong + (G().pl.congVk || 0); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
   }
   // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
@@ -826,7 +826,8 @@
     ctx.restore();
   }
 
-  function trungDon(b, L, x, y, dame, crit) {      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định DON_CHUAN) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
+  function trungDon(b, L, x, y, dame, crit) {
+    if (dame === undefined && crit === undefined) { crit = Math.random() < (G().pl.vkCrit || 0); if (crit) dame = DON_CHUAN * 1.5; }   // đòn thường: tự tung chí mạng theo vũ khí (x1,5)      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định DON_CHUAN) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
     const dm = satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
