@@ -6,6 +6,7 @@
 - 1 ngày game = **24 phút thật**, tính theo đồng hồ chung `gio = (Date.now()/1000 % 1440) / 1440` (0 → 1) để sau này online ai cũng thấy cùng giờ, không lưu theo người chơi.
 - Chia pha (có chuyển dần, không nhảy): **Ngày** 11 phút → **Hoàng hôn** 2 → **Đêm** 9 → **Bình minh** 2.
 - Cửa sổ thú tinh anh = pha **Đêm** (+ hoàng hôn / bình minh là lúc chúng hiện dần / tan dần).
+- **Pha Đêm (9 phút) chia 3 đoạn (CHỐT 14/12/2026: thú chỉ ngủ ở giờ cao điểm):** **Đêm đầu 2 phút** (tối dần, thú còn THỨC) -> **Đêm sâu / giờ cao điểm 5 phút** (thú NGỦ) -> **Đêm muộn 2 phút** (thú thức dậy dần, trời sáng dần). `gio()` trả thêm cờ `sau` (true khi đang đêm sâu) để `thu.js` dùng.
 - Có hàm `window.GAME.gio()` trả `{ pha, t, toi }` (`toi` = 0..1 độ tối) cho `game.js`, `thu.js`, UI dùng chung.
 - Nút TẠM "Đổi giờ" (cạnh nút Thời tiết / Thể lực -50) để test, xoá khi duyệt.
 
@@ -23,15 +24,15 @@
 | Mọi vùng ngoài | Thể lực mất nhanh hơn x1,25 (cộng dồn với thời tiết như hiện tại). Vòng sáng trại lửa hồi thể lực như cũ + **thú tinh anh không vào vòng sáng** (xem mục 4). |
 | Sa Mạc | Đêm lạnh: dùng lại debuff Lạnh có sẵn (`db.lanh`), đứng lửa trại thì sạch. |
 | Núi Lửa | Không đổi thể lực (nóng quanh năm), chỉ tăng tinh anh. |
-- **BAN ĐÊM THÚ NGỦ (CHỐT 14/12/2026, thay bản cũ chỉ cho thú hiền ngủ):** MỌI thú thường (hiền lẫn hung) và cả thú tinh anh **ngủ**, KHÔNG phát hiện, KHÔNG rượt người chơi; chỉ thức khi **bị đánh**.
+- **THÚ NGỦ Ở GIỜ CAO ĐIỂM BAN ĐÊM (CHỐT 14/12/2026, thay bản cũ chỉ cho thú hiền ngủ):** chỉ trong **đêm sâu** (5 phút giữa đêm, xem mục 1) MỌI thú thường (hiền lẫn hung) và cả thú tinh anh **ngủ**, KHÔNG phát hiện, KHÔNG rượt người chơi; chỉ thức khi **bị đánh**. Ngoài đoạn này (ban ngày, hoàng hôn, đêm đầu, đêm muộn, bình minh) thú hoạt động như thường (tinh anh có từ hoàng hôn nên đêm đầu và đêm muộn chúng THỨC và rượt như thú hung bình thường).
   - "Bị đánh" gồm đòn thường, kỹ năng, đạn / vùng nổ trúng, và đòn của thú cưng người chơi.
   - Con bị đánh thức dậy, **cả đàn trong bán kính 12 ô thức theo** (tinh anh còn hú gọi như mục 4) rồi đánh trả bình thường. Thú ở đàn khác vẫn ngủ.
   - Thú thức mà mất người chơi (xa > 25 ô hoặc người chạy vào vòng sáng trại lửa / quảng trường) thì về tâm đàn, **10 giây sau ngủ lại** nếu còn đêm.
-  - Hoàng hôn: thú ngủ dần (khoảng 20 giây sau khi hoàng hôn bắt đầu thì mới ngủ hẳn, con đang đánh nhau thì thức tới khi hết giao tranh). Bình minh: thức dậy, hành vi như ban ngày.
+  - Vào đêm sâu: thú ngủ dần trong khoảng 20 giây (con đang đánh nhau thì thức tới khi hết giao tranh). Hết đêm sâu: thức dần trong 20 giây rồi hành vi như thường.
   - Hình: nằm / cúi đầu (khung đứng yên của loài), thở chậm, biểu tượng "Zzz" nhỏ bay lên; tinh anh ngủ vẫn có quầng sáng nên người chơi **chủ động tìm săn** được.
   - Đánh lén: đòn ĐẦU TIÊN lên thú đang ngủ gây thêm **+30% sát thương** (đề xuất, chỉnh khi duyệt).
   - Ngoại lệ: **boss tế đàn không ngủ** (vẫn xuất hiện khi người vào khu tế đàn, ban đêm +15% công). **Huyết Thực huỷ ngủ**: thú dậy hết và hung hãn như mục 7b, kể cả ban đêm.
-- Cân bằng: vì đêm thú không rượt, "đêm" là lúc an toàn đi lại nhưng thể lực mất nhanh hơn (x1,25) và tinh anh là mục tiêu săn có chủ đích (rủi ro: kéo cả đàn).
+- Cân bằng: đêm sâu là khoảng an toàn đi lại và là lúc săn tinh anh có chủ đích (rủi ro: kéo cả đàn); đêm đầu / đêm muộn tối mà thú còn thức nên nguy hiểm hơn ban ngày vì có tinh anh. Thể lực cả đêm mất nhanh hơn x1,25.
 - Boss tế đàn: ban đêm +15% công, rớt thêm 1 ô vật phẩm (tuỳ chọn, mục 7).
 
 ## 4. Thú Tinh Anh
@@ -85,7 +86,7 @@
 | 1 | Đồng hồ ngày đêm + lớp tối chung + nút tạm "Đổi giờ" | chưa |
 | 2 | Ánh sáng: đuốc, chậu lửa, lửa trại, bục, vòng sáng người chơi | chưa |
 | 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc | chưa |
-| 3b | Thú NGỦ ban đêm (mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | chưa |
+| 3b | Thú NGỦ ở ĐÊM SÂU (5 phút giữa đêm; mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | chưa |
 | 4 | Thú tinh anh LÀM THỬ ở Đồng Cỏ (spawn, chỉ số, quầng sáng, tan lúc bình minh) | chưa |
 | 5 | Kỹ năng tinh anh + hú gọi đàn + lối thoát vòng sáng | chưa |
 | 6 | Mở ra 5 vùng còn lại + phần thưởng (KN x8, Tinh Hoa, Trứng Tinh Anh) | chưa |
@@ -121,6 +122,6 @@
 **Kết thúc:** báo "Trăng máu tàn", màu trời trở lại trong 5 giây, thú về chỉ số cũ (con đang đánh dở thêm tối đa 15 giây rồi mới đổi), `tt.vong` về 0.
 
 ## 7. Đã chốt
-TOÀN BỘ ĐÃ CHỐT (14/12/2026): Huyết Thực 20 lần thời tiết (4 vòng) | boss cũng x2 trong Huyết Thực | Núi Lửa rớt bậc 11 | trang bị 10% (20% lúc Huyết Thực) | cấp trang bị theo cấp loài thú | ngày 24 phút (đêm 9 phút) | tinh anh là bản thủ lĩnh chỉ ban đêm | Trứng Tinh Anh +10% | boss ban đêm +15% công | **ban đêm mọi thú ngủ, chỉ thức khi bị đánh**.
+TOÀN BỘ ĐÃ CHỐT (14/12/2026): Huyết Thực 20 lần thời tiết (4 vòng) | boss cũng x2 trong Huyết Thực | Núi Lửa rớt bậc 11 | trang bị 10% (20% lúc Huyết Thực) | cấp trang bị theo cấp loài thú | ngày 24 phút (đêm 9 phút) | tinh anh là bản thủ lĩnh chỉ ban đêm | Trứng Tinh Anh +10% | boss ban đêm +15% công | **mọi thú chỉ ngủ ở đêm sâu (5 phút giữa đêm), chỉ thức khi bị đánh**.
 Đề xuất mình tự đặt, chỉnh khi test: đòn đầu lên thú ngủ +30%; thức cả đàn bán kính 12 ô; ngủ lại sau 10 giây.
 Bước tiếp theo: bước 1 (đồng hồ ngày đêm + lớp tối + nút tạm "Đổi giờ"), chờ người dùng ra lệnh làm.
