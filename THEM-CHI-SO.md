@@ -130,4 +130,5 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
   4. Búa: tâm vòng đập đặt ngay chỗ thú (tối đa `BUA_TAM` + 25) thay vì cố định 60 px phía trước.
   5. Con đang khóa được du di 12% tầm đòn (`RR` trong `nguoiDanh`) và vẫn được nhắm tới 1,25 x bán kính nhắm (`MT_TAM_DUNG`).
 - Code: `thu.js` (`nhamLai`, `khoaMucTieu`, đo vận tốc trong `capNhatMt`), `game.js` (`chamP`, `vanToc`, `quayVeMucTieu`, `startAct`, `updatePlayer`).
-- Chưa làm: 4 kỹ năng mỗi vũ khí vẫn dùng hướng chốt lúc bấm (`skHuong`). Nếu kỹ năng cũng hụt thì áp cùng cách cho `skTick*`.
+- Kỹ năng (13/12/2026, cùng đợt): 4 kỹ năng của cả 8 vũ khí cũng tự nhắm khi tung KHÔNG kéo (bấm nhanh / phím 1-4 / Nỏ thả phím 3). `skHuong` khóa con gần nhất ngay + đoán trước vị trí, trả thêm khoảng cách; `skCast` gắn cờ `S.tu`; `skNhamLai` (gọi đầu `skTick`) mỗi khung chỉnh `S.ax / S.ay` và `S.dist` theo mục tiêu nên cả kỹ năng ngắm HƯỚNG lẫn ngắm ĐIỂM (Búa, Rìu Thiên Phủ, Vũ Tiễn, Trảm Sơn, Lốc Xoáy...) đặt đúng chỗ thú. Tầm nhắm kỹ năng `skNhamR` = max(tầm đòn, 260). Sát mục tiêu (< 25 px) giữ hướng cũ cho khỏi đảo chiều khi lao.
+- KÉO TAY ngắm = người chơi tự quyết, hệ thống không can thiệp. Chưa test trình duyệt.
