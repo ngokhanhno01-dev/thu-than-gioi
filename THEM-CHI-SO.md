@@ -261,3 +261,13 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Phản đòn trừ thẳng máu (không qua Thủ của thú), trừ ở khung sau. Choáng dùng `tre`: thú đánh nốt đòn đang ra rồi mới đứng khựng. Boss chưa kháng choáng.
 - Code: `game.js` `khDo`, `chuNoi` / `veChuNoi`; `thu.js` `danhTrung(g, dm, ai)`, `phanDon`, `choangThu`, `baoNt` (mỗi loại chữ tối đa 1 lần / 1,2 s mỗi con). Tên kỹ năng nổi trên đầu người khi tung (`skCast`).
 - NÚT TẠM "Khiên" cạnh "Đổi vũ khí" (tắt -> bậc 1..11): XÓA cùng nút đổi vũ khí khi có cách nhận đồ thật.
+
+## Thể lực + trại lửa + mưa (13/12/2026, người dùng chốt; chờ duyệt trong game; test Playwright: hồi / mất đúng số, cấm lăn khi kiệt, 24 trại đi vào được, 0 lỗi)
+- Thể lực 200. Ngoài tường quảng trường mất mỗi giây: Đồng Cỏ 0,2 | Rừng 0,3 | Đầm Lầy 0,4 | Sa Mạc 0,5 | Tuyết 0,65 | Lửa 0,8. Mưa x2 (trừ khi ở trại lửa / quảng trường).
+- Trại lửa (trong vòng sáng, elip 260 x 210): +10 thể lực, +2% máu mỗi giây. Quảng trường (trong tường): +20 thể lực, +4% máu (thay mức 5% trên bục cũ).
+- Mốc (người dùng chốt ý, số ngưỡng do Claude đề xuất): <= 100: công / thủ / tốc đánh (thời gian đòn + hồi kỹ năng +25%) / tốc chạy -25%; <= 50: thêm cấm lăn + cấm cưỡi; 0: -50% (thời gian +50%), viền đỏ gân máu. Đỡ khiên dùng được ở mọi mốc.
+- Mưa: tạnh 6-8 phút, mưa 2-3 phút (mọi vùng, kể cả Sa Mạc / Núi Tuyết; chưa làm bão cát / bão tuyết).
+- Trại lửa: 4 trại / vùng, cách vòng nhà thú >= 320 px; đổi nhà thú / bản đồ thì chạy `node tools/tinh_lua_trai.js` rồi dán vào `LUA_TRAI`. Đồ trại lấy từ quảng trường; cây đá trong bán kính 290 px bị dọn. Chấm cam trên bản đồ.
+- Code `game.js`: khối "TRẠI LỬA" (`LUA_TRAI`, `dungTrai`), "THỂ LỰC + MƯA" (`theLucCapNhat`, `pl.tl`, `pl.tlK`, `veQuangLua`, `veMua`, `veKietSuc`); `thu.js` nhân `pl.tlK` vào công / thủ.
+- NÚT TẠM "Gọi mưa" và "Thể lực -50": XÓA khi duyệt xong.
+
