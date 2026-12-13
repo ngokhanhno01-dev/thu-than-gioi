@@ -95,4 +95,6 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 ## Thông thạo vũ khí (13/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
 - Khung `assets/ui/thanh-thong-thao.png` (cắt từ `thanh-duoi.png`: ô Cấp + 1 thanh), rộng 100 px, dưới nút Đánh. Đánh, cung kỹ năng, Đỡ nâng 8 px (`NUT_NANG`); Lăn giữ nguyên.
 - Code `game.js`: `thongThao`, `nhanThongThao`, `veThongThao`. Mỗi loại vũ khí cấp/KN riêng; KN nhận = KN nhân vật, cần `xpCan(cấp)` (số tạm). Tay không: không tính.
-- CHƯA làm: mở khóa kỹ năng theo cấp thông thạo (chờ người dùng chốt mốc). Chưa lưu game.
+- Mở khóa KN1..4 ở cấp thông thạo 1 / 5 / 10 / 20 (`MO_KN`, `daMoKn`). Chưa mở: ổ khóa + số cấp. Chưa lưu game.
+- Khung nút: `assets/ui/nut-*.png`, `veKhungNut`.
+- NÚT TẠM "Đổi vũ khí" góc trái trên (`doiVkThu`, `veNutThu`): XÓA khi có cách nhận vũ khí thật.

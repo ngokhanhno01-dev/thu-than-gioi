@@ -1785,6 +1785,8 @@
   // ---- THÔNG THẠO VŨ KHÍ (13/12/2026): mỗi LOẠI vũ khí có cấp + kinh nghiệm riêng, hạ thú khi đang cầm loại nào thì loại đó được cộng (bằng KN nhân vật). Để làm mốc mở khóa kỹ năng (CHƯA khóa gì). Số tạm, chưa lưu game. ----
   const thongThao = {};                                                  // { kiem: { lv, xp }, ... }
   const layThongThao = loai => thongThao[loai] || (thongThao[loai] = { lv: 1, xp: 0 });
+  const MO_KN = [1, 5, 10, 20];                                          // cấp thông thạo mở KN1..KN4 (người dùng chốt 13/12/2026)
+  const daMoKn = i => { const l = vkLoai(); return !!l && layThongThao(l).lv >= MO_KN[i]; };
   function nhanThongThao(xp) {
     const loai = vkLoai(); if (!loai) return;
     const t = layThongThao(loai); if (t.lv >= LV_MAX) return;
@@ -1792,6 +1794,7 @@
     while (t.lv < LV_MAX && t.xp >= xpCan(t.lv)) {
       t.xp -= xpCan(t.lv); t.lv++;
       knFx.so.push({ x: pl.x, y: pl.y - 108, age: -0.3, txt: 'THÔNG THẠO CẤP ' + t.lv + '!', lv: true });
+      const i = MO_KN.indexOf(t.lv); if (i >= 0) knFx.so.push({ x: pl.x, y: pl.y - 132, age: -0.6, txt: 'Mở khóa: ' + SKDf()[i].ten, lv: true });
     }
     if (t.lv >= LV_MAX) t.xp = 0;
   }
@@ -1868,7 +1871,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
@@ -1918,8 +1921,16 @@
     const w = Math.min(150, W * 0.2), k = w / UI_BD.w, x = W - 329 * k - 2, y = 2 - 10 * k, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;   // ảnh khung có lề trong suốt 10 px: lùi để phần khung thật sát góc phải trên
     return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + 10 * k - 13, y: cy - 16 }, zout: { x: x + 10 * k - 13, y: cy + 16 }, zr: 12 };
   }
+  // NÚT THỬ TẠM (13/12/2026): đổi vũ khí để test thông thạo / mở khóa. Xóa khi có cách nhận vũ khí thật.
+  const THU_VK = [null, 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang'], NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
+  function doiVkThu() { if (!rig || pl.act) return; rig.setVuKhi(THU_VK[(THU_VK.indexOf(vkLoai()) + 1) % THU_VK.length], 1); }
+  function veNutThu() {
+    const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
+    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Đổi vũ khí', n.x + n.w / 2, n.y + n.h / 2);
+  }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
+    if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { doiVkThu(); return true; }
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
@@ -2028,6 +2039,7 @@
       ctx.restore();
     }
     veThongThao();
+    veNutThu();
     veBanDoLon();
     if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
     ctx.restore();
@@ -3230,14 +3242,19 @@
     }
     return false;
   }
+  function veKhungNut(ten, b) {                               // khung đá-gỗ-dây; ảnh chưa tải xong thì vẽ vòng tròn trơn
+    const im = UI[ten];
+    if (im) { ctx.drawImage(im, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); return; }
+    ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
+  }
   function drawButtons() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld());
       ctx.globalAlpha = pl.mount && (k === 'atk' || k === 'roll' || k === 'guard') ? 0.15 : on ? 0.8 : 0.45;   // cưỡi: Đánh/Lăn/Đỡ mờ
-      ctx.fillStyle = 'rgba(20,18,12,0.55)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
+      ctx.globalAlpha = pl.mount ? 0.2 : on ? 1 : 0.85;
+      veKhungNut(k === 'atk' ? 'nut-danh' : 'nut-do-lan', b);
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / ROLL_CD)); ctx.closePath(); ctx.fill();
@@ -3834,7 +3851,7 @@
     return [pl.dir === 1 ? pl.face : 0, pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0];
   }
   function skCast(i, ax, ay, dist, luc) {
-    if (!kiemOn() || sk.cd[i] > 0) return false;
+    if (!kiemOn() || !daMoKn(i) || sk.cd[i] > 0) return false;
     const a = pl.act; if (a === 'roll' || a === 'hurt' || a === 'death') return false;
     const L = Math.hypot(ax, ay) || 1; ax /= L; ay /= L;
     pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, daTrung: new Set() };
@@ -4016,7 +4033,7 @@
       if (dd[2] || q.d >= D.tam - 0.01) { skFx.push(dao ? { w: 'dao', i: 2, t: 0, x: q.x, y: q.y } : { i: 1, t: 0, x: q.x, y: q.y }); skDan.splice(j, 1); }
     }
   }
-  function skDown(id, i, p, b) { if (!kiemOn() || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; ka.t0 = performance.now(); }
+  function skDown(id, i, p, b) { if (!kiemOn() || !daMoKn(i) || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; ka.t0 = performance.now(); }
   function skMove(p) { const vx = p.x - ka.bx, vy = p.y - ka.by, L = Math.hypot(vx, vy); ka.len = L; if (L > KA_DEAD) { ka.keo = true; ka.dx = vx / L; ka.dy = vy / L; } }
   const tuLuc = t0 => Math.max(0, Math.min(1, (performance.now() - t0) / 1000 / KN_DEF[2].tu));   // lực tụ 0..1 theo thời gian giữ
   function skUp() {
@@ -4036,10 +4053,15 @@
   }
   function skBtnVe(k, b) {
     const i = +k[2], cd = sk.cd[i], on = ka.i === i || btnFlash[k] > 0, col = TIER_COL[kBac() - 1];
-    ctx.save(); ctx.globalAlpha = on ? 0.95 : 0.7;
-    ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = i === 3 ? 3 : 2.2; ctx.strokeStyle = col; ctx.stroke();
-    skIcon(i, b.x, b.y, b.r);
+    const mo = daMoKn(i);
+    ctx.save(); ctx.globalAlpha = on ? 1 : 0.85;
+    veKhungNut(i === 3 ? 'nut-tuyet-chieu' : 'nut-ky-nang', b);
+    if (!mo) {                                                                      // chưa mở: ổ khóa + cấp thông thạo cần đạt
+      const o = UI['nut-o-khoa'], c = b.r * 0.9; if (o) ctx.drawImage(o, b.x - c / 2, b.y - c * 0.68, c, c);
+      ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Cấp ' + MO_KN[i], b.x, b.y + b.r * 0.45);
+      ctx.restore(); return;
+    }
+    skIcon(i, b.x, b.y, b.r * 0.78);
     if (cd > 0) {                                                                   // vòng hồi chiêu + số giây còn lại
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / SKDf()[i].hoi)); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(b.r * 0.62) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.ceil(cd)), b.x, b.y + 1);
