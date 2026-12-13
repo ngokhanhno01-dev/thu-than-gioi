@@ -1899,8 +1899,8 @@
     ctx.restore();
   }
   // ---- BUFF TĂNG TỐC QUẢNG TRƯỜNG (13/12/2026; chờ người dùng duyệt) ----
-  // Đứng trong quảng trường (trong tường bao, hoặc chỉ trên bục nếu TOC_CHI_BUC = true): chạy nhanh +100%, thời gian giữ đầy BUFF_TOC_S giây. Ra khỏi quảng trường mới bắt đầu đếm ngược. Chết thì mất buff (hồi sinh ở bục lại có).
-  const BUFF_TOC_S = 10, BUFF_TOC_X = 2, TOC_CHI_BUC = false;
+  // Đứng trên BỤC quảng trường (người dùng chốt 13/12/2026; TOC_CHI_BUC = false thì tính cả khu trong tường bao): chạy nhanh +100%, thời gian giữ đầy BUFF_TOC_S giây. Ra khỏi quảng trường mới bắt đầu đếm ngược. Chết thì mất buff (hồi sinh ở bục lại có).
+  const BUFF_TOC_S = 10, BUFF_TOC_X = 2, TOC_CHI_BUC = true;
   const toc = { on: false, t: 0, trong: false };
   function trongQuangTruong() { return TOC_CHI_BUC ? trenBuc(pl.x, pl.y) : Math.abs(pl.x - mid) < HALF * TILE && Math.abs(pl.y - mid) < HALF * TILE; }
   function tocNhan() { return toc.on ? BUFF_TOC_X : 1; }            // nhân vào tốc độ chạy (updatePlayer)
