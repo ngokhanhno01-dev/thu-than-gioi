@@ -132,7 +132,7 @@
     return LOAI_TA[id] || (LOAI_TA[id] = Object.assign({}, L, { cao: L.cao * TA_HE.to, ten: 'Tinh Anh · ' + L.ten, tinh: 'du', ta: true, mauTa: TA_VUNG[L.vung], mauTen: '#ffd54a' }));
   }
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
-    const L = b.L, cap = CS_CAP_b.L || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
+    const L = b.L, cap = CS_CAP_LOAI[b.id] || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
     const k = L.boss ? CS_BOSS : CS_KIEU.canBang;
     b.lv = L.boss ? cap[1] : cap[0] + Math.floor((b.ta ? b.ta.h : Math.random()) * (cap[1] - cap[0] + 1));
     b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau * k.mau);
