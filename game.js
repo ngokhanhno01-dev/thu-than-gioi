@@ -2444,7 +2444,7 @@
     let i = 0; while (i < 5 && ph >= GIO_PHA[i].b) i++;
     const p = GIO_PHA[i], f = (ph - p.a) / (p.b - p.a), e = f * f * (3 - 2 * f);
     const toi = [0, 0.6 * e, 0.6 + 0.4 * e, 1, 1 - 0.4 * e, 0.6 * (1 - e)][i];
-    return { pha: i === 0 ? 'ngay' : i === 1 ? 'hoang-hon' : i < 5 ? 'dem' : 'binh-minh', doan: p.id, t: ph / 24, toi, sau: i === 3, p, phut: ph, con: (p.b - ph) * 60 };
+    return { pha: i === 0 ? 'ngay' : i === 1 ? 'hoang-hon' : i < 5 ? 'dem' : 'binh-minh', doan: p.id, ky: Math.floor((Date.now() / 1000 + gioLech - 11 * 60) / NGAY_S), t: ph / 24, toi, sau: i === 3, p, phut: ph, con: (p.b - ph) * 60 };
   }
   function doiGioThu() {                                                // NÚT TẠM: nhảy tới đầu đoạn kế tiếp
     const G = gio(), nx = GIO_PHA[(GIO_PHA.indexOf(G.p) + 1) % GIO_PHA.length];
@@ -2475,12 +2475,13 @@
       dsl.push([sx, sy, sr, ry, i * (0.9 + 0.1 * Math.sin(t * 9 + ph * 17) * Math.sin(t * 5.3 + ph * 7))]);
     };
     for (const l of luaDs) them(l[0], l[1], l[2], l[3], l[4], l[5]);
+    if (window.THU && THU.tinhAnh) for (const b of THU.tinhAnh) them(b.x, b.y - b.L.cao * 0.35, b.L.cao * 1.3, 0.8, 0.6 * b.al, 0);   // thú tinh anh tự toả sáng (chủ động tìm săn được)
     them(pl.x, pl.y - 30, 150, 0.8, 0.8, 0);                                          // vòng sáng nhỏ quanh người chơi
     toiCtx.globalCompositeOperation = 'destination-out';
     for (const d of dsl) { toiCtx.globalAlpha = Math.min(1, d[4]); toiCtx.drawImage(luaSpr, (d[0] - d[2]) * q, (d[1] - d[2] * d[3]) * q, d[2] * 2 * q, d[2] * 2 * d[3] * q); }
     toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1;
     ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H);
-    if (glowSpr) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 * sg; for (const d of dsl) if (d[4] > 0.5 && d[2] < 700 * zm) ctx.drawImage(glowSpr, d[0] - d[2] * 0.8, d[1] - d[2] * 0.65 * d[3], d[2] * 1.6, d[2] * 1.3 * d[3]); }   // vầng cam ấm
+    if (glowSpr) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 * sg; for (const d of dsl) if (d[4] > 0.62 && d[2] < 700 * zm) ctx.drawImage(glowSpr, d[0] - d[2] * 0.8, d[1] - d[2] * 0.65 * d[3], d[2] * 1.6, d[2] * 1.3 * d[3]); }   // vầng cam ấm
     ctx.restore();
   }
   let luaSpr = null, luaN = -1, luaDs = [];
@@ -2587,7 +2588,8 @@
       for (const b of ds) {
         if (!(b.hp > 0) || b.st === 'chet' || b.st === 'an') continue;
         const L = THU.LOAI[b.id], boss = !!(L && L.boss), q = f(b.x, b.y); if (!q) continue;
-        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : '#e24b3b'; ctx.fill(); ctx.stroke();
+        const ta = b.ta && b.L; if (ta && performance.now() % 700 > 500) continue;   // tinh anh: chấm sáng nhấp nháy
+        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : ta ? 1.6 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : ta ? ta.mauTa : '#e24b3b'; ctx.fill(); ctx.stroke();
       }
     }
   }
@@ -2671,7 +2673,7 @@
       ctx.save(); ctx.beginPath(); ctx.rect(UI_MT.anh[0] * k + 2, UI_MT.anh[1] * k + 2, UI_MT.anh[2] * k - 4, UI_MT.anh[3] * k - 4); ctx.clip();
       THU.chanDung(ctx, T, UI_MT.anh[0] * k + 3, UI_MT.anh[1] * k + 3, UI_MT.anh[2] * k - 6, UI_MT.anh[3] * k - 6);
       ctx.restore();
-      const L = THU.LOAI[T.id];
+      const L = T.L || THU.LOAI[T.id];
       uiThanh(k, UI_MT.mau, Math.max(0, T.hp / T.hpMax), ['#b23a30', '#d9675a'], Math.ceil(T.hp) + ' / ' + T.hpMax);
       uiThanh(k, UI_MT.ten, 0, null, 'Lv.' + T.lv + ' ' + (L ? L.ten : ''));
       ctx.restore();

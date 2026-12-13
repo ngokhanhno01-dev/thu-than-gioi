@@ -121,14 +121,25 @@
   const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng công người chơi (GAME.pl.cong)
   const DAT_HE = 0.2;              // đất lửa / độc: mỗi giây đứng trong chịu 20% một đòn thường của con tạo ra nó
   const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
+  // ---- THÚ TINH ANH, BƯỚC 4 (THIET_KE_NGAY_DEM.md mục 4): làm thử ở Đồng Cỏ. Hệ số so với thú thường cùng loài. ----
+  const TA_HE = { mau: 4, cong: 1.5, thu: 1.3, toc: 1.1, to: 1.25 };
+  const TA_TI_LE = 0.4;            // mỗi đàn 40% có 1 con tinh anh mỗi đêm
+  const TA_VUNG = { 'dong-co': '#3fe6b4' };   // vùng đang mở tinh anh -> màu hào quang (bước 6 thêm 5 vùng còn lại)
+  const TA_TAN_S = 5, TA_CHO_S = 15;          // bình minh: tan thành khói trong 5 s; đang đánh dở thì chờ thêm tối đa 15 s
+  const LOAI_TA = {};
+  function loaiTA(id) {            // bản "thủ lĩnh" của loài: cùng ảnh, to 1,25x, hung dữ, tên vàng
+    const L = LOAI[id];
+    return LOAI_TA[id] || (LOAI_TA[id] = Object.assign({}, L, { cao: L.cao * TA_HE.to, ten: 'Tinh Anh · ' + L.ten, tinh: 'du', ta: true, mauTa: TA_VUNG[L.vung], mauTen: '#ffd54a' }));
+  }
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
-    const L = LOAI[b.id], cap = CS_CAP_LOAI[b.id] || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
+    const L = b.L, cap = CS_CAP_b.L || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
     const k = L.boss ? CS_BOSS : CS_KIEU.canBang;
-    b.lv = L.boss ? cap[1] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
+    b.lv = L.boss ? cap[1] : cap[0] + Math.floor((b.ta ? b.ta.h : Math.random()) * (cap[1] - cap[0] + 1));
     b.hp = b.hpMax = Math.round(1000 * Math.pow(1.08, b.lv - 1) * he.mau * k.mau);
     b.cong = Math.round(100 * Math.pow(1.07, b.lv - 1) * he.cong * k.cong);
     b.thu = Math.round(40 * Math.pow(1.07, b.lv - 1) * he.thu * k.thu);
     b.toc = he.toc || 1;
+    if (b.ta) { b.hp = b.hpMax = b.hpMax * TA_HE.mau; b.cong = Math.round(b.cong * TA_HE.cong); b.thu = Math.round(b.thu * TA_HE.thu); b.toc *= TA_HE.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
     const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
@@ -137,7 +148,7 @@
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
   function heChenhCapNhan(ch) { return ch > 0 ? Math.min(4, Math.pow(1.15, ch)) : Math.max(0.3, Math.pow(0.9, -ch)); }         // người nhận: 1,15^chênh (trần x4); thú thấp cấp: -10% mỗi cấp (sàn x0,3)
   function tiLeDon(b) {            // % công của đòn đang ra. Đòn nhiều nhịp (`lien`) chia đều, trừ kỹ năng ghi rõ sát thương mỗi nhịp (`moiNhip`)
-    const L = LOAI[b.id], kn = b.kind === 'kn';
+    const L = b.L, kn = b.kind === 'kn';
     if (b.cur && b.cur.laXa) return b.cur.tiLe;
     const don = kn ? L.kn : donCua(L, b.kind), tl = kn ? (L.kn.tiLe || 0) : 1;
     return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
@@ -678,7 +689,7 @@
 
   // Đi 1 bước tới (tx, ty) với tốc độ v (px/s). Gặp vật cản thì thử trượt theo từng trục. Trả về quãng đường thực đi được.
   function di(b, tx, ty, v, dt, xuyen) {   // xuyen = true: đi thẳng, bỏ qua vật cản (chế độ mờ khi chạy về)
-    const L = LOAI[b.id], g = G();
+    const L = b.L, g = G();
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
     if (d < 0.01) return 0;
     if (b.chamT > 0 && !xuyen) v *= b.chamK || 0.5;                                     // đang bị làm chậm
@@ -704,7 +715,7 @@
   }
 
   function chonDich(b) {             // chọn điểm lang thang quanh nhà, đường thẳng tới đó không được vướng vật cản
-    const L = LOAI[b.id], D = b.dan;
+    const L = b.L, D = b.dan;
     for (let k = 0; k < 6; k++) {
       const a = rnd(0, Math.PI * 2), r = D ? rnd(R_LANG, R_LANG * 3.5) : rnd(R_LANG * 0.25, R_LANG);
       const tx = (D ? b.x : b.hx) + Math.cos(a) * r, ty = (D ? b.y : b.hy) + Math.sin(a) * r * 0.7;   // ép dẹt theo trục dọc cho hợp nhìn 3/4; thú có đàn: đi tự do quanh chỗ đang đứng, trong vòng nhà
@@ -716,14 +727,14 @@
     return false;
   }
 
-  function spawn(id, x, y, face, dan) {   // dan (tuỳ chọn): {cx, cy, r} = vòng nhà chung của đàn (Đồng Cỏ 2b); không có thì thú dùng nhà riêng như B0
-    const L = LOAI[id]; if (!L) { console.warn('thu: không có loài', id); return null; }
-    const g = G();
+  function spawn(id, x, y, face, dan, ta) {   // ta (tuỳ chọn): {h: 0..1} = con này là tinh anh   // dan (tuỳ chọn): {cx, cy, r} = vòng nhà chung của đàn (Đồng Cỏ 2b); không có thì thú dùng nhà riêng như B0
+    if (!LOAI[id]) { console.warn('thu: không có loài', id); return null; }
+    const L = ta ? loaiTA(id) : LOAI[id], g = G();
     if (x === undefined && g) { x = g.pl.x + g.pl.face * 110; y = g.pl.y; }
     if (face === undefined) face = g && x < g.pl.x ? 1 : -1;       // mặc định quay về phía người chơi
     // st: 'dung' (nghỉ) / 'di' (lang thang tới điểm tx,ty) / 'nhin' (đứng quay về phía người) / 've' (chạy về nhà); fr: khung hàng chạy (số thực); w: hẹn giờ nghỉ; stk: thời gian kẹt
     // B0.4: st thêm 'bao' (báo hiệu, vùng đỏ đậm dần) / 'ra' (ra đòn); kind 'danh'|'kn'; q = giờ trong pha; T = thời gian báo; D = thời gian ra đòn; cdD/cdK = hẹn giờ đòn thường / kỹ năng; z = vùng đỏ (tạo 1 lần, tái dùng)
-    const b = { id, x, y, hx: x, hy: y, face, hp: 0, hpMax: 0, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
+    const b = { id, L, ta: ta || null, tanS: 0, hetT: 0, x, y, hx: x, hy: y, face, hp: 0, hpMax: 0, st: 'dung', t: 0, fr: 0, w: rnd(NGHI_S[0], NGHI_S[1]), tx: x, ty: y, stk: 0,
       kind: 'danh', q: 0, T: 0, D: 0, cdD: rnd(0.8, 1.6), cdK: rnd(1.5, 3.5), z: { on: false, h: '', x: 0, y: 0, a: 0, half: 0, R: 0, len: 0, w: 0, fl: 0, n: 1, sp: 0 },
       gian: false, boCuoc: false, tre: 0, dau: 0, dan: dan || null,
       fl: 0, kbT: 0, kbx: 0, kby: 0, hpT: 0,
@@ -766,17 +777,18 @@
   }
   const thuc = [], quanh = [], nhin = [];   // mảng tái dùng: thú thức (cập nhật) / thú quanh điểm đánh / thú trong màn hình (vẽ)
   let tNow = 0, vL = 0, vT = 0, vR = -1, vB = -1;   // đồng hồ chung; khung nhìn lần vẽ gần nhất (render() gọi dyn)
-  const songDuoc = b => b.st !== 'chet' && b.st !== 'an';
+  const songDuoc = b => b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0);   // tanS > 0: tinh anh đang tan lúc bình minh (không đánh trúng, không nhắm)
 
   function chet(b, g) {                // (bỏ trạng thái ẩn bóng)
     b.mo = 1; xoaChay(b);
+    if (b.ta) ghiTaChet(b.dan.id);
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
     chet0(b, g);
   }
   function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
     b.phanCho = 0; b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
     b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.xaT = 0; xoaCay(b);
-    if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
+    if (g.puff) { const L = b.L, r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
   }
   function hoiSinh(b, L, g) {          // về chỗ cũ, đầy máu, hiện dần
     xoaCay(b);
@@ -857,7 +869,7 @@
   function baoNt(b, ten, mau) {
     const g = G(); if (!g.chuNoi) return;
     const m = b.ntBao || (b.ntBao = {}); if (tNow - (m[ten] ?? -9) < 1.2) return;
-    m[ten] = tNow; g.chuNoi(b.x, b.y - LOAI[b.id].cao - 64, ten, mau);
+    m[ten] = tNow; g.chuNoi(b.x, b.y - b.L.cao - 64, ten, mau);
   }
   function phanDon(b, dm) { if (songDuoc(b) && !b.boCuoc) b.phanCho = (b.phanCho || 0) + Math.max(1, Math.round(dm)); }   // trừ máu ở khung sau (đang giữa đòn của chính nó, chết ngay sẽ bị đòn ghi đè trạng thái)
   function choangThu(b, giay) { if (!songDuoc(b) || b.boCuoc) return; b.tre = Math.max(b.tre || 0, giay); baoNt(b, 'Choáng!', '#ffe066'); }
@@ -953,7 +965,7 @@
     luoiLay(x - m, y - m, x + m, y + m, quanh);
     for (const b of quanh) {
       if (!songDuoc(b)) continue;
-      const L = LOAI[b.id], than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy), RR = b === mt.b ? R * 1.12 : R;   // con đang khóa được du di 12% tầm (thú vừa lùi / người vừa lướt)
+      const L = b.L, than = L.cao * 0.25, dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy), RR = b === mt.b ? R * 1.12 : R;   // con đang khóa được du di 12% tầm (thú vừa lùi / người vừa lướt)
       if (d > RR + than) continue;
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
       let ok;
@@ -961,7 +973,7 @@
       else ok = d <= than + PL_R || Math.abs(da) <= NG;
       if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
-    for (const b of trung) { if (hutBui(b)) continue; trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
+    for (const b of trung) { if (hutBui(b)) continue; trungDon(b, b.L, x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
     for (const n of nomDs()) {                                   // hình nộm: cùng hình học quạt / dải như thú
       const dx = n.x - x, dy = n.y - y, d = Math.hypot(dx, dy); if (d > R + NOM_THAN) continue;
       let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -983,7 +995,7 @@
     const trung = [];
     for (const b of quanh) {
       if (!songDuoc(b) || (daTrung && daTrung.has(b))) continue;
-      const than = LOAI[b.id].cao * 0.25;
+      const than = b.L.cao * 0.25;
       let d, sx, sy;                                                                   // (sx, sy): điểm gần thú nhất của đòn, để kiểm vật cản chắn giữa
       if (tron) {
         d = Math.hypot(b.x - k.x, b.y - k.y) - k.r; sx = k.x; sy = k.y;
@@ -1002,7 +1014,7 @@
       if (daTrung) daTrung.add(b);
       if (hutBui(b)) continue;
       const c = Math.random() < (tiLeCrit || 0);
-      trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+      trungDon(b, b.L, ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
       if (k.phaGiap && songDuoc(b)) { if (!(b.giapT > 0)) baoNt(b, 'Phá Giáp', '#c9a0ff'); }
@@ -1105,7 +1117,7 @@
     } else { b.z.on = false; b.T = 0; b.st = 'ra'; b.D = z.giay || (kind === 'kn' ? KN_GIAY : DANH_GIAY); b.ox = b.x; b.oy = b.y; b.vetD = 0; const H = HIEU[z.fx]; if (H && H.ra) H.ra(b, L); }      // hỗ trợ: không có vùng đỏ, vào thẳng ra đòn (chỉ hình + VFX)
   }
   function batDau(b, kind, beat) {     // bắt đầu 1 đòn: báo hiệu (nếu có vùng đỏ) rồi ra đòn. beat = đòn riêng (vd Cừu xả bông) thay cho đòn khai báo của kind
-    const g = G(), L = LOAI[b.id];
+    const g = G(), L = b.L;
     b.kind = kind; b.z0 = beat || donCua(L, kind); b.nChuoi = b.z0.lien ? b.z0.lien.length : 1;
     batNhip(b, L, g, 0);
   }
@@ -1152,7 +1164,7 @@
   const laNhay = b => b.dong === 'nhay' || b.dong === 'ngam';   // cả hai kiểu đều đáp đúng tâm vòng đỏ (b.lx, b.ly) rồi kiểm trúng
   function dap(b, g) {                 // nhảy: chạm đất đúng tâm vòng đỏ, đập, kiểm trúng ngay lúc này
     b.landed = true; b.x = b.lx; b.y = b.ly; b.zH = 0; b.tl = 0;
-    const H = b.cur && HIEU[b.cur.fx]; if (H && H.dap) H.dap(b, LOAI[b.id]);
+    const H = b.cur && HIEU[b.cur.fx]; if (H && H.dap) H.dap(b, b.L);
     kiemTra(b, g);
   }
 
@@ -1235,7 +1247,7 @@
     for (const o of b.bb) {
       if (o.t < 0) continue;
       o.t += dt;
-      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g, satThuongNguoi(b, LOAI[b.id].kn.tiLe), b); }
+      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g, satThuongNguoi(b, b.L.kn.tiLe), b); }
       if (o.t >= CAY_BAY + CAY_NO) o.t = -1; else n++;
     }
     b.bbN = n;
@@ -1785,7 +1797,7 @@
 
   // ---- 2b: RÀO CẢN VÔ HÌNH GIỮA THÚ (chỉ xét thú đang thức; hai con chồng nhau thì mỗi con bị đẩy ra nửa phần chồng) ----
   function daySang(b, dx, dy) {        // dời b theo (dx,dy) nếu chỗ mới không bị chặn; không được thì thử từng trục
-    const L = LOAI[b.id];
+    const L = b.L;
     if (trong(L, b.x + dx, b.y + dy)) { b.x += dx; b.y += dy; }
     else if (trong(L, b.x + dx, b.y)) b.x += dx;
     else if (trong(L, b.x, b.y + dy)) b.y += dy;
@@ -1793,10 +1805,10 @@
   function tachNhau(g) {
     for (let i = 0; i < thuc.length; i++) {
       const a = thuc[i]; if (a.st === 'an' || a.st === 'chet') continue;
-      const ra = LOAI[a.id].cao * RAO_K, fa = a.st === 'ra' && a.dong;       // đang lao/nhảy: đòn tự điều khiển chuyển động, không bị đẩy
+      const ra = a.L.cao * RAO_K, fa = a.st === 'ra' && a.dong;       // đang lao/nhảy: đòn tự điều khiển chuyển động, không bị đẩy
       for (let j = i + 1; j < thuc.length; j++) {
         const c = thuc[j]; if (c.st === 'an' || c.st === 'chet') continue;
-        let dx = c.x - a.x, dy = c.y - a.y; const rr = ra + LOAI[c.id].cao * RAO_K;
+        let dx = c.x - a.x, dy = c.y - a.y; const rr = ra + c.L.cao * RAO_K;
         if (Math.abs(dx) >= rr || Math.abs(dy) >= rr) continue;
         let d = Math.hypot(dx, dy); if (d >= rr) continue;
         if (d < 0.01) { const t = Math.random() * 6.283; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
@@ -1865,18 +1877,76 @@
     noiGian(b, BOSS_TRE_DUOI);
   }
   function giauBoss(b, g) {            // về tế đàn xong (hoặc người đi quá xa): ẩn đi, chờ người lại gần
-    const L = LOAI[b.id];
+    const L = b.L;
     if (g.puff && b.st !== 'an') g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10);
     datLaiBoss(b); b.cho = true; b.st = 'an'; b.al = 0;
   }
   function capNhatBoss(g) {            // chạy mỗi khung cho cả 4 boss, kể cả khi boss ở xa màn hình (không nằm trong danh sách thú đang thức)
     for (let i = 0; i < BOSSES.length; i++) {
-      const b = BOSSES[i], L = LOAI[b.id];
+      const b = BOSSES[i], L = b.L;
       if (b.st === 'an') {
         if (!b.cho && tNow >= b.hoiT) { datLaiBoss(b); b.cho = true; }                 // hồi sinh xong: lại ẩn chờ người
         if (b.cho && trongDan(b, g)) xuatHien(b, L, g);
       } else if (b.st !== 'chet' && !trongDan(b, g) && Math.hypot(g.pl.x - b.x, g.pl.y - b.y) > 1600) giauBoss(b, g);   // người đã đi xa, boss ngoài tầm cập nhật: hồi đầy máu và ẩn luôn
     }
+  }
+
+  // ---- TINH ANH: xuất hiện lúc hoàng hôn, mỗi đàn tối đa 1 con / đêm, chết thì tới đêm sau mới có lại, bình minh thì tan ----
+  const TA = [], TA_KHOA = 'thu_tinh_anh';
+  let taChet = { ky: null, ds: [] };
+  try { const o = JSON.parse(localStorage.getItem(TA_KHOA)); if (o && Array.isArray(o.ds)) taChet = o; } catch (e) {}   // tải lại trang giữa đêm: con đã hạ không sống lại
+  function ghiTaChet(id) { if (taChet.ds.includes(id)) return; taChet.ds.push(id); try { localStorage.setItem(TA_KHOA, JSON.stringify(taChet)); } catch (e) {} }
+  function hatGiong(ky, chu) {     // số 0..1 cố định theo (đêm thứ mấy, đàn): sau này online ai cũng thấy tinh anh giống nhau
+    let h = 2166136261 ^ ky;
+    for (let i = 0; i < chu.length; i++) h = Math.imul(h ^ chu.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function khoiTa(b, g) { if (g.puff) { const c = b.L.cao; g.puff(b.x, b.y, c * 0.6, 0.7, 0, -16); g.puff(b.x - c * 0.25, b.y, c * 0.4, 0.6, -26, -10); g.puff(b.x + c * 0.25, b.y, c * 0.4, 0.6, 26, -10); } }
+  function goTa(i) {               // gỡ hẳn khỏi game (chết xong hoặc tan xong)
+    const b = TA[i]; TA.splice(i, 1);
+    const k = beasts.indexOf(b); if (k >= 0) beasts.splice(k, 1);
+    const o = luoi.get(b.gk); if (o) { const j = o.indexOf(b); if (j >= 0) o.splice(j, 1); }
+    b.st = 'an'; if (mt.b === b) { mt.b = null; mt.khoa = 0; }
+  }
+  function capNhatTinhAnh(g, G0, dt) {
+    if (!G0) return;
+    const mo = G0.pha === 'hoang-hon' || G0.pha === 'dem';
+    if (mo) {
+      if (taChet.ky !== G0.ky) taChet = { ky: G0.ky, ds: [] };
+      for (const d of DAN) {                              // đàn nạp trễ (dan.json) cũng được xét
+        if (d.taKy === G0.ky) continue;
+        const L = LOAI[d.loai]; if (!TA_VUNG[L.vung]) continue;
+        d.taKy = G0.ky;
+        if (taChet.ds.includes(d.id) || TA.some(b => b.dan === d) || hatGiong(G0.ky, d.id) >= TA_TI_LE) continue;
+        const p = choBoss(L, d.cx, d.cy), b = spawn(d.loai, p.x, p.y, 1, d, { h: hatGiong(G0.ky, d.id + '#cap') });   // đứng giữa tâm đàn
+        b.al = 0; TA.push(b);
+      }
+    }
+    for (let i = TA.length - 1; i >= 0; i--) {
+      const b = TA[i];
+      if (b.st === 'an') { goTa(i); continue; }
+      if (b.st === 'chet') continue;
+      if (b.tanS > 0) { b.tanS += dt; b.al = Math.min(b.al, 1 - b.tanS / TA_TAN_S); if (b.tanS >= TA_TAN_S) { khoiTa(b, g); goTa(i); } continue; }
+      if (mo) { b.hetT = 0; continue; }
+      b.hetT += dt;
+      if (chienDau(b) && b.hetT <= TA_CHO_S) continue;    // đang đánh nhau dở
+      b.tanS = 0.001; b.gian = false; b.boCuoc = false; b.st = 'dung'; b.fr = 0; b.dau = 0; b.hpT = 0; b.kbT = 0; b.dayT = 0; b.tl = -1; b.zH = 0; b.sx = b.sy = 1; b.z.on = false; b.dong = null; b.pha = null; b.ngu = false; b.nguA = 0; b.hatN = 0;
+      if (b.hat) for (const p of b.hat) p.t = -1;
+      xoaChay(b); xoaCay(b); khoiTa(b, g);
+    }
+  }
+  const taSpr = {};
+  function veHaoQuang(b, ctx) {    // quầng sáng dưới chân + hào quang mờ quanh thân, cộng sáng, thở nhẹ
+    const L = b.L, al = b.al * (0.85 + 0.15 * Math.sin(tNow * 3 + b.x0));
+    let s = taSpr[L.mauTa];
+    if (!s) { s = taSpr[L.mauTa] = document.createElement('canvas'); s.width = s.height = 128; const c2 = s.getContext('2d'), gr = c2.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, L.mauTa + 'ff'); gr.addColorStop(0.55, L.mauTa + '88'); gr.addColorStop(1, L.mauTa + '00'); c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128); }
+    const r = L.cao * 0.75, ga = ctx.globalAlpha;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = ga * al * 0.75; ctx.drawImage(s, b.x - r, b.y - r * 0.38, r * 2, r * 0.76);      // dưới chân
+    ctx.globalAlpha = ga * al * 0.28; ctx.drawImage(s, b.x - r * 0.9, b.y - L.cao * 1.05, r * 1.8, L.cao * 1.2);   // quanh thân
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = ga * al * 0.8; ctx.strokeStyle = L.mauTa; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, r * 0.66, r * 0.23, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
 
   function update(dt) {              // B0.3: đứng / lang thang quanh nhà / quay về phía người / chạy về nhà (chưa có đòn)
@@ -1888,18 +1958,21 @@
     capNhatMt(dt, g);
     capNhatFx(dt); capNhatDat(dt, G());
     capNhatBoss(g);
-    const G0 = g.gio ? g.gio() : null, sau = !!(G0 && G0.sau), anToan = sau && !!(g.anToan && g.anToan());   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
+    const G0 = g.gio ? g.gio() : null;
+    capNhatTinhAnh(g, G0, dt);
+    const sau = !!(G0 && G0.sau), anToan = sau && !!(g.anToan && g.anToan());   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
     for (let i = 0; i < thuc.length; i++) {
       const b = thuc[i];
       b.t += dt;
-      const L = LOAI[b.id];
+      const L = b.L;
       if (b.hatN > 0) capNhatHat(b, dt);
       if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.vetT > 0) b.vetT -= dt; if (b.cayT > 0 || b.bbN > 0) capNhatCay(b, L, dt, g);
       if (b.phanCho > 0 && b.st !== 'chet' && apPhan(b, L, g)) continue;             // phản đòn của khiên
       if (b.cmOn) capNhatChay(b, L, dt, g);                                           // chảy máu (Rìu): trừ máu theo thời gian
-      if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
+      if (b.tanS > 0) continue;                                                      // tinh anh đang tan: đứng im
+      if (b.st === 'an') { if (!L.boss && !b.ta && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
         b.q += dt; const e = Math.min(1, b.q / CHET_S);
         b.al = 1 - e * e; b.sx = b.sy = 1 - 0.55 * e;
@@ -1990,14 +2063,15 @@
       const row = (b.kind === 'kn' ? rows.kynang : b.kind === 'danh2' ? rows.danhnang : rows.danh) || r;
       return row[Math.min(row.length - 1, Math.floor(b.q / b.D * row.length))] || row[0];
     }
-    if (LOAI[b.id].bay && !(b.nguA > 0.5)) return r[Math.floor(tNow * 10) % r.length];
+    if (b.L.bay && !(b.nguA > 0.5)) return r[Math.floor(tNow * 10) % r.length];
     if (b.fr === 0 && rows.danh && rows.danh[0]) return rows.danh[0];
     const i = Math.floor(b.fr) % r.length;
     return r[i] || r.find(f => f) || null;
   }
 
   function ve(b) {                   // vẽ 1 con ở toạ độ thế giới (ctx đã có phép biến đổi của camera), chân chạm (x, y)
-    const g = G(), ctx = g.ctx, L = LOAI[b.id], s = (sheets[b.id] && sheets[b.id].st !== 0) ? sheets[b.id] : nap(b.id);   // đang xếp hàng mà cần vẽ thì tải ngay; nạp lười: con đầu tiên của loài lại gần màn hình mới tải ảnh
+    const g = G(), ctx = g.ctx, L = b.L, s = (sheets[b.id] && sheets[b.id].st !== 0) ? sheets[b.id] : nap(b.id);   // đang xếp hàng mà cần vẽ thì tải ngay; nạp lười: con đầu tiên của loài lại gần màn hình mới tải ảnh
+    if (b.ta) veHaoQuang(b, ctx);
     ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * b.al + ')';
     const hh = b.zH > 0 ? Math.min(1, b.zH / (L.cao * NHAY_CAO)) : 0;          // nhảy: bóng nhỏ + nhạt dần theo độ cao
     const rx = L.cao * BONG_RONG * L.bong * (1 - 0.35 * hh);
@@ -2078,14 +2152,14 @@
 
   function veCay(b) {                // cây con của Cây Ăn Thịt: lớn dần theo 4 khung hàng VFX, ở lại rồi mờ đi (chỉ hình)
     const s = sheets[b.id]; if (!s || s.st !== 2 || b.cayT <= 0) return;
-    const L = LOAI[b.id], ctx = G().ctx, k = L.cao / s.meta.hn, row = s.meta.rows.vfx;
+    const L = b.L, ctx = G().ctx, k = L.cao / s.meta.hn, row = s.meta.rows.vfx;
     const v = row[Math.min(row.length - 1, Math.floor((L.kn.cayCon - b.cayT) / 0.35))];
     ctx.save(); ctx.globalAlpha = Math.min(1, b.cayT / 0.8); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, b.cayX + v[4] * k, b.cayY + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
   }
 
   function veVet(b, o, i) {          // 1 cụm dung nham của vệt: hiện lần lượt theo chân lướt, cháy lập loè, mờ dần ở giây cuối
     const s = sheets[b.id]; if (!s || s.st !== 2 || b.vetT <= 0) return;
-    const L = LOAI[b.id], tuoi = L.kn.vetNham - b.vetT; if (tuoi < KN_GIAY * 0.6 * i / VET_N) return;
+    const L = b.L, tuoi = L.kn.vetNham - b.vetT; if (tuoi < KN_GIAY * 0.6 * i / VET_N) return;
     const ctx = G().ctx, k = L.cao / s.meta.hn * 0.75, row = s.meta.rows.vfx, v = row[(Math.floor(tuoi * 6) + i) % 3];
     ctx.save(); ctx.globalAlpha = Math.min(1, b.vetT / 0.8); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, o.x + v[4] * k, o.y + v[5] * k, v[2] * k, v[3] * k); ctx.restore();
   }
@@ -2128,7 +2202,7 @@
     c2.font = 'bold ' + fs + 'px sans-serif'; const w = Math.ceil(c2.measureText(ten).width);
     cv.width = w + pad * 2; cv.height = Math.ceil(fs * 1.4) + pad * 2; const base = pad + Math.round(fs * 1.05);
     c2.font = 'bold ' + fs + 'px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
-    c2.lineJoin = 'round'; c2.lineWidth = fs * 0.28; c2.strokeStyle = 'rgba(20,10,6,0.85)'; c2.fillStyle = TEN_MAU[L.tinh] || '#fff';
+    c2.lineJoin = 'round'; c2.lineWidth = fs * 0.28; c2.strokeStyle = 'rgba(20,10,6,0.85)'; c2.fillStyle = L.mauTen || TEN_MAU[L.tinh] || '#fff';
     c2.strokeText(ten, cv.width / 2, base); c2.fillText(ten, cv.width / 2, base);
     return tenAnh[key] = { cv, base, dpr };
   }
@@ -2199,7 +2273,7 @@
   }
   function coThuTrongTam(x, y, R) {    // vòng tầm đánh (game.js): có thú còn đánh được nằm trong bán kính R không (cùng luật trúng đòn: cộng bề người thú, vật cản chắn thì không tính)
     const m = R + 80, g = G(); luoiLay(x - m, y - m, x + m, y + m, quanh);
-    for (const b of quanh) if (songDuoc(b) && Math.hypot(b.x - x, b.y - y) <= R + LOAI[b.id].cao * 0.25 && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) return true;
+    for (const b of quanh) if (songDuoc(b) && Math.hypot(b.x - x, b.y - y) <= R + b.L.cao * 0.25 && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) return true;
     return false;
   }
   // BOOMERANG (12/12/2026). timThu: thú gần (x, y) nhất trong R px, bỏ con đã trúng (Set) và con bị vật cản chắn; có (ax, ay) thì ưu tiên con nằm gần hướng ngắm (bỏ con lệch > 60 độ).
@@ -2217,7 +2291,7 @@
   }
   function danhMot(b, dame, ox, oy, tiLeCrit, nhanCrit) {                      // đánh đúng 1 con (Liên Hoàn)
     if (!songDuoc(b) || hutBui(b)) return; const c = Math.random() < (tiLeCrit || 0);
-    trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+    trungDon(b, b.L, ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
   }
   function hutVao(x, y, R, buoc) {                                             // Lốc Xoáy: kéo thú (trừ boss, con đang ra đòn) về tâm thêm `buoc` px
     luoiLay(x - R - 80, y - R - 80, x + R + 80, y + R + 80, quanh);
@@ -2225,7 +2299,7 @@
       if (!songDuoc(b) || BOSSES.includes(b) || b.st === 'ra' || b.st === 'chet') continue;
       const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy); if (d > R || d < 6) continue;
       const st = Math.min(buoc, d - 6), nx = b.x + dx / d * st, ny = b.y + dy / d * st;
-      if (trong(LOAI[b.id], nx, ny)) { b.x = nx; b.y = ny; }
+      if (trong(b.L, nx, ny)) { b.x = nx; b.y = ny; }
     }
   }
   function dayRa(x, y, R, xa) {                                                // đẩy văng thú (trừ boss) ra xa `xa` px, không gây sát thương
@@ -2260,7 +2334,7 @@
   }
   function veMuiTen() {                // mũi tên ĐỎ chỉ xuống, nằm trên tên + thanh máu, nhún nhẹ
     const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b) || b.al <= 0) return;
-    const g = G(), ctx = g.ctx, L = LOAI[b.id], c = cuTen(b, L), z = (g.cam && g.cam.zoom) || 1, s = 1 / z;
+    const g = G(), ctx = g.ctx, L = b.L, c = cuTen(b, L), z = (g.cam && g.cam.zoom) || 1, s = 1 / z;
     const tip = c.y - c.fs - 14 * (c.fs / TEN_PX) - 6 * s + Math.sin(tNow * 6) * 4 * s;   // mũi nhọn của mũi tên
     const hw = 11 * s, sh = 7 * s, hh = 14 * s, th = 12 * s;                                 // nửa rộng đầu, nửa rộng thân, cao đầu, cao thân
     ctx.save(); ctx.globalAlpha *= b.al; ctx.translate(b.x, tip);
@@ -2283,7 +2357,7 @@
     lai.length = 0;
     for (let i = 0; i < nhin.length; i++) {
       const b = nhin[i]; if (b.st === 'an' || b.x < vL - 160 || b.x > vR + 160) continue;
-      for (let k = 0; k < vungOn.length; k++) if (trongBat(vungOn[k], b.x, b.y, LOAI[b.id].cao)) { lai.push(b.dv); break; }
+      for (let k = 0; k < vungOn.length; k++) if (trongBat(vungOn[k], b.x, b.y, b.L.cao)) { lai.push(b.dv); break; }
     }
     if (laiNguoi) for (let k = 0; k < vungOn.length; k++) if (trongBat(vungOn[k], laiPl.x, laiPl.y, 44)) { lai.push(laiNguoi); break; }
     lai.sort((a, c) => a.z - c.z);
@@ -2299,7 +2373,7 @@
       const b = nhin[i];
       if (b.st === 'an' || b.x < left - m || b.x > right + m || b.y < top - m * 0.5 || b.y > bottom + m) continue;
       if (b.z.on) { list.push(b.dzv); vungOn.push(b.z); }  // vùng đỏ (z = -1e9 bị các lát sàn ngang z = y đè kín, nên để 1e9 - 4)
-      b.dv.z = LOAI[b.id].bay ? b.y + 40 : b.y; list.push(b.dv);   // thú bay vẽ trên vật thấp
+      b.dv.z = b.L.bay ? b.y + 40 : b.y; list.push(b.dv);   // thú bay vẽ trên vật thấp
       if (b.cayT > 0) { b.cv.z = b.cayY; list.push(b.cv); }
       if (b.bbN > 0) list.push(b.bbv);
       if (b.vetT > 0) for (const o of b.vet) list.push(o);
@@ -2320,7 +2394,7 @@
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {
