@@ -95,7 +95,8 @@
   const CS_CAP_LOAI = { slime: [1, 5], cuubong: [6, 10], naisungxanh: [11, 15],
     heorung: [16, 19], soixam: [20, 23], raptor: [24, 26], baoden: [27, 29],
     slimedoc: [31, 33], ruada: [34, 36], cockhonglo: [37, 39], chuongchuong: [40, 42], hoaanthit: [43, 44],
-    slimecat: [46, 48], lacda: [49, 51], bocap: [52, 54], thanlan: [55, 57], ranhomang: [58, 59], dadieu: [60, 61] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Rừng Rậm (13/12/2026, duyệt): Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29; boss cấp 30. Đầm Lầy (13/12/2026, duyệt): Slime Độc 31-33, Rùa 34-36, Cóc 37-39, Chuồn Chuồn 40-42, Cây Ăn Thịt 43-44; boss cấp 45. Sa Mạc (13/12/2026, duyệt): Slime Cát 46-48, Lạc Đà 49-51, Bọ Cạp 52-54, Thằn Lằn 55-57, Rắn Hổ Mang 58-59, Đà Điểu 60-61; boss cấp 62. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
+    slimecat: [46, 48], lacda: [49, 51], bocap: [52, 54], thanlan: [55, 57], ranhomang: [58, 59], dadieu: [60, 61],
+    slimephale: [63, 65], voimamut: [66, 68], tinhlinhtuyet: [69, 71], tuanloc: [72, 73], cutuyet: [74, 75], caotuyet: [76, 77], soituyet: [78, 79] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Rừng Rậm (13/12/2026, duyệt): Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29; boss cấp 30. Đầm Lầy (13/12/2026, duyệt): Slime Độc 31-33, Rùa 34-36, Cóc 37-39, Chuồn Chuồn 40-42, Cây Ăn Thịt 43-44; boss cấp 45. Sa Mạc (13/12/2026, duyệt): Slime Cát 46-48, Lạc Đà 49-51, Bọ Cạp 52-54, Thằn Lằn 55-57, Rắn Hổ Mang 58-59, Đà Điểu 60-61; boss cấp 62. Núi Tuyết (13/12/2026, duyệt): Slime Pha Lê 63-65, Voi 66-68, Tinh Linh 69-71, Tuần Lộc 72-73, Cú 74-75, Cáo 76-77, Sói 78-79; boss cấp 80. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
   const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
     canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
     tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
@@ -109,6 +110,8 @@
     'boss-casau': 'satThu', 'boss-retdoc': 'tamXa', 'boss-vuanam': 'hoTro', 'boss-hydra': 'trau',   // boss Đầm Lầy: Cá Sấu công, Rết tầm xa, Vua Nấm hỗ trợ, Hydra thủ
     slimecat: 'satThu', bocap: 'tamXa', thanlan: 'satThuToc', ranhomang: 'satThu', dadieu: 'tocDo',   // Sa Mạc (13/12/2026, duyệt): Slime Cát công, Lạc Đà thủ (lacda ở dưới), Bọ Cạp tầm xa, Thằn Lằn công + tốc độ, Rắn công, Đà Điểu tốc độ
     'boss-giuncat': 'tamXa', 'boss-nhansu': 'trau', 'boss-bohung': 'satThu', 'boss-daibang': 'tocDo',   // boss Sa Mạc: Giun tầm xa, Nhân Sư thủ, Bọ Hung công, Chim Ưng tốc độ
+    slimephale: 'satThu', voimamut: 'trau', tinhlinhtuyet: 'hoTro', tuanloc: 'tocDo', cutuyet: 'tamXa', caotuyet: 'satThu', soituyet: 'satThuToc',   // Núi Tuyết (13/12/2026, duyệt): Slime công, Voi thủ, Tinh Linh hỗ trợ, Tuần Lộc tốc độ, Cú tầm xa, Cáo công, Sói công + tốc độ
+    'boss-rongbang': 'tamXa', 'boss-gautuyet': 'trau', 'boss-yeti': 'satThu', 'boss-phuonghoang': 'hoTro',   // boss Núi Tuyết: Rồng tầm xa, Gấu thủ, Yeti công, Phượng Hoàng hỗ trợ
     raptor: 'satThu', baoden: 'satThuToc', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
   };
   const CS_BOSS = { mau: 15, cong: 1.6, thu: 1.3 };   // boss nhân thêm

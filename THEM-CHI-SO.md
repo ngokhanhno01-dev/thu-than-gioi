@@ -9,7 +9,8 @@
 | Rừng Rậm (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chỉ số tính lên từ Đồng Cỏ theo công thức, chia cấp theo nhà, chia đặc tính thú + boss. Chưa chơi thử thực tế; boss giữ cấp 30 |
 | Đầm Lầy (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 45 |
 | Sa Mạc (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 62 |
-| 2 vùng còn lại (Núi Tuyết, Núi Lửa) + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+| Núi Tuyết (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 80 |
+| Núi Lửa (thú thường + boss) | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
 
 Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
@@ -68,6 +69,15 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `thu.js` `CS_CAP_LOAI` (thêm 6 loài) và `CS_RIENG` (thêm `slimecat`, `bocap`, `thanlan`, `ranhomang`, `dadieu`, 4 boss; `lacda` đã là trâu từ trước).
 - Cần chơi thử: thứ tự Thằn Lằn / Rắn / Đà Điểu (đoán theo mô tả đòn); Lạc Đà 56K máu + tự hồi có quá lâu không.
 - Chưa làm: Núi Tuyết, Núi Lửa.
+
+## Núi Tuyết: chia cấp theo nhà + đặc tính (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- 7 loài thường xếp theo độ khó chơi, từ yếu đến mạnh, kèm cấp và đặc tính: Slime Pha Lê 63-65 (công) < Voi Ma Mút 66-68 (thủ, trâu) < Tinh Linh Tuyết 69-71 (hỗ trợ) < Tuần Lộc 72-73 (tốc độ) < Cú Tuyết 74-75 (tầm xa) < Cáo Tuyết 76-77 (công) < Sói Tuyết 78-79 (công + tốc độ). Cấp 80 chừa cho boss.
+- Boss cấp 80, đặc tính: Rồng Băng = tầm xa; Gấu Tuyết = thủ (trâu); Yeti = công; Phượng Hoàng Băng = hỗ trợ.
+- Chỉ số (máu / công / thủ): Slime Pha Lê 88.580 / 8.956 / 2.123 -> 103.319 / 10.254 / 2.431. Voi 208.292 / 6.502 / 4.226 -> 242.952 / 7.444 / 4.839. Tinh Linh 168.678 / 8.463 / 3.983 -> 196.746 / 9.689 / 4.560. Tuần Lộc 236.095 / 12.197 / 4.879 -> 254.983 / 13.051 / 5.220. Cú 220.305 / 16.059 / 4.469 -> 237.929 / 17.183 / 4.781. Cáo 240.903 / 21.583 / 5.116 -> 260.176 / 23.094 / 5.474. Sói 280.990 / 24.711 / 5.857 -> 303.469 / 26.440 / 6.267.
+- Boss cấp 80: Rồng 5.243.943 / 38.560 / 8.718; Gấu 9.176.900 / 26.824 / 14.167; Yeti 4.916.196 / 45.266 / 8.718; Phượng Hoàng 5.899.435 / 28.501 / 10.897.
+- Code: `thu.js` `CS_CAP_LOAI` (thêm 7 loài) và `CS_RIENG` (thêm 7 loài + 4 boss).
+- Cần chơi thử: máu Slime Pha Lê (88K) nhảy gấp hơn đôi lên Voi (208K); Gấu Tuyết 9,2 triệu máu là trận boss dài nhất; thứ tự Cú / Cáo / Sói đoán theo mô tả đòn.
+- Chưa làm: Núi Lửa.
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
