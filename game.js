@@ -1813,11 +1813,20 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const q of knFx.so) {
       if (q.age < 0) continue; const tot = q.lv ? 2.2 : 1.2; ctx.globalAlpha = Math.min(1, (tot - q.age) * 2.5, q.age * 8 + 0.2);
-      ctx.font = 'bold ' + (q.lv ? 22 : 14) + 'px sans-serif'; ctx.lineWidth = q.lv ? 4 : 3; ctx.strokeStyle = 'rgba(40,24,0,0.9)'; ctx.fillStyle = q.lv ? '#ffe27a' : '#9fd0ff'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y);
+      ctx.font = 'bold ' + (q.lv ? 22 : 14) + 'px sans-serif'; ctx.lineWidth = q.lv ? 4 : 3; ctx.strokeStyle = 'rgba(40,24,0,0.9)'; ctx.fillStyle = q.mau || (q.lv ? '#ffe27a' : '#9fd0ff'); ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y);
     }
     ctx.restore();
   }
   window.nhanKinhNghiem = nhanKinhNghiem;
+  // ---- HÌNH PHẠT KHI CHẾT (13/12/2026): mất KN_PHAT_CHET (10%) lượng KN cần để lên cấp kế (xpMax), trừ vào thanh KN hiện tại. Sàn 0: KHÔNG tụt cấp, không âm. Chỉ KN nhân vật; thông thạo vũ khí không bị trừ. Max cấp thì không phạt (thanh KN không dùng). ----
+  const KN_PHAT_CHET = 0.10;
+  let phatKn = 0;                                                        // số KN vừa mất ở lần chết này (hiện trên màn hình chết)
+  function phatChet() {
+    phatKn = 0; if (pl.lv >= LV_MAX) return;
+    const mat = Math.min(pl.xp, Math.round(pl.xpMax * KN_PHAT_CHET)); if (mat <= 0) return;
+    pl.xp -= mat; phatKn = mat;
+    knFx.so.push({ x: pl.x, y: pl.y - 70, age: 0, txt: '-' + mat + ' KN', lv: true, mau: '#ff6a5a' });
+  }
   const HOI_SINH_S = 3, HOI_BUC = 0.05;      // chết 3 s thì hồi sinh còn 1 máu; đứng trên bục quảng trường hồi 5% máu tối đa mỗi giây
   const NHA = { x: pl.x, y: pl.y };          // chỗ vào game + hồi sinh (trên bục quảng trường)
   function trenBuc(x, y) {                   // đứng trên bục (bãi cát + cầu thang)
@@ -1827,7 +1836,7 @@
   }
   function matMau(dm) {                      // trừ máu; hết máu thì chết
     pl.hp = Math.max(0, pl.hp - dm); if (dm > 0) veHuy();   // trúng đòn: ngắt biến về
-    if (pl.hp <= 0) { pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); }
+    if (pl.hp <= 0) { const chuaChet = pl.act !== 'death'; pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); if (chuaChet) phatChet(); }   // phạt đúng 1 lần mỗi lần chết
   }
   // ---- HIỆU ỨNG HỒI MÁU Ở BỤC (12/12/2026): vòng xanh lan ra dưới chân + dấu "+" xanh bay lên + số "+X" mỗi giây. Chỉ vẽ khi đang hồi. ----
   const hFx = { a: 0, t: 0, sp: 0, num: 0, ps: [], so: [] };
@@ -2125,7 +2134,7 @@
     veThongThao();
     veNutThu();
     veBanDoLon();
-    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
+    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); if (phatKn > 0) { ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ff6a5a'; ctx.fillText('Mất ' + phatKn + ' KN', W / 2, H * 0.3 + 30); } }
     ctx.restore();
   }
 
