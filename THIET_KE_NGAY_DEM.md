@@ -1,4 +1,4 @@
-# THIẾT KẾ: NGÀY ĐÊM + THÚ TINH ANH (bản đề xuất 14/12/2026, CHỜ NGƯỜI DÙNG DUYỆT)
+# THIẾT KẾ: NGÀY ĐÊM + THÚ TINH ANH + HUYẾT THỰC (bản đề xuất 14/12/2026, CHỜ NGƯỜI DÙNG DUYỆT)
 
 > Mọi số là ĐỀ XUẤT, chỉnh khi duyệt. Chưa viết code. Làm theo bước (mục 6), mỗi bước một phiên, người dùng duyệt trong game rồi mới sang bước sau.
 
@@ -47,10 +47,23 @@
 
 **Lối thoát (để không bực):** tinh anh **không đuổi vào vòng sáng trại lửa và quảng trường**; ra khỏi vùng đàn quá 25 ô thì bỏ cuộc và về tâm đàn (hồi đầy máu).
 
-**Phần thưởng:**
-- KN x5 so với thú thường cùng loài.
-- **Tinh Hoa** (vật liệu mới, 1 - 2 viên / con, chắc chắn rớt): dùng chế tạo / nâng cấp ở Thợ rèn, Thợ may (nối vào `CHE-TAO.md`, chi tiết công thức để bước sau).
-- **Trứng Tinh Anh**: 8% / con (trứng thường vẫn rớt như cũ). Nở ra thú cưng **phẩm cao**: chỉ số +10% (số hiển thị riêng, tên có chữ "Tinh Anh"). Đề xuất đây là điểm hấp dẫn chính của cả cơ chế.
+**Phần thưởng (bản 2, 14/12/2026 — người dùng yêu cầu thêm KN + trang bị):**
+- **KN x8** so với thú thường cùng loài (bản 1 là x5).
+- **Tinh Hoa** (vật liệu mới, 1 - 2 viên / con, chắc chắn rớt) + **Trứng Tinh Anh** 8% (thú cưng phẩm cao +10%), như bản 1.
+- **Trang bị ngẫu nhiên (MỚI): 15% / con rớt 1 món** vũ khí hoặc giáp, **icon dùng đúng ảnh thật có sẵn trong repo** (không vẽ lại):
+  - Vũ khí (50%): 9 loại đều nhau (kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang, khiên) -> ảnh `assets/vu-khi/<loại>-<bậc 2 chữ số>.png` (vd `kiem-04.png`). Cuốc là dụng cụ, không rớt. Bậc 12, 13 (Giáng Sinh, Tết) là đồ sự kiện, KHÔNG rớt từ tinh anh.
+  - Giáp (50%): 5 mảnh đều nhau (áo, quần, mũ, choàng, tay) -> ảnh `assets/trang-bi/<mảnh>-<bộ>.webp` (vd `ao-vang.webp`). Bộ giáp theo bậc: Lá, Đá, Xương, Đồng, Bạc, Vàng, Kim cương, Ngọc (lục bảo), Hắc diệm, Dung nham, Hư không (bỏ `lansu`, `tuanloc` vì là bộ sự kiện).
+  - **Chia 11 bậc cho 6 vùng:**
+| Vùng | Bậc rớt | Tên bậc |
+|---|---|---|
+| 1 Đồng Cỏ | 1 - 2 | Gỗ/Lá, Đá |
+| 2 Rừng Rậm | 3 - 4 | Xương, Đồng |
+| 3 Đầm Lầy | 5 - 6 | Bạc, Vàng |
+| 4 Sa Mạc | 7 - 8 | Kim cương, Lục bảo |
+| 5 Núi Tuyết | 9 - 10 | Hắc diệm, Dung nham |
+| 6 Núi Lửa | 11 | Hư không (chỉ vùng này rớt) |
+  - Trong 1 vùng có 2 bậc: **70% bậc thấp / 30% bậc cao**. Núi Lửa chỉ có 1 bậc nên rớt 100% Hư không (vì vậy món bậc 11 hiếm hơn hẳn nhờ tỉ lệ 15% chung + ít đàn tinh anh). Phương án khác nếu muốn Núi Lửa có 2 bậc: Núi Tuyết chỉ bậc 9, Núi Lửa bậc 10 - 11.
+  - Cấp vũ khí khi rớt: ngẫu nhiên 1 - 10 (công thức `VK_CHISO.cong` đã có theo bậc + cấp). Giáp rớt ở cấp cơ bản.
 - Chết bởi tinh anh: phạt KN như hiện tại, không thêm phạt.
 
 ## 5. Hiệu năng / kỹ thuật (ghi để làm đúng chỗ)
@@ -66,11 +79,44 @@
 | 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc + thú hiền ngủ | chưa |
 | 4 | Thú tinh anh LÀM THỬ ở Đồng Cỏ (spawn, chỉ số, quầng sáng, tan lúc bình minh) | chưa |
 | 5 | Kỹ năng tinh anh + hú gọi đàn + lối thoát vòng sáng | chưa |
-| 6 | Mở ra 5 vùng còn lại + phần thưởng (Tinh Hoa, Trứng Tinh Anh) | chưa |
-| 7 | Cân chỉ số, boss ban đêm, đom đóm / dơi | chưa |
+| 6 | Mở ra 5 vùng còn lại + phần thưởng (KN x8, Tinh Hoa, Trứng Tinh Anh) | chưa |
+| 7 | Rớt trang bị ngẫu nhiên (bảng bậc theo vùng, icon ảnh thật, vào balo) | chưa |
+| 8 | Huyết Thực: bộ đếm vòng thời tiết + trời đỏ + mưa máu + thể lực x2 | chưa |
+| 9 | Huyết Thực: thú hung hãn + chỉ số x2 + mắt đỏ + vệt sáng đỏ + tinh anh tăng | chưa |
+| 10 | Cân chỉ số, boss ban đêm, đom đóm / dơi | chưa |
+
+## 7b. HUYẾT THỰC (sự kiện đặc biệt, thêm 14/12/2026)
+
+**Điều kiện xảy ra.** Hệ thời tiết hiện có (`game.js`: `TT`, `boc()`) chạy theo "vòng": mỗi vòng bốc đủ 5 loại (Mưa, Sương mù, Bão cát, Bão tuyết, Phun trào), mỗi loại 1 lần. Mình hiểu "5 sự kiện kia chạy vòng lặp đủ 5 lần" = **5 vòng liên tiếp = 25 lần thời tiết**. Thêm bộ đếm `tt.vong` (lưu lại để tải lại trang không mất); hết vòng thứ 5 thì **cảnh báo 60 giây** ("Trăng máu sắp nuốt trọn bầu trời") rồi Huyết Thực bắt đầu, xong thì đếm lại từ 0.
+- **Lưu ý thời gian thật:** hiện mỗi lần thời tiết = nghỉ 30 phút + kéo dài 5 phút (`TT_NGHI = 1800`, `TT_KEO = 300`) => 25 lần ~ **14 giờ 35 phút** mới có 1 Huyết Thực. Nếu muốn dễ gặp hơn thì giảm `TT_NGHI` hoặc số vòng (hằng `HT_SO_VONG = 5`, chỉnh 1 chỗ).
+- Hiện thời tiết bốc ngẫu nhiên trên máy từng người; để Huyết Thực đồng bộ khi online thì cần bốc theo hạt giống chung hoặc máy chủ (ghi nợ, chưa làm).
+
+**Thời lượng:** 10 phút (gấp đôi thời tiết thường). Trong lúc diễn ra, thời tiết thường tạm dừng. Đêm / ngày vẫn chạy nhưng lớp tối bị lớp đỏ ghi đè.
+
+**Hình ảnh.**
+- Trời đỏ: lớp phủ đỏ máu (nhân màu #8a1010, ~35 - 45% mờ) + viền tối đỏ ở mép màn hình, mây đỏ sẫm. Màu đỏ đậm dần trong 5 giây lúc bắt đầu, nhạt dần 5 giây lúc kết thúc.
+- Mưa máu: hạt mưa đỏ thẫm rơi chéo, đốm máu loang trên nền rồi mờ đi; dùng lại hệ hạt mưa của thời tiết Mưa (đổi màu + dày hơn).
+- Quảng trường: vẫn phủ đỏ + mưa máu cho đủ không khí, nhưng **vẫn là khu an toàn tuyệt đối** (không mất thể lực, không thú).
+
+**Thể lực:** mất **x2** mức bình thường của vùng đang đứng (bảng `TL_MAT`); không cộng thêm với đêm hay thời tiết (thời tiết đã dừng). Vòng sáng trại lửa + quảng trường vẫn hồi như cũ.
+
+**Thú (mọi con ngoài quảng trường, kể cả thú hiền như Cừu, Nai):**
+- Chuyển sang HUNG HÃN: không ngủ, thấy người từ xa hơn (tầm phát hiện x1,5), đuổi xa hơn (x1,5), cùng đàn cùng lao vào. Boss tế đàn tạm KHÔNG đổi (xem câu hỏi).
+- Chỉ số **x2**: máu, công, thủ x2. Tốc chạy chỉ x1,2 (x2 thì không thể thoát, quá khó chịu). Tốc đánh giữ nguyên.
+- **Mắt đỏ phát sáng**: 2 chấm đỏ sáng (ánh sáng cộng) đặt ở vị trí mắt, tỉ lệ theo khung ảnh từng loài, lật theo hướng nhìn. Mỗi loài 1 dòng toạ độ mắt, đo bằng tool từ ảnh (làm ở bước 9). Loài chưa có toạ độ thì dùng điểm phía đầu làm tạm.
+- **Vệt sáng đỏ dài khi chạy**: nhớ ~10 vị trí mắt trong 0,5 giây gần nhất, vẽ dải đỏ thon dần (ánh sáng cộng) khi tốc độ vượt ngưỡng. Nhẹ, không cần ảnh.
+- Phần thưởng cũng lớn hơn: **KN x2** và tỉ lệ rớt trứng x2 cho thú thường (nguy hiểm gấp đôi, thưởng gấp đôi).
+
+**Thú tinh anh trong Huyết Thực:** **mọi đàn đều có 1 tinh anh** (thay vì 40%), xuất hiện cả ban ngày, cộng dồn chỉ số (máu x8, công x3, thủ x2,6 so với thú thường): cực kỳ nguy hiểm, dành cho người chơi đã đủ bậc đồ của vùng đó. Thưởng: KN **x16** (x8 x2), tỉ lệ rớt trang bị 15% -> **25%**, phần chia bậc cao 30% -> **50%**. Hết sự kiện thì tinh anh còn sống tan khói như lúc bình minh.
+
+**Kết thúc:** báo "Trăng máu tàn", màu trời trở lại trong 5 giây, thú về chỉ số cũ (con đang đánh dở thêm tối đa 15 giây rồi mới đổi), `tt.vong` về 0.
 
 ## 7. Chờ người dùng chốt (mặc định đã ghi sẵn ở trên)
 1. 24 phút / ngày (đêm 9 phút) có hợp không, hay muốn đêm dài hơn?
 2. "Thú tinh anh" = bản thủ lĩnh chỉ ban đêm như trên, hay bạn nghĩ tới thứ khác (ví dụ thú hiếm xuất hiện cả ngày)?
 3. Trứng Tinh Anh cho thú cưng phẩm cao +10% có ổn không (ảnh hưởng cân bằng lâu dài)?
 4. Boss ban đêm mạnh hơn: làm hay bỏ?
+5. Huyết Thực = 5 vòng thời tiết (25 lần, ~14,5 giờ thật) có đúng ý bạn không? Có muốn rút ngắn không?
+6. Boss tế đàn có chịu Huyết Thực (x2 chỉ số) không? Mặc định: KHÔNG.
+7. Chia bậc đồ: Núi Lửa chỉ rớt Hư không (bậc 11) — hay chuyển thành Núi Tuyết bậc 9, Núi Lửa bậc 10 - 11?
+8. Tỉ lệ rớt trang bị tinh anh 15% (25% lúc Huyết Thực) và cấp vũ khí 1 - 10 có ổn không?
