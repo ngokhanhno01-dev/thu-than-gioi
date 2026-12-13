@@ -118,6 +118,8 @@ Items in order, row 1: (1) a glossy black-violet obsidian shard, (2) a purple ve
 Row 2: boss core orbs, same size and round shape, each with its own setting: (5) murky violet with a fang clasp, (6) sandy gold with scarab-wing clasp, (7) icy blue with frost spikes, (8) fiery red with black horn clasp.
 ```
 
+Tấm 5 (quả / nấm / hoa, nền xanh lá) ĐÃ CÓ trong `assets/vat-pham/`: qua-do, qua-tim, le-gai, qua-tuyet, nam-rung, nam-doc, hoa-oai-huong, hoa-sen. Cắt tấm mới bằng `tools/cat_icon_vat_pham.py`. Gộp: cành khô / cành băng -> go; đá cuội / đá dung nham vụn -> da; các loại lá -> la.
+
 ## 6. Còn thiếu ảnh ngoài icon
 - Mỏ quặng / đá quý đặt trên map (đồng, sắt, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham): chưa có.
 - Cây / đá / bụi: dùng vật sẵn trên map.
