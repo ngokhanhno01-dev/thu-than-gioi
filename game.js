@@ -3180,12 +3180,19 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 66, y: H - 66, r: 38, t: 'Đánh' }, roll: { x: W - 206, y: H - 38, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 214, r: 27, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
+    return { atk: { x: W - 44, y: H - 44, r: 38, t: 'Đánh' }, roll: { x: W - 113, y: H - 33, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 116, y: H - 137, r: 27, t: 'Đỡ' } }),   // 13/12/2026 xếp lại gọn: cụm nút dính góc dưới phải, cách nhau 4 px (xem skBtns)
+      // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
+    let kb = null, bb = null, bd = 1e9;                                   // chọn nút gần nhất (tính từ mép nút) trong vùng chạm: các nút xếp sát nhau nên không để nút đầu danh sách ăn chạm của nút bên cạnh
     for (const [k, b] of Object.entries(btnLayout())) {
-      if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + (b.r < 20 ? 3 : 8)) continue;   // nút nhỏ xếp sát nhau: vùng chạm thừa ít thôi để không đè nút bên cạnh
+      const e = Math.hypot(p.x - b.x, p.y - b.y) - b.r;
+      if (e > (b.r < 20 ? 3 : 8) || e >= bd) continue;
+      kb = k; bb = b; bd = e;
+    }
+    if (kb) {
+      const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
       if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll();
@@ -3786,8 +3793,8 @@
   }
   function skBtns() {                                                               // 4 nút cung góc trên-trái nút Đánh; nút 4 (tuyệt chiêu) to hơn, ra xa hơn
     if (!kiemOn()) return {};
-    const cx = W - 66, cy = H - 66, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
-    [[-82, 24, 22], [-76, -24, 22], [-46, -66, 22], [4, -82, 25]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
+    const cx = W - 44, cy = H - 44, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
+    [[-81, -41, 22], [-34, -54, 22], [16, -62, 22], [-16, -102, 25]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
   function skHuong() {                                                              // không kéo: mục tiêu trong tầm -> cần -> hướng đang quay (giống đòn Đánh)
