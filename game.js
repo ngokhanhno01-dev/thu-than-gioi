@@ -3265,8 +3265,17 @@
       }
       ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.fillText(b.t, b.x, b.y + 1);
     }
-    ctx.globalAlpha = 0.9;
+    skTenVe();
     ctx.globalAlpha = 1;
+  }
+  function skTenVe() {                                        // tên kỹ năng đè mép dưới nút; vẽ sau cùng để nút khác không che
+    ctx.save(); ctx.globalAlpha = pl.mount ? 0.2 : 1; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2';
+    for (const [k, b] of Object.entries(skBtns())) {
+      const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r - 3;
+      ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
+    }
+    ctx.restore();
   }
 
   // ===== KHIÊN: ĐỠ MỌI HƯỚNG + ICON + VỠ (12/12/2026, BƯỚC 2 mục d; chưa test trình duyệt) =====
@@ -4057,8 +4066,8 @@
     ctx.save(); ctx.globalAlpha = on ? 1 : 0.85;
     veKhungNut(i === 3 ? 'nut-tuyet-chieu' : 'nut-ky-nang', b);
     if (!mo) {                                                                      // chưa mở: ổ khóa + cấp thông thạo cần đạt
-      const o = UI['nut-o-khoa'], c = b.r * 0.9; if (o) ctx.drawImage(o, b.x - c / 2, b.y - c * 0.68, c, c);
-      ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Cấp ' + MO_KN[i], b.x, b.y + b.r * 0.45);
+      const o = UI['nut-o-khoa'], c = b.r * 0.9; if (o) ctx.drawImage(o, b.x - c / 2, b.y - c * 0.76, c, c);
+      ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Cấp ' + MO_KN[i], b.x, b.y + b.r * 0.3);
       ctx.restore(); return;
     }
     const ru = vkLoai() === 'kiem' && UI['kn-kiem-' + (i + 1)], cr = b.r * 1.32;   // Kiếm: biểu tượng rune; vũ khí khác tạm vẽ nét
