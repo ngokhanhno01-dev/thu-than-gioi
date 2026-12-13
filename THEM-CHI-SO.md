@@ -146,3 +146,8 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Hiện: số đỏ "-X KN" bay trên người + dòng đỏ "Mất X KN" dưới chữ "Hồi sinh sau N" (biến `phatKn`).
 - Không đụng: thông thạo vũ khí (`thongThao`), cấp / chỉ số, đồ. Max cấp (`LV_MAX`) thì không phạt. Thanh KN rỗng thì không mất gì (cấp 1 mới vào game chết cũng không mất).
 - Mở rộng sau này nếu muốn nặng hơn: nhân phạt theo vùng (vùng cao đắt hơn), hoặc chết do boss phạt gấp đôi. Cần quyết định trước khi làm lưu game.
+
+## 8 nút chức năng dưới thanh Máu / KN (13/12/2026, ĐANG LÀM: bước 1 = prompt vẽ icon)
+- Chức năng (trái sang phải): Nhân vật, Balo, Trang bị, Thú cưng, Thú cưỡi, Hộp thư, Cài đặt, Tài khoản.
+- Prompt vẽ 8 icon: `PROMPT_ICON_CHUC_NANG.md` (biểu tượng khảm cam-vàng, KHÔNG có huy hiệu / khung riêng vì ô thanh dưới đã có khung). Ảnh lưu `assets/ui/menu-<tên>.png` (128x128, nền trong suốt).
+- Việc kế: người dùng vẽ icon; sau đó code nút vào 8 ô (`UI_DUOI`, `veThanhDuoi` trong `game.js`), chạm ô mở bảng tương ứng (bảng nội dung làm dần, chưa có thì hiện khung rỗng / "Sắp có").
