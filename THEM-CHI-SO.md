@@ -286,3 +286,6 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 - Code `game.js`: khối "THỂ LỰC + THỜI TIẾT" (`TT`, `ttCapNhat`, `debuffCapNhat`, `hutDon`, `daLuaCapNhat`), `veThoiTiet` / `HINH` (chỉnh độ mờ ở đây; ảnh mây `cloudImgs`). Đá lửa: `thu.js` `daLuaRoi` / `daLuaNo` (ảnh boss Hỏa Long).
 - NÚT TẠM "Thời tiết": bấm lần lượt Mưa -> Sương -> Cát -> Tuyết -> Lửa -> tắt. XÓA khi duyệt xong.
+
+- (13/12/2026) Góc trái trên: thời tiết / "Bạn đang bị" / chỉ hướng + số ô tới lửa trại gần nhất (`veTinTT`, `chiLuaTrai`). Đè giữ icon debuff hiện bảng thông tin (`TT_DB`, `veTinDebuff`; đổi số debuff thì sửa chữ ở đây).
+- SỬA LỖI: nút Đỡ cảm ứng không giơ khiên từ commit c04795a (mất dòng `btnHeld.set`); đã thêm lại trong `btnDown`.

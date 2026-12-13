@@ -1713,6 +1713,7 @@
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
+    if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
     if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
@@ -1727,7 +1728,7 @@
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
-  const up = e => { if (e.pointerId === ka.id) skUp(); btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
+  const up = e => { if (xemDb && e.pointerId === xemDb.id) xemDb = null; if (e.pointerId === ka.id) skUp(); btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
@@ -2145,11 +2146,28 @@
     for (const [i, [a, b]] of [[-24, 4], [-30, -40], [-14, -76], [4, -92], [22, -70], [30, -34], [22, 6], [0, 12]].entries()) ctx[i ? 'lineTo' : 'moveTo'](x + a * z, y + b * z);
     ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  function veTinTT() {                                        // dòng báo thời tiết góc trái trên (đang diễn ra / sắp có)
-    const o = tt.cur || tt.ke; if (!o) return;
-    const s = Math.ceil(tt.t), tx = (tt.cur ? '' : 'Sắp có ') + o.ten + ' · ' + o.noi + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.fillStyle = o.mau;
-    ctx.strokeText(tx, 10, 76); ctx.fillText(tx, 10, 76); ctx.restore();
+  const HUONG = ['Đông →', 'Đông Nam ↘', 'Nam ↓', 'Tây Nam ↙', 'Tây ←', 'Tây Bắc ↖', 'Bắc ↑', 'Đông Bắc ↗'];
+  function chiLuaTrai() {                                     // trại lửa gần nhất: hướng + khoảng cách (ô, cùng đơn vị với toạ độ dưới bản đồ)
+    if (db.luaT > 0) return 'Đang sưởi lửa, còn ' + Math.ceil(DB_LUA_S - db.luaT) + ' giây là hết';
+    let c = null, d = Infinity;
+    for (const q of LUA_TRAI) { const e = Math.hypot(q.x - pl.x, q.y - pl.y); if (e < d) { d = e; c = q; } }
+    const h = HUONG[(Math.round(Math.atan2(c.y - pl.y, c.x - pl.x) / (Math.PI / 4)) + 8) % 8];
+    return 'Hãy đến lửa trại gần nhất: ' + h + ' ' + Math.round(d / TILE) + ' ô, đứng 3 giây';
+  }
+  function veTinTT() {                                        // góc trái trên: thời tiết | đang bị gì | chỉ đường tới lửa trại
+    const o = tt.cur || tt.ke, ds = [];
+    if (o) { const s = Math.ceil(tt.t); ds.push([(tt.cur ? '' : 'Sắp có ') + o.ten + ' · ' + o.noi + ' ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), o.mau]); }
+    const bi = [];
+    if (db.uot > 0) bi.push('Ướt (lăn hồi lâu hơn)' + (db.cur === 'mua' ? '' : ' ' + Math.ceil(db.uot) + 's'));
+    if (db.cur === 'suong') bi.push('Ô nhiễm (mất máu dần)');
+    if (db.cur === 'cat') bi.push('Bụi (đánh hay hụt)');
+    if (db.cur === 'tuyet') bi.push('Lạnh ' + db.lanh + ' tầng (chậm ' + db.lanh * 5 + '%)');
+    if (db.cur === 'lua') bi.push('Nóng (hồi máu giảm nửa)');
+    if (bi.length && pl.act !== 'death') ds.push(['Bạn đang bị: ' + bi.join(', '), '#ff8a70'], [chiLuaTrai(), '#ffd27a']);
+    if (!ds.length) return;
+    ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+    ds.forEach(([tx, mau], i) => { ctx.fillStyle = mau; ctx.strokeText(tx, 10, 76 + i * 17); ctx.fillText(tx, 10, 76 + i * 17); });
+    ctx.restore();
   }
   // VIỀN ĐỎ GÂN MÁU khi kiệt sức: dựng 1 lần theo cỡ màn hình, đập nhẹ theo nhịp tim
   let gan = null, ganKey = '';
@@ -2183,9 +2201,9 @@
   function buffDs() { const a = []; if (!icLua) taoIcon(); if (trongLua() && !trongTuong()) a.push({ img: icLua, giu: true }); if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); return a; }
   function debuffDs() {
     if (!icDb) taoIcon(); const a = [];
-    if (tlMoc()) a.push({ img: icMet[tlMoc() - 1], giu: true });
-    if (db.uot > 0) a.push({ img: icDb.mua, t: db.uot, tot: UOT_DU, giu: db.cur === 'mua' });
-    if (db.cur && db.cur !== 'mua') a.push({ img: icDb[db.cur], giu: true, so: db.cur === 'tuyet' ? db.lanh : 0 });
+    if (tlMoc()) a.push({ k: 'met', img: icMet[tlMoc() - 1], giu: true });
+    if (db.uot > 0) a.push({ k: 'mua', img: icDb.mua, t: db.uot, tot: UOT_DU, giu: db.cur === 'mua' });
+    if (db.cur && db.cur !== 'mua') a.push({ k: db.cur, img: icDb[db.cur], giu: true, so: db.cur === 'tuyet' ? db.lanh : 0 });
     return a;
   }
   function veHangBuff(ds, x, yDay) {
@@ -2210,7 +2228,42 @@
     const { k, x, y } = duoiGeo();
     veTheLuc();
     veHangBuff(buffDs(), x + UI_DUOI.mau[0] * k, y - 13);       // buff: trên thanh Máu
-    veHangBuff(debuffDs(), x + UI_DUOI.kn[0] * k, y - 13);      // debuff: trên thanh KN
+    const ds = debuffDs(), dx = x + UI_DUOI.kn[0] * k;
+    veHangBuff(ds, dx, y - 13);                                 // debuff: trên thanh KN
+    oDebuff = ds.map((d, i) => ({ k: d.k, x: dx + i * (BUFF_S + 3), y: y - 13 - BUFF_S }));
+  }
+  // ĐÈ GIỮ icon debuff -> bảng thông tin, thả tay thì tắt
+  let oDebuff = [], xemDb = null;
+  function chamDebuff(p, id) {
+    let o = null, bd = 1e9;                                     // icon nhỏ: nới vùng chạm, lấy icon gần nhất
+    for (const q of oDebuff) { const dx = Math.abs(p.x - q.x - BUFF_S / 2), dy = Math.abs(p.y - q.y - BUFF_S / 2); if (dx <= BUFF_S / 2 + 6 && dy <= BUFF_S / 2 + 12 && dx + dy < bd) { o = q; bd = dx + dy; } }
+    if (!o) return false;
+    xemDb = { id, k: o.k }; return true;
+  }
+  const TT_DB = {                                               // [tên, màu, các dòng tác dụng]
+    mua: ['Ướt', '#8fcaff', ['Hồi chiêu lăn lâu hơn 50%', 'Còn thêm 20 giây sau khi hết mưa / rời vùng']],
+    suong: ['Ô nhiễm', '#b7e08a', ['Mất 0,2% máu tối đa mỗi giây']],
+    cat: ['Bụi', '#f0c878', ['20% đòn đánh và kỹ năng bị hụt']],
+    tuyet: ['Lạnh', '#d8f2ff', ['8 giây thêm 1 tầng, mỗi tầng chậm 5%', 'Đủ 5 tầng: đóng băng 1,5 giây']],
+    lua: ['Nóng', '#ff9a4a', ['Hồi máu giảm một nửa', 'Đá lửa rơi: mất 10% máu (khiên đỡ được)']]
+  };
+  function ttDebuff(k) {
+    if (k !== 'met') return TT_DB[k];
+    const m = tlMoc(); if (!m) return null;
+    const giam = Math.round((1 - TL_K[m]) * 100);
+    return [TL_TEN[m], TL_MAU[m], ['Công, thủ, tốc đánh, tốc chạy -' + giam + '%'].concat(m >= 2 ? ['Không lăn, không cưỡi được'] : [], ['Vào lửa trại hoặc quảng trường để hồi'])];
+  }
+  function veTinDebuff() {
+    if (!xemDb) return;
+    const q = oDebuff.find(o => o.k === xemDb.k), t = q && ttDebuff(xemDb.k); if (!t) return;
+    const [ten, mau, dong] = t, ds = dong.concat(xemDb.k === 'met' ? [] : ['Đứng lửa trại 3 giây là hết' + (xemDb.k === 'mua' ? '' : ', hoặc khi tan / rời vùng')]);
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '12px sans-serif';
+    const w = Math.max(...ds.map(d => ctx.measureText(d).width), 90) + 20, h = 28 + ds.length * 16 + 6;
+    const x = Math.max(6, Math.min(W - w - 6, q.x + BUFF_S / 2 - w / 2)), y = Math.max(6, q.y - h - 8);
+    ctx.fillStyle = 'rgba(20,12,8,0.94)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#d9c796'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = mau; ctx.fillText(ten, x + 10, y + 8);
+    ctx.font = '12px sans-serif'; ctx.fillStyle = '#f3ead2'; ds.forEach((d, i) => ctx.fillText(d, x + 10, y + 28 + i * 16));
+    ctx.restore();
   }
   function capNhatMau(dt) {
     tocCapNhat(dt);
@@ -3631,7 +3684,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe();
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     return false;
@@ -5370,7 +5423,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
-    drawStick(); drawButtons(); veMauNguoi();
+    drawStick(); drawButtons(); veMauNguoi(); veTinDebuff();
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
