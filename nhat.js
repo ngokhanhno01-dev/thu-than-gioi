@@ -48,7 +48,7 @@
     if (t.den === null) t.den = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].some(([a, b]) => !G().blocked(o.x + a, t.y + b));
     return t.den;
   }
-  const ban = () => { const p = G().pl; return p.mount || p.act || p.sk || p.hp <= 0; };
+  const ban = () => { const p = G().pl; return p.act || p.sk || p.hp <= 0; };   // 13/12/2026: cưỡi thú vẫn nhặt được
 
   function timGan() {
     const p = G().pl; let tot = null, d0 = TAM;
@@ -65,7 +65,7 @@
   }
 
   function batDau() {
-    if (lam || !gan || ban()) return;
+    if (lam || !gan || ban() || (G().ganNpc && G().ganNpc())) return;   // gần NPC thì nút là TƯƠNG TÁC, không nhặt
     const p = G().pl;
     if (!BALO.conCho(gan.nhat.k.nhan)) { G().chuNoi(p.x, p.y - 104, 'Balo đầy', '#ffb347', true); return; }
     if (veHuyFn) veHuyFn();

@@ -910,6 +910,14 @@
     if (trong(L, nx, ny)) { b.x = nx; b.y = ny; }
   }
 
+  // ---- HÌNH NỘM TẬP LUYỆN (13/12/2026): khu luyện tập quảng trường (game.js đặt window.QT_NOM = [{x, y}]). Trúng thì hiện số sát thương (thủ 0, không chết, không phản đòn) để người chơi test dame.
+  const NOM_THAN = 34;
+  const nomDs = () => window.QT_NOM || [];
+  function nomTrung(n, dame, crit) {
+    if (dame === undefined) { crit = Math.random() < (G().pl.vkCrit || 0); dame = DON_CHUAN * (crit ? 1.5 : 1); }
+    const dm = satThuong({ thu: 0, lv: G().pl.lv }, dame * rnd(0.9, 1.1));
+    bay(n.x, n.y - 118, '-' + gon(dm) + (crit ? '!' : ''), crit ? '#ffd24a' : '#ffffff');
+  }
   function nguoiDanh(x, y, ax, ay, tam, nuaGoc, rong, chay) {   // rong (tuỳ chọn, Thương 12/12/2026): nửa bề rộng DẢI THẲNG dài `tam` phía trước thay cho quạt. game.js gọi 1 lần mỗi đòn Đánh (đúng khoảnh khắc đòn chạm): quạt HIT_R phía trước người, mỗi đòn trúng mỗi con 1 lần
     const a = Math.atan2(ay, ax), trung = [], R = tam || HIT_R, m = R + 80, g = G(), NG = nuaGoc || NGUOI_NUA_GOC;   // nuaGoc: nửa góc quạt theo vũ khí (Đao 75 độ = quạt 150), không truyền = quạt 120   // tam: tầm theo vũ khí (Kiếm 95), không truyền = HIT_R
     luoiLay(x - m, y - m, x + m, y + m, quanh);
@@ -924,6 +932,14 @@
       if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
     for (const b of trung) { if (hutBui(b)) continue; trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
+    for (const n of nomDs()) {                                   // hình nộm: cùng hình học quạt / dải như thú
+      const dx = n.x - x, dy = n.y - y, d = Math.hypot(dx, dy); if (d > R + NOM_THAN) continue;
+      let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      let ok;
+      if (rong) { const ux = Math.cos(a), uy = Math.sin(a), u = Math.max(0, Math.min(R, dx * ux + dy * uy)); ok = d <= NOM_THAN + PL_R || Math.hypot(dx - ux * u, dy - uy * u) <= rong + NOM_THAN; }
+      else ok = d <= NOM_THAN + PL_R || Math.abs(da) <= NG;
+      if (ok) { nomTrung(n); trung.push(n); }
+    }
     return trung.length;
   }
 
@@ -965,6 +981,22 @@
       if (k.no) k.no.push({ w: 'no', i: 5, t: 0, x: b.x, y: b.y });                  // hình nổ trên từng con (đợt cuối Nỏ Thần)
       if (k.cham && (!k.chamXs || Math.random() < k.chamXs)) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; k.procN = (k.procN || 0) + 1; if (k.chamXs && songDuoc(b)) baoNt(b, 'Ghim Chân', '#8fe0ff'); }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
       if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) { b.tre = Math.max(b.tre || 0, k.choang); if (k.choangXs && songDuoc(b)) baoNt(b, 'Chấn Động', '#ffe066'); }                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
+    }
+    if (!k.thu) for (const n of nomDs()) {                       // hình nộm: mỗi đòn kỹ năng trúng 1 lần (daTrung)
+      if (daTrung && daTrung.has(n)) continue;
+      let d;
+      if (tron) {
+        d = Math.hypot(n.x - k.x, n.y - k.y) - k.r;
+        if (quat && d + k.r > NOM_THAN + PL_R) { let da = Math.atan2(n.y - k.y, n.x - k.x) - Math.atan2(k.ay, k.ax); da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > k.g) continue; }
+      } else {
+        const vx = k.x2 - k.x1, vy = k.y2 - k.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((n.x - k.x1) * vx + (n.y - k.y1) * vy) / L2));
+        d = Math.hypot(n.x - (k.x1 + vx * u), n.y - (k.y1 + vy * u)) - k.w;
+      }
+      if (d > NOM_THAN) continue;
+      if (daTrung) daTrung.add(n);
+      const c = Math.random() < (tiLeCrit || 0);
+      nomTrung(n, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+      trung.push(n);
     }
     return trung.length;
   }

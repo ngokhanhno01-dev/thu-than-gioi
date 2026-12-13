@@ -5,7 +5,7 @@
   const TILE = 64, COLS = 890, WORLD = TILE * COLS;  // map 540x540 ô (vùng xếp vòng tròn đồng tâm quanh quảng trường, xem THIET_KE_MAP.md mục 4a), mỗi ô 64 px thế giới
   const HALF = 38;                 // tường bao cách tâm 38 ô => quảng trường trong tường rộng 76x76 ô (~4864 px)
   const GATE = 2.5;                // nửa bề ngang cửa (ô); đường đi qua cửa rộng ~5 ô
-  const CORE = 19;                 // nửa cạnh lõi đá lát ở giữa (ô)
+  const CORE = 12.5;               // nửa cạnh lõi đá lát quanh bục (ô); phần còn lại của quảng trường là đường lưới + sân trạm (QT_*)
   const ZOOM_MIN = 0.55, ZOOM_MAX = 1.5, ZOOM_START = ZOOM_MIN; // vào game là góc nhìn xa nhất (người dùng chọn)
   const ASSET = './assets/';
   // (độ bão hòa, độ sáng) giữ lại sau khi hạ màu: 1 = nguyên bản. Tone dịu, không chói.
@@ -290,7 +290,29 @@
   const V = COLS + 1;
   const map = new Uint8Array(V * V);
   // Sân đá (lát đá) phụ: [tâm x, tâm y, nửa rộng, nửa cao] tính bằng ô so với tâm map.
-  const YARDS = [[20, -20, 12, 11], [-20, -20, 12, 11], [20, 20, 12, 11]];
+  const YARDS = [];   // (13/12/2026) bỏ sân đá ngẫu nhiên: quảng trường quy hoạch tay bằng QT_*
+  // ===== QUY HOẠCH QUẢNG TRƯỜNG (13/12/2026) =====
+  // Đường lưới đá lát rộng 3 ô chia quảng trường thành các khung. Mỗi NPC có 1 TRẠM [tên, x, y đáy vật nghề] (ô, so với tâm):
+  // vật nghề + nhà ở phía sau, NPC đứng phía trước (y + 2,5) trên sân đá 3 ô nối ra đường phía Nam. Cột trạm: +-8,5 / +-19 / +-30,5; hàng: |y| = 9 / 19 / 29.
+  const QT_H = [-23.7, -13.7, 14.3, 24.3, 34.3], QT_V = [-24.5, -13.75, 13.75, 24.5], QT_RONG = 1.5, QT_BIEN = 36.5;   // đường ngang (y), đường dọc (x), nửa bề rộng, mép
+  const QT_Y_DUONG = [-23.7, -13.7, 0, 14.3, 24.3, 34.3];                                                              // tâm các đường ngang kể cả trục chính (để kéo sân trạm tới đường)
+  const QT_TRAM = [
+    ['Thương nhân', 19, -9], ['Thợ săn', 30.5, -9], ['Ngư phủ', 19, -19], ['Chủ trại thú cưỡi', 30.5, -19], ['Người nuôi thú cưng', 30.5, -29],   // Đông Bắc: chợ
+    ['Thợ rèn', -30.5, -29], ['Thợ khai thác', -19, -29],                                                                                      // Tây Bắc: lò rèn
+    ['Kho', -19, 9], ['Thu thập', -30.5, 9], ['Đầu bếp', -19, 19], ['Dược sư', -30.5, 19], ['Thợ may', -30.5, 29],                             // Tây Nam: dân cư
+    ['Trưởng làng', 19, 9], ['Ly Ly', 30.5, 9]                                                                                                 // Đông Nam: công cộng
+  ];
+  const QT_LUYEN = [-35, -15.5, -22.2, -15.4];                                                                         // sân luyện tập (Tây Bắc): x0, x1, y0, y1
+  const qtDuong = (u, v) => {
+    if (Math.abs(u) > QT_BIEN || Math.abs(v) > QT_BIEN) return false;
+    for (const y of QT_H) if (Math.abs(v - y) <= QT_RONG) return true;
+    for (const x of QT_V) if (Math.abs(u - x) <= QT_RONG) return true;
+    return false;
+  };
+  const qtSan = (u, v) => {
+    for (const [, x, yp] of QT_TRAM) { let y1 = 0; for (const c of QT_Y_DUONG) if (c > yp + 1) { y1 = c; break; } if (Math.abs(u - x) <= 1.5 && v >= yp - 0.4 && v <= y1) return true; }
+    return u >= QT_LUYEN[0] && u <= QT_LUYEN[1] && v >= QT_LUYEN[2] && v <= QT_LUYEN[3];
+  };
   (function buildMap() {
     const cx = COLS / 2, cy = COLS / 2;
     for (let r = 0; r < V; r++) {
@@ -309,7 +331,7 @@
           if (t === DIRT && (g > 0.68 || (HALF - m < 2.5 && g > 0.42))) t = GRASS;
         } else if (m < HALF + 2.5) t = DIRT;                                                   // dải đất sát chân tường ngoài
         // 2 trục đường (qua 4 cửa): đá lát trong tường, đất ngoài tường (ngoài tường uốn lượn)
-        if (inside) { if (ax <= 2 || ay <= 2) t = STONE; else if ((ax === 3 || ay === 3) && t === GRASS) t = DIRT; }
+        if (inside) { if (ax <= 2 || ay <= 2) t = STONE; else if ((ax === 3 || ay === 3) && t === GRASS) t = DIRT; else if (qtDuong(dx + 0.5, dy + 0.5) || qtSan(dx + 0.5, dy + 0.5)) t = STONE; }
         else {
           const rx = ay > HALF ? Math.abs(dx - roadOff(ay, 1)) : 1e9, ry = ax > HALF ? Math.abs(dy - roadOff(ax, 2)) : 1e9, rd = Math.min(rx, ry, gateDist(dx, dy));
           if (rd <= 2) t = DIRT;
@@ -647,6 +669,16 @@
     // cỏ băng, cụm pha lê, bụi lớn, cành trụi, tháp đá, đá lớn
     coBang1: [468, 983, 204, 195], phaLeCum: [682, 983, 205, 192], buiLon: [897, 983, 265, 188], canhTrui: [1172, 983, 174, 184], thapDa: [1356, 983, 162, 181], coBang2: [10, 1188, 205, 179], daLon: [225, 1188, 238, 169]
   };
+  const R14 = { // map/quang-truong/vat-npc.png (13/12/2026): vật nghề của 9 NPC, đo bằng tách vùng liền nhau
+    mo: [52, 27, 401, 294], det: [553, 22, 420, 306], bep: [1045, 18, 457, 312], thuoc: [32, 357, 443, 305], san: [533, 354, 471, 309],
+    hai: [1066, 378, 438, 285], ca: [35, 690, 419, 308], trai: [507, 684, 517, 315], kho: [1047, 720, 461, 275]
+  };
+  const R15 = { // map/quang-truong/luyen-tap.png (13/12/2026): đồ khu luyện tập + trang trí (nom3 = 3 hình nộm dính nhau, KHÔNG dùng)
+    giaVuKhi: [40, 35, 351, 305], giaGiap: [444, 34, 332, 311], giaKhien: [826, 34, 356, 317], coSung: [1275, 22, 199, 340], bia3: [30, 361, 355, 292],
+    nom3: [428, 367, 469, 294], giaCung: [912, 386, 259, 281], quayThuoc: [1212, 368, 298, 300], bangTin: [27, 682, 393, 314], chauLua: [449, 686, 192, 312],
+    daSo: [667, 710, 252, 282], raoCo: [935, 770, 295, 177], biaTam: [1238, 718, 283, 269]
+  };
+  const R16 = { nom: [191, 14, 928, 1166] };      // map/quang-truong/hinh-nom.png: 1 hình nộm rơm (bia test sát thương)
   const R13 = { tedan: [10, 10, 1514, 990] };      // map/nui-lua/tedan.png: TẾ ĐÀN NÚI LỬA = sàn tròn lát đá có vòng ma pháp (thái cực) phát sáng, 3 bia đá khổng lồ có sừng + xích phía sau, 2 chậu lửa, 2 bia + sọ thú phía trước, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R11 = { tedan: [7, 13, 1522, 990] };      // map/nui-tuyet/tedan.png: TẾ ĐÀN NÚI TUYẾT = nền tròn lát đá có bông tuyết phát sáng, 9 bia đá khắc ký tự, khối pha lê băng khổng lồ phía sau, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R12 = { // map/nui-lua/vat-gon.png (núi lửa, 34 vật, đóng gói lại từ vat.png cho khung cắt không dính vật bên cạnh, 07/12/2026)
@@ -682,6 +714,9 @@
   SHEET.set(R11.tedan, 11);
   for (const k in R12) SHEET.set(R12[k], 12);
   SHEET.set(R13.tedan, 13);
+  for (const k in R14) SHEET.set(R14[k], 14);
+  for (const k in R15) SHEET.set(R15[k], 15);
+  SHEET.set(R16.nom, 16);
 
   // Chân vật (va chạm): [bề ngang so với ảnh, độ sâu so với chiều cao ảnh, hình 'e' elip | 'r' chữ nhật | 'a' vòm 2 chân]
   // Nhân vật chỉ bị chặn ở phần CHÂN vật (đi sau vật thì vật che, đi trước vật thì vật không che).
@@ -731,6 +766,11 @@
   fp(R12.cotRune1, 0.60, 0.22, 'r'); fp(R12.cotRune2, 0.70, 0.22, 'r'); fp(R12.cotRune3, 0.70, 0.22, 'r'); fp(R12.congVom, 1, 1, 'a');
   fp(R12.tanTich1, 0.85, 0.32, 'r'); fp(R12.tanTich2, 0.80, 0.32, 'r'); fp(R12.tanTich3, 0.75, 0.30, 'r'); fp(R12.tuongTanTich, 0.92, 0.30, 'r');
   fp(R12.benTron, 0.85, 0.45); fp(R12.benNho, 0.80, 0.45); fp(R12.bia1, 0.60, 0.20, 'r'); fp(R12.bia2, 0.60, 0.22, 'r'); fp(R12.biaXoay, 0.60, 0.22, 'r'); fp(R12.bacThang, 0.85, 0.40, 'r');
+  // quảng trường 13/12/2026: vật nghề chặn phần đáy; hình nộm chặn nhỏ; cờ / chậu lửa chặn rất nhỏ
+  for (const k of ['mo', 'det', 'bep', 'thuoc', 'san', 'hai', 'ca', 'trai', 'kho']) fp(R14[k], 0.78, 0.30, 'r');
+  fp(R15.giaVuKhi, 0.80, 0.22, 'r'); fp(R15.giaGiap, 0.80, 0.22, 'r'); fp(R15.giaKhien, 0.80, 0.22, 'r'); fp(R15.bia3, 0.80, 0.22, 'r'); fp(R15.giaCung, 0.70, 0.22, 'r');
+  fp(R15.quayThuoc, 0.75, 0.25, 'r'); fp(R15.bangTin, 0.80, 0.22, 'r'); fp(R15.chauLua, 0.50, 0.20); fp(R15.daSo, 0.70, 0.40); fp(R15.coSung, 0.30, 0.10);
+  fp(R15.raoCo, 0.95, 0.28, 'r'); fp(R15.biaTam, 0.70, 0.25, 'r'); fp(R16.nom, 0.50, 0.12);
   function solid(r, x, y, sc, [wf, df, k]) {
     const w = r[2] * sc, d = r[3] * sc * df;
     if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
@@ -785,85 +825,70 @@
     }
   })();
 
-  // Quanh bục trung tâm (bục rộng ~20 ô, cao ~14 ô): tô-tem 4 góc, bụi cây + xương, ghế đá, đuốc đầu cầu thang
-  (function core() {
-    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      add(R2.totem, sx * 13.8, sy * 10.2, 0.75, { f: sx > 0 });
-      add(R2.bui1, sx * 11.8, sy * 8.0, 0.8, { f: sx < 0 }); add(R2.bui3, sx * 12.9, sy * 7.0, 0.75, { f: sx > 0 });
-      add(R2.da1, sx * 15.2, sy * 6.0, 0.6, { f: sy > 0 }); add(R2.xuong, sx * 10.6, sy * 9.4, 0.7, { f: sx > 0 });
-      add(R2.da3, sx * 15.6, sy * 8.3, 0.55, { f: sx > 0 });
+  // ===== QUẢNG TRƯỜNG QUY HOẠCH LẠI (13/12/2026): xoá hết vật cũ, xếp theo đường lưới + trạm NPC (xem QT_* ở trên, QUANG-TRUONG-BO-CUC.md) =====
+  // Mỗi trạm: vật nghề (+ nhà) ở phía sau, NPC đứng phía trước trên sân đá nối ra đường phía Nam. Hướng nhìn 3/4: vật luôn ở Bắc NPC.
+  const NPC_POS = {};
+  const NOM = [];                                              // hình nộm tập luyện [x px, y px]; thu.js đọc window.QT_NOM để tính sát thương
+  (function quyHoach() {
+    const n = (r, x, y, sc, f, o) => add(r, x, y, sc, Object.assign(f ? { f: true } : {}, o || {}));
+    for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + 2.5];
+    const nhaTram = (ten, nha, nhaSc, vat, vatSc, x, yp) => {      // trạm có nhà: nhà lùi sau-trái, vật nghề phía trước-phải, NPC đứng giữa phía trước
+      n(nha, x - 1.7, yp - 1.1, nhaSc); n(vat, x + 1.8, yp, vatSc); NPC_POS[ten] = [x + 0.2, yp + 2.6];
+    };
+
+    // --- Quanh bục trung tâm: 4 tô-tem ở góc, đuốc 2 bên cầu thang, ghế
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) n(R2.totem, sx * 11.5, sy * 8.4, 0.72, sx > 0);
+    n(R1.duoc1, -3.9, 8.2, 0.34); n(R1.duoc2, 3.9, 8.2, 0.34); n(R1.duoc1, -3.9, -8.0, 0.34); n(R1.duoc2, 3.9, -8.0, 0.34);
+    n(R1.ghe1, -8.8, 10.8, 0.27); n(R1.ghe2, 8.8, 10.8, 0.27, true); n(R1.ghe2, -8.8, -10.8, 0.27, true); n(R1.ghe1, 8.8, -10.8, 0.27);
+    n(R2.bacDa, -6.6, 12.8, 0.55, false, { nb: true }); n(R2.bacDa, 6.6, 12.8, 0.55, true, { nb: true });
+
+    // --- Đuốc ở các ngã tư đường lưới
+    for (const x of QT_V) for (const y of QT_H) {
+      const tx = x + 2.0, ty = y + 2.0;
+      if (tx >= QT_LUYEN[0] - 1 && tx <= QT_LUYEN[1] + 1 && ty >= QT_LUYEN[2] - 1 && ty <= QT_LUYEN[3] + 1) continue;
+      n(x < 0 ? R1.duoc1 : R1.duoc2, tx, ty, 0.30);
     }
-    add(R1.duoc1, -3.9, 8.2, 0.34); add(R1.duoc2, 3.9, 8.2, 0.34);       // 2 bên chân cầu thang
-    add(R1.duoc1, -3.9, -8.0, 0.34); add(R1.duoc2, 3.9, -8.0, 0.34);     // phía sau bục
-    add(R1.ghe1, -8.8, 10.8, 0.27); add(R1.ghe2, 8.8, 10.8, 0.27, { f: true });
-    add(R1.ghe2, -8.8, -10.8, 0.27, { f: true }); add(R1.ghe1, 8.8, -10.8, 0.27);
-    add(R2.bacDa, -6.6, 12.8, 0.55, { nb: true }); add(R2.bacDa, 6.6, 12.8, 0.55, { nb: true, f: true });
-  })();
 
-  // Khu chợ (Đông Bắc): sạp, lán vũ khí, giá da, giá treo, xe hàng, đống lửa chợ; mỗi nơi một kiểu
-  (function market() {
-    add(R1.quan, 13, -31, 0.45); add(R2.ren1, 22.5, -31.5, 0.68, { f: true }); add(R1.quan, 31.5, -31, 0.45, { f: true });
-    add(R2.giaDa, 10.8, -25, 0.65, { f: true }); add(R1.quan, 27.5, -24.3, 0.45, { f: true }); add(R2.giaTreo, 34.2, -24.6, 0.62);
-    add(R1.lua, 17.5, -21.4, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, 17.5, -21, 0.95, { sh: 0 });
-    add(R1.ghe1, 13.2, -21.6, 0.25); add(R1.ghe2, 21.8, -20.6, 0.25, { f: true });
-    add(R2.xeCo, 20.5, -14.3, 0.55); add(R2.xeGo, 26.3, -14.6, 0.55, { f: true });
-    add(R1.quan, 14.2, -13.6, 0.42, { f: true }); add(R1.quan, 32.8, -15, 0.42);
-    add(R1.bang, 23.4, -10.0, 0.33); add(R2.vomDa, 15.8, -10.4, 0.8);
-    add(R2.coCo, 9.8, -13.2, 0.6); add(R2.coCo, 35.2, -17.5, 0.6, { f: true }); add(R2.bien, 9.9, -29, 0.55);
-    add(R2.co, 34.2, -33.4, 0.62); add(R2.co, 9.4, -34.2, 0.58, { f: true }); add(R2.co, 35.4, -29.2, 0.5, { f: true });
-    add(R2.giaTreo, 17.2, -27.8, 0.58, { f: true }); add(R2.xeCo, 31.8, -20.6, 0.52, { f: true }); add(R2.rao2, 20.6, -17.2, 0.58);
-    add(R2.rao1, 28.6, -10.6, 0.58, { f: true }); add(R2.bien, 22.4, -26.2, 0.52); add(R2.coCo, 12.2, -34.8, 0.55, { f: true });
-    goods(26.2, -17.6, 3, 16); goods(15.2, -25.4, 2, 17); goods(31.8, -27.2, 3, 18);
-    goods(11.3, -19.6, 3, 1); goods(30.4, -19.4, 3, 2); goods(18.2, -28.2, 3, 3); goods(33.2, -12.2, 2, 4); goods(24.2, -28.6, 2, 5);
-  })();
+    // --- ĐÔNG BẮC: KHU CHỢ (Thương nhân, Thợ săn, Ngư phủ, Chủ trại thú cưỡi, Người nuôi thú cưng)
+    n(R1.quan, 19, -9, 0.50); n(R2.thungBinh, 15.9, -8.5, 0.5); n(R2.hop1, 22.4, -8.6, 0.5, true);
+    n(R14.san, 30.5, -9, 0.56);
+    n(R14.ca, 19, -19, 0.56);
+    n(R14.trai, 30.5, -19, 0.48);
+    n(R3.chuong, 30.3, -29.6, 0.95); n(R3.rom1, 34.0, -29.0, 0.5); NPC_POS['Người nuôi thú cưng'] = [29.6, -26.5];
+    n(R15.bangTin, 19, -29, 0.40);                                              // bảng tin chợ
+    n(R15.chauLua, 8.5, -19, 0.30); n(R15.coSung, 8.5, -29, 0.30);
 
-  // Khu lò rèn (Tây Bắc): lò, lán rèn, đe, quặng, giá vũ khí, bia; cổng vòm đá ở phía đường
-  (function forge() {
-    add(R2.lo2, -31, -31.5, 0.8); add(R2.lo1, -22.5, -31.6, 0.85, { f: true }); add(R2.lo2, -13, -31.2, 0.75, { f: true });
-    add(R2.ren1, -26.5, -22.4, 0.85, { f: true }); add(R2.ren2, -15, -21.4, 0.85);
-    add(R1.lua, -20.8, -26.2, 0.26); add(R1.ghe1, -20.6, -23.2, 0.24, { f: true });
-    add(R2.xeGo, -22.5, -14.6, 0.6, { f: true }); add(R2.daDong, -26.6, -14, 0.6); add(R2.daDong, -18.6, -13.4, 0.55, { f: true });
-    add(R2.chong, -31.2, -14.6, 0.7); add(R2.giaTreo, -10.8, -14.6, 0.6, { f: true });
-    add(R2.goc, -19.4, -18.2, 0.65); add(R2.goc, -29.6, -18.3, 0.6, { f: true }); add(R2.bia, -34, -22.4, 0.8);
-    add(R2.tuongGai, -21.4, -10.4, 0.7); add(R2.vomDa2, -15.2, -10.6, 0.8); add(R2.tuongGai, -9.4, -10.4, 0.7, { f: true });
-    add(R2.coCo, -12.6, -26.4, 0.55); add(R2.thungBinh, -32.2, -26.8, 0.58); add(R2.hop1, -9.6, -19.6, 0.56, { f: true });
-    add(R2.chong, -33.2, -11.8, 0.62, { f: true }); add(R2.chong, -9.4, -29.4, 0.6); add(R2.rao2, -24.6, -17.2, 0.58); add(R2.rao1, -17.2, -16.8, 0.58, { f: true });
-    add(R1.lua, -33.6, -17.4, 0.22); add(R2.bien, -12.2, -12.6, 0.52); add(R2.bia, -9.6, -34.2, 0.7, { f: true }); add(R2.hop2, -27.8, -26.2, 0.52);
-    goods(-20.4, -11.6, 3, 19); goods(-30.2, -25.8, 2, 20); goods(-14.6, -26.6, 2, 21);
-    goods(-9.8, -24.6, 2, 6); goods(-34, -30, 2, 7); goods(-26.4, -27.4, 2, 8);
-  })();
+    // --- TÂY BẮC: LÒ RÈN (Thợ rèn có nhà rèn phía sau, lò nung + đe phía trước; Thợ khai thác có xe quặng) + KHU LUYỆN TẬP
+    n(R2.ren1, -32.1, -30.2, 0.62, true); n(R2.lo1, -34.2, -28.2, 0.50); n(R2.ren2, -26.9, -28.6, 0.50);
+    n(R14.mo, -19, -29, 0.56); n(R2.daDong, -15.6, -28.4, 0.50, true);
+    n(R15.chauLua, -8.5, -29, 0.30); n(R15.coSung, -8.5, -19, 0.30);
+    n(R15.chauLua, -19, -9, 0.30); n(R1.ghe2, -21.6, -8.6, 0.26, true); n(R1.ghe1, -16.4, -8.6, 0.26);      // chỗ nghỉ sau khu luyện tập
+    n(R2.totem, -30.5, -9, 0.70); n(R2.da1, -33.3, -8.4, 0.60); n(R2.co, -28.0, -8.2, 0.50);
+    // khu luyện tập: giá vũ khí / giáp / khiên / bia dọc phía sau, 5 hình nộm hàng giữa, hàng rào có cửa ở phía đường
+    n(R15.giaVuKhi, -33.6, -21.2, 0.38); n(R15.giaGiap, -30.4, -21.2, 0.36); n(R15.giaKhien, -27.2, -21.2, 0.38);
+    n(R15.bia3, -23.2, -21.2, 0.44); n(R15.giaCung, -19.6, -21.2, 0.40); n(R15.quayThuoc, -17.0, -21.2, 0.36);
+    n(R15.coSung, -35.0, -16.2, 0.30); n(R15.coSung, -15.9, -16.2, 0.30);
+    for (let i = 0, x = -34.4; x <= -15.8; i++, x += 1.75) { if (x > -27.8 && x < -23.2) continue; n(i % 2 ? R2.rao2 : R2.rao1, x, QT_LUYEN[3] + 0.1, 0.58, i % 3 === 0); }
+    for (const x of [-32, -29, -26, -23, -20]) { n(R16.nom, x, -18.0, 0.115); NOM.push([mid + x * TILE, mid - 18.0 * TILE - 14]); }
 
-  // Khu dân cư (Tây Nam): nhà, lều, hang quanh đống lửa chung, sân rào, giá phơi
-  (function homes() {
-    add(R2.nha, -30, 14, 0.85); add(R2.hang, -21, 12.6, 0.75, { f: true }); add(R2.nha, -12, 14.2, 0.8, { f: true });
-    add(R2.leu, -28.5, 22.2, 0.8); add(R2.leu, -12.5, 22.6, 0.75, { f: true });
-    add(R2.hang, -29.5, 31.5, 0.75); add(R2.nha, -11, 31.8, 0.8, { f: true }); add(R2.leu, -20.4, 33.6, 0.8);
-    add(R1.lua, -20.4, 24.4, 0.3); add(R1.ghe2, -20.4, 22.4, 0.26); add(R1.ghe1, -20.4, 26.6, 0.26, { f: true });
-    add(R2.rao1, -25, 18.8, 0.6); add(R2.rao2, -16.6, 18.8, 0.6, { f: true });
-    add(R2.giaDa, -33.4, 18.4, 0.62); add(R2.giaTreo, -8.6, 18.2, 0.58, { f: true });
-    add(R2.xeCo, -15.8, 27.8, 0.58, { f: true }); add(R2.xeGo, -25.4, 28, 0.55);
-    add(R2.coCo, -34.4, 26.4, 0.55); add(R2.totem, -8.6, 26.8, 0.65, { f: true }); add(R2.bia, -23.5, 16.2, 0.62);
-    add(R2.rao2, -31.6, 20.8, 0.58); add(R2.rao1, -9.8, 24.6, 0.58, { f: true }); add(R2.co, -23.2, 30.4, 0.55); add(R2.co, -17.4, 30.8, 0.5, { f: true });
-    add(R2.chong, -33, 34.4, 0.6); add(R2.bia, -9.2, 35, 0.7); add(R2.giaDa, -22, 21.4, 0.55, { f: true }); add(R2.goc, -14.4, 21, 0.6); add(R2.goc, -26.2, 25, 0.6, { f: true });
-    goods(-17.8, 31.2, 3, 22); goods(-27.4, 33.8, 2, 23);
-    goods(-31.2, 27, 3, 9); goods(-9.8, 36 - 7.2, 2, 10); goods(-24.5, 24.6, 2, 11); goods(-16.4, 16.2, 2, 12);
-  })();
+    // --- TÂY NAM: DÂN CƯ (Kho, Thu thập, Đầu bếp, Dược sư, Thợ may)
+    n(R14.kho, -19, 9, 0.56);
+    n(R14.hai, -30.5, 9, 0.56);
+    nhaTram('Đầu bếp', R2.hang, 0.55, R14.bep, 0.50, -19, 19);
+    nhaTram('Dược sư', R2.leu, 0.62, R14.thuoc, 0.50, -30.5, 19);
+    nhaTram('Thợ may', R2.nha, 0.62, R14.det, 0.50, -30.5, 29);
+    add(R1.lua, -19, 30.2, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, -19, 30.6, 0.95, { sh: 0 }); n(R1.ghe2, -22.4, 30.2, 0.25); n(R1.ghe1, -15.6, 30.2, 0.25, true);   // đống lửa chung + ghế
+    n(R15.chauLua, -8.5, 19, 0.30); n(R2.leu, -8.5, 29, 0.6, true);
 
-  // Khu công cộng (Đông Nam): giếng, bảng tin, đài tưởng niệm sau cổng vòm, ghế, đống lửa phụ
-  (function commons() {
-    add(R2.gieng, 12, 12.5, 0.8); add(R2.giaTreo, 30.6, 12.8, 0.65, { f: true }); add(R2.giaDa, 19.4, 12, 0.65, { f: true }); add(R2.giaDa, 26.2, 13.2, 0.62);
-    add(R1.bang, 11, 21, 0.38);
-    add(R2.vomDa, 23, 18.6, 0.85, { f: true }); add(R2.bia, 23, 25.4, 0.95); add(R2.vongDa, 23, 26.8, 0.95, { sh: 0 }); add(R2.bacDa, 23, 31.2, 0.9, { sh: 0 });
-    add(R2.coCo, 19.4, 28.6, 0.6); add(R2.coCo, 26.8, 28.6, 0.6, { f: true });
-    add(R2.tuongGai, 14.2, 31.4, 0.62); add(R2.tuongGai, 31.8, 31.6, 0.62, { f: true });
-    add(R2.totem, 33.6, 21, 0.78, { f: true }); add(R2.totem, 9.6, 33.8, 0.62);
-    add(R1.ghe1, 17, 20.4, 0.26); add(R1.ghe2, 29.4, 20.6, 0.26, { f: true });
-    add(R1.lua, 30.4, 27.8, 0.28); add(R1.ghe2, 30.4, 25.8, 0.24); add(R1.ghe1, 30.4, 30, 0.24, { f: true });
-    add(R2.xeCo, 14.4, 26.8, 0.6, { f: true }); add(R2.thungBinh, 33.4, 14.6, 0.58); add(R2.rao1, 13.6, 17.6, 0.55, { f: true });
-    add(R2.bien, 8.6, 19, 0.52); add(R2.coCo, 12.6, 33.4, 0.58); add(R2.vongDa, 17.8, 12.8, 0.6, { sh: 0 }); add(R2.rao2, 26.6, 17.4, 0.58);
-    add(R2.hop1, 17.6, 18.2, 0.55); add(R2.da1, 32.6, 17, 0.6); add(R2.bia, 33.8, 33.4, 0.7, { f: true });
-    goods(26.8, 22.4, 3, 24); goods(19.6, 24.8, 2, 25);
-    goods(16.8, 30.2, 3, 13); goods(34, 29.4, 2, 14); goods(10.4, 27.6, 2, 15);
+    // --- ĐÔNG NAM: CÔNG CỘNG (Trưởng làng trước bảng tin, Ly Ly cạnh giếng) + chỗ để làm khu giải trí
+    n(R1.bang, 19, 9, 0.38); n(R2.coCo, 15.8, 8.6, 0.55);
+    n(R2.gieng, 30.5, 9, 0.8);
+    n(R2.bia, 19, 19, 0.90); n(R2.vongDa, 19, 19.6, 0.80, false, { sh: 0 });
+    n(R2.totem, 30.5, 19, 0.78, true); n(R2.coCo, 27.6, 19, 0.55); n(R2.coCo, 33.6, 19, 0.55, true);
+    add(R1.lua, 19, 30.2, RING_LUA_SC, { sh: 0 }); add(R2.vongDa, 19, 30.6, 0.95, { sh: 0 }); n(R1.ghe2, 15.6, 30.2, 0.25); n(R1.ghe1, 22.4, 30.2, 0.25, true);
+    n(R15.daSo, 30.5, 29, 0.40); n(R15.coSung, 27.6, 29, 0.30); n(R15.coSung, 33.6, 29, 0.30);
+    n(R15.chauLua, 8.5, 19, 0.30); n(R15.coSung, 8.5, 29, 0.30);
+    window.QT_NOM = NOM.map(([x, y]) => ({ x, y }));
   })();
 
   // ===== NPC đứng yên (npc/dan-lang.png: lấy cột trái, mỗi người 1 khung) =====
@@ -890,13 +915,14 @@
     ].map((a, i) => ({ name: a[0], role: '', nghe: true, r: [a[1], 0, a[2], 260], tx: a[3], ty: a[4], sc: 0.48, belly: 0.72, ph: i * 0.7, mark: null }))
   ];
   NPCS.push({ name: 'Kho', role: 'Gửi đồ', kho: true, r: [0, 0, 163, 260], tx: -10.5, ty: 5.5, sc: 0.48, belly: 0.72, ph: 1.3, mark: null });   // NPC Kho (npc/kho.png)
+  for (const n of NPCS) { const q = NPC_POS[n.name]; if (q) { n.tx = q[0]; n.ty = q[1]; } }   // vị trí NPC = trạm (QT_TRAM)
   const BLOCK = [];                                           // vòng chặn [x, y, r] của NPC
   for (const n of NPCS) {
     place.push([mid + n.tx * TILE, mid + n.ty * TILE - 20, n.r[2] * n.sc * 0.4]);   // giữ chỗ, vật nhỏ không rải đè
     BLOCK.push([mid + n.tx * TILE, mid + n.ty * TILE - 14, 26]);
   }
   // 3 ổ trứng trước Người nuôi thú cưng (npc/o-trung.png) [ô x, ô y của đáy ổ]
-  const O_TRUNG = [[12.0, -17.9], [14.0, -17.6], [16.0, -17.9]];
+  const O_TRUNG = [2.0, 3.6, 5.2].map(d => [NPC_POS['Người nuôi thú cưng'][0] + d, NPC_POS['Người nuôi thú cưng'][1] + 0.2]);   // cạnh NPC nuôi thú cưng
   for (const [tx, ty] of O_TRUNG) {
     place.push([mid + tx * TILE, mid + ty * TILE - 30, 56]);
     BLOCK.push([mid + tx * TILE, mid + ty * TILE - 30, 34]);
@@ -920,7 +946,7 @@
       const tx = (R(i * 4) * 2 - 1) * lim, ty = (R(i * 4 + 1) * 2 - 1) * lim, ax = Math.abs(tx), ay = Math.abs(ty), m = Math.max(ax, ay);
       if (ax < 4.5 || ay < 4.5) continue;                       // chừa đường chính
       if (Math.abs(m - HALF) < 3.2) continue;                   // chừa chân tường
-      if (m < HALF && ax < 15 && ay < 12.5) continue;           // chừa quanh bục trung tâm
+      if (m < HALF) continue;                                   // trong tường: đã quy hoạch tay (QT_TRAM), không rải vật ngẫu nhiên
       const zone = m >= HALF ? 'out' : tx > 0 ? (ty < 0 ? 'mk' : 'cm') : (ty < 0 ? 'fg' : 'dc'), list = LISTS[zone];
       const size = 2 + Math.floor(R(i * 4 + 2) * 3);            // 2-4 vật mỗi cụm
       for (let j = 0; j < size; j++) {
@@ -1761,13 +1787,19 @@
     const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('balo')];
     return p.x >= x + r[0] * k - 2 && p.x <= x + (r[0] + r[2]) * k + 2 && p.y >= y + r[1] * k - 8 && p.y <= y + (r[1] + r[3]) * k + 8;
   }
-  const KHO_TAM = 95;                                        // px thế giới: đứng gần NPC Kho thì hiện nút bàn tay
-  const ganKho = () => pl.act !== 'death' && npcs.some(o => o.npc.kho && Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2) < KHO_TAM);
+  const NPC_TAM = 100;                                       // px thế giới: đứng gần NPC nào thì nút bàn tay đổi thành icon TƯƠNG TÁC (cưỡi thú vẫn dùng được)
+  function ganNpcO() { if (pl.act === 'death') return null; let t = null, d0 = NPC_TAM; for (const o of npcs) { const d = Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2); if (d < d0) { d0 = d; t = o; } } return t; }
+  const ganNpc = () => !!ganNpcO();
+  function tuongTac(o) {                                     // NPC Kho mở Kho; NPC khác tạm chào (hội thoại / nhiệm vụ làm sau)
+    if (!o || pl.act === 'death') return;
+    if (o.npc.kho) { moBalo('hoi'); return; }
+    chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
+  }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
     stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.mo(kieu);
   }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); else if (k === 'f' && !BALO.dangMo() && ganKho()) moBalo('hoi'); });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); else if (k === 'f' && !BALO.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
@@ -2348,7 +2380,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-cuoi', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-tuongtac', 'nut-icon-cuoi', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
@@ -3732,7 +3764,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganKho() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganKho() ? 'Kho' : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
@@ -3748,7 +3780,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') { if (ganKho()) moBalo('hoi'); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') { if (ganNpc()) tuongTac(ganNpcO()); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     return false;
@@ -3763,10 +3795,10 @@
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld()) || (k === 've' && ve.on);
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
       veKhungNut(k === 'atk' ? 'nut-danh' : 'nut-do-lan', b);
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
-      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'nhat' ? 'nut-icon-nhat' : 'nut-icon-do'];
+      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
       if (icL) { const s = b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
@@ -3794,7 +3826,7 @@
     ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     for (const [k, b] of Object.entries(btnLayout())) {                // tên dưới khung: kỹ năng + Lăn + Đỡ + Về (không có Đánh)
       if (k === 'atk') continue;
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' ? 0.2 : 1;
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' ? 0.2 : 1;
       const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r + 5;
       ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
     }
@@ -5485,7 +5517,7 @@
       if (n.role) { ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
       ctx.font = 'bold 13px sans-serif'; const nw = ctx.measureText(n.name).width + 12;
       ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.fillRect(sx - nw / 2, y - 9, nw, 18); ctx.fillStyle = '#f3ecd6'; ctx.fillText(n.name, sx, y); y -= 22;
-      if (n.kho && ganKho()) {                                 // tương tác được: mũi tên chỉ xuống như vật nhặt
+      if (o === ganNpcO()) {                                   // tương tác được: mũi tên chỉ xuống như vật nhặt
         const by = y + Math.sin(t * 5) * 2.5;
         ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.closePath();
         ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
@@ -5520,7 +5552,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -5544,8 +5576,8 @@
                loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
-               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
+               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), loadImg('map/quang-truong/vat-npc.png'), loadImg('map/quang-truong/luyen-tap.png'), loadImg('map/quang-truong/hinh-nom.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, npcVatImg, luyenImg, nomImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
@@ -5559,7 +5591,7 @@
         groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 0, [0.54, 0.15, 0.94, 0.55])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 0 (dung nham, vùng không có đá) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
       const tim = (ds, kieu = 1) => ds.map(r => [r, kieu]);
-      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim])), keyOut(rvat, MUTE.vat, false, tim([R4.hoaTim])), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false, [...tim([R6.namTim, R6.hoaTim, R6.hoPhuy]), ...tim([R6.senTo, R6.senNho, R6.sen2], 2)]), keyOut(sted, MUTE.vat, false, tim([R7.tedan])), keyOut(avat, MUTE.vat, false, tim([R8.xr1, R8.xr2, R8.xr3, R8.xrTron, R8.xrNhom, R8.xrNhom2, R8.xrGai, R8.lePhai, R8.hoaHong])), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false), keyOut(lvat, MUTE.vat, false, tim(Object.values(R12))), keyOut(lted, MUTE.vat, false)];
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim])), keyOut(rvat, MUTE.vat, false, tim([R4.hoaTim])), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false, [...tim([R6.namTim, R6.hoaTim, R6.hoPhuy]), ...tim([R6.senTo, R6.senNho, R6.sen2], 2)]), keyOut(sted, MUTE.vat, false, tim([R7.tedan])), keyOut(avat, MUTE.vat, false, tim([R8.xr1, R8.xr2, R8.xr3, R8.xrTron, R8.xrNhom, R8.xrNhom2, R8.xrGai, R8.lePhai, R8.hoaHong])), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false), keyOut(lvat, MUTE.vat, false, tim(Object.values(R12))), keyOut(lted, MUTE.vat, false), keyOut(npcVatImg, MUTE.vat, false, tim(Object.values(R14))), keyOut(luyenImg, MUTE.vat, false, tim(Object.values(R15))), keyOut(nomImg, MUTE.vat, false)];
       window.GAME.anh = { vat: { 'sa-mac': [sheets[8], R8], 'dam-lay': [sheets[6], R6], 'nui-tuyet': [sheets[10], R10], 'nui-lua': [sheets[12], R12] }, vfx: { 'sa-mac': [dsSheet, DS], 'dam-lay': [svSheet, SV], 'nui-tuyet': [snSheet, SN], 'nui-lua': [lvSheet, LV] } };   // thu.js mượn vật map + VFX map làm hiệu ứng đòn
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
@@ -5593,7 +5625,8 @@
         objs.push(oo);
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
-        } else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
+        } else if (r === R14.bep) { addFire(x + (fl ? 1 : -1) * r[2] * sc * 0.13, y - r[3] * sc * 0.20, 0.5, y + 1); addEmitters(r, x, y, sc, fl); }   // bếp lửa dưới vạc
+        else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
       }
       cloudImgs = gateImgs.slice(10, 15);                           // 5 ô mây (rừng, đầm lầy, sa mạc, núi tuyết, núi lửa)
       for (const g of GATES) {                                      // BỆ: vẽ như nền (z cực thấp, nhân vật luôn đứng trên) + tia sáng vùng cộng sáng phía trên
