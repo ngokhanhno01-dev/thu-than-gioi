@@ -132,3 +132,11 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `thu.js` (`nhamLai`, `khoaMucTieu`, đo vận tốc trong `capNhatMt`), `game.js` (`chamP`, `vanToc`, `quayVeMucTieu`, `startAct`, `updatePlayer`).
 - Kỹ năng (13/12/2026, cùng đợt): 4 kỹ năng của cả 8 vũ khí cũng tự nhắm khi tung KHÔNG kéo (bấm nhanh / phím 1-4 / Nỏ thả phím 3). `skHuong` khóa con gần nhất ngay + đoán trước vị trí, trả thêm khoảng cách; `skCast` gắn cờ `S.tu`; `skNhamLai` (gọi đầu `skTick`) mỗi khung chỉnh `S.ax / S.ay` và `S.dist` theo mục tiêu nên cả kỹ năng ngắm HƯỚNG lẫn ngắm ĐIỂM (Búa, Rìu Thiên Phủ, Vũ Tiễn, Trảm Sơn, Lốc Xoáy...) đặt đúng chỗ thú. Tầm nhắm kỹ năng `skNhamR` = max(tầm đòn, 260). Sát mục tiêu (< 25 px) giữ hướng cũ cho khỏi đảo chiều khi lao.
 - KÉO TAY ngắm = người chơi tự quyết, hệ thống không can thiệp. Chưa test trình duyệt.
+
+## Kỹ năng lao tới gây sát thương LIÊN TỤC (13/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Đổi 2 kỹ năng lao nhiều nhất, từ vài nhát rời sang nhiều nhịp dày (mỗi nhịp nhẹ hơn, tổng khoảng +20-30%):
+  - Thương - Long Xuyên: trước 1 nhát cả dải (0,04 s); nay `LX_NHIP` = 8 nhịp cách `LX_GAP` = 0,045 s, mỗi nhịp `LX_K` = 16% sát thương gốc, quét lại mọi con trong dải khoan. Vụ nổ cuối dải giữ nguyên.
+  - Rìu - Toàn Phong Phủ: trước 4 nhát cách 0,12 s; nay `TP_NHIP` = 8 nhịp cách `TP_GAP` = 0,055 s, mỗi nhịp `TP_K` = 55%, vòng xoáy bám theo người suốt lúc lướt. Chảy máu ở nhịp chẵn nên vẫn 4 tầng như cũ.
+  - Lực đẩy lùi mỗi nhịp nhân `LX_LUI` / `TP_LUI` = 0,3 (nếu không thú bị văng khỏi vùng đòn sau 1-2 nhịp, mất cảm giác liên tục).
+- Không đổi: Kiếm - Nhất Thiểm (lướt xuyên 0,18 s, miễn sát thương, chém 1 nhát mỗi con theo thiết kế), Thương - Liên Thích (5 mũi) và Đao - Cuồng Đao (3 nhát) vì đã nhiều nhịp.
+- Mỗi nhịp hiện 1 số sát thương nên màn hình sẽ nhiều số hơn trước.
