@@ -267,7 +267,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Trại lửa (trong vòng sáng, elip 260 x 210): +10 thể lực, +2% máu mỗi giây. Quảng trường (trong tường): +20 thể lực, +4% máu (thay mức 5% trên bục cũ).
 - Mốc (người dùng chốt ý, số ngưỡng do Claude đề xuất): <= 100: công / thủ / tốc đánh (thời gian đòn + hồi kỹ năng +25%) / tốc chạy -25%; <= 50: thêm cấm lăn + cấm cưỡi; 0: -50% (thời gian +50%), viền đỏ gân máu. Đỡ khiên dùng được ở mọi mốc.
 - Mưa: tạnh 6-8 phút, mưa 2-3 phút (mọi vùng, kể cả Sa Mạc / Núi Tuyết; chưa làm bão cát / bão tuyết).
-- Trại lửa: 4 trại / vùng, cách vòng nhà thú >= 320 px; đổi nhà thú / bản đồ thì chạy `node tools/tinh_lua_trai.js` rồi dán vào `LUA_TRAI`. Đồ trại lấy từ quảng trường; cây đá trong bán kính 290 px bị dọn. Chấm cam trên bản đồ.
+- Trại lửa (13/12/2026, xếp lại): Đồng Cỏ 4 | Rừng 4 | Đầm 6 | Sa Mạc 8 | Tuyết 10 | Lửa 12 = 44, chia đều quanh vòng (`SO_TRAI` trong tool), cách vòng nhà thú >= 300 px; đổi nhà thú / bản đồ thì chạy `node tools/tinh_lua_trai.js` rồi dán vào `LUA_TRAI`. Đồ trại lấy từ quảng trường; cây đá trong bán kính 290 px bị dọn. Chấm cam trên bản đồ.
 - Code `game.js`: khối "TRẠI LỬA" (`LUA_TRAI`, `dungTrai`), "THỂ LỰC + MƯA" (`theLucCapNhat`, `pl.tl`, `pl.tlK`, `veQuangLua`, `veMua`, `veKietSuc`); `thu.js` nhân `pl.tlK` vào công / thủ.
 - (Mưa toàn bản đồ đã thay bằng mục "Thời tiết theo vùng" bên dưới.) NÚT TẠM "Thể lực -50": XÓA khi duyệt xong.
 
