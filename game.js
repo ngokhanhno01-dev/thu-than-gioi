@@ -2451,13 +2451,16 @@
     gioLech += ((nx.a - G.phut) * 60 + NGAY_S) % NGAY_S + 0.5;
   }
   const toiCv = document.createElement('canvas'), toiCtx = toiCv.getContext('2d'), TOI_MAX = 0.55;
+  const TOI_K = [[11, [255, 140, 50], 0], [13, [255, 125, 55], 0.3], [15, [14, 20, 62], 0.55], [20, [14, 20, 62], 0.55], [22, [150, 80, 95], 0.3], [24, [255, 160, 90], 0]];   // mốc màu phủ theo phút: hoàng hôn cam dần, đêm xanh tím, bình minh hồng cam nhạt dần
   function veToi() {                                                    // lớp tối phủ chung: canvas phụ 1/4 độ phân giải, phóng to cho mềm (bước 2 sẽ đục sáng quanh lửa ở đây)
-    const G = gio(), a = G.toi * TOI_MAX; if (a < 0.01) return;
+    const G = gio(), ph = G.phut; if (ph < TOI_K[0][0]) return;
+    let n = 1; while (n < TOI_K.length - 1 && ph > TOI_K[n][0]) n++;
+    const A = TOI_K[n - 1], B = TOI_K[n], f = Math.min(1, Math.max(0, (ph - A[0]) / (B[0] - A[0]))), e = f * f * (3 - 2 * f);
+    const a = A[2] + (B[2] - A[2]) * e; if (a < 0.01) return;
     const q = 0.25, cw = Math.max(2, Math.round(W * q)), ch = Math.max(2, Math.round(H * q));
     if (toiCv.width !== cw || toiCv.height !== ch) { toiCv.width = cw; toiCv.height = ch; }
-    const w = Math.min(1, Math.max(0, (G.toi - 0.3) / 0.5)), c0 = [92, 46, 40], c1 = [14, 20, 62];   // hoàng hôn / bình minh ấm, đêm xanh tím
     toiCtx.setTransform(1, 0, 0, 1, 0, 0); toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1; toiCtx.clearRect(0, 0, cw, ch);
-    toiCtx.fillStyle = 'rgb(' + c0.map((v, n) => Math.round(v + (c1[n] - v) * w)).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
+    toiCtx.fillStyle = 'rgb(' + A[1].map((v, m) => Math.round(v + (B[1][m] - v) * e)).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
     ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H); ctx.restore();
   }
   // ---- BẢN ĐỒ NHỎ (12/12/2026): ảnh 1 px / ô dựng 1 lần từ mảng nền `map`, hiện vùng bán kính MINI_R ô quanh người trong khung tròn góc phải trên. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. ----
