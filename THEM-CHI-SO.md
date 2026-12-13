@@ -120,3 +120,14 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Buff tăng tốc quảng trường: `BUFF_TOC_X` = 2 (+100% tốc chạy, nhân vào `step` ở `updatePlayer`, cả khi cưỡi), `BUFF_TOC_S` = 10 s. Đứng TRONG quảng trường (trong tường bao, |x|,|y| < HALF x TILE quanh `mid`): có buff và giữ đầy 10 s. Ra khỏi quảng trường mới đếm ngược. Chết thì mất buff (hồi sinh ở bục là có lại). Đổi `TOC_CHI_BUC` = true nếu chỉ muốn tính khi đứng trên bục. Code: `game.js` khối "BUFF TĂNG TỐC QUẢNG TRƯỜNG" (`toc`, `tocCapNhat`, `tocNhan`, `trongQuangTruong`).
 - Ảnh: `assets/ui/buff-toc.png` (64x64, từ ảnh người dùng gửi, bỏ nền xanh lá), `assets/ui/khung-niem.png`.
 - CHỐT (13/12/2026): buff tăng tốc chỉ tính khi đứng TRÊN BỤC (`TOC_CHI_BUC = true`); ra khỏi bục mới đếm 10 s. Các dòng trên nói "cả quảng trường" là bản cũ.
+
+## Ngắm mục tiêu làm lại: hết đánh hụt vũ khí chậm (13/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- Lỗi cũ: hướng đòn khóa cứng lúc BẤM Đánh, nhưng đòn chỉ chạm sau 0,25-0,66 s (Búa 1,10 s x 0,60; Rìu 0,44 s; Thương 0,40 s; Đao 0,25 s). Lúc đó thú / người đã xê dịch (còn lướt theo cần) nên đánh vào chỗ trống. Mục tiêu cũng chỉ chọn lại mỗi 0,15 s và chỉ khóa SAU khi đòn đầu trúng.
+- Cách sửa:
+  1. Bấm Đánh: chọn lại + KHÓA con gần nhất NGAY (`THU.khoaMucTieu`).
+  2. Lúc vung (chưa chạm): hướng đòn bám mục tiêu MỖI KHUNG (`quayVeMucTieu` trong `updatePlayer`; đổi mặt / dáng chỉ ở 25% đầu cho khỏi giật).
+  3. Đúng khoảnh khắc chạm: chốt hướng lần cuối, ĐOÁN TRƯỚC chỗ thú sẽ đứng theo vận tốc (làm mượt, dịch tối đa `MT_DUDOAN_MAX` = 90 px). Cung / Nỏ cộng thêm thời gian đạn bay (`vanToc`).
+  4. Búa: tâm vòng đập đặt ngay chỗ thú (tối đa `BUA_TAM` + 25) thay vì cố định 60 px phía trước.
+  5. Con đang khóa được du di 12% tầm đòn (`RR` trong `nguoiDanh`) và vẫn được nhắm tới 1,25 x bán kính nhắm (`MT_TAM_DUNG`).
+- Code: `thu.js` (`nhamLai`, `khoaMucTieu`, đo vận tốc trong `capNhatMt`), `game.js` (`chamP`, `vanToc`, `quayVeMucTieu`, `startAct`, `updatePlayer`).
+- Chưa làm: 4 kỹ năng mỗi vũ khí vẫn dùng hướng chốt lúc bấm (`skHuong`). Nếu kỹ năng cũng hụt thì áp cùng cách cho `skTick*`.
