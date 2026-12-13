@@ -1745,7 +1745,7 @@
   const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
   const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
-  let ATK_NHAM_R = 200;                                     // mục tiêu trong bấy nhiêu px thì bấm Đánh tự quay đòn về phía nó
+  const ATK_NHAM_R = 200;                                     // mục tiêu trong bấy nhiêu px thì bấm Đánh tự quay đòn về phía nó
   // ===== TRẠI LỬA (13/12/2026): 4 trại mỗi vùng, ngoài vòng nhà thú (toạ độ tính bằng `node tools/tinh_lua_trai.js`, chạy lại khi đổi nhà thú). Dọn cây / đá quanh trại rồi dựng đồ lấy từ quảng trường. =====
   const LUA_TRAI = [[0,51,-9],[0,-6,-58],[0,3,60],[0,-73,3],[1,101,-7],[1,-8,-138],[1,112,3],[1,-129,9],[2,1,-171],[2,-211,-6],[2,7,195],[2,-218,10],[3,253,-12],[3,-254,-1],[3,3,245],[3,-6,248],[4,6,-336],[4,-9,-321],[4,356,10],[4,-9,321],[5,19,-426],[5,-57,-384],[5,22,421],[5,-375,46]]
     .map(([vung, tx, ty]) => ({ vung, tx, ty, x: mid + tx * TILE, y: mid + ty * TILE }));
@@ -1981,18 +1981,8 @@
     if (o && (tt.hinh === o || tt.a <= 0)) { tt.hinh = o; tt.a = Math.min(1, tt.a + dt / 2); } else tt.a = Math.max(0, tt.a - dt / 1);
   }
   // DEBUFF của thời tiết. Đứng ở lửa trại đủ DB_LUA_S giây thì sạch; rời lửa khi thời tiết còn thì bị lại ngay.
-  const DB_LUA_S = 3, UOT_DU = 20, UOT_LAN = 1.5, DOC_TI = 0.002, BUI_TAM = 0.8, LANH_S = 8, LANH_CHAM = 0.05, LANH_MAX = 5, BANG_S = 1.5, NONG_HOI = 0.5;
+  const DB_LUA_S = 3, UOT_DU = 20, UOT_LAN = 1.5, DOC_TI = 0.002, BUI_HUT = 0.2, LANH_S = 8, LANH_CHAM = 0.05, LANH_MAX = 5, BANG_S = 1.5, NONG_HOI = 0.5;
   const db = { cur: null, luaT: 0, uot: 0, lanh: 0, lanhT: 0, bang: 0 };
-  let tamHe = 1;
-  function datTam(k) {                                        // Bụi: thu ngắn tầm đòn thường + kỹ năng (cả hình lẫn vùng trúng, vòng tầm, tầm tự nhắm)
-    if (k === tamHe) return;
-    const f = k / tamHe; tamHe = k;
-    ATK_NHAM_R *= f; KIEM_TAM *= f; DAO_TAM *= f; RIU_TAM *= f; THUONG_TAM *= f; BUA_TAM *= f; BUA_R *= f; CUNG_TAM *= f; NO_TAM *= f; BM_TAM *= f;
-    for (const bang of [KS_DEF, KD_DEF, KR_DEF, KT_DEF, KB_DEF, KC_DEF, KM_DEF, KN_DEF]) for (const d of bang) {
-      if (d.tam0 === undefined) { d.tam0 = d.tam; if (d.r === d.tam) d.r0tam = d.r; }          // chiêu nổ quanh người (r = tầm) thì thu cả bán kính
-      d.tam = d.tam0 * k; if (d.r0tam !== undefined) d.r = d.r0tam * k;
-    }
-  }
   function xoaDebuff() { db.uot = 0; db.lanh = 0; db.lanhT = 0; db.bang = 0; }
   function debuffCapNhat(dt) {
     const song = pl.act !== 'death';
@@ -2001,7 +1991,6 @@
     db.cur = song && !sach && tt.cur && tt.cur.vung.includes(playerZone()) ? tt.cur.id : null;
     if (!song || sach) xoaDebuff();
     db.uot = db.cur === 'mua' ? UOT_DU : Math.max(0, db.uot - dt);
-    datTam(db.cur === 'cat' ? BUI_TAM : 1);
     if (db.cur === 'suong') { pl.hp = Math.max(0, pl.hp - pl.hpMax * DOC_TI * dt); if (pl.hp <= 0) matMau(0); }   // trừ thẳng máu: không ngắt biến về
     if (db.cur === 'tuyet') {
       if (!(db.bang > 0) && (db.lanhT += dt) >= LANH_S) {
@@ -2011,6 +2000,7 @@
     } else { db.lanh = 0; db.lanhT = 0; }
     daLuaCapNhat(dt);
   }
+  const hutDon = () => db.cur === 'cat' ? BUI_HUT : 0;      // Bụi: tỉ lệ đánh hụt (thu.js hỏi qua GAME.hutDon)
   const chamLanh = () => 1 - LANH_CHAM * db.lanh;
   const dongBang = () => db.bang > 0 && pl.act !== 'death';
   // ĐÁ LỬA (Nóng): vòng đỏ báo trước DA_BAO giây (ảnh thiên thạch của boss Hỏa Long), trúng mất DA_ST máu tối đa, khiên đỡ được.
@@ -3870,7 +3860,7 @@
     }
   }
   // ĐAO đánh thường (bảng 🎯 đã duyệt): quạt RỘNG 150 độ (nửa góc 75), tầm 90 px, nhịp 0,55 s, chạm ở 45% đòn. Vệt chém riêng `dao-vet.png` (4 khung, nhuộm theo bậc), vẽ vòng cung rộng phía trước.
-  let DAO_TAM = 90, DAO_ATK_T = 0.55, DAO_GOC = Math.PI * 75 / 180, DAO_CHAM = 0.45;
+  const DAO_TAM = 90, DAO_ATK_T = 0.55, DAO_GOC = Math.PI * 75 / 180, DAO_CHAM = 0.45;
   const DV_S = 0.42, DV_OFF = 46, DV_ROT = 0.8;                                      // DV_S: co ảnh vệt (khung 318 px -> ~134 px); DV_OFF: tâm vệt cách thân; DV_ROT: xoay ảnh cho bụng cung chĩa thẳng ra trước
   function drawVetDao() {
     for (const e of tkFx) {
@@ -3880,7 +3870,7 @@
   }
   // THƯƠNG đánh thường (người dùng chốt 12/12/2026: tốc độ / sát thương / chí mạng / tầm đều TRUNG; bảng 🎯 đã duyệt): DẢI THẲNG dài 160 px, rộng 36 px (nửa bề rộng 18), nhịp 0,8 s, chạm ở 50% đòn.
   // Vệt đâm `thuong-vet.png` (4 khung, nhuộm theo bậc, neo mép trái): mọc từ người ra trước. Thân vẫn chạy dáng vung của tay không / Kiếm; mũi thương chĩa ngang ra trước nhờ `VK_GOC_LOAI` (neo.js).
-  let THUONG_TAM = 160, THUONG_RONG = 18, THUONG_ATK_T = 0.80, THUONG_CHAM = 0.50;
+  const THUONG_TAM = 160, THUONG_RONG = 18, THUONG_ATK_T = 0.80, THUONG_CHAM = 0.50;
   const TV_S = 0.5, TV_OFF = 12;                                                    // TV_S: co ảnh vệt (khung dài ~350 px -> ~175 px); TV_OFF: gốc vệt cách thân
   function drawVetThuong() {
     for (const e of tkFx) {
@@ -3890,7 +3880,7 @@
   }
   // RÌU đánh thường (bảng 🎯 đã duyệt): quạt HẸP 80 độ (nửa góc 40), tầm 100 px, nhịp 0,80 s, chạm ở 55% đòn (bổ xuống, chậm vừa). Công RẤT CAO, chí mạng THẤP, KHÔNG CHOÁNG (của Búa); đòn có xác suất gây CHẢY MÁU (RIU_CHAY: số TẠM chờ người dùng).
   // Chảy máu = sát thương theo thời gian, vẽ giọt máu đỏ trên thú trúng (thu.js: chayMau / capNhatChay / veGiotMau). Vệt `riu-vet.png` (6 khung, nhuộm theo bậc): mép lồi ở cách thân RV_OFF px, quay theo hướng đánh.
-  let RIU_TAM = 100, RIU_GOC = Math.PI * 40 / 180, RIU_ATK_T = 0.80, RIU_CHAM = 0.55;
+  const RIU_TAM = 100, RIU_GOC = Math.PI * 40 / 180, RIU_ATK_T = 0.80, RIU_CHAM = 0.55;
   const riuChay = () => { const nt = ntVk('riu'); return nt ? { xs: nt.xs, giay: nt.giay, dps: nt.dps, key: 'riu', xep: true } : null; };   // Xuất Huyết: cộng dồn tối đa 4 tầng                       // đòn thường: 25% gây chảy máu 3 s (2 sát thương/s) - TẠM
   const RV_S = 0.58, RV_OFF = 98;                                                   // RV_S: co ảnh vệt (khung cao 188 -> ~109 px); RV_OFF: mép lồi (mép phải khung) cách thân
   function drawVetRiu() {
@@ -3908,7 +3898,7 @@
     { ten: 'Thiên Phủ', hoi: 20, dur: 0.5, dame: 70, tam: 240, r: 80, chay: { giay: 6, dps: 8, key: 'tp' } }];
   // PHẠM VI + HỒI CHIÊU (người dùng giao mình chọn, 12/12/2026). tam = tầm (px thế giới), r = nửa bề rộng (lướt / đạn) hoặc bán kính nổ, hoi = hồi (s), v = tốc độ đạn (px/s). SÁT THƯƠNG + chí mạng vẫn là số TẠM chờ bảng chỉ số.
   // Kiếm đánh thường: quạt 120 độ, tầm KIEM_TAM = 95 px, nhịp KIEM_ATK_T = 0,5 s (bảng 🎯 đã duyệt). Nhất Thiểm lướt 1,5 lần tầm đánh; Kiếm Khí bay hơn 3 lần tầm đánh (đòn xa duy nhất); Phong Vũ vòng r 110; Thập Tự đặt xa tối đa 190 px.
-  let KIEM_TAM = 95, KIEM_ATK_T = 0.5;
+  const KIEM_TAM = 95, KIEM_ATK_T = 0.5;
   const KS_DEF = [{ ten: 'Nhất Thiểm', hoi: 5, dur: 0.42, dame: 12, tam: 140, r: 28 }, { ten: 'Kiếm Khí', hoi: 7, dur: 0.36, dame: 12, tam: 300, r: 24, v: 460 },
     { ten: 'Phong Vũ', hoi: 10, dur: 0.64, dame: 8, tam: 110, r: 110 }, { ten: 'Thập Tự Trảm', hoi: 16, dur: 0.5, dame: 30, tam: 190, r: 90 }];
   // 4 KỸ NĂNG ĐAO (người dùng chốt 12/12/2026: Đao nhanh, công CAO, chí mạng TRUNG; kỹ năng giữ như đề xuất). Sát thương cao hơn Kiếm, chí mạng thấp hơn (vkCrit('dao')). SỐ LIỆU TẠM.
@@ -3921,7 +3911,7 @@
     { ten: 'Địa Thứ', hoi: 10, dur: 0.6, dame: 32, tam: 220, r: 26, choang: 1 }, { ten: 'Long Xuyên', hoi: 18, dur: 0.75, dame: 40, tam: 260, r: 35, no: 70, dameNo: 20, lao: 140 }];
   // BÚA đánh thường (bảng 🎯 đã duyệt): VÒNG TRÒN đập, tâm cách người 60 px, bán kính 55 px, nhịp 1,10 s (chậm nhất cận chiến), chạm ở 60% đòn. Công CAO NHẤT, chí mạng THẤP, tầm TRUNG, có CHOÁNG (ở kỹ năng; Rìu không choáng).
   // Vệt `bua-vet.png` (6 khung, nhuộm theo bậc): 2 khung đầu = búa giáng xuống, 4 khung sau = sóng chạm đất + bụi; ghim xuống tâm vòng đập (không quay theo hướng, chỉ lật trái / phải). Khung chạm đất (khung 3) rơi đúng lúc đòn chạm 60% nhờ BUA_VET_DT.
-  let BUA_TAM = 60, BUA_R = 55, BUA_ATK_T = 1.10, BUA_CHAM = 0.60, BUA_DAME = 10;   // BUA_DAME: sát thương đòn thường - TẠM chờ bảng chỉ số (tay không / Rìu = 10)
+  const BUA_TAM = 60, BUA_R = 55, BUA_ATK_T = 1.10, BUA_CHAM = 0.60, BUA_DAME = 10;   // BUA_DAME: sát thương đòn thường - TẠM chờ bảng chỉ số (tay không / Rìu = 10)
   const BUA_VET_DT = 0.16, BV_S = 0.6, BV_RING = 0.16;                              // BUA_VET_DT: 1 khung vệt = 0,16 x nhịp (0,176 s); BV_S: co ảnh (vòng đá ~190 px -> ~114 px = vòng đập); BV_RING: tâm vòng đá thấp hơn tâm khung 16% chiều cao
   function drawVetBua() {
     for (const e of tkFx) {
@@ -3940,7 +3930,7 @@
   // ===== CUNG (12/12/2026; thiết kế đã duyệt ở THEM-VU-KHI.md BƯỚC 8; ảnh người dùng nhờ GPT vẽ; chờ duyệt trong game; SỐ LIỆU TẠM chờ bảng chỉ số) =====
   // Cung = TẦM XA nhất, nhanh, công thấp-trung, chí mạng trung-cao, ĐẠN BAY THẬT (mũi tên). HAI TAY: không khiên, không nút Đỡ (rig.hai()). Dáng đánh dùng nguyên dáng sẵn có (người dùng chốt: cứ dùng tư thế hiện tại).
   // Đòn thường: thả dây ở 50% đòn, mũi tên bay 650 px/s tới tối đa 380 px, trúng con đầu thì DỪNG, chạm vật cản thì dừng (diemDung). Không tiêu hao mũi tên. Tên bay ở mặt đất (x, y) và VẼ nâng lên CH_Y (cùng tầm thân).
-  let CUNG_TAM = 300, CUNG_V = 650, CUNG_ATK_T = 0.45, CUNG_CHAM = 0.5, CUNG_DAME = 10, CUNG_R = 9;   // CUNG_DAME / vkCrit('cung'): TẠM chờ bảng chỉ số (tay không / Rìu = 10)
+  const CUNG_TAM = 300, CUNG_V = 650, CUNG_ATK_T = 0.45, CUNG_CHAM = 0.5, CUNG_DAME = 10, CUNG_R = 9;   // CUNG_DAME / vkCrit('cung'): TẠM chờ bảng chỉ số (tay không / Rìu = 10)
   // 4 KỸ NĂNG CUNG (số liệu TẠM). tam = tầm (px), r = nửa bề rộng đạn / bán kính vùng, g = nửa góc quạt (rad), lui = lùi (px), cham = làm chậm {giay, he}.
   // Liên Xạ: 3 mũi quạt ±12 độ, mỗi mũi trúng 1 con | Lộn Tiễn: lộn ngược lùi 120 px (miễn sát thương) rồi bắn 1 mũi + LÀM CHẬM 50% 2 s | Vũ Tiễn: mưa tên vòng r 90 xuống điểm ngắm (tối đa 300), 6 đợt trong 1,2 s | Lưu Tinh Tiễn (tuyệt chiêu): mũi tên ánh sáng bay 420 px xuyên mọi thú, chắc chắn chí mạng, cuối đường nổ r 100.
   const KC_DEF = [{ ten: 'Liên Xạ', hoi: 5, dur: 0.5, dame: 8, tam: 300, r: 9, v: CUNG_V, g: 12 * Math.PI / 180 },
@@ -4015,7 +4005,7 @@
   // ===== BOOMERANG (12/12/2026; thiết kế ở THEM-VU-KHI.md BƯỚC 10; chờ duyệt trong game; SỐ LIỆU TẠM) =====
   // Ném ra rồi bay về, trúng cả đi lẫn về. Nội tại ĐÀ XOAY: lượt về mạnh hơn 30%. Chưa về thì chưa ném lại. Cầm một tay (khiên được).
   // Vệt sáng kéo dài sau lưỡi = các vị trí cũ của nó (mảng cố định BM_VET điểm mỗi lưỡi, tạo lúc ném).
-  let BM_TAM = 300, BM_T = 0.45, BM_ATK_T = 0.80, BM_CHAM = 0.40, BM_DAME = 10, BM_R = 20, BM_CONG = 30, BM_VET = 18;
+  const BM_TAM = 300, BM_T = 0.45, BM_ATK_T = 0.80, BM_CHAM = 0.40, BM_DAME = 10, BM_R = 20, BM_CONG = 30, BM_VET = 18;
   const KM_DEF = [{ ten: 'Song Nguyệt', hoi: 6, dur: 0.45, dame: 14, giao: 20, giaoR: 45, tam: 300, r: 30, cong: 45 },
     { ten: 'Lốc Xoáy', hoi: 10, dur: 0.45, dame: 6, nhip: 6, giay: 1.5, tam: 260, r: 70, hut: 130, v: 620 },
     { ten: 'Liên Hoàn', hoi: 9, dur: 0.45, dame: 22, so: 5, nay: 300, tam: 300, r: 14, v: 760 },
@@ -4177,7 +4167,7 @@
 
   // ===== NỎ (12/12/2026; thiết kế đã duyệt ở THEM-VU-KHI.md BƯỚC 9; chờ duyệt trong game; SỐ LIỆU TẠM) =====
   // Bắn CHẬM, công CAO, hai tay. Mọi đòn Nỏ PHÁ GIÁP: thú trúng nhận thêm 20% sát thương trong 3 s (thu.js). Đòn thường + Tên Nổ + Tên Đẩy Lùi trúng 1 con; Tụ Lực xuyên; Nỏ Thần 3 đợt quạt 120 độ.
-  let NO_TAM = 350, NO_V = 1000, NO_ATK_T = 1.30, NO_CHAM = 0.30, NO_DAME = 10, NO_R = 9;
+  const NO_TAM = 350, NO_V = 1000, NO_ATK_T = 1.30, NO_CHAM = 0.30, NO_DAME = 10, NO_R = 9;
   const phaGiapNt = () => { const nt = ntVk('no'); return nt ? { he: 1 + nt.them, giay: nt.giay } : null; };   // Phá Giáp: chỉ đòn thường
   const KN_DEF = [{ ten: 'Tên Nổ', hoi: 6, dur: 0.45, dame: 30, tam: 350, r: 11, no: 70 },
     { ten: 'Tên Đẩy Lùi', hoi: 8, dur: 0.45, dame: 20, tam: 350, r: 13, day: 120 },
@@ -4261,7 +4251,7 @@
   }
   // ===== VÒNG TẦM ĐÁNH quanh nhân vật (12/12/2026, mọi vũ khí kể cả tay không; luôn bật) =====
   let vtA = 0, vtT = 0;                            // vtA: độ hiện 0..1 (mờ dần khi đứng yên), vtT: mốc giờ khung trước
-  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? NO_TAM : l === 'boomerang' ? BM_TAM : 70 * tamHe; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Boomerang = BM_TAM
+  const tamDanhVk = () => { const l = vkLoai(); return l === 'kiem' ? KIEM_TAM : l === 'dao' ? DAO_TAM : l === 'riu' ? RIU_TAM : l === 'bua' ? BUA_TAM + BUA_R : l === 'thuong' ? THUONG_TAM : l === 'cung' ? CUNG_TAM : l === 'no' ? NO_TAM : l === 'boomerang' ? BM_TAM : 70; };   // tầm tối đa của đòn thường (px thế giới, tính từ chân người); tay không = HIT_R 70 (thu.js); Boomerang = BM_TAM
   function drawVongTam() {
     const now = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, now - vtT)); vtT = now;
     if (pl.mount || pl.act === 'death') { vtA = 0; return; }
@@ -4311,7 +4301,7 @@
     return o;
   }
   // NHẮM LẠI KỸ NĂNG (13/12/2026): kỹ năng tung KHÔNG kéo (tự nhắm) thì mỗi khung bám mục tiêu đang khóa (hướng S.ax / S.ay + khoảng cách S.dist), vì đòn chạm sau 0,1-0,6 s. Kéo tay ngắm = người chơi tự quyết, không đụng tới.
-  const skNhamR = () => Math.max(nhamR(), 260 * tamHe);                                      // kỹ năng tầm xa hơn đòn thường (Phi Thương 320, Vũ Tiễn 300...) nên nhắm xa hơn
+  const skNhamR = () => Math.max(nhamR(), 260);                                      // kỹ năng tầm xa hơn đòn thường (Phi Thương 320, Vũ Tiễn 300...) nên nhắm xa hơn
   function skNhamLai(S) {
     if (!S.tu || !window.THU || !THU.nhamLai) return;
     const h = THU.nhamLai(pl.x, pl.y, skNhamR(), 0.2, vanToc());
@@ -4731,7 +4721,7 @@
       if (p < 0.25) { pl.daDanh = false; pl.daVet = false; }
       else if (p >= 0.28 && !pl.daVet) { pl.daVet = true; if (!(rig && rig.vk) || vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua') tkSpawn(a === 'atk2'); }   // vệt tay không / Kiếm / Đao / Thương / Rìu / Búa
       else if (p >= chamP() && !pl.daDanh) { pl.daDanh = true; const hh = quayVeMucTieu(0, false); if (vkLoai() === 'boomerang') boomNem(); else if (vkLoai() === 'no') noBan(); else if (vkLoai() === 'cung') cungBan(); else if (window.THU && vkLoai() === 'bua') { const bdd = hh ? Math.max(20, Math.min(BUA_TAM + 25, hh.d)) : BUA_TAM, dd = diemDung(pl.x, pl.y - 10, pl.x + pl.ax * bdd, pl.y - 10 + pl.ay * bdd);   // Búa: tâm vòng đập đặt ngay chỗ thú (tối đa tầm + 25)
-          THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R, choang: (ntVk('bua') || {}).giay, choangXs: (ntVk('bua') || {}).xs }, BUA_DAME, null, vkCrit('bua'), KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : tamHe < 1 ? 70 * tamHe : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? riuChay() : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
+          THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R, choang: (ntVk('bua') || {}).giay, choangXs: (ntVk('bua') || {}).xs }, BUA_DAME, null, vkCrit('bua'), KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? riuChay() : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
@@ -5393,7 +5383,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

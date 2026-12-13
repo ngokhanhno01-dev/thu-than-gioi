@@ -841,6 +841,8 @@
     if (b.hp <= 0) { chet(b, g); return true; }
     b.fl = NHAY_TRANG_S; return false;
   }
+  // Bão cát (game.js): đòn của người có thể HỤT: không mất máu, không kèm chảy máu / đẩy / choáng
+  function hutBui(b) { const g = G(); if (!g.hutDon || Math.random() >= g.hutDon()) return false; baoNt(b, 'Hụt', '#e8d2a0'); return true; }
   function trungDon(b, L, x, y, dame, crit) {
     let nt1 = null;
     if (dame === undefined && crit === undefined) {     // đòn thường của người: chí mạng + NỘI TẠI vũ khí (assets/vu-khi/chiso.js, chỉ đòn thường)
@@ -921,7 +923,7 @@
       else ok = d <= than + PL_R || Math.abs(da) <= NG;
       if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
-    for (const b of trung) { trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
+    for (const b of trung) { if (hutBui(b)) continue; trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
     return trung.length;
   }
 
@@ -952,6 +954,7 @@
     if (k.thu) return trung.length;                                                  // chỉ dò va chạm (Tên Nổ)
     for (const b of trung) {
       if (daTrung) daTrung.add(b);
+      if (hutBui(b)) continue;
       const c = Math.random() < (tiLeCrit || 0);
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
@@ -2136,7 +2139,7 @@
     return best;
   }
   function danhMot(b, dame, ox, oy, tiLeCrit, nhanCrit) {                      // đánh đúng 1 con (Liên Hoàn)
-    if (!songDuoc(b)) return; const c = Math.random() < (tiLeCrit || 0);
+    if (!songDuoc(b) || hutBui(b)) return; const c = Math.random() < (tiLeCrit || 0);
     trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
   }
   function hutVao(x, y, R, buoc) {                                             // Lốc Xoáy: kéo thú (trừ boss, con đang ra đòn) về tâm thêm `buoc` px

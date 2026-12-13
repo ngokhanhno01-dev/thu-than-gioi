@@ -280,10 +280,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 |---|---|---|
 | Mưa | Đồng Cỏ (cả quảng trường) + Rừng | Ướt: hồi lăn +50%, còn 20 s sau tạnh / ra khỏi vùng |
 | Sương mù | Đầm Lầy | Ô nhiễm: -0,2% máu tối đa / s (chết được) |
-| Bão cát | Sa Mạc | Bụi: tầm đòn thường + kỹ năng -20% |
+| Bão cát | Sa Mạc | Bụi: 20% đánh hụt (đòn thường + kỹ năng, `BUI_HUT`) |
 | Bão tuyết | Núi Tuyết | Lạnh: 8 s 1 tầng, chậm 5% / tầng, tầng 5 đóng băng 1,5 s rồi về 0 |
 | Phun trào | Núi Lửa | Nóng: hồi máu giảm nửa; đá lửa ~2 s / viên, vòng đỏ báo 1 s, -10% máu tối đa, khiên đỡ được |
 
-- Code `game.js`: khối "THỂ LỰC + THỜI TIẾT" (`TT`, `ttCapNhat`, `debuffCapNhat`, `datTam`, `daLuaCapNhat`), `veThoiTiet` / `HINH` (chỉnh độ mờ ở đây; ảnh mây `cloudImgs`). Đá lửa: `thu.js` `daLuaRoi` / `daLuaNo` (ảnh boss Hỏa Long).
-- `datTam` sửa trực tiếp `*_TAM` và `tam` trong các bảng `K*_DEF`: thêm bảng kỹ năng mới thì thêm vào danh sách trong `datTam`.
+- Code `game.js`: khối "THỂ LỰC + THỜI TIẾT" (`TT`, `ttCapNhat`, `debuffCapNhat`, `hutDon`, `daLuaCapNhat`), `veThoiTiet` / `HINH` (chỉnh độ mờ ở đây; ảnh mây `cloudImgs`). Đá lửa: `thu.js` `daLuaRoi` / `daLuaNo` (ảnh boss Hỏa Long).
 - NÚT TẠM "Thời tiết": bấm lần lượt Mưa -> Sương -> Cát -> Tuyết -> Lửa -> tắt. XÓA khi duyệt xong.
