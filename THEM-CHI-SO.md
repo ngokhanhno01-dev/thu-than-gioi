@@ -88,5 +88,6 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Sửa (13/12/2026): bản đồ tròn phủ kín lỗ khung (`UI_BD.r` 115, khung vẽ đè lên phần thừa); khung dính sát góc phải trên (ảnh có lề trong suốt 10 px, đã trừ trong `miniGeo`).
 
 ## Bố cục nút Đánh / kỹ năng / Lăn / Đỡ (13/12/2026, chờ người dùng duyệt)
-- Xếp lại gọn: cụm dính góc dưới phải (cách mép 6 px, các nút cách nhau 4 px), cụm rộng 147 x cao 171 (cũ 233 x 241). Chỉ đổi `btnLayout` + `skBtns` + cách chọn nút khi chạm (`btnDown`: lấy nút GẦN NHẤT trong vùng chạm, vì nút xếp sát nhau).
-- Toạ độ (so với góc dưới phải W,H): Đánh (W-44, H-44) r38; Lăn (W-113, H-33) r27; Đỡ (W-116, H-137) r27; KN1..4 so với tâm Đánh: (-81,-41) (-34,-54) (16,-62) (-16,-102), r 22/22/22/25. Giữ nguyên cần trái, khung mục tiêu, thanh dưới, bản đồ.
+- Người dùng muốn GIỮ bố cục cũ (cung 4 kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) và chỉ tối ưu: siết lề dưới/phải, khe giữa các nút 4 px. Cụm rộng 209 x cao 217 (cũ 233 x 241).
+- Toạ độ (so với góc dưới phải W,H): Đánh (W-46, H-52) r38; Lăn (W-182, H-33) r27; Đỡ (W-42, H-190) r27; KN1..4 so với tâm Đánh (giữ nguyên như cũ): (-82,24) (-76,-24) (-46,-66) (4,-82), r 22/22/22/25. Code: `btnLayout` + `skBtns`. Cách chạm `btnDown`: lấy nút GẦN NHẤT trong vùng chạm.
+- Lưu ý: đỉnh nút Đỡ ở y = H-217; bản đồ nhỏ kết thúc ở y ~163 (màn 712 x 393). Màn thấp hơn ~380 px sẽ chạm.
