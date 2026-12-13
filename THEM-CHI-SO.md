@@ -151,3 +151,5 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Chức năng (trái sang phải): Nhân vật, Balo, Trang bị, Thú cưng, Thú cưỡi, Hộp thư, Cài đặt, Tài khoản.
 - Prompt vẽ 8 icon: `PROMPT_ICON_CHUC_NANG.md` (biểu tượng khảm cam-vàng, KHÔNG có huy hiệu / khung riêng vì ô thanh dưới đã có khung). Ảnh lưu `assets/ui/menu-<tên>.png` (128x128, nền trong suốt).
 - Việc kế: người dùng vẽ icon; sau đó code nút vào 8 ô (`UI_DUOI`, `veThanhDuoi` trong `game.js`), chạm ô mở bảng tương ứng (bảng nội dung làm dần, chưa có thì hiện khung rỗng / "Sắp có").
+- (13/12/2026) Bước 2 XONG: icon đã gắn vào 8 ô, CHỈ HIỂN THỊ, CHƯA bấm được. Người dùng gửi 1 ảnh 4x2, đã tách nền hồng + cắt thành `assets/ui/menu-<tên>.png` (128x128, nền trong suốt): nhan-vat, balo, trang-bi, thu-cung, thu-cuoi, hop-thu, cai-dat, tai-khoan. Code: `game.js` `UI_DUOI.o` (toạ độ 8 ô, đo từ vùng tối của thanh-duoi.png), `UI_DUOI.oIcon` = 74 (cỡ icon), `MENU_DS`, `veOMenu` (gọi trong HUD thanh dưới). Ảnh nạp qua danh sách `UI`.
+- Việc kế: làm chạm ô để mở bảng (chặn chạm xuyên xuống game), làm nội dung từng bảng.
