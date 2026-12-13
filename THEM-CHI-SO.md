@@ -49,7 +49,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Mỗi đòn dao động +-10%.
 
 ## Chưa làm / còn lại
-- Nút BIẾN VỀ (kiểu Liên Minh Huyền Thoại).
+- Nút BIẾN VỀ: ĐÃ LÀM 13/12/2026 (xem mục dưới), chờ người dùng duyệt + vẽ icon.
 - Chỉ số đặc biệt + hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...), chí mạng.
 - Duyệt / cân bằng 5 vùng còn lại và boss (cần lên cấp nhân vật trước: công 200 không đánh nổi vùng cao).
 
@@ -104,3 +104,10 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Rune tự thu cho lọt vòng khung nút (13/12/2026, `runeBac`: điểm xa tâm nhất <= 1,08 nửa cạnh).
 - Nút Lăn dùng icon `assets/ui/nut-icon-lan.png` thay chữ (13/12/2026).
 - Nút Đánh: icon theo vũ khí `assets/ui/nut-atk-<loại>.png` (+ `nut-atk-tay`), đổi màu theo bậc; nút Đỡ: `nut-icon-do.png` (13/12/2026). `runeBac` nhuộm cả khảm vàng sáng.
+
+## Nút BIẾN VỀ (13/12/2026, chờ người dùng duyệt trong game; đã test Playwright: huỷ khi đi, về bục sau 8 s, không lỗi)
+- Nút `ve` (chữ "Về", phím B) cùng hàng với Đỡ, bên trái: (W-100, H-190-NUT_NANG) r27, khe 4 px với Đỡ. Cung / Nỏ không có Đỡ vẫn giữ chỗ cũ. Cưỡi thú vẫn dùng được (các nút Đánh/Lăn/Đỡ mới bị mờ).
+- Kiểu LoL: bấm -> đứng yên niệm `VE_S` = 8 s; thanh niệm "Biến về 6.4s" nằm ngay trên thanh dưới + vòng xanh tiến độ quanh nút. Xong thì về bục quảng trường (`NHA`), thú đang đuổi bỏ cuộc (`THU.boDuoi`). Bục tự hồi 5% máu/giây.
+- Ngắt: đi (> 3 px), lăn, đánh, kỹ năng, giơ khiên, trúng đòn (`matMau`), chết, qua cổng dịch chuyển. Bấm nút lần nữa = huỷ. Không có thời gian hồi.
+- Hiệu ứng = hào quang spawn (`spawnAura`): lặp dưới chân lúc niệm (to dần), nổ ở chỗ đi, hiện ở bục. Code: `game.js` khối "BIẾN VỀ" (`ve`, `veBatDau`, `veHuy`, `pressVe`, `veCapNhat`, `veThanhVe`), nút trong `btnLayout` / `btnDown` / `drawButtons`.
+- Icon: chưa có, tạm chữ "Về". Prompt vẽ ở `PROMPT_ICON_BIEN_VE.md`; ảnh đặt `assets/ui/nut-icon-ve.png` (128x128, nền trong suốt).

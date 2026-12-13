@@ -1826,7 +1826,7 @@
     return ((ix - 768) / 665) ** 2 + ((iy - 615) / 372) ** 2 < 1;
   }
   function matMau(dm) {                      // trừ máu; hết máu thì chết
-    pl.hp = Math.max(0, pl.hp - dm);
+    pl.hp = Math.max(0, pl.hp - dm); if (dm > 0) veHuy();   // trúng đòn: ngắt biến về
     if (pl.hp <= 0) { pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); }
   }
   // ---- HIỆU ỨNG HỒI MÁU Ở BỤC (12/12/2026): vòng xanh lan ra dưới chân + dấu "+" xanh bay lên + số "+X" mỗi giây. Chỉ vẽ khi đang hồi. ----
@@ -1856,8 +1856,46 @@
     for (const q of hFx.so) { ctx.globalAlpha = Math.min(1, (1.1 - q.age) * 2.5); ctx.strokeStyle = 'rgba(10,40,16,0.85)'; ctx.fillStyle = '#8dff9f'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y); }
     ctx.restore();
   }
+  // ---- BIẾN VỀ (13/12/2026, kiểu Liên Minh Huyền Thoại; chờ người dùng duyệt trong game, chưa test trình duyệt) ----
+  // Bấm nút Về (phím B): đứng yên niệm VE_S giây (hào quang spawn lặp dưới chân + thanh niệm trên thanh dưới) rồi về bục quảng trường (NHA), hào quang spawn nổ ở cả hai nơi.
+  // Bị ngắt khi: đi / lăn / đánh / kỹ năng / giơ khiên / trúng đòn / chết / qua cổng. Bấm nút lần nữa = huỷ. Không có thời gian hồi.
+  const VE_S = 8;
+  const ve = { on: false, t: 0, x0: 0, y0: 0, au: 0 };
+  function veBatDau() {
+    if (ve.on || pl.act || pl.sk || tele.on) return;
+    ve.on = true; ve.t = 0; ve.x0 = pl.x; ve.y0 = pl.y; ve.au = 0;
+  }
+  function veHuy() { ve.on = false; ve.t = 0; }
+  function pressVe() { if (ve.on) veHuy(); else veBatDau(); }
+  function veCapNhat(dt) {
+    if (!ve.on) return;
+    if (pl.act || pl.sk || tele.on || Math.hypot(pl.x - ve.x0, pl.y - ve.y0) > 3) { veHuy(); return; }
+    ve.t += dt; ve.au -= dt;
+    if (ve.au <= 0) { ve.au = AURA_T * 0.55; spawnAura(pl.x, pl.y, AURA_S * (0.75 + 0.55 * ve.t / VE_S)); }   // hào quang lặp, to dần theo tiến độ
+    if (ve.t < VE_S) return;
+    ve.on = false;
+    spawnAura(pl.x, pl.y, AURA_S * 1.4);                    // nổ ở chỗ đi
+    pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
+    if (window.THU && THU.boDuoi) THU.boDuoi();             // thú đang đuổi bỏ cuộc
+    spawnAura(pl.x, pl.y);                                  // hiện ở bục
+  }
+  function veThanhVe() {                                    // thanh niệm ngay trên thanh dưới (như LoL)
+    if (!ve.on) return;
+    const rl = btnLayout().roll, phai = rl ? rl.x - rl.r - 10 : W - 20, trai = 190;
+    const w = Math.max(150, Math.min(300, W * 0.34, phai - trai)), k = w / UI_DUOI.w, x = Math.max(trai, Math.min((W - w) / 2, phai - w)), y = H - UI_DUOI.h * k - 6;
+    const bw = w * 0.8, bx = x + (w - bw) / 2, by = y - 20, bh = 11, p = Math.min(1, ve.t / VE_S);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#4f8fd0'); g.addColorStop(1, '#bfe4ff');
+    ctx.fillStyle = g; ctx.fillRect(bx, by, bw * p, bh);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
+    ctx.font = 'bold 10px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
+    const tx = 'Biến về  ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's'; ctx.strokeText(tx, bx + bw / 2, by - 8); ctx.fillText(tx, bx + bw / 2, by - 8);
+    ctx.restore();
+  }
   function capNhatMau(dt) {
     if (pl.act === 'death') {
+      veHuy();
       hoiFx(dt, false);
       if (pl.at < HOI_SINH_S) return;
       pl.act = null; pl.at = 0; pl.hp = 1; pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
@@ -1867,11 +1905,12 @@
       const hoi = pl.hp < pl.hpMax && trenBuc(pl.x, pl.y);
       if (hoi) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * HOI_BUC * dt);
       hoiFx(dt, hoi);
+      veCapNhat(dt);
     }
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
@@ -2038,6 +2077,7 @@
       uiThanh(k, UI_DUOI.kn, (pl.xp || 0) / (pl.xpMax || 1), ['#3f78b8', '#6aa0d8'], 'KN ' + Math.floor(100 * (pl.xp || 0) / (pl.xpMax || 1)) + '%');
       ctx.restore();
     }
+    veThanhVe();
     veThongThao();
     veNutThu();
     veBanDoLon();
@@ -2356,6 +2396,7 @@
     if (k === ' ') e.preventDefault();
     if (k === 'j' || k === ' ') pressAttack();
     else if (k === 'k' || k === 'shift') pressRoll();
+    else if (k === 'b') pressVe();                            // phím B = Biến về (như LoL)
   });
 
   // ===== Bụi chân (assets/hieu-ung/bui-chay.png: 4 khung ngang, nền hồng) =====
@@ -3222,7 +3263,8 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 182, y: H - 33, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 190 - NUT_NANG, r: 27, t: 'Đỡ' } }),   // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 182, y: H - 33, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 190 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 190 - NUT_NANG, r: 27, t: 'Về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+   // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
   }
@@ -3237,7 +3279,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll();
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe();
       return true;
     }
     return false;
@@ -3251,16 +3293,19 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
-      const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld());
+      const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld()) || (k === 've' && ve.on);
       ctx.globalAlpha = pl.mount && (k === 'atk' || k === 'roll' || k === 'guard') ? 0.15 : on ? 0.8 : 0.45;   // cưỡi: Đánh/Lăn/Đỡ mờ
-      ctx.globalAlpha = pl.mount ? 0.2 : on ? 1 : 0.85;
+      ctx.globalAlpha = pl.mount && k !== 've' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về vẫn dùng được
       veKhungNut(k === 'atk' ? 'nut-danh' : 'nut-do-lan', b);
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
-      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : 'nut-icon-do'];
+      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : 'nut-icon-do'];
       if (icL) { const s = b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / ROLL_CD)); ctx.closePath(); ctx.fill();
+      }
+      if (k === 've' && ve.on) {                              // vòng tiến độ niệm quanh nút
+        ctx.lineWidth = 3; ctx.strokeStyle = '#9fd4ff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ve.t / VE_S)); ctx.stroke();
       }
       if (k === 'guard' && pl.khCd > 0) {                     // khiên đang hồi sau khi đỡ: vòng hồi chiêu như nút Lăn
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
