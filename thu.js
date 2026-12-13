@@ -93,7 +93,8 @@
   // ---- CHỈ SỐ (THEM-CHI-SO.md, 12/12/2026): cả 6 vùng + boss ----
   const CS_CAP = { 'dong-co': [1, 15], 'rung-ram': [16, 30], 'dam-lay': [31, 45], 'sa-mac': [46, 62], 'nui-tuyet': [63, 80], 'nui-lua': [81, 100] };
   const CS_CAP_LOAI = { slime: [1, 5], cuubong: [6, 10], naisungxanh: [11, 15],
-    heorung: [16, 19], soixam: [20, 23], raptor: [24, 26], baoden: [27, 29] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Rừng Rậm (13/12/2026, duyệt): Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29; boss cấp 30. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
+    heorung: [16, 19], soixam: [20, 23], raptor: [24, 26], baoden: [27, 29],
+    slimedoc: [31, 33], ruada: [34, 36], cockhonglo: [37, 39], chuongchuong: [40, 42], hoaanthit: [43, 44] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Rừng Rậm (13/12/2026, duyệt): Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29; boss cấp 30. Đầm Lầy (13/12/2026, duyệt): Slime Độc 31-33, Rùa 34-36, Cóc 37-39, Chuồn Chuồn 40-42, Cây Ăn Thịt 43-44; boss cấp 45. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
   const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
     canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
     tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
@@ -103,6 +104,8 @@
     slime: 'satThu', cuubong: 'trau', naisungxanh: 'tocDo',     // Đồng Cỏ (người dùng chốt: công / thủ / tốc độ)
     heorung: 'trau', soixam: 'tocDo',                           // Rừng Rậm (13/12/2026, người dùng duyệt): Heo thủ, Sói tốc độ, Raptor công, Báo Đen công + tốc độ
     'boss-gaucodai': 'trau', 'boss-horankiem': 'satThu', 'boss-mangxa': 'tocDo', 'boss-tinhlinhcothu': 'hoTro',   // boss Rừng Rậm: Gấu thủ, Hổ công, Mãng Xà tốc độ, Tinh Linh hỗ trợ
+    slimedoc: 'satThu', cockhonglo: 'tocDo', chuongchuong: 'tamXa', hoaanthit: 'hoTro',   // Đầm Lầy (13/12/2026, duyệt): Slime Độc công, Rùa thủ (ruada ở dưới), Cóc tốc độ, Chuồn Chuồn tầm xa, Cây Ăn Thịt hỗ trợ
+    'boss-casau': 'satThu', 'boss-retdoc': 'tamXa', 'boss-vuanam': 'hoTro', 'boss-hydra': 'trau',   // boss Đầm Lầy: Cá Sấu công, Rết tầm xa, Vua Nấm hỗ trợ, Hydra thủ
     raptor: 'satThu', baoden: 'satThuToc', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
   };
   const CS_BOSS = { mau: 15, cong: 1.6, thu: 1.3 };   // boss nhân thêm

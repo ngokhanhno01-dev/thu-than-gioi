@@ -7,7 +7,8 @@
 | Thú Đồng Cỏ (cấp 1-15, máu / công / thủ / tốc) | Xong. Slime thiên công, Cừu thiên thủ, Nai thiên tốc độ |
 | Nhân vật cấp 1 (máu, công, thủ, chết, hồi sinh, bục hồi máu) | Xong |
 | Rừng Rậm (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chỉ số tính lên từ Đồng Cỏ theo công thức, chia cấp theo nhà, chia đặc tính thú + boss. Chưa chơi thử thực tế; boss giữ cấp 30 |
-| 4 vùng còn lại (Đầm Lầy, Sa Mạc, Núi Tuyết, Núi Lửa) + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+| Đầm Lầy (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 45 |
+| 3 vùng còn lại (Sa Mạc, Núi Tuyết, Núi Lửa) + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
 
 Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
@@ -48,6 +49,15 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Chỉ số mới (máu / công / thủ): Heo cấp 16 = 4.441 / 221 / 143, cấp 19 = 5.594 / 270 / 176. Sói 20-23 = 4.316 -> 5.437 / 362 -> 443 / 145 -> 177. Raptor 24-26 = 4.404 -> 5.136 / 640 -> 733 / 152 -> 174. Báo Đen 27-29 = 5.547 -> 6.470 / 784 -> 898 / 186 -> 213.
 - Boss cấp 30: Gấu 195.663 / 911 / 481; Hổ 104.819 / 1.537 / 296; Mãng Xà 139.759 / 1.138 / 370; Tinh Linh 125.783 / 968 / 370. Cả 4 boss vẫn cấp 30.
 - Cần chơi thử: Báo Đen (công + tốc độ) có quá đau với người chơi cấp 27 không.
+
+## Đầm Lầy: chia cấp theo nhà + đặc tính (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- 5 loài thường xếp theo độ khó chơi, từ yếu đến mạnh, kèm cấp và đặc tính: Slime Độc 31-33 (công) < Rùa Đá 34-36 (thủ, trâu) < Cóc Khổng Lồ 37-39 (tốc độ) < Chuồn Chuồn 40-42 (tầm xa) < Cây Ăn Thịt 43-44 (hỗ trợ; mạnh nhờ 5 cây con bắn độc). Cấp 45 chừa cho boss.
+- Boss cấp 45, đặc tính: Cá Sấu = công (sát thủ); Rết Độc = tầm xa; Vua Nấm = hỗ trợ; Hydra = thủ (trâu).
+- Chỉ số (máu / công / thủ): Slime Độc 7.547 / 1.028 / 244 -> 8.803 / 1.177 / 279. Rùa 17.746 / 746 / 485 -> 20.699 / 854 / 555. Cóc 15.968 / 1.142 / 457 -> 18.625 / 1.308 / 523. Chuồn Chuồn 16.092 / 1.609 / 448 -> 18.770 / 1.843 / 513. Cây Ăn Thịt 22.806 / 1.457 / 686 -> 24.630 / 1.559 / 734.
+- Boss cấp 45: Cá Sấu 332.505 / 4.240 / 817; Rết 354.672 / 3.612 / 817; Vua Nấm 399.006 / 2.669 / 1.021; Hydra 620.675 / 2.512 / 1.327.
+- Code: `thu.js` `CS_CAP_LOAI` (thêm 5 loài) và `CS_RIENG` (thêm `slimedoc`, `cockhonglo`, `chuongchuong`, `hoaanthit`, 4 boss; `ruada` đã là trâu từ trước).
+- Cần chơi thử: máu Slime Độc (7,5K) so với Rùa (17,7K) nhảy gấp đôi giữa hai nhà liền kề; Hydra 620K máu là trận boss dài nhất vùng.
+- Chưa làm: Sa Mạc, Núi Tuyết, Núi Lửa.
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
