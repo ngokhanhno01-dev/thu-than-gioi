@@ -8,7 +8,8 @@
 | Nhân vật cấp 1 (máu, công, thủ, chết, hồi sinh, bục hồi máu) | Xong |
 | Rừng Rậm (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chỉ số tính lên từ Đồng Cỏ theo công thức, chia cấp theo nhà, chia đặc tính thú + boss. Chưa chơi thử thực tế; boss giữ cấp 30 |
 | Đầm Lầy (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 45 |
-| 3 vùng còn lại (Sa Mạc, Núi Tuyết, Núi Lửa) + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
+| Sa Mạc (thú thường + 4 boss) | Xong (13/12/2026, người dùng chốt): chia cấp theo nhà + đặc tính. Chưa chơi thử thực tế; boss cấp 62 |
+| 2 vùng còn lại (Núi Tuyết, Núi Lửa) + boss | Đã áp công thức trong code, CHƯA duyệt / cân bằng |
 
 Nhân vật mới vào game không có gì (không vũ khí, khiên, giáp, thú cưỡi). Trong game không còn đồ test.
 
@@ -58,6 +59,15 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `thu.js` `CS_CAP_LOAI` (thêm 5 loài) và `CS_RIENG` (thêm `slimedoc`, `cockhonglo`, `chuongchuong`, `hoaanthit`, 4 boss; `ruada` đã là trâu từ trước).
 - Cần chơi thử: máu Slime Độc (7,5K) so với Rùa (17,7K) nhảy gấp đôi giữa hai nhà liền kề; Hydra 620K máu là trận boss dài nhất vùng.
 - Chưa làm: Sa Mạc, Núi Tuyết, Núi Lửa.
+
+## Sa Mạc: chia cấp theo nhà + đặc tính (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- 6 loài thường xếp theo độ khó chơi, từ yếu đến mạnh, kèm cấp và đặc tính: Slime Cát 46-48 (công) < Lạc Đà 49-51 (thủ, trâu) < Bọ Cạp 52-54 (tầm xa) < Thằn Lằn 55-57 (công + tốc độ) < Rắn Hổ Mang 58-59 (công) < Đà Điểu 60-61 (tốc độ). Cấp 62 chừa cho boss.
+- Boss cấp 62, đặc tính: Giun Cát = tầm xa; Nhân Sư Đá = thủ (trâu); Bọ Hung = công; Chim Ưng = tốc độ.
+- Chỉ số (máu / công / thủ): Slime Cát 23.940 / 2.835 / 672 -> 27.924 / 3.246 / 769. Lạc Đà 56.295 / 2.058 / 1.338 -> 65.662 / 2.357 / 1.532. Bọ Cạp 40.523 / 3.625 / 1.009 -> 47.266 / 4.150 / 1.155. Thằn Lằn 47.857 / 5.213 / 1.236 -> 55.820 / 5.968 / 1.415. Rắn 60.286 / 6.386 / 1.514 -> 65.109 / 6.833 / 1.620. Đà Điểu 93.757 / 5.416 / 2.166 -> 101.257 / 5.795 / 2.318.
+- Boss cấp 62: Giun 1.312.292 / 11.408 / 2.579; Nhân Sư 2.296.510 / 7.936 / 4.191; Bọ Hung 1.230.273 / 13.393 / 2.579; Chim Ưng 1.640.364 / 9.920 / 3.224.
+- Code: `thu.js` `CS_CAP_LOAI` (thêm 6 loài) và `CS_RIENG` (thêm `slimecat`, `bocap`, `thanlan`, `ranhomang`, `dadieu`, 4 boss; `lacda` đã là trâu từ trước).
+- Cần chơi thử: thứ tự Thằn Lằn / Rắn / Đà Điểu (đoán theo mô tả đòn); Lạc Đà 56K máu + tự hồi có quá lâu không.
+- Chưa làm: Núi Tuyết, Núi Lửa.
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
