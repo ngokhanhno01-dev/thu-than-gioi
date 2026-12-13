@@ -5746,7 +5746,7 @@
         fxObjs.push({ fx: { k: 'tele', g, tia, tw, th }, x: g.x, y: g.y + 0.53 * g.h, z: g.y + 0.53 * g.h + 4, w: tw + 40, h: th + 80 });
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
-      for (const [ix, iy] of [[548, 168], [990, 168], [540, 592], [1010, 592]]) { const fx = PLAT.left + (ix - PLAT.ox) * cs, fy = PLAT.top + (iy - PLAT.oy) * cs + 8, z = fy + 0.5; addFire(fx - 9, fy + 3, 0.62, z); addFire(fx + 9, fy + 3, 0.62, z); addFire(fx, fy, 0.84, z + 0.1); }   // cháy mạnh, lấp đầy lòng chậu: 3 ngọn lệch pha chồng nhau
+      for (const [ix, iy] of [[548, 168], [990, 168], [540, 592], [1010, 592]]) { const fx = PLAT.left + (ix - PLAT.ox) * cs, fy = PLAT.top + (iy - PLAT.oy) * cs + 8, z = fy + 0.5; addFire(fx - 8, fy + 3, 0.38, z); addFire(fx + 8, fy + 3, 0.38, z); addFire(fx, fy, 0.52, z + 0.1); }   // cháy mạnh, lấp đầy lòng chậu: 3 ngọn lệch pha chồng nhau
       for (const a of TEDAN) fxObjs.push({ fx: { k: 'mote', x: a.spawn.x, y: a.spawn.y - 8, s: 0.62, ph: a.id * 0.37 }, x: a.spawn.x, y: a.spawn.y + 4, z: a.y + 4, w: 300, h: 300 });   // bào tử xanh ở cửa hang tế đàn
       for (const a of TEDAN5) {                                    // núi lửa: quầng sáng vòng ma pháp + 2 chậu lửa trên tế đàn
         const c = a.circle; fxObjs.push({ fx: { k: 'lcirc', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 });
