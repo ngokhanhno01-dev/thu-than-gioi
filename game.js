@@ -1951,7 +1951,7 @@
   function trenBuc(x, y) {                   // đứng trên bục (bãi cát + cầu thang)
     if (!PLAT || platBlocked(x, y)) return false;
     const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy;
-    return ((ix - 768) / 665) ** 2 + ((iy - 615) / 372) ** 2 < 1;
+    return platIn(ix, iy) && platWalk(ix, iy);
   }
   function matMau(dm) {                      // trừ máu; hết máu thì chết
     pl.hp = Math.max(0, pl.hp - dm); if (dm > 0) veHuy();   // trúng đòn: ngắt biến về
@@ -2586,20 +2586,23 @@
     ctx.restore();
   }
 
-  // mặt nạ bục trung tâm: tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
+  // mặt nạ bục trung tâm (14/12/2026, bục mới có vòng ma pháp + sừng + xương): tính theo toạ độ ảnh gốc (1536x1024) của map/quang-truong/diem-nhan.png
+  // Đi được: sàn đá có vòng ma pháp (elip) trừ 4 chậu lửa, và cầu thang phía Nam (hẹp dần về dưới). Vành, tường, sừng, cột, 2 cầu thang bên + cầu thang Bắc chỉ để trang trí: chặn.
   let PLAT = null;
+  const platIn = (ix, iy) => ((ix - 768) / 745) ** 2 + ((iy - 620) / 372) ** 2 < 1;       // chân bục (ngoài đây đi tự do)
+  function platWalk(ix, iy) {
+    const e = (cx, cy, rx, ry) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1;
+    if (e(768, 445, 425, 205) && !e(548, 200, 60, 62) && !e(990, 200, 60, 62) && !e(540, 640, 66, 75) && !e(1010, 640, 70, 75)) return true;   // sàn đá trừ 4 chậu lửa
+    if (iy >= 640 && iy < 985) { const t = Math.min(1, Math.max(0, (iy - 690) / 290)); return ix > 655 - 22 * t && ix < 887 + 18 * t; }   // cầu thang Nam
+    return false;
+  }
   function platBlocked(x, y) {
     if (!PLAT) return false;
     const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy;
-    const e = (cx, cy, rx, ry) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1;
-    if (!e(768, 615, 665, 372)) return false;                   // ngoài chân bục: đi tự do
-    if (e(768, 462, 316, 134)) return false;                    // bãi cát
-    if (iy > 540) {                                             // lối lên: từ bãi cát xuống chân cầu thang
-      const t = Math.min(1, Math.max(0, (iy - 745) / 215));
-      if (ix > 652 - 25 * t && ix < 883 + 32 * t) return false;
-    }
-    return true;                                                // vành đá, cột, sừng, xương, đá tảng: không đi vào được
+    if (!platIn(ix, iy)) return false;                          // ngoài chân bục: đi tự do
+    return !platWalk(ix, iy);
   }
+
   // MẶT NẠ TẾ ĐÀN RỪNG RẬM (cùng khuôn `platBlocked`/`altar2Blocked`; sửa lỗi đi xuyên tế đàn rừng, 06/12/2026).
   // Toạ độ ảnh gốc 1536x1024 của map/rung-ram/tedan.png. Chặn: (1) thân cây + tán phía sau (elip F, phần iy < CAVE_Y), (2) cả dải rễ/đá phía trước (elip G) + 2 elip rìa trái/phải.
   // CHỪA: lối vào hang (hành lang x 703..931, từ iy >= CAVE_Y trở xuống: bước vào ~60 px rồi dừng, như cũ). Chỉnh: sửa ALT1_*.
@@ -3141,7 +3144,7 @@
       const x = cam.x + (Math.random() - 0.5) * vw * 0.55, y = cam.y + (Math.random() - 0.5) * vh * 0.5 + 20;
       if (Math.abs(x - mid) > HALF * TILE - 140 || Math.abs(y - mid) > HALF * TILE - 140) continue;
       if (blocked(x, y) || blocked(x + 24, y) || blocked(x - 24, y) || Math.hypot(x - pl.x, y - pl.y) < 110) continue;
-      if (PLAT) { const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy; if (((ix - 768) / 665) ** 2 + ((iy - 615) / 372) ** 2 < 1.2) continue; }   // không đáp lên bục/cầu thang
+      if (PLAT) { const ix = (x - PLAT.left) / PLAT.s + PLAT.ox, iy = (y - PLAT.top) / PLAT.s + PLAT.oy; if (((ix - 768) / 745) ** 2 + ((iy - 620) / 372) ** 2 < 1.2) continue; }   // không đáp lên bục/cầu thang
       const side = Math.random() < 0.5 ? -1 : 1;
       Object.assign(dove, { on: true, ph: 'in', t: 0, lx: x, ly: y, sx: x + side * (vw * 0.6 + 80), sy: y - 80 - Math.random() * 60, gx: 0, gy: 0, h: 230, air: true, face: -side, steps: doveSteps(), si: 0, st: 0, bob: Math.random() * 6 });
       dove.gx = dove.sx; dove.gy = dove.sy;
@@ -5607,7 +5610,7 @@
         objs.push({ img: center, sx: 0, sy, sw: center.width, sh: sh1 + over, x: WORLD / 2, y: PLAT.top + (sy + sh1) * cs, z: PLAT.top + sy * cs - 8, w: cw, h: (sh1 + over) * cs, shadow: 0 });   // z = đỉnh dải: dải chứa chân người vẫn vẽ TRƯỚC người, không che chân
       }
       // sinh ra giữa bãi cát
-      const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (472 - PLAT.oy) * cs];
+      const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (445 - PLAT.oy) * cs];
       pl.x = sp[0]; pl.y = sp[1]; NHA.x = pl.x; NHA.y = pl.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30;
       spawnAura(pl.x, pl.y);                                    // hào quang lúc xuất hiện
       for (const [sh, r, x, y, sc, shd, fl] of D) {
@@ -5639,7 +5642,7 @@
         fxObjs.push({ fx: { k: 'tele', g, tia, tw, th }, x: g.x, y: g.y + 0.53 * g.h, z: g.y + 0.53 * g.h + 4, w: tw + 40, h: th + 80 });
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
-      for (const [ix, iy] of [[327, 292], [1212, 292], [468, 572], [1068, 572]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
+      for (const [ix, iy] of [[548, 168], [990, 168], [540, 592], [1010, 592]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
       for (const a of TEDAN) fxObjs.push({ fx: { k: 'mote', x: a.spawn.x, y: a.spawn.y - 8, s: 0.62, ph: a.id * 0.37 }, x: a.spawn.x, y: a.spawn.y + 4, z: a.y + 4, w: 300, h: 300 });   // bào tử xanh ở cửa hang tế đàn
       for (const a of TEDAN5) {                                    // núi lửa: quầng sáng vòng ma pháp + 2 chậu lửa trên tế đàn
         const c = a.circle; fxObjs.push({ fx: { k: 'lcirc', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 });

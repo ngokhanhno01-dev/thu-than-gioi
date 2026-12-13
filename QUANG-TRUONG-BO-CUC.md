@@ -24,3 +24,8 @@ Kệ vũ khí / giáp / khiên / bia / cung phía sau, 5 hình nộm hàng giữ
 
 ## Chưa làm
 Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. Mình chưa chơi thử bằng tay; cần xem trong game xem có vật nào đè nhau.
+
+## Bục trung tâm mới (14/12/2026)
+Thay `assets/map/quang-truong/diem-nhan.png` bằng bục có vòng ma pháp vàng, sừng + sọ thú, 4 chậu đá, cầu thang Nam (ảnh 1536x1024 như cũ nên vẽ + chia dải ngang không đổi).
+Làm theo cách các tế đàn dịch chuyển: mặt nạ theo toạ độ ảnh gốc trong `platWalk()` / `platBlocked()` (game.js). Đi được: sàn đá (elip 768,445,425,205) trừ 4 chậu lửa, và cầu thang Nam (x 655-887, rộng dần xuống chân). Vành, tường, sừng, 2 cầu thang bên và cầu thang Bắc chỉ để trang trí.
+Spawn ở tâm vòng ma pháp (ảnh 768,445). 4 chậu lửa đặt lửa tại (548,168), (990,168), (540,592), (1010,592).
