@@ -91,3 +91,8 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Người dùng muốn GIỮ bố cục cũ (cung 4 kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) và chỉ tối ưu: siết lề dưới/phải, khe giữa các nút 4 px. Cụm rộng 209 x cao 217 (cũ 233 x 241).
 - Toạ độ (so với góc dưới phải W,H): Đánh (W-46, H-52) r38; Lăn (W-182, H-33) r27; Đỡ (W-42, H-190) r27; KN1..4 so với tâm Đánh (giữ nguyên như cũ): (-82,24) (-76,-24) (-46,-66) (4,-82), r 22/22/22/25. Code: `btnLayout` + `skBtns`. Cách chạm `btnDown`: lấy nút GẦN NHẤT trong vùng chạm.
 - Lưu ý: đỉnh nút Đỡ ở y = H-217; bản đồ nhỏ kết thúc ở y ~163 (màn 712 x 393). Màn thấp hơn ~380 px sẽ chạm.
+
+## Thông thạo vũ khí (13/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Khung `assets/ui/thanh-thong-thao.png` (cắt từ `thanh-duoi.png`: ô Cấp + 1 thanh), rộng 100 px, dưới nút Đánh. Đánh, cung kỹ năng, Đỡ nâng 8 px (`NUT_NANG`); Lăn giữ nguyên.
+- Code `game.js`: `thongThao`, `nhanThongThao`, `veThongThao`. Mỗi loại vũ khí cấp/KN riêng; KN nhận = KN nhân vật, cần `xpCan(cấp)` (số tạm). Tay không: không tính.
+- CHƯA làm: mở khóa kỹ năng theo cấp thông thạo (chờ người dùng chốt mốc). Chưa lưu game.

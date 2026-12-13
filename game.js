@@ -1773,6 +1773,7 @@
     const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
     const xp = Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - 1) * (boss ? 15 : 1) * he));
     knFx.so.push({ x: pl.x, y: pl.y - 60, age: 0, txt: '+' + xp + ' KN', lv: false });
+    nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
     if (pl.lv >= LV_MAX) return;
     pl.xp += xp;
     while (pl.lv < LV_MAX && pl.xp >= pl.xpMax) {
@@ -1780,6 +1781,19 @@
       knFx.ring = 1.6; knFx.t = 0; knFx.so.push({ x: pl.x, y: pl.y - 88, age: -0.15, txt: 'LÊN CẤP ' + pl.lv + '!', lv: true });
     }
     if (pl.lv >= LV_MAX) pl.xp = 0;
+  }
+  // ---- THÔNG THẠO VŨ KHÍ (13/12/2026): mỗi LOẠI vũ khí có cấp + kinh nghiệm riêng, hạ thú khi đang cầm loại nào thì loại đó được cộng (bằng KN nhân vật). Để làm mốc mở khóa kỹ năng (CHƯA khóa gì). Số tạm, chưa lưu game. ----
+  const thongThao = {};                                                  // { kiem: { lv, xp }, ... }
+  const layThongThao = loai => thongThao[loai] || (thongThao[loai] = { lv: 1, xp: 0 });
+  function nhanThongThao(xp) {
+    const loai = vkLoai(); if (!loai) return;
+    const t = layThongThao(loai); if (t.lv >= LV_MAX) return;
+    t.xp += xp;
+    while (t.lv < LV_MAX && t.xp >= xpCan(t.lv)) {
+      t.xp -= xpCan(t.lv); t.lv++;
+      knFx.so.push({ x: pl.x, y: pl.y - 108, age: -0.3, txt: 'THÔNG THẠO CẤP ' + t.lv + '!', lv: true });
+    }
+    if (t.lv >= LV_MAX) t.xp = 0;
   }
   function updateKn(dt) {
     if (knFx.ring > 0) { knFx.ring -= dt; knFx.t += dt; }
@@ -1854,10 +1868,25 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
+  const UI_TT = { w: 444, h: 68, cap: [20, 13, 49, 49], kn: [99, 18, 325, 41] };
+  const TT_W = 100, NUT_NANG = 8;                    // khung thông thạo rộng 100 px dưới nút Đánh; Đánh + kỹ năng + Đỡ nâng 8 px để chừa chỗ
+  function veThongThao() {
+    const im = UI['thanh-thong-thao']; if (!im) return;
+    const k = TT_W / UI_TT.w, h = UI_TT.h * k, loai = vkLoai(), t = loai && layThongThao(loai), p = t ? t.xp / xpCan(t.lv) : 0;
+    ctx.save(); ctx.translate(W - TT_W - 4, H - h - 4);
+    ctx.drawImage(im, 0, 0, TT_W, h);
+    const r = UI_TT.kn, x = r[0] * k + 2, y = r[1] * k + 2, w = r[2] * k - 4, c = r[3] * k - 4;
+    if (p > 0) { ctx.fillStyle = '#b8862b'; ctx.fillRect(x, y, w * p, c); ctx.fillStyle = '#e0b24a'; ctx.fillRect(x, y, w * p, c * 0.35); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 9px sans-serif';
+    const chu = (s, q) => { const tx = (q[0] + q[2] / 2) * k, ty = (q[1] + q[3] / 2) * k + 0.5; ctx.strokeText(s, tx, ty); ctx.fillText(s, tx, ty); };
+    chu(t ? String(t.lv) : '-', UI_TT.cap);
+    chu(t ? Math.floor(100 * p) + '%' : 'Tay không', r);
+    ctx.restore();
+  }
   function uiThanh(k, r, p, mau, chu) {            // đổ màu theo p (0..1) vào ô r của khung đang vẽ ở tỉ lệ k, rồi viết chữ giữa ô
     const x = r[0] * k, y = r[1] * k, w = r[2] * k, h = r[3] * k;
     const m = Math.max(2, 3 * k), ix = x + m, iy = y + m, iw = w - 2 * m, ih = h - 2 * m;
@@ -1998,6 +2027,7 @@
       uiThanh(k, UI_DUOI.kn, (pl.xp || 0) / (pl.xpMax || 1), ['#3f78b8', '#6aa0d8'], 'KN ' + Math.floor(100 * (pl.xp || 0) / (pl.xpMax || 1)) + '%');
       ctx.restore();
     }
+    veThongThao();
     veBanDoLon();
     if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); }
     ctx.restore();
@@ -3180,7 +3210,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52, r: 38, t: 'Đánh' }, roll: { x: W - 182, y: H - 33, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 190, r: 27, t: 'Đỡ' } }),   // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 182, y: H - 33, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 190 - NUT_NANG, r: 27, t: 'Đỡ' } }),   // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
   }
@@ -3793,7 +3823,7 @@
   }
   function skBtns() {                                                               // 4 nút cung góc trên-trái nút Đánh; nút 4 (tuyệt chiêu) to hơn, ra xa hơn
     if (!kiemOn()) return {};
-    const cx = W - 46, cy = H - 52, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
+    const cx = W - 46, cy = H - 52 - NUT_NANG, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
     [[-82, 24, 22], [-76, -24, 22], [-46, -66, 22], [4, -82, 25]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
