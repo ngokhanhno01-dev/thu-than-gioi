@@ -25,7 +25,13 @@ Kệ vũ khí / giáp / khiên / bia / cung phía sau, 5 hình nộm hàng giữ
 ## Chưa làm
 Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. Mình chưa chơi thử bằng tay; cần xem trong game xem có vật nào đè nhau.
 
-## Bục trung tâm mới (14/12/2026)
-Thay `assets/map/quang-truong/diem-nhan.png` bằng bục có vòng ma pháp vàng, sừng + sọ thú, 4 chậu đá, cầu thang Nam (ảnh 1536x1024 như cũ nên vẽ + chia dải ngang không đổi).
-Làm theo cách các tế đàn dịch chuyển: mặt nạ theo toạ độ ảnh gốc trong `platWalk()` / `platBlocked()` (game.js). Đi được: sàn đá (elip 768,445,425,205) trừ 4 chậu lửa, và cầu thang Nam (x 655-887, rộng dần xuống chân). Vành, tường, sừng, 2 cầu thang bên và cầu thang Bắc chỉ để trang trí.
-Spawn ở tâm vòng ma pháp (ảnh 768,445). 4 chậu lửa đặt lửa tại (548,168), (990,168), (540,592), (1010,592).
+## Bục trung tâm (14/12/2026)
+Ảnh `assets/map/quang-truong/diem-nhan.png` = bục có vòng ma pháp, sừng + xương, 4 chậu đá (lửa đặt tại ảnh (548,168), (990,168), (540,592), (1010,592)). Spawn ở tâm vòng ma pháp (ảnh 768,445).
+**Mặt nạ đi được do người dùng tô xanh trên ảnh** (hình chữ thập: sàn đá, cầu thang Nam, lối Bắc, 2 cánh Đông / Tây). Game đọc lưới 4 px (384x256 ô) trong `PLAT_MASK` (game.js): 0 = ngoài bục, 1 = chặn, 2 = đi được trên bục. Muốn chỉnh: tô lại ảnh, sinh lại chuỗi (ô xanh trong hình bục = 2, phần còn lại của hình bục = 1).
+
+## Bố cục v3: dàn đều 4 góc
+- Đường lớn: x = 0, y = 0 (rộng 5 ô). Đường nhỏ rộng 3 ô: dọc x = +-22, ngang y = -24, -13 (Bắc), 16, 27 (Nam).
+- 4 cột trạm x = -30 / -12,5 / 12,5 / 30; 6 hàng y = -29,5 / -18 / -7,5 / 11 / 22 / 33.
+- Bắc: Tây Bắc (Thợ rèn, Thợ khai thác, Đầu bếp, Dược sư, Thợ may, Kho), Đông Bắc (Ngư phủ, Người nuôi thú cưng, Thương nhân, Chủ trại thú cưỡi, Thợ săn, Thu thập).
+- Nam: Trưởng làng (nhà to nhất) + Ly Ly dưới bục bên Đông; khu luyện tập Tây Nam (cột trong, y 17,2 -> 25); đống lửa chung + ghế, vườn, bia đá, vòm đá lấp các góc; Đông Nam hàng 2-3 chừa làm khu giải trí.
+- Nhà phóng 1,5x, vật nghề 1,25x (hàm `tram()`); cột ngoài hẹp nên bỏ vật phụ ở xa.
