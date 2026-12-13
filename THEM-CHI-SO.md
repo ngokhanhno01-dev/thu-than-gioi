@@ -98,3 +98,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Mở khóa KN1..4 ở cấp thông thạo 1 / 5 / 10 / 20 (`MO_KN`, `daMoKn`). Chưa mở: ổ khóa + số cấp. Chưa lưu game.
 - Khung nút: `assets/ui/nut-*.png`, `veKhungNut`.
 - NÚT TẠM "Đổi vũ khí" góc trái trên (`doiVkThu`, `veNutThu`): XÓA khi có cách nhận vũ khí thật.
+- Biểu tượng rune 4 kỹ năng Kiếm (13/12/2026): `assets/ui/kn-kiem-1..4.png`. 7 vũ khí còn lại chưa vẽ (vẫn icon nét `skIcon`).
