@@ -83,7 +83,7 @@
 ## 6. Kế hoạch từng bước (mỗi bước một phiên, duyệt rồi mới làm tiếp)
 | Bước | Việc | Trạng thái |
 |---|---|---|
-| 1 | Đồng hồ ngày đêm + lớp tối chung + nút tạm "Đổi giờ" | chưa |
+| 1 | Đồng hồ ngày đêm + lớp tối chung + nút tạm "Đổi giờ" + khung bản đồ mới (mục 8) | ĐÃ ĐẨY 14/12/2026, chờ duyệt trong game. Đã chạy thử Playwright 780x360: không lỗi, ngày/đêm hiện đúng. CHƯA test: máy thật, hiệu năng, độ dễ đọc vòng giờ ở màn nhỏ |
 | 2 | Ánh sáng: đuốc, chậu lửa, lửa trại, bục, vòng sáng người chơi | chưa |
 | 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc | chưa |
 | 3b | Thú NGỦ ở ĐÊM SÂU (5 phút giữa đêm; mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | chưa |
@@ -125,3 +125,9 @@
 TOÀN BỘ ĐÃ CHỐT (14/12/2026): Huyết Thực 20 lần thời tiết (4 vòng) | boss cũng x2 trong Huyết Thực | Núi Lửa rớt bậc 11 | trang bị 10% (20% lúc Huyết Thực) | cấp trang bị theo cấp loài thú | ngày 24 phút (đêm 9 phút) | tinh anh là bản thủ lĩnh chỉ ban đêm | Trứng Tinh Anh +10% | boss ban đêm +15% công | **mọi thú chỉ ngủ ở đêm sâu (5 phút giữa đêm), chỉ thức khi bị đánh**.
 Đề xuất mình tự đặt, chỉnh khi test: đòn đầu lên thú ngủ +30%; thức cả đàn bán kính 12 ô; ngủ lại sau 10 giây.
 Bước tiếp theo: bước 1 (đồng hồ ngày đêm + lớp tối + nút tạm "Đổi giờ"), chờ người dùng ra lệnh làm.
+
+## 8. Khung bản đồ mới (14/12/2026, làm cùng bước 1)
+- Ảnh `assets/ui/khung-ban-do-ngay-dem.png` (640x323, người dùng vẽ, đã tách nền xanh) thay `khung-ban-do.png` (đã xoá). Mặt trời / mặt trăng: `assets/ui/mat-troi.png`, `mat-trang.png` (160x160).
+- Code: `game.js`, hằng `UI_BD` (số đo lỗ từ ảnh), `miniGeo`, `veBanDo`, `veVongGio`. Lỗ tròn lớn = bản đồ; **viền đen nhỏ quanh bản đồ là vòng giờ**: 6 đoạn màu (`GIO_PHA`: ngày vàng, hoàng hôn cam, đêm đầu tím, đêm sâu xanh đậm, đêm muộn xanh nhạt, bình minh hồng), mũi tên đá ở đỉnh = bây giờ, vòng quay ngược kim đồng hồ nên đoạn kế tiếp đi từ bên phải lên đỉnh. Vạch trắng = mốc đổi pha, sao lớn = giờ cao điểm (giữa đêm sâu), sao nhỏ = trưa.
+- Lỗ tròn nhỏ: Mặt Trời ban ngày, Mặt Trăng ban đêm (mờ dần lúc hoàng hôn / bình minh). Khung dài bên trái: tên vùng + toạ độ (nền tối mờ phía sau vì lỗ khung trong suốt). Nút +/- thu phóng nằm dưới khung dài.
+- `window.GAME.gio()` đã có cho `thu.js` dùng ở bước 3b (`sau` = đêm sâu). Nút tạm "Đổi giờ" (hàng nút thử thứ 3) nhảy tới đầu đoạn kế: XÓA khi duyệt xong.

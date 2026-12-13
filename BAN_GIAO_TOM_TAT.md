@@ -69,3 +69,6 @@ Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat
 
 ## 11. Ô khóa + NPC Kho (13/12/2026, chờ duyệt)
 Balo mở 50/100 ô, Kho mở 10/100 (`TUI.mo`, `KHO.mo` trong `balo.js`; hệ thống tiền tệ sau này tăng 2 số này). NPC Kho (`game.js` NPCS `kho: true`, `assets/npc/kho.png`): lại gần -> nút bàn tay / F -> Mở Kho (Lấy Đồ Ra) / Cất Đồ Vào Kho / Thôi. Đồ trong kho cũng chỉ lưu trong bộ nhớ.
+
+## 12. Ngày đêm (14/12/2026)
+Thiết kế + bảng bước: `THIET_KE_NGAY_DEM.md`. Bước 1 (đồng hồ `gio()`, lớp tối `veToi`, khung bản đồ mới có vòng giờ) đã đẩy, chờ duyệt. Khung bản đồ cũ `khung-ban-do.png` đã xoá.

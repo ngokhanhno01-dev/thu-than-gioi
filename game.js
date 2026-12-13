@@ -2394,7 +2394,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-tuongtac', 'nut-icon-cuoi', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do-ngay-dem', 'mat-troi', 'mat-trang', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-tuongtac', 'nut-icon-cuoi', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
@@ -2429,8 +2429,40 @@
     if (p > 0) { ctx.fillStyle = mau[0]; ctx.fillRect(ix, iy, iw * p, ih); ctx.fillStyle = mau[1]; ctx.fillRect(ix, iy, iw * p, ih * 0.35); }
     if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
   }
+  // ---- NGÀY ĐÊM, BƯỚC 1 (14/12/2026, theo THIET_KE_NGAY_DEM.md): 1 ngày game = 24 phút thật theo đồng hồ chung (Date.now), 6 đoạn. gio() trả { pha: ngay|hoang-hon|dem|binh-minh, doan, t: 0..1 trong chu kỳ, toi: 0..1 độ tối, sau: true khi đêm sâu, p: đoạn hiện tại, phut, con: giây còn lại của đoạn }. ----
+  const NGAY_S = 1440;
+  const GIO_PHA = [                                                     // a, b = phút trong chu kỳ 24 phút
+    { id: 'ngay', ten: 'Ngày', a: 0, b: 11, mau: '#f2c640' },
+    { id: 'hoang-hon', ten: 'Hoàng hôn', a: 11, b: 13, mau: '#ee7a34' },
+    { id: 'dem-dau', ten: 'Đêm đầu', a: 13, b: 15, mau: '#8460d0' },
+    { id: 'dem-sau', ten: 'Đêm sâu', a: 15, b: 20, mau: '#2a3aa8' },        // giờ cao điểm: thú ngủ (bước 3b)
+    { id: 'dem-muon', ten: 'Đêm muộn', a: 20, b: 22, mau: '#5a74cc' },
+    { id: 'binh-minh', ten: 'Bình minh', a: 22, b: 24, mau: '#f08aa0' }];
+  let gioLech = 0;                                                      // NÚT TẠM "Đổi giờ" cộng vào đây (giây); XÓA khi duyệt
+  function gio() {
+    const ph = ((((Date.now() / 1000 + gioLech) % NGAY_S) + NGAY_S) % NGAY_S) / 60;
+    let i = 0; while (i < 5 && ph >= GIO_PHA[i].b) i++;
+    const p = GIO_PHA[i], f = (ph - p.a) / (p.b - p.a), e = f * f * (3 - 2 * f);
+    const toi = [0, 0.6 * e, 0.6 + 0.4 * e, 1, 1 - 0.4 * e, 0.6 * (1 - e)][i];
+    return { pha: i === 0 ? 'ngay' : i === 1 ? 'hoang-hon' : i < 5 ? 'dem' : 'binh-minh', doan: p.id, t: ph / 24, toi, sau: i === 3, p, phut: ph, con: (p.b - ph) * 60 };
+  }
+  function doiGioThu() {                                                // NÚT TẠM: nhảy tới đầu đoạn kế tiếp
+    const G = gio(), nx = GIO_PHA[(GIO_PHA.indexOf(G.p) + 1) % GIO_PHA.length];
+    gioLech += ((nx.a - G.phut) * 60 + NGAY_S) % NGAY_S + 0.5;
+  }
+  const toiCv = document.createElement('canvas'), toiCtx = toiCv.getContext('2d'), TOI_MAX = 0.55;
+  function veToi() {                                                    // lớp tối phủ chung: canvas phụ 1/4 độ phân giải, phóng to cho mềm (bước 2 sẽ đục sáng quanh lửa ở đây)
+    const G = gio(), a = G.toi * TOI_MAX; if (a < 0.01) return;
+    const q = 0.25, cw = Math.max(2, Math.round(W * q)), ch = Math.max(2, Math.round(H * q));
+    if (toiCv.width !== cw || toiCv.height !== ch) { toiCv.width = cw; toiCv.height = ch; }
+    const w = Math.min(1, Math.max(0, (G.toi - 0.3) / 0.5)), c0 = [92, 46, 40], c1 = [14, 20, 62];   // hoàng hôn / bình minh ấm, đêm xanh tím
+    toiCtx.setTransform(1, 0, 0, 1, 0, 0); toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1; toiCtx.clearRect(0, 0, cw, ch);
+    toiCtx.fillStyle = 'rgb(' + c0.map((v, n) => Math.round(v + (c1[n] - v) * w)).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
+    ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H); ctx.restore();
+  }
   // ---- BẢN ĐỒ NHỎ (12/12/2026): ảnh 1 px / ô dựng 1 lần từ mảng nền `map`, hiện vùng bán kính MINI_R ô quanh người trong khung tròn góc phải trên. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. ----
-  const UI_BD = { w: 337, h: 403, cx: 169.5, cy: 170, r: 115, nhan: [60, 328, 210, 40] };   // lỗ tròn trong suốt của khung (đo từ ảnh) + ô nhãn
+  // KHUNG BẢN ĐỒ MỚI (14/12/2026, ngày đêm bước 1): ảnh khung-ban-do-ngay-dem.png (640x323) thay khung cũ. Lỗ tròn lớn = bản đồ + vòng giờ (viền đen nhỏ đổi màu theo pha, xoay quanh), lỗ tròn nhỏ = icon Mặt Trời / Mặt Trăng, khung dài bên trái = tên vùng + toạ độ. Số đo từ ảnh gốc.
+  const UI_BD = { w: 640, h: 323, cx: 489.4, cy: 158.3, r: 111.9, r1: 108.5, r2: 118, nho: { cx: 350, cy: 51.5, r: 26.4 }, thanh: [46.4, 73.6, 268.1, 53.2], zin: [225, 196], zout: [285, 196] };
   const MINI_MAU = {
     0: '#6f9a4e', 1: '#a58459', 2: '#8d8d86', 3: '#3f7fae', 4: '#3f7a3a', 5: '#7a5a3a', 6: '#5b6e4a', 7: '#5a4a35', 8: '#5b5b3a', 9: '#4a6a5a', 10: '#7a4a8a', 11: '#5a9a4a',
     12: '#d8bc78', 13: '#b0603a', 14: '#8a7a62', 15: '#3fa0b0', 16: '#eef2f6', 17: '#8a929a', 18: '#a8d8ec', 19: '#7a4a3a', 20: '#3a3636', 21: '#e0561e' };
@@ -2450,9 +2482,9 @@
   }
   // ---- BẢN ĐỒ NHỎ, phần 2 (12/12/2026): mũi tên hướng, chấm thú/boss, tế đàn, cổng, nút +/- thu phóng, chạm khung để mở bản đồ lớn ----
   const MINI_ZOOM = [40, 75, 130, 220]; let miniZ = 1, bigMap = false;
-  function miniGeo() {                                  // vị trí khung trên màn hình (px CSS)
-    const w = Math.min(150, W * 0.2), k = w / UI_BD.w, x = W - 329 * k - 2, y = 2 - 10 * k, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;   // ảnh khung có lề trong suốt 10 px: lùi để phần khung thật sát góc phải trên
-    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + 10 * k - 13, y: cy - 16 }, zout: { x: x + 10 * k - 13, y: cy + 16 }, zr: 12 };
+  function miniGeo() {                                  // vị trí khung trên màn hình (px CSS): sát góc phải trên
+    const w = Math.min(300, W * 0.4), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
+    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 11 };
   }
   // NÚT THỬ TẠM (13/12/2026): đổi vũ khí để test thông thạo / mở khóa. Xóa khi có cách nhận vũ khí thật.
   const THU_VK = [null, 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang'], NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
@@ -2470,7 +2502,7 @@
   const trongNut = (p, n) => p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + n.h;
   function veNutThu() {
     veNutKhien();
-    for (const [i, chu] of [[0, tt.cur ? tt.cur.ten : 'Thời tiết'], [1, 'Thể lực -50']]) { const n = nutHang2(i); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h); ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(chu, n.x + n.w / 2, n.y + n.h / 2); }
+    for (const [i, chu] of [[0, tt.cur ? tt.cur.ten : 'Thời tiết'], [1, 'Thể lực -50'], [2, gio().p.ten]]) { const n = nutHang2(i); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h); ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(chu, n.x + n.w / 2, n.y + n.h / 2); }
     const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
     ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Đổi vũ khí', n.x + n.w / 2, n.y + n.h / 2);
   }
@@ -2478,6 +2510,7 @@
     if (bigMap) { bigMap = false; return true; }
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { doiVkThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
+    if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
     if (trongNut(p, nutHang2(1))) { pl.tl = pl.tl <= 0 ? TL_MAX : Math.max(0, pl.tl - 50); return true; }
     const nk = nutKhien(); if (p.x >= nk.x && p.x <= nk.x + nk.w && p.y >= nk.y && p.y <= nk.y + nk.h) { doiKhienThu(); return true; }
     const g = miniGeo();
@@ -2519,11 +2552,22 @@
     }
   }
   function veBanDo() {
-    const fr = UI['khung-ban-do']; if (!fr) return;
+    const fr = UI['khung-ban-do-ngay-dem']; if (!fr) return;
     if (!miniCv) dungMini();
-    const g = miniGeo(), k = g.k, R = MINI_ZOOM[miniZ], tx = pl.x / TILE, ty = pl.y / TILE;
+    const g = miniGeo(), k = g.k, R = MINI_ZOOM[miniZ], tx = pl.x / TILE, ty = pl.y / TILE, G = gio();
     ctx.save(); ctx.translate(g.x, g.y);
     const cx = UI_BD.cx * k, cy = UI_BD.cy * k, r = UI_BD.r * k;
+    // 1) nền + chữ của khung dài (tên vùng + toạ độ): nền tối mờ sau chữ vì lỗ khung trong suốt
+    const th = UI_BD.thanh, bx = th[0] * k, by = th[1] * k, bw = th[2] * k, bh = th[3] * k, br = bh / 2;
+    ctx.fillStyle = 'rgba(18,12,6,0.82)'; ctx.beginPath(); ctx.moveTo(bx + br, by - 2); ctx.arc(bx + bw - br, by + br, br + 2, -Math.PI / 2, Math.PI / 2); ctx.arc(bx + br, by + br, br + 2, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+    // 2) lỗ tròn nhỏ: Mặt Trời ban ngày, Mặt Trăng ban đêm (chuyển mờ dần lúc hoàng hôn / bình minh)
+    const so = UI_BD.nho, sx = so.cx * k, sy = so.cy * k, sr = so.r * k, fm = Math.min(1, Math.max(0, (G.toi - 0.3) / 0.4));
+    ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, sr + 1.5, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#0d1226'; ctx.fillRect(sx - sr - 2, sy - sr - 2, 2 * sr + 4, 2 * sr + 4);
+    const ic = sr * 2.3, nh = 1 + Math.sin(fxT * 1.6) * 0.03;
+    for (const [ten, al] of [['mat-troi', 1 - fm], ['mat-trang', fm]]) { const im = UI[ten]; if (!im || al <= 0.01) continue; ctx.globalAlpha = al; ctx.drawImage(im, sx - ic * nh / 2, sy - ic * nh / 2, ic * nh, ic * nh); }
+    ctx.restore();
+    // 3) bản đồ trong lỗ tròn lớn
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#3f7fae'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);                       // ngoài rìa thế giới = biển
     ctx.imageSmoothingEnabled = true;
@@ -2533,15 +2577,31 @@
     veMuiTen(cx, cy, Math.max(5, r * 0.14));
     ctx.restore();
     ctx.drawImage(fr, 0, 0, g.w, UI_BD.h * k);
+    // 4) vòng giờ: viền đen nhỏ quanh bản đồ, đổi màu theo pha và xoay; mũi tên đá trên đỉnh = bây giờ, đi theo chiều kim đồng hồ = sắp tới
+    veVongGio(cx, cy, UI_BD.r1 * k, UI_BD.r2 * k, G);
+    // 5) chữ khung dài
     const dt = Math.hypot(tx - COLS / 2, ty - COLS / 2), tg = (trongTuong() ? 'Quảng Trường' : dt < 54 ? 'Đồng Cỏ' : tenVung(dt)) + ' (' + Math.round(tx - COLS / 2) + ', ' + Math.round(ty - COLS / 2) + ')';
-    const nh = UI_BD.nhan, nw = nh[2] * k; let fs = Math.max(8, Math.round(nh[3] * k * 0.6)); ctx.font = 'bold ' + fs + 'px sans-serif';
-    while (fs > 7 && ctx.measureText(tg).width > nw - 4) { fs--; ctx.font = 'bold ' + fs + 'px sans-serif'; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(tg, (nh[0] + nh[2] / 2) * k, (nh[1] + nh[3] / 2) * k);
+    const nw = bw - 2 * br * 0.5; let fs = Math.max(8, Math.min(14, Math.round(bh * 0.5))); ctx.font = 'bold ' + fs + 'px sans-serif';
+    while (fs > 7 && ctx.measureText(tg).width > nw) { fs--; ctx.font = 'bold ' + fs + 'px sans-serif'; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(tg, bx + bw / 2, by + bh / 2 + 1);
     ctx.restore();
     for (const [b, t] of [[g.zin, '+'], [g.zout, '\u2212']]) {                                      // nút thu phóng
       ctx.beginPath(); ctx.arc(b.x, b.y, g.zr, 0, Math.PI * 2); ctx.fillStyle = '#2a211a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#8a7660'; ctx.stroke();
       ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(t, b.x, b.y + 1);
     }
+  }
+  function veVongGio(cx, cy, r1, r2, G) {               // vòng màu 6 pha (GIO_PHA) quanh bản đồ: đỉnh vòng = giờ hiện tại, quay ngược kim đồng hồ để pha kế tiếp đi tới đỉnh
+    const mid = (r1 + r2) / 2, wd = r2 - r1, T2 = Math.PI * 2, goc = x => -Math.PI / 2 + (x / 24 - G.t) * T2;
+    ctx.save(); ctx.lineCap = 'butt';
+    for (const p of GIO_PHA) { ctx.beginPath(); ctx.arc(cx, cy, mid, goc(p.a), goc(p.b) + 0.012); ctx.lineWidth = wd; ctx.strokeStyle = p.mau; ctx.stroke(); }
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(10,6,2,0.85)';                                       // viền đen mảnh hai mép vòng
+    ctx.beginPath(); ctx.arc(cx, cy, r1, 0, T2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, r2, 0, T2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,248,224,0.9)'; ctx.lineWidth = Math.max(1, wd * 0.2);               // vạch mốc đổi pha
+    for (const p of GIO_PHA) { const a = goc(p.a), c = Math.cos(a), s = Math.sin(a); ctx.beginPath(); ctx.moveTo(cx + c * (r1 - 0.5), cy + s * (r1 - 0.5)); ctx.lineTo(cx + c * (r2 + 0.5), cy + s * (r2 + 0.5)); ctx.stroke(); }
+    const sao = (x, ban, mau) => { const a = goc(x), px = cx + Math.cos(a) * mid, py = cy + Math.sin(a) * mid; ctx.beginPath(); ctx.moveTo(px, py - ban); ctx.lineTo(px + ban * 0.55, py); ctx.lineTo(px, py + ban); ctx.lineTo(px - ban * 0.55, py); ctx.closePath(); ctx.fillStyle = mau; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(10,6,2,0.9)'; ctx.stroke(); };
+    sao(17.5, wd * 0.95, '#fff6c8');                                                                // giờ cao điểm: giữa đêm sâu
+    sao(5.5, wd * 0.7, '#fff2a0');                                                                  // trưa: giữa ban ngày
+    ctx.restore();
   }
   function veBanDoLon() {                                // bản đồ lớn: cả thế giới, chạm bất kỳ đâu để đóng
     if (!bigMap) return;
@@ -5553,7 +5613,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
-    veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
+    veToi(); veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H);
   }
 
@@ -5567,7 +5627,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { gio, hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
