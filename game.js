@@ -838,17 +838,20 @@
   const NOM = [];                                              // hình nộm tập luyện [x px, y px]; thu.js đọc window.QT_NOM để tính sát thương
   (function quyHoach() {
     const n = (r, x, y, sc, f, o) => add(r, x, y, sc, Object.assign(f ? { f: true } : {}, o || {}));
+    const GAP_NPC = 1.35, GAP_VAT = 0.8;                      // chừa quanh NPC / giữa các vật nghề (ô)
     const NPC_DY = -0.3;                                        // NPC đứng ngay trước cửa nhà (nhà đặt đáy ở yp - 1,4 => cách cửa ~1,1 ô)
     for (const [ten, x, yp] of QT_TRAM) NPC_POS[ten] = [x, yp + NPC_DY];
     // TRẠM: nhà (nền sau, giữa) + NPC đứng trước nhà + vật nghề 2 bên. props = [khung, dx, dy, tỉ lệ, lật]. Cột ngoài thu dx 0,8 cho vừa khung.
     const tram = (ten, nha, nhaSc, flip, props) => {
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten), FH = 1.5, FP = 1.25;   // nhà phóng 1,5x, vật nghề 1,25x
       n(nha, x, yp - 1.4, nhaSc * FH, flip);
-      // 14/12/2026: vật nghề XẾP SÁT NPC: mỗi bên xếp lần lượt từ NPC ra ngoài (gần NPC nhất = vật có |dx| nhỏ nhất), vật cách nhau 0,25 ô; hàng sau đứng ngang đáy nhà, hàng trước (dy >= 2) đứng ngang NPC
-      const cur = { 1: 0.95, '-1': 0.95 };                                       // mép đã dùng mỗi bên NPC (nửa bề rộng NPC ~0,5 + chừa lối)
+      // 14/12/2026: vật nghề XẾP SÁT NPC: mỗi bên xếp lần lượt từ NPC ra ngoài (gần NPC nhất = vật có |dx| nhỏ nhất), vật cách nhau GAP_VAT ô; hàng sau đứng ngang đáy nhà, hàng trước (dy >= 2) đứng ngang NPC
+      const cur = { 1: GAP_NPC, '-1': GAP_NPC };                                       // mép đã dùng mỗi bên NPC (nửa bề rộng NPC ~0,5 + chừa lối)
       for (const [r, dx, dy, sc, f] of props.slice().sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))) {
         const w = r[2] * sc * FP / TILE, side = dx > 0 ? 1 : -1;
-        const c = cur[side] + w / 2; cur[side] += w + 0.25;
+        const c = cur[side] + w / 2;
+        if (Math.abs(x) > 20 && (Math.abs(x + side * (c + w / 2)) > 36.3 || (Math.abs(x + side * (c + w / 2)) < 23.6 && Math.abs(x + side * (c + w / 2)) > 20))) continue;   // cột ngoài: không đè đường nhỏ x = +-22 hay vượt mép 36,5
+        cur[side] += w + GAP_VAT;
         n(r, x + side * c, yp + NPC_DY - (dy >= 2 ? 0 : 0.55), sc * FP, f);
       }
     };
@@ -2961,8 +2964,9 @@
   // Chỗ phát hiệu ứng trên từng vật, tính theo tỉ lệ khung vật (ox, oy từ góc trên trái), r = cỡ hiệu ứng so với tỉ lệ vật
   // fire: lửa; smoke: khói (dy = lệch dọc theo px/tỉ lệ vật, rise = độ bốc lên px/tỉ lệ vật, life = giây mỗi cụm khói)
   const EMIT = new Map([
-    [R1.duoc1, [{ k: 'fire', ox: 0.496, oy: 0.122, r: 0.62 }, { k: 'smoke', ox: 0.496, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
-    [R1.duoc2, [{ k: 'fire', ox: 0.48, oy: 0.122, r: 0.62 }, { k: 'smoke', ox: 0.48, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
+    [R1.duoc1, [{ k: 'fire', ox: 0.496, oy: 0.14, r: 0.78 }, { k: 'smoke', ox: 0.496, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
+    [R1.duoc2, [{ k: 'fire', ox: 0.48, oy: 0.14, r: 0.78 }, { k: 'smoke', ox: 0.48, oy: 0, dy: -85, r: 0.5, rise: 230, life: 3.4 }]],
+    [R15.chauLua, [{ k: 'fire', ox: 0.526, oy: 0.32, r: 0.8 }]],   // chậu lửa quảng trường: đã xoá ngọn lửa vẽ sẵn trong ảnh, lửa động đặt giữa lòng chậu
     [R1.lua, [{ k: 'fire', ox: 0.495, oy: 0.405, r: 1.45 }, { k: 'smoke', ox: 0.495, oy: 0.405, dy: -285, r: 1.1, rise: 380, life: 3.2 }]],
     [R2.lo1, [{ k: 'smoke', ox: 0.509, oy: 0.05, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.52, oy: 0.77, r: 0.23 }]],
     [R2.lo2, [{ k: 'smoke', ox: 0.586, oy: 0.04, r: 0.42, rise: 150, life: 3.8 }, { k: 'fire', ox: 0.59, oy: 0.77, r: 0.23 }]],
@@ -3106,7 +3110,7 @@
       ctx.globalAlpha = 1; return;
     }
     if (e.k === 'fire') {
-      const f = FXB.fire[Math.floor(t * 8 + e.ph * 6) % 6], s = e.s, R = e.s * 420, fl = 0.85 + 0.15 * Math.sin(t * 9 + e.ph * 20);
+      const f = FXB.fire[Math.floor(t * 11 + e.ph * 6) % 6], fl = 0.8 + 0.2 * Math.sin(t * 9 + e.ph * 20) * Math.sin(t * 5.3 + e.ph * 7), s = e.s * (1 + 0.07 * Math.sin(t * 13 + e.ph * 19) + 0.04 * Math.sin(t * 7.1 + e.ph * 5)), R = e.s * 420;   // bập bùng: đổi khung nhanh hơn + to nhỏ + lắc nhịp
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 * fl;
       ctx.drawImage(glowSpr, e.x - R, e.y - R * 0.45, R * 2, R * 0.9);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -5647,7 +5651,7 @@
         fxObjs.push({ fx: { k: 'tele', g, tia, tw, th }, x: g.x, y: g.y + 0.53 * g.h, z: g.y + 0.53 * g.h + 4, w: tw + 40, h: th + 80 });
       }
       // 4 chậu lửa trên bục trung tâm (toạ độ ảnh gốc của diem-nhan.png)
-      for (const [ix, iy] of [[548, 168], [990, 168], [540, 592], [1010, 592]]) addFire(PLAT.left + (ix - PLAT.ox) * cs, PLAT.top + (iy - PLAT.oy) * cs, 0.46, PLAT.top + (iy - PLAT.oy) * cs + 0.5);
+      for (const [ix, iy] of [[548, 168], [990, 168], [540, 592], [1010, 592]]) { const fx = PLAT.left + (ix - PLAT.ox) * cs, fy = PLAT.top + (iy - PLAT.oy) * cs + 8, z = fy + 0.5; addFire(fx - 9, fy + 3, 0.62, z); addFire(fx + 9, fy + 3, 0.62, z); addFire(fx, fy, 0.84, z + 0.1); }   // cháy mạnh, lấp đầy lòng chậu: 3 ngọn lệch pha chồng nhau
       for (const a of TEDAN) fxObjs.push({ fx: { k: 'mote', x: a.spawn.x, y: a.spawn.y - 8, s: 0.62, ph: a.id * 0.37 }, x: a.spawn.x, y: a.spawn.y + 4, z: a.y + 4, w: 300, h: 300 });   // bào tử xanh ở cửa hang tế đàn
       for (const a of TEDAN5) {                                    // núi lửa: quầng sáng vòng ma pháp + 2 chậu lửa trên tế đàn
         const c = a.circle; fxObjs.push({ fx: { k: 'lcirc', x: c.x, y: c.y, rx: c.rx * 0.9, ry: c.ry * 0.9, ph: a.id * 0.29, sd: a.id * 13 }, x: c.x, y: c.y + c.ry + 2, z: c.y + c.ry + 2, w: c.rx * 4, h: c.ry * 4 + 90 });

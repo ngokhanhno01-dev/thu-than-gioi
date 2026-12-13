@@ -44,3 +44,9 @@ Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. M
 - NPC đứng sát cửa nhà: `NPC_DY = -0.3` (trước là +2,6): NPC cách đáy nhà ~1,1 ô.
 - Vật nghề xếp SÁT NPC: hàm `tram()` xếp mỗi bên lần lượt từ NPC ra ngoài (vật gần nhất = |dx| nhỏ nhất), cách nhau 0,25 ô, dùng bề rộng thật của từng vật; hàng sau đứng ngang đáy nhà, hàng trước (dy >= 2) ngang NPC. Các trạm đều nằm trong khung cột (đã kiểm: không đè đường nhỏ x = +-22, không vượt mép 36,5).
 - Chưa chơi thử bằng tay: cần xem trong game xem vật nào đè nhau / cầu thang đã khớp đường chưa.
+
+## Nới vật + lửa đuốc (14/12/2026, lần 2)
+- Khoảng cách: `GAP_NPC = 1,35` (NPC -> vật gần nhất), `GAP_VAT = 0,8` (giữa các vật). Cột ngoài tự bỏ vật nào sẽ đè đường nhỏ x = +-22 hoặc vượt mép 36,3.
+- Chậu lửa `R15.chauLua` (Trưởng làng, Ly Ly) trước đây là ảnh có ngọn lửa vẽ sẵn: đã XOÁ lửa trong `luyen-tap.png` (vùng xoá y < ~98 trong khung chậu) và gắn lửa động qua `EMIT` (ox 0,526 / oy 0,32). Chậu lửa núi lửa (`R12.chauLua1-3`) và 2 chậu trên tế đàn vẫn là ảnh vẽ sẵn + quầng sáng, chưa đổi.
+- Lửa chung (`drawFx` k = 'fire'): đổi khung 11 khung/giây, nhịp to nhỏ + quầng sáng nhấp nháy. Đuốc `duoc1/2` lửa to hơn (r 0,78).
+- 4 chậu lửa bục: 3 ngọn lệch pha chồng nhau (0,62 / 0,62 / 0,84) cho lấp đầy lòng chậu.
