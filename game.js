@@ -3268,11 +3268,11 @@
     skTenVe();
     ctx.globalAlpha = 1;
   }
-  function skTenVe() {                                        // tên kỹ năng đè mép dưới nút; vẽ sau cùng để nút khác không che
-    ctx.save(); ctx.globalAlpha = pl.mount ? 0.2 : 1; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2';
+  function skTenVe() {                                        // tên kỹ năng nhỏ, viền đậm, nằm hẳn dưới khung nút; vẽ sau cùng để nút khác không che
+    ctx.save(); ctx.globalAlpha = pl.mount ? 0.2 : 1; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     for (const [k, b] of Object.entries(skBtns())) {
-      const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r - 3;
+      const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r + 5;
       ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
     }
     ctx.restore();
@@ -3849,8 +3849,8 @@
   }
   function skBtns() {                                                               // 4 nút cung góc trên-trái nút Đánh; nút 4 (tuyệt chiêu) to hơn, ra xa hơn
     if (!kiemOn()) return {};
-    const cx = W - 46, cy = H - 52 - NUT_NANG, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 22 (nút 4 r 25) xếp cung cách tâm ~80 px
-    [[-82, 24, 22], [-76, -24, 22], [-46, -66, 22], [4, -82, 25]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
+    const cx = W - 46, cy = H - 52 - NUT_NANG, o = {};   // tâm nút Đánh (đã thu nhỏ); 4 nút r 19 (nút 4 r 22) xếp cung, chừa chỗ cho tên nằm dưới khung, cách tâm ~80 px
+    [[-82, 24, 19], [-76, -24, 19], [-46, -72, 19], [4, -82, 22]].forEach((q, i) => { o['sk' + i] = { x: cx + q[0], y: cy + q[1], r: q[2], t: SKDf()[i].ten }; });   // dx, dy so với tâm nút Đánh (bố trí người dùng vẽ: Kỹ năng 1 dưới cùng, 4 trên cùng)
     return o;
   }
   function skHuong() {                                                              // không kéo: mục tiêu trong tầm -> cần -> hướng đang quay (giống đòn Đánh)

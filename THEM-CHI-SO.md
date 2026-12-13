@@ -100,3 +100,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - NÚT TẠM "Đổi vũ khí" góc trái trên (`doiVkThu`, `veNutThu`): XÓA khi có cách nhận vũ khí thật.
 - Biểu tượng rune 4 kỹ năng Kiếm (13/12/2026): `assets/ui/kn-kiem-1..4.png`. 7 vũ khí còn lại chưa vẽ (vẫn icon nét `skIcon`).
 - Rune đổi màu theo bậc vũ khí (13/12/2026, người dùng duyệt màu 13 bậc): `game.js` `runeBac` chỉ nhuộm phần khảm cam theo `TIER_COL`. Nút tạm "Đổi vũ khí" đang cho bậc 1 (màu Gỗ). Rune mới (Đao...) vẽ cùng kiểu khảm cam là dùng được.
+- Tên kỹ năng (13/12/2026, người dùng yêu cầu): chữ 8 px viền đậm, nằm HẲN dưới khung nút, không đè. Nút kỹ năng r 19/19/19/22, nút 3 cao thêm 6 px (`skBtns`, `skTenVe`).
