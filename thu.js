@@ -97,10 +97,13 @@
   const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
     canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
     tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
+    satThuToc: { mau: 0.75, cong: 1.35, thu: 0.8, toc: 1.3 },   // sát thủ nhanh (Báo Đen)
   };
   const CS_RIENG = {                               // loài có kiểu riêng; loài khác suy từ `loai` (xa -> tầm xa, hotro -> hỗ trợ, còn lại cân bằng)
     slime: 'satThu', cuubong: 'trau', naisungxanh: 'tocDo',     // Đồng Cỏ (người dùng chốt: công / thủ / tốc độ)
-    raptor: 'satThu', baoden: 'satThu', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
+    heorung: 'trau', soixam: 'tocDo',                           // Rừng Rậm (13/12/2026, người dùng duyệt): Heo thủ, Sói tốc độ, Raptor công, Báo Đen công + tốc độ
+    'boss-gaucodai': 'trau', 'boss-horankiem': 'satThu', 'boss-mangxa': 'tocDo', 'boss-tinhlinhcothu': 'hoTro',   // boss Rừng Rậm: Gấu thủ, Hổ công, Mãng Xà tốc độ, Tinh Linh hỗ trợ
+    raptor: 'satThu', baoden: 'satThuToc', ruada: 'trau', lacda: 'trau', tegiac: 'trau',
   };
   const CS_BOSS = { mau: 15, cong: 1.6, thu: 1.3 };   // boss nhân thêm
   const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng công người chơi (GAME.pl.cong)

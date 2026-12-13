@@ -41,6 +41,14 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Code: `thu.js` `CS_CAP_LOAI` (thêm `heorung`, `soixam`, `raptor`, `baoden`). Hệ chỉ số giữ nguyên: Raptor + Báo Đen sát thủ, Heo + Sói cân bằng.
 - Chưa làm: chia nhà cho Đầm Lầy, Sa Mạc, Núi Tuyết, Núi Lửa.
 
+## Rừng Rậm: đặc tính thú + boss (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- Thú thường: Heo Rừng = thủ (trâu 1,4 / 0,8 / 1,3); Sói Xám = tốc độ (hệ số 1, tốc x1,3); Raptor = công (sát thủ 0,75 / 1,35 / 0,8); Báo Đen = công + tốc độ (kiểu mới `satThuToc`: 0,75 / 1,35 / 0,8, tốc x1,3).
+- Boss (nhân thêm máu x15, công x1,6, thủ x1,3): Gấu Cổ Đại = thủ (trâu); Hổ Răng Kiếm = công (sát thủ); Mãng Xà = tốc độ; Tinh Linh Cổ Thụ = hỗ trợ (0,9 / 0,85 / 1; trước đó tự rơi vào tầm xa vì tên loại `bossXa`).
+- Code: `thu.js` `CS_RIENG` (thêm `heorung`, `soixam`, `boss-gaucodai`, `boss-horankiem`, `boss-mangxa`, `boss-tinhlinhcothu`; `baoden` đổi sang `satThuToc`) và `CS_KIEU.satThuToc`.
+- Chỉ số mới (máu / công / thủ): Heo cấp 16 = 4.441 / 221 / 143, cấp 19 = 5.594 / 270 / 176. Sói 20-23 = 4.316 -> 5.437 / 362 -> 443 / 145 -> 177. Raptor 24-26 = 4.404 -> 5.136 / 640 -> 733 / 152 -> 174. Báo Đen 27-29 = 5.547 -> 6.470 / 784 -> 898 / 186 -> 213.
+- Boss cấp 30: Gấu 195.663 / 911 / 481; Hổ 104.819 / 1.537 / 296; Mãng Xà 139.759 / 1.138 / 370; Tinh Linh 125.783 / 968 / 370. Cả 4 boss vẫn cấp 30.
+- Cần chơi thử: Báo Đen (công + tốc độ) có quá đau với người chơi cấp 27 không.
+
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
 - Công = 100 x 1,07^(cấp - 1)
