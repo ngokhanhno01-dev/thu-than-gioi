@@ -1914,13 +1914,14 @@
     const mo = G0.pha === 'hoang-hon' || G0.pha === 'dem';
     if (mo) {
       if (taChet.ky !== G0.ky) taChet = { ky: G0.ky, ds: [] };
+      for (let i = TA.length - 1; i >= 0; i--) if (TA[i].ky !== G0.ky) goTa(i);   // đêm mới: gỡ ngay con còn sót của đêm trước
       for (const d of DAN) {                              // đàn nạp trễ (dan.json) cũng được xét
         if (d.taKy === G0.ky) continue;
         const L = LOAI[d.loai]; if (!TA_VUNG[L.vung]) continue;
         d.taKy = G0.ky;
         if (taChet.ds.includes(d.id) || TA.some(b => b.dan === d) || hatGiong(G0.ky, d.id) >= TA_TI_LE) continue;
         const p = choBoss(L, d.cx, d.cy), b = spawn(d.loai, p.x, p.y, 1, d, { h: hatGiong(G0.ky, d.id + '#cap') });   // đứng giữa tâm đàn
-        b.al = 0; TA.push(b);
+        b.al = 0; b.ky = G0.ky; TA.push(b);
       }
     }
     for (let i = TA.length - 1; i >= 0; i--) {

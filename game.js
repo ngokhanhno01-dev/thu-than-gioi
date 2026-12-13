@@ -2570,7 +2570,7 @@
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.75, sz * 0.7); ctx.lineTo(-sz * 0.35, 0); ctx.lineTo(-sz * 0.75, -sz * 0.7); ctx.closePath();
     ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, sz * 0.22); ctx.strokeStyle = '#2a1a0a'; ctx.stroke(); ctx.restore();
   }
-  function veDauBanDo(f, sz) {                          // f(wx, wy) -> [x, y] trên màn hình. Thú, boss, tế đàn, cổng
+  function veDauBanDo(f, sz, kep) {                     // f(wx, wy) -> [x, y] trên màn hình (null = ngoài khung); kep = như f nhưng kẹp về rìa khung (cho thú tinh anh). Thú, boss, tế đàn, cổng
     ctx.lineWidth = Math.max(1, sz * 0.3); ctx.strokeStyle = '#1a0f06'; ctx.lineJoin = 'round';
     for (const g of GATES) {
       const q = f(g.px != null ? g.px : mid + g.gx * TILE, g.py != null ? g.py : mid + g.gy * TILE); if (!q) continue;
@@ -2586,10 +2586,17 @@
       const ds = new Set(THU.beasts || []);
       for (const b of (THU.bosses || [])) ds.add(b);
       for (const b of ds) {
-        if (!(b.hp > 0) || b.st === 'chet' || b.st === 'an') continue;
+        if (!(b.hp > 0) || b.st === 'chet' || b.st === 'an' || b.ta) continue;   // tinh anh vẽ riêng ở dưới
         const L = THU.LOAI[b.id], boss = !!(L && L.boss), q = f(b.x, b.y); if (!q) continue;
-        const ta = b.ta && b.L; if (ta && performance.now() % 700 > 500) continue;   // tinh anh: chấm sáng nhấp nháy
-        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : ta ? 1.6 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : ta ? ta.mauTa : '#e24b3b'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : '#e24b3b'; ctx.fill(); ctx.stroke();
+      }
+      // THÚ TINH ANH: ngôi sao vàng to, phập phồng, viền màu vùng; vẽ trên cùng, ở xa thì nằm ở rìa bản đồ để chỉ hướng
+      const R = sz * (2.8 + 0.5 * Math.sin(performance.now() / 160));
+      for (const b of (THU.tinhAnh || [])) {
+        if (!(b.hp > 0) || b.st === 'chet' || b.st === 'an' || b.tanS > 0) continue;
+        const q = (kep || f)(b.x, b.y); if (!q) continue;
+        ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? R * 0.45 : R; ctx.lineTo(q[0] + Math.cos(a) * d, q[1] + Math.sin(a) * d); } ctx.closePath();
+        ctx.lineWidth = Math.max(2, sz * 0.8); ctx.strokeStyle = '#1a0f06'; ctx.stroke(); ctx.fillStyle = '#ffd54a'; ctx.fill(); ctx.lineWidth = Math.max(1, sz * 0.3); ctx.strokeStyle = b.L.mauTa; ctx.stroke();
       }
     }
   }
@@ -2615,7 +2622,8 @@
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(miniCv, tx - R, ty - R, 2 * R, 2 * R, cx - r, cy - r, 2 * r, 2 * r);
     ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-    veDauBanDo((wx, wy) => { const dx = (wx / TILE - tx) / R * r, dy = (wy / TILE - ty) / R * r; return dx * dx + dy * dy > r * r ? null : [cx + dx, cy + dy]; }, Math.max(1.6, r * 0.045));
+    veDauBanDo((wx, wy) => { const dx = (wx / TILE - tx) / R * r, dy = (wy / TILE - ty) / R * r; return dx * dx + dy * dy > r * r ? null : [cx + dx, cy + dy]; }, Math.max(1.6, r * 0.045),
+      (wx, wy) => { const dx = (wx / TILE - tx) / R * r, dy = (wy / TILE - ty) / R * r, m = r * 0.86, k2 = Math.min(1, m / (Math.hypot(dx, dy) || 1)); return [cx + dx * k2, cy + dy * k2]; });
     veMuiTen(cx, cy, Math.max(5, r * 0.14));
     ctx.restore();
     ctx.drawImage(fr, 0, 0, g.w, UI_BD.h * k);
