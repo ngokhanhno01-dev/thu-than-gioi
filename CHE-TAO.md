@@ -1,6 +1,13 @@
 # THU THẬP + CHẾ TẠO (nhánh `the-gioi-mo`), bản đề xuất 13/12/2026
 
-**Trạng thái: CHỜ NGƯỜI DÙNG DUYỆT danh sách + vẽ icon. CHƯA code gì. Số lượng công thức là số TẠM.**
+**Trạng thái (13/12/2026):** NHẶT TAY đã làm ở 6 vùng (mục 0, chờ duyệt trong game). Balo / item / chế tạo / chặt cây / đào mỏ CHƯA làm. Số lượng công thức là số TẠM.
+
+## 0. Nhặt tay (đã code, `nhat.js`)
+- Người dùng chốt: làm vật tương tác trước, item sau. Lại gần (62 px) hiện nút "Nhặt" trên đầu vật (phím F) -> vòng đếm giây, vật rung -> biến mất -> 90 s mọc lại (không mọc khi người đang đứng ngay đó).
+- Ngắt: đi, lăn, đánh, kỹ năng, khiên, trúng đòn, cưỡi, Biến về.
+- Vật nhặt được + thời gian: bảng `DS` đầu `nhat.js` (bụi quả, bụi lá, cỏ, hoa, nấm, cành khô, xương, đá nhỏ). Vật nhặt được đi xuyên được.
+- Để dành: cây (Rìu), đá to + pha lê (Cuốc). Núi Lửa chỉ có 1 loại nhặt tay (đá dung nham vụn).
+- Test Playwright: nhặt đủ 6 vùng, đi thì ngắt, mọc lại, 0 lỗi. Chưa thử điện thoại thật.
 
 ## 1. Cách lấy nguyên liệu
 | Cách | Công cụ | Ra gì |

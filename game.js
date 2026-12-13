@@ -1716,6 +1716,7 @@
     if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
     if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
+    if (NHAT.cham(p)) return;                                // nút Nhặt trên đầu vật
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2) pinch = { ...dist2(), z: cam.zoom };
@@ -1894,7 +1895,7 @@
     if (ve.on || pl.act || pl.sk || tele.on) return;
     ve.on = true; ve.t = 0; ve.x0 = pl.x; ve.y0 = pl.y; ve.au = 0;
   }
-  function veHuy() { ve.on = false; ve.t = 0; }
+  function veHuy() { ve.on = false; ve.t = 0; NHAT.huy(); }   // cùng chỗ ngắt: huỷ cả nhặt
   function pressVe() { if (ve.on) veHuy(); else veBatDau(); }
   function veCapNhat(dt) {
     if (!ve.on) return;
@@ -5371,6 +5372,9 @@
       while (di < dyn.length && oz > dyn[di].z) dyn[di++].f();
       if (o.x + o.w / 2 < left || o.x - o.w / 2 > right || o.y < top || o.y - o.h > bottom) continue;
       if (o.fx) { drawFx(o.fx); continue; }
+      const nh = o.nhat;                                       // vật nhặt được: ẩn khi đã nhặt, rung khi đang nhặt, mọc lại to dần
+      if (nh && nh.an) continue;
+      if (nh && (nh.rung || nh.hien < 1)) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(nh.rung || 0); ctx.scale((o.flip ? -1 : 1) * nh.hien, nh.hien); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, -o.h, o.w, o.h); ctx.restore(); continue; }
       if (o.shadow) {
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
         ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
@@ -5423,7 +5427,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
-    drawStick(); drawButtons(); veMauNguoi(); veTinDebuff();
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff();
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
@@ -5440,7 +5444,7 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt);
+    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
@@ -5544,6 +5548,7 @@
         objs.push(o); npcs.push(o);
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
+      NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
       requestAnimationFrame(loop);

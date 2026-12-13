@@ -35,6 +35,7 @@ git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-tha
 | `game.js` | map, va chạm, vẽ, vòng lặp chính, `ATK_T` | 321 KB |
 | `thu.js` | thú, đàn, vùng đập | 244 KB |
 | `nhanvat.js` | nhân vật, trang bị, `veVuKhi` | 35 KB |
+| `nhat.js` | nhặt tay: danh sách vật, nút, vòng đếm giây, mọc lại (`CHE-TAO.md` mục 0) | nhỏ |
 | `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |
 | `THIET_KE.md`, `THIET_KE_MAP.md`, `THIET_KE_THU.md` | thiết kế (chỉ đọc khi đụng đúng phần) | |
 | `THEM-THU.md` (190 KB), `HUONG-DAN-*.md`, `PROMPT_VE_LAI_THU_5_VUNG.md` | thêm thú / cắt ảnh: chỉ đọc khi làm đúng việc đó | |
