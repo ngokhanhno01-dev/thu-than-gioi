@@ -1,7 +1,7 @@
-// ===== BALO (13/12/2026): khung 20 ô bên trái, thông tin + thanh số lượng + nút bên phải. Mở bằng icon balo ở thanh dưới (phím I).
-// Đồ lưu trong bộ nhớ (tải lại game là mất, chưa có lưu game). Sử dụng: CHƯA có công dụng (chờ thiết kế). game.js gọi: BALO.mo / down / move / up / ve.
+// ===== BALO (13/12/2026): khung 100 ô cuộn dọc bên trái, thông tin + thanh số lượng + nút bên phải. Mở bằng icon balo ở thanh dưới (phím I).
+// Đồ lưu trong bộ nhớ (tải lại game là mất, chưa có lưu game). Sử dụng: CHƯA có công dụng (chờ thiết kế). game.js gọi: BALO.mo / down / move / up / wheel / ve.
 (function () {
-  const SO_O = 20;
+  const SO_O = 100, COT = 5;
   const ICON = { 'Quả mọng': 'qua-mong', 'Lá cây': 'la-cay', 'Lá to': 'la-to', 'Lá thùa': 'la-thua', 'Cỏ sợi': 'co-soi', 'Cỏ rừng': 'co-rung', 'Cỏ đuôi mèo': 'co-duoi-meo', 'Cỏ băng': 'co-bang', 'Nấm đỏ': 'nam-do', 'Nấm lớn': 'nam-lon', 'Nấm nâu': 'nam-nau', 'Nấm tím': 'nam-tim', 'Hoa đỏ': 'hoa-do', 'Lan rừng': 'lan-rung', 'Hoa đầm lầy': 'hoa-dam-lay', 'Hoa sa mạc': 'hoa-sa-mac', 'Đá cuội': 'da-cuoi', 'Đá dung nham vụn': 'da-dung-nham', 'Cành khô': 'canh-kho', 'Cành băng': 'canh-bang', 'Lá thông tuyết': 'la-thong-tuyet', 'Xương': 'xuong', 'Quả đỏ': 'qua-do', 'Quả tím': 'qua-tim', 'Quả lê gai': 'le-gai', 'Quả tuyết': 'qua-tuyet', 'Nấm rừng': 'nam-rung', 'Nấm độc': 'nam-doc', 'Hoa oải hương': 'hoa-oai-huong', 'Hoa sen': 'hoa-sen' };   // đủ icon cho mọi vật nhặt; vật mới thiếu icon thì hiện tên trong ô
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f + '.png'; };
@@ -16,8 +16,12 @@
   // toạ độ theo px của balo-khung.png (ảnh đã cắt nền)
   const CAT = [22, 48];                        // góc cắt so với ảnh gốc 1536x1024 -> các số dưới ghi theo ảnh gốc cho dễ đo
   const R = (x, y, w, h) => ({ x: x - CAT[0], y: y - CAT[1], w, h });
-  const O = [];
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) O.push(R([121, 282, 441, 599, 759][i], [238, 364, 490, 617][j], 144, 115));
+  // Lưới ô: cửa sổ cuộn LUOI, mỗi hàng cao BUOC; hình ô cắt lại từ chính khung (ô đầu tiên). cuon / v tính theo px ảnh.
+  const COT_X = [121, 282, 441, 599, 759], BUOC = 126, LUOI = R(112, 230, 824, 508), THANH = R(914, 236, 18, 496), MAU_O = R(121, 238, 144, 115);
+  const CUON_MAX = Math.ceil(SO_O / COT) * BUOC - LUOI.h + 8;
+  const oR = i => R(COT_X[i % COT], 238 + Math.floor(i / COT) * BUOC - cuon, 144, 115);
+  let cuon = 0, da = 0, tay = null;             // tay = ngón đang đè lên lưới / thanh cuộn
+  const datCuon = c => { cuon = Math.max(0, Math.min(CUON_MAX, c)); };
   const V = {
     tieuDe: R(590, 92, 353, 70), dong: R(1400, 95, 112, 112), hinh: R(1064, 220, 326, 210), ten: R(1021, 453, 414, 160), soChu: R(1020, 625, 420, 40),
     tru: R(1018, 672, 96, 84), ray: R(1122, 690, 214, 48), cong: R(1344, 672, 96, 84),
@@ -34,8 +38,8 @@
     i = o.indexOf(null); if (i < 0) return false;
     o[i] = { ten, n: 1 }; return true;
   }
-  function mo() { dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp; }
-  function dong() { dangMo = false; keo = null; }
+  function mo() { tay = null; da = 0; dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp; }
+  function dong() { dangMo = false; keo = null; tay = null; }
   const boChon = () => { chon = -1; sl = 1; hoi = 0; };
   const coGi = () => nhieu ? danh.size > 0 : chon >= 0 && !!o[chon];
   const datSl = v => { if (chon >= 0 && o[chon]) sl = Math.max(1, Math.min(o[chon].n, Math.round(v))); hoi = 0; };
@@ -58,11 +62,8 @@
   function down(p, id) {                       // đang mở: nuốt mọi cú chạm
     if (!dangMo) return false;
     if (trong(p, V.dong, 6)) { dong(); return true; }
-    for (let i = 0; i < SO_O; i++) if (trong(p, O[i], 1)) {
-      if (nhieu) { if (o[i]) danh.has(i) ? danh.delete(i) : danh.add(i); hoi = 0; }
-      else { boChon(); if (o[i]) chon = i; }
-      return true;
-    }
+    if (trong(p, THANH, 12)) { tay = { id, thanh: true }; keoThanh(p); da = 0; return true; }
+    if (trong(p, LUOI)) { tay = { id, y0: p.y, y: p.y, t: performance.now(), keo: Math.abs(da) > 60, p }; da = 0; return true; }   // chưa biết chạm hay vuốt: quyết lúc nhả tay
     for (const k of ['chon', 'tatCa', 'dung', 'vut']) if (trong(p, V[k], 2)) { bam(k); return true; }
     if (!nhieu && chon >= 0) {
       if (trong(p, V.tru, 3)) { datSl(sl - 1); nhan = 'tru'; nhanT = 0.12; }
@@ -71,8 +72,33 @@
     }
     return true;
   }
-  const move = (p, id) => { if (keo !== id) return false; keoSl(p); return true; };
-  const up = id => { if (keo === id) keo = null; };
+  function keoThanh(p) { const a = P(THANH); datCuon((p.y - a.y) / a.h * (CUON_MAX + LUOI.h) - LUOI.h / 2); }
+  function chamO(p) {
+    for (let i = 0; i < SO_O; i++) if (trong(p, oR(i), 1)) {
+      if (nhieu) { if (o[i]) danh.has(i) ? danh.delete(i) : danh.add(i); hoi = 0; }
+      else { boChon(); if (o[i]) chon = i; }
+      return;
+    }
+  }
+  function move(p, id) {
+    if (keo === id) { keoSl(p); return true; }
+    if (!tay || tay.id !== id) return false;
+    if (tay.thanh) { keoThanh(p); return true; }
+    if (Math.abs(p.y - tay.y0) > 8) tay.keo = true;
+    if (tay.keo) {
+      const now = performance.now(), d = (tay.y - p.y) / K;
+      datCuon(cuon + d); da = d / Math.max(8, now - tay.t) * 1000; tay.y = p.y; tay.t = now;
+    }
+    return true;
+  }
+  function up(id, huy) {
+    if (keo === id) keo = null;
+    if (!tay || tay.id !== id) return;
+    if (!tay.thanh && !tay.keo && !huy) chamO(tay.p);
+    if (!tay.keo || performance.now() - tay.t > 90) da = 0;    // giữ yên rồi mới nhả: không trôi
+    tay = null;
+  }
+  function wheel(d) { if (!dangMo) return false; datCuon(cuon + d / K); da = 0; return true; }
 
   let truoc = 0;
   function ve(ctx, W, H) {
@@ -95,13 +121,23 @@
       else { const t = ten.split(' '), m = Math.ceil(t.length / 2), d = t.length > 1 ? [t.slice(0, m).join(' '), t.slice(m).join(' ')] : t; d.forEach((c, i) => chu(c, x, y + (i - (d.length - 1) / 2) * co * 1.15 * K, co, '#f3e7b0', a.w * 0.9)); }
     };
     chu('Balo', ...giua(V.tieuDe).slice(0, 2), 46, '#ffe9a8');
+    if (!tay && da) { datCuon(cuon + da * dt); da *= Math.exp(-4 * dt); if (Math.abs(da) < 20 || cuon <= 0 || cuon >= CUON_MAX) da = 0; }   // trôi theo đà sau khi vuốt
+    const lg = P(LUOI);
+    ctx.save(); ctx.beginPath(); ctx.rect(lg.x, lg.y, lg.w, lg.h); ctx.clip();
+    ctx.fillStyle = '#3d281e'; ctx.fillRect(lg.x, lg.y, lg.w, lg.h);     // che 20 ô vẽ sẵn trên khung
     for (let i = 0; i < SO_O; i++) {
-      const v = o[i], a = P(O[i]); if (!v) continue;
-      veVat(v.ten, O[i], 28);
+      const r = oR(i), a = P(r); if (a.y + a.h < lg.y || a.y > lg.y + lg.h) continue;
+      if (im) ctx.drawImage(im, MAU_O.x, MAU_O.y, MAU_O.w, MAU_O.h, a.x, a.y, a.w, a.h);
+      const v = o[i]; if (!v) continue;
+      veVat(v.ten, r, 28);
       ctx.textAlign = 'right'; chu(String(v.n), a.x + a.w - 12 * K, a.y + a.h - 24 * K, 32); ctx.textAlign = 'center';
       if (i === chon || danh.has(i)) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd04a'; ctx.strokeRect(a.x + 3, a.y + 3, a.w - 6, a.h - 6); }
       if (danh.has(i)) chu('✔', a.x + 30 * K, a.y + 30 * K, 40, '#8dff9f');
     }
+    ctx.restore();
+    { const a = P(THANH), h = a.h * LUOI.h / (CUON_MAX + LUOI.h);       // thanh cuộn
+      ctx.fillStyle = 'rgba(20,10,6,0.75)'; ctx.fillRect(a.x, a.y, a.w, a.h);
+      ctx.fillStyle = '#e8a53a'; ctx.fillRect(a.x + 1, a.y + (a.h - h) * cuon / CUON_MAX + 1, a.w - 2, h - 2); }
     const v = !nhieu && chon >= 0 ? o[chon] : null, [tx, ty, ta] = giua(V.ten);
     if (v) {
       veVat(v.ten, V.hinh, 40);
@@ -121,5 +157,5 @@
     }
     ctx.restore();
   }
-  window.BALO = { mo, dong, down, move, up, ve, them, conCho, dangMo: () => dangMo };
+  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, dangMo: () => dangMo };
 })();

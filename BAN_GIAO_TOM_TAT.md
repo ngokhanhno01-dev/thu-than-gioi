@@ -63,4 +63,4 @@ Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat
 - `pl.thuCuoi` = thú đang trang bị. TẠM gắn `'ngua-thuong'`; làm màn hình trang bị thì đổi thành `null` mặc định.
 
 ## 10. Balo (13/12/2026, chờ duyệt)
-`balo.js`: mở bằng icon balo ở thanh dưới / phím I. 20 ô, cùng loại gộp 1 ô; đồ nhặt vào balo (chỉ lưu trong bộ nhớ). Vứt bỏ bấm 2 lần. Sử dụng CHƯA có công dụng. Ảnh `assets/ui/balo-*.png` cắt bằng `tools/cat_balo.py`. Đủ icon cho 30 vật nhặt (+ go, day-thung để sẵn cho chế tạo).
+`balo.js`: mở bằng icon balo ở thanh dưới / phím I. 100 ô (5 cột, vuốt / thanh cuộn), cùng loại gộp 1 ô; đồ nhặt vào balo (chỉ lưu trong bộ nhớ). Vứt bỏ bấm 2 lần. Sử dụng CHƯA có công dụng. Ảnh `assets/ui/balo-*.png` cắt bằng `tools/cat_balo.py`. Đủ icon cho 30 vật nhặt (+ go, day-thung để sẵn cho chế tạo).
