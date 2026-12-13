@@ -871,12 +871,23 @@
   const NPCS = [
     // Trưởng làng: đứng trước bảng tin khu công cộng (nhiệm vụ chính)
     { name: 'Trưởng làng', role: 'Nhiệm vụ chính', r: [141, 32, 267, 334], tx: 11.8, ty: 22.6, sc: 0.36, belly: 0.74, ph: 0.0, mark: '#e3b73c' },
-    // Thợ rèn: đứng trước đe/lò rèn khu lò rèn
-    { name: 'Thợ rèn', role: '', r: [119, 395, 297, 351], tx: -15.0, ty: -20.4, sc: 0.36, belly: 0.70, ph: 1.3, mark: null },
     // Thương nhân: đứng trước quầy sạp khu chợ
     { name: 'Thương nhân', role: '', r: [158, 780, 234, 342], tx: 26.0, ty: -21.3, sc: 0.36, belly: 0.66, ph: 2.1, mark: null },
     // Ly Ly: đứng cạnh giếng khu công cộng (nhiệm vụ hằng ngày)
-    { name: 'Ly Ly', role: 'Nhiệm vụ hằng ngày', r: [178, 1139, 209, 363], tx: 13.6, ty: 14.2, sc: 0.36, belly: 0.74, ph: 3.4, mark: '#5db4e6' }
+    { name: 'Ly Ly', role: 'Nhiệm vụ hằng ngày', r: [178, 1139, 209, 363], tx: 13.6, ty: 14.2, sc: 0.36, belly: 0.74, ph: 3.4, mark: '#5db4e6' },
+    // 10 NPC nghề + thú (13/12/2026): ảnh npc/nghe.png (tạo bằng tools/tao_npc_nghe.py)
+    ...[ // tên, x khung, rộng khung, ô x, ô y
+      ['Thợ rèn', 1450, 180, -15.0, -20.4],
+      ['Thợ khai thác', 439, 212, -24.5, -12.2],
+      ['Thợ may', 854, 174, -24.0, 20.5],
+      ['Đầu bếp', 1032, 247, -17.6, 24.8],
+      ['Dược sư', 1283, 163, -15.5, 17.8],
+      ['Thợ săn', 655, 195, 15.5, 23.5],
+      ['Thu thập', 220, 215, 18.5, 15.5],
+      ['Ngư phủ', 0, 216, 8.8, 13.6],
+      ['Chủ trại thú cưỡi', 1634, 191, 21.0, -24.5],
+      ['Người nuôi thú cưng', 1829, 169, 14.0, -19.8]
+    ].map((a, i) => ({ name: a[0], role: '', nghe: true, r: [a[1], 0, a[2], 260], tx: a[3], ty: a[4], sc: 0.48, belly: 0.72, ph: i * 0.7, mark: null }))
   ];
   const BLOCK = [];                                           // vòng chặn [x, y, r] của NPC
   for (const n of NPCS) {
@@ -5486,7 +5497,7 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
                loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
@@ -5494,7 +5505,7 @@
                loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
                loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
                loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
@@ -5574,7 +5585,7 @@
       objs.push(...buildWalls(sheets[2]));
       const npcSheet = keyOut(npcImg, MUTE.vat, false);
       for (const n of NPCS) {
-        const o = { img: npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
+        const o = { img: n.nghe ? ngheImg : npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
