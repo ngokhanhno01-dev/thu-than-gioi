@@ -32,7 +32,13 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Cấp spawn ngẫu nhiên theo nhà, không chồng nhau: Nhà Slime 1-5, Nhà Cừu 6-10, Nhà Nai 11-15.
 - Code: `thu.js` hằng `CS_CAP_LOAI` (cạnh `CS_CAP`), `ganChiSo` dùng `CS_CAP_LOAI[b.id] || CS_CAP[L.vung]`. Loài không khai trong `CS_CAP_LOAI` vẫn dùng khoảng cấp của vùng, nên 5 vùng còn lại chưa bị đổi.
 - Giữ nguyên hệ chỉ số: Slime thiên công, Cừu thiên thủ (trâu), Nai thiên tốc độ. Không thêm hệ số KN cho Cừu.
-- Chưa làm: chia nhà tương tự cho Rừng Rậm và 4 vùng sau (mỗi vùng 3 loài; cần chốt vùng nào có boss).
+- Chưa làm: chia nhà tương tự cho 4 vùng sau Rừng Rậm (cần chốt vùng nào có boss).
+
+## Rừng Rậm chia cấp theo nhà (13/12/2026, người dùng DUYỆT, chưa test trình duyệt; mới kiểm cú pháp bằng `node --check`)
+- 4 loài thường xếp theo độ khó chơi, từ yếu đến mạnh: Heo Rừng (lao thẳng, dễ thấy trước) < Sói Xám (vòng đỏ + buff tốc đánh) < Raptor (combo 2 nhịp, lướt xuyên, buff tốc chạy) < Báo Đen (lao 2 nhịp dải dài + chảy máu 6 s).
+- Cấp spawn: Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29. Cấp 30 chừa cho boss (4 boss tế đàn: Gấu, Hổ Răng Kiếm, Mãng Xà, Tinh Linh Cổ Thụ), boss vẫn cấp 30 theo `CS_CAP`.
+- Code: `thu.js` `CS_CAP_LOAI` (thêm `heorung`, `soixam`, `raptor`, `baoden`). Hệ chỉ số giữ nguyên: Raptor + Báo Đen sát thủ, Heo + Sói cân bằng.
+- Chưa làm: chia nhà cho Đầm Lầy, Sa Mạc, Núi Tuyết, Núi Lửa.
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)

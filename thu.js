@@ -92,7 +92,8 @@
 
   // ---- CHỈ SỐ (THEM-CHI-SO.md, 12/12/2026): cả 6 vùng + boss ----
   const CS_CAP = { 'dong-co': [1, 15], 'rung-ram': [16, 30], 'dam-lay': [31, 45], 'sa-mac': [46, 62], 'nui-tuyet': [63, 80], 'nui-lua': [81, 100] };
-  const CS_CAP_LOAI = { slime: [1, 5], cuubong: [6, 10], naisungxanh: [11, 15] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
+  const CS_CAP_LOAI = { slime: [1, 5], cuubong: [6, 10], naisungxanh: [11, 15],
+    heorung: [16, 19], soixam: [20, 23], raptor: [24, 26], baoden: [27, 29] };   // Đồng Cỏ chia theo nhà (13/12/2026, người dùng duyệt): Slime yếu 1-5, Cừu thường 6-10, Nai mạnh 11-15; Đồng Cỏ KHÔNG có boss. Rừng Rậm (13/12/2026, duyệt): Heo 16-19, Sói 20-23, Raptor 24-26, Báo Đen 27-29; boss cấp 30. Loài không khai ở đây dùng khoảng cấp của vùng (CS_CAP)   // thú thường: cấp ngẫu nhiên; boss: cấp cao nhất vùng
   const CS_KIEU = {                                // hệ số theo kiểu: máu, công, thủ, tốc (tốc đi + tốc đánh)
     canBang: { mau: 1, cong: 1, thu: 1 }, trau: { mau: 1.4, cong: 0.8, thu: 1.3 }, satThu: { mau: 0.75, cong: 1.35, thu: 0.8 },
     tamXa: { mau: 0.8, cong: 1.15, thu: 0.8 }, hoTro: { mau: 0.9, cong: 0.85, thu: 1 }, tocDo: { mau: 1, cong: 1, thu: 1, toc: 1.3 },
