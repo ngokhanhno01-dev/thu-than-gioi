@@ -140,3 +140,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
   - Lực đẩy lùi mỗi nhịp nhân `LX_LUI` / `TP_LUI` = 0,3 (nếu không thú bị văng khỏi vùng đòn sau 1-2 nhịp, mất cảm giác liên tục).
 - Không đổi: Kiếm - Nhất Thiểm (lướt xuyên 0,18 s, miễn sát thương, chém 1 nhát mỗi con theo thiết kế), Thương - Liên Thích (5 mũi) và Đao - Cuồng Đao (3 nhát) vì đã nhiều nhịp.
 - Mỗi nhịp hiện 1 số sát thương nên màn hình sẽ nhiều số hơn trước.
+
+## Hình phạt khi chết: mất 10% KN (13/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
+- Chết (hết máu) thì mất `KN_PHAT_CHET` = 10% của `xpMax` (KN cần để lên cấp kế), trừ vào thanh KN hiện tại. Sàn 0: KHÔNG tụt cấp, thanh KN không âm. Phạt đúng 1 lần mỗi lần chết (`phatChet`, gọi từ `matMau` lúc chuyển sang trạng thái chết).
+- Hiện: số đỏ "-X KN" bay trên người + dòng đỏ "Mất X KN" dưới chữ "Hồi sinh sau N" (biến `phatKn`).
+- Không đụng: thông thạo vũ khí (`thongThao`), cấp / chỉ số, đồ. Max cấp (`LV_MAX`) thì không phạt. Thanh KN rỗng thì không mất gì (cấp 1 mới vào game chết cũng không mất).
+- Mở rộng sau này nếu muốn nặng hơn: nhân phạt theo vùng (vùng cao đắt hơn), hoặc chết do boss phạt gấp đôi. Cần quyết định trước khi làm lưu game.
