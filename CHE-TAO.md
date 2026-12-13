@@ -8,6 +8,7 @@
 - Vật nhặt được + thời gian: bảng `DS` đầu `nhat.js` (bụi quả, bụi lá, cỏ, hoa, nấm, cành khô, xương, đá nhỏ). Vật nhặt được đi xuyên được.
 - Để dành: cây (Rìu), đá to + pha lê (Cuốc). Núi Lửa chỉ có 1 loại nhặt tay (đá dung nham vụn).
 - Test Playwright: nhặt đủ 6 vùng, đi thì ngắt, mọc lại, 0 lỗi. Chưa thử điện thoại thật.
+- Sửa thủng màu (13/12/2026): vật có tím / hồng thật bị tách nền ăn mất. Vật mới có màu tím / hồng phải khai vào danh sách `tim(...)` cạnh `const sheets` trong `game.js` (hàm `giuMauTim`).
 
 ## 1. Cách lấy nguyên liệu
 | Cách | Công cụ | Ra gì |

@@ -430,7 +430,34 @@
 
   // Ảnh vẽ nền hồng (#FF00FF + bóng tím) -> canvas nền trong suốt, khử viền hồng, hạ màu.
   // crop = true: cắt sát vào vật; crop = false: giữ nguyên khổ (cho bảng nhiều vật).
-  function keyOut(img, mute, crop = true) {
+  // Vật CÓ màu tím / hồng thật (nấm, hoa, quả, sen, đá núi lửa...): cách tách thường coi tím / hồng là nền nên bị thủng.
+  // Trong khung các vật này chỉ xoá màu nền hồng (và bóng hồng) loang liền từ pixel hồng tươi; màu khác giữ nguyên. kieu 2 = thêm bỏ bóng xanh tím (lá sen).
+  // Chỉ áp cho vật khai trong danh sách: cành khô / rào / nhà / cây có nhiều khe hở nhỏ, cách thường sạch hơn.
+  function giuMauTim(p, al, vien, w, r, kieu) {
+    const [rx, ry, rw, rh] = r, n = rw * rh, ung = new Uint8Array(n), nen = new Uint8Array(n), hang = [];
+    for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+      const j = ((ry + y) * w + rx + x) * 4, R = p[j], G = p[j + 1], B = p[j + 2], lo = Math.min(R, B), hi = Math.max(R, B), d = Math.abs(R - B), k = y * rw + x;
+      if ((lo > 60 && G < lo * 0.25 && d < hi * 0.2) || (G <= 30 && R >= 60 && B >= R && B <= 200 && B - R <= 72 && G < B * 0.2)) {
+        ung[k] = 1; if (G < 22 && lo > 170 && d <= hi * 0.18) { nen[k] = 1; hang.push(k); }
+      }
+    }
+    while (hang.length) {
+      const k = hang.pop(), x = k % rw;
+      for (const q of [x > 0 ? k - 1 : -1, x < rw - 1 ? k + 1 : -1, k - rw, k + rw]) if (q >= 0 && q < n && ung[q] && !nen[q]) { nen[q] = 1; hang.push(q); }
+    }
+    for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+      const i = (ry + y) * w + rx + x, j = i * 4, R = p[j], G = p[j + 1], B = p[j + 2], k = y * rw + x;
+      if (nen[k] || (kieu === 2 && B > R && G < 45 && B > 90)) { al[i] = 0; continue; }
+      let gan = false;
+      for (let dy = -2; dy <= 2 && !gan; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < rw && Y < rh && nen[Y * rw + X]) { gan = true; break; }
+      }
+      const la = gan && (Math.abs(R - B) < Math.max(R, B) * 0.3 || (G < 60 && B > 90 && R > 170));   // viền pha nền: xử lý như cũ
+      if (!la) al[i] = 1;
+      vien[i] = la ? 1 : 2;                                  // 2 = màu thật của vật: không khử viền hồng
+    }
+  }
+  function keyOut(img, mute, crop = true, tim = []) {
     const w = img.width, h = img.height;
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true });
@@ -441,6 +468,8 @@
       const m = Math.min(p[i * 4], p[i * 4 + 2]) - p[i * 4 + 1];            // độ "hồng"
       al[i] = 1 - Math.min(1, Math.max(0, (m - 35) / 40));
     }
+    const vien = new Uint8Array(n);
+    for (const [r, kieu] of tim) giuMauTim(p, al, vien, w, r, kieu);
     const erode = src => { // min 3x3
       const o = new Float32Array(n);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -458,7 +487,7 @@
     let x0 = w, y0 = h, x1 = 0, y1 = 0;
     for (let i = 0; i < n; i++) {
       let r = p[i * 4], gg = p[i * 4 + 1], b = p[i * 4 + 2];
-      if (near[i] < 0.99 && al[i] > 0) { const cap = gg + 18; if (r > cap) r = cap; if (b > cap) b = cap; } // khử viền hồng
+      if (near[i] < 0.99 && al[i] > 0 && vien[i] !== 2) { const cap = gg + 18; if (r > cap) r = cap; if (b > cap) b = cap; } // khử viền hồng
       const l = 0.299 * r + 0.587 * gg + 0.114 * b;
       p[i * 4] = (l + (r - l) * mute[0]) * mute[1];
       p[i * 4 + 1] = (l + (gg - l) * mute[0]) * mute[1];
@@ -5478,7 +5507,8 @@
         groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55]),
         groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 0, [0.54, 0.15, 0.94, 0.55])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 0 (dung nham, vùng không có đá) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
       const center = keyOut(diem, MUTE.diemNhan);
-      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false), keyOut(rvat, MUTE.vat, false), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false), keyOut(sted, MUTE.vat, false), keyOut(avat, MUTE.vat, false), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false), keyOut(lvat, MUTE.vat, false), keyOut(lted, MUTE.vat, false)];
+      const tim = (ds, kieu = 1) => ds.map(r => [r, kieu]);
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim])), keyOut(rvat, MUTE.vat, false, tim([R4.hoaTim])), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false, [...tim([R6.namTim, R6.hoaTim, R6.hoPhuy]), ...tim([R6.senTo, R6.senNho, R6.sen2], 2)]), keyOut(sted, MUTE.vat, false, tim([R7.tedan])), keyOut(avat, MUTE.vat, false, tim([R8.xr1, R8.xr2, R8.xr3, R8.xrTron, R8.xrNhom, R8.xrNhom2, R8.xrGai, R8.lePhai, R8.hoaHong])), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false), keyOut(lvat, MUTE.vat, false, tim(Object.values(R12))), keyOut(lted, MUTE.vat, false)];
       window.GAME.anh = { vat: { 'sa-mac': [sheets[8], R8], 'dam-lay': [sheets[6], R6], 'nui-tuyet': [sheets[10], R10], 'nui-lua': [sheets[12], R12] }, vfx: { 'sa-mac': [dsSheet, DS], 'dam-lay': [svSheet, SV], 'nui-tuyet': [snSheet, SN], 'nui-lua': [lvSheet, LV] } };   // thu.js mượn vật map + VFX map làm hiệu ứng đòn
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
