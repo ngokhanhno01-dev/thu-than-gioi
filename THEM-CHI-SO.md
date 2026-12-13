@@ -103,3 +103,4 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Tên kỹ năng (13/12/2026, người dùng yêu cầu): chữ 8 px viền đậm, nằm HẲN dưới khung nút, không đè. Nút kỹ năng r 19/19/19/22, nút 3 cao thêm 6 px (`skBtns`, `skTenVe`).
 - Rune tự thu cho lọt vòng khung nút (13/12/2026, `runeBac`: điểm xa tâm nhất <= 1,08 nửa cạnh).
 - Nút Lăn dùng icon `assets/ui/nut-icon-lan.png` thay chữ (13/12/2026).
+- Nút Đánh: icon theo vũ khí `assets/ui/nut-atk-<loại>.png` (+ `nut-atk-tay`), đổi màu theo bậc; nút Đỡ: `nut-icon-do.png` (13/12/2026). `runeBac` nhuộm cả khảm vàng sáng.
