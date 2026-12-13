@@ -269,5 +269,21 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Mưa: tạnh 6-8 phút, mưa 2-3 phút (mọi vùng, kể cả Sa Mạc / Núi Tuyết; chưa làm bão cát / bão tuyết).
 - Trại lửa: 4 trại / vùng, cách vòng nhà thú >= 320 px; đổi nhà thú / bản đồ thì chạy `node tools/tinh_lua_trai.js` rồi dán vào `LUA_TRAI`. Đồ trại lấy từ quảng trường; cây đá trong bán kính 290 px bị dọn. Chấm cam trên bản đồ.
 - Code `game.js`: khối "TRẠI LỬA" (`LUA_TRAI`, `dungTrai`), "THỂ LỰC + MƯA" (`theLucCapNhat`, `pl.tl`, `pl.tlK`, `veQuangLua`, `veMua`, `veKietSuc`); `thu.js` nhân `pl.tlK` vào công / thủ.
-- NÚT TẠM "Gọi mưa" và "Thể lực -50": XÓA khi duyệt xong.
+- (Mưa toàn bản đồ đã thay bằng mục "Thời tiết theo vùng" bên dưới.) NÚT TẠM "Thể lực -50": XÓA khi duyệt xong.
 
+
+## Thời tiết theo vùng + debuff (13/12/2026, người dùng chốt; chờ duyệt trong game; test Playwright: 5 loại + lửa trại + vòng bốc, 0 lỗi)
+- MỘT vòng chung cả bản đồ: yên 30 phút -> bốc ngẫu nhiên 1 loại -> kéo dài 5 phút. Không lặp cho tới khi đủ 5 loại (mỗi loại 20%). Báo trước 30 s; dòng chữ góc trái đếm giờ.
+- Mọi thời tiết: mất thể lực x2 (quảng trường + lửa trại vẫn hồi). Lửa trại 3 s thì sạch debuff, rời lửa khi thời tiết còn thì bị lại ngay.
+
+| Loại | Vùng | Debuff |
+|---|---|---|
+| Mưa | Đồng Cỏ (cả quảng trường) + Rừng | Ướt: hồi lăn +50%, còn 20 s sau tạnh / ra khỏi vùng |
+| Sương mù | Đầm Lầy | Ô nhiễm: -0,2% máu tối đa / s (chết được) |
+| Bão cát | Sa Mạc | Bụi: tầm đòn thường + kỹ năng -20% |
+| Bão tuyết | Núi Tuyết | Lạnh: 8 s 1 tầng, chậm 5% / tầng, tầng 5 đóng băng 1,5 s rồi về 0 |
+| Phun trào | Núi Lửa | Nóng: hồi máu giảm nửa; đá lửa ~2 s / viên, vòng đỏ báo 1 s, -10% máu tối đa, khiên đỡ được |
+
+- Code `game.js`: khối "THỂ LỰC + THỜI TIẾT" (`TT`, `ttCapNhat`, `debuffCapNhat`, `datTam`, `daLuaCapNhat`), `veThoiTiet` / `HINH` (chỉnh độ mờ ở đây; ảnh mây `cloudImgs`). Đá lửa: `thu.js` `daLuaRoi` / `daLuaNo` (ảnh boss Hỏa Long).
+- `datTam` sửa trực tiếp `*_TAM` và `tam` trong các bảng `K*_DEF`: thêm bảng kỹ năng mới thì thêm vào danh sách trong `datTam`.
+- NÚT TẠM "Thời tiết": bấm lần lượt Mưa -> Sương -> Cát -> Tuyết -> Lửa -> tắt. XÓA khi duyệt xong.

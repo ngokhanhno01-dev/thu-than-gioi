@@ -1380,6 +1380,10 @@
   function gaiDai(b, L, n, mau, cao, tre) { for (let i = 1; i <= n; i++) { const p = dauDai(b, b.z.len * i / (n + 0.3)), l = (i % 2 ? 1 : -1) * b.z.w * 0.22; fx('gai', p.x - Math.sin(b.z.a) * l, p.y + Math.cos(b.z.a) * l, L.cao * cao, 0.9, i * tre, 0, mau); } }
   function haiHam(b, L, mau) { const p = dauDai(b, b.z.R * 0.65); fx('xe', p.x, p.y - L.cao * 0.28, L.cao * 0.6, 0.4, 0, b.z.a + 1.3, mau, 3); fx('xe', p.x, p.y, L.cao * 0.6, 0.4, 0.06, b.z.a - 1.3, mau, 3); return p; }
   function roi(id, q, rong, giay, khung) { const vx = -140 / giay, vy = 380 / giay; sp(id, q.x + 140, q.y - 380, rong, giay * 1.25, { vx: vx, vy: vy, khung: khung, z: 1e9 - 3 }); }
+  // ĐÁ LỬA của thời tiết Phun trào (game.js): mượn thiên thạch + vụ nổ của boss Hỏa Long
+  function napDaLua() { nap('boss-hoalong'); }
+  function daLuaRoi(q, giay) { roi('boss-hoalong', q, 190, giay, [0]); }
+  function daLuaNo(q, R) { sp('boss-hoalong', q.x, q.y, R * 2.4, 0.6, { khung: [1, 2, 3] }); fx('song', q.x, q.y, R * 1.1, 0.35, 0, 0, '#ff7a1a'); }
   const HIEU = {
     dbCao: { ra: (b, L) => { const p = dauDai(b, b.z.R * 0.65); cheo(p.x, p.y - L.cao * 0.2, b.z.a, L.cao * 0.75, '#ff8a1a', 3); toe(b, 'tan', 14, p.x, p.y, 170); } },
     dbSa: { chay: (b, L) => { if (moiBuoc(b, 30)) { fx('xe', b.x, b.y - L.cao * 0.5, L.cao * 0.8, 0.3, 0, b.z.a, '#ff9a20', 3); toe(b, 'tan', 5, b.x, b.y, 80); } },
@@ -2236,7 +2240,7 @@
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {
