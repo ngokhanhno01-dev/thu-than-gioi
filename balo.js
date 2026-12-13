@@ -2,7 +2,7 @@
 // Đồ lưu trong bộ nhớ (tải lại game là mất, chưa có lưu game). Sử dụng: CHƯA có công dụng (chờ thiết kế). game.js gọi: BALO.mo / down / move / up / ve.
 (function () {
   const SO_O = 20;
-  const ICON = { 'Quả đỏ': 'qua-do', 'Quả tím': 'qua-tim', 'Quả lê gai': 'le-gai', 'Quả tuyết': 'qua-tuyet', 'Nấm rừng': 'nam-rung', 'Nấm độc': 'nam-doc', 'Hoa oải hương': 'hoa-oai-huong', 'Hoa sen': 'hoa-sen' };   // vật chưa có icon: hiện tên trong ô
+  const ICON = { 'Quả mọng': 'qua-mong', 'Lá cây': 'la-cay', 'Lá to': 'la-to', 'Lá thùa': 'la-thua', 'Cỏ sợi': 'co-soi', 'Cỏ rừng': 'co-rung', 'Cỏ đuôi mèo': 'co-duoi-meo', 'Cỏ băng': 'co-bang', 'Nấm đỏ': 'nam-do', 'Nấm lớn': 'nam-lon', 'Nấm nâu': 'nam-nau', 'Nấm tím': 'nam-tim', 'Hoa đỏ': 'hoa-do', 'Lan rừng': 'lan-rung', 'Hoa đầm lầy': 'hoa-dam-lay', 'Hoa sa mạc': 'hoa-sa-mac', 'Đá cuội': 'da-cuoi', 'Đá dung nham vụn': 'da-dung-nham', 'Cành khô': 'canh-kho', 'Cành băng': 'canh-bang', 'Lá thông tuyết': 'la-thong-tuyet', 'Xương': 'xuong', 'Quả đỏ': 'qua-do', 'Quả tím': 'qua-tim', 'Quả lê gai': 'le-gai', 'Quả tuyết': 'qua-tuyet', 'Nấm rừng': 'nam-rung', 'Nấm độc': 'nam-doc', 'Hoa oải hương': 'hoa-oai-huong', 'Hoa sen': 'hoa-sen' };   // đủ icon cho mọi vật nhặt; vật mới thiếu icon thì hiện tên trong ô
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f + '.png'; };
   for (const n of ['khung', 'nut', 'nut-nhan', 'tru', 'cong', 'ray', 'num']) nap(n, 'ui/balo-' + n);
