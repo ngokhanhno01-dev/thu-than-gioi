@@ -35,3 +35,6 @@ Hội thoại / nhiệm vụ NPC, khu giải trí, bảng DPS cho hình nộm. M
 - Bắc: Tây Bắc (Thợ rèn, Thợ khai thác, Đầu bếp, Dược sư, Thợ may, Kho), Đông Bắc (Ngư phủ, Người nuôi thú cưng, Thương nhân, Chủ trại thú cưỡi, Thợ săn, Thu thập).
 - Nam: Trưởng làng (nhà to nhất) + Ly Ly dưới bục bên Đông; khu luyện tập Tây Nam (cột trong, y 17,2 -> 25); đống lửa chung + ghế, vườn, bia đá, vòm đá lấp các góc; Đông Nam hàng 2-3 chừa làm khu giải trí.
 - Nhà phóng 1,5x, vật nghề 1,25x (hàm `tram()`); cột ngoài hẹp nên bỏ vật phụ ở xa.
+
+## Bục bản trầm màu (14/12/2026)
+`diem-nhan.png` thay bằng bản mới, đã hạ bão hoà (x0,70), hạ tương phản (x0,86) và pha nhẹ tông đất gạch quảng trường; vùng phát sáng (vòng ma pháp, rune) chỉ giảm nhẹ để còn nổi. Mặt nạ đi được giữ nguyên vùng người dùng tô, chỉ cắt lại theo hình dáng bục mới (cầu thang Bắc thấp hơn bản cũ).
