@@ -1,5 +1,5 @@
-// ===== NHẶT BẰNG TAY (13/12/2026): vật nhỏ sẵn có trên map của 6 vùng. Lại gần -> nút "Nhặt" trên đầu vật -> vòng tiến độ đếm giây, vật rung lắc -> biến mất -> mọc lại.
-// CHƯA có item / balo (làm sau): xong chỉ hiện chữ nổi tên vật. Phím F = bấm nút Nhặt. game.js gọi: NHAT.dung / cham / capNhat / ve / huy.
+// ===== NHẶT BẰNG TAY (13/12/2026): vật nhỏ sẵn có trên map của 6 vùng. Lại gần -> tên vật + mũi tên trên đầu vật, hiện nút bàn tay cạnh Lăn -> vòng tiến độ đếm giây, vật rung lắc -> biến mất -> mọc lại.
+// CHƯA có item / balo (làm sau): xong chỉ hiện chữ nổi tên vật. Phím F = bấm nút bàn tay. game.js gọi: NHAT.dung / co / batDau / tienDo / capNhat / ve / huy.
 (function () {
   const TAM = 62;        // px thế giới: đứng cách gốc vật bấy nhiêu thì hiện nút
   const MOC_LAI = 90;    // giây: sau khi nhặt bao lâu thì mọc lại
@@ -95,34 +95,21 @@
     gan = lam ? lam.o : ban() ? null : timGan();
   }
 
-  // toạ độ màn hình của nút / vòng tiến độ: ngay trên đầu vật
-  function choNut(o, W, H) {
-    const c = G().cam;
-    return { x: W / 2 + (o.x - c.x) * c.zoom, y: Math.max(26, H / 2 + (o.nhat.y - o.h - c.y) * c.zoom - 20), r: 20 };
-  }
-  let kich = [0, 0];
+  // Trên đầu vật: TÊN VẬT + mũi tên chỉ xuống (báo là tương tác được). Nút bấm là nút BÀN TAY cạnh Lăn (game.js).
   function ve(ctx, W, H) {
-    kich = [W, H];
     const o = gan; if (!o) return;
-    const b = choNut(o, W, H);
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(20,18,12,0.72)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
-    ctx.fillStyle = '#f3ead2';
-    if (lam) {
-      const u = Math.min(1, lam.t / o.nhat.k.giay);
-      ctx.lineWidth = 4; ctx.strokeStyle = '#ffc24a'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); ctx.stroke();
-      ctx.font = 'bold 12px sans-serif'; ctx.fillText(Math.max(0, o.nhat.k.giay - lam.t).toFixed(1), b.x, b.y + 1);
-    } else { ctx.font = 'bold 12px sans-serif'; ctx.fillText('Nhặt', b.x, b.y + 1); }
+    const c = G().cam, x = W / 2 + (o.x - c.x) * c.zoom;
+    const y = Math.max(40, H / 2 + (o.nhat.y - o.h - c.y) * c.zoom - 6) + Math.sin(gio * 5) * 2.5;   // y = mũi nhọn, nhấp nhô nhẹ
+    ctx.save(); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y - 10); ctx.lineTo(x + 8, y - 10); ctx.closePath();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText(o.nhat.k.nhan, x, y - 19); ctx.fillStyle = '#f3ead2'; ctx.fillText(o.nhat.k.nhan, x, y - 19);
     ctx.restore();
   }
-  function cham(p) {                            // true nếu chạm trúng nút Nhặt (đang nhặt thì chạm chỉ bị nuốt)
-    if (!gan) return false;
-    const b = choNut(gan, kich[0], kich[1]);
-    if (Math.hypot(p.x - b.x, p.y - b.y) > b.r + 10) return false;
-    batDau(); return true;
-  }
+  const co = () => !!gan;                      // có vật trong tầm -> hiện nút bàn tay
+  const tienDo = () => lam ? { u: Math.min(1, lam.t / lam.o.nhat.k.giay), con: Math.max(0, lam.o.nhat.k.giay - lam.t) } : null;
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
 
-  window.NHAT = { dung, capNhat, ve, cham, huy };
+  window.NHAT = { dung, capNhat, ve, co, tienDo, batDau, huy };
 })();

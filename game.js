@@ -1762,7 +1762,6 @@
     if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
     if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
-    if (NHAT.cham(p)) return;                                // nút Nhặt trên đầu vật
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
     if (ptrs.size === 2) pinch = { ...dist2(), z: cam.zoom };
@@ -1823,7 +1822,7 @@
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
-    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, khCd: 0 };   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
+    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, thuCuoi: 'ngua-thuong', khCd: 0 };   // thuCuoi: id thú ĐANG TRANG BỊ (null = chưa có). Chưa có màn hình trang bị nên tạm gắn Ngựa thường   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
   // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng, lên cấp bằng kinh nghiệm hạ thú. ----
   // Cấp 1: Máu 1000, Công 100, Thủ 40 (12/12/2026 hạ từ 1500/200: quá mạnh). Mỗi cấp +7% máu, +8% công, +7% thủ. Tối đa cấp LV_MAX. Chưa có lưu game: vào lại là về cấp 1.
   const LV_MAX = 100;
@@ -1903,7 +1902,7 @@
   }
   function matMau(dm) {                      // trừ máu; hết máu thì chết
     pl.hp = Math.max(0, pl.hp - dm); if (dm > 0) veHuy();   // trúng đòn: ngắt biến về
-    if (pl.hp <= 0) { const chuaChet = pl.act !== 'death'; pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; atkHeld.clear(); if (chuaChet) phatChet(); }   // phạt đúng 1 lần mỗi lần chết
+    if (pl.hp <= 0) { const chuaChet = pl.act !== 'death'; pl.act = 'death'; pl.at = 0; pl.buf = null; pl.sk = null; pl.mount = null; pl.mountE = 0; atkHeld.clear(); if (chuaChet) phatChet(); }   // phạt đúng 1 lần mỗi lần chết
   }
   // ---- HIỆU ỨNG HỒI MÁU Ở BỤC (12/12/2026): vòng xanh lan ra dưới chân + dấu "+" xanh bay lên + số "+X" mỗi giây. Chỉ vẽ khi đang hồi. ----
   const hFx = { a: 0, t: 0, sp: 0, num: 0, ps: [], so: [] };
@@ -2331,7 +2330,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-cuoi', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
@@ -3715,7 +3714,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 182, y: H - 43, r: 27, t: 'Lăn' }, ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 236, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 178, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
@@ -3731,7 +3730,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') NHAT.batDau(); else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     return false;
@@ -3746,11 +3745,10 @@
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld()) || (k === 've' && ve.on);
-      ctx.globalAlpha = pl.mount && (k === 'atk' || k === 'roll' || k === 'guard') ? 0.15 : on ? 0.8 : 0.45;   // cưỡi: Đánh/Lăn/Đỡ mờ
-      ctx.globalAlpha = pl.mount && k !== 've' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về vẫn dùng được
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
       veKhungNut(k === 'atk' ? 'nut-danh' : 'nut-do-lan', b);
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
-      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : 'nut-icon-do'];
+      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'nhat' ? 'nut-icon-nhat' : 'nut-icon-do'];
       if (icL) { const s = b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
@@ -3758,6 +3756,11 @@
       }
       if (k === 've' && ve.on) {                              // vòng tiến độ niệm quanh nút
         ctx.lineWidth = 3; ctx.strokeStyle = '#9fd4ff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ve.t / VE_S)); ctx.stroke();
+      }
+      const td = k === 'nhat' && NHAT.tienDo();
+      if (td) {                                               // đang nhặt: vòng tiến độ + số giây còn lại trên nút bàn tay
+        ctx.lineWidth = 4; ctx.strokeStyle = '#ffc24a'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * td.u); ctx.stroke();
+        ctx.font = 'bold 14px sans-serif'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#140a06'; ctx.strokeText(td.con.toFixed(1), b.x, b.y + 1); ctx.fillStyle = '#f3ead2'; ctx.fillText(td.con.toFixed(1), b.x, b.y + 1);
       }
       if (k === 'guard' && pl.khCd > 0) {                     // khiên đang hồi sau khi đỡ: vòng hồi chiêu như nút Lăn
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
@@ -3773,7 +3776,7 @@
     ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     for (const [k, b] of Object.entries(btnLayout())) {                // tên dưới khung: kỹ năng + Lăn + Đỡ + Về (không có Đánh)
       if (k === 'atk') continue;
-      ctx.globalAlpha = pl.mount && k !== 've' ? 0.2 : 1;
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' ? 0.2 : 1;
       const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r + 5;
       ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
     }
@@ -5181,6 +5184,14 @@
     if (!!was !== !!pl.mount) for (let i = -1; i <= 1; i++) puff(pl.x + i * 12, pl.y + 1, 36, 0.38, i * 40, -14);   // bụi lúc lên / xuống
     return pl.mount;
   }
+  function pressCuoi() {                                      // nút yên ngựa (phím M): cưỡi thú đang trang bị / xuống
+    if (pl.act === 'death' || pl.sk) return;
+    if (pl.mount) { setMount(null); return; }
+    if (!pl.thuCuoi) { chuNoi(pl.x, pl.y - 104, 'Chưa có Thú Cưỡi được trang bị', '#ffe9a8', true); return; }
+    if (tlMoc() >= 2) { chuNoi(pl.x, pl.y - 104, 'Quá mệt, không cưỡi được', '#ffb347', true); return; }
+    veHuy(); setMount(pl.thuCuoi);
+  }
+  addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') pressCuoi(); });
   // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ - TINH CHỈNH Ở ĐÂY =====
   const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
   const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10

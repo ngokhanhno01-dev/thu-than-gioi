@@ -56,3 +56,8 @@ Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật k
 
 ## 8. Đã bỏ đồ test (12/12/2026)
 Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat.html`, `tools/test_thu_cuoi.py`. Các dòng cũ nhắc tới chúng (kể cả nút `Tay/Kiếm`, `window.__g.blocked`) không còn đúng. Cần test thì chèn hook tạm trong bản sao cục bộ, KHÔNG commit. `?bake` chỉ dành cho `tools/bake_thu_cuoi.py`.
+
+## 9. Nút bàn tay + nút yên ngựa (13/12/2026, chờ người dùng duyệt)
+- Bàn tay (`nhat`, chỉ hiện khi gần vật, phím F) ở chỗ người dùng chấm; trên đầu vật chỉ còn tên + mũi tên (`nhat.js`). Chặt / đào sau này dùng chung nút.
+- Yên ngựa (`cuoi`, phím M) bên phải Lăn; Lăn dời sang trái (W-236) để không đè cung kỹ năng.
+- `pl.thuCuoi` = thú đang trang bị. TẠM gắn `'ngua-thuong'`; làm màn hình trang bị thì đổi thành `null` mặc định.
