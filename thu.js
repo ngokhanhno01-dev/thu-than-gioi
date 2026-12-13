@@ -124,7 +124,7 @@
   // ---- THÚ TINH ANH, BƯỚC 4 (THIET_KE_NGAY_DEM.md mục 4): làm thử ở Đồng Cỏ. Hệ số so với thú thường cùng loài. ----
   const TA_HE = { mau: 4, cong: 1.5, thu: 1.3, toc: 1.1, to: 1.25 };
   const TA_TI_LE = 0.4;            // mỗi đàn 40% có 1 con tinh anh mỗi đêm
-  const TA_VUNG = { 'dong-co': '#3fe6b4' };   // vùng đang mở tinh anh -> màu hào quang (bước 6 thêm 5 vùng còn lại)
+  const TA_VUNG = { 'dong-co': '#3fe6b4', 'rung-ram': '#6fe03a', 'dam-lay': '#b86bff', 'sa-mac': '#ffa526', 'nui-tuyet': '#8fe4ff', 'nui-lua': '#ff4a32' };   // màu hào quang theo vùng: xanh ngọc, lục, tím, vàng cam, xanh băng, đỏ
   const TA_TAN_S = 5, TA_CHO_S = 15;          // bình minh: tan thành khói trong 5 s; đang đánh dở thì chờ thêm tối đa 15 s
   const LOAI_TA = {};
   function loaiTA(id) {            // bản "thủ lĩnh" của loài: cùng ảnh, to 1,25x, hung dữ, tên vàng
@@ -1902,7 +1902,7 @@
     h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
-  function khoiTa(b, g) { if (g.puff) { const c = b.L.cao; g.puff(b.x, b.y, c * 0.6, 0.7, 0, -16); g.puff(b.x - c * 0.25, b.y, c * 0.4, 0.6, -26, -10); g.puff(b.x + c * 0.25, b.y, c * 0.4, 0.6, 26, -10); } }
+  function khoiTa(b, g) { if (g.puff && Math.hypot(b.x - g.pl.x, b.y - g.pl.y) < 1600) { const c = b.L.cao; g.puff(b.x, b.y, c * 0.6, 0.7, 0, -16); g.puff(b.x - c * 0.25, b.y, c * 0.4, 0.6, -26, -10); g.puff(b.x + c * 0.25, b.y, c * 0.4, 0.6, 26, -10); } }
   function goTa(i) {               // gỡ hẳn khỏi game (chết xong hoặc tan xong)
     const b = TA[i]; TA.splice(i, 1);
     const k = beasts.indexOf(b); if (k >= 0) beasts.splice(k, 1);

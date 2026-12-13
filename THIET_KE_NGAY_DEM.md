@@ -89,7 +89,7 @@
 | 3b | Thú NGỦ ở ĐÊM SÂU (5 phút giữa đêm; mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | ĐÃ ĐẨY 14/12/2026, chờ duyệt. `thu.js`: khối "NGÀY ĐÊM BƯỚC 3b" (`capNhatNgu`, `danhThuc`, `veZzz`); `GAME.anToan()` (quảng trường / trại lửa). Boss không ngủ. Chạy thử Playwright (Đồng Cỏ): ngủ dần, đánh thức đàn, ngủ lại, thức lúc đêm muộn, không lỗi. CHƯA test: máy thật, trại lửa / quảng trường cắt đuổi, thú bay ngủ, độ rõ của dáng ngủ |
 | 4 | Thú tinh anh LÀM THỬ ở Đồng Cỏ (spawn, chỉ số, quầng sáng, tan lúc bình minh) | ĐÃ ĐẨY 14/12/2026, chờ duyệt. `thu.js`: khối "THÚ TINH ANH" (`TA_HE`, `TA_VUNG`, `capNhatTinhAnh`, `veHaoQuang`), `b.L` = loài của từng con; `gio().ky` = đêm thứ mấy. KN và phần thưởng còn như thú thường (bước 6), chưa có kỹ năng riêng (bước 5) |
 | 5 | Kỹ năng tinh anh + hú gọi đàn + lối thoát vòng sáng | chưa |
-| 6 | Mở ra 5 vùng còn lại + phần thưởng (KN x8, Tinh Hoa, Trứng Tinh Anh) | chưa |
+| 6 | Mở ra 5 vùng còn lại + phần thưởng (KN x8, Tinh Hoa, Trứng Tinh Anh) | Phần MỞ VÙNG đã đẩy 14/12/2026, chờ duyệt (Playwright: đủ 33 loài sinh + ra đòn được, bình minh tan hết). PHẦN THƯỞNG chưa làm: người dùng dặn làm sau (cùng rớt vật phẩm) |
 | 7 | Rớt trang bị ngẫu nhiên (bảng bậc theo vùng, icon ảnh thật, vào balo) | chưa |
 | 8 | Huyết Thực: bộ đếm vòng thời tiết + trời đỏ + mưa máu + thể lực x2 | chưa |
 | 9 | Huyết Thực: thú hung hãn + chỉ số x2 + mắt đỏ + vệt sáng đỏ + tinh anh tăng | chưa |
