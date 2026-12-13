@@ -2099,10 +2099,10 @@
   }
   let zAnh = null;                  // chữ 'z' vẽ sẵn 1 lần (như tên, khỏi strokeText mỗi khung)
   function veZzz(b, ctx, L) {      // 3 chữ z nhỏ bay lên chéo từ trên tên, to dần rồi mờ
-    if (!zAnh) { zAnh = document.createElement('canvas'); zAnh.width = zAnh.height = 40; const c2 = zAnh.getContext('2d'); c2.font = 'bold 30px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.lineJoin = 'round'; c2.lineWidth = 6; c2.strokeStyle = 'rgba(20,16,50,0.85)'; c2.fillStyle = '#d9e2ff'; c2.strokeText('z', 20, 20); c2.fillText('z', 20, 20); }
+    if (!zAnh) { zAnh = document.createElement('canvas'); zAnh.width = zAnh.height = 40; const c2 = zAnh.getContext('2d'); c2.font = 'bold 30px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.lineJoin = 'round'; c2.lineWidth = 6; c2.strokeStyle = 'rgba(20,16,50,0.85)'; c2.fillStyle = '#ffffff'; c2.strokeText('z', 20, 20); c2.fillText('z', 20, 20); }
     const c = cuTen(b, L), z = (G().cam && G().cam.zoom) || 1, ga = ctx.globalAlpha;
     for (let i = 0; i < 3; i++) {
-      const p = (tNow * 0.4 + i / 3 + b.nd) % 1, s = (10 + 9 * p) * 1.3 / z;
+      const p = (tNow * 0.4 + i / 3 + b.nd) % 1, s = (18 + 12 * p) / z;
       ctx.globalAlpha = ga * b.al * b.nguA * Math.min(1, p * 4) * (1 - p * p);
       ctx.drawImage(zAnh, b.x + (6 + 20 * p) / z - s / 2, c.y - c.fs - (4 + 28 * p) / z - s / 2, s, s);
     }
