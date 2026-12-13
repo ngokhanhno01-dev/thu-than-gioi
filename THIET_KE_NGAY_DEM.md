@@ -84,7 +84,7 @@
 | Bước | Việc | Trạng thái |
 |---|---|---|
 | 1 | Đồng hồ ngày đêm + lớp tối chung + nút tạm "Đổi giờ" + khung bản đồ mới (mục 8) | ĐÃ ĐẨY 14/12/2026, chờ duyệt trong game. Đã chạy thử Playwright 780x360: không lỗi, ngày/đêm hiện đúng. CHƯA test: máy thật, hiệu năng, độ dễ đọc vòng giờ ở màn nhỏ |
-| 2 | Ánh sáng: đuốc, chậu lửa, lửa trại, bục, vòng sáng người chơi | chưa |
+| 2 | Ánh sáng: đuốc, chậu lửa, lửa trại, bục, vòng sáng người chơi | ĐÃ ĐẨY 14/12/2026, chờ duyệt. `veToi` đục sáng (destination-out) quanh mọi lửa trong `fxObjs` (đuốc, chậu lửa quảng trường + bục, lửa trại, lò, bếp), vòng ma pháp tế đàn, chậu lửa tế đàn núi lửa, và vòng nhỏ quanh người; lửa nhấp nháy; kèm vầng cam cộng nhẹ. Chạy thử Playwright: không lỗi, đêm sâu ngoài quảng trường tối + vòng sáng quanh người. CHƯA test: máy thật, hiệu năng khi nhiều lửa, trại lửa ở vùng khác, đèn NPC khác |
 | 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc | chưa |
 | 3b | Thú NGỦ ở ĐÊM SÂU (5 phút giữa đêm; mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | chưa |
 | 4 | Thú tinh anh LÀM THỬ ở Đồng Cỏ (spawn, chỉ số, quầng sáng, tan lúc bình minh) | chưa |

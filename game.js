@@ -2461,7 +2461,39 @@
     if (toiCv.width !== cw || toiCv.height !== ch) { toiCv.width = cw; toiCv.height = ch; }
     toiCtx.setTransform(1, 0, 0, 1, 0, 0); toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1; toiCtx.clearRect(0, 0, cw, ch);
     toiCtx.fillStyle = 'rgb(' + A[1].map((v, m) => Math.round(v + (B[1][m] - v) * e)).join(',') + ')'; toiCtx.fillRect(0, 0, cw, ch);
-    ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H); ctx.restore();
+    // ĐỤC SÁNG (bước 2): mỗi nguồn sáng xoá một vầng tròn khỏi lớp tối (destination-out), kèm vầng cam cộng nhẹ lên cảnh
+    if (!luaSpr) taoLuaSpr();
+    if (luaN !== fxObjs.length) { luaN = fxObjs.length; luaDs = taoDsSang(); }
+    const zm = cam.zoom, lf = cam.x - W / 2 / zm, tp = cam.y - H / 2 / zm, t = fxT, sg = Math.min(1, a / TOI_MAX), dsl = [];
+    const them = (x, y, r, ry, i, ph) => {                                           // x, y, r = toạ độ thế giới; ry = tỉ lệ cao / rộng
+      const sx = (x - lf) * zm, sy = (y - tp) * zm, sr = r * zm; if (sx < -sr || sx > W + sr || sy < -sr * ry || sy > H + sr * ry) return;
+      dsl.push([sx, sy, sr, ry, i * (0.9 + 0.1 * Math.sin(t * 9 + ph * 17) * Math.sin(t * 5.3 + ph * 7))]);
+    };
+    for (const l of luaDs) them(l[0], l[1], l[2], l[3], l[4], l[5]);
+    them(pl.x, pl.y - 30, 150, 0.8, 0.8, 0);                                          // vòng sáng nhỏ quanh người chơi
+    toiCtx.globalCompositeOperation = 'destination-out';
+    for (const d of dsl) { toiCtx.globalAlpha = Math.min(1, d[4]); toiCtx.drawImage(luaSpr, (d[0] - d[2]) * q, (d[1] - d[2] * d[3]) * q, d[2] * 2 * q, d[2] * 2 * d[3] * q); }
+    toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H);
+    if (glowSpr) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 * sg; for (const d of dsl) if (d[4] > 0.5 && d[2] < 700 * zm) ctx.drawImage(glowSpr, d[0] - d[2] * 0.8, d[1] - d[2] * 0.65 * d[3], d[2] * 1.6, d[2] * 1.3 * d[3]); }   // vầng cam ấm
+    ctx.restore();
+  }
+  let luaSpr = null, luaN = -1, luaDs = [];
+  function taoLuaSpr() {                                                              // vầng sáng: trắng đặc ở giữa, mờ dần ra rìa (dùng để đục lớp tối)
+    luaSpr = document.createElement('canvas'); luaSpr.width = luaSpr.height = 128;
+    const g = luaSpr.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.65, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  function taoDsSang() {                                                              // gom nguồn sáng tĩnh từ vật hiệu ứng: [x, y, bán kính, tỉ lệ cao, độ mạnh, pha]
+    const ds = [];
+    for (const o of fxObjs) {
+      const f = o.fx; if (!f) continue;
+      if (f.k === 'fire') ds.push([f.x, f.y, 300 * f.s + 70, 0.8, 0.95, f.ph || 0]);               // đuốc, chậu lửa, lửa trại, lò, bếp
+      else if (f.k === 'lglow' && f.fire) ds.push([f.x, f.y, f.r * 3.2, 0.8, 0.8, f.ph || 0]);     // chậu lửa tế đàn núi lửa
+      else if (f.k === 'circ' || f.k === 'lcirc' || f.k === 'icirc') ds.push([f.x, f.y, Math.max(f.rx, f.ry) * 1.9, 0.75, 0.7, f.ph || 0]);   // vòng ma pháp tế đàn
+    }
+    return ds;
   }
   // ---- BẢN ĐỒ NHỎ (12/12/2026): ảnh 1 px / ô dựng 1 lần từ mảng nền `map`, hiện vùng bán kính MINI_R ô quanh người trong khung tròn góc phải trên. Nhãn dưới: tên vùng + toạ độ ô so với tâm map. ----
   // KHUNG BẢN ĐỒ MỚI (14/12/2026, ngày đêm bước 1): ảnh khung-ban-do-ngay-dem.png (640x323) thay khung cũ. Lỗ tròn lớn = bản đồ + vòng giờ (viền đen nhỏ đổi màu theo pha, xoay quanh), lỗ tròn nhỏ = icon Mặt Trời / Mặt Trăng, khung dài bên trái = tên vùng + toạ độ. Số đo từ ảnh gốc.
