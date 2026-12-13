@@ -23,7 +23,15 @@
 | Mọi vùng ngoài | Thể lực mất nhanh hơn x1,25 (cộng dồn với thời tiết như hiện tại). Vòng sáng trại lửa hồi thể lực như cũ + **thú tinh anh không vào vòng sáng** (xem mục 4). |
 | Sa Mạc | Đêm lạnh: dùng lại debuff Lạnh có sẵn (`db.lanh`), đứng lửa trại thì sạch. |
 | Núi Lửa | Không đổi thể lực (nóng quanh năm), chỉ tăng tinh anh. |
-- Thú thường ban đêm: nhóm hiền (Cừu, Nai…) **ngủ** (đứng im, tầm phát hiện giảm một nửa); nhóm hung giữ nguyên. Không đổi chỉ số thú thường.
+- **BAN ĐÊM THÚ NGỦ (CHỐT 14/12/2026, thay bản cũ chỉ cho thú hiền ngủ):** MỌI thú thường (hiền lẫn hung) và cả thú tinh anh **ngủ**, KHÔNG phát hiện, KHÔNG rượt người chơi; chỉ thức khi **bị đánh**.
+  - "Bị đánh" gồm đòn thường, kỹ năng, đạn / vùng nổ trúng, và đòn của thú cưng người chơi.
+  - Con bị đánh thức dậy, **cả đàn trong bán kính 12 ô thức theo** (tinh anh còn hú gọi như mục 4) rồi đánh trả bình thường. Thú ở đàn khác vẫn ngủ.
+  - Thú thức mà mất người chơi (xa > 25 ô hoặc người chạy vào vòng sáng trại lửa / quảng trường) thì về tâm đàn, **10 giây sau ngủ lại** nếu còn đêm.
+  - Hoàng hôn: thú ngủ dần (khoảng 20 giây sau khi hoàng hôn bắt đầu thì mới ngủ hẳn, con đang đánh nhau thì thức tới khi hết giao tranh). Bình minh: thức dậy, hành vi như ban ngày.
+  - Hình: nằm / cúi đầu (khung đứng yên của loài), thở chậm, biểu tượng "Zzz" nhỏ bay lên; tinh anh ngủ vẫn có quầng sáng nên người chơi **chủ động tìm săn** được.
+  - Đánh lén: đòn ĐẦU TIÊN lên thú đang ngủ gây thêm **+30% sát thương** (đề xuất, chỉnh khi duyệt).
+  - Ngoại lệ: **boss tế đàn không ngủ** (vẫn xuất hiện khi người vào khu tế đàn, ban đêm +15% công). **Huyết Thực huỷ ngủ**: thú dậy hết và hung hãn như mục 7b, kể cả ban đêm.
+- Cân bằng: vì đêm thú không rượt, "đêm" là lúc an toàn đi lại nhưng thể lực mất nhanh hơn (x1,25) và tinh anh là mục tiêu săn có chủ đích (rủi ro: kéo cả đàn).
 - Boss tế đàn: ban đêm +15% công, rớt thêm 1 ô vật phẩm (tuỳ chọn, mục 7).
 
 ## 4. Thú Tinh Anh
@@ -45,7 +53,7 @@
 
 **Nhận biết:** quầng sáng dưới chân + hào quang màu theo vùng (Đồng Cỏ xanh ngọc, Rừng Rậm lục, Đầm Lầy tím, Sa Mạc vàng cam, Núi Tuyết xanh băng, Núi Lửa đỏ), tên vàng "Tinh Anh · <tên loài>", hiện trên mini-map bằng chấm sáng nhấp nháy.
 
-**Lối thoát (để không bực):** tinh anh **không đuổi vào vòng sáng trại lửa và quảng trường**; ra khỏi vùng đàn quá 25 ô thì bỏ cuộc và về tâm đàn (hồi đầy máu).
+**Lối thoát (để không bực):** tinh anh (khi đã bị đánh thức) **không đuổi vào vòng sáng trại lửa và quảng trường**; ra khỏi vùng đàn quá 25 ô thì bỏ cuộc, về tâm đàn (hồi đầy máu) rồi ngủ lại như mục 3. Tinh anh ban đêm đang NGỦ, chỉ thức khi bị đánh.
 
 **Phần thưởng (bản 2, 14/12/2026 — người dùng yêu cầu thêm KN + trang bị):**
 - **KN x8** so với thú thường cùng loài (bản 1 là x5).
@@ -76,7 +84,8 @@
 |---|---|---|
 | 1 | Đồng hồ ngày đêm + lớp tối chung + nút tạm "Đổi giờ" | chưa |
 | 2 | Ánh sáng: đuốc, chậu lửa, lửa trại, bục, vòng sáng người chơi | chưa |
-| 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc + thú hiền ngủ | chưa |
+| 3 | Màu theo vùng + thể lực đêm x1,25 + Lạnh ở Sa Mạc | chưa |
+| 3b | Thú NGỦ ban đêm (mọi thú, chỉ thức khi bị đánh, thức cả đàn, ngủ lại, Zzz, đánh lén +30%) | chưa |
 | 4 | Thú tinh anh LÀM THỬ ở Đồng Cỏ (spawn, chỉ số, quầng sáng, tan lúc bình minh) | chưa |
 | 5 | Kỹ năng tinh anh + hú gọi đàn + lối thoát vòng sáng | chưa |
 | 6 | Mở ra 5 vùng còn lại + phần thưởng (KN x8, Tinh Hoa, Trứng Tinh Anh) | chưa |
@@ -111,11 +120,7 @@
 
 **Kết thúc:** báo "Trăng máu tàn", màu trời trở lại trong 5 giây, thú về chỉ số cũ (con đang đánh dở thêm tối đa 15 giây rồi mới đổi), `tt.vong` về 0.
 
-## 7. Đã chốt và còn chờ
-ĐÃ CHỐT (14/12/2026): Huyết Thực = 20 lần thời tiết (4 vòng) | boss cũng x2 | Núi Lửa rớt bậc 11 | trang bị 10% | cấp theo loài thú.
-CÒN CHỜ (mặc định như trên, nói nếu muốn đổi):
-1. 24 phút / ngày (đêm 9 phút) có hợp không?
-2. "Thú tinh anh" = bản thủ lĩnh chỉ ban đêm như mục 4, đúng không?
-3. Trứng Tinh Anh cho thú cưng phẩm cao +10% có ổn không?
-4. Boss ban đêm +15% công: làm hay bỏ?
-5. Trang bị rớt lúc Huyết Thực tăng lên 20% (gấp đôi) là mình tự đặt: ổn không?
+## 7. Đã chốt
+TOÀN BỘ ĐÃ CHỐT (14/12/2026): Huyết Thực 20 lần thời tiết (4 vòng) | boss cũng x2 trong Huyết Thực | Núi Lửa rớt bậc 11 | trang bị 10% (20% lúc Huyết Thực) | cấp trang bị theo cấp loài thú | ngày 24 phút (đêm 9 phút) | tinh anh là bản thủ lĩnh chỉ ban đêm | Trứng Tinh Anh +10% | boss ban đêm +15% công | **ban đêm mọi thú ngủ, chỉ thức khi bị đánh**.
+Đề xuất mình tự đặt, chỉnh khi test: đòn đầu lên thú ngủ +30%; thức cả đàn bán kính 12 ô; ngủ lại sau 10 giây.
+Bước tiếp theo: bước 1 (đồng hồ ngày đêm + lớp tối + nút tạm "Đổi giờ"), chờ người dùng ra lệnh làm.
