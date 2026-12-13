@@ -126,7 +126,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 - Code: `game.js` (`ntVk`, `pl.vkNt` cập nhật trong `vkCapNhatChiSo`; `riuChay`, `phaGiapNt`; Búa `choang` + `choangXs`; Cung `cham` + `chamXs`, `pl.nhanhT / nhanhK` nhân tốc chạy; Boomerang lượt về), `thu.js` (`trungDon` nhánh đòn thường: Kiếm / Đao / Thương; `nguoiGayVung` xác suất choáng / làm chậm, đếm `k.procN`).
 - Thay đổi kèm theo: Liên Hoàn (Boomerang) bán kính nảy 150 -> 300 px (khoảng cách thú gần nhau trung bình ~430 px nên 150 px gần như không bao giờ nảy). Phá Giáp (Nỏ) và Đà Xoay (Boomerang) bỏ khỏi kỹ năng (Tên Nổ, Nỏ Thần, Song Nguyệt) cho đúng luật "nội tại không liên quan kỹ năng".
-- Chưa làm: hiện chữ / icon báo nội tại kích hoạt, boss kháng choáng + làm chậm (người dùng: làm vũ khí xong rồi tính boss), nội tại khiên áp vào code (bảng `VK_KHIEN` giữ nguyên, chờ áp).
+- Chữ báo nội tại + nội tại khiên: ĐÃ LÀM (mục cuối file). Chưa làm: icon báo nội tại, boss kháng choáng + làm chậm (người dùng: làm vũ khí xong rồi tính boss).
 
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
@@ -255,3 +255,9 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Việc kế: người dùng vẽ icon; sau đó code nút vào 8 ô (`UI_DUOI`, `veThanhDuoi` trong `game.js`), chạm ô mở bảng tương ứng (bảng nội dung làm dần, chưa có thì hiện khung rỗng / "Sắp có").
 - (13/12/2026) Bước 2 XONG: icon đã gắn vào 8 ô, CHỈ HIỂN THỊ, CHƯA bấm được. Người dùng gửi 1 ảnh 4x2, đã tách nền hồng + cắt thành `assets/ui/menu-<tên>.png` (128x128, nền trong suốt): nhan-vat, balo, trang-bi, thu-cung, thu-cuoi, hop-thu, cai-dat, tai-khoan. Code: `game.js` `UI_DUOI.o` (toạ độ 8 ô, đo từ vùng tối của thanh-duoi.png), `UI_DUOI.oIcon` = 74 (cỡ icon), `MENU_DS`, `veOMenu` (gọi trong HUD thanh dưới). Ảnh nạp qua danh sách `UI`.
 - Việc kế: làm chạm ô để mở bảng (chặn chạm xuyên xuống game), làm nội dung từng bảng.
+
+## Nội tại KHIÊN + chữ nổi (13/12/2026, chờ người dùng duyệt trong game; test Playwright: khiên bậc 1 / 5 / 9 / 10 / 11 + 8 nội tại vũ khí, 0 lỗi)
+- Khiên áp đúng bảng `VK_KHIEN` (`neo.js`): giảm 10% -> 100% đòn bị đỡ; bậc 9 Thủ +30% trong 3 s; bậc 10 phản 30% sát thương gốc; bậc 11 choáng 2 s. Hiệu ứng kèm KHÔNG cộng dồn qua bậc (bậc 11 chỉ choáng). Hồi 5 s giữ nguyên.
+- Phản đòn trừ thẳng máu (không qua Thủ của thú), trừ ở khung sau. Choáng dùng `tre`: thú đánh nốt đòn đang ra rồi mới đứng khựng. Boss chưa kháng choáng.
+- Code: `game.js` `khDo`, `chuNoi` / `veChuNoi`; `thu.js` `danhTrung(g, dm, ai)`, `phanDon`, `choangThu`, `baoNt` (mỗi loại chữ tối đa 1 lần / 1,2 s mỗi con). Tên kỹ năng nổi trên đầu người khi tung (`skCast`).
+- NÚT TẠM "Khiên" cạnh "Đổi vũ khí" (tắt -> bậc 1..11): XÓA cùng nút đổi vũ khí khi có cách nhận đồ thật.

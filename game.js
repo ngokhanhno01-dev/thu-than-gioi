@@ -1921,11 +1921,11 @@
   }
   // ---- HÀNG ICON BUFF (trên thanh Máu) / DEBUFF (trên thanh KN): icon nhỏ BUFF_S px; ngoài khu giữ thì có vòng tối quét + số giây còn lại ----
   const BUFF_S = 20;
-  function buffDs() { const a = []; if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); return a; }
+  function buffDs() { const a = []; if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); return a; }
   function debuffDs() { return []; }                          // chưa có debuff nào
   function veHangBuff(ds, x, yDay) {
     for (let i = 0; i < ds.length; i++) {
-      const d = ds[i], bx = x + i * (BUFF_S + 3), by = yDay - BUFF_S, im = UI[d.icon];
+      const d = ds[i], bx = x + i * (BUFF_S + 3), by = yDay - BUFF_S, im = d.img || UI[d.icon];
       ctx.save();
       ctx.fillStyle = 'rgba(20,12,8,0.78)'; ctx.fillRect(bx, by, BUFF_S, BUFF_S);
       if (im) ctx.drawImage(im, bx + 1, by + 1, BUFF_S - 2, BUFF_S - 2);
@@ -2026,13 +2026,24 @@
   // NÚT THỬ TẠM (13/12/2026): đổi vũ khí để test thông thạo / mở khóa. Xóa khi có cách nhận vũ khí thật.
   const THU_VK = [null, 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang'], NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
   function doiVkThu() { if (!rig || pl.act) return; rig.setVuKhi(THU_VK[(THU_VK.indexOf(vkLoai()) + 1) % THU_VK.length], 1); }
+  // NÚT TẠM đổi bậc khiên (tắt -> 1..11): XÓA cùng nút "Đổi vũ khí" khi có cách nhận đồ thật.
+  const bacKhienThu = () => rig && rig.kh ? rig.kh.bac : 0;
+  const nutKhien = () => ({ x: NUT_THU.x + NUT_THU.w + 6, y: NUT_THU.y, w: NUT_THU.w, h: NUT_THU.h });
+  function doiKhienThu() { if (!rig || pl.act || (rig.hai && rig.hai())) return; rig.setKhien((bacKhienThu() + 1) % 12); }
+  function veNutKhien() {
+    const n = nutKhien(); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
+    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(rig && rig.hai && rig.hai() ? 'Khiên: 2 tay' : bacKhienThu() ? 'Khiên bậc ' + bacKhienThu() : 'Khiên: tắt', n.x + n.w / 2, n.y + n.h / 2);
+  }
   function veNutThu() {
+    veNutKhien();
     const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
     ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Đổi vũ khí', n.x + n.w / 2, n.y + n.h / 2);
   }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { doiVkThu(); return true; }
+    const nk = nutKhien(); if (p.x >= nk.x && p.x <= nk.x + nk.w && p.y >= nk.y && p.y <= nk.y + nk.h) { doiKhienThu(); return true; }
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
@@ -3395,7 +3406,7 @@
 
   // ===== KHIÊN: ĐỠ MỌI HƯỚNG + ICON + VỠ (12/12/2026, BƯỚC 2 mục d; chưa test trình duyệt) =====
   // Giơ khiên (act 'guard', có khiên, hết hồi): hiện icon trên đầu. Đòn thú trúng người (g.hurt) lúc đó = ĐỠ: không bị thương, icon vỡ văng ra, hồi KH_HOI s không giơ lại được.
-  // Mức giảm sát thương + hiệu ứng theo bậc: `VK_KHIEN` (assets/vu-khi/neo.js), CHƯA áp vì chưa có máu người chơi: hiện chặn trọn đòn.
+  // Mức giảm sát thương + hiệu ứng theo bậc: `VK_KHIEN` (assets/vu-khi/neo.js), áp ở `khDo`.
   const KH_HOI = (window.VK_KHIEN && window.VK_KHIEN.hoi) || 5, KH_S = 44, KH_DY = -82;   // KH_S: cỡ icon (px thế giới); KH_DY: tâm icon cao hơn chân
   const khIcon = new Image(); khIcon.src = ASSET + 'vu-khi/icon-do-khien.png';
   const khManh = [], kh = { fx: 0, fy: 0, fT: 9 };                                    // mảnh vỡ (mảng cố định, tạo 1 lần) + vị trí / giờ của vòng sáng
@@ -3422,6 +3433,34 @@
     }
     pl.khCd = KH_HOI; pl.act = null; pl.at = 0;
     if (rig && rig.kh) SK.phun(rig.kh.bac, kh.fx, kh.fy, 24, 14);
+  }
+  // NỘI TẠI KHIÊN theo bậc (VK_KHIEN, neo.js): giảm % đòn bị đỡ; bậc 9 tăng thủ, bậc 10 phản sát thương gốc, bậc 11 choáng kẻ ra đòn. Trả về sát thương còn lọt qua.
+  function khDo(dm, ai) {
+    const bac = Math.max(1, Math.min(11, rig.kh.bac || 1)), K = window.VK_KHIEN, giam = K ? K.giam[bac - 1] : 100, kem = K && K.kem[bac - 1];
+    const con = Math.round(dm * (100 - giam) / 100);
+    khVo();
+    chuNoi(pl.x, pl.y - 104, giam >= 100 ? 'Đỡ hoàn toàn' : 'Đỡ -' + giam + '%', '#bfe8ff', true);
+    if (kem && kem.thuTang) { pl.khThuT = kem.giay; pl.khThuK = kem.thuTang / 100; chuNoi(pl.x, pl.y - 124, 'Thủ +' + kem.thuTang + '%', '#8dff9f', true); }
+    if (kem && kem.phan && ai && window.THU) THU.phanDon(ai, dm * kem.phan / 100);
+    if (kem && kem.choang && ai && window.THU) THU.choangThu(ai, kem.choang);
+    if (con > 0) matMau(con);
+    return con;
+  }
+  // CHỮ NỔI báo nội tại / kỹ năng. theo = true: bám theo người chơi.
+  const CHU_S = 1.1, chuDs = [];
+  function chuNoi(x, y, txt, mau, theo) {
+    if (chuDs.length >= 24) chuDs.shift();
+    chuDs.push({ x: theo ? x - pl.x : x, y: theo ? y - pl.y : y, txt, mau, theo: !!theo, t: 0 });
+  }
+  function capNhatChu(dt) { for (let i = chuDs.length - 1; i >= 0; i--) if ((chuDs[i].t += dt) >= CHU_S) chuDs.splice(i, 1); }
+  function veChuNoi() {
+    if (!chuDs.length) return;
+    ctx.save(); ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,10,4,0.9)';
+    for (const q of chuDs) {
+      const x = q.theo ? pl.x + q.x : q.x, y = (q.theo ? pl.y + q.y : q.y) - 20 * q.t / CHU_S;
+      ctx.globalAlpha = Math.min(1, (CHU_S - q.t) * 3); ctx.strokeText(q.txt, x, y); ctx.fillStyle = q.mau; ctx.fillText(q.txt, x, y);
+    }
+    ctx.restore();
   }
   function khUpdate(dt) {
     if (kh.fT < 1) kh.fT += dt;
@@ -3729,7 +3768,7 @@
       if (k === -1 || k === 0) {                                                      // lượt về
         const ntB = k === -1 ? ntVk('boomerang') : null, dmV = k === -1 ? Math.round(BM_DAME * (1 + (ntB ? ntB.them : 0))) : KM_DEF[0].dame;   // Đà Xoay: chỉ đòn thường
         const nv = gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: k === 0 ? KM_DEF[0].r : BM_R }, dmV, q.daTrung, vkCrit('boomerang'), KS_CRIT_X);
-        if (nv > 0 && ntB && window.THU) { const t2 = THU.timThu(q.x, q.y, ntB.tam, q.daTrung); if (t2) { q.daTrung.add(t2); THU.danhMot(t2, Math.round(dmV * ntB.doi), q.x, q.y, vkCrit('boomerang'), KS_CRIT_X); skFx.push({ w: 'boom', i: 2, t: 0, x: t2.x, y: t2.y }); } }   // dội sang 1 con gần
+        if (nv > 0 && ntB && window.THU) { if (!q.daBao) { q.daBao = true; chuNoi(q.x, q.y - 74, 'Đà Xoay', '#9ff0d0'); } const t2 = THU.timThu(q.x, q.y, ntB.tam, q.daTrung); if (t2) { q.daTrung.add(t2); THU.danhMot(t2, Math.round(dmV * ntB.doi), q.x, q.y, vkCrit('boomerang'), KS_CRIT_X); skFx.push({ w: 'boom', i: 2, t: 0, x: t2.x, y: t2.y }); } }   // dội sang 1 con gần
       }
       if (p >= 1) q.xong = true;
       return;
@@ -4008,7 +4047,7 @@
     pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, tu: !!tu, daTrung: new Set() };
     pl.act = 'atk1'; pl.at = 0; pl.buf = null; pl.ax = ax; pl.ay = ay; pl.lunge = false;
     if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay);
-    sk.cd[i] = SKDf()[i].hoi; return true;
+    sk.cd[i] = SKDf()[i].hoi; chuNoi(pl.x, pl.y - 112, SKDf()[i].ten, '#ffe9a8', true); return true;
   }
   function skTick(dt, inp) {                                                        // mỗi khung của kỹ năng đang tung (act 'atk1' mượn dáng đánh)
     const S = pl.sk, D = KS_DEF[S.i]; S.t += dt; skNhamLai(S);
@@ -4383,7 +4422,7 @@
     if (sk.w !== vkLoai()) { sk.w = vkLoai(); sk.cd.fill(0); ka.i = -1; }               // đổi loại vũ khí: hồi chiêu kỹ năng làm lại từ đầu (đổi bậc thì giữ)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt; pl.invuln = false;
-    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); khUpdate(dt); tkUpdate(dt); skUpdate(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
+    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); pl.khThuT = pl.act === 'death' ? 0 : Math.max(0, (pl.khThuT || 0) - dt); khUpdate(dt); capNhatChu(dt); tkUpdate(dt); skUpdate(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
     if (a === 'roll') {
@@ -4980,7 +5019,7 @@
     ctx.setTransform(s, 0, 0, s, -left * s, -top * s);
     const right = left + W / cam.zoom, bottom = top + H / cam.zoom;
     drawPrints();
-    const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }, { z: pl.y - 0.9, f: veKnVong }, { z: 1e9 - 3, f: veKnChu }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
+    const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }, { z: pl.y - 0.9, f: veKnVong }, { z: 1e9 - 3, f: veKnChu }, { z: 1e9 - 2.9, f: veChuNoi }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
     for (const e of fauna) dyn.push({ z: e.k === 'fly' || (e.k === 'bird' && e.st === 'fly') ? 1e9 - 1 : e.y, f: () => drawFauna(e) });   // sinh vật đồng cỏ: chạy trên đất xếp theo y, đang bay thì trên mọi vật
@@ -5062,7 +5101,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, hurt: dm => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) { khVo(); return false; } hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return true; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;

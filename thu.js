@@ -143,7 +143,7 @@
     return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
   }
   function satThuongNguoi(b, tl) {      // sát thương người chơi thực nhận = Công^2 / (Công + Thủ người chơi) x tỉ lệ đòn, +-10%
-    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu) * tl * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
+    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu * (G().pl.khThuT > 0 ? 1 + G().pl.khThuK : 1)) * tl * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;
@@ -773,7 +773,7 @@
     chet0(b, g);
   }
   function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
-    b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
+    b.phanCho = 0; b.st = 'chet'; b.q = 0; b.z.on = false; b.gian = false; b.boCuoc = false; b.dau = 0; b.kbT = 0; b.tl = -1;
     b.zH = 0; b.sx = b.sy = 1; b.hpT = 0; b.fl = NHAY_TRANG_S; b.xaT = 0; xoaCay(b);
     if (g.puff) { const L = LOAI[b.id], r = L.cao * 0.3; g.puff(b.x, b.y, L.cao * 0.5, 0.5, 0, -10); g.puff(b.x - r, b.y, L.cao * 0.4, 0.45, -28, -6); g.puff(b.x + r, b.y, L.cao * 0.4, 0.45, 28, -6); }
   }
@@ -826,17 +826,35 @@
     ctx.restore();
   }
 
+  // ---- CHỮ BÁO NỘI TẠI trên đầu thú (mỗi loại chữ tối đa 1 lần / 1,2 s mỗi con) + PHẢN ĐÒN, CHOÁNG của khiên ----
+  function baoNt(b, ten, mau) {
+    const g = G(); if (!g.chuNoi) return;
+    const m = b.ntBao || (b.ntBao = {}); if (tNow - (m[ten] ?? -9) < 1.2) return;
+    m[ten] = tNow; g.chuNoi(b.x, b.y - LOAI[b.id].cao - 64, ten, mau);
+  }
+  function phanDon(b, dm) { if (songDuoc(b) && !b.boCuoc) b.phanCho = (b.phanCho || 0) + Math.max(1, Math.round(dm)); }   // trừ máu ở khung sau (đang giữa đòn của chính nó, chết ngay sẽ bị đòn ghi đè trạng thái)
+  function choangThu(b, giay) { if (!songDuoc(b) || b.boCuoc) return; b.tre = Math.max(b.tre || 0, giay); baoNt(b, 'Choáng!', '#ffe066'); }
+  function apPhan(b, L, g) {                  // trả true nếu thú chết
+    const dm = b.phanCho; b.phanCho = 0;
+    if (b.boCuoc) return false;
+    b.hp = Math.max(0, b.hp - dm); b.hpT = THANH_MAU_S; bay(b.x, b.y - L.cao - 20, '-' + gon(dm), '#bfe8ff'); baoNt(b, 'Phản đòn', '#bfe8ff');
+    if (b.hp <= 0) { chet(b, g); return true; }
+    b.fl = NHAY_TRANG_S; return false;
+  }
   function trungDon(b, L, x, y, dame, crit) {
+    let nt1 = null;
     if (dame === undefined && crit === undefined) {     // đòn thường của người: chí mạng + NỘI TẠI vũ khí (assets/vu-khi/chiso.js, chỉ đòn thường)
       const P = G().pl, nt = P.vkNt, lo = nt && nt.loai;
       crit = Math.random() < (P.vkCrit || 0); dame = DON_CHUAN;
       if (crit) dame *= lo === 'kiem' ? nt.critX : 1.5;                                             // Kiếm - Sắc Bén
-      if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
-      else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) dame *= 1 + nt.them;                  // Thương - Kết Liễu
+      if (crit && lo === 'kiem') nt1 = ['Sắc Bén', '#ffd24a'];
+      if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; nt1 = ['Liên Trảm', '#ff9a4a']; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
+      else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) { dame *= 1 + nt.them; nt1 = ['Kết Liễu', '#ff7ad0']; }   // Thương - Kết Liễu
     }
     const dm = satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
+    if (nt1) baoNt(b, nt1[0], nt1[1]);
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
     b.hp = Math.max(0, b.hp - dm);
     if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); return; }
@@ -903,7 +921,7 @@
       else ok = d <= than + PL_R || Math.abs(da) <= NG;
       if (ok && !(g.chanTia && g.chanTia(x, y, b.x, b.y))) trung.push(b);   // có vật cản giữa người và thú thì không trúng
     }
-    for (const b of trung) { trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs) chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
+    for (const b of trung) { trungDon(b, LOAI[b.id], x, y); if (chay && Math.random() < chay.xs && songDuoc(b) && !b.boCuoc) { chayMau(b, chay.giay, chay.dps, chay.key, chay.xep); baoNt(b, 'Xuất Huyết', '#ff5a4a'); } }   // chay (Rìu): xác suất gây chảy máu mỗi đòn thường
     return trung.length;
   }
 
@@ -938,11 +956,12 @@
       trungDon(b, LOAI[b.id], ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
+      if (k.phaGiap && songDuoc(b)) { if (!(b.giapT > 0)) baoNt(b, 'Phá Giáp', '#c9a0ff'); }
       if (k.phaGiap) { b.giapT = k.phaGiap.giay; b.giapK = k.phaGiap.he; }              // PHÁ GIÁP (Nỏ): đòn SAU trong 3 s mạnh hơn 20%
       if (k.day && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'chet') { const dx = b.x - ox, dy = b.y - oy, d = Math.hypot(dx, dy) || 1; b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * k.day / 0.18; b.dayY = dy / d * k.day / 0.18; }   // đẩy lùi k.day px (đang ra đòn thì không bị đẩy)
       if (k.no) k.no.push({ w: 'no', i: 5, t: 0, x: b.x, y: b.y });                  // hình nổ trên từng con (đợt cuối Nỏ Thần)
-      if (k.cham && (!k.chamXs || Math.random() < k.chamXs)) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; k.procN = (k.procN || 0) + 1; }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
-      if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
+      if (k.cham && (!k.chamXs || Math.random() < k.chamXs)) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; k.procN = (k.procN || 0) + 1; if (k.chamXs && songDuoc(b)) baoNt(b, 'Ghim Chân', '#8fe0ff'); }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
+      if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) { b.tre = Math.max(b.tre || 0, k.choang); if (k.choangXs && songDuoc(b)) baoNt(b, 'Chấn Động', '#ffe066'); }                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     return trung.length;
   }
@@ -1047,11 +1066,13 @@
   function kiemTra(b, g) {             // KHOẢNH KHẮC đòn ra: chỉ lúc này mới kiểm vị trí người. Chưa trừ máu người chơi, chưa đẩy lùi
     b.z.fl = VUNG_FLASH_S;
     if (!b.z.on) return;
-    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g, satThuongNguoi(b, tiLeDon(b)));
+    if (trongVung(b.z, g.pl.x, g.pl.y)) danhTrung(g, satThuongNguoi(b, tiLeDon(b)), b);
   }
-  function danhTrung(g, dm) {          // trừ máu + nháy đỏ + số bay; lăn (bất tử) hoặc đỡ khiên thì hurt() trả false
-    if (!dm || !g.hurt || !g.hurt(dm)) return false;
-    bay(g.pl.x, g.pl.y - 70, '-' + gon(dm), '#ff6a52');
+  function danhTrung(g, dm, ai) {          // trừ máu + nháy đỏ + số bay; lăn (bất tử) thì hurt() trả false, đỡ khiên trả phần lọt qua
+    if (!dm || !g.hurt) return false;
+    const r = g.hurt(dm, ai);                                  // false = không trúng; số = sát thương còn lại sau khiên
+    if (r === false) return false;
+    if (r > 0) bay(g.pl.x, g.pl.y - 70, '-' + gon(r), '#ff6a52');
     return true;
   }
 
@@ -1097,7 +1118,7 @@
         if (b.cur.laLa && b.hat && (b.laT -= dt) <= 0) { b.laT = 0.03; phatLa(b); }   // vệt lá rải dọc đường lao
         if (!b.daTrung && b.dlen > 0) {
           const dx = g.pl.x - b.x, dy = g.pl.y - b.y, r = L.cao * THAN_LAO + PL_R;
-          if (dx * dx + dy * dy <= r * r && trongVung(b.z, g.pl.x, g.pl.y)) { b.daTrung = true; danhTrung(g, satThuongNguoi(b, tiLeDon(b))); }   // mỗi đòn trúng 1 lần
+          if (dx * dx + dy * dy <= r * r && trongVung(b.z, g.pl.x, g.pl.y)) { b.daTrung = true; danhTrung(g, satThuongNguoi(b, tiLeDon(b)), b); }   // mỗi đòn trúng 1 lần
         }
       } else if (b.dong === 'nhay') {
         if (p < NHAY_TY_LE) {
@@ -1149,7 +1170,7 @@
     for (const o of b.bb) {
       if (o.t < 0) continue;
       o.t += dt;
-      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g, satThuongNguoi(b, LOAI[b.id].kn.tiLe)); }
+      if (!o.no && o.t >= CAY_BAY) { o.no = true; const d = Math.hypot(g.pl.x - o.x1, g.pl.y - o.y1); if (d <= CAY_R + PL_R) danhTrung(g, satThuongNguoi(b, LOAI[b.id].kn.tiLe), b); }
       if (o.t >= CAY_BAY + CAY_NO) o.t = -1; else n++;
     }
     b.bbN = n;
@@ -1199,11 +1220,11 @@
   // ---- ĐẤT GÂY SÁT THƯƠNG THEO GIÂY (lửa, dung nham, độc; mọi vùng). Đứng trong thì trúng mỗi DAT_NHIP giây, nhiều vũng chồng nhau KHÔNG cộng dồn. Mỗi vũng nhớ sát thương của con tạo ra nó.
   const DAT_NHIP = 1, DATS = Array.from({ length: 96 }, () => ({ t: 0, het: 0, x: 0, y: 0, R: 0, dm: 0, on: false }));
   let datI = 0, datCho = 0, nguoiRa = null;   // nguoiRa: con đang ra đòn (để đất nó tạo ra biết gây bao nhiêu)
-  function dauDat(x, y, R, giay, cho) { const o = DATS[datI]; datI = (datI + 1) % DATS.length; o.on = true; o.x = x; o.y = y; o.R = R; o.t = -(cho || 0); o.het = giay; o.dm = nguoiRa ? satThuongNguoi(nguoiRa, DAT_HE) : 0; }
+  function dauDat(x, y, R, giay, cho) { const o = DATS[datI]; datI = (datI + 1) % DATS.length; o.on = true; o.x = x; o.y = y; o.R = R; o.t = -(cho || 0); o.het = giay; o.dm = nguoiRa ? satThuongNguoi(nguoiRa, DAT_HE) : 0; o.ai = nguoiRa; }
   function capNhatDat(dt, g) {
-    let dm = 0; datCho -= dt;
-    for (let i = 0; i < DATS.length; i++) { const o = DATS[i]; if (!o.on) continue; if ((o.t += dt) >= o.het) { o.on = false; continue; } if (o.t < 0) continue; const dx = g.pl.x - o.x, dy = (g.pl.y - o.y) / 0.72; if (dx * dx + dy * dy <= (o.R + PL_R * 0.5) * (o.R + PL_R * 0.5)) dm = Math.max(dm, o.dm); }
-    if (dm && datCho <= 0 && danhTrung(g, dm)) datCho = DAT_NHIP;
+    let dm = 0, ai = null; datCho -= dt;
+    for (let i = 0; i < DATS.length; i++) { const o = DATS[i]; if (!o.on) continue; if ((o.t += dt) >= o.het) { o.on = false; continue; } if (o.t < 0) continue; const dx = g.pl.x - o.x, dy = (g.pl.y - o.y) / 0.72; if (dx * dx + dy * dy <= (o.R + PL_R * 0.5) * (o.R + PL_R * 0.5)) if (o.dm > dm) { dm = o.dm; ai = o.ai; } }
+    if (dm && datCho <= 0 && danhTrung(g, dm, ai)) datCho = DAT_NHIP;
   }
   function rung(m, giay) { rungM = Math.max(rungT > 0 ? rungM : 0, m); rungT = Math.max(rungT, giay); }
   function capNhatFx(dt) {
@@ -1806,6 +1827,7 @@
       const L = LOAI[b.id];
       if (b.hatN > 0) capNhatHat(b, dt);
       if (b.fl > 0) b.fl -= dt; if (b.hpT > 0) b.hpT -= dt; if (b.vetT > 0) b.vetT -= dt; if (b.cayT > 0 || b.bbN > 0) capNhatCay(b, L, dt, g);
+      if (b.phanCho > 0 && b.st !== 'chet' && apPhan(b, L, g)) continue;             // phản đòn của khiên
       if (b.cmOn) capNhatChay(b, L, dt, g);                                           // chảy máu (Rìu): trừ máu theo thời gian
       if (b.st === 'an') { if (!L.boss && tNow >= b.hoiT) hoiSinh(b, L, g); continue; }       // boss: do capNhatBoss lo (ẩn chờ người lại gần)                // đã chết, đang chờ hồi sinh
       if (b.st === 'chet') {                                                             // co + mờ dần rồi biến mất
@@ -2214,7 +2236,7 @@
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDan, dan: DAN, napBoss, bosses: BOSSES,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDan, dan: DAN, napBoss, bosses: BOSSES,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {
