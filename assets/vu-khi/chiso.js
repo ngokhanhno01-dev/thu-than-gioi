@@ -22,5 +22,23 @@ window.VK_CHISO = (function () {
     return Math.round(100 * Math.pow(1.08, c - 1) * hsBac(bac) * L.hsCong);
   }
   function crit(loai, bac) { const L = LOAI[loai]; return L ? L.crit0 + 0.01 * (bacK(bac) - 1) : 0; }
-  return { LOAI, hsBac, cong, crit };
+  // NỘI TẠI (người dùng chốt 13/12/2026): chỉ áp cho ĐÒN THƯỜNG, không liên quan kỹ năng; theo BẬC (nội suy đều bậc 1 -> 11). Mỗi loại một vai riêng.
+  const lerp = (a, b, bac) => a + (b - a) * (bacK(bac) - 1) / (BAC_MAX - 1);
+  const VAI_TRO = { kiem: 'Bùng nổ chí mạng', dao: 'Liên hoàn', riu: 'Cấu rỉa', bua: 'Khống chế', thuong: 'Kết liễu', cung: 'Hỗ trợ', no: 'Xuyên phá', boomerang: 'Lan nhiều mục tiêu' };
+  function noiTai(loai, bac) {
+    const o = { loai };
+    switch (loai) {
+      case 'kiem': o.critX = lerp(1.9, 2.4, bac); break;                                            // Sắc bén: nhân sát thương chí mạng
+      case 'dao': o.them = lerp(0.30, 0.90, bac); break;                                            // Liên Trảm: nhát thứ 3 liên tiếp cùng 1 con gây thêm
+      case 'riu': o.xs = lerp(0.25, 0.40, bac); o.dps = lerp(1.3, 2.5, bac); o.giay = 3; break;     // Xuất huyết: xác suất, dps = hệ số dame/s (10 = 100% công), cộng dồn tối đa 4 tầng
+      case 'bua': o.xs = lerp(0.12, 0.30, bac); o.giay = lerp(0.6, 1.4, bac); break;                // Chấn Động: xác suất choáng + thời gian
+      case 'thuong': o.them = lerp(0.25, 0.75, bac); o.nguong = 0.4; break;                         // Kết Liễu: mục tiêu dưới 40% máu nhận thêm
+      case 'cung': o.xs = lerp(0.25, 0.45, bac); o.cham = lerp(0.20, 0.40, bac); o.giay = 2; o.chay = lerp(0.15, 0.35, bac); break;   // Ghim Chân: làm chậm địch (cham = % giảm tốc) + người chạy nhanh `chay` trong `giay` s
+      case 'no': o.them = lerp(0.10, 0.30, bac); o.giay = 3; break;                                 // Phá Giáp: mục tiêu nhận thêm trong 3 s
+      case 'boomerang': o.them = lerp(0.15, 0.40, bac); o.doi = lerp(0.25, 0.50, bac); o.tam = 300; break;   // Đà Xoay: lượt về mạnh hơn + dội sang 1 con trong 300 px
+      default: return null;
+    }
+    return o;
+  }
+  return { LOAI, VAI_TRO, hsBac, cong, crit, noiTai };
 })();

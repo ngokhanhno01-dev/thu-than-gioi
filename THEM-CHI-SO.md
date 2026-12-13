@@ -110,6 +110,24 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Cần chơi thử: cấp ảnh hưởng nhiều hơn bậc (Gỗ cấp 100 mạnh hơn Hư không cấp 50); kỹ năng Búa / Nỏ có thể hơi mạnh vì cộng hệ số loại; chưa có bảng chỉ số khiên.
 - Chưa làm: nội tại từng bậc, hệ chế tạo (cấp vũ khí), lưu game.
 
+## Nội tại VŨ KHÍ (13/12/2026, người dùng CHỐT; chưa test trình duyệt thật: đã chạy thử logic bằng Playwright gọi thẳng `THU.nguoiDanh` / `nguoiGayVung`, 0 lỗi)
+- Mỗi loại có VAI TRÒ riêng (đặc tính) và 1 nội tại. Nội tại CHỈ áp cho ĐÒN THƯỜNG, KHÔNG liên quan kỹ năng (kỹ năng giữ hiệu ứng riêng). Tăng theo BẬC (nội suy đều bậc 1 -> 11; bậc 12, 13 như 11), không theo cấp. Dữ liệu: `VK_CHISO.noiTai(loai, bac)` trong `assets/vu-khi/chiso.js`.
+
+| Loại | Vai trò | Nội tại (đòn thường) | Bậc 1 | Bậc 11 |
+|---|---|---|---|---|
+| Kiếm | Bùng nổ chí mạng | Sắc Bén: nhân sát thương chí mạng | x1,9 | x2,4 |
+| Đao | Liên hoàn | Liên Trảm: nhát thứ 3 liên tiếp (trong 2,5 s) trúng cùng 1 con gây thêm | +30% | +90% |
+| Rìu | Cấu rỉa | Xuất Huyết: xác suất chảy máu 3 s, dps theo % công, cộng dồn tối đa 4 tầng | 25%, 13% công/s | 40%, 25% công/s |
+| Búa | Khống chế | Chấn Động: xác suất choáng mục tiêu | 12%, 0,6 s | 30%, 1,4 s |
+| Thương | Kết liễu | Kết Liễu: mục tiêu dưới 40% máu nhận thêm | +25% | +75% |
+| Cung | Hỗ trợ | Ghim Chân: xác suất làm chậm địch 2 s; làm chậm được thì người chạy nhanh hơn 2 s | 25%, chậm 20%, chạy +15% | 45%, chậm 40%, chạy +35% |
+| Nỏ | Xuyên phá | Phá Giáp: mục tiêu nhận thêm sát thương 3 s | +10% | +30% |
+| Boomerang | Lan nhiều mục tiêu | Đà Xoay: lượt về mạnh hơn + dội sang 1 con trong 300 px bằng một phần sát thương lượt về | +15%, dội 25% | +40%, dội 50% |
+
+- Code: `game.js` (`ntVk`, `pl.vkNt` cập nhật trong `vkCapNhatChiSo`; `riuChay`, `phaGiapNt`; Búa `choang` + `choangXs`; Cung `cham` + `chamXs`, `pl.nhanhT / nhanhK` nhân tốc chạy; Boomerang lượt về), `thu.js` (`trungDon` nhánh đòn thường: Kiếm / Đao / Thương; `nguoiGayVung` xác suất choáng / làm chậm, đếm `k.procN`).
+- Thay đổi kèm theo: Liên Hoàn (Boomerang) bán kính nảy 150 -> 300 px (khoảng cách thú gần nhau trung bình ~430 px nên 150 px gần như không bao giờ nảy). Phá Giáp (Nỏ) và Đà Xoay (Boomerang) bỏ khỏi kỹ năng (Tên Nổ, Nỏ Thần, Song Nguyệt) cho đúng luật "nội tại không liên quan kỹ năng".
+- Chưa làm: hiện chữ / icon báo nội tại kích hoạt, boss kháng choáng + làm chậm (người dùng: làm vũ khí xong rồi tính boss), nội tại khiên áp vào code (bảng `VK_KHIEN` giữ nguyên, chờ áp).
+
 ## Công thức
 - Máu = 1000 x 1,08^(cấp - 1)
 - Công = 100 x 1,07^(cấp - 1)

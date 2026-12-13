@@ -827,7 +827,13 @@
   }
 
   function trungDon(b, L, x, y, dame, crit) {
-    if (dame === undefined && crit === undefined) { crit = Math.random() < (G().pl.vkCrit || 0); if (crit) dame = DON_CHUAN * 1.5; }   // đòn thường: tự tung chí mạng theo vũ khí (x1,5)      // 1 con trúng đòn của người: trừ máu + phản hồi. Đang về nhà (bỏ cuộc) thì miễn sát thương. dame (mặc định DON_CHUAN) / crit (chí mạng: số vàng + dấu !) do kỹ năng truyền vào
+    if (dame === undefined && crit === undefined) {     // đòn thường của người: chí mạng + NỘI TẠI vũ khí (assets/vu-khi/chiso.js, chỉ đòn thường)
+      const P = G().pl, nt = P.vkNt, lo = nt && nt.loai;
+      crit = Math.random() < (P.vkCrit || 0); dame = DON_CHUAN;
+      if (crit) dame *= lo === 'kiem' ? nt.critX : 1.5;                                             // Kiếm - Sắc Bén
+      if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
+      else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) dame *= 1 + nt.them;                  // Thương - Kết Liễu
+    }
     const dm = satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
@@ -935,8 +941,8 @@
       if (k.phaGiap) { b.giapT = k.phaGiap.giay; b.giapK = k.phaGiap.he; }              // PHÁ GIÁP (Nỏ): đòn SAU trong 3 s mạnh hơn 20%
       if (k.day && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'chet') { const dx = b.x - ox, dy = b.y - oy, d = Math.hypot(dx, dy) || 1; b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * k.day / 0.18; b.dayY = dy / d * k.day / 0.18; }   // đẩy lùi k.day px (đang ra đòn thì không bị đẩy)
       if (k.no) k.no.push({ w: 'no', i: 5, t: 0, x: b.x, y: b.y });                  // hình nổ trên từng con (đợt cuối Nỏ Thần)
-      if (k.cham) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
-      if (k.choang) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
+      if (k.cham && (!k.chamXs || Math.random() < k.chamXs)) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; k.procN = (k.procN || 0) + 1; }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
+      if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) b.tre = Math.max(b.tre || 0, k.choang);                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     return trung.length;
   }
