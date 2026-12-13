@@ -1871,7 +1871,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do', 'thanh-thong-thao', 'nut-danh', 'nut-do-lan', 'nut-ky-nang', 'nut-tuyet-chieu', 'nut-o-khoa', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38] };
@@ -4097,7 +4097,7 @@
       ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Cấp ' + MO_KN[i], b.x, b.y + b.r * 0.3);
       ctx.restore(); return;
     }
-    const ru = ['kiem', 'dao', 'riu', 'thuong'].includes(vkLoai()) && runeBac('kn-' + vkLoai() + '-' + (i + 1)), cr = b.r * 1.32;   // Kiếm, Đao, Rìu, Thương: biểu tượng rune; vũ khí khác tạm vẽ nét
+    const ru = ['kiem', 'dao', 'riu', 'thuong', 'bua'].includes(vkLoai()) && runeBac('kn-' + vkLoai() + '-' + (i + 1)), cr = b.r * 1.32;   // Kiếm, Đao, Rìu, Thương, Búa: biểu tượng rune; vũ khí khác tạm vẽ nét
     if (ru) ctx.drawImage(ru, b.x - cr / 2, b.y - cr / 2, cr, cr); else skIcon(i, b.x, b.y, b.r * 0.78);
     if (cd > 0) {                                                                   // vòng hồi chiêu + số giây còn lại
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / SKDf()[i].hoi)); ctx.closePath(); ctx.fill();
