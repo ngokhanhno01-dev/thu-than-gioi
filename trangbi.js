@@ -14,7 +14,26 @@
   for (const n of ['mu', 'choang', 'giap', 'quan', 'vukhi', 'khien', 'riu', 'cup', 'liem']) nap('bong-' + n, 'trang-bi-bong-' + n);
   const VK = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', thuong: 'Thương', bua: 'Búa', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang' };
   const cacheIc = {};                           // icon món đồ nạp lười theo đường dẫn (m.icon, vd assets/vu-khi/kiem-04.png); m.anh = Image có sẵn thì dùng luôn
-  const anhCua = m => { if (!m) return null; if (m.anh) return m.anh; if (!m.icon) return null; let im = cacheIc[m.icon]; if (!im) { im = cacheIc[m.icon] = new Image(); im.onload = () => { im.ok = true; }; im.src = m.icon; } return im.ok ? im : null; };
+  const cacheMac = {};                           // mũ / giáp / quần / choàng: cắt từ ảnh mặc trên người (assets/trang-bi/<loại>-<bộ>.webp)
+  function anhMac(m) {
+    const ten = (m.loai === 'giap' ? 'ao' : m.loai) + '-' + m.bo; let c = cacheMac[ten];
+    if (c !== undefined) return c;
+    cacheMac[ten] = null;
+    const im = new Image();
+    im.onload = () => {
+      const w = m.loai === 'choang' ? im.width : im.width / 15, sx = m.loai === 'choang' ? 0 : 14 * w;   // dải 15 dáng: ô 14 = đứng
+      const t = document.createElement('canvas'); t.width = Math.round(w); t.height = im.height;
+      const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(im, sx, 0, w, im.height, 0, 0, t.width, t.height);
+      const p = g.getImageData(0, 0, t.width, t.height).data; let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (p[(y * t.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return;
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, s = Math.max(bw, bh), o2 = document.createElement('canvas'); o2.width = o2.height = s;
+      o2.getContext('2d').drawImage(t, x0, y0, bw, bh, (s - bw) / 2, (s - bh) / 2, bw, bh); cacheMac[ten] = o2;
+    };
+    im.src = 'assets/trang-bi/' + ten + '.webp';
+    return null;
+  }
+  const anhCua = m => { if (!m) return null; if (m.anh) return m.anh; if (m.bo) return anhMac(m); if (!m.icon) return null; let im = cacheIc[m.icon]; if (!im) { im = cacheIc[m.icon] = new Image(); im.onload = () => { im.ok = true; }; im.src = m.icon; } return im.ok ? im : null; };
   const BAC_TEN = ['Gỗ', 'Đá', 'Xương', 'Đồng', 'Bạc', 'Vàng', 'Kim cương', 'Ngọc', 'Hắc diệm', 'Dung nham', 'Hư không'];   // 11 bậc rớt (thiết kế ngày đêm mục 4)
   const BO_BAC = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham', 'void'];            // id bộ giáp (BO_TB, nhanvat.js) theo bậc 1..11
   const b2 = b => String(b).padStart(2, '0');
@@ -34,8 +53,8 @@
   const V = { tieuDe: { x: 520, y: 38, w: 335, h: 74 }, dong: { x: 1255, y: 40, w: 110, h: 110 },
     ten: { x: 920, y: 145, w: 370, h: 50 }, hinh: { x: 1017, y: 225, w: 170, h: 170 }, dong1: { x: 925, y: 420, w: 360, h: 40 },
     mac: { x: 925, y: 197, w: 90, h: 90 }, tenMac: { x: 1030, y: 205, w: 255, h: 36 }, csMac: { x: 1030, y: 247, w: 255, h: 34 },
-    ds: { x: 920, y: 300, w: 370, h: 240 }, ss: { x: 925, y: 546, w: 360, h: 96 },
-    thao: { x: 920, y: 655, w: 180, h: 80 }, bamMac: { x: 1110, y: 655, w: 180, h: 80 } };
+    ds: { x: 920, y: 290, w: 370, h: 390 }, ss: { x: 230, y: 180, w: 470, h: 40 },
+    thao: { x: 1015, y: 688, w: 180, h: 72 }, bamMac: { x: 1015, y: 688, w: 180, h: 72 } };
   const PHAM = { thuong: '#cdbfa0', hiem: '#7fd1ff' };   // màu viền / tên theo phẩm (hiếm: xanh dịu)
 
   const o = {};                                  // đồ đang mặc: o[loai] = món
@@ -108,52 +127,86 @@
     for (const [n, g] of cc) r.push([n, 0, -g]);
     return r;
   }
+  const pt = v => Math.round(v * 100) + '%', giay = v => +v.toFixed(1) + 's';
+  function moTaNoiTai(vk, bac) {
+    const n = window.VK_CHISO && VK_CHISO.noiTai(vk, bac); if (!n) return '';
+    return { kiem: () => 'Sắc bén: chí mạng gây x' + n.critX.toFixed(2) + ' sát thương', dao: () => 'Liên Trảm: nhát thứ 3 liên tiếp cùng mục tiêu +' + pt(n.them),
+      riu: () => 'Xuất huyết: ' + pt(n.xs) + ' gây chảy máu ' + giay(n.giay) + ', mỗi giây ' + Math.round(n.dps * 10) + '% công, cộng dồn 4 tầng', bua: () => 'Chấn Động: ' + pt(n.xs) + ' làm choáng ' + giay(n.giay),
+      thuong: () => 'Kết Liễu: mục tiêu dưới ' + pt(n.nguong) + ' máu nhận thêm ' + pt(n.them), cung: () => 'Ghim Chân: ' + pt(n.xs) + ' làm chậm ' + pt(n.cham) + ' trong ' + giay(n.giay) + ', bạn chạy nhanh +' + pt(n.chay),
+      no: () => 'Phá Giáp: mục tiêu nhận thêm ' + pt(n.them) + ' trong ' + giay(n.giay), boomerang: () => 'Đà Xoay: lượt về +' + pt(n.them) + ', dội sang mục tiêu khác ' + pt(n.doi) }[vk]();
+  }
+  function thongTin(m, cu) {                     // [[chữ, màu]] mọi thông tin của món; cu = món đang mặc để hiện chênh lệch
+    const r = [[(SLOTS.find(s => s.id === m.loai) || {}).ten + ' · ' + (m.pham === 'hiem' ? 'Hiếm' : 'Thường'), PHAM[m.pham]]];
+    if (m.bac) r.push(['Bậc: ' + BAC_TEN[m.bac - 1] + ' (' + m.bac + '/11)']);
+    if (m.cap) r.push(['Cấp: ' + m.cap + '/100']);
+    const cc = new Map((cu && cu.cs || []));
+    for (const [n, g] of m.cs || []) {
+      if (n === 'Bậc' || n === 'Cấp') continue;
+      const d = cu === undefined ? 0 : g - (cc.get(n) || 0); cc.delete(n);
+      r.push([(n === 'Đỡ %' ? 'Đỡ: giảm ' + g + '% sát thương' : n + ': ' + g) + (d ? '  (' + dau(d) + ')' : ''), d ? mauD(d) : '#8dff9f']);
+    }
+    if (cu) for (const [n, g] of cc) if (n !== 'Bậc' && n !== 'Cấp' && g) r.push([n + ': 0  (' + dau(-g) + ')', mauD(-g)]);
+    if (m.loai === 'vukhi' && window.VK_CHISO) {
+      const L = VK_CHISO.LOAI[m.vk];
+      r.push(['Chí mạng: ' + pt(VK_CHISO.crit(m.vk, m.bac))], ['Tốc độ đánh: ' + L.toc], ['Cầm: ' + (laHai(m) ? '2 tay (không dùng khiên)' : '1 tay')], ['Vai trò: ' + VK_CHISO.VAI_TRO[m.vk]], [moTaNoiTai(m.vk, m.bac), '#ffd98a']);
+    }
+    if (m.loai === 'khien' && window.VK_KHIEN) {
+      r.push(['Hồi sau khi đỡ: ' + VK_KHIEN.hoi + 's']);
+      const k = VK_KHIEN.kem[m.bac - 1];
+      if (k) r.push([k.thuTang ? 'Đỡ xong: tăng thủ ' + k.thuTang + '% trong ' + k.giay + 's' : k.phan ? 'Đỡ xong: phản ' + k.phan + '% sát thương' : 'Đỡ xong: làm choáng ' + k.choang + 's', '#ffd98a']);
+    }
+    return r;
+  }
   const dau = d => (d > 0 ? '+' : '') + d, mauD = d => d > 0 ? '#8dff9f' : d < 0 ? '#ff8a6a' : '#cdbfa0';
 
-  // ---- điều khiển
-  const cuonMax = () => Math.max(0, dsCua(chon).length * ROW - V.ds.h);
+  // ---- điều khiển: bình thường = thông tin món đang mặc + nút Thay; bấm Thay = lưới ô đồ che nửa trái, chạm ô để xem, bấm Mặc
+  const LUOI = { x: 90, y: 215, o: 118, buoc: 124, cot: 6, h: 540 }, KHUNG_LUOI = { x: 75, y: 135, w: 780, h: 630 }, DONG_LUOI = { x: 770, y: 145, w: 70, h: 62 };
+  let doi = false, ttCao = 0, ttCuon = 0;
+  const oLuoi = () => (mon(chon) ? ['thao'] : []).concat(dsCua(chon));   // ô đầu = tháo món đang mặc
+  const cuonMax = () => Math.max(0, Math.ceil(oLuoi().length / LUOI.cot) * LUOI.buoc - LUOI.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
-  function chonO(id) { chon = chon === id ? null : id; sel = null; cuon = 0; bao = ''; baoT = 0; tay = null; }
-  function mo() { dangMo = true; chon = null; sel = null; cuon = 0; tay = null; bao = ''; baoT = 0; nhan = null; hp0 = window.GAME.pl.hp; }
+  const datTt = c => { ttCuon = Math.max(0, Math.min(Math.max(0, ttCao - V.ds.h), c)); };
+  function chonO(id) { chon = chon === id ? null : id; doi = false; sel = null; cuon = 0; ttCuon = 0; bao = ''; baoT = 0; tay = null; }
+  function mo() { dangMo = true; chon = null; doi = false; sel = null; cuon = 0; ttCuon = 0; tay = null; bao = ''; baoT = 0; nhan = null; hp0 = window.GAME.pl.hp; }
   function dong() { dangMo = false; tay = null; }
   function bam(k) {
     nhan = k; nhanT = 0.15;
     if (!chon) { thongBao('Chọn một ô trước'); return; }
-    if (k === 'thao') {
-      const m = mon(chon);
-      if (!m) thongBao('Ô này đang trống');
-      else { const t = thao(chon); if (t) { sel = t.uid; thongBao('Đã tháo ' + t.ten); } }
-    } else {
-      const m = tui.find(x => x.uid === sel);
-      if (!m) thongBao('Chọn một món trong danh sách');
-      else { const kh = !!o.khien; if (mac(m.uid)) { sel = null; if (!(kh && !o.khien)) thongBao('Đã mặc ' + m.ten); } }
-    }
+    if (k === 'thay') { if (!oLuoi().length) thongBao('Túi chưa có món nào'); else { doi = true; sel = null; cuon = 0; ttCuon = 0; } return; }
+    const m = tui.find(x => x.uid === sel);
+    if (!m) thongBao('Chạm một món trong lưới');
+    else { const kh = !!o.khien; if (mac(m.uid)) { doi = false; sel = null; ttCuon = 0; if (!(kh && !o.khien)) thongBao('Đã mặc ' + m.ten); } }
   }
   function down(p, id) {                         // đang mở: nuốt mọi cú chạm
     if (!dangMo) return false;
     if (trong(p, V.dong, 6)) { dong(); return true; }
-    for (const s of SLOTS) if (trong(p, oR(s), 2)) { if (s.id === 'khien' && khoaKhien()) { chon = null; sel = null; thongBao('Ô Khiên bị khóa: đang cầm Cung / Nỏ (2 tay)'); } else chonO(s.id); return true; }
-    if (chon && trong(p, V.ds)) { tay = { id, y0: p.y, y: p.y, drag: false, p }; return true; }
-    for (const k of ['thao', 'bamMac']) if (trong(p, V[k], 2)) { bam(k === 'thao' ? 'thao' : 'mac'); return true; }
+    if (doi) {
+      if (trong(p, DONG_LUOI, 8)) { doi = false; sel = null; ttCuon = 0; return true; }
+      if (trong(p, KHUNG_LUOI)) { tay = { id, y0: p.y, y: p.y, drag: false, p, vung: 'luoi' }; return true; }
+    } else for (const s of SLOTS) if (trong(p, oR(s), 2)) { if (s.id === 'khien' && khoaKhien()) { chon = null; sel = null; thongBao('Ô Khiên bị khóa: đang cầm Cung / Nỏ (2 tay)'); } else chonO(s.id); return true; }
+    if (chon && trong(p, V.ds)) { tay = { id, y0: p.y, y: p.y, drag: false, p, vung: 'tt' }; return true; }
+    if (chon && trong(p, doi ? V.bamMac : V.thao, 2)) bam(doi ? 'mac' : 'thay');
     return true;
   }
   function move(p, id) {
     if (!dangMo) return false;
     if (tay && tay.id === id) {
       if (Math.abs(p.y - tay.y0) > 8) tay.drag = true;
-      if (tay.drag) { datCuon(cuon + (tay.y - p.y) / K); tay.y = p.y; }
+      if (tay.drag) { const d = (tay.y - p.y) / K; if (tay.vung === 'luoi') datCuon(cuon + d); else datTt(ttCuon + d); tay.y = p.y; }
     }
     return true;
   }
   function up(id, huy) {
     if (!tay || tay.id !== id) return;
-    if (!tay.drag && !huy) {                      // chạm 1 dòng
-      const a = P(V.ds), i = Math.floor(((tay.p.y - a.y) / K + cuon) / ROW), ds = dsCua(chon);
-      if (i >= 0 && i < ds.length) { sel = sel === ds[i].uid ? null : ds[i].uid; bao = ''; baoT = 0; }
+    if (tay.vung === 'luoi' && doi && !tay.drag && !huy) {                      // chạm 1 ô
+      const lx = (tay.p.x - X) / K - LUOI.x, ly = (tay.p.y - Y) / K - LUOI.y, c = Math.floor(lx / LUOI.buoc), r = Math.floor((ly + cuon) / LUOI.buoc);
+      const it = c >= 0 && c < LUOI.cot && ly >= 0 && ly < LUOI.h ? oLuoi()[r * LUOI.cot + c] : null;
+      if (it === 'thao') { const t = thao(chon); if (t) { doi = false; ttCuon = 0; thongBao('Đã tháo ' + t.ten); } }
+      else if (it) { sel = it.uid; ttCuon = 0; bao = ''; baoT = 0; }
     }
     tay = null;
   }
-  const wheel = d => { if (!dangMo) return false; if (chon) datCuon(cuon + (d || 0) / K); return true; };
+  const wheel = d => { if (!dangMo) return false; if (doi) datCuon(cuon + (d || 0) / K); else datTt(ttCuon + (d || 0) / K); return true; };
 
   // ---- vẽ
   function ve(ctx, W, H) {
@@ -196,42 +249,54 @@
       }
     }
 
+    // lưới ô đồ (che nửa trái khi bấm Thay)
+    if (doi && chon) {
+      const k = P(KHUNG_LUOI);
+      ctx.fillStyle = '#2c1b12'; ctx.fillRect(k.x, k.y, k.w, k.h); ctx.lineWidth = 3 * K; ctx.strokeStyle = '#8a5a30'; ctx.strokeRect(k.x, k.y, k.w, k.h);
+      chu('Chọn ' + SLOTS.find(s => s.id === chon).ten.toLowerCase(), k.x + k.w / 2, P({ x: 0, y: 178, w: 0, h: 0 }).y, 36, '#ffe9a8', k.w * 0.7);
+      const dg = P(DONG_LUOI); chu('✕', dg.x + dg.w / 2, dg.y + dg.h / 2, 44, '#ffb347');
+      const vung = P({ x: KHUNG_LUOI.x, y: LUOI.y, w: KHUNG_LUOI.w, h: LUOI.h });
+      ctx.save(); ctx.beginPath(); ctx.rect(vung.x, vung.y, vung.w, vung.h); ctx.clip();
+      oLuoi().forEach((it, i) => {
+        const a = P({ x: LUOI.x + (i % LUOI.cot) * LUOI.buoc, y: LUOI.y + Math.floor(i / LUOI.cot) * LUOI.buoc - cuon, w: LUOI.o, h: LUOI.o });
+        if (a.y + a.h < vung.y || a.y > vung.y + vung.h) return;
+        const nen = it !== 'thao' && it.uid === sel ? anh.chon : anh.o; if (nen) ctx.drawImage(nen, a.x, a.y, a.w, a.h);
+        if (it === 'thao') { chu('Tháo', a.x + a.w / 2, a.y + a.h / 2, 30, '#ff8a6a', a.w * 0.75); return; }
+        const ic = anhCua(it); if (ic) hinh(ic, a, 0.68); else chu(it.ten, a.x + a.w / 2, a.y + a.h / 2, 20, '#f3e7b0', a.w * 0.8);
+        vienPham(a, it);
+        chu('C' + it.cap, a.x + a.w - 26 * K, a.y + a.h - 20 * K, 22, '#f3ead2');
+      });
+      ctx.restore();
+    }
+
     // nửa phải
     const sl = chon ? SLOTS.find(s => s.id === chon) : null, m = chon ? mon(chon) : null, [tx, ty, ta] = giua(V.ten);
-    const ds = dsCua(chon), mSel = ds.find(x => x.uid === sel) || null;
-    if (!mSel && sel) sel = null;
+    const mSel = doi ? dsCua(chon).find(x => x.uid === sel) || null : null, xem = mSel || m;
     if (sl) {
       chu(sl.ten, tx, ty, 38, '#ffe9a8', ta.w * 0.94);
-      // món đang mặc
       const hm = P(V.mac); if (anh.o) ctx.drawImage(anh.o, hm.x, hm.y, hm.w, hm.h);
-      if (m) { hinh(anhCua(m), hm, 0.7); if (!anhCua(m)) chu(m.ten.slice(0, 1), hm.x + hm.w / 2, hm.y + hm.h / 2, 40, PHAM[m.pham] || '#f3e7b0'); } else hinh(anh['bong-' + sl.id], hm, 0.58);
-      vienPham(hm, m);
+      if (xem) { if (anhCua(xem)) hinh(anhCua(xem), hm, 0.7); } else hinh(anh['bong-' + sl.id], hm, 0.58);
+      vienPham(hm, xem);
       const tm = P(V.tenMac), cm = P(V.csMac);
-      chu(m ? m.ten : (chon === 'vukhi' ? 'Tay không' : 'Chưa mặc'), tm.x, tm.y + tm.h / 2, 30, m ? (PHAM[m.pham] || '#ffe9a8') : '#cdbfa0', tm.w, 'left');
-      chu(m && m.cs && m.cs.length ? m.cs.slice(0, 2).map(([n, g]) => n + ' ' + g).join('   ') : '', cm.x, cm.y + cm.h / 2, 24, '#cdbfa0', cm.w, 'left');
-      // danh sách món cùng loại trong túi
+      chu(xem ? xem.ten : (chon === 'vukhi' ? 'Tay không' : 'Chưa mặc'), tm.x, tm.y + tm.h / 2, 30, xem ? (PHAM[xem.pham] || '#ffe9a8') : '#cdbfa0', tm.w, 'left');
+      chu(mSel ? 'Trong túi' : xem ? 'Đang mặc' : '', cm.x, cm.y + cm.h / 2, 24, '#cdbfa0', cm.w, 'left');
       const a = P(V.ds);
       ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
       ctx.fillStyle = 'rgba(20,10,6,0.45)'; ctx.fillRect(a.x, a.y, a.w, a.h);
-      if (!ds.length) chu('Túi chưa có ' + sl.ten.toLowerCase() + ' nào', a.x + a.w / 2, a.y + a.h / 2, 26, '#cdbfa0', a.w * 0.9);
-      ds.forEach((it, i) => {
-        const y = a.y + (i * ROW - cuon) * K, h = ROW * K; if (y + h < a.y || y > a.y + a.h) return;
-        const dl = soSanh(it, m), d0 = dl[0];
-        ctx.fillStyle = it.uid === sel ? 'rgba(255,208,74,0.18)' : 'rgba(0,0,0,0.25)'; ctx.fillRect(a.x + 4 * K, y + 4 * K, a.w - 8 * K, h - 8 * K);
-        if (it.uid === sel) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd04a'; ctx.strokeRect(a.x + 4 * K, y + 4 * K, a.w - 8 * K, h - 8 * K); }
-        const ic = { x: a.x + 10 * K, y: y + 8 * K, w: h - 16 * K, h: h - 16 * K };
-        hinh(anhCua(it), ic, 0.9); if (!anhCua(it)) chu(it.ten.slice(0, 1), ic.x + ic.w / 2, ic.y + ic.h / 2, 30, PHAM[it.pham]);
-        vienPham(ic, it);
-        chu(it.ten, a.x + (h + 6 * K) , y + h * 0.34, 27, PHAM[it.pham] || '#f3ead2', a.w - h - 14 * K, 'left');
-        if (d0) chu(d0[0] + ' ' + d0[1] + ' (' + dau(d0[2]) + ')', a.x + (h + 6 * K), y + h * 0.69, 24, mauD(d0[2]), a.w - h - 14 * K, 'left');
-      });
+      if (!xem) { chu('Chưa có thông tin', a.x + a.w / 2, a.y + a.h / 2, 26, '#cdbfa0', a.w * 0.9); ttCao = 0; }
+      else {
+        const rong = a.w - 24 * K; ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px sans-serif';
+        let y = 8;
+        for (const [t, mau] of thongTin(xem, mSel ? m : undefined)) {
+          let dong1 = '';                                                          // tự xuống dòng
+          const ra = () => { chu(dong1, a.x + 12 * K, a.y + (y + 16 - ttCuon) * K, 23, mau || '#f3ead2', rong, 'left'); y += 31; };
+          for (const tu of t.split(' ')) { ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px sans-serif'; if (dong1 && ctx.measureText(dong1 + ' ' + tu).width > rong) { ra(); dong1 = tu; } else dong1 = dong1 ? dong1 + ' ' + tu : tu; }
+          ra();
+        }
+        ttCao = y + 8;
+      }
       ctx.restore();
-      if (cuonMax() > 0) { const th = a.h * a.h / (ds.length * ROW * K); ctx.fillStyle = '#e8a53a'; ctx.fillRect(a.x + a.w - 5 * K, a.y + (a.h - th) * cuon / cuonMax(), 4 * K, th); }
-      // so sánh món đang chọn với món đang mặc
-      const s2 = P(V.ss);
-      if (baoT > 0) { /* thông báo thế chỗ phần so sánh */ }
-      else if (mSel) soSanh(mSel, m).slice(0, 3).forEach(([n, g, d], i) => chu(n + ': ' + g + '  (' + dau(d) + ')', s2.x + s2.w / 2, s2.y + (i + 0.5) * 32 * K, 28, mauD(d), s2.w * 0.95));
-      else if (ds.length) chu('Chạm một món để so sánh', s2.x + s2.w / 2, s2.y + 16 * K, 24, '#cdbfa0', s2.w * 0.95);
+      if (ttCao > V.ds.h) { const th = a.h * V.ds.h / ttCao; ctx.fillStyle = '#e8a53a'; ctx.fillRect(a.x + a.w - 5 * K, a.y + (a.h - th) * ttCuon / (ttCao - V.ds.h), 4 * K, th); }
     } else {
       chu('Nhân vật', tx, ty, 38, '#ffe9a8', ta.w * 0.94);
       const d = P(V.dong1);
@@ -240,13 +305,14 @@
     }
     if (baoT > 0) { const b = P(V.ss); chu(bao, b.x + b.w / 2, b.y + b.h / 2, 28, '#ffb347', b.w * 0.97); }
 
-    // nút Tháo / Mặc
-    const coThao = !!m, coMac = !!mSel;
-    for (const [k, t, bat] of [['thao', 'Tháo', coThao], ['bamMac', 'Mặc', coMac]]) {
+    // 1 nút: Thay (bình thường) hoặc Mặc (đang chọn trong lưới)
+    if (sl) {
+      const k = doi ? 'bamMac' : 'thao', bat = !doi || !!mSel;
       ctx.globalAlpha = bat ? 1 : 0.45;
-      const im2 = nhanT > 0 && nhan === (k === 'thao' ? 'thao' : 'mac') ? anh['nut-nhan'] : anh.nut, a = P(V[k]);
+      const im2 = nhanT > 0 ? anh['nut-nhan'] : anh.nut, a = P(V[k]);
       if (im2) ctx.drawImage(im2, a.x, a.y, a.w, a.h);
-      const [x, y, aa] = giua(V[k]); chu(t, x, y + 1, 32, '#f3ead2', aa.w * 0.7);
+      const [x, y, aa] = giua(V[k]); chu(doi ? 'Mặc' : 'Thay', x, y + 1, 32, '#f3ead2', aa.w * 0.7);
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }

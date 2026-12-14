@@ -39,7 +39,7 @@
   function resize() {
     W = isPortrait() ? innerHeight : innerWidth;
     H = isPortrait() ? innerWidth : innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // 14/12/2026: 2 -> 1.5 cho đỡ giật (ít hơn ~44% điểm ảnh)
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
   }
@@ -5671,7 +5671,14 @@
   // ===== Vòng lặp =====
   window.GAME = { vuKhi: (loai, bac, cap) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) rig.vk.cap = cap; }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
+  const FPS = { n: 0, t: 0, js: 0, chu: '' };           // TẠM: số khung / giây + thời gian xử lý mỗi khung, để đo trên máy thật
+  function veFps(dt, bat) {
+    FPS.n++; FPS.t += dt; FPS.js += performance.now() - bat;
+    if (FPS.t >= 1) { FPS.chu = Math.round(FPS.n / FPS.t) + ' fps · ' + Math.round(FPS.js / FPS.n) + 'ms'; FPS.n = FPS.t = FPS.js = 0; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.fillText(FPS.chu, 8, 74);
+  }
   function loop(now) {
+    const bat = performance.now(), dtThat = Math.max(0, (now - last) / 1000);
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
@@ -5681,17 +5688,17 @@
     if (keys.has('-')) zoomAt(cam.zoom * (1 - dt), W / 2, H / 2);
     clampCam();
     if (napVungGan) napVungGan();
-    render(); hud(dt); drawTele();
+    render(); hud(dt); drawTele(); veFps(dtThat, bat);
     if (dangTaiVung) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e221e'; ctx.fillStyle = '#fff3d6'; ctx.strokeText('Đang tải vùng đất…', W / 2, 24); ctx.fillText('Đang tải vùng đất…', W / 2, 24); }
   }
 
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.webp'), loadImg('map/quang-truong/diem-nhan.webp'),
-               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.webp'), loadImg('npc/kho.webp'), loadImg('npc/o-trung.webp'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
-               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.webp')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.webp')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.webp'))])
+               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
     .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg);

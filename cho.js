@@ -12,10 +12,6 @@ window.CHO = (() => {
   let tong = 0, da = 0, pct = 0;
   const bo = location.search.includes('bake');           // tools/bake_thu_cuoi.py: vào thẳng game
   if (bo) el.remove();
-  if (!bo) {                                           // TẠM: số đo màn hình, để tìm nguyên nhân thanh trắng phía trên
-    const kieu = ['fullscreen', 'standalone', 'browser'].find(m => matchMedia('(display-mode: ' + m + ')').matches);
-    el.querySelector('#cho-do').textContent = innerWidth + 'x' + innerHeight + ' / ' + screen.width + 'x' + screen.height + ' ' + kieu;
-  }
   const ve = v => { pct = Math.max(pct, v);              // không cho thanh tụt lùi
     el.style.setProperty('--p', pct); el.querySelector('#cho-chu').textContent = 'Đang tải… ' + Math.round(pct) + '%'; };
   return {

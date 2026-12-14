@@ -42,7 +42,6 @@ html, body {
 #cho-thanh { position: absolute; left: 50%; bottom: 11cqh; width: min(44cqw, 560px); aspect-ratio: 1100 / 134; transform: translateX(-50%); background: url(assets/ui/cho-thanh.png) center / 100% 100% no-repeat; }
 #cho-ruot { position: absolute; left: 9.45%; top: 29.1%; width: 81.18%; height: 46.27%; background: url(assets/ui/cho-ruot.png) center / 100% 100% no-repeat; clip-path: inset(0 calc((100 - var(--p, 0)) * 1%) 0 0); transition: clip-path 0.2s linear; }
 #cho-chu { position: absolute; left: 0; right: 0; bottom: 4cqh; text-align: center; color: #fff3d6; font: bold max(13px, 4.2cqh) sans-serif; text-shadow: 0 0 3px #2a1606, 0 2px 2px #2a1606, 0 0 8px #2a1606; }
-#cho-do { position: absolute; left: 6px; bottom: 2px; color: #fff; opacity: 0.6; font: 10px sans-serif; text-shadow: 0 0 2px #000; }
 #cho-nut { display: none; position: absolute; left: 50%; bottom: 9cqh; width: min(32cqw, 70cqh, 400px); aspect-ratio: 760 / 298; transform: translateX(-50%); border: 0; padding: 0; cursor: pointer; background: url(assets/ui/cho-nut.png) center / 100% 100% no-repeat; }
 #cho-nut:active { transform: translateX(-50%) scale(0.95); }
 #cho.san #cho-nut { display: block; }

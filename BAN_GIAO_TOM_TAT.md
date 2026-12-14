@@ -39,6 +39,10 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 - Lúc đầu chỉ nạp Quảng Trường + Đồng Cỏ; 5 vùng ngoài nạp khi camera cách mép vùng 35 ô (`VUNG_XA` / `napVungGan` trong `game.js`). Ảnh vùng mới phải khai trong `VUNG_XA`, không thêm vào `Promise.all` đầu.
 - Việc còn có thể làm: tách nền hồng + hạ màu sẵn (bake) để bớt thời gian xử lý lúc vào game.
 
+## 2f. Trang bị + FPS (14/12/2026)
+- Trang bị: nửa phải = đủ thông tin món (đang mặc / đang chọn) + 1 nút **Thay** (mở lưới ô đồ che nửa trái, có ô "Tháo"; chạm món -> nút **Mặc**). Ảnh mũ / giáp / quần / choàng cắt từ `assets/trang-bi/<loại>-<bộ>.webp`.
+- Người dùng báo giật (chưa tái hiện được trên máy giả lập): đã hạ dpr tối đa 2 -> 1.5, ảnh vẽ trực tiếp (NPC, cổng, mây) trở lại PNG, hiện số `fps · ms` góc trái (TẠM, `veFps` trong `game.js`, xóa khi người dùng báo ổn).
+
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
 - **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: mục "TẾ ĐÀN: VẼ THEO DẢI NGANG".
