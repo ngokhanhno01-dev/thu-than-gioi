@@ -121,15 +121,38 @@
   const DON_CHUAN = 10;            // `dame` của vũ khí là hệ số: 10 = một đòn đánh bằng đúng công người chơi (GAME.pl.cong)
   const DAT_HE = 0.2;              // đất lửa / độc: mỗi giây đứng trong chịu 20% một đòn thường của con tạo ra nó
   const DUOI_TOC_MAX = 0.97;       // thú nhanh đuổi vẫn chậm hơn người đi bộ một chút
-  // ---- THÚ TINH ANH, BƯỚC 4 (THIET_KE_NGAY_DEM.md mục 4): làm thử ở Đồng Cỏ. Hệ số so với thú thường cùng loài. ----
+  // ---- THÚ TINH ANH, BƯỚC 4 (THIET_KE_NGAY_DEM.md mục 4): mở đủ 6 vùng. Hệ số so với thú thường cùng loài. ----
   const TA_HE = { mau: 4, cong: 1.5, thu: 1.3, toc: 1.1, to: 1.25 };
   const TA_TI_LE = 0.4;            // mỗi đàn 40% có 1 con tinh anh mỗi đêm
   const TA_VUNG = { 'dong-co': '#3fe6b4', 'rung-ram': '#6fe03a', 'dam-lay': '#b86bff', 'sa-mac': '#ffa526', 'nui-tuyet': '#8fe4ff', 'nui-lua': '#ff4a32' };   // màu hào quang theo vùng: xanh ngọc, lục, tím, vàng cam, xanh băng, đỏ
   const TA_TAN_S = 5, TA_CHO_S = 15;          // bình minh: tan thành khói trong 5 s; đang đánh dở thì chờ thêm tối đa 15 s
+  // ---- BƯỚC 5 (THIET_KE_NGAY_DEM.md mục 4, "Kỹ năng"): số đề xuất, chỉnh 1 chỗ khi test ----
+  const TA_CD_GIAM = 0.25;         // mọi tinh anh: CD kỹ năng giảm 25%
+  const TA_BAO_THEM = 0.3;         // tầm gần: báo hiệu nhịp đầu của kỹ năng lâu thêm 0,3 s (dễ né)
+  const TA_DAY_PX = 90, TA_DAY_S = 0.2;   // tầm gần: kỹ năng trúng người thì đẩy lùi bấy nhiêu px trong bấy nhiêu giây
+  const TA_DOT_BAO = 0.55;         // tầm xa: đợt bắn thứ 2 báo hiệu ngắn hơn (liền mạch), vẫn khóa lại hướng người
+  const TA_HOI_S = 10, TA_HOI_PCT = 0.10;   // hỗ trợ: mỗi 10 s (tính lúc đang giao tranh) hồi 10% máu tối đa cho cả đàn
+  const TA_HU_CONG = 1.2, TA_HU_S = 20;     // hú gọi: bị đánh thì cả đàn thức + được +20% công trong 20 s (làm mới mỗi lần bị đánh)
+  function knTA(L) {               // bản kỹ năng của tinh anh theo vai trò (tầm gần / tầm xa / hỗ trợ), không đụng bản gốc của loài
+    if (!L.kn) return L.kn;
+    const k = Object.assign({}, L.kn, { lienM: null });
+    const cd = k.cdThat || k.cd; if (cd) { k.cdThat = Math.round(cd * (1 - TA_CD_GIAM) * 10) / 10; k.cd = k.cdThat; }
+    if (L.loai === 'gan' && k.h) {           // đẩy lùi (taDay, áp ở danhTrung) + báo hiệu nhịp đầu lâu hơn 0,3 s
+      const T0 = k.T || THU_BAO_HIEU_S.kyNang;
+      if (k.lien) k.lien = k.lien.map((o, i) => i === 0 ? Object.assign({}, o, { T: Math.round(((o.T || T0) + TA_BAO_THEM) * 100) / 100 }) : o);
+      else k.T = Math.round((T0 + TA_BAO_THEM) * 100) / 100;
+      k.taDay = TA_DAY_PX;
+    } else if (L.loai === 'xa' && k.h) {     // bắn 2 đợt: lặp lại cả chuỗi nhịp, đợt 2 khóa lại hướng người; mỗi đợt đủ sát thương của kỹ năng gốc
+      const base = k.lien || [{}];
+      k.lien = base.concat(base.map((o, i) => i === 0 ? Object.assign({}, o, { T: o.T || TA_DOT_BAO }) : o));
+      if (!k.moiNhip) k.tiLe = (k.tiLe || 0) * 2;
+    }
+    return k;
+  }
   const LOAI_TA = {};
   function loaiTA(id) {            // bản "thủ lĩnh" của loài: cùng ảnh, to 1,25x, hung dữ, tên vàng
     const L = LOAI[id];
-    return LOAI_TA[id] || (LOAI_TA[id] = Object.assign({}, L, { cao: L.cao * TA_HE.to, ten: 'Tinh Anh · ' + L.ten, tinh: 'du', ta: true, mauTa: TA_VUNG[L.vung], mauTen: '#ffd54a' }));
+    return LOAI_TA[id] || (LOAI_TA[id] = Object.assign({}, L, { cao: L.cao * TA_HE.to, ten: 'Tinh Anh · ' + L.ten, tinh: 'du', ta: true, mauTa: TA_VUNG[L.vung], mauTen: '#ffd54a', kn: knTA(L) }));
   }
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
     const L = b.L, cap = CS_CAP_LOAI[b.id] || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
@@ -154,7 +177,7 @@
     return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
   }
   function satThuongNguoi(b, tl) {      // sát thương người chơi thực nhận = Công^2 / (Công + Thủ người chơi) x tỉ lệ đòn, +-10%
-    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu * (G().pl.tlK || 1) * (G().pl.khThuT > 0 ? 1 + G().pl.khThuK : 1)) * tl * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
+    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu * (G().pl.tlK || 1) * (G().pl.khThuT > 0 ? 1 + G().pl.khThuK : 1)) * tl * (b.huT > 0 ? TA_HU_CONG : 1) * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;
@@ -847,6 +870,34 @@
 
   function biDanh(b) {                 // người đánh trúng b: CHỈ b đuổi (bỏ kéo đàn 10/12/2026; sau này vũ khí đánh lan thì các con trúng đòn tự đuổi)
     noiGian(b, 0);
+    if (b.ta) huGoi(b);                // tinh anh bị đánh = hú gọi cả đàn
+  }
+  function huGoi(b) {                  // BƯỚC 5: cả đàn thức dậy, lao vào, +20% công trong TA_HU_S giây (mỗi lần tinh anh bị đánh làm mới lại)
+    if (!b.dan) return;
+    let moi = 0;
+    for (const o of beasts) {
+      if (o === b || o.dan !== b.dan || o.ta || !songDuoc(o) || o.boCuoc) continue;
+      if (!(o.huT > 0)) { moi++; baoNt(o, '+20% công', '#ff9a4a'); }
+      o.huT = TA_HU_S;
+      if (o.ngu) { o.ngu = false; o.thucT = NGU_LAI_S; o.lenT = 0; }
+      noiGian(o, 0.3);
+    }
+    if (moi) baoNt(b, 'Hú gọi!', '#ffd54a');
+  }
+  // đẩy lùi người chơi (tinh anh tầm gần): game.js chưa có API đẩy người từ thú nên thu.js tự dịch pl theo `g.blocked`, ngắn (TA_DAY_S)
+  const epN = { t: 0, vx: 0, vy: 0 };
+  function dayNguoi(b, g) {
+    const p = g.pl; if (p.act === 'death') return;
+    const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
+    epN.t = TA_DAY_S; epN.vx = dx / d * TA_DAY_PX / TA_DAY_S; epN.vy = dy / d * TA_DAY_PX / TA_DAY_S;
+  }
+  function capNhatDayNguoi(g, dt) {
+    if (!(epN.t > 0)) return;
+    const p = g.pl; if (p.act === 'death') { epN.t = 0; return; }
+    const s = Math.min(epN.t, dt); epN.t -= s;
+    const nx = p.x + epN.vx * s, ny = p.y + epN.vy * s;
+    if (!g.blocked(nx, p.y)) p.x = nx;
+    if (!g.blocked(p.x, ny)) p.y = ny;
   }
 
   // ---- B0.5: SỐ BAY (mảng tạo sẵn, tái dùng) ----
@@ -1150,6 +1201,7 @@
     const r = g.hurt(dm, ai);                                  // false = không trúng; số = sát thương còn lại sau khiên
     if (r === false) return false;
     if (r > 0) bay(g.pl.x, g.pl.y - 70, '-' + gon(r), '#ff6a52');
+    if (r > 0 && ai && ai.ta && ai.kind === 'kn' && ai.L.kn && ai.L.kn.taDay) dayNguoi(ai, g);   // tinh anh tầm gần: kỹ năng trúng thì đẩy lùi
     return true;
   }
 
@@ -1929,6 +1981,10 @@
       if (b.st === 'an') { goTa(i); continue; }
       if (b.st === 'chet') continue;
       if (b.tanS > 0) { b.tanS += dt; b.al = Math.min(b.al, 1 - b.tanS / TA_TAN_S); if (b.tanS >= TA_TAN_S) { khoiTa(b, g); goTa(i); } continue; }
+      if (b.L.loai === 'hotro' && b.dan) {                 // BƯỚC 5: tinh anh hỗ trợ hồi 10% máu cả đàn mỗi 10 s giao tranh (chết nó trước là hết hồi)
+        if (b.taHoi === undefined || !chienDau(b)) b.taHoi = TA_HOI_S;
+        else if ((b.taHoi -= dt) <= 0) { b.taHoi = TA_HOI_S; hoiDan(b); }
+      }
       if (mo) { b.hetT = 0; continue; }
       b.hetT += dt;
       if (chienDau(b) && b.hetT <= TA_CHO_S) continue;    // đang đánh nhau dở
@@ -1936,6 +1992,16 @@
       if (b.hat) for (const p of b.hat) p.t = -1;
       xoaChay(b); xoaCay(b); khoiTa(b, g);
     }
+  }
+  function hoiDan(b) {
+    let n = 0;
+    for (const o of beasts) {
+      if (o.dan !== b.dan || !songDuoc(o) || o.boCuoc || !(o.hp > 0) || o.hp >= o.hpMax) continue;
+      const h = Math.min(o.hpMax - o.hp, Math.round(o.hpMax * TA_HOI_PCT));
+      o.hp += h; o.hpT = THANH_MAU_S; n++;
+      bay(o.x, o.y - o.L.cao - 20, '+' + gon(h), '#6dff8a');
+    }
+    if (n) baoNt(b, 'Hồi phục', '#6dff8a');
   }
   const taSpr = {};
   function veHaoQuang(b, ctx) {    // quầng sáng dưới chân + hào quang mờ quanh thân, cộng sáng, thở nhẹ
@@ -1956,12 +2022,13 @@
     if (dt > 0.1) dt = 0.1;
     for (const o of so) if (o.t >= 0) { o.t += dt; if (o.t > SO_BAY_S) o.t = -1; }
     tNow += dt;
+    capNhatDayNguoi(g, dt);
     capNhatMt(dt, g);
     capNhatFx(dt); capNhatDat(dt, G());
     capNhatBoss(g);
     const G0 = g.gio ? g.gio() : null;
     capNhatTinhAnh(g, G0, dt);
-    const sau = !!(G0 && G0.sau), anToan = sau && !!(g.anToan && g.anToan());   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
+    const sau = !!(G0 && G0.sau), anTa = !!(g.anToan && g.anToan()), anToan = sau && anTa;   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
     for (let i = 0; i < thuc.length; i++) {
@@ -1984,7 +2051,7 @@
       if (b.boCuoc) b.al = Math.max(MA_AL, b.al - dt / MA_S);                          // đang chạy về: mờ đi
       else if (b.al < 1) b.al = Math.min(1, b.al + dt / (L.boss ? BOSS_HIEN_S : HIEN_S));
       if (b.kbT > 0) { if (b.st === 'ra' && b.dong) b.kbT = 0; else dayLui(b, L, dt); }
-      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt; if (b.chamT > 0) b.chamT -= dt; if (b.giapT > 0) b.giapT -= dt;
+      b.cdD -= dt; b.cdK -= dt; if (b.dau > 0) b.dau -= dt; if (b.chamT > 0) b.chamT -= dt; if (b.giapT > 0) b.giapT -= dt; if (b.huT > 0) b.huT -= dt;
       if (b.dayT > 0) { const s = Math.min(b.dayT, dt), nx = b.x + b.dayX * s, ny = b.y + b.dayY * s; b.dayT -= s; if (trong(L, nx, ny)) { b.x = nx; b.y = ny; } else b.dayT = 0; }   // đẩy lùi mạnh của Nỏ
       if (b.xaT > 0 && (b.xaT -= dt) <= 0) {                                              // Cừu: hết buff -> XẢ BÔNG (vòng đỏ báo rồi nổ)
         if (b.st === 'bao' || b.st === 'ra' || b.st === 'ket') b.xaT = 0.3;                  // đang bận đòn khác: chờ chút
@@ -1997,8 +2064,9 @@
       const dp = Math.hypot(g.pl.x - b.x, g.pl.y - b.y), dn = Math.hypot(b.hx - b.x, b.hy - b.y);
       // 1) chọn trạng thái
       if (b.gian && (!trongDan(b, g) || (b.dan && Math.hypot(b.x - b.dan.cx, b.y - b.dan.cy) > b.dan.r - 12))) thoiGian(b);   // người rời phạm vi đàn (hoặc chết) / thú đuổi tới RANH vòng nhà: thôi đuổi, về trung tâm
+      else if (b.gian && b.ta && (dp > MAT_NGUOI_O * g.TILE || anTa)) thoiGian(b);   // BƯỚC 5, lối thoát: tinh anh không đuổi vào quảng trường / vòng sáng trại lửa (mọi pha), người ra xa quá 25 ô thì bỏ cuộc về tâm đàn (hồi đầy máu)
       else if (b.gian && sau && !L.boss && (dp > MAT_NGUOI_O * g.TILE || (anToan && !(b.hpT > 0)))) thoiGian(b);   // đêm sâu: mất người chơi (quá xa / vào chỗ sáng) thì về tâm đàn rồi ngủ lại
-      else if (!b.gian && !b.boCuoc && L.tinh === 'du' && dp < NHIN_VAO && !(anToan && !L.boss)) noiGian(b, 0);   // thú dữ thấy người là đuổi
+      else if (!b.gian && !b.boCuoc && L.tinh === 'du' && dp < NHIN_VAO && !((b.ta ? anTa : anToan) && !L.boss)) noiGian(b, 0);   // thú dữ thấy người là đuổi
       if (b.gian || b.boCuoc) { /* đang đuổi / đang về: không xét nhìn, lang thang */ }
       else if (b.st === 'nhin') { if (dp > NHIN_RA) { b.st = 'dung'; b.w = rnd(0.3, 1.2); } }
       else if (dp < NHIN_VAO) { b.st = 'nhin'; }                                       // người lại gần: dừng mọi việc, quay mặt
