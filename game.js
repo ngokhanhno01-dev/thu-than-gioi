@@ -2423,7 +2423,7 @@
   // ---- KHUNG CHIẾN ĐẤU (14/12/2026, ảnh người dùng vẽ): nút Đánh + 4 kỹ năng + tên vũ khí + cấp / % thông thạo trong MỘT khung. Toạ độ theo ảnh gốc đã cắt 1174 x 1074 ----
   const KCD = { w: 1174, h: 1074, atk: [854, 625, 222], sk: [[318, 723, 112], [267, 437, 112], [505, 226, 112], [800, 143, 112]],   // [x, y, r vùng bấm]
     lo: [96, 200],                                                                 // bán kính lòng ô kỹ năng / ô Đánh
-    ten: [[319, 855, 205], [269, 567, 205], [506, 360, 208], [800, 278, 210]], vk: [856, 882, 380, 66], cap: [241, 984, 84], xp: [614, 989, 555, 34], doi: [200, 165, 78] };
+    ten: [[319, 855, 205], [269, 567, 205], [506, 360, 208], [800, 278, 210]], vk: [856, 882, 380, 66], cap: [241, 984, 84], xp: [614, 989, 555, 34], doi: [1095, 62, 78] };
   function kcdGeo() {                                                              // góc dưới phải; rộng ~23% màn hình ngang, cao không quá 48% màn hình
     const w = Math.min(215, W * 0.23, H * 0.48 * KCD.w / KCD.h), k = w / KCD.w, h = KCD.h * k;
     return { x: W - w - 2, y: H - h - 2, w, h, k };
@@ -3923,12 +3923,12 @@
 
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
-    // 14/12/2026: Đánh + 4 kỹ năng nằm trong khung chiến đấu (kcdGeo); Lăn / Đỡ / Cưỡi xếp bên trái khung, Biến về trên khung, Đổi ở góc trống trên-trái khung
+    // 14/12/2026: Đánh + 4 kỹ năng nằm trong khung chiến đấu (kcdGeo); Lăn / Cưỡi bên trái khung, Biến về + Đỡ cùng hàng trên khung, Đổi ở góc trên-phải khung
     const G = kcdGeo(), a = kcdDiem(G, KCD.atk), d = kcdDiem(G, KCD.doi), L = G.x - 23;
     return { atk: { ...a, t: 'Đánh' }, roll: { x: L, y: H - 34, r: 21, t: 'Lăn' }, cuoi: { x: L - 48, y: H - 34, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' },
       ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}),
-      ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: L, y: H - 90, r: 21, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
-      ve: { x: W - 28, y: G.y - 34, r: 21, t: 'Biến về' },
+      ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 28, y: G.y - 34, r: 21, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
+      ve: { x: W - 76, y: G.y - 34, r: 21, t: 'Biến về' },
       doi: { x: d.x, y: d.y, r: d.r, t: 'Đổi' },          // đổi mục tiêu: nhỏ, 3 mũi tên xoay vòng
       ...skBtns() };
   }

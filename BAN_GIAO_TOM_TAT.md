@@ -52,7 +52,7 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 **Bước 2, rớt trang bị (14/12/2026, chờ duyệt):** `rot.js`. Thường 1% / tinh anh 10% / boss 20%; phẩm theo `VK_CHISO.PHAM`, Tổ Truyền chỉ boss. Cột sáng theo màu phẩm; nhặt bằng nút bàn tay / F. Riêng chủ 30 s (boss 60 s) -> ai cũng nhặt được 60 s -> biến mất (10 s cuối chớp). Chơi chung chưa có nên phần "người khác" mới để sẵn (`chu`, `duoc()`). CHƯA làm: nguyên liệu (da, xương...) rớt từ thú. Nút "Nhận đồ thử" giữ tới khi người dùng duyệt rồi xóa.
 
 ## 2h. Khung chiến đấu (14/12/2026, chờ duyệt)
-Nút Đánh + 4 kỹ năng + tên vũ khí + cấp / % thông thạo gộp trong `assets/ui/khung-chien-dau.png` (người dùng vẽ); toạ độ ô ở `KCD` trong `game.js`. Tay không: 4 ô trống + ổ khóa, thanh ghi "Tay". Lăn / Đỡ / Cưỡi bên trái khung, Biến về trên khung, Đổi (3 mũi tên xoay, nhỏ) ở góc trên-trái khung.
+Nút Đánh + 4 kỹ năng + tên vũ khí + cấp / % thông thạo gộp trong `assets/ui/khung-chien-dau.png` (người dùng vẽ); toạ độ ô ở `KCD` trong `game.js`. Tay không: 4 ô trống + ổ khóa, thanh ghi "Tay". Lăn / Cưỡi bên trái khung; Biến về + Đỡ (bên phải) cùng hàng trên khung; Đổi (3 mũi tên xoay, nhỏ) ở góc trên-phải khung (người dùng chỉ chỗ).
 
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
