@@ -5671,7 +5671,8 @@
   window.GAME = { vuKhi: (loai, bac, cap) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) rig.vk.cap = cap; }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
@@ -5679,7 +5680,6 @@
     if (keys.has('-')) zoomAt(cam.zoom * (1 - dt), W / 2, H / 2);
     clampCam();
     render(); hud(dt); drawTele();
-    requestAnimationFrame(loop);
   }
 
   addEventListener('resize', () => { resize(); clampCam(); });
@@ -5782,7 +5782,8 @@
       NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
-      CHO.san(() => { spawnAura(pl.x, pl.y); last = performance.now(); requestAnimationFrame(loop); });   // chờ bấm Vào Game mới chạy
+      requestAnimationFrame(loop);                              // chạy sẵn phía sau màn hình chờ
+      requestAnimationFrame(() => requestAnimationFrame(() => CHO.san(() => spawnAura(pl.x, pl.y))));
     })
     .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;background:#1e221e;z-index:20;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
 })();

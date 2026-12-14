@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Booga's Tribe Adventure</title>
   <meta name="theme-color" content="#1e221e">
+  <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">   <!-- use-credentials: bản preview Vercel có đăng nhập thì Chrome mới tải được manifest -->
@@ -17,6 +18,7 @@
   <div id="cho">
     <div id="cho-thanh"><div id="cho-ruot"></div></div>
     <div id="cho-chu">Đang tải… 0%</div>
+    <div id="cho-do"></div>
     <button id="cho-nut" type="button" aria-label="Vào Game"></button>
   </div>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>

@@ -39,15 +39,25 @@ n = bo_xanh(nut); n = n.crop(n.getchannel('A').point(lambda v: 255 if v > 128 el
 t = bo_xanh(thanh); bs = khung(t)
 rong, day = bs[0], bs[4]
 w, h = rong[2] - rong[0], rong[3] - rong[1]
-t.crop(rong).save('assets/ui/cho-thanh.png', optimize=True)
-d = np.array(t.crop(day).resize((w, h), Image.LANCZOS))
-# rãnh = vùng tối ở giữa khung rỗng; ruột = đúng hình rãnh đó cắt từ thanh đầy
+# ruột lấy từ ảnh GỐC (tách nền xanh làm thủng màu xanh của ruột)
+d = np.array(Image.open(thanh).convert('RGBA').crop(day).resize((w, h), Image.LANCZOS))
+# rãnh = vùng tối ở giữa khung rỗng
 c = np.array(t.crop(rong)).astype(int)
 toi = (c[..., :3].max(2) < 75) & (c[..., 3] > 200)
 toi = ndimage.binary_opening(toi, iterations=4)
 lab, k = ndimage.label(toi)
 ranh = ndimage.binary_fill_holes(lab == 1 + np.argmax(ndimage.sum(toi, lab, range(1, k + 1))))
-ys, xs = np.where(ranh); box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+ys, xs = np.where(ranh); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 d[..., 3] = np.where(ranh, 255, 0)
-Image.fromarray(d).crop(box).save('assets/ui/cho-ruot.png', optimize=True)
-print('thanh', w, h, 'ruot % trái, trên, rộng, cao:', [round(float(100 * v), 2) for v in (box[0] / w, box[1] / h, (box[2] - box[0]) / w, (box[3] - box[1]) / h)])
+# kéo dài PHẦN GIỮA khung (giữ nguyên 2 đầu xương) để thanh mảnh hơn
+W2 = 1100
+def keo(im, dau):
+    o = Image.new('RGBA', (W2, h)); wi = im.width
+    o.paste(im.crop((0, 0, dau, h)), (0, 0)); o.paste(im.crop((wi - dau, 0, wi, h)), (W2 - dau, 0))
+    o.paste(im.crop((dau, 0, wi - dau, h)).resize((W2 - 2 * dau, h), Image.LANCZOS), (dau, 0))
+    return o
+dau = round(w * 0.22)
+keo(t.crop(rong), dau).save('assets/ui/cho-thanh.png', optimize=True)
+x2 = W2 - (w - x1)
+Image.fromarray(d).crop((x0, y0, x1, y1)).resize((x2 - x0, y1 - y0), Image.LANCZOS).save('assets/ui/cho-ruot.png', optimize=True)
+print('ruot % trái, trên, rộng, cao:', [round(float(100 * v), 2) for v in (x0 / W2, y0 / h, (x2 - x0) / W2, (y1 - y0) / h)])
