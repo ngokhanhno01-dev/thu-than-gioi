@@ -237,7 +237,7 @@
         for (let i = 0; i < buf.length; i++) {
           if (!buf[i] || !laDa(buf[i]) || LOP[i] === L_DAU) continue;
           const x = i % W, X = o.lat ? 2 * OX - 1 - x : x; if (X < 0 || X >= W) continue;
-          const c = LOP[i] === L_CHAN ? o.nen[1] : o.nen[0], q = (((i / W) | 0) * W + X) * 4;
+          const c = LOP[i] === L_CHAN ? o.nen[1] : o.nen[0], q = (((i / W) | 0) * W + X) * 4; if (!c) continue;   // lót chỉ phủ phần có mặc (áo / quần mặc riêng)
           m[q] = c[0]; m[q + 1] = c[1]; m[q + 2] = c[2]; m[q + 3] = 255;
         }
         this.gn.putImageData(this.in, 0, 0);
@@ -334,7 +334,7 @@
     if (eq) {
       const i = K.dang.indexOf(d);
       ctx.scale(k, k);
-      if (eq.giap) { veMon(ctx, 'quan-' + eq.giap, i); veMon(ctx, 'ao-' + eq.giap, i); }
+      if (eq.quan) veMon(ctx, 'quan-' + eq.quan, i); if (eq.giap) veMon(ctx, 'ao-' + eq.giap, i);
       if (eq.mu) veMon(ctx, 'mu-' + eq.mu, i);
     }
     // KHIÊN lúc Đi / Đánh (12/12/2026): tâm mặt khiên ở chấm xanh người dùng chấm (NEO.khienDi / khienDanh), vẽ TRÊN dáng + giáp (đè lên tay), đứng thẳng
@@ -429,7 +429,7 @@
   // ===== RIG cho game =====
   class Rig {
     constructor() {
-      this.g = 'nam'; this.eq = { giap: null, mu: null, choang: null };
+      this.g = 'nam'; this.eq = { giap: null, quan: null, mu: null, choang: null };
       this.pxu = 0.30; this.dir = 1; this.face = 1; this.roll = null; this.events = [];
       this.pose = { lift: 0 };
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
@@ -447,7 +447,7 @@
     setKhien(bac) { if (this.hai()) { this.khLuu = bac || 0; return; } this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
-    equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo + quần, 'mu' = mũ, 'choang' = áo choàng
+    equip(loai, id) { this.eq[loai] = BO_TB.includes(id) ? id : null; }  // 'giap' = áo, 'quan' = quần (ô riêng từ 14/12/2026), 'mu' = mũ, 'choang' = áo choàng
     equipNext(loai) { this.eq[loai] = BO_TB[BO_TB.indexOf(this.eq[loai]) + 1] || null; }
     startRoll(dur) { this.roll = { t: 0, dur }; }
     update(dt, inp) {
@@ -512,7 +512,7 @@
       // Thương / Đỡ: ống tay giáp đi theo tay (thân giáp không tay + 2 ống tay rời); các dáng khác: giữ tay ở thế đứng
       const tayRoi = !!this.eq.giap && (act === 'hurt' || act === 'guard') && !this.roll && !ve.sit && !!tbAnh('tay-' + this.eq.giap);
       if (this.eq.giap && !ve.sit) { const c = tuTheDung(0); Object.assign(p, tayRoi ? { lx: 0, rx: 0 } : { aL: c.aL, aR: c.aR, zL: c.zL, zR: c.zR, lx: 0, rx: 0, lun: act === 'hurt' || act === 'guard' || this.roll ? p.lun : 0 }); }
-      if (this.eq.giap && !ve.sit && GIAP_NEN[this.eq.giap]) ve.nen = GIAP_NEN[this.eq.giap];
+      if (!ve.sit && ((this.eq.giap && GIAP_NEN[this.eq.giap]) || (this.eq.quan && GIAP_NEN[this.eq.quan]))) ve.nen = [this.eq.giap && GIAP_NEN[this.eq.giap] ? GIAP_NEN[this.eq.giap][0] : null, this.eq.quan && GIAP_NEN[this.eq.quan] ? GIAP_NEN[this.eq.quan][1] : null];   // [lót áo, lót quần] theo từng món mặc
       if (tayRoi) ve.maskTay = true;                                     // Tam vẽ tay như thường (viền + hình chuẩn lưới), giáp phủ lên đúng các ô da
       this.pose.lift = lift * CFG.coHat / 0.30;
       const than = this.tam.ve(p, ve);
@@ -551,13 +551,13 @@
       }
       dua(this.tam.c);
       if (ve.nen) dua(this.tam.cn);                                      // lót màu giáp dưới ảnh giáp
-      if (this.eq.giap || this.eq.mu) {                                  // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
+      if (this.eq.giap || this.eq.quan || this.eq.mu) {                     // trang bị trên dáng ghép mảnh: đi theo thân (thở, ngã, lăn)
         ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
         if (ve.anChan) {                                                 // đang cưỡi: cắt cả ống quần / giáp bên chân đã ẩn (từ đáy thân trở xuống)
           const hong = THAN.y + THAN.h;
           ctx.beginPath(); ctx.rect(-OX, -OY, W, H); ctx.rect(ve.anChan === 'T' ? -OX : 0, hong, OX, H - OY - hong); ctx.clip('evenodd');
         }
-        if (this.eq.giap && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); ctx.translate(Math.round(p.dx || 0), p.nhay >= 1 ? -1 : 0); veMon(ctx, 'quan-' + this.eq.giap, TB_O.dung); ctx.restore(); }
+        if (this.eq.quan && !ve.sit) { ctx.save(); ctx.transform(...gocNguoi(ve)); ctx.translate(Math.round(p.dx || 0), p.nhay >= 1 ? -1 : 0); veMon(ctx, 'quan-' + this.eq.quan, TB_O.dung); ctx.restore(); }
         ctx.transform(...than);
         if (tayRoi) {
           veThanGiap(ctx, this.eq.giap);

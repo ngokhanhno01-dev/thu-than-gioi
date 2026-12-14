@@ -1,6 +1,7 @@
 // ===== TRANG BỊ (14/12/2026): khung ngang, nửa trái = nhân vật trên bệ đá + 9 ô, nửa phải = món đang mặc + danh sách món cùng loại trong TÚI TRANG BỊ + so sánh chỉ số + nút Tháo / Mặc.
 // TÚI TRANG BỊ nằm RIÊNG với Balo (Balo chỉ để nguyên liệu, thuốc...): mỗi món chiếm 1 chỗ, không gộp. Chạm ô -> nửa phải liệt kê món cùng loại, chạm món để so sánh, bấm Mặc để đổi (món cũ tự về túi).
 // Ô Vũ khí / Khiên (RIENG) chạy theo hệ vũ khí + khiên riêng của game nên chưa vào túi: Vũ khí chỉ hiện vũ khí đang cầm. Đồ lưu trong bộ nhớ (chưa có lưu game). Chưa có hệ rớt đồ nên trong game túi đang rỗng.
+// NỐI GAME (14/12/2026): mặc / tháo -> dongBo(): (1) mu / giap / quan / choang đổi hình nhân vật qua GAME.trangBi -> rig.equip(loai, món.bo); (2) chỉ số 'Máu' / 'Công' / 'Thủ' cộng thẳng vào pl.hpMax / pl.cong / pl.thu qua GAME.datChiSo (game.js datChiSoTheoCap). Món cần thêm trường bo (id bộ), vd { loai: 'giap', bo: 'dong', ... }.
 // game.js gọi: TRANGBI.mo / dong / down / move / up / wheel / ve / dangMo.  Hệ rớt đồ gọi: TRANGBI.them({ loai: 'mu', ten, pham: 'thuong' | 'hiem', anh?, cs: [['Thủ', 5], ['Máu', 20]] }) -> true / false (túi đầy).
 // Loại ô (loai): mu, giap, quan, choang, riu, cup, liem (+ vukhi, khien sau này). TRANGBI.tong() = tổng chỉ số các món đang mặc { 'Thủ': 5, ... } cho hệ chỉ số dùng.
 (function () {
@@ -48,17 +49,23 @@
     if (!m || !m.loai || tui.length >= MAX) return false;
     tui.push(Object.assign({ pham: 'thuong', cs: [] }, m, { uid: ++uid })); return true;
   }
-  function dat(loai, m) { if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; }   // đặt thẳng lên người (nạp lại game / thử)
+  const BO_HINH = ['mu', 'giap', 'quan', 'choang'];   // 4 loại đổi HÌNH nhân vật (rig.equip, nhanvat.js); rìu / cúp / liềm chỉ cộng chỉ số
+  function dongBo() {                            // đồng bộ với game: hình nhân vật (món.bo = id bộ trong BO_TB: la, da, xuong, dong, bac, vang, kimcuong, ngoc, hacdiem, dungnham, lansu, tuanloc, void) + cộng / trừ chỉ số
+    const G = window.GAME; if (!G) return;
+    if (G.trangBi) for (const l of BO_HINH) G.trangBi(l, (o[l] && o[l].bo) || null);
+    if (G.datChiSo) { G.datChiSo(); hp0 = G.pl.hp; }   // hp0: để việc hạ máu tối đa khi tháo đồ không bị tính là "bị đánh" (tự đóng màn hình)
+  }
+  function dat(loai, m) { if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
   function thao(loai) {                          // tháo món đang mặc về túi; trả món đó, hoặc null nếu không tháo được
     const m = o[loai]; if (!m) return null;
     if (tui.length >= MAX) { thongBao('Túi trang bị đầy'); return null; }
-    delete o[loai]; tui.push(m); return m;
+    delete o[loai]; tui.push(m); dongBo(); return m;
   }
   function mac(uidM) {                           // mặc món trong túi; món đang mặc cùng loại về chỗ cũ
     const i = tui.findIndex(m => m.uid === uidM); if (i < 0) return false;
     const m = tui[i], cu = o[m.loai];
     o[m.loai] = m; if (cu) tui[i] = cu; else tui.splice(i, 1);
-    return true;
+    dongBo(); return true;
   }
   function tong() { const t = {}; for (const l in o) for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
   function mon(id) {                             // món trong ô: đồ đã mặc, riêng Vũ khí lấy vũ khí đang cầm
@@ -213,5 +220,5 @@
     }
     ctx.restore();
   }
-  window.TRANGBI = { mo, dong, down, move, up, wheel, ve, them, dat, thao, tong, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
+  window.TRANGBI = { mo, dong, down, move, up, wheel, ve, them, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
 })();

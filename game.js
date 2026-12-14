@@ -1899,8 +1899,9 @@
   // Cấp 1: Máu 1000, Công 100, Thủ 40 (12/12/2026 hạ từ 1500/200: quá mạnh). Mỗi cấp +7% máu, +8% công, +7% thủ. Tối đa cấp LV_MAX. Chưa có lưu game: vào lại là về cấp 1.
   const LV_MAX = 100;
   const xpCan = lv => Math.round(100 * Math.pow(1.15, lv - 1));        // kinh nghiệm cần để lên từ cấp lv lên lv+1
-  function datChiSoTheoCap() {
-    pl.hpMax = Math.round(1000 * Math.pow(1.07, pl.lv - 1)); pl.cong = Math.round(100 * Math.pow(1.08, pl.lv - 1)); pl.thu = Math.round(40 * Math.pow(1.07, pl.lv - 1)); pl.xpMax = xpCan(pl.lv);
+  function datChiSoTheoCap() {                                           // chỉ số theo cấp + CỘNG chỉ số trang bị đang mặc (TRANGBI.tong(): 'Máu' / 'Công' / 'Thủ', số cộng thẳng)
+    const tb = window.TRANGBI ? TRANGBI.tong() : {};
+    pl.hpMax = Math.round(1000 * Math.pow(1.07, pl.lv - 1)) + (tb['Máu'] || 0); pl.cong = Math.round(100 * Math.pow(1.08, pl.lv - 1)) + (tb['Công'] || 0); pl.thu = Math.round(40 * Math.pow(1.07, pl.lv - 1)) + (tb['Thủ'] || 0); pl.xpMax = xpCan(pl.lv);
   }
   Object.assign(pl, { lv: 1, hp: 1000, xp: 0 }); datChiSoTheoCap();
   const knFx = { t: 0, ring: 0, so: [] };                                // hiệu ứng: số +KN bay lên, vòng vàng + chữ LÊN CẤP
@@ -5677,7 +5678,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -5707,6 +5708,7 @@
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
+      TRANGBI.dongBo();                                         // món đã mặc trước khi rig có (nạp lại / thử) vào hình nhân vật
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
         groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2),
