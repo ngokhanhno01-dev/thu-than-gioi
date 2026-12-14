@@ -1,5 +1,5 @@
 // ===== NHÂN VẬT (14/12/2026): mở bằng icon "Nhân vật" ở thanh dưới / phím C. Dùng chung khung trang-bi-khung.png.
-// Nửa trái: nhân vật trên bệ + cấp, kinh nghiệm, vũ khí đang cầm, thông thạo. Nửa phải: CHỈ SỐ TỔNG (gốc theo cấp + trang bị + vũ khí).
+// Ngăn trái (rộng): bảng CHỈ SỐ TỔNG (gốc theo cấp + trang bị + vũ khí), dưới cùng là vũ khí + thông thạo. Ngăn phải: nhân vật + cấp, kinh nghiệm (người dùng chốt 14/12).
 // Chỉ đọc số, không đổi gì. game.js gọi: HOSO.mo / dong / down / ve / dangMo. Esc, nút X hoặc bị đánh thì đóng.
 (function () {
   const FW = 1375, FH = 837, anh = {};
@@ -47,57 +47,58 @@
       ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
-    const thanh = (x, y, w, h, p, mau) => {
-      ctx.fillStyle = '#140a06'; ctx.fillRect(X + x * K, Y + y * K, w * K, h * K);
-      ctx.fillStyle = mau; ctx.fillRect(X + (x + 3) * K, Y + (y + 3) * K, (w - 6) * K * Math.max(0, Math.min(1, p)), (h - 6) * K);
+    const hop = (x, y, w, h, nen = 'rgba(243,234,210,0.09)') => {   // ô nền bo góc
+      ctx.beginPath(); ctx.roundRect(X + x * K, Y + y * K, w * K, h * K, 12 * K); ctx.fillStyle = nen; ctx.fill();
+    };
+    const thanh = (x, y, w, h, p, mau, nhan) => {          // thanh tiến độ: rãnh nâu sáng (trống vẫn thấy) + chữ ở giữa
+      hop(x, y, w, h, '#140a06'); hop(x + 3, y + 3, w - 6, h - 6, '#5a4130');
+      const q = Math.max(0, Math.min(1, p)); if (q > 0) { ctx.fillStyle = mau; ctx.fillRect(X + (x + 5) * K, Y + (y + 5) * K, (w - 10) * K * q, (h - 10) * K); }
+      chu(nhan, x + w / 2, y + h / 2 + 1, h * 0.72, '#ffffff', w - 16, 'center');
     };
     chu('Nhân Vật', 687, 75, 44, '#ffe9a8', 300, 'center');
 
-    // ----- nửa trái: nhân vật + cấp + vũ khí
+    // ----- ngăn phải (hẹp): nhân vật + cấp + kinh nghiệm
     const be = anh.be;
     if (be) {
-      const bw = 340 * K, bh = bw * be.height / be.width, bx = X + 72 * K, by = Y + 510 * K;
+      const bw = 370 * K, bh = bw * be.height / be.width, bx = X + 918 * K, by = Y + 440 * K;
       ctx.drawImage(be, bx, by, bw, bh);
-      if (G.veNguoi) G.veNguoi(ctx, bx + bw * 0.5, by + bh * 0.3, 260 * K);
+      if (G.veNguoi) G.veNguoi(ctx, bx + bw * 0.5, by + bh * 0.3, 255 * K);
     }
-    const tx = 525, tw = 318;
-    chu('Cấp ' + pl.lv, tx, 180, 50, '#ffe9a8', tw);
     const max = pl.lv >= 100, pKn = max ? 1 : (pl.xp || 0) / (pl.xpMax || 1);
-    thanh(tx, 220, tw, 26, pKn, '#5a93cc');
-    chu(max ? 'Cấp tối đa' : 'KN ' + so(pl.xp) + ' / ' + so(pl.xpMax), tx, 275, 28, '#9fd0ff', tw);
+    chu('Cấp ' + pl.lv, 1103, 650, 48, '#ffe9a8', 370, 'center');
+    thanh(923, 695, 360, 42, pKn, '#4a82c0', max ? 'Cấp tối đa' : 'KN ' + so(pl.xp) + ' / ' + so(pl.xpMax));
 
-    const mac = window.TRANGBI ? TRANGBI.daMac() : {}, vk = mac.vukhi, loai = G.vkLoai();
-    chu('Vũ khí', tx, 355, 28, '#c9b893', tw);
-    chu(loai ? (vk ? vk.ten : loai) : 'Tay không', tx, 400, 34, vk ? VK_CHISO.pham(vk.pham).mau : '#f3ead2', tw);
-    if (loai) {
-      chu(VK_CHISO.VAI_TRO[loai] || '', tx, 450, 28, '#ffc977', tw);
-      chu(moTaNoiTai(pl.vkNt), tx, 490, 26, '#f3ead2', tw);
-      const t = G.thongThao();
-      if (t) {
-        chu('Thông thạo cấp ' + t.lv, tx, 560, 30, '#c9b893', tw);
-        thanh(tx, 592, tw, 24, t.lv >= 100 ? 1 : t.xp / t.can, '#d99a3d');
-      }
-    }
-
-    // ----- nửa phải: chỉ số tổng
+    // ----- ngăn trái (rộng): bảng chỉ số, mỗi dòng một ô; vũ khí + thông thạo ở cuối
     const tb = window.TRANGBI ? TRANGBI.tong() : {}, tbMau = tb['Máu'] || 0, tbCong = tb['Công'] || 0, tbThu = tb['Thủ'] || 0;
     const ghep = (goc, do_, vkc) => 'Gốc ' + so(goc) + (do_ ? ' + Đồ ' + so(do_) : '') + (vkc ? ' + Vũ khí ' + so(vkc) : '');
     const congVk = pl.congVk || 0, critX = pl.vkNt && pl.vkNt.critX ? pl.vkNt.critX : 1.5;
+    const loai = G.vkLoai();
     const DONG = [
       ['Máu', so(pl.hpMax), ghep(pl.hpMax - tbMau, tbMau), '#ff8a7a'],
       ['Công', so(pl.cong + congVk), ghep(pl.cong - tbCong, tbCong, congVk), '#ffb347'],
       ['Thủ', so(pl.thu), ghep(pl.thu - tbThu, tbThu), '#8fc7ff'],
-      ['Chí mạng', pt(pl.vkCrit || 0), loai ? 'Theo vũ khí đang cầm' : 'Cần cầm vũ khí', '#ffe066'],
-      ['ST chí mạng', 'x' + thapPhan(critX), 'Sát thương khi chí mạng', '#e7a6ff'],
+      ['Chí mạng', pt(pl.vkCrit || 0), '', '#ffe066'],
+      ['ST chí mạng', 'x' + thapPhan(critX), '', '#e7a6ff'],
     ];
-    chu('Chỉ Số Tổng', 1102, 170, 36, '#ffe9a8', 370, 'center');
     DONG.forEach(([ten, gt, phu, mau], i) => {
-      const y = 245 + i * 108;
-      chu(ten, 920, y, 34, mau, 200);
-      chu(gt, 1285, y, 38, '#ffffff', 165, 'right');
-      chu(phu, 920, y + 42, 24, '#b9a888', 365);
-      ctx.fillStyle = 'rgba(243,234,210,0.14)'; ctx.fillRect(X + 920 * K, Y + (y + 72) * K, 365 * K, Math.max(1, 2 * K));
+      const y = 142 + i * 76;
+      hop(95, y, 740, 68);
+      chu(ten, 118, y + 35, 34, mau, 200);
+      if (phu) chu(phu, 335, y + 35, 26, '#c3b190', 340);
+      chu(gt, 812, y + 35, 40, '#ffffff', 130, 'right');
     });
+
+    const mac = window.TRANGBI ? TRANGBI.daMac() : {}, vk = mac.vukhi, t = loai && G.thongThao();
+    hop(95, 532, 740, 226, 'rgba(0,0,0,0.28)');
+    if (!loai) {
+      chu('Tay không', 465, 622, 36, '#f3ead2', 700, 'center');
+      chu('Cầm vũ khí để có chí mạng', 465, 672, 28, '#c3b190', 700, 'center');
+    } else {
+      chu(vk ? vk.ten : loai, 118, 570, 36, vk ? VK_CHISO.pham(vk.pham).mau : '#f3ead2', 440);
+      chu(VK_CHISO.VAI_TRO[loai] || '', 812, 570, 28, '#ffc977', 260, 'right');
+      chu(moTaNoiTai(pl.vkNt), 118, 626, 28, '#f3ead2', 690);
+      if (t) thanh(118, 680, 694, 44, t.lv >= 100 ? 1 : t.xp / t.can, '#c2842c', 'Thông thạo cấp ' + t.lv);
+    }
     ctx.restore();
   }
   window.HOSO = { mo, dong, down, ve, dangMo: () => dangMo };
