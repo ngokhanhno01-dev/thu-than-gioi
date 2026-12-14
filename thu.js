@@ -2501,6 +2501,7 @@
   }
 
   window.THU = {
+    CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };

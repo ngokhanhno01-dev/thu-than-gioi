@@ -1,0 +1,169 @@
+// ===== ẤP TRỨNG (15/12/2026, THIET_KE_THU_CUNG.md): NPC "Người nuôi thú cưng" -> 3 ổ ấp (bên trái) + trứng trong Balo (bên phải). Chạm trứng = đặt vào ổ trống; đủ giờ bấm Nở mới biết PHẨM.
+// Giờ ấp đếm theo đồng hồ thật (Date.now), đóng màn hình vẫn chạy. Chưa có lưu game. Thú nở ra nằm trong PET.ds, chờ màn Thú cưng (bước kế).
+// game.js gọi: APTRUNG.mo / dong / down / move / up / wheel / ve / dangMo.  Vật phẩm ấp trứng boss: CHƯA làm (người dùng dặn để sau) nên trứng boss ấp như thường.
+(function () {
+  const FW = 1375, FH = 837, SO_O = 3, anh = {};
+  const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f; };
+  nap('khung', 'ui/trang-bi-khung.png'); nap('nut', 'ui/balo-nut.png'); nap('o', 'npc/o-trung.png');
+  // PHÚT ấp [yếu, thường, mạnh, boss] theo vùng (người dùng duyệt 15/12). Trứng tinh anh = gấp đôi trứng thường cùng loài.
+  const PHUT = { 'dong-co': [2, 3, 5, 0], 'rung-ram': [5, 8, 10, 60], 'dam-lay': [10, 15, 20, 120], 'sa-mac': [20, 30, 40, 180], 'nui-tuyet': [40, 50, 60, 240], 'nui-lua': [60, 75, 90, 360] };
+  const CAP_NO = { 'dong-co': 1, 'rung-ram': 16, 'dam-lay': 31, 'sa-mac': 46, 'nui-tuyet': 63, 'nui-lua': 81 };   // cấp thú khi nở
+  // PHẨM thú cưng (nở mới biết). Tỉ lệ % TẠM, chờ người dùng chốt.
+  const PHAM = [['F', 30, '#a9a49b'], ['E', 22, '#efe6cf'], ['D', 16, '#c9d8a0'], ['C', 12, '#93cf7a'], ['B', 9, '#7fbdf0'], ['A', 5.5, '#8f9bff'], ['S', 3, '#c39be8'], ['SS', 1.6, '#f08ac0'], ['SSS', 0.7, '#f0ad4e'], ['EX', 0.2, '#ff6a5a']];
+  const bocPham = () => { let r = Math.random() * 100; for (const p of PHAM) if ((r -= p[1]) < 0) return p[0]; return 'F'; };
+  const mauPham = id => (PHAM.find(p => p[0] === id) || PHAM[0])[2];
+
+  const pet = [];                                             // thú đã nở: { id, ten, vung, boss, ta, pham, lv, anh }
+  const o = new Array(SO_O).fill(null);                       // ổ ấp: { tr, xong: mốc ms, tong: ms }
+  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, ketQua = null, bao = '', baoT = 0, chacO = -1, chacT = 0, truoc = 0;
+
+  let bang = null;                                            // tên vật trong Balo -> thông tin trứng
+  function thongTin(ten) {
+    if (!bang) {
+      bang = {};
+      const theoVung = {};
+      for (const id in THU.CAP_LOAI) (theoVung[THU.LOAI[id].vung] = theoVung[THU.LOAI[id].vung] || []).push(id);
+      for (const id in THU.LOAI) {
+        const L = THU.LOAI[id], boss = !!L.boss, ds = theoVung[L.vung] || [];
+        if (!PHUT[L.vung]) continue;
+        const hang = boss ? 3 : Math.max(0, Math.floor(ds.sort((a, b) => THU.CAP_LOAI[a][0] - THU.CAP_LOAI[b][0]).indexOf(id) * 3 / ds.length));
+        const goc = { id, ten: L.ten, vung: L.vung, boss, phut: PHUT[L.vung][hang] };
+        bang['Trứng ' + L.ten] = Object.assign({ ta: false, vat: 'Trứng ' + L.ten, file: 'assets/trung/' + id + '.webp' }, goc);
+        if (!boss) bang['Trứng ' + L.ten + ' (Tinh Anh)'] = Object.assign({}, goc, { ta: true, phut: goc.phut * 2, vat: 'Trứng ' + L.ten + ' (Tinh Anh)', file: 'assets/trung/' + id + '-ta.webp' });
+      }
+    }
+    return bang[ten] || null;
+  }
+  const hinh = tr => BALO.themAnh(tr.vat, tr.file);
+  const trungTrongBalo = () => BALO.tui.o.map(v => { const tr = v && thongTin(v.ten); return tr && { tr, n: v.n }; }).filter(Boolean);
+  function layKhoiBalo(ten) { const i = BALO.tui.o.findIndex(v => v && v.ten === ten); if (i < 0) return false; if (--BALO.tui.o[i].n <= 0) BALO.tui.o[i] = null; return true; }
+  const thongBao = t => { bao = t; baoT = 2; };
+
+  function datTrung(tr) {
+    const i = o.indexOf(null);
+    if (i < 0) { thongBao('Cả 3 ổ đang có trứng'); return false; }
+    if (!layKhoiBalo(tr.vat)) return false;
+    const tong = tr.phut * 60000; o[i] = { tr, tong, xong: Date.now() + tong };
+    return true;
+  }
+  function no(i) {
+    const s = o[i]; if (!s || Date.now() < s.xong) return null;
+    const tr = s.tr, t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], anh: hinh(tr) };
+    napCon(t); pet.push(t); o[i] = null; ketQua = t; return t;
+  }
+  function napCon(t) {                                        // ảnh con thú (khung đứng đầu tiên) để khoe lúc nở
+    const L = THU.LOAI[t.id], im = new Image(); im.src = L.anh;
+    fetch(L.meta).then(r => r.json()).then(j => { const f = j.rows.chay[0]; t.con = { im, x: f[0], y: f[1], w: f[2], h: f[3] }; }).catch(() => {});   // lỗi nạp thì vẫn khoe ảnh trứng
+  }
+  function layRa(i) {                                         // lấy trứng đang ấp ra (mất thời gian đã ấp): bấm 2 lần
+    const s = o[i]; if (!s) return;
+    if (chacO !== i || chacT <= 0) { chacO = i; chacT = 3; return; }
+    if (!BALO.them(s.tr.vat)) { thongBao('Balo đầy'); return; }
+    o[i] = null; chacO = -1;
+  }
+
+  // ---- bố cục (px ảnh khung)
+  const DONG = { x: 1255, y: 40, w: 110, h: 110 };
+  const OR = i => ({ x: 95 + i * 250, y: 190, w: 240, h: 540 });
+  const NUT = i => ({ x: 105 + i * 250, y: 640, w: 220, h: 80 });
+  const DS = { x: 915, y: 200, w: 376, h: 555 }, HANG = 111;
+  const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
+  const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
+  const cuonMax = () => Math.max(0, trungTrongBalo().length * HANG - DS.h);
+  const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
+
+  function mo() { dangMo = true; cuon = 0; tay = null; ketQua = null; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; }
+  function dong() { dangMo = false; tay = null; }
+  function down(p, id) {
+    if (!dangMo) return false;
+    if (trong(p, DONG, 4)) { dong(); return true; }
+    if (ketQua) { ketQua = null; return true; }              // đang khoe thú mới nở: chạm để tắt
+    if (trong(p, DS)) { tay = { id, y: p.y, goc: cuon, keo: false }; return true; }
+    for (let i = 0; i < SO_O; i++) if (o[i] && trong(p, NUT(i), 3)) { if (Date.now() >= o[i].xong) no(i); else layRa(i); return true; }
+    return true;
+  }
+  function move(p, id) {
+    if (!dangMo || !tay || tay.id !== id) return dangMo;
+    if (Math.abs(p.y - tay.y) > 8) tay.keo = true;
+    if (tay.keo) datCuon(tay.goc - (p.y - tay.y) / K);
+    return true;
+  }
+  function up(id, huy) {
+    if (!tay || tay.id !== id) return;
+    if (!huy && !tay.keo && !ketQua) { const i = Math.floor(((tay.y - Y) / K - DS.y + cuon) / HANG), m = trungTrongBalo()[i]; if (m) datTrung(m.tr); datCuon(cuon); }
+    tay = null;
+  }
+  function wheel(d) { if (!dangMo) return false; datCuon(cuon + d / K); return true; }
+
+  const gio = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), p = Math.floor(s / 60) % 60; return (h ? h + ':' + String(p).padStart(2, '0') : p) + ':' + String(s % 60).padStart(2, '0'); };
+  const phutChu = p => p >= 60 ? (p % 60 ? Math.floor(p / 60) + ' giờ ' + (p % 60) + ' phút' : p / 60 + ' giờ') : p + ' phút';
+
+  function ve(ctx, W, H) {
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
+    if (!dangMo) return;
+    const pl = window.GAME.pl;
+    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
+    hp0 = pl.hp; baoT -= dt; chacT -= dt;
+    const im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH;
+    K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
+    if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
+    ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const chu = (t, x, y, co, mau = '#f3ead2', rong = 330, canh = 'center') => {
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
+    };
+    const hop = (r, nen) => { const a = P(r); ctx.beginPath(); ctx.roundRect(a.x, a.y, a.w, a.h, 14 * K); ctx.fillStyle = nen; ctx.fill(); };
+    const ve1 = (img, x, y, c) => { if (img && img.complete && img.naturalWidth) ctx.drawImage(img, X + (x - c / 2) * K, Y + (y - c / 2) * K, c * K, c * K); };
+    const nut = (r, t, mau) => { const a = P(r); if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); else hop(r, '#5a4130'); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 32, mau, r.w * 0.75); };
+    chu('Ổ Ấp Trứng', 687, 75, 40, '#ffe9a8', 300);
+    chu('Chạm ổ đang ấp để lấy ra', 465, 160, 26, '#c3b190', 600);
+
+    for (let i = 0; i < SO_O; i++) {                          // 3 ổ
+      const r = OR(i), s = o[i], cx = r.x + r.w / 2;
+      hop(r, 'rgba(243,234,210,0.08)');
+      if (anh.o) { const w = 210, h = w * anh.o.height / anh.o.width; ctx.drawImage(anh.o, X + (cx - w / 2) * K, Y + (520 - h) * K, w * K, h * K); }
+      if (!s) { chu('Ổ ' + (i + 1) + ' trống', cx, 280, 30, '#c3b190', 220); chu('Chạm trứng bên phải', cx, 580, 24, '#c3b190', 220); continue; }
+      const con = s.xong - Date.now(), xong = con <= 0, lac = xong ? Math.sin(now * 14) * 4 : 0;
+      ve1(hinh(s.tr), cx + lac, 370, 250);
+      chu(s.tr.ten + (s.tr.ta ? ' (TA)' : ''), cx, 545, 26, s.tr.boss ? '#ff8a5a' : s.tr.ta ? '#ffd65a' : '#f3ead2', 225);
+      if (xong) { chu('Sắp nở!', cx, 595, 30, '#9fe07a', 220); nut(NUT(i), 'Nở', '#ffe9a8'); }
+      else {
+        chu(gio(con), cx, 585, 32, '#9fd0ff', 220);
+        hop({ x: r.x + 20, y: 610, w: r.w - 40, h: 16 }, '#140a06'); hop({ x: r.x + 22, y: 612, w: Math.max(2, (r.w - 44) * (1 - con / s.tong)), h: 12 }, '#d99a3d');
+        nut(NUT(i), chacO === i && chacT > 0 ? 'Chắc chứ?' : 'Lấy ra', chacO === i && chacT > 0 ? '#ff8a6a' : '#f3ead2');
+      }
+    }
+
+    // trứng trong Balo
+    chu('Trứng trong Balo', 1103, 170, 30, '#ffe9a8', 370);
+    const ds = trungTrongBalo(), a = P(DS);
+    ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
+    ds.forEach((m, i) => {
+      const y = DS.y + i * HANG - cuon; if (y > DS.y + DS.h || y + HANG < DS.y) return;
+      hop({ x: DS.x, y, w: DS.w, h: HANG - 8 }, 'rgba(243,234,210,0.09)');
+      ve1(hinh(m.tr), DS.x + 55, y + 52, 110);
+      chu(m.tr.ten.replace(' Khổng Lồ', ''), DS.x + 110, y + 34, 26, m.tr.boss ? '#ff8a5a' : m.tr.ta ? '#ffd65a' : '#f3ead2', 255, 'left');
+      chu('x' + m.n + '  ·  ' + phutChu(m.tr.phut), DS.x + 110, y + 72, 24, '#c3b190', 255, 'left');
+    });
+    ctx.restore();
+    if (!ds.length) { chu('Chưa có trứng', 1103, 420, 30, '#c3b190', 360); chu('Hạ thú để nhặt trứng', 1103, 470, 24, '#c3b190', 360); }
+
+    if (ketQua) {                                             // thú mới nở
+      hop({ x: 90, y: 135, w: 755, h: 625 }, 'rgba(20,12,8,0.95)');
+      chu('Trứng đã nở!', 467, 195, 44, '#ffe9a8', 600);
+      const c = ketQua.con;
+      if (c && c.im.complete && c.im.naturalWidth) { const s = Math.min(420 / c.w, 300 / c.h); ctx.drawImage(c.im, c.x, c.y, c.w, c.h, X + (467 - c.w * s / 2) * K, Y + (385 - c.h * s / 2) * K, c.w * s * K, c.h * s * K); }
+      else ve1(ketQua.anh, 467, 390, 320);
+      chu(ketQua.ten, 467, 575, 38, '#ffffff', 700);
+      chu('Phẩm ' + ketQua.pham, 467, 640, 60, mauPham(ketQua.pham), 600);
+      chu('Cấp ' + ketQua.lv + (ketQua.ta ? '  ·  Tinh Anh' : ketQua.boss ? '  ·  Boss' : ''), 467, 695, 30, '#c3b190', 700);
+      chu('Chạm để đóng', 467, 738, 22, '#8d7d65', 600);
+    }
+    if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
+    ctx.restore();
+  }
+  window.PET = { ds: pet, PHAM };
+  window.APTRUNG = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, o, datTrung, no, thongTin };
+})();
