@@ -2486,15 +2486,41 @@
     };
     for (const l of luaDs) them(l[0], l[1], l[2], l[3], l[4], l[5]);
     if (window.THU && THU.tinhAnh) for (const b of THU.tinhAnh) them(b.x, b.y - b.L.cao * 0.35, b.L.cao * 1.3, 0.8, 0.6 * b.al, 0);   // thú tinh anh tự toả sáng (chủ động tìm săn được)
+    const bucSang = [];                                                               // BỤC DỊCH CHUYỂN: tự sáng như đuốc, theo màu bục
+    for (const g of GATES) {
+      const sx = (g.x - lf) * zm, sy = (g.y - tp) * zm, sr = g.w * 0.8 * zm, rung = 0.93 + 0.07 * Math.sin(t * 4 + g.x) * Math.sin(t * 2.3 + g.y);
+      if (sx > -sr && sx < W + sr && sy > -sr && sy < H + sr) { bucSang.push([sx, sy, sr * rung, g.kind]); dsl.push([sx, sy, sr, 0.8, 0.6 * rung]); }   // 0.6: không kèm vầng cam của lửa
+    }
     them(pl.x, pl.y - 30, 150, 0.8, 0.8, 0);                                          // vòng sáng nhỏ quanh người chơi
     toiCtx.globalCompositeOperation = 'destination-out';
     for (const d of dsl) { toiCtx.globalAlpha = Math.min(1, d[4]); toiCtx.drawImage(luaSpr, (d[0] - d[2]) * q, (d[1] - d[2] * d[3]) * q, d[2] * 2 * q, d[2] * 2 * d[3] * q); }
     toiCtx.globalCompositeOperation = 'source-over'; toiCtx.globalAlpha = 1;
     ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(toiCv, 0, 0, cw, ch, 0, 0, W, H);
     if (glowSpr) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 * sg; for (const d of dsl) if (d[4] > 0.62 && d[2] < 700 * zm) ctx.drawImage(glowSpr, d[0] - d[2] * 0.8, d[1] - d[2] * 0.65 * d[3], d[2] * 1.6, d[2] * 1.3 * d[3]); }   // vầng cam ấm
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * sg;
+    for (const [sx, sy, sr, kind] of bucSang) ctx.drawImage(sangBuc(kind), sx - sr, sy - sr * 0.8, sr * 2, sr * 1.6);
     ctx.restore();
   }
   let luaSpr = null, luaN = -1, luaDs = [];
+  const sangCache = [];                                                               // quầng sáng màu của từng loại bục
+  function sangBuc(kind) {
+    let c = sangCache[kind]; if (c) return c;
+    c = sangCache[kind] = document.createElement('canvas'); c.width = c.height = 128;
+    const rgb = GATE_COL[kind - 1], g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(' + rgb + ',0.75)'); gr.addColorStop(0.45, 'rgba(' + rgb + ',0.32)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
+  }
+  const GATE_HIEN = ['Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'];
+  function veTenCong() {                                                              // tên bục, vẽ SAU lớp tối để đêm vẫn đọc được
+    const zm = cam.zoom, lf = cam.x - W / 2 / zm, tp = cam.y - H / 2 / zm;
+    ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#140a06';
+    for (const g of GATES) {
+      const sx = (g.x - lf) * zm, sy = (g.y - PAD_CV * g.h - 48 - tp) * zm;             // trên đầu nhân vật đứng ở mép trên bục
+      if (sx < -60 || sx > W + 60 || sy < -10 || sy > H + 10) continue;
+      ctx.strokeText(GATE_HIEN[g.kind - 1], sx, sy); ctx.fillStyle = 'rgb(' + GATE_COL[g.kind - 1] + ')'; ctx.fillText(GATE_HIEN[g.kind - 1], sx, sy);
+    }
+    ctx.restore();
+  }
   function taoLuaSpr() {                                                              // vầng sáng: trắng đặc ở giữa, mờ dần ra rìa (dùng để đục lớp tối)
     luaSpr = document.createElement('canvas'); luaSpr.width = luaSpr.height = 128;
     const g = luaSpr.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -2549,7 +2575,6 @@
   }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
-    if (p.x < 210 && p.y >= 68 && p.y <= 96) { nenCu = !nenCu; return true; }
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
     if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
@@ -5502,7 +5527,6 @@
   // NỀN VẼ THEO TẤM (14/12/2026, sửa giật khi di chuyển): ghép sẵn KHOI x KHOI ô vào 1 canvas, mỗi khung chỉ vẽ ~30 tấm thay vì ~900 ô rời.
   const KHOI = 4, KHOI_PX = KHOI * CELL, khoiNen = new Map();   // khoá -> canvas; thứ tự trong Map = lâu chưa dùng nhất ở đầu
   let khoiCua = null;                                           // bộ ô nền đã dùng để ghép (đổi khi nạp thêm vùng)
-  let nenCu = false;                                            // TẠM: chạm số fps để đổi qua lại cách vẽ nền cũ, so trên máy thật
   function layKhoi(kr, kc, toiDa) {
     const k = kr * 1000 + kc; let cv = khoiNen.get(k);
     if (cv) { khoiNen.delete(k); khoiNen.set(k, cv); return cv; }
@@ -5522,12 +5546,6 @@
     const sx = c => Math.round((c * rong - left) * s), sy = r => Math.round((r * rong - top) * s);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    if (nenCu) {                                                // cách cũ: từng ô
-      const ox = c => Math.round((c * TILE - left) * s), oy = r => Math.round((r * TILE - top) * s);
-      for (let r = Math.max(0, Math.floor(top / TILE)); r <= Math.min(COLS - 1, Math.floor(bottom / TILE)); r++)
-        for (let c = Math.max(0, Math.floor(left / TILE)); c <= Math.min(COLS - 1, Math.floor(right / TILE)); c++) ctx.drawImage(cells(r, c), ox(c), oy(r), ox(c + 1) - ox(c), oy(r + 1) - oy(r));
-      return;
-    }
     for (let r = r0; r <= r1; r++) {
       const y0 = sy(r), y1 = sy(r + 1);
       for (let c = c0; c <= c1; c++) {
@@ -5678,7 +5696,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
-    veToi(); veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
+    veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H);
   }
 
@@ -5694,14 +5712,7 @@
   // ===== Vòng lặp =====
   window.GAME = { vuKhi: (loai, bac, cap) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) rig.vk.cap = cap; }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
-  const FPS = { n: 0, t: 0, js: 0, chu: '' };           // TẠM: số khung / giây + thời gian xử lý mỗi khung, để đo trên máy thật
-  function veFps(dt, bat) {
-    FPS.n++; FPS.t += dt; FPS.js += performance.now() - bat;
-    if (FPS.t >= 1) { FPS.chu = Math.round(FPS.n / FPS.t) + ' fps · ' + Math.round(FPS.js / FPS.n) + 'ms'; FPS.n = FPS.t = FPS.js = 0; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.fillText(FPS.chu + ' · nền ' + (nenCu ? 'cũ' : 'mới') + ' (chạm để đổi)', 8, 74);
-  }
   function loop(now) {
-    const bat = performance.now(), dtThat = Math.max(0, (now - last) / 1000);
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
@@ -5711,7 +5722,7 @@
     if (keys.has('-')) zoomAt(cam.zoom * (1 - dt), W / 2, H / 2);
     clampCam();
     if (napVungGan) napVungGan();
-    render(); hud(dt); drawTele(); veFps(dtThat, bat);
+    render(); hud(dt); drawTele();
     if (dangTaiVung) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e221e'; ctx.fillStyle = '#fff3d6'; ctx.strokeText('Đang tải vùng đất…', W / 2, 24); ctx.fillText('Đang tải vùng đất…', W / 2, 24); }
   }
 

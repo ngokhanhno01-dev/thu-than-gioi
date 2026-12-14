@@ -41,9 +41,10 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 
 ## 2f. Trang bị + FPS (14/12/2026)
 - Trang bị: nửa phải = đủ thông tin món (đang mặc / đang chọn) + 1 nút **Thay** (mở lưới ô đồ che nửa trái, có ô "Tháo"; chạm món -> nút **Mặc**). Ảnh mũ / giáp / quần / choàng cắt từ `assets/trang-bi/<loại>-<bộ>.webp`.
-- Người dùng báo giật (chưa tái hiện được trên máy giả lập): đã hạ dpr tối đa 2 -> 1.5, ảnh vẽ trực tiếp (NPC, cổng, mây) trở lại PNG, hiện số `fps · ms` góc trái (TẠM, `veFps` trong `game.js`, xóa khi người dùng báo ổn).
+- Người dùng báo giật (chưa tái hiện được trên máy giả lập): đã hạ dpr tối đa 2 -> 1.5, ảnh vẽ trực tiếp (NPC, cổng, mây) trở lại PNG.
 
-- Giật khi di chuyển (14/12, người dùng báo): nền vẽ ~900 ô rời mỗi khung. Đã ghép thành tấm 4x4 ô (`layKhoi` trong `game.js`). TẠM: chạm số fps để đổi nền mới / cũ; khi người dùng chốt thì xóa cách bị loại + công tắc.
+- Giật khi di chuyển đã sửa (14/12, người dùng xác nhận ~47 fps): nền ghép tấm 4x4 ô (`layKhoi` trong `game.js`). Công tắc và số fps tạm đã xóa.
+- Bục dịch chuyển: tự sáng theo `GATE_COL` khi trời tối (trong `veToi`), tên vùng theo màu bục (`veTenCong`).
 
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
