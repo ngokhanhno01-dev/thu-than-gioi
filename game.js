@@ -1844,12 +1844,12 @@
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
   const up = e => { if (xemDb && e.pointerId === xemDb.id) xemDb = null; if (e.pointerId === ka.id) skUp(); btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
-  canvas.addEventListener('pointerup', e => BALO.up(e.pointerId));
-  canvas.addEventListener('pointercancel', e => BALO.up(e.pointerId, true));
+  canvas.addEventListener('pointerup', e => { BALO.up(e.pointerId); TRANGBI.up(e.pointerId); });
+  canvas.addEventListener('pointercancel', e => { BALO.up(e.pointerId, true); TRANGBI.up(e.pointerId, true); });
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
-    if (BALO.wheel(e.deltaY) || TRANGBI.wheel()) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
+    if (BALO.wheel(e.deltaY) || TRANGBI.wheel(e.deltaY)) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
     e.preventDefault(); const p = toLocal(e);
     zoomAt(cam.zoom * Math.exp(-e.deltaY * 0.001), p.x, p.y);
   }, { passive: false });
