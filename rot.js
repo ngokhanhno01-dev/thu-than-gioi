@@ -1,15 +1,17 @@
-// ===== RỚT TRANG BỊ (14/12/2026): thú chết có tỉ lệ rớt 1 món xuống đất (quầng sáng màu phẩm), đi tới là tự nhặt vào TÚI TRANG BỊ.
+// ===== RỚT TRANG BỊ (14/12/2026): thú chết có tỉ lệ rớt 1 món xuống đất (cột sáng màu phẩm), lại gần bấm nút BÀN TAY / phím F để nhặt vào TÚI TRANG BỊ.
+// Thời gian: RIÊNG (chỉ người hạ thú nhặt được) -> CHUNG (ai cũng nhặt được) -> hết thì biến mất; CHOP giây cuối chớp chớp. Game chưa có chơi chung nên mọi món đều là của người chơi này (TOI).
 // thu.js gọi ROT.roi(thú, khoảng cấp loài) lúc chết; game.js gọi ROT.capNhat(dt) và ROT.dyn(list, ...) (vẽ xếp theo y). Đồ dưới đất chưa lưu game.
 (function () {
   const TL = { thuong: 0.01, tinhanh: 0.10, boss: 0.20 };   // tỉ lệ rớt 1 món / 1 con
   const BAC_VUNG = { 'dong-co': [1, 2], 'rung-ram': [3, 4], 'dam-lay': [5, 6], 'sa-mac': [7, 8], 'nui-tuyet': [9, 10], 'nui-lua': [11, 11] };   // THIET_KE_NGAY_DEM.md mục 4: 70% bậc thấp / 30% bậc cao
   const VU_KHI = ['kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang', 'khien'], GIAP = ['mu', 'giap', 'quan', 'choang'];
-  const TAM = 34;          // px thế giới: đứng gần bấy nhiêu thì nhặt
-  const CHO = 0.7;         // giây: rớt ra chừng này mới nhặt được (để còn kịp thấy)
-  const TON = 180;         // giây: không nhặt thì mất
+  const TAM = 62;          // px thế giới: đứng gần bấy nhiêu thì hiện nút bàn tay (bằng vật nhặt tay, nhat.js)
+  const RIENG = 30, RIENG_BOSS = 60;   // giây: chỉ chủ (người hạ thú) nhặt được
+  const CHUNG = 60;        // giây: sau đó ai cũng nhặt được
+  const CHOP = 10;         // giây cuối: chớp chớp rồi biến mất
+  const TOI = 'toi';       // mã người chơi của máy này (có chơi chung thì thay bằng mã thật)
   const TOI_DA = 40;
   const ds = [];
-  let bao = 0;             // chờ giữa 2 lần báo "túi đầy"
   const G = () => window.GAME;
   const trong = a => a[Math.floor(Math.random() * a.length)];
 
@@ -27,36 +29,59 @@
     const mon = TRANGBI.tao(loai, bac, cap, phamRot(boss));
     if (!mon) return;
     if (ds.length >= TOI_DA) ds.shift();
-    ds.push({ x: b.x, y: b.y, mon, t: 0 });
+    ds.push({ x: b.x, y: b.y, mon, t: 0, chu: TOI, rieng: boss ? RIENG_BOSS : RIENG });
     G().chuNoi(b.x, b.y - 46, 'Rớt ' + mon.ten, VK_CHISO.pham(mon.pham).mau);
   }
-  function capNhat(dt) {
-    bao -= dt;
+  const het = d => d.rieng + CHUNG;                          // tuổi thọ của món
+  const duoc = (d, ai) => d.t >= d.rieng || d.chu === ai;    // người `ai` nhặt được món này chưa
+  function timGan() {
+    const p = G().pl; if (p.hp <= 0 || p.act === 'death') return null;
+    let tot = null, d0 = TAM;
+    for (const d of ds) { const k = Math.hypot(d.x - p.x, (d.y - p.y) * 1.2); if (k < d0 && duoc(d, TOI)) { d0 = k; tot = d; } }
+    return tot;
+  }
+  function nhat() {                                          // bấm nút bàn tay: nhặt món gần nhất; trả false nếu không có món nào trong tầm
+    const d = timGan(); if (!d) return false;
     const p = G().pl;
-    for (let i = ds.length - 1; i >= 0; i--) {
-      const d = ds[i]; d.t += dt;
-      if (d.t > TON) { ds.splice(i, 1); continue; }
-      if (d.t < CHO || p.hp <= 0 || p.act === 'death' || Math.hypot(d.x - p.x, d.y - p.y) > TAM) continue;
-      if (TRANGBI.them(d.mon)) { ds.splice(i, 1); G().chuNoi(p.x, p.y - 70, 'Nhặt ' + d.mon.ten, VK_CHISO.pham(d.mon.pham).mau, true); }
-      else if (bao <= 0) { bao = 3; G().chuNoi(p.x, p.y - 70, 'Túi trang bị đầy', '#ffb347', true); }
-    }
+    if (TRANGBI.them(d.mon)) { ds.splice(ds.indexOf(d), 1); G().chuNoi(p.x, p.y - 70, 'Nhặt ' + d.mon.ten, VK_CHISO.pham(d.mon.pham).mau, true); }
+    else G().chuNoi(p.x, p.y - 70, 'Túi trang bị đầy', '#ffb347', true);
+    return true;
+  }
+  function capNhat(dt) {
+    for (let i = ds.length - 1; i >= 0; i--) if ((ds[i].t += dt) >= het(ds[i])) ds.splice(i, 1);
   }
   function veMon(ctx, d) {
-    const mau = VK_CHISO.pham(d.mon.pham).mau, nay = d.t < 0.45 ? Math.sin(d.t / 0.45 * Math.PI) * 26 : 0;   // nảy lên lúc rớt
-    const y = d.y - 16 - nay + Math.sin(d.t * 2.5) * 2;
+    const P = VK_CHISO.pham(d.mon.pham), mau = P.mau, nay = d.t < 0.45 ? Math.sin(d.t / 0.45 * Math.PI) * 26 : 0;   // nảy lên lúc rớt
+    const y = d.y - 16 - nay + Math.sin(d.t * 2.5) * 2, cao = 150 + VK_CHISO.PHAM.indexOf(P) * 20;   // phẩm cao thì cột cao hơn
     ctx.save();
-    if (d.t > TON - 15) ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(d.t * 5));   // sắp mất: nhấp nháy
-    ctx.fillStyle = 'rgba(25,22,12,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (d.t > het(d) - CHOP && Math.sin(d.t * 14) < 0) ctx.globalAlpha = 0.15;   // sắp mất: chớp chớp
+    const tho = 0.85 + 0.15 * Math.sin(d.t * 3);
+    for (const [rong, dam] of [[30, '88'], [14, 'ee'], [5, 'ff']]) {      // cột sáng: lớp ngoài mờ rộng + lõi hẹp, tan dần lên trên
+      const g = ctx.createLinearGradient(0, d.y, 0, d.y - cao);
+      g.addColorStop(0, mau + dam); g.addColorStop(0.55, mau + '77'); g.addColorStop(1, mau + '00');
+      ctx.fillStyle = g; ctx.fillRect(d.x - rong * tho / 2, d.y - cao, rong * tho, cao);
+    }
     const g = ctx.createRadialGradient(d.x, y, 0, d.x, y, 28);
     g.addColorStop(0, mau); g.addColorStop(0.5, mau + '88'); g.addColorStop(1, mau + '00');
     ctx.fillStyle = g; ctx.fillRect(d.x - 28, y - 28, 56, 56);
+    ctx.fillStyle = 'rgba(25,22,12,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
     const im = TRANGBI.anhCua(d.mon);
     if (im) ctx.drawImage(im, d.x - 17, y - 17, 34, 34);
     else { ctx.fillStyle = mau; ctx.fillRect(d.x - 5, y - 5, 10, 10); }
     ctx.restore();
   }
-  function dyn(list, ctx, left, top, right, bottom) {
-    for (const d of ds) if (d.x > left - 40 && d.x < right + 40 && d.y > top - 40 && d.y < bottom + 60) list.push({ z: d.y, f: () => veMon(ctx, d) });
+  function veNhan(ctx, d) {                                    // tên + thời gian còn lại của món sẽ nhặt khi bấm (vẽ trên mọi vật, cỡ chữ cố định trên màn hình)
+    const z = 1 / G().cam.zoom, con = Math.ceil(d.t < d.rieng ? d.rieng - d.t : het(d) - d.t), y = d.y - 16;
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5 * z; ctx.strokeStyle = '#140a06';
+    for (const [chu, dy, co, m] of [[d.mon.ten, -44, 13, VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -28, 11, '#f3ead2']]) {
+      ctx.font = 'bold ' + co * z + 'px sans-serif'; ctx.strokeText(chu, d.x, y + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, y + dy * z);
+    }
+    ctx.restore();
   }
-  window.ROT = { TL, roi, capNhat, dyn, ds };
+  function dyn(list, ctx, left, top, right, bottom) {
+    const gan = timGan();
+    for (const d of ds) if (d.x > left - 40 && d.x < right + 40 && d.y > top - 40 && d.y < bottom + 200) list.push({ z: d.y, f: () => veMon(ctx, d) });
+    if (gan) list.push({ z: 1e9 - 2.8, f: () => veNhan(ctx, gan) });
+  }
+  window.ROT = { TL, roi, capNhat, dyn, ds, nhat, co: () => !!timGan() };
 })();

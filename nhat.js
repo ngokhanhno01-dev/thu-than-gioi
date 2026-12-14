@@ -65,7 +65,9 @@
   }
 
   function batDau() {
-    if (lam || !gan || ban() || (G().ganNpc && G().ganNpc())) return;   // gần NPC thì nút là TƯƠNG TÁC, không nhặt
+    if (ban() || (G().ganNpc && G().ganNpc())) return;                  // gần NPC thì nút là TƯƠNG TÁC, không nhặt
+    if (ROT.co()) { huy(); ROT.nhat(); return; }                        // trang bị rớt (rot.js) được ưu tiên hơn vật nhặt tay
+    if (lam || !gan) return;
     const p = G().pl;
     if (!BALO.conCho(gan.nhat.k.nhan)) { G().chuNoi(p.x, p.y - 104, 'Balo đầy', '#ffb347', true); return; }
     if (veHuyFn) veHuyFn();
@@ -99,7 +101,7 @@
 
   // Trên đầu vật: TÊN VẬT + mũi tên chỉ xuống (báo là tương tác được). Nút bấm là nút BÀN TAY cạnh Lăn (game.js).
   function ve(ctx, W, H) {
-    const o = gan; if (!o) return;
+    const o = gan; if (!o || ROT.co()) return;
     const c = G().cam, x = W / 2 + (o.x - c.x) * c.zoom;
     const y = Math.max(40, H / 2 + (o.nhat.y - o.h - c.y) * c.zoom - 6) + Math.sin(gio * 5) * 2.5;   // y = mũi nhọn, nhấp nhô nhẹ
     ctx.save(); ctx.lineJoin = 'round';

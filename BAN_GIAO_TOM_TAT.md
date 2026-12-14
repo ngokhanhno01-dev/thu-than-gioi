@@ -49,7 +49,7 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 ## 2g. Thứ tự 4 việc đang dở (người dùng đồng ý 14/12/2026)
 1. Chỉ số giáp (XONG, chờ duyệt, `THEM-CHI-SO.md`); thêm 6 phẩm chất đồ (XONG, chờ duyệt, cuối `THEM-CHI-SO.md`). 2. Item: thú rớt đồ, nhặt vào túi (gồm bước 7 của `THIET_KE_NGAY_DEM.md`). 3. Lưu game. 4. Cân 5 vùng + boss. 5. Huyết Thực, rồi các nút chức năng còn lại.
 
-**Bước 2, rớt trang bị (14/12/2026, chờ duyệt):** `rot.js`. Thường 1% / tinh anh 10% / boss 20%; phẩm theo `VK_CHISO.PHAM`, Tổ Truyền chỉ boss. Đi tới là tự nhặt, để 180 s thì mất. CHƯA làm: nguyên liệu (da, xương...) rớt từ thú. Nút "Nhận đồ thử" giữ tới khi người dùng duyệt rồi xóa.
+**Bước 2, rớt trang bị (14/12/2026, chờ duyệt):** `rot.js`. Thường 1% / tinh anh 10% / boss 20%; phẩm theo `VK_CHISO.PHAM`, Tổ Truyền chỉ boss. Cột sáng theo màu phẩm; nhặt bằng nút bàn tay / F. Riêng chủ 30 s (boss 60 s) -> ai cũng nhặt được 60 s -> biến mất (10 s cuối chớp). Chơi chung chưa có nên phần "người khác" mới để sẵn (`chu`, `duoc()`). CHƯA làm: nguyên liệu (da, xương...) rớt từ thú. Nút "Nhận đồ thử" giữ tới khi người dùng duyệt rồi xóa.
 
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".

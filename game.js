@@ -2486,6 +2486,7 @@
     };
     for (const l of luaDs) them(l[0], l[1], l[2], l[3], l[4], l[5]);
     if (window.THU && THU.tinhAnh) for (const b of THU.tinhAnh) them(b.x, b.y - b.L.cao * 0.35, b.L.cao * 1.3, 0.8, 0.6 * b.al, 0);   // thú tinh anh tự toả sáng (chủ động tìm săn được)
+    for (const d of ROT.ds) them(d.x, d.y - 40, 90, 0.8, 0.5, 0);   // cột sáng đồ rớt vẫn rõ ban đêm
     const bucSang = [];                                                               // BỤC DỊCH CHUYỂN: tự sáng như đuốc, theo màu bục
     for (const g of GATES) {
       const sx = (g.x - lf) * zm, sy = (g.y - tp) * zm, sr = g.w * 0.8 * zm, rung = 0.93 + 0.07 * Math.sin(t * 4 + g.x) * Math.sin(t * 2.3 + g.y);
@@ -3907,7 +3908,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 175, y: H - 38, r: 21, t: 'Lăn' }, cuoi: { x: W - 225, y: H - 38, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 188 - NUT_NANG, r: 21, t: 'Đỡ' } }), ve: { x: W - 86, y: H - 188 - NUT_NANG, r: 21, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 175, y: H - 38, r: 21, t: 'Lăn' }, cuoi: { x: W - 225, y: H - 38, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 188 - NUT_NANG, r: 21, t: 'Đỡ' } }), ve: { x: W - 86, y: H - 188 - NUT_NANG, r: 21, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
