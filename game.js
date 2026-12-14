@@ -4146,7 +4146,7 @@
   let vkNtKey = '';
   const ntVk = loai => pl.vkNt && pl.vkNt.loai === loai ? pl.vkNt : null;
   function vkCapNhatChiSo() { const lo = vkLoai(), key = lo + ':' + kBac(); if (key !== vkNtKey) { vkNtKey = key; pl.vkNt = lo && window.VK_CHISO ? VK_CHISO.noiTai(lo, kBac()) : null; }
-    pl.congVk = lo && window.VK_CHISO ? VK_CHISO.cong(lo, kBac(), (rig.vk && rig.vk.cap) || pl.lv) : 0; pl.vkCrit = lo ? vkCrit(lo) : 0; }
+    pl.congVk = lo && window.VK_CHISO ? VK_CHISO.cong(lo, kBac(), (rig.vk && rig.vk.cap) || pl.lv, rig.vk && rig.vk.pham) : 0; pl.vkCrit = lo ? vkCrit(lo) : 0; }
   const kiemOn = () => (vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua' || vkLoai() === 'cung' || vkLoai() === 'no' || vkLoai() === 'boomerang') && !pl.mount && pl.act !== 'death';   // Kiếm, Đao, Thương, Rìu, Búa, Cung đều có 4 nút kỹ năng (tên hàm giữ từ lúc chỉ có Kiếm)
   const KV_H = 104, KV_OFF = 10;                                                    // vệt chém thường của Kiếm: cao 104 px, cách thân 10 px (tầm ~95 px)
   function drawVetKiem() {
@@ -5710,7 +5710,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { vuKhi: (loai, bac, cap) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) rig.vk.cap = cap; }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game

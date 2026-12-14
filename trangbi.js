@@ -2,7 +2,7 @@
 // TÚI TRANG BỊ nằm RIÊNG với Balo (Balo chỉ để nguyên liệu, thuốc...): mỗi món chiếm 1 chỗ, không gộp. Chạm ô -> nửa phải liệt kê món cùng loại, chạm món để so sánh, bấm Mặc để đổi (món cũ tự về túi).
 // Vũ khí + Khiên CŨNG vào túi (14/12/2026, vì tinh anh rớt cả 9 loại vũ khí): món { loai: 'vukhi', vk, bac, cap } / { loai: 'khien', bac, cap }; mặc -> GAME.vuKhi / GAME.khien (rig.setVuKhi / setKhien, rig.vk.cap = cấp). Đồ lưu trong bộ nhớ (chưa có lưu game). Chưa có hệ rớt đồ: nút tạm "Nhận đồ thử" (TRANGBI.doThu) cho 1 món ngẫu nhiên.
 // NỐI GAME (14/12/2026): mặc / tháo -> dongBo(): (1) mu / giap / quan / choang đổi hình nhân vật qua GAME.trangBi -> rig.equip(loai, món.bo); (2) chỉ số 'Máu' / 'Công' / 'Thủ' cộng thẳng vào pl.hpMax / pl.cong / pl.thu qua GAME.datChiSo (game.js datChiSoTheoCap). Món cần thêm trường bo (id bộ), vd { loai: 'giap', bo: 'dong', ... }.
-// game.js gọi: TRANGBI.mo / dong / down / move / up / wheel / ve / dangMo.  Hệ rớt đồ gọi: TRANGBI.them({ loai: 'mu', ten, pham: 'thuong' | 'hiem', anh?, cs: [['Thủ', 5], ['Máu', 20]] }) -> true / false (túi đầy).
+// game.js gọi: TRANGBI.mo / dong / down / move / up / wheel / ve / dangMo.  Hệ rớt đồ gọi: TRANGBI.them({ loai: 'mu', ten, pham: 'vung'|'tho'|'chac'|'kheo'|'tinhxao'|'totruyen', anh?, cs: [['Thủ', 5], ['Máu', 20]] }) -> true / false (túi đầy).
 // Loại ô (loai): mu, giap, quan, choang, riu, cup, liem (+ vukhi, khien sau này). TRANGBI.tong() = tổng chỉ số các món đang mặc { 'Thủ': 5, ... } cho hệ chỉ số dùng.
 (function () {
   const FW = 1375, FH = 837, MAX = 100;         // cỡ ảnh khung (mọi toạ độ dưới đây theo px ảnh khung); MAX = số chỗ của túi trang bị
@@ -55,7 +55,8 @@
     mac: { x: 925, y: 197, w: 90, h: 90 }, tenMac: { x: 1030, y: 205, w: 255, h: 36 }, csMac: { x: 1030, y: 247, w: 255, h: 34 },
     ds: { x: 920, y: 290, w: 370, h: 390 }, ss: { x: 230, y: 180, w: 470, h: 40 },
     thao: { x: 1015, y: 688, w: 180, h: 72 }, bamMac: { x: 1015, y: 688, w: 180, h: 72 } };
-  const PHAM = { thuong: '#cdbfa0', hiem: '#7fd1ff' };   // màu viền / tên theo phẩm (hiếm: xanh dịu)
+  const phamCua = m => VK_CHISO.pham(m && m.pham);                          // phẩm chất (tên, màu, hệ số): bảng ở assets/vu-khi/chiso.js
+  const hangPham = m => VK_CHISO.PHAM.indexOf(phamCua(m));
 
   const o = {};                                  // đồ đang mặc: o[loai] = món
   const tui = [];                                // TÚI TRANG BỊ (riêng với Balo)
@@ -69,40 +70,40 @@
   // ---- dữ liệu
   function them(m) {                             // thêm món vào túi trang bị
     if (!m || !m.loai || tui.length >= MAX) return false;
-    tui.push(Object.assign({ pham: 'thuong', cs: [] }, m, { uid: ++uid })); return true;
+    tui.push(Object.assign({ pham: 'tho', cs: [] }, m, { uid: ++uid })); return true;
   }
   const BO_HINH = ['mu', 'giap', 'quan', 'choang'];   // 4 loại đổi HÌNH nhân vật (rig.equip, nhanvat.js); rìu / cúp / liềm chỉ cộng chỉ số
   let daVk = '', daKh = '';
   function dongBo(ep) {                            // đồng bộ với game: hình nhân vật (món.bo = id bộ trong BO_TB: la, da, xuong, dong, bac, vang, kimcuong, ngoc, hacdiem, dungnham, lansu, tuanloc, void) + cộng / trừ chỉ số
     const G = window.GAME; if (!G) return;
     if (G.trangBi) for (const l of BO_HINH) G.trangBi(l, (o[l] && o[l].bo) || null);
-    const v = o.vukhi, k = o.khien, sv = v ? v.vk + ':' + v.bac + ':' + v.cap : '', sk = k ? String(k.bac) : '';   // vũ khí / khiên: chỉ đặt lại khi đổi (đặt lại làm mất trạng thái giương cung...)
-    if (G.vuKhi && (ep || sv !== daVk)) { G.vuKhi(v ? v.vk : null, v ? v.bac : 1, v ? v.cap : 1); daVk = sv; }
+    const v = o.vukhi, k = o.khien, sv = v ? v.vk + ':' + v.bac + ':' + v.cap + ':' + v.pham : '', sk = k ? String(k.bac) : '';   // vũ khí / khiên: chỉ đặt lại khi đổi (đặt lại làm mất trạng thái giương cung...)
+    if (G.vuKhi && (ep || sv !== daVk)) { G.vuKhi(v ? v.vk : null, v ? v.bac : 1, v ? v.cap : 1, v ? v.pham : 'tho'); daVk = sv; }
     if (G.khien && (ep || sk !== daKh)) { G.khien(k ? k.bac : 0); daKh = sk; }
     if (G.datChiSo) { G.datChiSo(); hp0 = G.pl.hp; }   // hp0: để việc hạ máu tối đa khi tháo đồ không bị tính là "bị đánh" (tự đóng màn hình)
   }
-  function moVuKhi(vk, bac, cap, pham) {          // món VŨ KHÍ { loai: 'vukhi', vk: 'kiem'..., bac 1..11, cap 1..100 }; công tính bằng VK_CHISO.cong (game cộng riêng vào pl.congVk, KHÔNG qua tong())
+  function moVuKhi(vk, bac, cap, pham = 'tho') {          // món VŨ KHÍ { loai: 'vukhi', vk: 'kiem'..., bac 1..11, cap 1..100 }; công tính bằng VK_CHISO.cong (game cộng riêng vào pl.congVk, KHÔNG qua tong())
     if (!VK[vk]) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
-    return { loai: 'vukhi', vk, bac, cap, ten: VK[vk] + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', icon: 'assets/vu-khi/' + vk + '-' + b2(bac) + '.png', cs: [['Công', window.VK_CHISO ? VK_CHISO.cong(vk, bac, cap) : 0], ['Bậc', bac], ['Cấp', cap]] };
+    return { loai: 'vukhi', vk, bac, cap, ten: VK[vk] + ' ' + BAC_TEN[bac - 1] + ' ' + phamCua({ pham }).ten, pham, icon: 'assets/vu-khi/' + vk + '-' + b2(bac) + '.png', cs: [['Công', window.VK_CHISO ? VK_CHISO.cong(vk, bac, cap, pham) : 0], ['Bậc', bac], ['Cấp', cap]] };
   }
-  function moKhien(bac, cap, pham) {              // món KHIÊN { loai: 'khien', bac 1..11 }; mức đỡ lấy từ VK_KHIEN.giam (game, khDo)
+  function moKhien(bac, cap, pham = 'tho') {              // món KHIÊN { loai: 'khien', bac 1..11 }; mức đỡ lấy từ VK_KHIEN.giam (game, khDo)
     bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
-    return { loai: 'khien', bac, cap, ten: 'Khiên ' + BAC_TEN[bac - 1], pham: pham || 'thuong', icon: 'assets/vu-khi/khien-' + b2(bac) + '.png', cs: [['Đỡ %', window.VK_KHIEN ? VK_KHIEN.giam[bac - 1] : 0], ['Bậc', bac], ['Cấp', cap]] };
+    return { loai: 'khien', bac, cap, ten: 'Khiên ' + BAC_TEN[bac - 1] + ' ' + phamCua({ pham }).ten, pham, icon: 'assets/vu-khi/khien-' + b2(bac) + '.png', cs: [['Đỡ %', window.VK_KHIEN ? VK_KHIEN.giam[bac - 1] : 0], ['Bậc', bac], ['Cấp', cap]] };
   }
-  function moGiap(loai, bac, cap, pham) {         // món GIÁP (mu / giap / quan / choang): chỉ số = VK_CHISO.giap (assets/vu-khi/chiso.js)
+  function moGiap(loai, bac, cap, pham = 'tho') {         // món GIÁP (mu / giap / quan / choang): chỉ số = VK_CHISO.giap (assets/vu-khi/chiso.js)
     const ten = { mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng' }[loai];
     if (!ten) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
-    return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', cs: VK_CHISO.giap(loai, bac, cap) };
+    return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1] + ' ' + phamCua({ pham }).ten, pham, cs: VK_CHISO.giap(loai, bac, cap, pham) };
   }
   function doThu(cap) {                           // NÚT TẠM: 1 món ngẫu nhiên vào túi (8 vũ khí, khiên, mũ, giáp, quần, choàng; bậc 1..11). Xóa khi có hệ rớt đồ
-    const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 13), pham = Math.random() < 0.25 ? 'hiem' : 'thuong';
+    const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 13), pham = VK_CHISO.ngauNhienPham();
     const m = r < 8 ? moVuKhi(Object.keys(VK)[r], bac, cap, pham) : r === 8 ? moKhien(bac, cap, pham) : moGiap(['mu', 'giap', 'quan', 'choang'][r - 9], bac, cap, pham);
     return m && them(m) ? m : null;
   }
   const laHai = m => !!m && m.loai === 'vukhi' && (m.vk === 'cung' || m.vk === 'no');   // Cung / Nỏ cầm 2 tay: không dùng khiên
   const khoaKhien = () => laHai(o.vukhi);                                              // ô Khiên có ổ khóa khi đang trang bị Cung / Nỏ
   function catKhien() { if (!o.khien) return; tui.push(o.khien); delete o.khien; }     // khiên đang mặc văng về túi (người gọi đã kiểm túi còn chỗ)
-  function dat(loai, m) { if (m && loai === 'khien' && khoaKhien()) return; if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; if (m && loai === 'vukhi' && laHai(m)) catKhien(); dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
+  function dat(loai, m) { if (m && loai === 'khien' && khoaKhien()) return; if (m) o[loai] = Object.assign({ pham: 'tho', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; if (m && loai === 'vukhi' && laHai(m)) catKhien(); dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
   function thao(loai) {                          // tháo món đang mặc về túi; trả món đó, hoặc null nếu không tháo được
     const m = o[loai]; if (!m) return null;
     if (tui.length >= MAX) { thongBao('Túi trang bị đầy'); return null; }
@@ -120,7 +121,7 @@
   }
   function tong() { const t = {}; for (const l in o) if (l !== 'vukhi' && l !== 'khien') for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
   const mon = id => o[id] || null;              // món trong ô = đồ đang mặc
-  const dsCua = id => id ? tui.filter(m => m.loai === id).sort((a, b) => (b.pham === 'hiem') - (a.pham === 'hiem') || diem(b) - diem(a)) : [];
+  const dsCua = id => id ? tui.filter(m => m.loai === id).sort((a, b) => hangPham(b) - hangPham(a) || diem(b) - diem(a)) : [];
   function soSanh(moi, cu) {                     // [[nhãn, giá trị mới, chênh so với món đang mặc]]
     const cc = new Map((cu && cu.cs || []).map(([n, g]) => [n, g])), r = [];
     for (const [n, g] of moi.cs || []) { r.push([n, g, g - (cc.get(n) || 0)]); cc.delete(n); }
@@ -136,7 +137,7 @@
       no: () => 'Phá Giáp: mục tiêu nhận thêm ' + pt(n.them) + ' trong ' + giay(n.giay), boomerang: () => 'Đà Xoay: lượt về +' + pt(n.them) + ', dội sang mục tiêu khác ' + pt(n.doi) }[vk]();
   }
   function thongTin(m, cu) {                     // [[chữ, màu]] mọi thông tin của món; cu = món đang mặc để hiện chênh lệch
-    const r = [[(SLOTS.find(s => s.id === m.loai) || {}).ten + ' · ' + (m.pham === 'hiem' ? 'Hiếm' : 'Thường'), PHAM[m.pham]]];
+    const r = [[(SLOTS.find(s => s.id === m.loai) || {}).ten + ' · ' + phamCua(m).ten + (m.loai === 'khien' ? '' : ' (x' + String(phamCua(m).he).replace('.', ',') + ')'), phamCua(m).mau]];
     if (m.bac) r.push(['Bậc: ' + BAC_TEN[m.bac - 1] + ' (' + m.bac + '/11)']);
     if (m.cap) r.push(['Cấp: ' + m.cap + '/100']);
     const cc = new Map((cu && cu.cs || []));
@@ -224,7 +225,7 @@
     const chu = (t, x, y, co, mau = '#f3ead2', rong, canh = 'center') => { ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); ctx.textAlign = 'center'; };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const hinh = (ic, a, ti) => { const c = a.w * ti; if (ic) ctx.drawImage(ic, a.x + (a.w - c) / 2, a.y + (a.h - c) / 2, c, c); };
-    const vienPham = (a, m) => { if (m && m.pham === 'hiem') { ctx.lineWidth = 2.5 * K + 0.5; ctx.strokeStyle = PHAM.hiem; ctx.strokeRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K); } };
+    const vienPham = (a, m) => { if (m && phamCua(m).id !== 'tho') { ctx.lineWidth = 2.5 * K + 0.5; ctx.strokeStyle = phamCua(m).mau; ctx.strokeRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K); } };
     chu('Trang Bị', ...giua(V.tieuDe).slice(0, 2), 44, '#ffe9a8', P(V.tieuDe).w * 0.9);
 
     // bệ đá + nhân vật
@@ -278,7 +279,7 @@
       if (xem) { if (anhCua(xem)) hinh(anhCua(xem), hm, 0.7); } else hinh(anh['bong-' + sl.id], hm, 0.58);
       vienPham(hm, xem);
       const tm = P(V.tenMac), cm = P(V.csMac);
-      chu(xem ? xem.ten : (chon === 'vukhi' ? 'Tay không' : 'Chưa mặc'), tm.x, tm.y + tm.h / 2, 30, xem ? (PHAM[xem.pham] || '#ffe9a8') : '#cdbfa0', tm.w, 'left');
+      chu(xem ? xem.ten : (chon === 'vukhi' ? 'Tay không' : 'Chưa mặc'), tm.x, tm.y + tm.h / 2, 30, xem ? phamCua(xem).mau : '#cdbfa0', tm.w, 'left');
       chu(mSel ? 'Trong túi' : xem ? 'Đang mặc' : '', cm.x, cm.y + cm.h / 2, 24, '#cdbfa0', cm.w, 'left');
       const a = P(V.ds);
       ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();

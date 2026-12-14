@@ -16,10 +16,18 @@ window.VK_CHISO = (function () {
   const BAC_MAX = 11, CAP_MAX = 100;
   const bacK = b => Math.max(1, Math.min(BAC_MAX, Math.round(b) || 1));
   const hsBac = b => 0.25 * Math.pow(1.2, bacK(b) - 1);                       // 0,25 (Gỗ) -> 1,55 (Hư không)
-  function cong(loai, bac, cap) {
+  // PHẨM CHẤT (người dùng chốt 14/12/2026): nhân vào Công vũ khí và chỉ số giáp; khiên chỉ đổi màu tên. ty = tỷ lệ % (để dành cho rèn; nút đồ thử dùng tạm).
+  const PHAM = [
+    { id: 'vung', ten: 'Vụng', mau: '#a9a49b', he: 0.85, ty: 20 }, { id: 'tho', ten: 'Thô', mau: '#efe6cf', he: 1.0, ty: 45 },
+    { id: 'chac', ten: 'Chắc', mau: '#93cf7a', he: 1.1, ty: 22 }, { id: 'kheo', ten: 'Khéo', mau: '#7fbdf0', he: 1.2, ty: 9 },
+    { id: 'tinhxao', ten: 'Tinh Xảo', mau: '#c39be8', he: 1.35, ty: 3.5 }, { id: 'totruyen', ten: 'Tổ Truyền', mau: '#f0ad4e', he: 1.5, ty: 0.5 }
+  ];
+  const pham = id => PHAM.find(p => p.id === id) || PHAM[1];
+  function ngauNhienPham() { let r = Math.random() * 100; for (const p of PHAM) if ((r -= p.ty) < 0) return p.id; return 'tho'; }
+  function cong(loai, bac, cap, pc) {
     const L = LOAI[loai]; if (!L) return 0;
     const c = Math.max(1, Math.min(CAP_MAX, cap || 1));
-    return Math.round(100 * Math.pow(1.08, c - 1) * hsBac(bac) * L.hsCong);
+    return Math.round(100 * Math.pow(1.08, c - 1) * hsBac(bac) * L.hsCong * pham(pc).he);
   }
   function crit(loai, bac) { const L = LOAI[loai]; return L ? L.crit0 + 0.01 * (bacK(bac) - 1) : 0; }
   // NỘI TẠI (người dùng chốt 13/12/2026): chỉ áp cho ĐÒN THƯỜNG, không liên quan kỹ năng; theo BẬC (nội suy đều bậc 1 -> 11). Mỗi loại một vai riêng.
@@ -44,9 +52,9 @@ window.VK_CHISO = (function () {
   // Gốc = chỉ số nhân vật cấp 1 (Máu 1000, Thủ 40, Công 100); tăng theo cấp cũng khớp nhân vật (Máu, Thủ +7%; Công +8%). Đủ 4 món: Máu / Thủ cộng thêm 25% (Gỗ) -> 155% (Hư không).
   const GIAP = { mu: { 'Thủ': 0.2, 'Máu': 0.25 }, giap: { 'Thủ': 0.35, 'Máu': 0.45 }, quan: { 'Thủ': 0.25, 'Máu': 0.3 }, choang: { 'Thủ': 0.2, 'Công': 0.2 } };
   const GOC = { 'Máu': [1000, 1.07], 'Thủ': [40, 1.07], 'Công': [100, 1.08] };
-  function giap(mon, bac, cap) {                 // -> [['Thủ', n], ['Máu', n]]
+  function giap(mon, bac, cap, pc) {             // -> [['Thủ', n], ['Máu', n]]
     const c = Math.max(1, Math.min(CAP_MAX, cap || 1));
-    return Object.entries(GIAP[mon] || {}).map(([ten, he]) => [ten, Math.round(GOC[ten][0] * Math.pow(GOC[ten][1], c - 1) * hsBac(bac) * he)]);
+    return Object.entries(GIAP[mon] || {}).map(([ten, he]) => [ten, Math.round(GOC[ten][0] * Math.pow(GOC[ten][1], c - 1) * hsBac(bac) * he * pham(pc).he)]);
   }
-  return { LOAI, VAI_TRO, GIAP, hsBac, cong, giap, crit, noiTai };
+  return { PHAM, pham, ngauNhienPham, LOAI, VAI_TRO, GIAP, hsBac, cong, giap, crit, noiTai };
 })();

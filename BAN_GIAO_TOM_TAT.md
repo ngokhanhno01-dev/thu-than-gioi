@@ -47,7 +47,7 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 - Bục dịch chuyển: tự sáng theo `GATE_COL` khi trời tối (trong `veToi`), tên vùng theo màu bục (`veTenCong`).
 
 ## 2g. Thứ tự 4 việc đang dở (người dùng đồng ý 14/12/2026)
-1. Chỉ số giáp (XONG, chờ duyệt, `THEM-CHI-SO.md`). 2. Item: thú rớt đồ, nhặt vào túi (gồm bước 7 của `THIET_KE_NGAY_DEM.md`). 3. Lưu game. 4. Cân 5 vùng + boss. 5. Huyết Thực, rồi các nút chức năng còn lại.
+1. Chỉ số giáp (XONG, chờ duyệt, `THEM-CHI-SO.md`); thêm 6 phẩm chất đồ (XONG, chờ duyệt, cuối `THEM-CHI-SO.md`). 2. Item: thú rớt đồ, nhặt vào túi (gồm bước 7 của `THIET_KE_NGAY_DEM.md`). 3. Lưu game. 4. Cân 5 vùng + boss. 5. Huyết Thực, rồi các nút chức năng còn lại.
 
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
