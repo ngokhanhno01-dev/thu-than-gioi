@@ -2,7 +2,7 @@
 
 Vẽ RỜI từng bộ phận để code tự ráp (đổi chỗ / đổi cỡ dễ). Khớp phong cách khung Balo (`assets/ui/balo-khung.png`): đá nứt, xương, dây thừng vàng, sừng, ngọc cam, nền nâu tối.
 
-## TRẠNG THÁI (14/12/2026): CẢ 4 ẢNH ĐÃ VẼ + ĐÃ CẮT, vào `assets/ui/`, chưa code ráp
+## TRẠNG THÁI (14/12/2026): CẢ 4 ẢNH ĐÃ VẼ + ĐÃ CẮT, vào `assets/ui/`; BỐ CỤC ĐÃ RÁP trong `trangbi.js` (xem `BAN_GIAO_TOM_TAT.md` mục 13)
 - `trang-bi-khung.png` (1375x837): khung trống, tên khung ở trên, nút X góc phải, cột gỗ chia ở ~64% từ trái (trái = nhân vật + ô, phải = chỉ số).
 - `trang-bi-o-thuong.png`, `trang-bi-o-chon.png`, `trang-bi-o-cu.png` (256x256): ô thường (đá), ô đang chọn (viền cam sáng), ô dụng cụ (gỗ + dây).
 - `trang-bi-bong-<mu|choang|giap|quan|tay|vukhi|khien|riu|cup|liem>.png` (128x128): hình mờ gợi ý ô trống.

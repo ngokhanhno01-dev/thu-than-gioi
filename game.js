@@ -1797,10 +1797,11 @@
     const m = Math.min(1, L / stick.R);
     stick.dx = vx / L * (m < 0.15 ? 0 : m); stick.dy = vy / L * (m < 0.15 ? 0 : m);
   };
-  function chamIconBalo(p) {                                 // ô thứ 2 của thanh dưới (icon balo)
-    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('balo')];
+  function chamIconMenu(p, ten) {                            // chạm ô `ten` của thanh dưới
+    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf(ten)];
     return p.x >= x + r[0] * k - 2 && p.x <= x + (r[0] + r[2]) * k + 2 && p.y >= y + r[1] * k - 8 && p.y <= y + (r[1] + r[3]) * k + 8;
   }
+  const chamIconBalo = p => chamIconMenu(p, 'balo'), chamIconTB = p => chamIconMenu(p, 'trang-bi');
   const NPC_TAM = 100;                                       // px thế giới: đứng gần NPC nào thì nút bàn tay đổi thành icon TƯƠNG TÁC (cưỡi thú vẫn dùng được)
   function ganNpcO() { if (pl.act === 'death') return null; let t = null, d0 = NPC_TAM; for (const o of npcs) { const d = Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2); if (d < d0) { d0 = d; t = o; } } return t; }
   const ganNpc = () => !!ganNpcO();
@@ -1811,16 +1812,22 @@
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
-    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.mo(kieu);
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); TRANGBI.dong(); BALO.mo(kieu);
   }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 'escape') BALO.dong(); else if (k === 'f' && !BALO.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
+  function moTrangBi() {                                         // mở màn hình Trang bị (đóng balo nếu đang mở)
+    if (pl.act === 'death') return;
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.mo();
+  }
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 't') TRANGBI.dangMo() ? TRANGBI.dong() : moTrangBi(); else if (k === 'escape') { BALO.dong(); TRANGBI.dong(); } else if (k === 'f' && !BALO.dangMo() && !TRANGBI.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
     if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
     if (BALO.down(p, e.pointerId)) return;                   // balo đang mở: nhận hết cú chạm
+    if (TRANGBI.down(p, e.pointerId)) return;                // màn hình Trang bị đang mở: nhận hết cú chạm
     if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (chamIconBalo(p)) { moBalo(); return; }
+    if (chamIconTB(p)) { moTrangBi(); return; }
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
@@ -1829,6 +1836,7 @@
   canvas.addEventListener('pointermove', e => {
     const p = toLocal(e);
     if (BALO.move(p, e.pointerId)) return;
+    if (TRANGBI.move(p, e.pointerId)) return;
     if (e.pointerId === ka.id) { skMove(p); return; }
     if (e.pointerId === stick.id) { setStick(p); return; }
     if (!ptrs.has(e.pointerId)) return;
@@ -1841,7 +1849,7 @@
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
-    if (BALO.wheel(e.deltaY)) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
+    if (BALO.wheel(e.deltaY) || TRANGBI.wheel()) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
     e.preventDefault(); const p = toLocal(e);
     zoomAt(cam.zoom * Math.exp(-e.deltaY * 0.001), p.x, p.y);
   }, { passive: false });
@@ -5656,7 +5664,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veToi(); veDongBang(); veThoiTiet(dt); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H);
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
@@ -5669,7 +5677,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 134; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
