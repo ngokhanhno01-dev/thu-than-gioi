@@ -22,7 +22,22 @@
     const id = VK_CHISO.ngauNhienPham();
     return id === 'totruyen' && !boss ? 'tinhxao' : id;
   }
+  // TRỨNG THÚ CƯNG (15/12/2026, THIET_KE_THU_CUNG.md): giết con nào rơi trứng con đó, rơi độc lập với trang bị; nhặt vào BALO. Ảnh assets/trung/ (tools/ghep_trung.py).
+  const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, boss: 0.01 };
+  function roiTrung(b) {
+    const L = b.L; if (!L) return;
+    const boss = !!L.boss, ta = !boss && !!b.ta;
+    if (Math.random() >= (boss ? TRUNG_TL.boss : ta ? TRUNG_TL.tinhanh : TRUNG_TL.thuong)) return;
+    const ten = 'Trứng ' + L.ten + (ta ? ' (Tinh Anh)' : '');
+    const mon = { trung: b.id, ta, boss, ten, anh: BALO.themAnh(ten, 'assets/trung/' + b.id + (ta ? '-ta' : '') + '.webp'), mau: boss ? '#ff8a5a' : ta ? '#ffd65a' : '#efe6cf' };
+    if (ds.length >= TOI_DA) ds.shift();
+    ds.push({ x: b.x + 30, y: b.y + 4, mon, t: 0, chu: TOI, rieng: boss ? RIENG_BOSS : RIENG });   // lệch sang bên để không đè lên món trang bị rớt cùng
+    TB.trangBi(mon, 'Rớt ');
+  }
+  const vaoTui = mon => mon.trung ? BALO.them(mon.ten) : TRANGBI.them(mon);   // trứng vào Balo, trang bị vào túi trang bị
+  const dayTui = mon => TB.bao(mon.trung ? 'Balo đầy' : 'Túi trang bị đầy');
   function roi(b, khoang) {
+    roiTrung(b);
     const L = b.L, bv = L && BAC_VUNG[L.vung]; if (!bv) return;
     const boss = !!L.boss;
     if (Math.random() >= (boss ? TL.boss : b.ta ? TL.tinhanh : TL.thuong)) return;
@@ -45,8 +60,8 @@
   }
   function nhat() {                                          // bấm nút bàn tay: nhặt món gần nhất; trả false nếu không có món nào trong tầm
     const d = timGan(); if (!d) return false;
-    if (TRANGBI.them(d.mon)) { ds.splice(ds.indexOf(d), 1); TB.trangBi(d.mon, 'Nhặt '); }
-    else TB.bao('Túi trang bị đầy');
+    if (vaoTui(d.mon)) { ds.splice(ds.indexOf(d), 1); TB.trangBi(d.mon, 'Nhặt '); }
+    else dayTui(d.mon);
     return true;
   }
   function capNhat(dt) {
@@ -61,14 +76,14 @@
         d.tb += dt; d.v = Math.min(900, d.v + 1500 * dt);
         const dx = p.x - d.x, dy = (p.y - 6) - d.y, k = Math.hypot(dx, dy);
         if (k <= Math.max(10, d.v * dt) || d.tb > 1.5) {                    // tới người (hoặc bay quá lâu): vào túi
-          if (TRANGBI.them(d.mon)) { ds.splice(i, 1); TB.trangBi(d.mon, 'Nhặt '); }
-          else { d.bay = false; d.day = true; TB.bao('Túi trang bị đầy'); }  // túi đầy: nằm lại đất, khỏi tự bay nữa
+          if (vaoTui(d.mon)) { ds.splice(i, 1); TB.trangBi(d.mon, 'Nhặt '); }
+          else { d.bay = false; d.day = true; dayTui(d.mon); }  // túi đầy: nằm lại đất, khỏi tự bay nữa
         } else { d.x += dx / k * d.v * dt; d.y += dy / k * d.v * dt; }
       }
     }
   }
   function veMon(ctx, d) {
-    const P = VK_CHISO.pham(d.mon.pham), mau = P.mau, nay = d.t < 0.45 ? Math.sin(d.t / 0.45 * Math.PI) * 26 : 0;   // nảy lên lúc rớt
+    const P = VK_CHISO.pham(d.mon.pham), mau = d.mon.mau || P.mau, nay = d.t < 0.45 ? Math.sin(d.t / 0.45 * Math.PI) * 26 : 0;   // nảy lên lúc rớt
     const y = d.y - 16 - nay + (d.bay ? 0 : Math.sin(d.t * 2.5) * 2), cao = 150 + VK_CHISO.PHAM.indexOf(P) * 20;   // phẩm cao thì cột cao hơn
     ctx.save();
     if (d.t > het(d) - CHOP && Math.sin(d.t * 14) < 0) ctx.globalAlpha = 0.15;   // sắp mất: chớp chớp
@@ -83,7 +98,8 @@
     ctx.fillStyle = g; ctx.fillRect(d.x - 28, y - 28, 56, 56);
     if (!d.bay) { ctx.fillStyle = 'rgba(25,22,12,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, 11, 4, 0, 0, Math.PI * 2); ctx.fill(); }
     const im = TRANGBI.anhCua(d.mon);
-    if (im) ctx.drawImage(im, d.x - 17, y - 17, 34, 34);
+    const c = d.mon.trung ? 54 : 34;                        // ảnh trứng có viền trống quanh nên vẽ to hơn
+    if (im) ctx.drawImage(im, d.x - c / 2, y - c / 2, c, c);
     else { ctx.fillStyle = mau; ctx.fillRect(d.x - 5, y - 5, 10, 10); }
     ctx.restore();
   }
@@ -93,7 +109,7 @@
     const mui = y - 18 + Math.sin(d.t * 5) * 2.5 * z;          // mũi tên chỉ xuống, nhấp nhô: cùng kiểu vật nhặt tay (nhat.js)
     ctx.beginPath(); ctx.moveTo(d.x, mui); ctx.lineTo(d.x - 8 * z, mui - 10 * z); ctx.lineTo(d.x + 8 * z, mui - 10 * z); ctx.closePath();
     ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
-    for (const [chu, dy, co, m] of [[d.mon.ten, -35, 13, VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -19, 11, '#f3ead2']]) {
+    for (const [chu, dy, co, m] of [[d.mon.ten, -35, 13, d.mon.mau || VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -19, 11, '#f3ead2']]) {
       ctx.font = 'bold ' + co * z + 'px sans-serif'; ctx.strokeText(chu, d.x, mui + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, mui + dy * z);
     }
     ctx.restore();

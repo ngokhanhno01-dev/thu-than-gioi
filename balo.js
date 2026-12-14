@@ -10,6 +10,9 @@
   nap('khoa', 'ui/nut-o-khoa');
   for (const n in ICON) nap(n, 'vat-pham/' + ICON[n]);
 
+  const dangNap = {};                          // ảnh vật phẩm nạp khi cần (trứng): tên -> Image
+  function themAnh(ten, src) { let im = dangNap[ten]; if (!im) { im = dangNap[ten] = new Image(); im.onload = () => { anh[ten] = im; }; im.src = src; } return im; }
+
   let cur = TUI, che = 'balo';                 // che: 'balo' | 'lay' (mở kho) | 'cat' (cất vào kho) | 'hoi' (menu 3 lựa chọn ở NPC Kho); ô = { ten, n }
   let dangMo = false, chon = -1, nhieu = false, sl = 1, keo = null, hoi = 0, hp0 = 0, nhan = null, nhanT = 0, bao = '', baoT = 0;
   const danh = new Set();                      // ô được đánh dấu ở chế độ Chọn
@@ -150,7 +153,7 @@
     const chu = (t, x, y, co, mau = '#f3ead2', rong) => { ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const veVat = (ten, r, co) => {
-      const [x, y, a] = giua(r), s = Math.min(a.w, a.h) * 0.82;
+      const [x, y, a] = giua(r), s = Math.min(a.w, a.h) * (ten.startsWith('Trứng ') ? 1.1 : 0.82);   // ảnh trứng có viền trống nên vẽ to hơn
       if (anh[ten]) ctx.drawImage(anh[ten], x - s / 2, y - s / 2, s, s);
       else { const t = ten.split(' '), m = Math.ceil(t.length / 2), d = t.length > 1 ? [t.slice(0, m).join(' '), t.slice(m).join(' ')] : t; d.forEach((c, i) => chu(c, x, y + (i - (d.length - 1) / 2) * co * 1.15 * K, co, '#f3e7b0', a.w * 0.9)); }
     };
@@ -198,5 +201,5 @@
     }
     ctx.restore();
   }
-  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, anhVat: ten => anh[ten], tui: TUI, kho: KHO, dangMo: () => dangMo };
+  window.BALO = { mo, dong, down, move, up, wheel, ve, them, themAnh, conCho, anhVat: ten => anh[ten], tui: TUI, kho: KHO, dangMo: () => dangMo };
 })();

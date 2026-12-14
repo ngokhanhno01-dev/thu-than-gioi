@@ -21,7 +21,7 @@
   }
   function day() { while (ds.length < TOI_DA && cho.length) ds.push(cho.shift()); }
   const kn = xp => dua({ khoa: xp < 0 ? 'kn-mat' : 'kn', n: xp, hinh: 'KN', mau: xp < 0 ? '#ff6a5a' : '#9fd0ff', chu: n => (n > 0 ? '+' : '') + n + ' KN' });
-  const trangBi = (mon, dau = '') => dua({ mon, mau: VK_CHISO.pham(mon.pham).mau, chu: () => dau + mon.ten });
+  const trangBi = (mon, dau = '') => dua({ mon, mau: mon.mau || VK_CHISO.pham(mon.pham).mau, chu: () => dau + mon.ten });
   const vat = (ten, sl = 1) => dua({ khoa: 'vat:' + ten, n: sl, ten, mau: '#f3e7b0', chu: n => ten + ' x' + n });
   const bao = txt => dua({ khoa: 'bao:' + txt, hinh: '!', mau: '#ffb347', chu: () => txt });
 

@@ -9,4 +9,8 @@
 7. **Ảnh trứng:** 2 kiểu (thường, boss). Đồng Cỏ chỉ trứng thường; 5 vùng sau mỗi vùng 2 quả. Giữa trứng là vỏ trơn để trống (không khung tròn), ráp ảnh thật của thú (thu nhỏ) vào. Không vẽ ổ / bệ dưới trứng. Trứng tinh anh = trứng thường + viền sáng. Prompt: `PROMPT_TRUNG.md`.
 8. **Thứ tự:** làm TRỨNG trước (người dùng đang vẽ ảnh).
 
+## Trạng thái
+- **15/12/2026, TRỨNG RƠI + NHẶT (XONG, chờ duyệt trong game):** `rot.js` `roiTrung` (tỉ lệ ở `TRUNG_TL`), nhặt vào Balo (mỗi loài gộp 1 ô; tinh anh là vật riêng "(Tinh Anh)"). Ảnh `assets/trung/<id>[-ta].webp` ghép phần ĐẦU thú (người dùng duyệt), sinh bằng `python3 tools/ghep_trung.py` từ `tools/trung-goc.png`. Balo chưa lưu game nên tải lại là mất.
+- **Bước kế:** ấp trứng ở NPC Người nuôi thú cưng -> màn Thú cưng -> thú đi theo đánh.
+
 **Chưa chốt:** thời gian ấp cụ thể, vật phẩm ấp trứng boss của từng vùng, hệ số chỉ số theo phẩm và tỉ lệ ra phẩm.
