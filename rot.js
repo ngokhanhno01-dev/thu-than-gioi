@@ -1,5 +1,6 @@
 // ===== RỚT TRANG BỊ (14/12/2026): thú chết có tỉ lệ rớt 1 món xuống đất (cột sáng màu phẩm), lại gần bấm nút BÀN TAY / phím F để nhặt vào TÚI TRANG BỊ.
 // Thời gian: RIÊNG (chỉ người hạ thú nhặt được) -> CHUNG (ai cũng nhặt được) -> hết thì biến mất; CHOP giây cuối chớp chớp. Game chưa có chơi chung nên mọi món đều là của người chơi này (TOI).
+// 14/12/2026: đồ CỦA MÌNH nằm đất 5 giây thì tự bay vào người nếu chủ đứng trong 3 ô (xa hơn thì nằm chờ, vào 3 ô thì bay); đồ chưa thuộc mình thì chờ giờ chung rồi bấm nút nhặt.
 // thu.js gọi ROT.roi(thú, khoảng cấp loài) lúc chết; game.js gọi ROT.capNhat(dt) và ROT.dyn(list, ...) (vẽ xếp theo y). Đồ dưới đất chưa lưu game.
 (function () {
   const TL = { thuong: 0.01, tinhanh: 0.10, boss: 0.20 };   // tỉ lệ rớt 1 món / 1 con
@@ -9,6 +10,8 @@
   const RIENG = 30, RIENG_BOSS = 60;   // giây: chỉ chủ (người hạ thú) nhặt được
   const CHUNG = 60;        // giây: sau đó ai cũng nhặt được
   const CHOP = 10;         // giây cuối: chớp chớp rồi biến mất
+  const TU_BAY = 5;        // giây: đồ CỦA MÌNH (đang trong giờ riêng) nằm đất tới đây thì tự bay vào người, nếu chủ đứng trong tầm
+  const TAM_BAY = 3 * 64;  // px thế giới = 3 ô: chủ đứng xa hơn thì đồ không bay, cứ nằm dưới đất chờ (ai nhặt thì bấm nút bàn tay)
   const TOI = 'toi';       // mã người chơi của máy này (có chơi chung thì thay bằng mã thật)
   const TOI_DA = 40;
   const ds = [];
@@ -37,7 +40,7 @@
   function timGan() {
     const p = G().pl; if (p.hp <= 0 || p.act === 'death') return null;
     let tot = null, d0 = TAM;
-    for (const d of ds) { const k = Math.hypot(d.x - p.x, (d.y - p.y) * 1.2); if (k < d0 && duoc(d, TOI)) { d0 = k; tot = d; } }
+    for (const d of ds) { if (d.bay) continue; const k = Math.hypot(d.x - p.x, (d.y - p.y) * 1.2); if (k < d0 && duoc(d, TOI)) { d0 = k; tot = d; } }
     return tot;
   }
   function nhat() {                                          // bấm nút bàn tay: nhặt món gần nhất; trả false nếu không có món nào trong tầm
@@ -47,15 +50,30 @@
     return true;
   }
   function capNhat(dt) {
-    for (let i = ds.length - 1; i >= 0; i--) if ((ds[i].t += dt) >= het(ds[i])) ds.splice(i, 1);
+    const p = G().pl, song = p.hp > 0 && p.act !== 'death';
+    for (let i = ds.length - 1; i >= 0; i--) {
+      const d = ds[i];
+      if (!d.bay) { if ((d.t += dt) >= het(d)) { ds.splice(i, 1); continue; } }
+      else d.t += dt;
+      // đồ của mình, còn trong giờ riêng, nằm đất đủ TU_BAY giây, chủ đứng trong 3 ô -> tự bay vào người (không thì nằm chờ, chủ lại gần cũng bay)
+      if (!d.bay && !d.day && song && d.chu === TOI && d.t >= TU_BAY && d.t < d.rieng && Math.hypot(d.x - p.x, d.y - p.y) <= TAM_BAY) { d.bay = true; d.v = 0; d.tb = 0; }
+      if (d.bay) {
+        d.tb += dt; d.v = Math.min(900, d.v + 1500 * dt);
+        const dx = p.x - d.x, dy = (p.y - 6) - d.y, k = Math.hypot(dx, dy);
+        if (k <= Math.max(10, d.v * dt) || d.tb > 1.5) {                    // tới người (hoặc bay quá lâu): vào túi
+          if (TRANGBI.them(d.mon)) { ds.splice(i, 1); TB.trangBi(d.mon, 'Nhặt '); }
+          else { d.bay = false; d.day = true; TB.bao('Túi trang bị đầy'); }  // túi đầy: nằm lại đất, khỏi tự bay nữa
+        } else { d.x += dx / k * d.v * dt; d.y += dy / k * d.v * dt; }
+      }
+    }
   }
   function veMon(ctx, d) {
     const P = VK_CHISO.pham(d.mon.pham), mau = P.mau, nay = d.t < 0.45 ? Math.sin(d.t / 0.45 * Math.PI) * 26 : 0;   // nảy lên lúc rớt
-    const y = d.y - 16 - nay + Math.sin(d.t * 2.5) * 2, cao = 150 + VK_CHISO.PHAM.indexOf(P) * 20;   // phẩm cao thì cột cao hơn
+    const y = d.y - 16 - nay + (d.bay ? 0 : Math.sin(d.t * 2.5) * 2), cao = 150 + VK_CHISO.PHAM.indexOf(P) * 20;   // phẩm cao thì cột cao hơn
     ctx.save();
     if (d.t > het(d) - CHOP && Math.sin(d.t * 14) < 0) ctx.globalAlpha = 0.15;   // sắp mất: chớp chớp
     const tho = 0.85 + 0.15 * Math.sin(d.t * 3);
-    for (const [rong, dam] of [[30, '88'], [14, 'ee'], [5, 'ff']]) {      // cột sáng: lớp ngoài mờ rộng + lõi hẹp, tan dần lên trên
+    if (!d.bay) for (const [rong, dam] of [[30, '88'], [14, 'ee'], [5, 'ff']]) {      // cột sáng: lớp ngoài mờ rộng + lõi hẹp, tan dần lên trên
       const g = ctx.createLinearGradient(0, d.y, 0, d.y - cao);
       g.addColorStop(0, mau + dam); g.addColorStop(0.55, mau + '77'); g.addColorStop(1, mau + '00');
       ctx.fillStyle = g; ctx.fillRect(d.x - rong * tho / 2, d.y - cao, rong * tho, cao);
@@ -63,7 +81,7 @@
     const g = ctx.createRadialGradient(d.x, y, 0, d.x, y, 28);
     g.addColorStop(0, mau); g.addColorStop(0.5, mau + '88'); g.addColorStop(1, mau + '00');
     ctx.fillStyle = g; ctx.fillRect(d.x - 28, y - 28, 56, 56);
-    ctx.fillStyle = 'rgba(25,22,12,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (!d.bay) { ctx.fillStyle = 'rgba(25,22,12,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, 11, 4, 0, 0, Math.PI * 2); ctx.fill(); }
     const im = TRANGBI.anhCua(d.mon);
     if (im) ctx.drawImage(im, d.x - 17, y - 17, 34, 34);
     else { ctx.fillStyle = mau; ctx.fillRect(d.x - 5, y - 5, 10, 10); }
