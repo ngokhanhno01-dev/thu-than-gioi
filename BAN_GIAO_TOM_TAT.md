@@ -43,6 +43,8 @@ Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình ch�
 - Trang bị: nửa phải = đủ thông tin món (đang mặc / đang chọn) + 1 nút **Thay** (mở lưới ô đồ che nửa trái, có ô "Tháo"; chạm món -> nút **Mặc**). Ảnh mũ / giáp / quần / choàng cắt từ `assets/trang-bi/<loại>-<bộ>.webp`.
 - Người dùng báo giật (chưa tái hiện được trên máy giả lập): đã hạ dpr tối đa 2 -> 1.5, ảnh vẽ trực tiếp (NPC, cổng, mây) trở lại PNG, hiện số `fps · ms` góc trái (TẠM, `veFps` trong `game.js`, xóa khi người dùng báo ổn).
 
+- Giật khi di chuyển (14/12, người dùng báo): nền vẽ ~900 ô rời mỗi khung. Đã ghép thành tấm 4x4 ô (`layKhoi` trong `game.js`). TẠM: chạm số fps để đổi nền mới / cũ; khi người dùng chốt thì xóa cách bị loại + công tắc.
+
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
 - **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: mục "TẾ ĐÀN: VẼ THEO DẢI NGANG".

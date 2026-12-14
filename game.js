@@ -2549,6 +2549,7 @@
   }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
+    if (p.x < 210 && p.y >= 68 && p.y <= 96) { nenCu = !nenCu; return true; }
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
     if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
@@ -5498,18 +5499,40 @@
 
   // ===== Vẽ =====
   let cells = null, napVungGan = null, dangTaiVung = false;
+  // NỀN VẼ THEO TẤM (14/12/2026, sửa giật khi di chuyển): ghép sẵn KHOI x KHOI ô vào 1 canvas, mỗi khung chỉ vẽ ~30 tấm thay vì ~900 ô rời.
+  const KHOI = 4, KHOI_PX = KHOI * CELL, khoiNen = new Map();   // khoá -> canvas; thứ tự trong Map = lâu chưa dùng nhất ở đầu
+  let khoiCua = null;                                           // bộ ô nền đã dùng để ghép (đổi khi nạp thêm vùng)
+  let nenCu = false;                                            // TẠM: chạm số fps để đổi qua lại cách vẽ nền cũ, so trên máy thật
+  function layKhoi(kr, kc, toiDa) {
+    const k = kr * 1000 + kc; let cv = khoiNen.get(k);
+    if (cv) { khoiNen.delete(k); khoiNen.set(k, cv); return cv; }
+    if (khoiNen.size >= toiDa) { const cu = khoiNen.keys().next().value; cv = khoiNen.get(cu); khoiNen.delete(cu); }   // dùng lại canvas cũ
+    else { cv = document.createElement('canvas'); cv.width = cv.height = KHOI_PX; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, KHOI_PX, KHOI_PX);
+    for (let r = kr * KHOI; r < Math.min(COLS, (kr + 1) * KHOI); r++)
+      for (let c = kc * KHOI; c < Math.min(COLS, (kc + 1) * KHOI); c++) g.drawImage(cells(r, c), (c - kc * KHOI) * CELL, (r - kr * KHOI) * CELL);
+    khoiNen.set(k, cv); return cv;
+  }
   function drawGround(left, top, right, bottom) {
-    const s = cam.zoom * dpr;
-    const c0 = Math.max(0, Math.floor(left / TILE)), c1 = Math.min(COLS - 1, Math.floor(right / TILE));
-    const r0 = Math.max(0, Math.floor(top / TILE)), r1 = Math.min(COLS - 1, Math.floor(bottom / TILE));
-    const sx = c => Math.round((c * TILE - left) * s), sy = r => Math.round((r * TILE - top) * s);
+    const s = cam.zoom * dpr, rong = KHOI * TILE, cuoi = Math.ceil(COLS / KHOI) - 1;
+    const c0 = Math.max(0, Math.floor(left / rong)), c1 = Math.min(cuoi, Math.floor(right / rong));
+    const r0 = Math.max(0, Math.floor(top / rong)), r1 = Math.min(cuoi, Math.floor(bottom / rong));
+    if (khoiCua !== cells) { khoiNen.clear(); khoiCua = cells; }
+    const toiDa = Math.max(48, (c1 - c0 + 1) * (r1 - r0 + 1) + 14);
+    const sx = c => Math.round((c * rong - left) * s), sy = r => Math.round((r * rong - top) * s);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = true;
+    if (nenCu) {                                                // cách cũ: từng ô
+      const ox = c => Math.round((c * TILE - left) * s), oy = r => Math.round((r * TILE - top) * s);
+      for (let r = Math.max(0, Math.floor(top / TILE)); r <= Math.min(COLS - 1, Math.floor(bottom / TILE)); r++)
+        for (let c = Math.max(0, Math.floor(left / TILE)); c <= Math.min(COLS - 1, Math.floor(right / TILE)); c++) ctx.drawImage(cells(r, c), ox(c), oy(r), ox(c + 1) - ox(c), oy(r + 1) - oy(r));
+      return;
+    }
     for (let r = r0; r <= r1; r++) {
       const y0 = sy(r), y1 = sy(r + 1);
       for (let c = c0; c <= c1; c++) {
         const x0 = sx(c);
-        ctx.drawImage(cells(r, c), 0, 0, CELL, CELL, x0, y0, sx(c + 1) - x0, y1 - y0);
+        ctx.drawImage(layKhoi(r, c, toiDa), x0, y0, sx(c + 1) - x0, y1 - y0);
       }
     }
   }
@@ -5675,7 +5698,7 @@
   function veFps(dt, bat) {
     FPS.n++; FPS.t += dt; FPS.js += performance.now() - bat;
     if (FPS.t >= 1) { FPS.chu = Math.round(FPS.n / FPS.t) + ' fps · ' + Math.round(FPS.js / FPS.n) + 'ms'; FPS.n = FPS.t = FPS.js = 0; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.fillText(FPS.chu, 8, 74);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.fillText(FPS.chu + ' · nền ' + (nenCu ? 'cũ' : 'mới') + ' (chạm để đổi)', 8, 74);
   }
   function loop(now) {
     const bat = performance.now(), dtThat = Math.max(0, (now - last) / 1000);
