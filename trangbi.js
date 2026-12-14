@@ -1,6 +1,6 @@
 // ===== TRANG BỊ (14/12/2026): khung ngang, nửa trái = nhân vật trên bệ đá + 9 ô, nửa phải = món đang mặc + danh sách món cùng loại trong TÚI TRANG BỊ + so sánh chỉ số + nút Tháo / Mặc.
 // TÚI TRANG BỊ nằm RIÊNG với Balo (Balo chỉ để nguyên liệu, thuốc...): mỗi món chiếm 1 chỗ, không gộp. Chạm ô -> nửa phải liệt kê món cùng loại, chạm món để so sánh, bấm Mặc để đổi (món cũ tự về túi).
-// Ô Vũ khí / Khiên (RIENG) chạy theo hệ vũ khí + khiên riêng của game nên chưa vào túi: Vũ khí chỉ hiện vũ khí đang cầm. Đồ lưu trong bộ nhớ (chưa có lưu game). Chưa có hệ rớt đồ nên trong game túi đang rỗng.
+// Vũ khí + Khiên CŨNG vào túi (14/12/2026, vì tinh anh rớt cả 9 loại vũ khí): món { loai: 'vukhi', vk, bac, cap } / { loai: 'khien', bac, cap }; mặc -> GAME.vuKhi / GAME.khien (rig.setVuKhi / setKhien, rig.vk.cap = cấp). Đồ lưu trong bộ nhớ (chưa có lưu game). Chưa có hệ rớt đồ: nút tạm "Nhận đồ thử" (TRANGBI.doThu) cho 1 món ngẫu nhiên.
 // NỐI GAME (14/12/2026): mặc / tháo -> dongBo(): (1) mu / giap / quan / choang đổi hình nhân vật qua GAME.trangBi -> rig.equip(loai, món.bo); (2) chỉ số 'Máu' / 'Công' / 'Thủ' cộng thẳng vào pl.hpMax / pl.cong / pl.thu qua GAME.datChiSo (game.js datChiSoTheoCap). Món cần thêm trường bo (id bộ), vd { loai: 'giap', bo: 'dong', ... }.
 // game.js gọi: TRANGBI.mo / dong / down / move / up / wheel / ve / dangMo.  Hệ rớt đồ gọi: TRANGBI.them({ loai: 'mu', ten, pham: 'thuong' | 'hiem', anh?, cs: [['Thủ', 5], ['Máu', 20]] }) -> true / false (túi đầy).
 // Loại ô (loai): mu, giap, quan, choang, riu, cup, liem (+ vukhi, khien sau này). TRANGBI.tong() = tổng chỉ số các món đang mặc { 'Thủ': 5, ... } cho hệ chỉ số dùng.
@@ -12,8 +12,11 @@
   nap('nut', 'balo-nut'); nap('nut-nhan', 'balo-nut-nhan');
   for (const n of ['mu', 'choang', 'giap', 'quan', 'vukhi', 'khien', 'riu', 'cup', 'liem']) nap('bong-' + n, 'trang-bi-bong-' + n);
   const VK = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', thuong: 'Thương', bua: 'Búa', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang' };
-  const cacheVk = {};                           // ảnh vũ khí đang cầm: assets/vu-khi/<loại>-<bậc 01..13>.png, nạp lúc cần
-  const anhVk = (l, bac) => { const k = l + '-' + String(bac).padStart(2, '0'); if (!cacheVk[k]) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'assets/vu-khi/' + k + '.png'; cacheVk[k] = im; } return cacheVk[k].ok ? cacheVk[k] : null; };
+  const cacheIc = {};                           // icon món đồ nạp lười theo đường dẫn (m.icon, vd assets/vu-khi/kiem-04.png); m.anh = Image có sẵn thì dùng luôn
+  const anhCua = m => { if (!m) return null; if (m.anh) return m.anh; if (!m.icon) return null; let im = cacheIc[m.icon]; if (!im) { im = cacheIc[m.icon] = new Image(); im.onload = () => { im.ok = true; }; im.src = m.icon; } return im.ok ? im : null; };
+  const BAC_TEN = ['Gỗ', 'Đá', 'Xương', 'Đồng', 'Bạc', 'Vàng', 'Kim cương', 'Ngọc', 'Hắc diệm', 'Dung nham', 'Hư không'];   // 11 bậc rớt (thiết kế ngày đêm mục 4)
+  const BO_BAC = ['la', 'da', 'xuong', 'dong', 'bac', 'vang', 'kimcuong', 'ngoc', 'hacdiem', 'dungnham', 'void'];            // id bộ giáp (BO_TB, nhanvat.js) theo bậc 1..11
+  const b2 = b => String(b).padStart(2, '0');
 
   // ---- bố cục (px ảnh khung): vùng trái x 75..855, vùng phải x 905..1300, cùng y 135..765
   const S = 108, BUOC = 124;                    // cỡ ô + bước dọc
@@ -23,7 +26,6 @@
     { id: 'choang', ten: 'Choàng', x: COT_P, y: 150, kieu: 'o' }, { id: 'vukhi', ten: 'Vũ khí', x: COT_P, y: 150 + BUOC, kieu: 'o' }, { id: 'khien', ten: 'Khiên', x: COT_P, y: 150 + 2 * BUOC, kieu: 'o' },
     { id: 'riu', ten: 'Rìu', x: 282, y: 644, kieu: 'cu' }, { id: 'cup', ten: 'Cúp', x: 412, y: 644, kieu: 'cu' }, { id: 'liem', ten: 'Liềm', x: 542, y: 644, kieu: 'cu' },
   ];
-  const RIENG = { vukhi: 1, khien: 1 };         // ô chạy theo hệ vũ khí / khiên riêng của game, chưa nhận món từ túi
   const BE = { x: 231, y: 430, w: 470 };         // bệ đá; chân nhân vật đứng giữa mặt bệ
   const BE_CHAN = [0.5, 0.30];                   // vị trí mặt bệ trong ảnh bệ (tỉ lệ)
   const NV_CAO = 240;                            // chiều cao nhân vật trên khung (px ảnh khung)
@@ -50,10 +52,32 @@
     tui.push(Object.assign({ pham: 'thuong', cs: [] }, m, { uid: ++uid })); return true;
   }
   const BO_HINH = ['mu', 'giap', 'quan', 'choang'];   // 4 loại đổi HÌNH nhân vật (rig.equip, nhanvat.js); rìu / cúp / liềm chỉ cộng chỉ số
-  function dongBo() {                            // đồng bộ với game: hình nhân vật (món.bo = id bộ trong BO_TB: la, da, xuong, dong, bac, vang, kimcuong, ngoc, hacdiem, dungnham, lansu, tuanloc, void) + cộng / trừ chỉ số
+  let daVk = '', daKh = '';
+  function dongBo(ep) {                            // đồng bộ với game: hình nhân vật (món.bo = id bộ trong BO_TB: la, da, xuong, dong, bac, vang, kimcuong, ngoc, hacdiem, dungnham, lansu, tuanloc, void) + cộng / trừ chỉ số
     const G = window.GAME; if (!G) return;
     if (G.trangBi) for (const l of BO_HINH) G.trangBi(l, (o[l] && o[l].bo) || null);
+    const v = o.vukhi, k = o.khien, sv = v ? v.vk + ':' + v.bac + ':' + v.cap : '', sk = k ? String(k.bac) : '';   // vũ khí / khiên: chỉ đặt lại khi đổi (đặt lại làm mất trạng thái giương cung...)
+    if (G.vuKhi && (ep || sv !== daVk)) { G.vuKhi(v ? v.vk : null, v ? v.bac : 1, v ? v.cap : 1); daVk = sv; }
+    if (G.khien && (ep || sk !== daKh)) { G.khien(k ? k.bac : 0); daKh = sk; }
     if (G.datChiSo) { G.datChiSo(); hp0 = G.pl.hp; }   // hp0: để việc hạ máu tối đa khi tháo đồ không bị tính là "bị đánh" (tự đóng màn hình)
+  }
+  function moVuKhi(vk, bac, cap, pham) {          // món VŨ KHÍ { loai: 'vukhi', vk: 'kiem'..., bac 1..11, cap 1..100 }; công tính bằng VK_CHISO.cong (game cộng riêng vào pl.congVk, KHÔNG qua tong())
+    if (!VK[vk]) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
+    return { loai: 'vukhi', vk, bac, cap, ten: VK[vk] + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', icon: 'assets/vu-khi/' + vk + '-' + b2(bac) + '.png', cs: [['Công', window.VK_CHISO ? VK_CHISO.cong(vk, bac, cap) : 0], ['Bậc', bac], ['Cấp', cap]] };
+  }
+  function moKhien(bac, cap, pham) {              // món KHIÊN { loai: 'khien', bac 1..11 }; mức đỡ lấy từ VK_KHIEN.giam (game, khDo)
+    bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
+    return { loai: 'khien', bac, cap, ten: 'Khiên ' + BAC_TEN[bac - 1], pham: pham || 'thuong', icon: 'assets/vu-khi/khien-' + b2(bac) + '.png', cs: [['Đỡ %', window.VK_KHIEN ? VK_KHIEN.giam[bac - 1] : 0], ['Bậc', bac], ['Cấp', cap]] };
+  }
+  function moGiap(loai, bac, cap, pham) {         // món GIÁP thử (mu / giap / quan / choang): số tạm theo bậc, cân bằng thật làm ở bước rớt đồ
+    const T = { mu: [['Thủ', 5], ['Máu', 30]], giap: [['Thủ', 10], ['Máu', 60]], quan: [['Thủ', 6], ['Máu', 40]], choang: [['Thủ', 4], ['Công', 2]] }[loai], ten = { mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng' }[loai];
+    if (!T) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
+    return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', cs: T.map(([n, g]) => [n, Math.round(g * bac * Math.pow(1.04, cap - 1))]) };
+  }
+  function doThu(cap) {                           // NÚT TẠM: 1 món ngẫu nhiên vào túi (8 vũ khí, khiên, mũ, giáp, quần, choàng; bậc 1..11). Xóa khi có hệ rớt đồ
+    const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 13), pham = Math.random() < 0.25 ? 'hiem' : 'thuong';
+    const m = r < 8 ? moVuKhi(Object.keys(VK)[r], bac, cap, pham) : r === 8 ? moKhien(bac, cap, pham) : moGiap(['mu', 'giap', 'quan', 'choang'][r - 9], bac, cap, pham);
+    return m && them(m) ? m : null;
   }
   function dat(loai, m) { if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
   function thao(loai) {                          // tháo món đang mặc về túi; trả món đó, hoặc null nếu không tháo được
@@ -67,13 +91,9 @@
     o[m.loai] = m; if (cu) tui[i] = cu; else tui.splice(i, 1);
     dongBo(); return true;
   }
-  function tong() { const t = {}; for (const l in o) for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
-  function mon(id) {                             // món trong ô: đồ đã mặc, riêng Vũ khí lấy vũ khí đang cầm
-    if (o[id]) return o[id];
-    if (id === 'vukhi' && window.GAME.vkLoai) { const l = window.GAME.vkLoai(); if (l && VK[l]) { const bac = window.GAME.vkBac ? window.GAME.vkBac() : 1; return { ten: VK[l], anh: anhVk(l, bac), cs: [['Bậc', bac]], cung: true }; } }
-    return null;
-  }
-  const dsCua = id => id && !RIENG[id] ? tui.filter(m => m.loai === id).sort((a, b) => (b.pham === 'hiem') - (a.pham === 'hiem') || diem(b) - diem(a)) : [];
+  function tong() { const t = {}; for (const l in o) if (l !== 'vukhi' && l !== 'khien') for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
+  const mon = id => o[id] || null;              // món trong ô = đồ đang mặc
+  const dsCua = id => id ? tui.filter(m => m.loai === id).sort((a, b) => (b.pham === 'hiem') - (a.pham === 'hiem') || diem(b) - diem(a)) : [];
   function soSanh(moi, cu) {                     // [[nhãn, giá trị mới, chênh so với món đang mặc]]
     const cc = new Map((cu && cu.cs || []).map(([n, g]) => [n, g])), r = [];
     for (const [n, g] of moi.cs || []) { r.push([n, g, g - (cc.get(n) || 0)]); cc.delete(n); }
@@ -94,10 +114,8 @@
     if (k === 'thao') {
       const m = mon(chon);
       if (!m) thongBao('Ô này đang trống');
-      else if (m.cung || RIENG[chon]) thongBao('Vũ khí đổi bằng nút Đổi vũ khí');
       else { const t = thao(chon); if (t) { sel = t.uid; thongBao('Đã tháo ' + t.ten); } }
     } else {
-      if (RIENG[chon]) { thongBao('Vũ khí đổi bằng nút Đổi vũ khí'); return; }
       const m = tui.find(x => x.uid === sel);
       if (!m) thongBao('Chọn một món trong danh sách');
       else if (mac(m.uid)) { sel = null; thongBao('Đã mặc ' + m.ten); }
@@ -161,7 +179,7 @@
       const a = P(oR(s)), m = mon(s.id), sel1 = chon === s.id;
       const nen = sel1 ? anh.chon : (s.kieu === 'cu' ? anh.cu : anh.o);
       if (nen) ctx.drawImage(nen, a.x, a.y, a.w, a.h);
-      const ic = m ? (m.anh || null) : anh['bong-' + s.id];
+      const ic = m ? anhCua(m) : anh['bong-' + s.id];
       if (ic) hinh(ic, a, m ? 0.66 : 0.58); else if (m) chu(m.ten, a.x + a.w / 2, a.y + a.h / 2, 18, '#f3e7b0', a.w * 0.8);
       vienPham(a, m);
     }
@@ -174,23 +192,23 @@
       chu(sl.ten, tx, ty, 38, '#ffe9a8', ta.w * 0.94);
       // món đang mặc
       const hm = P(V.mac); if (anh.o) ctx.drawImage(anh.o, hm.x, hm.y, hm.w, hm.h);
-      if (m) { hinh(m.anh || null, hm, 0.7); if (!m.anh) chu(m.ten.slice(0, 1), hm.x + hm.w / 2, hm.y + hm.h / 2, 40, PHAM[m.pham] || '#f3e7b0'); } else hinh(anh['bong-' + sl.id], hm, 0.58);
+      if (m) { hinh(anhCua(m), hm, 0.7); if (!anhCua(m)) chu(m.ten.slice(0, 1), hm.x + hm.w / 2, hm.y + hm.h / 2, 40, PHAM[m.pham] || '#f3e7b0'); } else hinh(anh['bong-' + sl.id], hm, 0.58);
       vienPham(hm, m);
       const tm = P(V.tenMac), cm = P(V.csMac);
       chu(m ? m.ten : (chon === 'vukhi' ? 'Tay không' : 'Chưa mặc'), tm.x, tm.y + tm.h / 2, 30, m ? (PHAM[m.pham] || '#ffe9a8') : '#cdbfa0', tm.w, 'left');
-      chu(m && m.cs && m.cs.length ? m.cs.slice(0, 2).map(([n, g]) => n + ' ' + g).join('   ') : (RIENG[chon] ? 'Đổi bằng nút Đổi vũ khí' : ''), cm.x, cm.y + cm.h / 2, 24, '#cdbfa0', cm.w, 'left');
+      chu(m && m.cs && m.cs.length ? m.cs.slice(0, 2).map(([n, g]) => n + ' ' + g).join('   ') : '', cm.x, cm.y + cm.h / 2, 24, '#cdbfa0', cm.w, 'left');
       // danh sách món cùng loại trong túi
       const a = P(V.ds);
       ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
       ctx.fillStyle = 'rgba(20,10,6,0.45)'; ctx.fillRect(a.x, a.y, a.w, a.h);
-      if (!ds.length) chu(RIENG[chon] ? 'Vũ khí và khiên chưa vào túi' : 'Túi chưa có ' + sl.ten.toLowerCase() + ' nào', a.x + a.w / 2, a.y + a.h / 2, 26, '#cdbfa0', a.w * 0.9);
+      if (!ds.length) chu('Túi chưa có ' + sl.ten.toLowerCase() + ' nào', a.x + a.w / 2, a.y + a.h / 2, 26, '#cdbfa0', a.w * 0.9);
       ds.forEach((it, i) => {
         const y = a.y + (i * ROW - cuon) * K, h = ROW * K; if (y + h < a.y || y > a.y + a.h) return;
         const dl = soSanh(it, m), d0 = dl[0];
         ctx.fillStyle = it.uid === sel ? 'rgba(255,208,74,0.18)' : 'rgba(0,0,0,0.25)'; ctx.fillRect(a.x + 4 * K, y + 4 * K, a.w - 8 * K, h - 8 * K);
         if (it.uid === sel) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd04a'; ctx.strokeRect(a.x + 4 * K, y + 4 * K, a.w - 8 * K, h - 8 * K); }
         const ic = { x: a.x + 10 * K, y: y + 8 * K, w: h - 16 * K, h: h - 16 * K };
-        hinh(it.anh || null, ic, 0.9); if (!it.anh) chu(it.ten.slice(0, 1), ic.x + ic.w / 2, ic.y + ic.h / 2, 30, PHAM[it.pham]);
+        hinh(anhCua(it), ic, 0.9); if (!anhCua(it)) chu(it.ten.slice(0, 1), ic.x + ic.w / 2, ic.y + ic.h / 2, 30, PHAM[it.pham]);
         vienPham(ic, it);
         chu(it.ten, a.x + (h + 6 * K) , y + h * 0.34, 27, PHAM[it.pham] || '#f3ead2', a.w - h - 14 * K, 'left');
         if (d0) chu(d0[0] + ' ' + d0[1] + ' (' + dau(d0[2]) + ')', a.x + (h + 6 * K), y + h * 0.69, 24, mauD(d0[2]), a.w - h - 14 * K, 'left');
@@ -211,7 +229,7 @@
     if (baoT > 0) { const b = P(V.ss); chu(bao, b.x + b.w / 2, b.y + b.h / 2, 28, '#ffb347', b.w * 0.97); }
 
     // nút Tháo / Mặc
-    const coThao = !!(m && !m.cung && !RIENG[chon]), coMac = !!mSel;
+    const coThao = !!m, coMac = !!mSel;
     for (const [k, t, bat] of [['thao', 'Tháo', coThao], ['bamMac', 'Mặc', coMac]]) {
       ctx.globalAlpha = bat ? 1 : 0.45;
       const im2 = nhanT > 0 && nhan === (k === 'thao' ? 'thao' : 'mac') ? anh['nut-nhan'] : anh.nut, a = P(V[k]);
@@ -220,5 +238,5 @@
     }
     ctx.restore();
   }
-  window.TRANGBI = { mo, dong, down, move, up, wheel, ve, them, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
+  window.TRANGBI = { mo, dong, down, move, up, wheel, ve, them, themVuKhi: (vk, bac, cap, pham) => { const m = moVuKhi(vk, bac, cap, pham); return !!m && them(m); }, themKhien: (bac, cap, pham) => them(moKhien(bac, cap, pham)), themGiap: (loai, bac, cap, pham) => { const m = moGiap(loai, bac, cap, pham); return !!m && them(m); }, doThu, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
 })();

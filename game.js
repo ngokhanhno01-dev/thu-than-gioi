@@ -2536,33 +2536,22 @@
     const w = Math.min(300, W * 0.4), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
     return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 11 };
   }
-  // NÚT THỬ TẠM (13/12/2026): đổi vũ khí để test thông thạo / mở khóa. Xóa khi có cách nhận vũ khí thật.
-  const THU_VK = [null, 'kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang'], NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
-  function doiVkThu() { if (!rig || pl.act) return; rig.setVuKhi(THU_VK[(THU_VK.indexOf(vkLoai()) + 1) % THU_VK.length], 1); }
-  // NÚT TẠM đổi bậc khiên (tắt -> 1..11): XÓA cùng nút "Đổi vũ khí" khi có cách nhận đồ thật.
-  const bacKhienThu = () => rig && rig.kh ? rig.kh.bac : 0;
-  const nutKhien = () => ({ x: NUT_THU.x + NUT_THU.w + 6, y: NUT_THU.y, w: NUT_THU.w, h: NUT_THU.h });
-  function doiKhienThu() { if (!rig || pl.act || (rig.hai && rig.hai())) return; rig.setKhien((bacKhienThu() + 1) % 12); }
-  function veNutKhien() {
-    const n = nutKhien(); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
-    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(rig && rig.hai && rig.hai() ? 'Khiên: 2 tay' : bacKhienThu() ? 'Khiên bậc ' + bacKhienThu() : 'Khiên: tắt', n.x + n.w / 2, n.y + n.h / 2);
-  }
+  // NÚT TẠM (14/12/2026): "Nhận đồ thử" = mỗi lần bấm nhận 1 món ngẫu nhiên (vũ khí / khiên / giáp) vào TÚI TRANG BỊ, vì chưa có hệ rớt đồ. Thay cho 2 nút thử cũ (Đổi vũ khí, Khiên). XÓA khi làm xong bước 7 (rớt trang bị).
+  const NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
+  function nhanDoThu() { if (!rig) return; const m = TRANGBI.doThu(Math.max(1, Math.min(100, pl.lv + Math.floor(Math.random() * 6) - 2))); chuNoi(pl.x, pl.y - 70, m ? 'Nhận ' + m.ten : 'Túi trang bị đầy', m ? '#ffe9a8' : '#ffb347', true); }
   const nutHang2 = i => ({ x: NUT_THU.x + i * (NUT_THU.w + 6), y: NUT_THU.y + NUT_THU.h + 6, w: NUT_THU.w, h: NUT_THU.h });   // NÚT TẠM thử thời tiết + thể lực: XÓA khi duyệt xong
   const trongNut = (p, n) => p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + n.h;
   function veNutThu() {
-    veNutKhien();
     for (const [i, chu] of [[0, tt.cur ? tt.cur.ten : 'Thời tiết'], [1, 'Thể lực -50'], [2, gio().p.ten + (window.THU && THU.tinhAnh ? ' TA:' + THU.tinhAnh.length : '')]]) { const n = nutHang2(i); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h); ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + (i === 2 ? 11 : 12) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(chu, n.x + n.w / 2, n.y + n.h / 2); }
     const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
-    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Đổi vũ khí', n.x + n.w / 2, n.y + n.h / 2);
+    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Nhận đồ thử', n.x + n.w / 2, n.y + n.h / 2);
   }
   function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bigMap = false; return true; }
-    if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { doiVkThu(); return true; }
+    if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
     if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
     if (trongNut(p, nutHang2(1))) { pl.tl = pl.tl <= 0 ? TL_MAX : Math.max(0, pl.tl - 50); return true; }
-    const nk = nutKhien(); if (p.x >= nk.x && p.x <= nk.x + nk.w && p.y >= nk.y && p.y <= nk.y + nk.h) { doiKhienThu(); return true; }
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
@@ -5678,7 +5667,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { vuKhi: (loai, bac, cap) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) rig.vk.cap = cap; }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -5708,7 +5697,7 @@
       buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
       rig = new NV.Rig();
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
-      TRANGBI.dongBo();                                         // món đã mặc trước khi rig có (nạp lại / thử) vào hình nhân vật
+      TRANGBI.dongBo(true);                                     // món đã mặc trước khi rig có (nạp lại / thử) vào hình nhân vật
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
       cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
         groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2),
