@@ -79,7 +79,10 @@
     const m = r < 8 ? moVuKhi(Object.keys(VK)[r], bac, cap, pham) : r === 8 ? moKhien(bac, cap, pham) : moGiap(['mu', 'giap', 'quan', 'choang'][r - 9], bac, cap, pham);
     return m && them(m) ? m : null;
   }
-  function dat(loai, m) { if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
+  const laHai = m => !!m && m.loai === 'vukhi' && (m.vk === 'cung' || m.vk === 'no');   // Cung / Nỏ cầm 2 tay: không dùng khiên
+  const khoaKhien = () => laHai(o.vukhi);                                              // ô Khiên có ổ khóa khi đang trang bị Cung / Nỏ
+  function catKhien() { if (!o.khien) return; tui.push(o.khien); delete o.khien; }     // khiên đang mặc văng về túi (người gọi đã kiểm túi còn chỗ)
+  function dat(loai, m) { if (m && loai === 'khien' && khoaKhien()) return; if (m) o[loai] = Object.assign({ pham: 'thuong', cs: [], loai }, m, { uid: ++uid }); else delete o[loai]; if (m && loai === 'vukhi' && laHai(m)) catKhien(); dongBo(); }   // đặt thẳng lên người (nạp lại game / thử)
   function thao(loai) {                          // tháo món đang mặc về túi; trả món đó, hoặc null nếu không tháo được
     const m = o[loai]; if (!m) return null;
     if (tui.length >= MAX) { thongBao('Túi trang bị đầy'); return null; }
@@ -88,7 +91,11 @@
   function mac(uidM) {                           // mặc món trong túi; món đang mặc cùng loại về chỗ cũ
     const i = tui.findIndex(m => m.uid === uidM); if (i < 0) return false;
     const m = tui[i], cu = o[m.loai];
+    if (m.loai === 'khien' && khoaKhien()) { thongBao('Cung / Nỏ dùng 2 tay: khiên bị khóa'); return false; }
+    const cat = m.loai === 'vukhi' && laHai(m) && o.khien;                  // mặc Cung / Nỏ khi đang có khiên: khiên văng về túi
+    if (cat && cu && tui.length >= MAX) { thongBao('Túi đầy, không cất được khiên'); return false; }   // đổi món (túi không đổi chỗ) rồi còn thêm khiên
     o[m.loai] = m; if (cu) tui[i] = cu; else tui.splice(i, 1);
+    if (cat) { catKhien(); thongBao('Khiên đã về túi (Cung / Nỏ dùng 2 tay)'); }
     dongBo(); return true;
   }
   function tong() { const t = {}; for (const l in o) if (l !== 'vukhi' && l !== 'khien') for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
@@ -118,13 +125,13 @@
     } else {
       const m = tui.find(x => x.uid === sel);
       if (!m) thongBao('Chọn một món trong danh sách');
-      else if (mac(m.uid)) { sel = null; thongBao('Đã mặc ' + m.ten); }
+      else { const kh = !!o.khien; if (mac(m.uid)) { sel = null; if (!(kh && !o.khien)) thongBao('Đã mặc ' + m.ten); } }
     }
   }
   function down(p, id) {                         // đang mở: nuốt mọi cú chạm
     if (!dangMo) return false;
     if (trong(p, V.dong, 6)) { dong(); return true; }
-    for (const s of SLOTS) if (trong(p, oR(s), 2)) { chonO(s.id); return true; }
+    for (const s of SLOTS) if (trong(p, oR(s), 2)) { if (s.id === 'khien' && khoaKhien()) { chon = null; sel = null; thongBao('Ô Khiên bị khóa: đang cầm Cung / Nỏ (2 tay)'); } else chonO(s.id); return true; }
     if (chon && trong(p, V.ds)) { tay = { id, y0: p.y, y: p.y, drag: false, p }; return true; }
     for (const k of ['thao', 'bamMac']) if (trong(p, V[k], 2)) { bam(k === 'thao' ? 'thao' : 'mac'); return true; }
     return true;
@@ -182,6 +189,13 @@
       const ic = m ? anhCua(m) : anh['bong-' + s.id];
       if (ic) hinh(ic, a, m ? 0.66 : 0.58); else if (m) chu(m.ten, a.x + a.w / 2, a.y + a.h / 2, 18, '#f3e7b0', a.w * 0.8);
       vienPham(a, m);
+      if (s.id === 'khien' && khoaKhien()) {      // ổ khóa: ô tối đi + khóa vàng
+        ctx.fillStyle = 'rgba(12,7,4,0.62)'; ctx.fillRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K);
+        const cx = a.x + a.w / 2, cy = a.y + a.h * 0.56, w = a.w * 0.34, h = a.w * 0.27;
+        ctx.lineWidth = Math.max(2, a.w * 0.07); ctx.strokeStyle = '#d9b45a'; ctx.beginPath(); ctx.arc(cx, cy - h * 0.5, w * 0.32, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = '#c9983a'; ctx.fillRect(cx - w / 2, cy - h * 0.5, w, h); ctx.lineWidth = Math.max(1.5, a.w * 0.025); ctx.strokeStyle = '#2a1a10'; ctx.strokeRect(cx - w / 2, cy - h * 0.5, w, h);
+        ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(cx, cy - h * 0.12, w * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(cx - w * 0.035, cy - h * 0.12, w * 0.07, h * 0.3);
+      }
     }
 
     // nửa phải
