@@ -17,3 +17,5 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 **Thêm thú cưỡi mới: đọc `HUONG-DAN-THEM-THU-CUOI.md` (kiểu mới 4x4 theo mẫu ngựa thường, có tool đo + test). Chỉ còn Ngựa thường; 8 thú kiểu cũ đã xoá.**
 
 **Thêm vũ khí mới (9 loại: khiên, kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang): đọc `THEM-VU-KHI.md` (kế hoạch từng bước + bảng trạng thái ở cuối). Mỗi bước một phiên, người dùng duyệt mới sang bước sau.**
+
+**Ổ khóa: MỌI thứ liên quan khóa (ô Balo / Kho chưa mở, kỹ năng chưa mở, ô Khiên khi cầm Cung / Nỏ, ô / tính năng khóa mới sau này) đều dùng ĐÚNG ảnh `assets/ui/nut-o-khoa.png`, KHÔNG tự vẽ ổ khóa bằng code hay xin vẽ ảnh mới.** Cách vẽ ô khóa: tối đi `rgba(0,0,0,0.45)` + ổ khóa ở giữa cỡ 0,62 x cạnh ô (mẫu: `balo.js` dòng "ô khóa", `trangbi.js` ô Khiên, `game.js` kỹ năng chưa mở).

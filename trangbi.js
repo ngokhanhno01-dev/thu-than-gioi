@@ -10,6 +10,7 @@
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/ui/' + f + '.png'; };
   nap('khung', 'trang-bi-khung'); nap('be', 'trang-bi-be'); nap('o', 'trang-bi-o-thuong'); nap('chon', 'trang-bi-o-chon'); nap('cu', 'trang-bi-o-cu');
   nap('nut', 'balo-nut'); nap('nut-nhan', 'balo-nut-nhan');
+  nap('khoa', 'nut-o-khoa');                    // ổ khóa CHUNG của cả game (xem CLAUDE.md)
   for (const n of ['mu', 'choang', 'giap', 'quan', 'vukhi', 'khien', 'riu', 'cup', 'liem']) nap('bong-' + n, 'trang-bi-bong-' + n);
   const VK = { kiem: 'Kiếm', dao: 'Đao', riu: 'Rìu', thuong: 'Thương', bua: 'Búa', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang' };
   const cacheIc = {};                           // icon món đồ nạp lười theo đường dẫn (m.icon, vd assets/vu-khi/kiem-04.png); m.anh = Image có sẵn thì dùng luôn
@@ -189,12 +190,9 @@
       const ic = m ? anhCua(m) : anh['bong-' + s.id];
       if (ic) hinh(ic, a, m ? 0.66 : 0.58); else if (m) chu(m.ten, a.x + a.w / 2, a.y + a.h / 2, 18, '#f3e7b0', a.w * 0.8);
       vienPham(a, m);
-      if (s.id === 'khien' && khoaKhien()) {      // ổ khóa: ô tối đi + khóa vàng
-        ctx.fillStyle = 'rgba(12,7,4,0.62)'; ctx.fillRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K);
-        const cx = a.x + a.w / 2, cy = a.y + a.h * 0.56, w = a.w * 0.34, h = a.w * 0.27;
-        ctx.lineWidth = Math.max(2, a.w * 0.07); ctx.strokeStyle = '#d9b45a'; ctx.beginPath(); ctx.arc(cx, cy - h * 0.5, w * 0.32, Math.PI, 0); ctx.stroke();
-        ctx.fillStyle = '#c9983a'; ctx.fillRect(cx - w / 2, cy - h * 0.5, w, h); ctx.lineWidth = Math.max(1.5, a.w * 0.025); ctx.strokeStyle = '#2a1a10'; ctx.strokeRect(cx - w / 2, cy - h * 0.5, w, h);
-        ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(cx, cy - h * 0.12, w * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(cx - w * 0.035, cy - h * 0.12, w * 0.07, h * 0.3);
+      if (s.id === 'khien' && khoaKhien()) {      // ổ khóa: dùng CHUNG ảnh nut-o-khoa.png như Balo / Kho / Kỹ năng, cùng cách vẽ với ô khóa của Balo
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(a.x + 3, a.y + 3, a.w - 6, a.h - 6);
+        const sk = a.h * 0.62; if (anh.khoa) ctx.drawImage(anh.khoa, a.x + (a.w - sk) / 2, a.y + (a.h - sk) / 2, sk, sk);
       }
     }
 
