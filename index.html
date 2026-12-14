@@ -3,18 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Thú Thần Giới</title>
+  <title>Booga's Tribe Adventure</title>
   <meta name="theme-color" content="#1e221e">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">   <!-- use-credentials: bản preview Vercel có đăng nhập thì Chrome mới tải được manifest -->
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/booga-192.png">
+  <link rel="apple-touch-icon" href="icons/booga-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div id="cho">
+    <div id="cho-thanh"><div id="cho-ruot"></div></div>
+    <div id="cho-chu">Đang tải… 0%</div>
+    <button id="cho-nut" type="button" aria-label="Vào Game"></button>
+  </div>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+  <script src="cho.js"></script>
   <script src="assets/nhan-vat/bo-phan.js"></script>
   <script src="assets/nhan-vat/khung.js"></script>
   <script src="assets/vu-khi/vu-khi.js"></script>

@@ -1,4 +1,4 @@
-# Thú Thần Giới (nhánh `the-gioi-mo`)
+# Booga's Tribe Adventure (tên cũ: Thú Thần Giới; nhánh `the-gioi-mo`)
 
 Trước khi làm gì, đọc `BAN_GIAO_TOM_TAT.md` (ngắn: cách đẩy file, sở thích, lỗi hay gặp, bản đồ file). KHÔNG đọc nguyên `BAN_GIAO.md` (111 KB, nhật ký cũ). `THIET_KE.md` chỉ đọc khi cần.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn.

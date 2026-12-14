@@ -47,7 +47,8 @@
   // ===== Nạp ảnh =====
   const loadImg = name => new Promise((ok, no) => {
     const im = new Image();
-    im.onload = () => ok(im);
+    CHO.them();
+    im.onload = () => { CHO.xong(); ok(im); };
     im.onerror = () => no(new Error('Không nạp được ' + name));
     im.src = ASSET + name;
   });
@@ -5722,7 +5723,6 @@
       // sinh ra giữa bãi cát
       const sp = [PLAT.left + (768 - PLAT.ox) * cs, PLAT.top + (445 - PLAT.oy) * cs];
       pl.x = sp[0]; pl.y = sp[1]; NHA.x = pl.x; NHA.y = pl.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30;
-      spawnAura(pl.x, pl.y);                                    // hào quang lúc xuất hiện
       for (const [sh, r, x, y, sc, shd, fl] of D) {
         const img = sheets[sh];
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
@@ -5782,7 +5782,7 @@
       NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
-      requestAnimationFrame(loop);
+      CHO.san(() => { spawnAura(pl.x, pl.y); last = performance.now(); requestAnimationFrame(loop); });   // chờ bấm Vào Game mới chạy
     })
-    .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
+    .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;background:#1e221e;z-index:20;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
 })();

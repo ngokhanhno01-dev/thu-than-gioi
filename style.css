@@ -36,3 +36,16 @@ html, body {
     transform: translateX(100vw) rotate(90deg);
   }
 }
+
+/* Màn hình chờ (cho.js): nền giữ mép trên để không cắt tên game */
+#cho { position: fixed; inset: 0; z-index: 10; container-type: size; background: #1e221e url(assets/ui/cho-nen.webp) center top / cover no-repeat; touch-action: none; }
+#cho-thanh { position: absolute; left: 50%; bottom: 11cqh; width: min(52cqw, 620px); aspect-ratio: 719 / 134; transform: translateX(-50%); background: url(assets/ui/cho-thanh.png) center / 100% 100% no-repeat; }
+#cho-ruot { position: absolute; left: 14.46%; top: 29.1%; width: 71.21%; height: 46.27%; background: url(assets/ui/cho-ruot.png) center / 100% 100% no-repeat; clip-path: inset(0 calc((100 - var(--p, 0)) * 1%) 0 0); transition: clip-path 0.2s linear; }
+#cho-chu { position: absolute; left: 0; right: 0; bottom: 4cqh; text-align: center; color: #fff3d6; font: bold max(13px, 4.2cqh) sans-serif; text-shadow: 0 0 3px #2a1606, 0 2px 2px #2a1606, 0 0 8px #2a1606; }
+#cho-nut { display: none; position: absolute; left: 50%; bottom: 9cqh; width: min(32cqw, 70cqh, 400px); aspect-ratio: 760 / 298; transform: translateX(-50%); border: 0; padding: 0; cursor: pointer; background: url(assets/ui/cho-nut.png) center / 100% 100% no-repeat; }
+#cho-nut:active { transform: translateX(-50%) scale(0.95); }
+#cho.san #cho-nut { display: block; }
+#cho.san #cho-thanh, #cho.san #cho-chu { display: none; }
+@media (orientation: portrait) {   /* cầm dọc: xoay giống canvas */
+  #cho { inset: auto; top: 0; left: 0; width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); }
+}
