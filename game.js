@@ -1914,7 +1914,7 @@
     const ch = b.lv - pl.lv;                                             // thú thấp cấp cho ít hơn (sàn 10%), thú cao cấp cho nhiều hơn (trần x2)
     const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
     const xp = Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - 1) * (boss ? 15 : 1) * he));
-    knFx.so.push({ x: pl.x, y: pl.y - 60, age: 0, txt: '+' + xp + ' KN', lv: false });
+    TB.kn(xp);
     nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
     if (pl.lv >= LV_MAX) return;
     pl.xp += xp;
@@ -1967,7 +1967,7 @@
     phatKn = 0; if (pl.lv >= LV_MAX) return;
     const mat = Math.min(pl.xp, Math.round(pl.xpMax * KN_PHAT_CHET)); if (mat <= 0) return;
     pl.xp -= mat; phatKn = mat;
-    knFx.so.push({ x: pl.x, y: pl.y - 70, age: 0, txt: '-' + mat + ' KN', lv: true, mau: '#ff6a5a' });
+    TB.kn(-mat);
   }
   const HOI_SINH_S = 3, HOI_LUA = 0.02, HOI_QT = 0.04;      // chết 3 s thì hồi sinh còn 1 máu; trại lửa hồi 2% máu tối đa mỗi giây, quảng trường gấp đôi
   const NHA = { x: pl.x, y: pl.y };          // chỗ vào game + hồi sinh (trên bục quảng trường)
@@ -2583,7 +2583,7 @@
   }
   // NÚT TẠM (14/12/2026): "Nhận đồ thử" = mỗi lần bấm nhận 1 món ngẫu nhiên (vũ khí / khiên / giáp) vào TÚI TRANG BỊ, vì chưa có hệ rớt đồ. Thay cho 2 nút thử cũ (Đổi vũ khí, Khiên). XÓA khi làm xong bước 7 (rớt trang bị).
   const NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
-  function nhanDoThu() { if (!rig) return; const m = TRANGBI.doThu(Math.max(1, Math.min(100, pl.lv + Math.floor(Math.random() * 6) - 2))); chuNoi(pl.x, pl.y - 70, m ? 'Nhận ' + m.ten : 'Túi trang bị đầy', m ? '#ffe9a8' : '#ffb347', true); }
+  function nhanDoThu() { if (!rig) return; const m = TRANGBI.doThu(Math.max(1, Math.min(100, pl.lv + Math.floor(Math.random() * 6) - 2))); if (m) TB.trangBi(m, 'Nhận '); else TB.bao('Túi trang bị đầy'); }
   const nutHang2 = i => ({ x: NUT_THU.x + i * (NUT_THU.w + 6), y: NUT_THU.y + NUT_THU.h + 6, w: NUT_THU.w, h: NUT_THU.h });   // NÚT TẠM thử thời tiết + thể lực: XÓA khi duyệt xong
   const trongNut = (p, n) => p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + n.h;
   function veNutThu() {
@@ -5735,7 +5735,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H);
   }
 
   function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
@@ -5753,7 +5753,7 @@
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
-    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); ROT.capNhat(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
+    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); ROT.capNhat(dt); TB.capNhat(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);

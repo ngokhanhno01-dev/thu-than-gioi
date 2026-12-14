@@ -69,7 +69,7 @@
     if (ROT.co()) { huy(); ROT.nhat(); return; }                        // trang bị rớt (rot.js) được ưu tiên hơn vật nhặt tay
     if (lam || !gan) return;
     const p = G().pl;
-    if (!BALO.conCho(gan.nhat.k.nhan)) { G().chuNoi(p.x, p.y - 104, 'Balo đầy', '#ffb347', true); return; }
+    if (!BALO.conCho(gan.nhat.k.nhan)) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
     lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
@@ -91,7 +91,7 @@
         if (lam.t >= o.nhat.k.giay) {
           o.nhat.rung = 0; o.nhat.an = true; o.nhat.moc = gio + MOC_LAI; an.push(o); lam = null;
           BALO.them(o.nhat.k.nhan);
-          G().chuNoi(o.x, o.nhat.y - o.h * 0.6, '+1 ' + o.nhat.k.nhan, '#f3e7b0');
+          TB.vat(o.nhat.k.nhan);
           for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, 16, 0.45, i * 18, -6);
         }
       }

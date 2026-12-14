@@ -65,6 +65,7 @@ Nút Đánh + 4 kỹ năng + tên vũ khí + cấp / % thông thạo gộp trong
 | `game.js` | map, va chạm, vẽ, vòng lặp chính, `ATK_T` | 321 KB |
 | `thu.js` | thú, đàn, vùng đập | 244 KB |
 | `nhanvat.js` | nhân vật, trang bị, `veVuKhi` | 35 KB |
+| `thongbao.js` | khung thông báo bên trái (KN, đồ rớt / nhặt, đầy túi): `TB.kn / trangBi / vat / bao`; tối đa 3 khung, 3 s. Chờ duyệt. VIỆC KẾ (người dùng chốt 14/12, chưa làm): đồ có hình rớt ra, của mình (người kết liễu) thì ~5 s tự bay vào người, đứng xa hơn ~3 ô thì không bay; không phải của mình thì chờ hết giờ riêng rồi bấm nút nhặt | nhỏ |
 | `rot.js` | rớt trang bị khi thú chết: tỉ lệ `TL`, bậc theo vùng, vẽ dưới đất, tự nhặt | nhỏ |
 | `nhat.js` | nhặt tay: danh sách vật, nút, vòng đếm giây, mọc lại (`CHE-TAO.md` mục 0) | nhỏ |
 | `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |

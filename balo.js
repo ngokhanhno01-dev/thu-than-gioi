@@ -198,5 +198,5 @@
     }
     ctx.restore();
   }
-  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, tui: TUI, kho: KHO, dangMo: () => dangMo };
+  window.BALO = { mo, dong, down, move, up, wheel, ve, them, conCho, anhVat: ten => anh[ten], tui: TUI, kho: KHO, dangMo: () => dangMo };
 })();

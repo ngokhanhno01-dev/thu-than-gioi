@@ -30,7 +30,7 @@
     if (!mon) return;
     if (ds.length >= TOI_DA) ds.shift();
     ds.push({ x: b.x, y: b.y, mon, t: 0, chu: TOI, rieng: boss ? RIENG_BOSS : RIENG });
-    G().chuNoi(b.x, b.y - 46, 'Rớt ' + mon.ten, VK_CHISO.pham(mon.pham).mau);
+    TB.trangBi(mon, 'Rớt ');
   }
   const het = d => d.rieng + CHUNG;                          // tuổi thọ của món
   const duoc = (d, ai) => d.t >= d.rieng || d.chu === ai;    // người `ai` nhặt được món này chưa
@@ -42,9 +42,8 @@
   }
   function nhat() {                                          // bấm nút bàn tay: nhặt món gần nhất; trả false nếu không có món nào trong tầm
     const d = timGan(); if (!d) return false;
-    const p = G().pl;
-    if (TRANGBI.them(d.mon)) { ds.splice(ds.indexOf(d), 1); G().chuNoi(p.x, p.y - 70, 'Nhặt ' + d.mon.ten, VK_CHISO.pham(d.mon.pham).mau, true); }
-    else G().chuNoi(p.x, p.y - 70, 'Túi trang bị đầy', '#ffb347', true);
+    if (TRANGBI.them(d.mon)) { ds.splice(ds.indexOf(d), 1); TB.trangBi(d.mon, 'Nhặt '); }
+    else TB.bao('Túi trang bị đầy');
     return true;
   }
   function capNhat(dt) {
