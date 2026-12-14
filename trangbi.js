@@ -89,10 +89,10 @@
     bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
     return { loai: 'khien', bac, cap, ten: 'Khiên ' + BAC_TEN[bac - 1], pham: pham || 'thuong', icon: 'assets/vu-khi/khien-' + b2(bac) + '.png', cs: [['Đỡ %', window.VK_KHIEN ? VK_KHIEN.giam[bac - 1] : 0], ['Bậc', bac], ['Cấp', cap]] };
   }
-  function moGiap(loai, bac, cap, pham) {         // món GIÁP thử (mu / giap / quan / choang): số tạm theo bậc, cân bằng thật làm ở bước rớt đồ
-    const T = { mu: [['Thủ', 5], ['Máu', 30]], giap: [['Thủ', 10], ['Máu', 60]], quan: [['Thủ', 6], ['Máu', 40]], choang: [['Thủ', 4], ['Công', 2]] }[loai], ten = { mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng' }[loai];
-    if (!T) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
-    return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', cs: T.map(([n, g]) => [n, Math.round(g * bac * Math.pow(1.04, cap - 1))]) };
+  function moGiap(loai, bac, cap, pham) {         // món GIÁP (mu / giap / quan / choang): chỉ số = VK_CHISO.giap (assets/vu-khi/chiso.js)
+    const ten = { mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng' }[loai];
+    if (!ten) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
+    return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1], pham: pham || 'thuong', cs: VK_CHISO.giap(loai, bac, cap) };
   }
   function doThu(cap) {                           // NÚT TẠM: 1 món ngẫu nhiên vào túi (8 vũ khí, khiên, mũ, giáp, quần, choàng; bậc 1..11). Xóa khi có hệ rớt đồ
     const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 13), pham = Math.random() < 0.25 ? 'hiem' : 'thuong';

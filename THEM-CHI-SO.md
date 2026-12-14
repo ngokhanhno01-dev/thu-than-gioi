@@ -150,6 +150,12 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Chí mạng: chữ to x1,5, màu vàng cam, nảy lên.
 - Mỗi đòn dao động +-10%.
 
+## Chỉ số GIÁP (14/12/2026, người dùng chốt theo công thức vũ khí)
+- `gốc x tăng theo cấp x hệ số bậc (0,25 x 1,2^(bậc-1)) x hệ số món`. Code: `VK_CHISO.giap` trong `assets/vu-khi/chiso.js`.
+- Gốc: Máu 1000 (+7%/cấp), Thủ 40 (+7%), Công 100 (+8%).
+- Hệ số món (Thủ / Máu / Công): Mũ 0,2 / 0,25 / -, Giáp 0,35 / 0,45 / -, Quần 0,25 / 0,3 / -, Choàng 0,2 / - / 0,2.
+- Khiên giữ % đỡ như cũ. Phẩm Hiếm chưa cộng thêm chỉ số. Rìu / Cúp / Liềm chưa có số.
+
 ## Chưa làm / còn lại
 - Nút BIẾN VỀ: ĐÃ LÀM 13/12/2026 (xem mục dưới), chờ người dùng duyệt + vẽ icon.
 - Chỉ số đặc biệt + hiệu ứng kỹ năng thú (choáng, chậm, độc, khiên...), chí mạng.

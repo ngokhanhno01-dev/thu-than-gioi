@@ -40,5 +40,13 @@ window.VK_CHISO = (function () {
     }
     return o;
   }
-  return { LOAI, VAI_TRO, hsBac, cong, crit, noiTai };
+  // CHỈ SỐ GIÁP (người dùng chốt 14/12/2026: theo công thức vũ khí) = gốc x tăng theo cấp x hệ số BẬC x hệ số MÓN.
+  // Gốc = chỉ số nhân vật cấp 1 (Máu 1000, Thủ 40, Công 100); tăng theo cấp cũng khớp nhân vật (Máu, Thủ +7%; Công +8%). Đủ 4 món: Máu / Thủ cộng thêm 25% (Gỗ) -> 155% (Hư không).
+  const GIAP = { mu: { 'Thủ': 0.2, 'Máu': 0.25 }, giap: { 'Thủ': 0.35, 'Máu': 0.45 }, quan: { 'Thủ': 0.25, 'Máu': 0.3 }, choang: { 'Thủ': 0.2, 'Công': 0.2 } };
+  const GOC = { 'Máu': [1000, 1.07], 'Thủ': [40, 1.07], 'Công': [100, 1.08] };
+  function giap(mon, bac, cap) {                 // -> [['Thủ', n], ['Máu', n]]
+    const c = Math.max(1, Math.min(CAP_MAX, cap || 1));
+    return Object.entries(GIAP[mon] || {}).map(([ten, he]) => [ten, Math.round(GOC[ten][0] * Math.pow(GOC[ten][1], c - 1) * hsBac(bac) * he)]);
+  }
+  return { LOAI, VAI_TRO, GIAP, hsBac, cong, giap, crit, noiTai };
 })();
