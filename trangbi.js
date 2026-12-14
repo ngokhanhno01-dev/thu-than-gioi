@@ -225,6 +225,12 @@
     const chu = (t, x, y, co, mau = '#f3ead2', rong, canh = 'center') => { ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); ctx.textAlign = 'center'; };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const hinh = (ic, a, ti) => { const c = a.w * ti; if (ic) ctx.drawImage(ic, a.x + (a.w - c) / 2, a.y + (a.h - c) / 2, c, c); };
+    const quang = (a, m) => {                     // quầng sáng dịu sau icon cho 2 phẩm cao nhất (Tinh Xảo, Tổ Truyền), thở nhẹ; vẽ TRƯỚC icon
+      if (!m || hangPham(m) < VK_CHISO.PHAM.length - 2) return;
+      const x = a.x + a.w / 2, y = a.y + a.h / 2, r = a.w * 0.46, mau = phamCua(m).mau, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, mau); g.addColorStop(0.55, mau + 'aa'); g.addColorStop(1, mau + '00');
+      ctx.save(); ctx.globalAlpha = 0.6 + 0.2 * Math.sin(now * 2.5); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+    };
     const vienPham = (a, m) => { if (m && phamCua(m).id !== 'tho') { ctx.lineWidth = 2.5 * K + 0.5; ctx.strokeStyle = phamCua(m).mau; ctx.strokeRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K); } };
     chu('Trang Bị', ...giua(V.tieuDe).slice(0, 2), 44, '#ffe9a8', P(V.tieuDe).w * 0.9);
 
@@ -242,6 +248,7 @@
       const nen = sel1 ? anh.chon : (s.kieu === 'cu' ? anh.cu : anh.o);
       if (nen) ctx.drawImage(nen, a.x, a.y, a.w, a.h);
       const ic = m ? anhCua(m) : anh['bong-' + s.id];
+      quang(a, m);
       if (ic) hinh(ic, a, m ? 0.66 : 0.58); else if (m) chu(m.ten, a.x + a.w / 2, a.y + a.h / 2, 18, '#f3e7b0', a.w * 0.8);
       vienPham(a, m);
       if (s.id === 'khien' && khoaKhien()) {      // ổ khóa: dùng CHUNG ảnh nut-o-khoa.png như Balo / Kho / Kỹ năng, cùng cách vẽ với ô khóa của Balo
@@ -263,6 +270,7 @@
         if (a.y + a.h < vung.y || a.y > vung.y + vung.h) return;
         const nen = it !== 'thao' && it.uid === sel ? anh.chon : anh.o; if (nen) ctx.drawImage(nen, a.x, a.y, a.w, a.h);
         if (it === 'thao') { chu('Tháo', a.x + a.w / 2, a.y + a.h / 2, 30, '#ff8a6a', a.w * 0.75); return; }
+        quang(a, it);
         const ic = anhCua(it); if (ic) hinh(ic, a, 0.68); else chu(it.ten, a.x + a.w / 2, a.y + a.h / 2, 20, '#f3e7b0', a.w * 0.8);
         vienPham(a, it);
         chu('C' + it.cap, a.x + a.w - 26 * K, a.y + a.h - 20 * K, 22, '#f3ead2');
@@ -276,6 +284,7 @@
     if (sl) {
       chu(sl.ten, tx, ty, 38, '#ffe9a8', ta.w * 0.94);
       const hm = P(V.mac); if (anh.o) ctx.drawImage(anh.o, hm.x, hm.y, hm.w, hm.h);
+      quang(hm, xem);
       if (xem) { if (anhCua(xem)) hinh(anhCua(xem), hm, 0.7); } else hinh(anh['bong-' + sl.id], hm, 0.58);
       vienPham(hm, xem);
       const tm = P(V.tenMac), cm = P(V.csMac);
