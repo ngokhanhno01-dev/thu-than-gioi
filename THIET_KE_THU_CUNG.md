@@ -6,7 +6,7 @@
 4. **Chiến đấu:** thú thu nhỏ còn 50% so với gốc, đi theo, đánh như bình thường vào mục tiêu người chơi đang tấn công. Người chơi bỏ chạy thì thú cưng vẫn đánh tới khi con kia bỏ cuộc chạy về nhà.
 5. **Sức mạnh:** KHÔNG tính theo % Công của người. Dùng đặc tính + chỉ số riêng của loài, có cấp và lên cấp như nhân vật. Cấp khi nở theo vùng: Đồng Cỏ 1, Rừng Rậm 16, Đầm Lầy 31, Sa Mạc 46, Núi Tuyết 63, Núi Lửa 81.
 6. **Phẩm chất:** F, E, D, C, B, A, S, SS, SSS, EX. Nở ra mới biết.
-7. **Ảnh trứng:** 2 kiểu (thường, boss). Đồng Cỏ chỉ trứng thường; 5 vùng sau mỗi vùng 2 quả. Giữa trứng để trống, ráp ảnh thật của thú (thu nhỏ) vào. Trứng tinh anh = trứng thường + viền sáng. Prompt: `PROMPT_TRUNG.md`.
+7. **Ảnh trứng:** 2 kiểu (thường, boss). Đồng Cỏ chỉ trứng thường; 5 vùng sau mỗi vùng 2 quả. Giữa trứng là vỏ trơn để trống (không khung tròn), ráp ảnh thật của thú (thu nhỏ) vào. Không vẽ ổ / bệ dưới trứng. Trứng tinh anh = trứng thường + viền sáng. Prompt: `PROMPT_TRUNG.md`.
 8. **Thứ tự:** làm TRỨNG trước (người dùng đang vẽ ảnh).
 
 **Chưa chốt:** thời gian ấp cụ thể, vật phẩm ấp trứng boss của từng vùng, hệ số chỉ số theo phẩm và tỉ lệ ra phẩm.
