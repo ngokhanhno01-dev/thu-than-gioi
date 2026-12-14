@@ -18,4 +18,6 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 
 **Thêm vũ khí mới (9 loại: khiên, kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang): đọc `THEM-VU-KHI.md` (kế hoạch từng bước + bảng trạng thái ở cuối). Mỗi bước một phiên, người dùng duyệt mới sang bước sau.**
 
+**Ảnh map / npc / trang bị: đổi PNG xong phải chạy `python3 tools/nen_webp.py` (game nạp .webp).**
+
 **Ổ khóa: MỌI thứ liên quan khóa (ô Balo / Kho chưa mở, kỹ năng chưa mở, ô Khiên khi cầm Cung / Nỏ, ô / tính năng khóa mới sau này) đều dùng ĐÚNG ảnh `assets/ui/nut-o-khoa.png`, KHÔNG tự vẽ ổ khóa bằng code hay xin vẽ ảnh mới.** Cách vẽ ô khóa: tối đi `rgba(0,0,0,0.45)` + ổ khóa ở giữa cỡ 0,62 x cạnh ô (mẫu: `balo.js` dòng "ô khóa", `trangbi.js` ô Khiên, `game.js` kỹ năng chưa mở).

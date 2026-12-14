@@ -34,6 +34,11 @@ CHỈ dùng cách CÀI VÀO MÀN HÌNH CHÍNH: `manifest.webmanifest` (display f
 ## 2d. Tên game + màn hình chờ (14/12/2026)
 Tên: **Booga's Tribe Adventure** (dưới icon: Booga's Tribe). Màn hình chờ: `#cho` trong `index.html` + `cho.js` + cuối `style.css`; thanh tải đếm ảnh nạp qua `loadImg`, tải xong hiện nút Vào Game, bấm mới chạy vòng lặp (`?bake` thì bỏ qua). Ảnh `assets/ui/cho-*` cắt bằng `tools/cat_man_cho.py`.
 
+## 2e. Tải nhanh (14/12/2026)
+- Ảnh `assets/map`, `assets/npc`, `trang-bi.png`: game nạp bản **.webp**. **Đổi / thêm PNG ở đó thì chạy `python3 tools/nen_webp.py`** rồi commit cả .webp.
+- Lúc đầu chỉ nạp Quảng Trường + Đồng Cỏ; 5 vùng ngoài nạp khi camera cách mép vùng 35 ô (`VUNG_XA` / `napVungGan` trong `game.js`). Ảnh vùng mới phải khai trong `VUNG_XA`, không thêm vào `Promise.all` đầu.
+- Việc còn có thể làm: tách nền hồng + hạ màu sẵn (bake) để bớt thời gian xử lý lúc vào game.
+
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
 - **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: mục "TẾ ĐÀN: VẼ THEO DẢI NGANG".

@@ -2534,8 +2534,8 @@
   // ---- BẢN ĐỒ NHỎ, phần 2 (12/12/2026): mũi tên hướng, chấm thú/boss, tế đàn, cổng, nút +/- thu phóng, chạm khung để mở bản đồ lớn ----
   const MINI_ZOOM = [40, 75, 130, 220]; let miniZ = 1, bigMap = false;
   function miniGeo() {                                  // vị trí khung trên màn hình (px CSS): sát góc phải trên
-    const w = Math.min(300, W * 0.4), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
-    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 11 };
+    const w = Math.min(215, W * 0.29), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
+    return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 10 };
   }
   // NÚT TẠM (14/12/2026): "Nhận đồ thử" = mỗi lần bấm nhận 1 món ngẫu nhiên (vũ khí / khiên / giáp) vào TÚI TRANG BỊ, vì chưa có hệ rớt đồ. Thay cho 2 nút thử cũ (Đổi vũ khí, Khiên). XÓA khi làm xong bước 7 (rớt trang bị).
   const NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
@@ -3061,6 +3061,7 @@
     dove: [[58, 823, 150, 134], [307, 834, 154, 104], [558, 782, 179, 171], [810, 754, 174, 199], [1062, 807, 202, 132], [1320, 810, 174, 121]]
   };   // dove: 0 đứng, 1 cúi mổ/đáp, 2 vỗ cánh giữa, 3 cánh giương cao, 4 cánh hạ, 5 lượn
   const GLOW_RING = 33;            // tâm vòng sáng nằm cách đáy khung hào quang 33 px (ảnh gốc)
+  const choAnh = () => { const c = document.createElement('canvas'); c.width = c.height = 1; c.chua = true; return c; };
   let fxSheet = null, fxGlow = null, glowSpr = null, fxT = 0;
   // Chỗ phát hiệu ứng trên từng vật, tính theo tỉ lệ khung vật (ox, oy từ góc trên trái), r = cỡ hiệu ứng so với tỉ lệ vật
   // fire: lửa; smoke: khói (dy = lệch dọc theo px/tỉ lệ vật, rise = độ bốc lên px/tỉ lệ vật, life = giây mỗi cụm khói)
@@ -3333,7 +3334,7 @@
     gas: [[58, 768, 124, 173], [271, 772, 213, 166], [519, 756, 229, 193], [790, 763, 222, 184], [1061, 766, 194, 183], [1320, 777, 167, 170]]
   };
   const SV_BUB = 0.30, SV_GAS = 0.30, DF_S = 0.28;
-  let svSheet = null;
+  let svSheet = choAnh();
   const sfx = []; let sfxT = 0;
   function buildSv(img) { svSheet = keyOut(img, [0.95, 0.99], false); }
   const inSwampZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_FOREST + 1) * TILE;
@@ -3387,7 +3388,7 @@
     sc: [[44, 758, 178, 150], [295, 758, 185, 146], [542, 766, 198, 144], [822, 766, 190, 144], [1058, 762, 210, 148], [1321, 758, 178, 150]]
   };
   const TW_S = 0.30, WH_S = 0.55, DU_S = 0.42, SC_S = 0.24, DS_WIND = [1, 0.16], SC_FLEE = 170;
-  let dsSheet = null;
+  let dsSheet = choAnh();
   const dfx = []; const dsT = { tw: 2, wh: 6, du: 3, sc: 1 };
   function buildDs(img) { dsSheet = keyOut(img, [0.95, 0.99], false); }
   const inDesertZone = () => { const d = Math.hypot(pl.x - mid, pl.y - mid); return d > (R_SWAMP + 1) * TILE && d < (R_DESERT + 1) * TILE; };   // chỉ trong vòng sa mạc (ra núi tuyết thì tắt)
@@ -3494,7 +3495,7 @@
     mi: [[72, 816, 98, 78], [291, 797, 181, 127], [533, 788, 204, 139], [797, 766, 218, 172], [1068, 785, 192, 145], [1349, 795, 146, 139]]
   };
   const SW_S = 0.55, FL_S = 0.24, SP_S = 0.34, MI_S = 0.6, SN_WIND = [1, 0.12], FL_N = 30;
-  let snSheet = null, icGlow = null;
+  let snSheet = choAnh(), icGlow = choAnh();
   const snfx = []; const snT = { sw: 5, sp: 0, mi: 2 }; let snInit = false;
   function buildSn(img) {
     snSheet = keyOut(img, [0.95, 0.99], false);
@@ -3588,7 +3589,7 @@
     cr: [[41, 825, 178, 112], [286, 816, 186, 121], [538, 814, 185, 122], [797, 810, 195, 126], [1059, 815, 189, 122], [1321, 817, 180, 120]]
   };
   const LB_S = 0.34, EM_S = 0.26, SM_S = 0.34, CR_S = 0.55;
-  let lvSheet = null; const lvfx = []; const lvT = { bb: 0.3, sm: 1, cr: 2 };
+  let lvSheet = choAnh(); const lvfx = []; const lvT = { bb: 0.3, sm: 1, cr: 2 };
   function buildLv(img) { lvSheet = keyOut(img, [0.95, 0.99], false); }
   const inLavaZone = () => Math.hypot(pl.x - mid, pl.y - mid) > (R_SNOW + 1) * TILE;
   const lvLavaAt = (x, y) => lavaWet((x - mid) / TILE, (y - mid) / TILE);
@@ -3645,7 +3646,7 @@
   }
   const FF_S = 0.30, LEAF_S = 0.30, EYE_S = 0.50;
   const EYE_SEQ =[3, 3, 3, 3, 3, 3, 3, 0, 1, 2, 2, 4, 5, 3];    // nhịp mở mắt trong 7 giây: ngủ lâu rồi lóe sáng
-  let rjSheet = null, rjGlow = null;
+  let rjSheet = choAnh(), rjGlow = choAnh();
   const jfx = []; let jfxT = 0;
   function buildRj(img) {
     rjSheet = keyOut(img, [0.95, 0.99], false);                  // thân đom đóm, lá, bụi mắt đỏ: tách nền hồng như vật thường
@@ -3880,7 +3881,7 @@
   // --- Nút bấm bên phải (chạm); vị trí tính theo màn hình ---
   function btnLayout() {
     // THU NHỎ NÚT 12/12/2026 (~0,72 lần): Đánh r 38 góc dưới phải; 4 kỹ năng r 22 xếp cung quanh Đánh; Đỡ nằm trên cột kỹ năng; Lăn bên trái cung; 
-    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 178, y: H - 43, r: 27, t: 'Lăn' }, cuoi: { x: W - 236, y: H - 43, r: 27, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 42, y: H - 196 - NUT_NANG, r: 27, t: 'Đỡ' } }), ve: { x: W - 100, y: H - 196 - NUT_NANG, r: 27, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
+    return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 175, y: H - 38, r: 21, t: 'Lăn' }, cuoi: { x: W - 225, y: H - 38, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 188 - NUT_NANG, r: 21, t: 'Đỡ' } }), ve: { x: W - 86, y: H - 188 - NUT_NANG, r: 21, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ...skBtns() };
@@ -5496,7 +5497,7 @@
   }
 
   // ===== Vẽ =====
-  let cells = null;
+  let cells = null, napVungGan = null, dangTaiVung = false;
   function drawGround(left, top, right, bottom) {
     const s = cam.zoom * dpr;
     const c0 = Math.max(0, Math.floor(left / TILE)), c1 = Math.min(COLS - 1, Math.floor(right / TILE));
@@ -5679,36 +5680,36 @@
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);
     if (keys.has('-')) zoomAt(cam.zoom * (1 - dt), W / 2, H / 2);
     clampCam();
+    if (napVungGan) napVungGan();
     render(); hud(dt); drawTele();
+    if (dangTaiVung) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e221e'; ctx.fillStyle = '#fff3d6'; ctx.strokeText('Đang tải vùng đất…', W / 2, 24); ctx.fillText('Đang tải vùng đất…', W / 2, 24); }
   }
 
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
-  Promise.all([loadImg('map/quang-truong/nen.png'), loadImg('map/quang-truong/diem-nhan.png'),
-               loadImg('map/quang-truong/vat.png'), loadImg('map/quang-truong/vat-2.png'), loadImg('npc/dan-lang.png'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
-               loadImg('trang-bi/trang-bi.png'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
-               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.png'), loadImg('map/dong-co/vat.png'), loadImg('map/quang-truong/vfx.png'), loadImg('map/dong-co/vfx.png'),
-               loadImg('map/rung-ram/nen.png'), loadImg('map/rung-ram/vat.png'), loadImg('map/rung-ram/tedan.png'), loadImg('map/rung-ram/vfx.png'),
-               loadImg('map/dam-lay/nen.png'), loadImg('map/dam-lay/vat.png'), loadImg('map/dam-lay/tedan.png'), loadImg('map/dam-lay/vfx.png'),
-               loadImg('map/sa-mac/nen.png'), loadImg('map/sa-mac/vat.png'), loadImg('map/sa-mac/tedan.png'), loadImg('map/sa-mac/vfx.png'),
-               loadImg('map/nui-tuyet/nen.png'), loadImg('map/nui-tuyet/vat-gon.png'), loadImg('map/nui-tuyet/tedan.png'), loadImg('map/nui-tuyet/vfx.png'),
-               loadImg('map/nui-lua/nen.png'), loadImg('map/nui-lua/vat-gon.png'), loadImg('map/nui-lua/tedan.png'), loadImg('map/nui-lua/vfx.png'), loadImg('map/quang-truong/vat-npc.png'), loadImg('map/quang-truong/luyen-tap.png'), loadImg('map/quang-truong/hinh-nom.png'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, rnen, rvat, rted, rvfx, snen, svat, sted, svfx, anen, avat, ated, avfx, tnen, tvat, tted, tvfx, lnen, lvat, lted, lvfxImg, npcVatImg, luyenImg, nomImg, ...gateImgs]) => {
+  Promise.all([loadImg('map/quang-truong/nen.webp'), loadImg('map/quang-truong/diem-nhan.webp'),
+               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.webp'), loadImg('npc/kho.webp'), loadImg('npc/o-trung.webp'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
+               fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
+               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.webp')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.webp')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.webp'))])
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
-      buildFx(vfxImg); buildMd(mvfxImg); buildRj(rvfx); buildSv(svfx); buildDs(avfx); buildSn(tvfx); buildLv(lvfxImg);
+      buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig();
       rig.setTrangBi(tbImg, tbCat, tbChinh);                    // khuôn trang bị: rig.equip('giap'|'mu', id|null)
       TRANGBI.dongBo(true);                                     // món đã mặc trước khi rig có (nạp lại / thử) vào hình nhân vật
       // GRASS, DIRT, STONE = hàng 2, 1, 0 của ảnh nền
-      cells = buildCells([groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6),
-        groundTex(rnen, 0, MUTE.rung), groundTex(rnen, 1, MUTE.rungDat), groundTex(rnen, 2, MUTE.rungDa), groundTex(rnen, 2, MUTE.rungDat, 1, 2),
-        groundTex(snen, 0, MUTE.dam), groundTex(snen, 1, MUTE.damNuoc, 1, 1), groundTex(snen, 2, MUTE.doc, 1, 0), groundTex(snen, 2, MUTE.doc, 1, 1),
-        groundTex(anen, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(anen, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(anen, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(anen, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43]),
-        groundTex(tnen, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(tnen, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(tnen, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55]),
-        groundTex(lnen, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(lnen, 2, MUTE.lavaNuoc, 1, 0, [0.54, 0.15, 0.94, 0.55])]);   // LDIRT, LROCK, LLAVA = hàng 0 cột 0 (đất nứt), hàng 1 cột 2 (đá đen lát), hàng 2 cột 0 (dung nham, vùng không có đá) của map/nui-lua/nen.png, cắt vùng sạch   // NSNOW, NROCK, NICE = hàng 0 cột 2 (tuyết), hàng 1 cột 2 (đá nền lộ), hàng 2 cột 2 (băng) của map/nui-tuyet/nen.png, cắt vùng sạch   // DSAND, DCRACK, DROCK, DOASIS = hàng 0 cột 0 (cát), hàng 1 cột 1 (đất nứt), hàng 2 cột 1 (đá lát), hàng 2 cột 0 (nước) của map/sa-mac/nen.png, cắt vùng sạch   // SMUD, SWATER, SPURP, SGREEN = hàng 0 (bùn), hàng 1 cột 1 (nước đục), hàng 2 cột 0 (độc tím), hàng 2 cột 1 (độc xanh) của map/dam-lay/nen.png   // FGRASS, FDIRT, FMOSS, FMUD = hàng 0, 1, 2 (đá rêu), 2 cột 3 (bùn) của map/rung-ram/nen.png   // cỏ + nước: map/dong-co/nen; đất + đá lát: map/quang-truong/nen
+      const mauTam = c => { const d = new Uint8ClampedArray(TEX * TEX * 4); for (let i = 0; i < d.length; i += 4) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; } return d; };
+      const nhom = [[64, 82, 48], [88, 78, 56], [70, 84, 60], [92, 74, 62]];
+      const tex = [groundTex(dnen, 0, MUTE.co), groundTex(nen, 1, MUTE.dat), groundTex(nen, 0, MUTE.da), groundTex(dnen, 2, MUTE.nuoc, 0.6)];   // GRASS, DIRT, STONE, nước: đồng cỏ + quảng trường
+      const tam = [[46, 68, 42], [70, 62, 52], [156, 130, 90], [190, 204, 214], [66, 52, 50]].flatMap((c, k) => Array(k < 3 ? 4 : 3).fill(mauTam(c)));   // rừng 4, đầm 4, sa mạc 4, tuyết 3, núi lửa 3
+      tex.push(...tam);
+      cells = buildCells(tex);
       const center = keyOut(diem, MUTE.diemNhan);
       const tim = (ds, kieu = 1) => ds.map(r => [r, kieu]);
-      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim])), keyOut(rvat, MUTE.vat, false, tim([R4.hoaTim])), keyOut(rted, MUTE.vat, false), keyOut(svat, MUTE.vat, false, [...tim([R6.namTim, R6.hoaTim, R6.hoPhuy]), ...tim([R6.senTo, R6.senNho, R6.sen2], 2)]), keyOut(sted, MUTE.vat, false, tim([R7.tedan])), keyOut(avat, MUTE.vat, false, tim([R8.xr1, R8.xr2, R8.xr3, R8.xrTron, R8.xrNhom, R8.xrNhom2, R8.xrGai, R8.lePhai, R8.hoaHong])), keyOut(ated, MUTE.vat, false), keyOut(tvat, MUTE.vat, false), keyOut(tted, MUTE.vat, false), keyOut(lvat, MUTE.vat, false, tim(Object.values(R12))), keyOut(lted, MUTE.vat, false), keyOut(npcVatImg, MUTE.vat, false, tim(Object.values(R14))), keyOut(luyenImg, MUTE.vat, false, tim(Object.values(R15))), keyOut(nomImg, MUTE.vat, false)];
+      const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim]))];
+      for (let i = 4; i <= 13; i++) sheets[i] = choAnh();                       // 4..13 = vật + tế đàn 5 vùng ngoài
+      sheets.push(keyOut(npcVatImg, MUTE.vat, false, tim(Object.values(R14))), keyOut(luyenImg, MUTE.vat, false, tim(Object.values(R15))), keyOut(nomImg, MUTE.vat, false));
       window.GAME.anh = { vat: { 'sa-mac': [sheets[8], R8], 'dam-lay': [sheets[6], R6], 'nui-tuyet': [sheets[10], R10], 'nui-lua': [sheets[12], R12] }, vfx: { 'sa-mac': [dsSheet, DS], 'dam-lay': [svSheet, SV], 'nui-tuyet': [snSheet, SN], 'nui-lua': [lvSheet, LV] } };   // thu.js mượn vật map + VFX map làm hiệu ứng đòn
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
@@ -5726,7 +5727,7 @@
       for (const [sh, r, x, y, sc, shd, fl] of D) {
         const img = sheets[sh];
         const sx = Math.max(0, r[0] - PAD), sy = Math.max(0, r[1] - PAD);
-        const sw = Math.min(img.width - sx, r[2] + PAD * 2), sh2 = Math.min(img.height - sy, r[3] + PAD * 2);
+        const sw = Math.min((img.chua ? 1e9 : img.width) - sx, r[2] + PAD * 2), sh2 = Math.min((img.chua ? 1e9 : img.height) - sy, r[3] + PAD * 2);
         // neo giữa đáy khung vật (bỏ PAD ở đáy để chân chạm đất)
         if (r === R5.tedan || r === R7.tedan || r === R9.tedan || r === R11.tedan || r === R13.tedan) {              // TẾ ĐÀN: cắt DẢI NGANG như bục quảng trường (chống lún chân): mỗi dải tự xếp độ sâu, z = đỉnh dải - 8 nên dải chứa chân người vẫn vẽ TRƯỚC người
           const y0 = y + PAD * sc - sh2 * sc + ALT_SINK, STR = 12, shC = sh2 - Math.ceil(ALT_SINK / sc);     // y0 = đỉnh ảnh trong thế giới (đã lún ALT_SINK); shC = số hàng ảnh còn vẽ (cắt đáy thừa để chân vẫn chạm đúng mốc cũ)
@@ -5779,6 +5780,38 @@
       }
       for (const [tx, ty] of O_TRUNG) objs.push({ img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
+      const do_ = (ph, c) => { ph.width = c.width; ph.height = c.height; ph.getContext('2d').drawImage(c, 0, 0); delete ph.chua; };
+      const VUNG_XA = [
+        { ten: 'rung-ram', vat: 'vat', dau: 4, nen: a => [groundTex(a, 0, MUTE.rung), groundTex(a, 1, MUTE.rungDat), groundTex(a, 2, MUTE.rungDa), groundTex(a, 2, MUTE.rungDat, 1, 2)],
+          tim: () => tim([R4.hoaTim]), timTD: () => [], vfx: a => buildRj(a) },
+        { ten: 'dam-lay', vat: 'vat', dau: 8, nen: a => [groundTex(a, 0, MUTE.dam), groundTex(a, 1, MUTE.damNuoc, 1, 1), groundTex(a, 2, MUTE.doc, 1, 0), groundTex(a, 2, MUTE.doc, 1, 1)],
+          tim: () => [...tim([R6.namTim, R6.hoaTim, R6.hoPhuy]), ...tim([R6.senTo, R6.senNho, R6.sen2], 2)], timTD: () => tim([R7.tedan]), vfx: a => { const ph = svSheet; buildSv(a); do_(ph, svSheet); svSheet = ph; } },
+        { ten: 'sa-mac', vat: 'vat', dau: 12, nen: a => [groundTex(a, 0, MUTE.sa, 1, 0, [0.30, 0.18, 0.82, 0.66]), groundTex(a, 1, MUTE.saNut, 1, 1, [0.12, 0.22, 0.62, 0.80]), groundTex(a, 2, MUTE.saDa, 1, 1, [0.30, 0.55, 0.90, 1.0]), groundTex(a, 2, MUTE.saNuoc, 1, 0, [0.78, 0.21, 0.98, 0.43])],
+          tim: () => tim([R8.xr1, R8.xr2, R8.xr3, R8.xrTron, R8.xrNhom, R8.xrNhom2, R8.xrGai, R8.lePhai, R8.hoaHong]), timTD: () => [], vfx: a => { const ph = dsSheet; buildDs(a); do_(ph, dsSheet); dsSheet = ph; } },
+        { ten: 'nui-tuyet', vat: 'vat-gon', dau: 16, nen: a => [groundTex(a, 0, MUTE.tuyet, 1, 2, [0.24, 0.42, 0.62, 0.78]), groundTex(a, 1, MUTE.tuyetDa, 1, 2, [0.45, 0.28, 0.89, 0.62]), groundTex(a, 2, MUTE.bang, 1, 2, [0.32, 0.0, 0.94, 0.55])],
+          tim: () => [], timTD: () => [], vfx: a => { const ph = snSheet; buildSn(a); do_(ph, snSheet); snSheet = ph; } },
+        { ten: 'nui-lua', vat: 'vat-gon', dau: 19, nen: a => [groundTex(a, 0, MUTE.lavaDat, 1, 0, [0.22, 0.25, 0.78, 0.80]), groundTex(a, 1, MUTE.lavaDa, 1, 2, [0.22, 0.25, 0.78, 0.80]), groundTex(a, 2, MUTE.lavaNuoc, 1, 0, [0.54, 0.15, 0.94, 0.55])],
+          tim: () => tim(Object.values(R12)), timTD: () => [], vfx: a => { const ph = lvSheet; buildLv(a); do_(ph, lvSheet); lvSheet = ph; } },
+      ];
+      const nhip = () => new Promise(r => setTimeout(r, 40));                  // nhường máy vẽ vài khung giữa 2 ảnh
+      async function napVung(k) {
+        const z = VUNG_XA[k]; z.st = 1;
+        try {
+          const [nenA, vatA, tdA, vfxA] = await Promise.all(['nen', z.vat, 'tedan', 'vfx'].map(t => loadImg('map/' + z.ten + '/' + t + '.webp')));
+          await nhip(); z.nen(nenA).forEach((t, i) => { tex[z.dau + i] = t; }); cells = buildCells(tex);
+          await nhip(); do_(sheets[4 + k * 2], keyOut(vatA, MUTE.vat, false, z.tim()));
+          await nhip(); do_(sheets[5 + k * 2], keyOut(tdA, MUTE.vat, false, z.timTD()));
+          await nhip(); z.vfx(vfxA);
+          z.st = 2;
+        } catch (err) { console.error(err); setTimeout(() => { z.st = 0; }, 3000); }   // rớt mạng: thử lại
+      }
+      // tới cách mép vùng 35 ô thì nạp (tính theo camera nên dịch chuyển / Biến Về cũng đúng); mỗi lúc 1 vùng
+      napVungGan = () => {
+        const d = Math.hypot(cam.x - mid, cam.y - mid) / TILE, can = [];
+        for (let k = 0; k < 5; k++) if (d > [89, 159, 229, 299, 369][k] - 35 && d < [89, 159, 229, 299, 369][k] + 105) can.push(k);
+        dangTaiVung = can.some(k => VUNG_XA[k].st !== 2 && d > [89, 159, 229, 299, 369][k] - 8);
+        if (!VUNG_XA.some(z => z.st === 1)) { const k = can.find(k => !VUNG_XA[k].st); if (k !== undefined) napVung(k); }
+      };
       NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
