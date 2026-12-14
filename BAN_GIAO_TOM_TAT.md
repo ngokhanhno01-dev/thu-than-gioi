@@ -84,6 +84,8 @@ Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật k
 - (CŨ, đã bỏ 14/12/2026) Nút `Tay/Kiếm` / `Đổi vũ khí`: giờ đổi vũ khí qua màn hình Trang bị (mục 13).
 
 
+**Mục tiêu NPC / hình nộm + nút Đổi (14/12/2026, chờ duyệt):** `thu.js` `mt.vat`, `doiMucTieu` (nút `doi` / phím Tab, vòng qua thú, hình nộm, NPC trong 300 px, giữ 8 s). Hình nộm: mũi tên đỏ + tự nhắm. NPC: mũi tên vàng (`drawNpcTags`).
+
 ## 8. Đã bỏ đồ test (12/12/2026)
 Không còn nút thử, phím tắt thử, `?dbg` / `window.__g`, `test-nhan-vat.html`, `tools/test_thu_cuoi.py`. Các dòng cũ nhắc tới chúng (kể cả nút `Tay/Kiếm`, `window.__g.blocked`) không còn đúng. Cần test thì chèn hook tạm trong bản sao cục bộ, KHÔNG commit. `?bake` chỉ dành cho `tools/bake_thu_cuoi.py`.
 

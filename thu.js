@@ -2310,13 +2310,42 @@
   const MT_NGAM = b => b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed);   // đang bỏ cuộc về nhà / độn thổ: miễn sát thương, không chọn
   const MT_DUDOAN_MAX = 90;        // đoán trước vị trí thú: dịch tối đa bấy nhiêu px (chống đoán lố khi thú giật / bị đẩy)
   const MT_TAM_DUNG = 1.25;        // mục tiêu đang khóa vẫn được nhắm tới bán kính nhắm x hệ số này (người / thú xê dịch lúc vung)
-  const mt = { b: null, khoa: 0, t: 0, fr: 0 }, mtBuf = [];
+  const mt = { b: null, khoa: 0, t: 0, fr: 0, vat: null, vatT: 0 }, mtBuf = [];
+  // MỤC TIÊU KHÔNG PHẢI THÚ (14/12/2026): hình nộm (mũi tên đỏ, đánh được, tự nhắm) và NPC (mũi tên vàng ở drawNpcTags, game.js). mt.vat = { kieu: 'nom' | 'npc', o }.
+  const NOM_CHON = 220, NPC_CHON = 100, MT_TAY_S = 8;   // tầm tự chọn hình nộm / NPC; bấm nút Đổi thì giữ lựa chọn bấy nhiêu giây
+  const npcDs = () => window.QT_NPC || [];
+  const xa = (o, p) => Math.hypot(o.x - p.x, o.y - p.y);
+  function ungVien(p) {                // mọi thứ chọn được quanh người, gần trước: thú, hình nộm, NPC
+    const m = MT_TAM + 80, ds = []; luoiLay(p.x - m, p.y - m, p.x + m, p.y + m, mtBuf);
+    for (const b of mtBuf) if (songDuoc(b) && !MT_NGAM(b) && xa(b, p) <= MT_TAM) ds.push({ kieu: 'thu', o: b });
+    for (const o of nomDs()) if (xa(o, p) <= MT_TAM) ds.push({ kieu: 'nom', o });
+    for (const o of npcDs()) if (xa(o, p) <= MT_TAM) ds.push({ kieu: 'npc', o });
+    return ds.sort((a, b) => xa(a.o, p) - xa(b.o, p));
+  }
+  function doiMucTieu() {              // nút Đổi / phím Tab: sang mục tiêu kế tiếp (xa dần rồi quay lại gần nhất)
+    const p = G().pl, ds = ungVien(p); if (!ds.length) return false;
+    const cu = mt.b || (mt.vat && mt.vat.o), c = ds[(ds.findIndex(u => u.o === cu) + 1) % ds.length];
+    if (c.kieu === 'thu') { mt.vat = null; mtKhoa(c.o); mt.khoa = MT_TAY_S; } else { mt.b = null; mt.khoa = 0; mt.vat = c; mt.vatT = MT_TAY_S; }
+    return true;
+  }
+  function tuChonVat(p) {              // không có thú quanh đây: tự chọn hình nộm gần nhất, không có thì NPC đứng sát
+    let c = null, d0 = 1e9;
+    for (const o of nomDs()) { const d = xa(o, p); if (d <= NOM_CHON && d < d0) { d0 = d; c = { kieu: 'nom', o }; } }
+    if (!c) for (const o of npcDs()) { const d = xa(o, p); if (d <= NPC_CHON && d < d0) { d0 = d; c = { kieu: 'npc', o }; } }
+    return c;
+  }
+  const nomChon = () => mt.vat && mt.vat.kieu === 'nom' ? mt.vat.o : null;
   function mtKhoa(b) { mt.b = b; mt.khoa = MT_KHOA_S; mt.t = 0; }
   function mtDiem(b, p) { return MT_W_XA * Math.min(1.5, Math.hypot(b.x - p.x, b.y - p.y) / MT_TAM) + MT_W_MAU * Math.max(0, b.hp / b.hpMax); }
   function capNhatMt(dt, g) {
     const p = g.pl;
-    if (p.act === 'death') { mt.b = null; mt.khoa = 0; return; }
+    if (p.act === 'death') { mt.b = null; mt.khoa = 0; mt.vat = null; return; }
     mt.fr++;
+    if (mt.vat) {
+      mt.vatT -= dt;
+      if (xa(mt.vat.o, p) > MT_TAM * 1.25) mt.vat = null;
+      else if (mt.vatT > 0) { mt.b = null; return; }              // người chơi vừa tự chọn: giữ
+    }
     const cb = mt.b;                                              // đo vận tốc của con đang khóa (làm mượt) để đòn đánh ĐOÁN TRƯỚC chỗ nó sẽ đứng
     if (cb && dt > 0) {
       if (cb._fr === mt.fr - 1 && Math.hypot(cb.x - cb._px, cb.y - cb._py) < 40) { const k = Math.min(1, dt * 12); cb._vx = (cb._vx || 0) + ((cb.x - cb._px) / dt - (cb._vx || 0)) * k; cb._vy = (cb._vy || 0) + ((cb.y - cb._py) / dt - (cb._vy || 0)) * k; }
@@ -2340,6 +2369,7 @@
       const s = mtDiem(b, p); if (s < bs) { bs = s; best = b; }
     }
     if (best && (!cur || bs + MT_DOI < mtDiem(cur, p))) mt.b = best;
+    mt.vat = mt.b ? null : tuChonVat(p);
   }
   function coThuTrongTam(x, y, R) {    // vòng tầm đánh (game.js): có thú còn đánh được nằm trong bán kính R không (cùng luật trúng đòn: cộng bề người thú, vật cản chắn thì không tính)
     const m = R + 80, g = G(); luoiLay(x - m, y - m, x + m, y + m, quanh);
@@ -2380,15 +2410,20 @@
       b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * xa / 0.18; b.dayY = dy / d * xa / 0.18;
     }
   }
+  function huongNom(x, y, R) {         // hướng tới hình nộm đang chọn (đứng yên nên không cần đoán trước)
+    const n = nomChon(); if (!n) return null;
+    const dx = n.x - x, dy = n.y - y, d = Math.hypot(dx, dy);
+    return d > R ? null : d < 1 ? { ax: 1, ay: 0, b: n, d: 0 } : { ax: dx / d, ay: dy / d, b: n, d };
+  }
   function huongDen(x, y, R) {         // game.js gọi lúc bấm Đánh: hướng (vector đơn vị) từ người tới mục tiêu nếu nó trong R px, không thì null
-    const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return null;
+    const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return huongNom(x, y, R);
     const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
     return d > R ? null : d < 1 ? { ax: 1, ay: 0, b } : { ax: dx / d, ay: dy / d, b };
   }
   // NHẮM LẠI (13/12/2026): trước kia hướng đòn bị khóa lúc BẤM nút, mà đòn chỉ chạm sau 0,25-0,66 s (Búa chậm nhất) nên thú / người xê dịch là đánh hụt.
   // Giờ game.js gọi nhamLai MỖI KHUNG lúc vung (chỉnh hướng theo mục tiêu) và 1 lần nữa đúng khoảnh khắc chạm. tCho = giây còn lại tới lúc chạm, v = tốc độ đạn (0 = cận chiến): đoán trước vị trí thú theo vận tốc.
   function nhamLai(x, y, R, tCho, v) {
-    const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return null;
+    const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b)) return huongNom(x, y, R * MT_TAM_DUNG);
     let dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy);
     if (d > R * MT_TAM_DUNG) return null;
     const lead = Math.max(0, tCho || 0) + (v ? d / v : 0);
@@ -2398,14 +2433,17 @@
     return d < 1 ? { ax: 1, ay: 0, b, d: 0 } : { ax: dx / d, ay: dy / d, b, d };
   }
   function khoaMucTieu(x, y, R) {      // game.js gọi lúc BẤM Đánh: chọn lại ngay (không chờ nhịp 0,15 s) rồi KHÓA con đó suốt đòn vung
+    if (mt.vat && mt.vat.kieu === 'npc') mt.vatT = 0;       // bấm Đánh khi đang chọn NPC: ưu tiên lại thú
     mt.t = 0; capNhatMt(0, G());
+    if (nomChon()) return !!huongNom(x, y, R * MT_TAM_DUNG);
     const b = mt.b; if (b && songDuoc(b) && !MT_NGAM(b) && Math.hypot(b.x - x, b.y - y) <= R * MT_TAM_DUNG) { mtKhoa(b); return true; }
     return false;
   }
-  function veMuiTen() {                // mũi tên ĐỎ chỉ xuống, nằm trên tên + thanh máu, nhún nhẹ
-    const b = mt.b; if (!b || !songDuoc(b) || MT_NGAM(b) || b.al <= 0) return;
-    const g = G(), ctx = g.ctx, L = b.L, c = cuTen(b, L), z = (g.cam && g.cam.zoom) || 1, s = 1 / z;
-    const tip = c.y - c.fs - 14 * (c.fs / TEN_PX) - 6 * s + Math.sin(tNow * 6) * 4 * s;   // mũi nhọn của mũi tên
+  function veMuiTen() {                // mũi tên ĐỎ chỉ xuống, nằm trên tên + thanh máu (thú) / trên đầu hình nộm, nhún nhẹ
+    const n = nomChon(), b = n ? { x: n.x, al: 1 } : mt.b; if (!b || (!n && (!songDuoc(b) || MT_NGAM(b) || b.al <= 0))) return;
+    const g = G(), ctx = g.ctx, z = (g.cam && g.cam.zoom) || 1, s = 1 / z;
+    const c = n ? null : cuTen(b, b.L);
+    const tip = (n ? n.y - 128 - 6 * s : c.y - c.fs - 14 * (c.fs / TEN_PX) - 6 * s) + Math.sin(tNow * 6) * 4 * s;   // mũi nhọn của mũi tên
     const hw = 11 * s, sh = 7 * s, hh = 14 * s, th = 12 * s;                                 // nửa rộng đầu, nửa rộng thân, cao đầu, cao thân
     ctx.save(); ctx.globalAlpha *= b.al; ctx.translate(b.x, tip);
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(hw, -hh); ctx.lineTo(sh, -hh); ctx.lineTo(sh, -hh - th); ctx.lineTo(-sh, -hh - th); ctx.lineTo(-sh, -hh); ctx.lineTo(-hw, -hh); ctx.closePath();
@@ -2458,13 +2496,13 @@
       if (veNguoi && pl) { NGUOI_LAI.f = veNguoi; NGUOI_LAI.z = pl.y; laiNguoi = NGUOI_LAI; laiPl = pl; } else laiNguoi = null;
       list.push(VUNG_LAI);
     }
-    if (mt.b) list.push(MT_DYN);                  // mũi tên mục tiêu
+    if (mt.b || nomChon()) list.push(MT_DYN);                      // mũi tên mục tiêu
     for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }
 
   window.THU = {
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {

@@ -1768,6 +1768,7 @@
     return out;
   }
   const npcs = []; // NPC đã nạp: { n, img }
+  window.QT_NPC = npcs;   // thu.js dùng để chọn mục tiêu
   const objs = []; // { sheet(canvas), sx, sy, sw, sh, x, y, w, h } đã xếp theo y (xa -> gần)
 
   // ===== Camera & zoom =====
@@ -1804,7 +1805,7 @@
   }
   const chamIconBalo = p => chamIconMenu(p, 'balo'), chamIconTB = p => chamIconMenu(p, 'trang-bi');
   const NPC_TAM = 100;                                       // px thế giới: đứng gần NPC nào thì nút bàn tay đổi thành icon TƯƠNG TÁC (cưỡi thú vẫn dùng được)
-  function ganNpcO() { if (pl.act === 'death') return null; let t = null, d0 = NPC_TAM; for (const o of npcs) { const d = Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2); if (d < d0) { d0 = d; t = o; } } return t; }
+  function ganNpcO() { if (pl.act === 'death') return null; const v = window.THU && THU.vatChon; if (v && v.kieu === 'npc' && Math.hypot(v.o.x - pl.x, (v.o.y - pl.y) * 1.2) < NPC_TAM) return v.o; let t = null, d0 = NPC_TAM; for (const o of npcs) { const d = Math.hypot(o.x - pl.x, (o.y - pl.y) * 1.2); if (d < d0) { d0 = d; t = o; } } return t; }
   const ganNpc = () => !!ganNpcO();
   function tuongTac(o) {                                     // NPC Kho mở Kho; NPC khác tạm chào (hội thoại / nhiệm vụ làm sau)
     if (!o || pl.act === 'death') return;
@@ -1819,6 +1820,7 @@
     if (pl.act === 'death') return;
     stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.mo();
   }
+  addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); if (!e.repeat && window.THU) THU.doiMucTieu(); } });   // đổi mục tiêu
   addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 't') TRANGBI.dangMo() ? TRANGBI.dong() : moTrangBi(); else if (k === 'escape') { BALO.dong(); TRANGBI.dong(); } else if (k === 'f' && !BALO.dangMo() && !TRANGBI.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
@@ -3911,6 +3913,7 @@
     return { atk: { x: W - 46, y: H - 52 - NUT_NANG, r: 38, t: 'Đánh' }, roll: { x: W - 175, y: H - 38, r: 21, t: 'Lăn' }, cuoi: { x: W - 225, y: H - 38, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' }, ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: W - 182, y: H - 173, r: 27, t: ganNpc() ? (ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : 'Nhặt' } } : {}), ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 36, y: H - 188 - NUT_NANG, r: 21, t: 'Đỡ' } }), ve: { x: W - 86, y: H - 188 - NUT_NANG, r: 21, t: 'Biến về' },   // 13/12/2026 nút Biến Về cùng hàng với Đỡ, bên trái, khe 4 px; Cung / Nỏ không có Đỡ vẫn giữ nguyên chỗ Về
    // 13/12/2026 bố cục như cũ (cung kỹ năng quanh Đánh, Lăn bên trái cung, Đỡ trên cột) nhưng siết lề + khe hở còn 4 px (xem skBtns)
       // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
+      doi: { x: W - 178, y: H - 92, r: 19, t: 'Đổi' },   // đổi mục tiêu (14/12/2026)
       ...skBtns() };
   }
   function btnDown(id, p) {                                   // true nếu chạm trúng nút
@@ -3924,7 +3927,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'nhat') { if (ganNpc()) tuongTac(ganNpcO()); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'doi') THU.doiMucTieu(); else if (k === 'nhat') { if (ganNpc()) tuongTac(ganNpcO()); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     return false;
@@ -3939,10 +3942,14 @@
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld()) || (k === 've' && ve.on);
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'doi' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
       veKhungNut(k === 'atk' ? 'nut-danh' : 'nut-do-lan', b);
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
       const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
+      if (k === 'doi') {                                      // chưa có ảnh icon: mũi tên đỏ (như mũi tên mục tiêu); tên "Đổi" do skTenVe vẽ dưới nút
+        ctx.beginPath(); ctx.moveTo(b.x, b.y + 7); ctx.lineTo(b.x - 9, b.y - 5); ctx.lineTo(b.x + 9, b.y - 5); ctx.closePath();
+        ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0d05'; ctx.stroke(); ctx.fillStyle = '#e8362a'; ctx.fill(); continue;
+      }
       if (icL) { const s = b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
@@ -3970,7 +3977,7 @@
     ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     for (const [k, b] of Object.entries(btnLayout())) {                // tên dưới khung: kỹ năng + Lăn + Đỡ + Về (không có Đánh)
       if (k === 'atk') continue;
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' ? 0.2 : 1;
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'doi' ? 0.2 : 1;
       const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r + 5;
       ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
     }
@@ -5677,8 +5684,8 @@
       if (n.role) { ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
       ctx.font = 'bold 13px sans-serif'; const nw = ctx.measureText(n.name).width + 12;
       ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.fillRect(sx - nw / 2, y - 9, nw, 18); ctx.fillStyle = '#f3ecd6'; ctx.fillText(n.name, sx, y); y -= 22;
-      if (o === ganNpcO()) {                                   // tương tác được: mũi tên chỉ xuống như vật nhặt
-        const by = y + Math.sin(t * 5) * 2.5;
+      if (o === ganNpcO() || (window.THU && THU.vatChon && THU.vatChon.o === o)) {   // đang chọn / tương tác được: mũi tên chỉ xuống như vật nhặt
+        const by = y - (n.mark ? 18 : 0) + Math.sin(t * 5) * 2.5;   // có dấu "!" thì nằm trên dấu, không bị che
         ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.closePath();
         ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
       }
