@@ -73,8 +73,11 @@
   function veNhan(ctx, d) {                                    // tên + thời gian còn lại của món sẽ nhặt khi bấm (vẽ trên mọi vật, cỡ chữ cố định trên màn hình)
     const z = 1 / G().cam.zoom, con = Math.ceil(d.t < d.rieng ? d.rieng - d.t : het(d) - d.t), y = d.y - 16;
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5 * z; ctx.strokeStyle = '#140a06';
-    for (const [chu, dy, co, m] of [[d.mon.ten, -44, 13, VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -28, 11, '#f3ead2']]) {
-      ctx.font = 'bold ' + co * z + 'px sans-serif'; ctx.strokeText(chu, d.x, y + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, y + dy * z);
+    const mui = y - 18 + Math.sin(d.t * 5) * 2.5 * z;          // mũi tên chỉ xuống, nhấp nhô: cùng kiểu vật nhặt tay (nhat.js)
+    ctx.beginPath(); ctx.moveTo(d.x, mui); ctx.lineTo(d.x - 8 * z, mui - 10 * z); ctx.lineTo(d.x + 8 * z, mui - 10 * z); ctx.closePath();
+    ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
+    for (const [chu, dy, co, m] of [[d.mon.ten, -35, 13, VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -19, 11, '#f3ead2']]) {
+      ctx.font = 'bold ' + co * z + 'px sans-serif'; ctx.strokeText(chu, d.x, mui + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, mui + dy * z);
     }
     ctx.restore();
   }
