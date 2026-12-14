@@ -1,25 +1,31 @@
 // ===== KHUNG THÔNG BÁO NHẶT (14/12/2026): bên trái màn hình (chỗ người dùng khoanh đỏ). KN, đồ rớt, đồ nhặt, túi / balo đầy đều hiện ở đây.
 // Khung: assets/ui/khung-thong-bao.png (người dùng vẽ, 600x118): ô vuông hiện hình + bảng chữ. game.js gọi TB.capNhat(dt), TB.ve(ctx, W, H).
 (function () {
-  const SONG = 3, MO = 0.4, VAO = 0.15, TOI_DA = 3;       // giây sống / mờ dần / trượt vào; số khung cùng lúc
+  const SONG = 3, MO = 0.4, VAO = 0.15, TOI_DA = 3;       // giây sống / mờ dần / trượt vào; số khung cùng lúc; dư thì XẾP HÀNG CHỜ
   const Y_TI_LE = 0.33;                                   // mép trên khung đầu = 33% chiều cao màn hình
   const O = [41, 16, 87, 85], BANG = [151, 26, 403, 68];  // ô hình + bảng chữ, px theo ảnh khung
   const khung = new Image(); khung.src = 'assets/ui/khung-thong-bao.png';
-  const ds = [];
+  const ds = [], cho = [];                                 // đang hiện / đang chờ tới lượt
 
-  // khoa: trùng khoá thì cộng dồn số lượng vào khung đang hiện, không đẻ khung mới
+  // khoa: trùng khoá thì cộng dồn số lượng vào khung đang hiện / đang chờ, không đẻ khung mới.
+  // Đang có hàng chờ thì không gia hạn khung đang hiện (kẻo KN đánh liên tục giữ chỗ mãi); khung sắp tắt thì cho số mới xuống hàng chờ.
   function dua(o) {
-    const cu = o.khoa && ds.find(q => q.khoa === o.khoa);
-    if (cu) { cu.n += o.n || 0; cu.t = Math.min(cu.t, VAO); return; }
-    if (ds.length >= TOI_DA) ds.shift();
-    ds.push(Object.assign({ n: 0, t: 0 }, o));
+    if (o.khoa) {
+      const hien = ds.find(q => q.khoa === o.khoa);
+      if (hien && !cho.length) { hien.n += o.n || 0; hien.t = Math.min(hien.t, VAO); return; }
+      const cu = cho.find(q => q.khoa === o.khoa) || (hien && hien.t < SONG - 1 ? hien : null);
+      if (cu) { cu.n += o.n || 0; return; }
+    }
+    cho.push(Object.assign({ n: 0, t: 0 }, o));
+    day();
   }
+  function day() { while (ds.length < TOI_DA && cho.length) ds.push(cho.shift()); }
   const kn = xp => dua({ khoa: xp < 0 ? 'kn-mat' : 'kn', n: xp, hinh: 'KN', mau: xp < 0 ? '#ff6a5a' : '#9fd0ff', chu: n => (n > 0 ? '+' : '') + n + ' KN' });
   const trangBi = (mon, dau = '') => dua({ mon, mau: VK_CHISO.pham(mon.pham).mau, chu: () => dau + mon.ten });
   const vat = (ten, sl = 1) => dua({ khoa: 'vat:' + ten, n: sl, ten, mau: '#f3e7b0', chu: n => ten + ' x' + n });
   const bao = txt => dua({ khoa: 'bao:' + txt, hinh: '!', mau: '#ffb347', chu: () => txt });
 
-  function capNhat(dt) { for (let i = ds.length - 1; i >= 0; i--) if ((ds[i].t += dt) >= SONG) ds.splice(i, 1); }
+  function capNhat(dt) { for (let i = ds.length - 1; i >= 0; i--) if ((ds[i].t += dt) >= SONG) ds.splice(i, 1); day(); }
 
   function ve(ctx, W, H) {
     if (!ds.length || !khung.complete || !khung.naturalWidth) return;
@@ -42,5 +48,5 @@
     });
     ctx.restore();
   }
-  window.TB = { kn, trangBi, vat, bao, capNhat, ve, ds };
+  window.TB = { kn, trangBi, vat, bao, capNhat, ve, ds, cho };
 })();
