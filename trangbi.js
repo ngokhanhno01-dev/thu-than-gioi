@@ -326,5 +326,6 @@
     }
     ctx.restore();
   }
-  window.TRANGBI = { mo, dong, down, move, up, wheel, ve, them, themVuKhi: (vk, bac, cap, pham) => { const m = moVuKhi(vk, bac, cap, pham); return !!m && them(m); }, themKhien: (bac, cap, pham) => them(moKhien(bac, cap, pham)), themGiap: (loai, bac, cap, pham) => { const m = moGiap(loai, bac, cap, pham); return !!m && them(m); }, doThu, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
+  const tao = (loai, bac, cap, pham) => loai === 'khien' ? moKhien(bac, cap, pham) : VK[loai] ? moVuKhi(loai, bac, cap, pham) : moGiap(loai, bac, cap, pham);   // dựng món, chưa bỏ vào túi (rot.js)
+  window.TRANGBI = { tao, anhCua, mo, dong, down, move, up, wheel, ve, them, themVuKhi: (vk, bac, cap, pham) => { const m = moVuKhi(vk, bac, cap, pham); return !!m && them(m); }, themKhien: (bac, cap, pham) => them(moKhien(bac, cap, pham)), themGiap: (loai, bac, cap, pham) => { const m = moGiap(loai, bac, cap, pham); return !!m && them(m); }, doThu, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
 })();

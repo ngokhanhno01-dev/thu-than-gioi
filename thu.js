@@ -806,6 +806,7 @@
     b.mo = 1; xoaChay(b);
     if (b.ta) ghiTaChet(b.dan.id);
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
+    if (window.ROT) ROT.roi(b, CS_CAP_LOAI[b.id]);       // rớt trang bị (rot.js)
     chet0(b, g);
   }
   function chet0(b, g) {                // hết máu: hủy đòn đang dùng (kể cả vùng đỏ đang báo), nháy trắng, co + mờ dần + bụi
