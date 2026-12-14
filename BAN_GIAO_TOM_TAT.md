@@ -27,6 +27,9 @@ git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-tha
 ## 2b. Ổ khóa
 Mọi thứ liên quan ổ khóa (ô Balo / Kho, kỹ năng chưa mở, ô Khiên, về sau mọi ô / tính năng khóa) dùng ĐÚNG ảnh `assets/ui/nut-o-khoa.png`; không tự vẽ bằng code, không xin vẽ ảnh mới. Cách vẽ: tối đi 0,45 + ổ khóa giữa ô cỡ 0,62 x cạnh ô.
 
+## 2c. Toàn màn hình + khóa ngang (14/12/2026, Android Chrome, chờ duyệt trên máy thật)
+`toanman.js` (nạp đầu tiên trong `index.html`): máy cảm ứng, lần chạm đầu (pointerup / touchend, KHÔNG dùng pointerdown) -> `requestFullscreen` + `screen.orientation.lock('landscape')`; thoát toàn màn hình thì chạm sau bật lại. Khóa thất bại thì CSS cũ vẫn tự xoay canvas khi cầm dọc (`style.css`). `manifest.webmanifest` (display fullscreen, orientation landscape) + `icons/icon-192.png`, `icon-512.png` (ẢNH TẠM làm từ icon menu thú cưng, thay bằng logo thật khi có): thêm vào màn hình chính thì chạy toàn màn hình thật, không còn thanh địa chỉ. iOS Safari không hỗ trợ fullscreen / khóa hướng, chỉ có cách thêm vào màn hình chính.
+
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `BAN_GIAO.md` mục "LỖI HAY GẶP: NHÂN VẬT ĐI XUYÊN TẾ ĐÀN".
 - **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: mục "TẾ ĐÀN: VẼ THEO DẢI NGANG".
