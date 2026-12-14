@@ -225,11 +225,11 @@
     const chu = (t, x, y, co, mau = '#f3ead2', rong, canh = 'center') => { ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); ctx.textAlign = 'center'; };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const hinh = (ic, a, ti) => { const c = a.w * ti; if (ic) ctx.drawImage(ic, a.x + (a.w - c) / 2, a.y + (a.h - c) / 2, c, c); };
-    const quang = (a, m) => {                     // quầng sáng dịu sau icon cho 2 phẩm cao nhất (Tinh Xảo, Tổ Truyền), thở nhẹ; vẽ TRƯỚC icon
-      if (!m || hangPham(m) < VK_CHISO.PHAM.length - 2) return;
+    const quang = (a, m) => {                     // quầng sáng dịu sau icon, màu theo phẩm (mọi phẩm, phẩm càng cao càng sáng), thở nhẹ; vẽ TRƯỚC icon
+      if (!m) return;
       const x = a.x + a.w / 2, y = a.y + a.h / 2, r = a.w * 0.46, mau = phamCua(m).mau, g = ctx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, mau); g.addColorStop(0.55, mau + 'aa'); g.addColorStop(1, mau + '00');
-      ctx.save(); ctx.globalAlpha = 0.6 + 0.2 * Math.sin(now * 2.5); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+      ctx.save(); ctx.globalAlpha = [0.4, 0.42, 0.48, 0.52, 0.6, 0.65][hangPham(m)] + 0.15 * Math.sin(now * 2.5); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
     };
     const vienPham = (a, m) => { if (m && phamCua(m).id !== 'tho') { ctx.lineWidth = 2.5 * K + 0.5; ctx.strokeStyle = phamCua(m).mau; ctx.strokeRect(a.x + 4 * K, a.y + 4 * K, a.w - 8 * K, a.h - 8 * K); } };
     chu('Trang Bị', ...giua(V.tieuDe).slice(0, 2), 44, '#ffe9a8', P(V.tieuDe).w * 0.9);
