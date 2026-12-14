@@ -7,13 +7,14 @@
   <meta name="theme-color" content="#1e221e">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">   <!-- use-credentials: bản preview Vercel có đăng nhập thì Chrome mới tải được manifest -->
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
   <script src="assets/nhan-vat/bo-phan.js"></script>
   <script src="assets/nhan-vat/khung.js"></script>
   <script src="assets/vu-khi/vu-khi.js"></script>
