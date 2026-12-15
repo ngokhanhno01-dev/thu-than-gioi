@@ -948,21 +948,35 @@
   const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
 
   // ===== MỎ QUẶNG (15/12/2026): rải cuối từng hàm vùng (đã có sẵn gFree / gAdd / samp / ok / P của vùng đó) nên không đè vật khác, không ra ngoài vùng, không trên đường / bãi tế đàn / nước.
-  // ds = [[khung, số lượng], ...]; ok(tx, ty) do từng vùng truyền. Đào: nhat.js (bảng MO), icon quặng: balo.js.
-  const MO_SC = 0.30, MO_RAD = 62;
-  function moRai(R, i0, gFree, gAdd, samp, ok, P, ds) {
-    let i = i0;
-    for (const [r, n] of ds) {
+  // Người dùng chốt 15/12/2026: mỏ dồn vào NHÀ QUÁI (tâm mỗi đàn thú, bảng TAM_DAN sinh bởi tools/tinh_tam_dan.py): mỗi đàn 3 - 5 mỏ quanh tâm (cách tâm 130 - 460 px, né vị trí từng con thú), chỉ rải LẺ TẺ `le` mỏ ngoài lãnh thổ đàn.
+  // ds = [khung, ...] (loại mỏ của vùng, chọn ngẫu nhiên từng mỏ); vung = thư mục vùng trong assets/thu-game; ok(tx, ty) do từng vùng truyền. Đào: nhat.js (bảng MO), icon quặng: balo.js.
+  const MO_SC = 0.30, MO_RAD = 62, MO_QUANH = [3, 5], MO_LE = 2;
+  function moRai(R, i0, gFree, gAdd, samp, ok, P, vung, ds, le = MO_LE) {
+    const dens = (window.TAM_DAN && TAM_DAN[vung]) || [];
+    const dat = (r, x, y, u) => {
+      if (!gFree(x, y, MO_RAD)) return false;
+      const sc = MO_SC * (0.92 + u * 0.16);
+      D.push([17, r, x, y, sc, undefined, u < 0.5]);
+      gAdd(x, y, MO_RAD);
+      const f = FP.get(r); if (f) solid(r, x, y, sc, f);
+      return true;
+    };
+    let j = 0;
+    dens.forEach(([cx, cy, rr, con], di) => {                                  // cụm quanh nhà quái
+      const n = MO_QUANH[0] + Math.floor(R(di * 53 + 11) * (MO_QUANH[1] - MO_QUANH[0] + 1));
       let dem = 0;
-      for (let k = 0; k < 2600 && dem < n; k++, i++) {
-        const [tx, ty] = samp(i);
-        if (!ok(tx, ty)) continue;
-        const [x, y] = P(tx, ty), sc = MO_SC * (0.92 + R(i * 5 + 4) * 0.16);
-        if (!gFree(x, y, MO_RAD)) continue;
-        D.push([17, r, x, y, sc, undefined, R(i * 5 + 3) < 0.5]);
-        gAdd(x, y, MO_RAD);
-        const f = FP.get(r); if (f) solid(r, x, y, sc, f);
-        dem++;
+      for (let k = 0; k < 80 && dem < n; k++, j++) {
+        const a = R(j * 7 + 2) * Math.PI * 2, d = 130 + R(j * 7 + 3) * Math.min(330, rr * 0.38), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.75;
+        if (con.some(c => Math.hypot(c[0] - x, c[1] - y) < 80) || !ok((x - mid) / TILE, (y - mid) / TILE)) continue;
+        if (dat(ds[Math.floor(R(j * 7 + 4) * ds.length) % ds.length], x, y, R(j * 7 + 5))) dem++;
+      }
+    });
+    let i = i0;                                                                  // lẻ tẻ ngoài lãnh thổ đàn (mỗi loại mỏ của vùng lần lượt)
+    for (let m = 0; m < le; m++) {
+      for (let k = 0; k < 3000; k++, i++) {
+        const [tx, ty] = samp(i), [x, y] = P(tx, ty);
+        if (!ok(tx, ty) || dens.some(d => Math.hypot(d[0] - x, d[1] - y) < d[2] * 0.8)) continue;
+        if (dat(ds[m % ds.length], x, y, R(i * 5 + 4))) break;
       }
     }
   }
@@ -1119,7 +1133,7 @@
         drop(R3.bienChi, bx + 78, by + 70, 0.5, fl, 18); drop(R3.co2, bx - 70, by + 60, 0.6, false, 12, true);
       }
     }
-    moRai(R, i, gFree, gAdd, k => [(R(k * 7 + 5) * 2 - 1) * 90, (R(k * 7 + 6) * 2 - 1) * 90], (tx, ty) => ok(tx, ty, HALF + 8, 5), P, [[R17.da, Math.max(1, Math.round(60 * DEU[0]))]]);   // mỏ đá
+    moRai(R, i, gFree, gAdd, k => [(R(k * 7 + 5) * 2 - 1) * 90, (R(k * 7 + 6) * 2 - 1) * 90], (tx, ty) => ok(tx, ty, HALF + 8, 5), P, 'dong-co', [R17.da]);   // mỏ đá
   })();
 
   // ===== Rừng rậm (r 89 -> 124 ô) + 4 tế đàn (06/12/2026) =====
@@ -1224,7 +1238,7 @@
       if (!gFree(x, y, 46)) continue;
       gAdd(x, y, 46); EYEB.push([x, y, R(i * 5 + 3)]); nEye++;
     }
-    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okJ(tx, ty, 5, 3), P, [[R17.dong, S(40)]]);   // mỏ đồng
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okJ(tx, ty, 5, 3), P, 'rung-ram-luoi', [R17.dong]);   // mỏ đồng
   })();
 
   // ----- Đầm lầy: rải vật + 4 tế đàn + bến gỗ + vũng độc (06/12/2026, đẩy trước test sau) -----
@@ -1368,7 +1382,7 @@
       const [r, sc, rad] = wp(LOTUS, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, true)) { nLotus++; FLATZ.set(r, 1.2); }
     }
-    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okS(tx, ty, 5, 3), P, [[R17.bac, S(14)]]);   // mỏ bạc
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okS(tx, ty, 5, 3), P, 'dam-lay-luoi', [R17.bac]);   // mỏ bạc
   })();
 
   // ===== SA MẠC (vùng 5, r 159 -> 194): vật rải (bước 2, 07/12/2026) =====
@@ -1504,7 +1518,7 @@
       const [r, sc, rad, , ns] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, ns)) nAcc++;
     }
-    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okD(tx, ty, 5, 3), P, [[R17.vang, S(7)]]);   // mỏ vàng
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okD(tx, ty, 5, 3), P, 'sa-mac-luoi', [R17.vang]);   // mỏ vàng
   })();
 
   // ===== NÚI TUYẾT (vùng 6, r 194 -> 229): vật rải (bước 2, 07/12/2026) =====
@@ -1622,7 +1636,7 @@
       const [r, sc, rad] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.92 + R(i * 5 + 4) * 0.16), R(i * 5 + 4) < 0.5, rad)) nAcc++;
     }
-    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okN(tx, ty, 5, 3), P, [[R17.kimCuong, S(5)], [R17.lucBao, S(5)]]);   // mỏ kim cương + lục bảo
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okN(tx, ty, 5, 3), P, 'nui-tuyet-luoi', [R17.kimCuong, R17.lucBao]);   // mỏ kim cương + lục bảo
   })();
 
   // ===== NÚI LỬA (vùng 7, r 229 -> 264): vật rải (bước 2, 07/12/2026) =====
@@ -1734,7 +1748,7 @@
       const [r, sc, rad] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.92 + R(i * 5 + 4) * 0.16), R(i * 5 + 4) < 0.5, rad)) nAcc++;
     }
-    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okL(tx, ty, 5, 3), P, [[R17.hacDiem, S(2)], [R17.dungNham, S(2)]]);   // mỏ hắc diệm + dung nham
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okL(tx, ty, 5, 3), P, 'nui-lua-luoi', [R17.hacDiem, R17.dungNham]);   // mỏ hắc diệm + dung nham
   })();
 
   // ===== Tường bao liền khối =====
