@@ -17,6 +17,7 @@
   };
 
   const G = () => window.GAME;
+  const coLiem = () => !!(window.TRANGBI && TRANGBI.daMac().liem);   // 15/12/2026: phải MẶC Liềm (ô Liềm, màn Trang bị) mới nhặt tay được
   const luoi = new Map(), an = [];   // an: vật đã nhặt, đang chờ mọc lại
   let gan = null, lam = null, gio = 0, veHuyFn = null;
   const khoa = (x, y) => Math.floor(x / SG) * 100003 + Math.floor(y / SG);
@@ -68,6 +69,7 @@
     if (ban() || (G().ganNpc && G().ganNpc())) return;                  // gần NPC thì nút là TƯƠNG TÁC, không nhặt
     if (ROT.co()) { huy(); ROT.nhat(); return; }                        // trang bị rớt (rot.js) được ưu tiên hơn vật nhặt tay
     if (lam || !gan) return;
+    if (!coLiem()) { TB.bao('Cần mặc Liềm để nhặt'); return; }
     const p = G().pl;
     if (!BALO.conCho(gan.nhat.k.nhan)) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
@@ -85,7 +87,7 @@
     }
     if (lam) {
       const p = G().pl, o = lam.o;
-      if (ngat || ban() || p.hp < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
+      if (ngat || ban() || !coLiem() || p.hp < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
       else {
         lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * 0.09;
         if (lam.t >= o.nhat.k.giay) {
