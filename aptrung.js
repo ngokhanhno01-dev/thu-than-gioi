@@ -51,7 +51,7 @@
     const t = taoThu(s.tr); o[i] = null; ketQua = t; return t;
   }
   function taoThu(tr) {
-    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], anh: hinh(tr) };
+    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], lv0: CAP_NO[tr.vung], xp: 0, anh: hinh(tr) };
     napCon(t); pet.push(t); return t;
   }
   function thuThu() {                                         // TẠM để test màn Thú cưng: nhận 1 con ngẫu nhiên, khỏi ấp
@@ -186,6 +186,18 @@
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
     ctx.restore();
   }
-  window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu };
+  // KN THÚ CƯNG: cấp đầu tiên sau khi nở cần XP_DAU (người dùng chốt 15/12: vùng nào cũng 30), mỗi cấp sau x1,15 như nhân vật (TẠM). Tối đa cấp 100.
+  const XP_DAU = 30, LV_MAX = 100, xpCan = t => Math.round(XP_DAU * Math.pow(1.15, t.lv - t.lv0));
+  // Con đang mang nhận KN khi người chơi hạ thú. Tính theo cấp NỞ (hạ thú bằng cấp nở = 20 KN) để thú vùng cao không nhảy chục cấp một lần; chênh cấp so với thú cưng tính như nhân vật. Trả về true nếu lên cấp.
+  function nhanKN(b) {
+    const t = window.PET.mang; if (!t || t.lv >= LV_MAX) return false;
+    const L = THU.LOAI[b.id], boss = !!(L && /^boss/i.test(L.loai || '')), ch = b.lv - t.lv, cu = t.lv;
+    const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
+    t.xp += Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - t.lv0) * (boss ? 15 : 1) * he));
+    while (t.lv < LV_MAX && t.xp >= xpCan(t)) { t.xp -= xpCan(t); t.lv++; }
+    if (t.lv >= LV_MAX) t.xp = 0;
+    return t.lv > cu;
+  }
+  window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu, xpCan, nhanKN, LV_MAX };
   window.APTRUNG = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, o, datTrung, no, thongTin };
 })();

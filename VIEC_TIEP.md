@@ -7,6 +7,8 @@
 
 - 15/12: bước 1 màn Thú cưng `thucung.js` (icon chân thú / phím P): lưới thú, Mang theo / Cất về (`PET.mang`), nút TẠM "Nhận thú thử" (`PET.thuThu`, xóa khi duyệt), nút "Thông tin" (vai trò + kỹ năng cưng). XONG, CHỜ DUYỆT.
 
+- 15/12: thú cưng có thanh KN + lên cấp (người dùng yêu cầu thêm sớm): `PET.nhanKN` / `PET.xpCan` trong `aptrung.js`. Cấp đầu sau nở cần 30 KN (người dùng chốt), x1,15 mỗi cấp (TẠM); con đang mang nhận KN khi người hạ thú (TẠM). CHỜ DUYỆT. Bước 4 còn lại: chỉ số tăng theo cấp.
+
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.
 2. Thú đi theo: nhỏ còn 50% so với gốc, đánh mục tiêu người chơi đang đánh; người chơi chạy thì thú vẫn đánh tới khi con kia bỏ cuộc về nhà. Sức mạnh theo đặc tính + chỉ số RIÊNG của loài (KHÔNG theo % Công người), cấp khi nở: Đồng Cỏ 1, Rừng 16, Đầm 31, Sa Mạc 46, Tuyết 63, Lửa 81.
