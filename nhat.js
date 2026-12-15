@@ -29,7 +29,12 @@
     R12: { ten: ['cayKho1', 'cayKho2', 'cayKho3', 'cayKho4'] },
   };
   // MỎ QUẶNG (15/12/2026): đào bằng CUỐC. Ảnh assets/map/mo-quang/quang.png = tấm 17 trong game.js (R17). bac = bậc nguyên liệu (CHE-TAO.md mục 2); Cuốc bậc N đào được mỏ tới bậc N+1 => cần Cuốc bậc (bac - 1).
-  const GIAY_MO = 5, MOC_MO = 240, SL_MO = 3;   // giây đào, giây mọc lại, số quặng mỗi mỏ (số TẠM, chờ người dùng chốt)
+  const GIAY_MO = 5, MOC_MO = Infinity, SL_MO = 3;   // giây đào; MOC_MO = Infinity: mỏ đào xong KHÔNG mọc lại trong ngày, chỉ hiện lại khi xoay mỏ (xoayMo); số quặng mỗi mỏ (số TẠM, chờ người dùng chốt)
+  // XOAY MỎ THEO NGÀY (15/12/2026, người dùng chốt, chống farm): ~377 điểm đặt mỏ trên map (game.js moRai) chỉ là CHỖ CÓ THỂ có mỏ. Mỗi MO_NGAY ngày game (GAME.ngay(), 1 ngày = 24 phút thật) chọn ngẫu nhiên MO_SL[loại] điểm cho mỗi loại để HIỆN, các điểm còn lại ẨN (đi xuyên được). Hiếm thì ít mỏ.
+  // Chọn theo hạt giống (ngày, toạ độ) nên cùng 1 ngày thì ai cũng thấy cùng 1 bộ mỏ. Chưa có lưu trữ: tải lại trang thì mỏ đã đào hiện lại.
+  const MO_NGAY = 1;
+  const MO_SL = { 'Mỏ đá': 14, 'Mỏ đồng': 10, 'Mỏ bạc': 8, 'Mỏ vàng': 6, 'Mỏ kim cương': 4, 'Mỏ lục bảo': 4, 'Mỏ hắc diệm': 3, 'Mỏ dung nham': 3 };   // số mỏ hiện mỗi lần xoay, TOÀN MAP (số TẠM)
+  let moKy = null;
   const MO = { R17: {
     da: { nhan: 'Mỏ đá', bac: 2, ra: 'Đá' }, dong: { nhan: 'Mỏ đồng', bac: 4, ra: 'Quặng đồng' }, bac: { nhan: 'Mỏ bạc', bac: 5, ra: 'Quặng bạc' }, vang: { nhan: 'Mỏ vàng', bac: 6, ra: 'Quặng vàng' },
     kimCuong: { nhan: 'Mỏ kim cương', bac: 7, ra: 'Kim cương' }, lucBao: { nhan: 'Mỏ lục bảo', bac: 8, ra: 'Lục bảo' }, hacDiem: { nhan: 'Mỏ hắc diệm', bac: 9, ra: 'Đá hắc diệm' }, dungNham: { nhan: 'Mỏ dung nham', bac: 10, ra: 'Quặng dung nham' } } };
@@ -73,9 +78,34 @@
     for (const s of SOL) { const a = chanCay.get(Math.round(s.x) + ',' + Math.round(s.y)); if (a) for (const o of a) (o.nhat.sol || (o.nhat.sol = [])).push(s); }   // cây giữ chân chặn của nó để bật / tắt khi chặt / mọc lại
     // vật nhặt được thì đi xuyên được (đá nhỏ có chân chặn): gỡ chân, khỏi còn "đá vô hình" sau khi nhặt
     for (let i = SOL.length - 1; i >= 0; i--) if (chan.has(Math.round(SOL[i].x) + ',' + Math.round(SOL[i].y))) SOL.splice(i, 1);
+    xoayMo(false);                                            // mỏ quặng: chọn bộ mỏ của ngày hiện tại ngay từ đầu (khỏi nháy cả trăm mỏ 1 khung)
     return n;
   }
 
+  const ds = () => [].concat(...luoi.values());
+  function xoayMo(bao) {
+    if (!G() || !G().ngay) return;
+    const ky = Math.floor(G().ngay() / MO_NGAY);
+    if (ky === moKy) return;
+    const dau = moKy === null; moKy = ky;
+    const nhom = {};
+    for (const o of ds()) if (o.nhat.k.mo) (nhom[o.nhat.k.nhan] || (nhom[o.nhat.k.nhan] = [])).push(o);
+    const bam = o => { let h = Math.imul(ky + 1, 73856093) ^ Math.imul(Math.round(o.x), 19349663) ^ Math.imul(Math.round(o.nhat.y), 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+    for (const ten in nhom) {
+      const n = MO_SL[ten] === undefined ? 3 : MO_SL[ten];
+      nhom[ten].map(o => [bam(o), o]).sort((a, b) => a[0] - b[0]).forEach(([, o], i) => {
+        const t = o.nhat;
+        if (i < n) {                                                  // được chọn: hiện (đang ẩn thì mọc dần)
+          if (t.an) { t.an = false; t.hien = dau ? 1 : 0; if (t.sol) for (const s of t.sol) s.off = false; if (!an.includes(o)) an.push(o); }
+        } else {                                                      // không được chọn: ẩn tới lần xoay sau, đi xuyên được
+          t.moc = Infinity;
+          if (!t.an) { t.an = true; t.rung = 0; t.nut = 0; if (t.sol) for (const s of t.sol) s.off = true; if (!an.includes(o)) an.push(o); }
+        }
+      });
+    }
+    if (lam && lam.o.nhat.an) huy();                                  // đang đào đúng mỏ vừa biến mất
+    if (!dau && bao && window.TB) TB.bao('Các mỏ quặng đã đổi chỗ');
+  }
   function toiDuoc(o) {                       // vật nằm giữa sông / vách: không đứng tới được thì không hiện nút
     const t = o.nhat;
     if (t.den === null) t.den = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].some(([a, b]) => !G().blocked(o.x + a, t.y + b));
@@ -115,6 +145,7 @@
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
+    xoayMo(true);                               // sang ngày mới thì xoay mỏ quặng
     for (let i = an.length - 1; i >= 0; i--) {
       const t = an[i].nhat, p = G().pl;
       if (t.an) { if (gio >= t.moc && Math.hypot(an[i].x - p.x, t.y - p.y) > (t.k.tam || TAM)) { t.an = false; t.hien = 0; if (t.sol) for (const s of t.sol) s.off = false; } }   // cây mọc lại: chân chặn bật lại
@@ -186,5 +217,5 @@
   const tienDo = () => lam ? { u: Math.min(1, lam.t / lam.o.nhat.k.giay), con: Math.max(0, lam.o.nhat.k.giay - lam.t) } : null;
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
 
-  window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy, ds: () => [].concat(...luoi.values()) };   // ds: danh sách vật nhặt / cây / mỏ (để kiểm thử)
+  window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy, ds };   // ds: danh sách vật nhặt / cây / mỏ (để kiểm thử)
 })();
