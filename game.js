@@ -5745,14 +5745,14 @@
       if (o.fx) { drawFx(o.fx); continue; }
       const nh = o.nhat;                                       // vật nhặt được: ẩn khi đã nhặt, rung khi đang nhặt, mọc lại to dần
       if (nh && nh.an) continue;
-      if (nh && (nh.rung || nh.nut || nh.hien < 1)) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(nh.rung || 0); ctx.scale((o.flip ? -1 : 1) * nh.hien, nh.hien); if (nh.nut > 0.02) veCayNut(o, nh); else ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, -o.h, o.w, o.h); ctx.restore(); continue; }
+      if (nh && (nh.rung || nh.nut || nh.hien < 1)) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(nh.rung || 0); ctx.scale((o.flip ? -1 : 1) * nh.hien, nh.hien); if (nh.nut > 0.02) veCayNut(o, nh); else ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, -o.h, o.w, o.h); ctx.restore(); if (nh.k.mo) veLapLanh(o, nh); continue; }
       if (o.shadow) {
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
         ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (o.npc) { drawNpc(o); continue; }
-      if (o.flip) { ctx.save(); ctx.translate(o.x, 0); ctx.scale(-1, 1); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, o.y - o.h, o.w, o.h); ctx.restore(); continue; }
-      ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
+      if (o.flip) { ctx.save(); ctx.translate(o.x, 0); ctx.scale(-1, 1); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, o.y - o.h, o.w, o.h); ctx.restore(); if (nh && nh.k.mo) veLapLanh(o, nh); continue; }
+      ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h); if (nh && nh.k.mo) veLapLanh(o, nh);
       if (o.oAp !== undefined) APTRUNG.veNgoai(ctx, o.oAp, o.x, o.y, o.w);   // trứng đang ấp (chỉ chủ thấy)
     }
     while (di < dyn.length) dyn[di++].f();
@@ -5760,6 +5760,23 @@
     drawVongTam();                                            // vẽ SAU mọi vật để nền bục / vật cản không che vòng
     drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
     drawNpcTags(left, top, right, bottom);
+  }
+  // LẤP LÁNH TRẮNG trên mỏ quặng (15/12/2026): người chạy ngang thấy mỏ từ xa. Mỗi mỏ 3 điểm sáng (mỏ bậc cao 4 điểm, to hơn), mỗi điểm chớp sao 4 cánh theo chu kỳ riêng (1,7 - 2,9 s), hình cố định theo vị trí mỏ. Vẽ ngay sau mỏ (nhân vật đứng trước mỏ vẫn che đúng). Zoom xa thì sao to lên để vẫn thấy.
+  function veLapLanh(o, nh) {
+    if (nh.an || nh.hien < 1) return;
+    const hi = nh.k.bacCan >= 6, n = hi ? 4 : 3, kz = Math.max(1, 0.85 / Math.max(0.3, cam.zoom)), sd = (Math.round(o.x) * 7 + Math.round(o.y) * 13) | 0;
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(35,45,75,0.6)'; ctx.lineWidth = 1.6 * kz; ctx.lineJoin = 'round';
+    for (let j = 0; j < n; j++) {
+      const per = 1.7 + hash(sd + j * 17, 3) * 1.2, t = ((fxT + hash(sd + j * 17, 4) * per) % per) / per;
+      if (t < 0.5) continue;                                      // chỉ chớp ở nửa sau chu kỳ
+      const b = Math.sin((t - 0.5) / 0.5 * Math.PI), r = (9 + hash(sd + j * 17, 5) * 7) * (hi ? 1.25 : 1) * kz * (0.55 + 0.45 * b);
+      const x = o.x + (hash(sd + j * 17, 1) - 0.5) * o.w * 0.7, y = o.y - o.h * (0.22 + hash(sd + j * 17, 2) * 0.6);
+      ctx.globalAlpha = 0.2 * b; ctx.beginPath(); ctx.arc(x, y, r * 1.25, 0, Math.PI * 2); ctx.fill();      // quầng sáng nhẹ
+      ctx.globalAlpha = Math.min(1, b * 1.3); ctx.beginPath();                                              // sao 4 cánh
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.17, y - r * 0.17); ctx.lineTo(x + r, y); ctx.lineTo(x + r * 0.17, y + r * 0.17);
+      ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.17, y + r * 0.17); ctx.lineTo(x - r, y); ctx.lineTo(x - r * 0.17, y - r * 0.17); ctx.closePath(); ctx.stroke(); ctx.fill();   // viền xanh đen mảnh để sao trắng vẫn nổi trên tuyết
+    }
+    ctx.restore();
   }
   // Cây đang bị chặt: vẽ cây + vết nứt (NHAT.veNut) lên canvas phụ, vết nứt chỉ dính vào điểm ảnh có cây (source-atop) rồi dán ra màn. Gọi khi ctx đã dời về chân cây.
   let nutCv = null;
