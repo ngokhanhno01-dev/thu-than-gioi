@@ -73,17 +73,17 @@ Nút Đánh + 4 kỹ năng + tên vũ khí + cấp / % thông thạo gộp trong
 | `nhat.js` | nhặt tay: danh sách vật, nút, vòng đếm giây, mọc lại (`CHE-TAO.md` mục 0) | nhỏ |
 | `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |
 | `THIET_KE.md`, `THIET_KE_MAP.md`, `THIET_KE_THU.md` | thiết kế (chỉ đọc khi đụng đúng phần) | |
-| `THEM-THU.md` (190 KB), `HUONG-DAN-*.md`, `PROMPT_VE_LAI_THU_5_VUNG.md` | thêm thú / cắt ảnh: chỉ đọc khi làm đúng việc đó | |
+| `THEM-THU.md` (190 KB), `HUONG-DAN-*.md` | thêm thú / cắt ảnh: chỉ đọc khi làm đúng việc đó | |
 
 ## 5. Tìm trong file lớn (BẮT BUỘC)
 Không `cat` / `view` nguyên `game.js`, `thu.js`, `THEM-THU.md`, `BAN_GIAO.md`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
 
 ## 6. Việc đang làm
-**Chỉ số (12/12/2026): XONG cơ bản Đồng Cỏ + nhân vật cấp 1.** Chi tiết + việc còn lại: `THEM-CHI-SO.md`. Nút Biến Về đã làm 13/12/2026 (mục cuối `THEM-CHI-SO.md`), chờ duyệt + icon (`PROMPT_ICON_BIEN_VE.md`).
+**Chỉ số (12/12/2026): XONG cơ bản Đồng Cỏ + nhân vật cấp 1.** Chi tiết + việc còn lại: `THEM-CHI-SO.md`. Nút Biến Về đã làm 13/12/2026 (mục cuối `THEM-CHI-SO.md`), chờ duyệt + icon ().
 **Thu thập + chế tạo:** `CHE-TAO.md` (13/12/2026: mới có danh sách + prompt icon, chờ duyệt, chưa code).
-Thêm vũ khí: xem `THEM-VU-KHI.md` (bảng trạng thái cuối file; nhật ký chi tiết ở `NHAT-KY-VU-KHI.md`). Thêm thú: `THEM-THU.md`. Cổng dịch chuyển + mây che vùng: `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN" (dòng ~32).
+Vũ khí: xong đủ 9 loại (ghi chú cũ đã xóa 15/12/2026, xem lịch sử git). Thêm thú: `THEM-THU.md`. Cổng dịch chuyển + mây che vùng: `BAN_GIAO.md` mục "CỔNG DỊCH CHUYỂN" (dòng ~32).
 
-**Quảng trường (13/12/2026):** quy hoạch lại theo đường lưới + trạm NPC, khu luyện tập có hình nộm test dame, nút tương tác NPC: `QUANG-TRUONG-BO-CUC.md` (chờ duyệt trong game).
+**Quảng trường (13/12/2026):** quy hoạch lại theo đường lưới + trạm NPC, khu luyện tập có hình nộm test dame, nút tương tác NPC: (ghi chú cũ đã xóa, xem `QT_V` / `QT_H` / `QT_TRAM` trong `game.js`) (chờ duyệt trong game).
 
 ## 7. Chọn mục tiêu + nút đổi vũ khí (12/12/2026, chờ người dùng duyệt trong game, chưa test trình duyệt)
 - Mũi tên đỏ chỉ xuống trên đầu thú đang là mục tiêu: `thu.js`, khối "CHỌN MỤC TIÊU" (`capNhatMt`, `veMuiTen`, `huongDen`, hằng `MT_*`). Điểm = 0,55 x khoảng cách + 0,45 x % máu (thấp = ưu tiên). Đánh trúng con nào thì KHÓA con đó (không nhảy sang con khác) tới khi chết / xa > 460 px / thôi đánh 3 s.

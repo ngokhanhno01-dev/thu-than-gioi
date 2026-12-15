@@ -90,7 +90,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 
 ## Chỉ số VŨ KHÍ (13/12/2026, người dùng DUYỆT bảng, chưa test trình duyệt thật; mới kiểm cú pháp `node --check` + nạp game bằng Playwright, 0 lỗi)
 - 8 loại vũ khí x 11 bậc (12, 13 sự kiện tính như bậc 11), cấp vũ khí 1-100 (chế theo cấp người chơi; chưa có hệ chế tạo nên tạm lấy cấp người chơi, sau này ghi `rig.vk.cap`).
-- Đặc tính mỗi loại CỐ ĐỊNH như thú: tốc độ đánh + tầm KHÔNG tăng theo bậc / cấp (số ở bảng 🎯 `THEM-VU-KHI.md`). Chỉ CÔNG tăng theo cấp + bậc, CHÍ MẠNG chỉ tăng theo bậc.
+- Đặc tính mỗi loại CỐ ĐỊNH như thú: tốc độ đánh + tầm KHÔNG tăng theo bậc / cấp (số liệu nằm trong `nhanvat.js`; bảng cũ ở `THEM-VU-KHI.md` đã xóa, xem lịch sử git). Chỉ CÔNG tăng theo cấp + bậc, CHÍ MẠNG chỉ tăng theo bậc.
 - Công vũ khí = 100 x 1,08^(cấp - 1) x hệ số bậc x hệ số công loại, CỘNG vào công nhân vật (`pl.congVk`, `thu.js` `satThuong`). Hệ số bậc = 0,25 x 1,2^(bậc - 1): 0,25 (Gỗ) -> 1,55 (Hư không).
 - Chí mạng = gốc của loại + 1% mỗi bậc; sát thương chí mạng x1,5. Đòn thường giờ cũng tung chí mạng (trước đây chỉ kỹ năng).
 
@@ -218,7 +218,7 @@ Thú thường: cấp ngẫu nhiên trong khoảng của vùng. Boss: cấp cao 
 - Kiểu LoL: bấm -> đứng yên niệm `VE_S` = 8 s; thanh niệm "Biến về 6.4s" nằm ngay trên thanh dưới + vòng xanh tiến độ quanh nút. Xong thì về bục quảng trường (`NHA`), thú đang đuổi bỏ cuộc (`THU.boDuoi`). Bục tự hồi 5% máu/giây.
 - Ngắt: đi (> 3 px), lăn, đánh, kỹ năng, giơ khiên, trúng đòn (`matMau`), chết, qua cổng dịch chuyển. Bấm nút lần nữa = huỷ. Không có thời gian hồi.
 - Hiệu ứng = hào quang spawn (`spawnAura`): lặp dưới chân lúc niệm (to dần), nổ ở chỗ đi, hiện ở bục. Code: `game.js` khối "BIẾN VỀ" (`ve`, `veBatDau`, `veHuy`, `pressVe`, `veCapNhat`, `veThanhVe`), nút trong `btnLayout` / `btnDown` / `drawButtons`.
-- Icon: `assets/ui/nut-icon-ve.png` (13/12/2026, người dùng vẽ theo `PROMPT_ICON_BIEN_VE.md`, đã tách nền hồng, 128x128).
+- Icon: `assets/ui/nut-icon-ve.png` (13/12/2026, người dùng vẽ, đã tách nền hồng, 128x128).
 - Chữ dưới khung (13/12/2026): Lăn, Đỡ, Biến về có tên 8 px như kỹ năng (`skTenVe` giờ duyệt cả `btnLayout`, bỏ Đánh). Để chừa chỗ chữ: Lăn nhích lên 10 px (y = H-43), Đỡ + Về nhích lên 6 px (y = H-196-NUT_NANG).
 - (Bản cũ, đã đổi) Khung thanh niệm (13/12/2026): `assets/ui/khung-niem.png` (295x50, cắt từ thanh nhỏ đá-dây trong ảnh khung người dùng gửi, bỏ nền xanh lá). Code `UI_NIEM` + `veThanhVe`: rộng tối đa 230 px, nằm ngay trên thanh dưới, chữ "Biến về 4.9s" nằm trong ô thanh (dùng `uiThanh`). Chưa có ảnh thì vẽ hộp tối như cũ.
 

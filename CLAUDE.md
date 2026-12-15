@@ -7,7 +7,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 - KHÔNG đọc nguyên các file lớn: `game.js` (321 KB), `thu.js` (244 KB), `THEM-THU.md` (190 KB), `BAN_GIAO.md` (111 KB). Dùng `grep -n` rồi `sed -n 'A,Bp'` hoặc `view` với `view_range`, mỗi lần tối đa ~150 dòng.
 - Clone nhẹ (`--depth 1 --filter=blob:none --sparse`, bỏ `assets/`, luôn `-q`); repo ~716 MB, đừng để tiến trình clone in ra. Cách làm chính xác ở `BAN_GIAO_TOM_TAT.md`.
 - Chỉ đọc file kế hoạch của việc đang làm (vũ khí: mục bước hiện tại + bảng trạng thái). Không xem ảnh khi không cần.
-- Bảng trạng thái giữ mỗi ô vài dòng; nhật ký chi tiết đẩy sang file riêng (vd `NHAT-KY-VU-KHI.md`).
+- Bảng trạng thái giữ mỗi ô vài dòng; nhật ký chi tiết đẩy sang file riêng.
 
 **Đẩy file lên GitHub: dùng `git` trong bash với token người dùng gửi trong chat (clone, sửa, commit 1 lần, push). KHÔNG dùng công cụ GitHub MCP đẩy từng file (chậm, hết quota). Không ghi token vào file/commit.** Chưa có token thì xin người dùng.
 
@@ -16,7 +16,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 
 **Thêm thú cưỡi mới: đọc `HUONG-DAN-THEM-THU-CUOI.md` (kiểu mới 4x4 theo mẫu ngựa thường, có tool đo + test). Chỉ còn Ngựa thường; 8 thú kiểu cũ đã xoá.**
 
-**Thêm vũ khí mới (9 loại: khiên, kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang): đọc `THEM-VU-KHI.md` (kế hoạch từng bước + bảng trạng thái ở cuối). Mỗi bước một phiên, người dùng duyệt mới sang bước sau.**
+**Vũ khí: đã xong đủ 9 loại + vũ khí sự kiện (số liệu nằm trong `nhanvat.js`). Ghi chú cũ `THEM-VU-KHI.md`, `NHAT-KY-VU-KHI.md` đã xóa 15/12/2026, cần thì xem lịch sử git.**
 
 **Ảnh map / npc / trang bị: đổi PNG xong phải chạy `python3 tools/nen_webp.py` (game nạp .webp).**
 
