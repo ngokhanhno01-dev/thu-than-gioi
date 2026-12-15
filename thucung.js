@@ -8,22 +8,24 @@
   const TEN_VUNG = { 'dong-co': 'Đồng Cỏ', 'rung-ram': 'Rừng Rậm', 'dam-lay': 'Đầm Lầy', 'sa-mac': 'Sa Mạc', 'nui-tuyet': 'Núi Tuyết', 'nui-lua': 'Núi Lửa' };
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const DS = { x: 100, y: 145, w: 728, h: 500 }, COT = 5, O = 136, BUOC = 148;      // lưới ô thú
-  const NUT_THU = { x: 315, y: 668, w: 300, h: 88 }, NUT_MANG = { x: 953, y: 668, w: 300, h: 88 };
-  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, chon = null;
+  const NUT_THU = { x: 145, y: 668, w: 300, h: 88 }, NUT_TT = { x: 485, y: 668, w: 300, h: 88 }, NUT_MANG = { x: 953, y: 668, w: 300, h: 88 };
+  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, chon = null, xemTT = false;
+  const KIEU = { gan: 'Cận chiến', xa: 'Tầm xa', hotro: 'Hỗ trợ', bossGan: 'Boss cận chiến', bossXa: 'Boss tầm xa' };
 
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
   const cuonMax = () => Math.max(0, Math.ceil(PET.ds.length / COT) * BUOC - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo() { dangMo = true; tay = null; chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp; }
+  function mo() { dangMo = true; tay = null; xemTT = false; chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp; }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) dong();
-    else if (trong(p, NUT_THU)) { chon = PET.thuThu(); datCuon(1e9); }
+    else if (trong(p, NUT_THU)) { chon = PET.thuThu(); xemTT = false; datCuon(1e9); }
+    else if (chon && trong(p, NUT_TT)) xemTT = !xemTT;
     else if (chon && trong(p, NUT_MANG)) PET.mang = PET.mang === chon ? null : chon;
-    else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
+    else if (!xemTT && trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
   function move(p, id) {
@@ -66,7 +68,28 @@
     const nut = (r, t, mau) => { hinh(anh.nut, r.x, r.y, r.w, r.h); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 32, mau, r.w * 0.72); };
     chu('Thú Cưng', 687, 75, 44, '#ffe9a8', 300);
 
+    const thongTin = () => {                                   // ngăn trái: vai trò + kỹ năng cưng của loài (dữ liệu trong thu.js)
+      const L = THU.LOAI[chon.id], kn = L.kn || {}, cung = kn.cung;
+      let y = 165;
+      const doan = (t, co = 28, mau = '#f3ead2') => {          // chữ dài: tự xuống dòng
+        ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif';
+        let dong = '';
+        for (const tu of t.split(' ')) {
+          if (dong && ctx.measureText(dong + ' ' + tu).width > 690 * K) { chu(dong, 120, y, co, mau, 700, 'left'); y += co + 10; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; dong = tu; }
+          else dong = dong ? dong + ' ' + tu : tu;
+        }
+        chu(dong, 120, y, co, mau, 700, 'left'); y += co + 10;
+      };
+      const muc = (ten, t) => { if (!t) return; y += 14; doan(ten, 30, '#ffc977'); doan(t); };
+      doan('Kiểu đánh: ' + (KIEU[L.loai] || L.loai), 32, '#ffe9a8');
+      muc('Vai trò', L.vai);
+      muc('Đánh thường', (L.danhPhu || '').replace(/\s*\([^)]*chưa làm[^)]*\)/, ''));   // bỏ ghi chú nội bộ
+      if (cung) muc('Kỹ năng: ' + kn.ten, cung.moTa.replace(/^CƯNG: /, ''));
+      else muc('Kỹ năng', 'Thú boss chưa có kỹ năng thú cưng.');
+      y += 14; doan('Máu / Công / Thủ: chưa có (làm ở bước thú đi theo đánh).', 24, '#8d7d65');
+    };
     const a = P(DS);
+    if (xemTT && chon) thongTin(); else {
     ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
     PET.ds.forEach((t, i) => {
       const x = DS.x + (i % COT) * BUOC, y = DS.y + Math.floor(i / COT) * BUOC - cuon;
@@ -78,7 +101,9 @@
     });
     ctx.restore();
     if (!PET.ds.length) { chu('Chưa có thú cưng', 465, 340, 36, '#c3b190', 600); chu('Ấp trứng ở Người nuôi thú cưng', 465, 396, 28, '#c3b190', 600); }
+    }
     nut(NUT_THU, 'Nhận thú thử', '#f3ead2');
+    if (chon) nut(NUT_TT, xemTT ? 'Danh sách' : 'Thông tin', '#f3ead2');
 
     if (anh.be) { const w = 360, h = w * anh.be.height / anh.be.width; hinh(anh.be, 923, 330, w, h); }
     if (!chon) chu('Chưa chọn thú', 1103, 560, 30, '#c3b190', 350);

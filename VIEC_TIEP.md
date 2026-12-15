@@ -5,7 +5,7 @@
 - Trứng rơi theo loài: thường 10%, tinh anh 5%, boss 1% (`rot.js` roiTrung), vào Balo. Ảnh `assets/trung/` sinh bằng `tools/ghep_trung.py` (ghép ĐẦU thú).
 - Ấp trứng `aptrung.js` ở NPC Người nuôi thú cưng: 3 ổ, phút ấp ở `PHUT`, trứng cắt bỏ đế nằm trong ổ (người dùng khen ổn). Thú nở vào `PET.ds`, CHƯA có màn xem.
 
-- 15/12: bước 1 màn Thú cưng `thucung.js` (icon chân thú / phím P): lưới thú, Mang theo / Cất về (`PET.mang`), nút TẠM "Nhận thú thử" (`PET.thuThu`, xóa khi duyệt). XONG, CHỜ DUYỆT.
+- 15/12: bước 1 màn Thú cưng `thucung.js` (icon chân thú / phím P): lưới thú, Mang theo / Cất về (`PET.mang`), nút TẠM "Nhận thú thử" (`PET.thuThu`, xóa khi duyệt), nút "Thông tin" (vai trò + kỹ năng cưng). XONG, CHỜ DUYỆT.
 
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.
