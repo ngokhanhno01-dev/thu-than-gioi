@@ -1,0 +1,27 @@
+# VIỆC TIẾP (bàn giao 15/12/2026). Đọc sau BAN_GIAO_TOM_TAT.md.
+
+## Vừa xong (đã đẩy, chơi thử bằng Playwright không lỗi)
+- Màn Nhân Vật `hoso.js` (chỉ số bên trái, nhân vật + cấp + KN bên phải).
+- Trứng rơi theo loài: thường 10%, tinh anh 5%, boss 1% (`rot.js` roiTrung), vào Balo. Ảnh `assets/trung/` sinh bằng `tools/ghep_trung.py` (ghép ĐẦU thú).
+- Ấp trứng `aptrung.js` ở NPC Người nuôi thú cưng: 3 ổ, phút ấp ở `PHUT`, trứng cắt bỏ đế nằm trong ổ (người dùng khen ổn). Thú nở vào `PET.ds`, CHƯA có màn xem.
+
+## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
+1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.
+2. Thú đi theo: nhỏ còn 50% so với gốc, đánh mục tiêu người chơi đang đánh; người chơi chạy thì thú vẫn đánh tới khi con kia bỏ cuộc về nhà. Sức mạnh theo đặc tính + chỉ số RIÊNG của loài (KHÔNG theo % Công người), cấp khi nở: Đồng Cỏ 1, Rừng 16, Đầm 31, Sa Mạc 46, Tuyết 63, Lửa 81.
+3. Kỹ năng thú cưng (dữ liệu `kn.cung` đã khai báo trong `thu.js`; boss chưa có kỹ năng cưng -> phải đề xuất).
+4. Thú cưng lên cấp như nhân vật.
+5. Vật phẩm ấp trứng boss (người dùng dặn: để sau, hiện chưa có nhiều).
+6. Xong bước 6 ngày đêm: KN x8 + Tinh Hoa cho tinh anh.
+7. Cân boss (người dùng thấy đánh quá lâu).
+8. Cường hóa trang bị.
+9. Kỹ năng nhân vật: từ thông thạo cấp 20, mỗi cấp sau được 1 điểm; điểm nâng kỹ năng, tối đa x2 (200%) khi cấp 100.
+10. NPC phù phép: mỗi vũ khí / giáp tối đa 3 lần, tăng chỉ số hiện tại (không tính nội tại).
+11. NPC khảm Rune: công, thủ, chí mạng, xuyên giáp, tốc chạy, choáng, hồi máu...
+12. Huyết Thực + các nút chức năng còn lại.
+13. LƯU GAME: CUỐI CÙNG (người dùng muốn tải lại là reset để test).
+
+## Chưa chốt (hỏi người dùng)
+- Tỉ lệ phẩm thú (đang tạm trong `aptrung.js`): F30 E22 D16 C12 B9 A5,5 S3 SS1,6 SSS0,7 EX0,2.
+- Hệ số chỉ số theo phẩm (đề xuất: F 80% chỉ số gốc, mỗi bậc +10%, EX 170%).
+- Thú cưng có chết không (Claude đề xuất không chết, người dùng chưa trả lời).
+- Solo 1 boss nên mất bao lâu (đề xuất 1-2 phút); xin người dùng số Công trên màn Nhân Vật.

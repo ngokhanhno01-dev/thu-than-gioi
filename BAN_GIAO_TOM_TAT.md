@@ -1,5 +1,8 @@
 # BÀN GIAO - BẢN TÓM TẮT (đọc cái này TRƯỚC, thay cho đọc cả `BAN_GIAO.md`)
 
+**ĐANG LÀM THÚ CƯNG: đọc `VIEC_TIEP.md` (thứ tự việc + điều chưa chốt) và `THIET_KE_THU_CUNG.md`. File mới: `hoso.js`, `aptrung.js`.**
+
+
 `BAN_GIAO.md` (111 KB) là NHẬT KÝ cũ, KHÔNG đọc nguyên file. Cần chi tiết mục nào thì `grep -n '^## ' BAN_GIAO.md` rồi `sed -n 'A,Bp' BAN_GIAO.md`.
 
 ## 1. Đẩy file lên GitHub (người dùng rất bực nếu làm sai)
