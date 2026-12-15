@@ -16,7 +16,7 @@
 - 15/12: pet tinh anh Máu/Công/Thủ +20%, hồi kỹ năng nhanh 25%, phẩm như thường (người dùng duyệt).
 
 ## VIỆC KẾ TIẾP (người dùng chốt 15/12, đọc trước)
-**THÚ CƯNG LÀM LẠI (15/12, người dùng chốt, CHỜ DUYỆT trong game):** giống 100% thú hoang (máy đòn `duoi` / `capNhatDon` / `ve`, khối "THÚ CƯNG" trong `thu.js`); cao thường 30 / tinh anh 40 / boss 50 (vùng thu theo cỡ); chạy +15%; vùng xanh, trúng mọi thú trong vùng, thú hoang né được; kỹ năng = `kn` hoang, phần hỗ trợ dùng lên chủ; hồi máu dùng ngay khi chủ tụt máu. `kn.cung` trong bảng loài KHÔNG còn dùng (ghi đè mục "0. SỬA THÚ CƯNG" bên dưới).
+**THÚ CƯNG LÀM LẠI (15/12, người dùng chốt, CHỜ DUYỆT trong game):** giống 100% thú hoang (máy đòn `duoi` / `capNhatDon` / `ve`, khối "THÚ CƯNG" trong `thu.js`); thân thường 40 / tinh anh 50 / boss 60, vùng đòn 60 / 70 / 90 (`CUNG_CAO` / `CUNG_VUNG`); chạy +15%; vùng xanh, trúng mọi thú trong vùng, thú hoang né được; kỹ năng = `kn` hoang, phần hỗ trợ dùng lên chủ; hồi máu dùng ngay khi chủ tụt máu. `kn.cung` trong bảng loài KHÔNG còn dùng (ghi đè mục "0. SỬA THÚ CƯNG" bên dưới).
 
 0. SỬA THÚ CƯNG (XONG 15/12, CHỜ DUYỆT trong game):
    - Thú đứng quá gần, người đứng yên thì thú đè lên người -> đứng xa ra (`capNhatCung` trong `thu.js`, điểm theo chủ `pl.x - face*45`).

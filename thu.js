@@ -700,7 +700,7 @@
 
   // Chỗ đứng hợp lệ cho thú: tâm + 2 điểm hai bên chân đều không bị chặn (bán kính theo cỡ thú)
   function trong(L, x, y) {
-    const g = G(), r = Math.max(6, L.cao * 0.18), bl = L.boss && g.blockedBoss ? g.blockedBoss : g.blocked;   // boss đi xuyên tế đàn (người chơi vẫn bị chặn)
+    const g = G(), r = Math.max(6, (L.than || L.cao) * 0.18), bl = L.boss && g.blockedBoss ? g.blockedBoss : g.blocked;   // boss đi xuyên tế đàn (người chơi vẫn bị chặn)
     return !bl(x, y) && !bl(x - r, y) && !bl(x + r, y);
   }
 
@@ -2027,10 +2027,10 @@
     const L = b.L, al = b.al * (0.85 + 0.15 * Math.sin(tNow * 3 + b.x0));
     let s = taSpr[L.mauTa];
     if (!s) { s = taSpr[L.mauTa] = document.createElement('canvas'); s.width = s.height = 128; const c2 = s.getContext('2d'), gr = c2.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, L.mauTa + 'ff'); gr.addColorStop(0.55, L.mauTa + '88'); gr.addColorStop(1, L.mauTa + '00'); c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128); }
-    const r = L.cao * 0.75, ga = ctx.globalAlpha;
+    const cao = L.than || L.cao, r = cao * 0.75, ga = ctx.globalAlpha;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = ga * al * 0.75; ctx.drawImage(s, b.x - r, b.y - r * 0.38, r * 2, r * 0.76);      // dưới chân
-    ctx.globalAlpha = ga * al * 0.28; ctx.drawImage(s, b.x - r * 0.9, b.y - L.cao * 1.05, r * 1.8, L.cao * 1.2);   // quanh thân
+    ctx.globalAlpha = ga * al * 0.28; ctx.drawImage(s, b.x - r * 0.9, b.y - cao * 1.05, r * 1.8, cao * 1.2);   // quanh thân
     ctx.restore();
     ctx.save(); ctx.globalAlpha = ga * al * 0.8; ctx.strokeStyle = L.mauTa; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, r * 0.66, r * 0.23, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
@@ -2163,13 +2163,14 @@
     if (b.ta) veHaoQuang(b, ctx);
     ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * b.al + ')';
     const hh = b.zH > 0 ? Math.min(1, b.zH / (L.cao * NHAY_CAO)) : 0;          // nhảy: bóng nhỏ + nhạt dần theo độ cao
-    const rx = L.cao * BONG_RONG * L.bong * (1 - 0.35 * hh);
+    const rx = (L.than || L.cao) * BONG_RONG * L.bong * (1 - 0.35 * hh);
     const cao = L.bay ? (L.bay + Math.sin(tNow * 5 + b.x0) * 4) * (1 - b.nguA) : 0;          // thú bay: thân cách mặt đất, bóng ở lại (ngủ thì đậu xuống)
     if (hh > 0) ctx.fillStyle = 'rgba(25,22,12,' + (BONG_ALPHA * b.al * (1 - 0.4 * hh)) + ')';
     ctx.beginPath(); ctx.ellipse(b.x, b.y - 1, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     if (!s || s.st !== 2) return;     // ảnh chưa nạp xong: tạm chỉ có bóng
     const f = khung(s, b); if (!f) return;
-    const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới
+    const k = L.cao / s.meta.hn;      // tỉ lệ atlas -> thế giới (đòn / hiệu ứng)
+    const kt = (L.than || L.cao) / s.meta.hn;   // tỉ lệ vẽ thân (thú cưng: thân nhỏ hơn vùng đòn)
     const K = (b.kind === 'kn' && b.cur) || L.kn || {}, vt = K.vfxThuong !== undefined ? K.vfxThuong : L.vfxThuong, vfxModeD = vt ? 'source-over' : 'lighter';
     const veDap = () => {              // VFX tung tóe ở ĐIỂM ĐÁP (không ở chân thú); độn thổ vẽ TRƯỚC thân để thân trồi lên đè trên vết nứt
       if (!(b.vfxDap && b.tl >= 0 && s.meta.rows.vfx)) return;
@@ -2183,11 +2184,11 @@
     if (b.al * b.mo < 1) ctx.globalAlpha = b.al * b.mo;                          // B0.6: chết mờ dần / hồi sinh hiện dần
     const nx = 1 + 0.04 * b.nguA, ny = 1 - b.nguA * (0.12 - 0.025 * Math.sin(tNow * 1.8 + b.x0));   // ngủ: cúi thấp + thở chậm
     ctx.scale((b.face < 0 ? -b.sx : b.sx) * phong * nx, b.sy * phong * ny);                   // ảnh gốc nhìn sang phải; sx,sy: nén/kéo theo pha (chân làm gốc)
-    ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);   // (ox, oy) = góc trên-trái so với điểm neo chân
+    ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * kt, f[5] * kt, f[2] * kt, f[3] * kt);   // (ox, oy) = góc trên-trái so với điểm neo chân
     if (b.fl > 0) {                   // B0.5 nháy trắng: vẽ chồng cộng sáng 2 lần (không dùng ctx.filter cho chắc chạy trên Safari điện thoại)
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = b.al * Math.min(1, b.fl / NHAY_TRANG_S + 0.2);
-      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
-      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * kt, f[5] * kt, f[2] * kt, f[3] * kt);
+      ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * kt, f[5] * kt, f[2] * kt, f[3] * kt);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = b.al;
     }
     const vfxCuoi = K.vfxCuoi, vfxMode = vt ? 'source-over' : 'lighter';
@@ -2196,7 +2197,7 @@
       if (v) { ctx.globalCompositeOperation = vfxMode; if (K.vfxA) ctx.globalAlpha = K.vfxA * b.al; const m = K.vfxK || 1, gy = (K.vfxGiua || 0) * k; ctx.translate(0, -gy); ctx.scale(m, m); ctx.translate(0, gy); ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k, v[5] * k, v[2] * k, v[3] * k); }
     }
     if (phong > 1 && s.meta.rows.vfx) {                           // Cừu đang buff: vòm lông sáng mờ quanh thân (khung 2 hàng VFX)
-      const v = s.meta.rows.vfx[2]; if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.45 + 0.1 * Math.sin(tNow * 5)) * b.al; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * k * 0.8, v[5] * k * 0.8, v[2] * k * 0.8, v[3] * k * 0.8); }
+      const v = s.meta.rows.vfx[2]; if (v) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.45 + 0.1 * Math.sin(tNow * 5)) * b.al; ctx.drawImage(s.img, v[0] * s.sc, v[1] * s.sc, v[2] * s.sc, v[3] * s.sc, v[4] * kt * 0.8, v[5] * kt * 0.8, v[2] * kt * 0.8, v[3] * kt * 0.8); }
     }
     ctx.restore();
     if (b.cmOn && b.cm) veGiotMau(b, ctx, L);                            // giọt máu chảy (Rìu)
@@ -2530,9 +2531,10 @@
 
   // ---- THÚ CƯNG (làm lại 15/12/2026, người dùng chốt "giống 100% thú hoang") ----
   // Con đang mang (PET.mang) là 1 đối tượng thú đầy đủ (spawn, không vào đàn / lưới) chạy đúng máy đòn của thú hoang: duoi -> batDau -> capNhatDon, vẽ bằng ve / veVung.
-  // Khác thú hoang: cỡ cố định (thường 30, tinh anh 40, boss 50; vùng đòn thu theo cỡ), chạy nhanh hơn 15%, vùng xanh lá, đòn trúng mọi thú trong vùng,
+  // Khác thú hoang: cỡ cố định (thân: thường 40, tinh anh 50, boss 60; vùng đòn tính theo 60 / 70 / 90), chạy nhanh hơn 15%, vùng xanh lá, đòn trúng mọi thú trong vùng,
   // kỹ năng hỗ trợ dùng lên chủ. KHÔNG có máu, không chết. Chỉ số theo LOÀI + cấp thú cưng + phẩm, KHÔNG theo Công người chơi.
-  const CUNG_CAO = { thuong: 30, ta: 40, boss: 50 };
+  const CUNG_CAO = { thuong: 40, ta: 50, boss: 60 };    // cỡ THÂN (L.than)
+  const CUNG_VUNG = { thuong: 60, ta: 70, boss: 90 };   // cỡ VÙNG ĐÒN + hiệu ứng (L.cao)
   const CUNG_NHANH = 1.15;         // tốc đuổi so với thú gốc
   const CUNG_LAC = 650;            // cách chủ quá mức này (qua cổng, cưỡi thú phóng xa) thì hiện lại cạnh chủ
   const CUNG_BO = 1100;            // mục tiêu cách chủ quá mức này thì thôi, quay về
@@ -2628,15 +2630,15 @@
     c.x = x; c.y = y; c.st = 'dung'; c.kind = 'danh'; c.z.on = false; c.zH = 0; c.sx = c.sy = 1; c.dong = c.pha = null; c.tl = -1; c.stk = 0; c.al = 0;
   }
   function cungTao(t, g) {
-    const goc = loaiCung(t), cao = goc.boss ? CUNG_CAO.boss : t.ta ? CUNG_CAO.ta : CUNG_CAO.thuong, tl = cao / goc.cao;
-    const L = Object.assign({}, goc, { cao, bay: goc.bay ? goc.bay * tl : goc.bay });
+    const goc = loaiCung(t), bac = goc.boss ? 'boss' : t.ta ? 'ta' : 'thuong', than = CUNG_CAO[bac], cao = CUNG_VUNG[bac], tl = cao / goc.cao;
+    const L = Object.assign({}, goc, { cao, than, bay: goc.bay ? goc.bay * than / goc.cao : goc.bay });
     const c = spawn(t.id, g.pl.x, g.pl.y, g.pl.face, null, null, L), cs = chiSoCung(t);
     c.laCung = c.xanh = c.gian = true; c.pt = t; c.tl0 = tl; c.lv = t.lv; c.cong = cs.cong; c.thu = cs.thu; c.toc = cs.toc; c.hp = c.hpMax = cs.mau;
     c.ta = t.ta ? { h: 0 } : null; c.trungRoi = new Set(); c.daBuff = false; c.hoiTa = TA_HOI_S;
     return c;
   }
   function veTenCung(c, ctx, L) {
-    const bayCao = L.bay || 0, ten = 'Cấp ' + c.pt.lv + ' ' + c.pt.ten, ty = c.y - c.zH - L.cao - bayCao - 3;
+    const bayCao = L.bay || 0, ten = 'Cấp ' + c.pt.lv + ' ' + c.pt.ten, ty = c.y - c.zH - L.than - bayCao - 3;
     ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = c.pt.ta ? '#ffd54a' : '#b8f09a';
     ctx.strokeText(ten, c.x, ty); ctx.fillText(ten, c.x, ty); ctx.restore();
   }
@@ -2693,7 +2695,7 @@
     if (c.kind === 'kn' && (c.st === 'ra' || c.st === 'ket')) { if (!c.daBuff && h && !(c.cur && c.cur.laXa)) { c.daBuff = true; buffChu(h, p); } }
     else if (c.st !== 'bao') c.daBuff = false;
     const nc = L.nChay || KHUNG_CHAY;
-    c.fr = m > 0 ? (c.fr + m / (L.cao * (L.buoc || BUOC))) % nc : 0;
+    c.fr = m > 0 ? (c.fr + m / (L.than * (L.buoc || BUOC))) % nc : 0;
   }
 
   window.THU = {
