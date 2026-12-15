@@ -86,7 +86,8 @@
       muc('Đánh thường', (L.danhPhu || '').replace(/\s*\([^)]*chưa làm[^)]*\)/, ''));   // bỏ ghi chú nội bộ
       if (cung) muc('Kỹ năng: ' + kn.ten, cung.moTa.replace(/^CƯNG: /, ''));
       else muc('Kỹ năng', 'Thú boss chưa có kỹ năng thú cưng.');
-      y += 14; doan('Máu / Công / Thủ: chưa có (làm ở bước thú đi theo đánh).', 24, '#8d7d65');
+      const cs = THU.chiSoCung(chon), so = n => n.toLocaleString('vi-VN');
+      y += 14; doan('Máu ' + so(cs.mau) + '  ·  Công ' + so(cs.cong) + '  ·  Thủ ' + so(cs.thu), 30, '#9fe07a');
     };
     const a = P(DS);
     if (xemTT && chon) thongTin(); else {

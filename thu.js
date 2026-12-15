@@ -685,7 +685,7 @@
       xep.forEach(a => napTruoc(a[2]));
       for (const id in sheets) {     // vùng không còn cần (không phải vùng đang đứng / vùng kề sát ranh): đóng ảnh (nạp lười lại khi cần)
         const L = LOAI[id], k = L ? VUNG_THU_TU.indexOf(L.vung) : -1, sh = sheets[id];
-        if (k >= 0 && !can.has(k) && sh.st === 2) { delete sheets[id]; setTimeout(() => { if (sh.img && sh.img.close) sh.img.close(); }, 3000); }
+        if (k >= 0 && !can.has(k) && sh.st === 2 && !(cung && cung.id === id)) { delete sheets[id]; setTimeout(() => { if (sh.img && sh.img.close) sh.img.close(); }, 3000); }
       }
     }
   }
@@ -958,6 +958,7 @@
     bay(b.x, dau, chuSo, mauSo);
     const moving = b.st === 'bao' || b.st === 'ra';                     // đang báo hiệu / ra đòn: không đẩy lùi (giữ đúng vùng đỏ đã khóa + đường lao/nhảy)
     if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
+    cungMuc = b;                                                         // thú cưng đánh theo con chủ vừa đánh trúng
     biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
   }
 
@@ -2114,6 +2115,7 @@
       }
     }
     tachNhau(g);
+    capNhatCung(dt, g);
     for (let i = 0; i < thuc.length; i++) luoiDat(thuc[i]);       // dời ô lưới cho thú vừa đi qua ranh ô
   }
 
@@ -2486,6 +2488,7 @@
       if (b.bbN > 0) list.push(b.bbv);
       if (b.vetT > 0) for (const o of b.vet) list.push(o);
     }
+    if (cung && cung.x > left - m && cung.x < right + m && cung.y > top - m && cung.y < bottom + m) { cung.dv.z = cung.y; list.push(cung.dv); }
     let coDat = false;
     for (let i = 0; i < FXS.length; i++) {
       const o = FXS[i]; if (!o.on || o.t < 0 || o.x < left - 400 || o.x > right + 400 || o.y < top - 400 || o.y > bottom + 400) continue;
@@ -2500,7 +2503,106 @@
     for (const o of so) if (o.t >= 0) { list.push(SO_DYN); break; }   // số bay: vẽ trên cùng
   }
 
+  // ---- THÚ CƯNG ĐI THEO + ĐÁNH (bước 2, 15/12/2026, THIET_KE_THU_CUNG.md) ----
+  // Con đang mang (PET.mang) vẽ nhỏ 50%, đi sau lưng chủ. Chủ đánh trúng con nào thì thú cưng đánh con đó tới khi nó chết hoặc bỏ cuộc về nhà (chủ bỏ chạy vẫn đánh).
+  // KHÔNG có máu, không chết, thú hoang không đánh nó. Chỉ số theo LOÀI + cấp thú cưng + phẩm, KHÔNG theo Công người chơi. Chưa có kỹ năng (bước 3).
+  const CUNG_CO = 0.5;             // cỡ so với thú hoang
+  const CUNG_NHIP = 1.6;           // giây một đòn (chia cho tốc của loài)
+  const CUNG_DON_S = 0.45;         // thời gian diễn một đòn
+  const CUNG_TAM_XA = 140;         // thú tầm xa đứng cách mục tiêu bấy nhiêu px mà bắn
+  const CUNG_LAC = 650;            // cách chủ quá mức này (qua cổng, cưỡi thú phóng xa) thì hiện lại cạnh chủ
+  const CUNG_BO = 1100;            // mục tiêu cách chủ quá mức này thì thôi, quay về
+  const PHAM_CUNG = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'EX'];   // F = 80% chỉ số gốc, mỗi bậc +10%, EX = 170%
+  let cung = null, cungMuc = null;
+  function chiSoCung(t) {
+    const L = LOAI[t.id], he = CS_KIEU[CS_RIENG[t.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
+    const k = L.boss ? CS_BOSS : CS_KIEU.canBang, p = 0.8 + 0.1 * Math.max(0, PHAM_CUNG.indexOf(t.pham));
+    return { mau: Math.round(1000 * Math.pow(1.08, t.lv - 1) * he.mau * (L.boss ? k.cong : 1) * p), cong: Math.round(100 * Math.pow(1.07, t.lv - 1) * he.cong * k.cong * p),
+      thu: Math.round(40 * Math.pow(1.07, t.lv - 1) * he.thu * k.thu * p), toc: he.toc || 1 };
+  }
+  function cungVe0(c, g) {             // hiện lại ngay sau lưng chủ
+    let x = g.pl.x - g.pl.face * 45, y = g.pl.y + 6;
+    if (!trong(c.L, x, y)) { x = g.pl.x; y = g.pl.y; }
+    c.x = x; c.y = y; c.don = -1; c.ket = 0; c.al = 0;
+  }
+  function cungDanh(c, b, g) {         // đòn trúng: trừ máu con đang đánh
+    if (!songDuoc(b) || b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) return;
+    const cs = chiSoCung(c.t), dm = Math.max(1, Math.round(cs.cong * cs.cong / (cs.cong + b.thu) * heChenhCapDanh(b.lv - c.t.lv) * rnd(0.9, 1.1)));
+    b.hp = Math.max(0, b.hp - dm); bay(b.x + 10, b.y - b.L.cao - 6, '-' + gon(dm), '#9fe07a');
+    if (b.hp <= 0) { chet(b, g); return; }
+    b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
+  }
+  function capNhatCung(dt, g) {
+    const t = window.PET && window.PET.mang, p = g.pl;
+    if (!t || !LOAI[t.id]) { cung = null; cungMuc = null; return; }
+    if (!cung || cung.t !== t) {
+      const L = Object.assign({}, LOAI[t.id], { cao: LOAI[t.id].cao * CUNG_CO, boss: false });
+      cung = { t, id: t.id, L, x: 0, y: 0, face: p.face, fr: 0, cd: 0.6, don: -1, ket: 0, al: 0, di: false, chamT: 0, dv: { z: 0, f: null } };
+      const c = cung; c.dv.f = () => veCung(c); cungMuc = null; cungVe0(c, g);
+    }
+    const c = cung;
+    if (c.al < 1) c.al = Math.min(1, c.al + dt / HIEN_S);
+    c.cd -= dt;
+    if (Math.hypot(c.x - p.x, c.y - p.y) > CUNG_LAC) cungVe0(c, g);
+    let b = cungMuc;
+    if (b && (!songDuoc(b) || b.boCuoc || p.act === 'death' || Math.hypot(b.x - p.x, b.y - p.y) > CUNG_BO)) b = cungMuc = null;
+    if (c.don >= 0) {                                        // đang diễn đòn: đứng tại chỗ; trúng ở giữa đòn
+      const truoc = c.don; c.don += dt;
+      if (truoc < CUNG_DON_S * 0.55 && c.don >= CUNG_DON_S * 0.55 && c.muc) cungDanh(c, c.muc, g);
+      if (c.don >= CUNG_DON_S) { c.don = -1; c.muc = null; }
+      return;
+    }
+    let tx, ty, gan;
+    const xaThu = /xa$/i.test(c.L.loai);
+    if (b) {
+      const tam = xaThu ? CUNG_TAM_XA : b.L.cao * 0.3 + c.L.cao * 0.35 + 8, ben = c.x < b.x ? -1 : 1;
+      tx = b.x + ben * tam; ty = b.y + 4;
+      const d = Math.hypot(c.x - b.x, (c.y - b.y) * 1.3);
+      gan = xaThu ? d <= tam + 40 : Math.hypot(c.x - tx, c.y - ty) < 14 || d <= tam;
+      if (gan) {
+        c.di = false; c.face = b.x > c.x ? 1 : -1;
+        if (c.cd <= 0) { c.cd = CUNG_NHIP / chiSoCung(t).toc; c.don = 0; c.muc = b; }
+      }
+    } else {
+      tx = p.x - p.face * 45; ty = p.y + 6;
+      const d = Math.hypot(c.x - tx, c.y - ty);
+      if (d > 34) c.di = true; else if (d < 8) c.di = false;
+      gan = !c.di;
+    }
+    let m = 0;
+    if (!gan) {
+      m = di(c, tx, ty, g.speed * (b || Math.hypot(c.x - p.x, c.y - p.y) > 120 ? 1.35 : 1.05), dt);
+      if (m <= 0) { c.ket += dt; if (c.ket > 0.8) cungVe0(c, g); } else c.ket = 0;   // kẹt vật cản: hiện lại cạnh chủ
+    }
+    const nc = c.L.nChay || KHUNG_CHAY;
+    c.fr = m > 0 ? (c.fr + m / (c.L.cao * (c.L.buoc || BUOC))) % nc : 0;
+  }
+  function veCung(c) {
+    const g = G(), ctx = g.ctx, L = c.L, s = (sheets[c.id] && sheets[c.id].st !== 0) ? sheets[c.id] : nap(c.id);
+    const bayCao = L.bay ? L.bay * CUNG_CO + Math.sin(tNow * 5) * 2 : 0, rx = L.cao * BONG_RONG * L.bong;
+    ctx.fillStyle = 'rgba(25,22,12,' + BONG_ALPHA * c.al + ')'; ctx.beginPath(); ctx.ellipse(c.x, c.y - 1, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    if (!s || s.st !== 2) return;
+    const rows = s.meta.rows, k = L.cao / s.meta.hn, xaThu = /xa$/i.test(L.loai), q = c.don >= 0 ? c.don / CUNG_DON_S : -1;
+    let f = null;
+    if (q >= 0 && rows.danh) f = rows.danh[Math.min(rows.danh.length - 1, Math.floor(q * rows.danh.length))];
+    else if (L.bay) f = rows.chay[Math.floor(tNow * 10) % rows.chay.length];
+    else if (c.fr > 0) f = rows.chay[Math.floor(c.fr) % rows.chay.length];
+    f = f || (rows.danh && rows.danh[0]) || rows.chay[0];
+    ctx.save(); ctx.globalAlpha = c.al;
+    ctx.translate(c.x + (q >= 0 && !xaThu ? Math.sin(q * Math.PI) * 10 * c.face : 0), c.y - bayCao);   // đánh gần: chồm tới
+    ctx.scale(c.face < 0 ? -1 : 1, 1);
+    ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k);
+    ctx.restore();
+    if (xaThu && c.muc && q >= 0.15 && q < 0.55) {            // đạn của thú tầm xa
+      const u = (q - 0.15) / 0.4, b = c.muc, y0 = c.y - L.cao * 0.55 - bayCao, x = c.x + (b.x - c.x) * u, y = y0 + (b.y - b.L.cao * 0.45 - y0) * u;
+      ctx.save(); ctx.fillStyle = '#c8ffb0'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = '#b8f09a';
+    const ten = 'Cấp ' + c.t.lv + ' ' + c.t.ten, ty = c.y - L.cao - bayCao - 3; ctx.strokeText(ten, c.x, ty); ctx.fillText(ten, c.x, ty); ctx.restore();
+  }
+
   window.THU = {
+    chiSoCung, get cung() { return cung; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
