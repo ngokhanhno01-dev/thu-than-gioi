@@ -3,10 +3,18 @@
 // Không cần bấm nhặt: nảy ra đất, sau CHO giây chủ đứng trong TAM thì tự bay vào người.
 (function () {
   const LOAI = { voso: { ten: 'Vỏ Sò', anh: 'assets/ui/tien-vo-so.png' }, amber: { ten: 'Amber', anh: 'assets/ui/tien-amber.png' } };
-  const SL = {                                              // số lượng mỗi con [ít nhất, nhiều nhất] (số TẠM, chỉnh ở đây)
-    thuong:  { voso: [1, 3] },
-    tinhanh: { voso: [10, 15], amber: [1, 2] },
-    boss:    { voso: [50, 80], amber: [5, 10] } };
+  // SỐ LƯỢNG (15/12/2026, chia theo cấp + vùng; chỉnh ở đây). Vỏ Sò theo CẤP thú: thường ~ 2 + 0,2 x cấp (lệch ±30%), tinh anh x8, boss x25.
+  // Amber hiếm: thú thường không rớt; tinh anh CÓ TỈ LỆ rớt 1 viên theo vùng; boss chắc chắn rớt, vùng cao nhiều hơn.
+  const HE_SO = { thuong: 1, tinhanh: 8, boss: 25 };
+  const AMBER_TA = { 'dong-co': 0.10, 'rung-ram': 0.15, 'dam-lay': 0.20, 'sa-mac': 0.25, 'nui-tuyet': 0.30, 'nui-lua': 0.35 };
+  const AMBER_BOSS = { 'rung-ram': 1, 'dam-lay': 2, 'sa-mac': 3, 'nui-tuyet': 4, 'nui-lua': 5 };
+  function thuong(b) {                                      // { voso, amber? } của 1 con vừa chết
+    const L = b.L, boss = !!L.boss, ta = !boss && !!b.ta;
+    const ra = { voso: Math.max(1, Math.round((2 + 0.2 * b.lv) * (0.7 + Math.random() * 0.6) * HE_SO[boss ? 'boss' : ta ? 'tinhanh' : 'thuong'])) };
+    if (boss) ra.amber = AMBER_BOSS[L.vung] || 1;
+    else if (ta && Math.random() < (AMBER_TA[L.vung] || 0)) ra.amber = 1;
+    return ra;
+  }
   const CHO = 0.8, TAM = 3 * 64, SONG = 120, TOI_DA = 60;   // giây chờ trước khi bay; tầm hút (3 ô); giây nằm đất; số đống tối đa
   const vi = { voso: 0, amber: 0 }, ds = [];
   for (const k in LOAI) LOAI[k].im = BALO.themAnh(LOAI[k].ten, LOAI[k].anh);   // khung thông báo (thongbao.js) lấy hình theo tên
@@ -17,12 +25,11 @@
   function them(k, n) { vi[k] += n; nhay[k] = 0.25; }
   function tru(k, n) { if (vi[k] < n) return false; vi[k] -= n; return true; }   // cho chỗ tiêu tiền sau này
   function roi(b) {
-    const L = b.L; if (!L) return;
-    const bang = SL[L.boss ? 'boss' : b.ta ? 'tinhanh' : 'thuong'];
-    for (const k in bang) {
-      const [a, z] = bang[k];
+    if (!b.L) return;
+    const ra = thuong(b);
+    for (const k in ra) {
       if (ds.length >= TOI_DA) { const c = ds.shift(); them(c.k, c.n); }   // quá nhiều đống: đống cũ nhất vào ví luôn, không mất
-      ds.push({ x: b.x + (k === 'amber' ? 22 : -22), y: b.y + 8, k, n: a + Math.floor(Math.random() * (z - a + 1)), t: 0 });
+      ds.push({ x: b.x + (k === 'amber' ? 22 : -22), y: b.y + 8, k, n: ra[k], t: 0 });
     }
   }
   function capNhat(dt) {
