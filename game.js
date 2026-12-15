@@ -686,6 +686,7 @@
     daSo: [667, 710, 252, 282], raoCo: [935, 770, 295, 177], biaTam: [1238, 718, 283, 269]
   };
   const R16 = { nom: [191, 14, 928, 1166] };      // map/quang-truong/hinh-nom.png: 1 hình nộm rơm (bia test sát thương)
+  const R17 = { da: [19, 94, 312, 322], dong: [366, 90, 318, 326], bac: [721, 100, 314, 313], vang: [1067, 94, 318, 322], kimCuong: [19, 536, 313, 323], lucBao: [369, 539, 315, 321], hacDiem: [717, 521, 317, 341], dungNham: [1067, 537, 316, 325] };   // map/mo-quang/quang.png (15/12/2026): 8 mỏ quặng đào bằng Cuốc (nhat.js bảng MO); tấm số 17
   const R13 = { tedan: [10, 10, 1514, 990] };      // map/nui-lua/tedan.png: TẾ ĐÀN NÚI LỬA = sàn tròn lát đá có vòng ma pháp (thái cực) phát sáng, 3 bia đá khổng lồ có sừng + xích phía sau, 2 chậu lửa, 2 bia + sọ thú phía trước, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R11 = { tedan: [7, 13, 1522, 990] };      // map/nui-tuyet/tedan.png: TẾ ĐÀN NÚI TUYẾT = nền tròn lát đá có bông tuyết phát sáng, 9 bia đá khắc ký tự, khối pha lê băng khổng lồ phía sau, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R12 = { // map/nui-lua/vat-gon.png (núi lửa, 34 vật, đóng gói lại từ vat.png cho khung cắt không dính vật bên cạnh, 07/12/2026)
@@ -724,6 +725,7 @@
   for (const k in R14) SHEET.set(R14[k], 14);
   for (const k in R15) SHEET.set(R15[k], 15);
   SHEET.set(R16.nom, 16);
+  for (const k in R17) SHEET.set(R17[k], 17);
 
   // Chân vật (va chạm): [bề ngang so với ảnh, độ sâu so với chiều cao ảnh, hình 'e' elip | 'r' chữ nhật | 'a' vòm 2 chân]
   // Nhân vật chỉ bị chặn ở phần CHÂN vật (đi sau vật thì vật che, đi trước vật thì vật không che).
@@ -778,6 +780,7 @@
   fp(R15.giaVuKhi, 0.80, 0.22, 'r'); fp(R15.giaGiap, 0.80, 0.22, 'r'); fp(R15.giaKhien, 0.80, 0.22, 'r'); fp(R15.bia3, 0.80, 0.22, 'r'); fp(R15.giaCung, 0.70, 0.22, 'r');
   fp(R15.quayThuoc, 0.75, 0.25, 'r'); fp(R15.bangTin, 0.80, 0.22, 'r'); fp(R15.chauLua, 0.50, 0.20); fp(R15.daSo, 0.70, 0.40); fp(R15.coSung, 0.30, 0.10);
   fp(R15.raoCo, 0.95, 0.28, 'r'); fp(R15.biaTam, 0.70, 0.25, 'r'); fp(R16.nom, 0.50, 0.12);
+  for (const k in R17) fp(R17[k], 0.74, 0.34);   // mỏ quặng chặn phần đáy (nhat.js bật / tắt chân chặn khi đào / mọc lại)
   function solid(r, x, y, sc, [wf, df, k]) {
     const w = r[2] * sc, d = r[3] * sc * df;
     if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
@@ -944,6 +947,25 @@
   }
   const BREATH_AMP = 0.03, BREATH_T = 3.4;        // nhịp thở: phần từ bụng lên nở/co ~3%, chu kỳ 3,4 giây
 
+  // ===== MỎ QUẶNG (15/12/2026): rải cuối từng hàm vùng (đã có sẵn gFree / gAdd / samp / ok / P của vùng đó) nên không đè vật khác, không ra ngoài vùng, không trên đường / bãi tế đàn / nước.
+  // ds = [[khung, số lượng], ...]; ok(tx, ty) do từng vùng truyền. Đào: nhat.js (bảng MO), icon quặng: balo.js.
+  const MO_SC = 0.30, MO_RAD = 62;
+  function moRai(R, i0, gFree, gAdd, samp, ok, P, ds) {
+    let i = i0;
+    for (const [r, n] of ds) {
+      let dem = 0;
+      for (let k = 0; k < 2600 && dem < n; k++, i++) {
+        const [tx, ty] = samp(i);
+        if (!ok(tx, ty)) continue;
+        const [x, y] = P(tx, ty), sc = MO_SC * (0.92 + R(i * 5 + 4) * 0.16);
+        if (!gFree(x, y, MO_RAD)) continue;
+        D.push([17, r, x, y, sc, undefined, R(i * 5 + 3) < 0.5]);
+        gAdd(x, y, MO_RAD);
+        const f = FP.get(r); if (f) solid(r, x, y, sc, f);
+        dem++;
+      }
+    }
+  }
   // Rải vật nhỏ theo CỤM (cố định theo hạt giống): mỗi khu một bộ vật riêng, mỗi cụm 2-5 vật khác loại, lật ngang ngẫu nhiên.
   // Không rải đều khắp nơi nữa nên đỡ cảm giác "trùng lặp".
   (function scatter() {
@@ -1097,6 +1119,7 @@
         drop(R3.bienChi, bx + 78, by + 70, 0.5, fl, 18); drop(R3.co2, bx - 70, by + 60, 0.6, false, 12, true);
       }
     }
+    moRai(R, i, gFree, gAdd, k => [(R(k * 7 + 5) * 2 - 1) * 90, (R(k * 7 + 6) * 2 - 1) * 90], (tx, ty) => ok(tx, ty, HALF + 8, 5), P, [[R17.da, Math.max(1, Math.round(60 * DEU[0]))]]);   // mỏ đá
   })();
 
   // ===== Rừng rậm (r 89 -> 124 ô) + 4 tế đàn (06/12/2026) =====
@@ -1201,6 +1224,7 @@
       if (!gFree(x, y, 46)) continue;
       gAdd(x, y, 46); EYEB.push([x, y, R(i * 5 + 3)]); nEye++;
     }
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okJ(tx, ty, 5, 3), P, [[R17.dong, S(40)]]);   // mỏ đồng
   })();
 
   // ----- Đầm lầy: rải vật + 4 tế đàn + bến gỗ + vũng độc (06/12/2026, đẩy trước test sau) -----
@@ -1344,6 +1368,7 @@
       const [r, sc, rad] = wp(LOTUS, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, true)) { nLotus++; FLATZ.set(r, 1.2); }
     }
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okS(tx, ty, 5, 3), P, [[R17.bac, S(14)]]);   // mỏ bạc
   })();
 
   // ===== SA MẠC (vùng 5, r 159 -> 194): vật rải (bước 2, 07/12/2026) =====
@@ -1479,6 +1504,7 @@
       const [r, sc, rad, , ns] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.9 + R(i * 5 + 4) * 0.2), R(i * 5 + 4) < 0.5, rad, ns)) nAcc++;
     }
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okD(tx, ty, 5, 3), P, [[R17.vang, S(7)]]);   // mỏ vàng
   })();
 
   // ===== NÚI TUYẾT (vùng 6, r 194 -> 229): vật rải (bước 2, 07/12/2026) =====
@@ -1596,6 +1622,7 @@
       const [r, sc, rad] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.92 + R(i * 5 + 4) * 0.16), R(i * 5 + 4) < 0.5, rad)) nAcc++;
     }
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okN(tx, ty, 5, 3), P, [[R17.kimCuong, S(5)], [R17.lucBao, S(5)]]);   // mỏ kim cương + lục bảo
   })();
 
   // ===== NÚI LỬA (vùng 7, r 229 -> 264): vật rải (bước 2, 07/12/2026) =====
@@ -1707,6 +1734,7 @@
       const [r, sc, rad] = wp(ACC, R(i * 5 + 3)), [x, y] = P(tx, ty);
       if (drop(r, x, y, sc * (0.92 + R(i * 5 + 4) * 0.16), R(i * 5 + 4) < 0.5, rad)) nAcc++;
     }
+    moRai(R, i, gFree, gAdd, samp, (tx, ty) => okL(tx, ty, 5, 3), P, [[R17.hacDiem, S(2)], [R17.dungNham, S(2)]]);   // mỏ hắc diệm + dung nham
   })();
 
   // ===== Tường bao liền khối =====
@@ -5809,8 +5837,8 @@
                loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
-               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, ...gateImgs]) => {
+               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), loadImg('map/mo-quang/quang.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig();
@@ -5827,7 +5855,7 @@
       const tim = (ds, kieu = 1) => ds.map(r => [r, kieu]);
       const sheets = [null, keyOut(v1, MUTE.vat, false), keyOut(v2, MUTE.vat, false), keyOut(dvat, MUTE.vat, false, tim([R3.hoaTim, R3.hoaHong, R3.huong, R3.huongNho, R3.quaXanh, R3.goc, R3.boTim]))];
       for (let i = 4; i <= 13; i++) sheets[i] = choAnh();                       // 4..13 = vật + tế đàn 5 vùng ngoài
-      sheets.push(keyOut(npcVatImg, MUTE.vat, false, tim(Object.values(R14))), keyOut(luyenImg, MUTE.vat, false, tim(Object.values(R15))), keyOut(nomImg, MUTE.vat, false));
+      sheets.push(keyOut(npcVatImg, MUTE.vat, false, tim(Object.values(R14))), keyOut(luyenImg, MUTE.vat, false, tim(Object.values(R15))), keyOut(nomImg, MUTE.vat, false), keyOut(moImg, MUTE.vat, false));   // sheets[17] = mỏ quặng
       window.GAME.anh = { vat: { 'sa-mac': [sheets[8], R8], 'dam-lay': [sheets[6], R6], 'nui-tuyet': [sheets[10], R10], 'nui-lua': [sheets[12], R12] }, vfx: { 'sa-mac': [dsSheet, DS], 'dam-lay': [svSheet, SV], 'nui-tuyet': [snSheet, SN], 'nui-lua': [lvSheet, LV] } };   // thu.js mượn vật map + VFX map làm hiệu ứng đòn
       const PAD = 1;
       // điểm nhấn trung tâm: cắt thành các DẢI NGANG, mỗi dải tự xếp theo y của nó => nhân vật trong bãi cát đứng
@@ -5930,7 +5958,7 @@
         dangTaiVung = can.some(k => VUNG_XA[k].st !== 2 && d > [89, 159, 229, 299, 369][k] - 8);
         if (!VUNG_XA.some(z => z.st === 1)) { const k = can.find(k => !VUNG_XA[k].st); if (k !== undefined) napVung(k); }
       };
-      NHAT.dung(objs, { R3, R4, R6, R8, R10, R12 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
+      NHAT.dung(objs, { R3, R4, R6, R8, R10, R12, R17 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12], R17: sheets[17] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
       requestAnimationFrame(loop);                              // chạy sẵn phía sau màn hình chờ

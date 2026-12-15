@@ -19,6 +19,11 @@
 - **Sửa 15/12/2026 (chờ duyệt):** (1) Điểm cầm công cụ đo lại từ ảnh: tâm CÁN từng bậc (`CC_SO` trong nhanvat.js; cán Rìu / Liềm lệch phải ~74% ảnh, trước đặt nhầm ở giữa lưỡi), cao cầm như Rìu / Búa vũ khí, độ dài vật ~ Rìu / Búa. (2) Nhặt / chặt = vung công cụ LIÊN TỤC bằng hoạt ảnh đánh (`pl.cv` / `pl.cvAct`, `CV_T` 0,55 s / nhát trong game.js, `GAME.lamViec`): đánh GIẢ, không sát thương, không vệt chém, không kỹ năng; đứng yên; đẩy cần / bấm Đánh / Lăn / trúng đòn thì ngắt (bấm Đánh ngắt rồi đánh thật).
 - Cách vẽ: `rig.cc` (nhanvat.js, `setCongCu`, `vkVe()`) chỉ đổi HÌNH vẽ, `rig.vk` giữ nguyên nên đòn đánh vẫn theo vũ khí. Số liệu khung + điểm cầm ở `CC_ANH` đầu mục VŨ KHÍ CẦM TAY (nhanvat.js): điểm cầm / độ dài là ước lượng, CHỜ duyệt trong game rồi chỉnh.
 - **Vết nứt khi chặt cây (15/12/2026, chờ duyệt trong game; mới test vẽ bằng node-canvas, chưa test trình duyệt):** `nhat.js` giữ `nhat.nut` (0..1 = tiến độ chặt), hàm `NHAT.veNut(c, nh, seed, w, h)` vẽ 6 vết nứt dọc thân gần gốc, mỗi vết bắt đầu ở một mốc rồi dài ra; > 75% nứt to + mọc nhánh. `game.js` `veCayNut` vẽ cây lên canvas phụ rồi vẽ nứt bằng `source-atop` (chỉ dính vào điểm ảnh cây). Hình cố định theo vị trí cây. Ngắt / xong thì `nut = 0`. Chỉnh độ dày / số vết / vùng thân ở `veNut` (`tw`, `top`, `N`, `lineWidth`).
+- **Mỏ quặng + đào bằng Cuốc (15/12/2026, chờ duyệt trong game; đã test Playwright: 100 mỏ lên map, đào nhận quặng vào balo, 0 lỗi):**
+  - Ảnh mỏ: `assets/map/mo-quang/quang.png` (+ `.webp`), tấm số 17 trong `game.js` (`R17`: da, dong, bac, vang, kimCuong, lucBao, hacDiem, dungNham). Icon quặng trong balo: `assets/vat-pham/<da|quang-dong|quang-bac|quang-vang|kim-cuong|luc-bao|da-hac-diem|quang-dung-nham>.png` (cắt bằng `tools/cat_icon_vat_pham.py`), khai ở `ICON` của `balo.js`.
+  - Rải mỏ: hàm `moRai` (`game.js`, trước `scatter`), gọi ở CUỐI từng hàm vùng nên dùng đúng `ok` / `gFree` của vùng (không đè đường, tế đàn, nước, vật khác). Vùng: Đồng Cỏ = đá (12), Rừng Rậm = đồng (11), Đầm Lầy = bạc (12), Sa Mạc = vàng (13), Núi Tuyết = kim cương + lục bảo (13 + 13), Núi Lửa = hắc diệm + dung nham (12 + 14). Cỡ vẽ `MO_SC` 0,30; chặn đáy `fp(R17..., 0.74, 0.34)`.
+  - Đào (`nhat.js`, bảng `MO`): phải MẶC Cuốc; Cuốc bậc N đào được mỏ bậc N+1, tức mỏ bậc `bac` cần Cuốc >= `bac - 1` (đá 1, đồng 3, bạc 4, vàng 5, kim cương 6, lục bảo 7, hắc diệm 8, dung nham 9); thiếu thì báo "Cần Cuốc bậc N trở lên". Nút "Đào" (phím F), cầm Cuốc (`GAME.congCu('cup')`), vung liên tục 5 s (`GIAY_MO`), nứt dần như cây (`veNut` có nhánh `k.mo`: nứt khắp thân đá, 9 vết), xong thì mỏ biến mất, đi xuyên được, ra 3 quặng (`SL_MO`) vào balo, mọc lại sau 240 s (`MOC_MO`). Số 3 quặng / 240 s là số TẠM.
+  - Tên vật phẩm: Đá, Quặng đồng, Quặng bạc, Quặng vàng, Kim cương, Lục bảo, Đá hắc diệm, Quặng dung nham (đúng bảng bậc ở mục 2). Chưa có nung thỏi, chưa có chỉ số.
 - CHƯA có chỉ số, CHƯA có tác dụng: chặt cây / đào đá / cắt cỏ làm ở bước sau. Đọc công cụ đang cầm: `TRANGBI.daMac().riu` (hoặc `cup`, `liem`) -> `.bac`. Công cụ không cộng vào `TRANGBI.tong()`.
 
 ## 1. Cách lấy nguyên liệu
@@ -132,7 +137,7 @@ Row 2: boss core orbs, same size and round shape, each with its own setting: (5)
 Tấm 5 (quả / nấm / hoa, nền xanh lá) ĐÃ CÓ trong `assets/vat-pham/`: qua-do, qua-tim, le-gai, qua-tuyet, nam-rung, nam-doc, hoa-oai-huong, hoa-sen. Cắt tấm mới bằng `tools/cat_icon_vat_pham.py`. Gộp: cành khô / cành băng -> go; đá cuội / đá dung nham vụn -> da; các loại lá -> la.
 
 ## 6. Còn thiếu ảnh ngoài icon
-- Mỏ quặng / đá quý đặt trên map (đồng, sắt, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham): chưa có.
+- Mỏ quặng / đá quý đặt trên map: ĐÃ CÓ 15/12/2026 (đá, đồng, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham; xem mục 0b). Chưa có mỏ sắt.
 - Cây / đá / bụi: dùng vật sẵn trên map.
 
 ## 7. Thứ tự làm đề xuất (mỗi bước duyệt rồi mới sang bước sau)

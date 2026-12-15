@@ -28,7 +28,12 @@
     R10b: { v: 'R10', ten: ['cayTrui1', 'cayTrui2'] },       // cây trụi: chỉ ra Gỗ
     R12: { ten: ['cayKho1', 'cayKho2', 'cayKho3', 'cayKho4'] },
   };
-  const CONG = { liem: { nhan: 'Nhặt', thieu: 'Cần mặc Liềm để nhặt' }, riu: { nhan: 'Chặt', thieu: 'Cần mặc Rìu để chặt cây' } };   // công cụ cần mặc cho từng việc
+  // MỎ QUẶNG (15/12/2026): đào bằng CUỐC. Ảnh assets/map/mo-quang/quang.png = tấm 17 trong game.js (R17). bac = bậc nguyên liệu (CHE-TAO.md mục 2); Cuốc bậc N đào được mỏ tới bậc N+1 => cần Cuốc bậc (bac - 1).
+  const GIAY_MO = 5, MOC_MO = 240, SL_MO = 3;   // giây đào, giây mọc lại, số quặng mỗi mỏ (số TẠM, chờ người dùng chốt)
+  const MO = { R17: {
+    da: { nhan: 'Mỏ đá', bac: 2, ra: 'Đá' }, dong: { nhan: 'Mỏ đồng', bac: 4, ra: 'Quặng đồng' }, bac: { nhan: 'Mỏ bạc', bac: 5, ra: 'Quặng bạc' }, vang: { nhan: 'Mỏ vàng', bac: 6, ra: 'Quặng vàng' },
+    kimCuong: { nhan: 'Mỏ kim cương', bac: 7, ra: 'Kim cương' }, lucBao: { nhan: 'Mỏ lục bảo', bac: 8, ra: 'Lục bảo' }, hacDiem: { nhan: 'Mỏ hắc diệm', bac: 9, ra: 'Đá hắc diệm' }, dungNham: { nhan: 'Mỏ dung nham', bac: 10, ra: 'Quặng dung nham' } } };
+  const CONG = { liem: { nhan: 'Nhặt', thieu: 'Cần mặc Liềm để nhặt' }, riu: { nhan: 'Chặt', thieu: 'Cần mặc Rìu để chặt cây' }, cup: { nhan: 'Đào', thieu: 'Cần mặc Cuốc để đào' } };   // công cụ cần mặc cho từng việc
   const coCong = c => !!(window.TRANGBI && TRANGBI.daMac()[c]);
   const G = () => window.GAME;
   const luoi = new Map(), an = [];   // an: vật đã nhặt, đang chờ mọc lại
@@ -51,6 +56,11 @@
         let m = tra.get(img); if (!m) tra.set(img, m = new Map());
         m.set((r[0] - 1) + ',' + (r[1] - 1), { nhan: 'Cây', giay: GIAY_CAY, cong: 'riu', cay: true, tam: TAM_CAY, moc: MOC_CAY, ra: [['Gỗ', 3]].concat(c.la ? [[c.la, 1]] : []) });
       }
+    }
+    for (const kv in MO) for (const ten in MO[kv]) {                  // mỏ quặng: giống cây (chân chặn bật / tắt, mọc lại), k.cong = 'cup'
+      const c = MO[kv][ten], r = bang[kv] && bang[kv][ten], img = anhVat[kv]; if (!r || !img) continue;
+      let m = tra.get(img); if (!m) tra.set(img, m = new Map());
+      m.set((r[0] - 1) + ',' + (r[1] - 1), { nhan: c.nhan, giay: GIAY_MO, cong: 'cup', cay: true, mo: true, bacCan: Math.max(1, c.bac - 1), tam: TAM_CAY, moc: MOC_MO, ra: [[c.ra, SL_MO]] });
     }
     const chan = new Set(), chanCay = new Map(); let n = 0;
     for (const o of objs) {
@@ -93,6 +103,7 @@
     if (lam || !gan) return;
     const k = gan.nhat.k;
     if (!coCong(k.cong || 'liem')) { TB.bao(CONG[k.cong || 'liem'].thieu); return; }
+    if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cuốc bậc ' + k.bacCan + ' trở lên'); return; }   // Cuốc bậc N đào được mỏ tới bậc N+1
     const p = G().pl;
     if (!(k.ra || [[k.nhan]]).every(([t]) => BALO.conCho(t))) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
@@ -148,15 +159,16 @@
   function veNut(c, nh, seed, w, h) {
     const u = nh.nut; if (!(u > 0.02)) return;
     let a = (seed | 0) + 0x6d2b79f5; const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const top = Math.min(h * 0.4, 80), tw = Math.max(5, Math.min(16, w * 0.09)), N = 6;
+    const mo = !!(nh.k && nh.k.mo);   // mỏ quặng: nứt khắp thân đá, không chỉ gốc cây
+    const top = mo ? h * 0.8 : Math.min(h * 0.4, 80), yLo = mo ? h * 0.1 : 8, tw = mo ? w * 0.26 : Math.max(5, Math.min(16, w * 0.09)), N = mo ? 9 : 6;
     const dam = u > 0.75 ? 1.4 : 1;
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
     for (let i = 0; i < N; i++) {
       const bd = 0.04 + i * 0.13, vis = Math.max(0, Math.min(1, (u - bd) / 0.28));   // mốc bắt đầu + độ dài hiện ra
-      const x0 = (rnd() - 0.5) * 2 * tw, y0 = -(10 + rnd() * (top - 24)), len = 20 + rnd() * 26, dx = (rnd() - 0.5) * 0.7;
+      const x0 = (rnd() - 0.5) * 2 * tw, y0 = -(yLo + 2 + rnd() * (top - yLo - 16)), len = (20 + rnd() * 26) * (mo ? 1.3 : 1), dx = (rnd() - 0.5) * 0.7;
       const pts = [[x0, y0]]; let x = x0, y = y0;
       const sg = i % 2 ? 1 : -1;                                                     // vết đi lên hoặc xuống thân
-      for (let d = 0; d < len; d += 5) { x += dx * 5 + (rnd() - 0.5) * 4; y += sg * 5 * (0.7 + rnd() * 0.5); if (y < -top || y > -8) break; pts.push([Math.max(-tw * 1.6, Math.min(tw * 1.6, x)), y]); }   // chạm mép vùng thân thì dừng
+      for (let d = 0; d < len; d += 5) { x += dx * 5 + (rnd() - 0.5) * 4; y += sg * 5 * (0.7 + rnd() * 0.5); if (y < -top || y > -yLo) break; pts.push([Math.max(-tw * 1.6, Math.min(tw * 1.6, x)), y]); }   // chạm mép vùng thân thì dừng
       if (vis <= 0 || pts.length < 2) continue;
       const n = Math.max(1, Math.round((pts.length - 1) * vis));
       const trace = (ox) => { c.beginPath(); c.moveTo(pts[0][0] + ox, pts[0][1]); for (let k = 1; k <= n; k++) c.lineTo(pts[k][0] + ox, pts[k][1]); c.stroke(); };
@@ -174,5 +186,5 @@
   const tienDo = () => lam ? { u: Math.min(1, lam.t / lam.o.nhat.k.giay), con: Math.max(0, lam.o.nhat.k.giay - lam.t) } : null;
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
 
-  window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy };
+  window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy, ds: () => [].concat(...luoi.values()) };   // ds: danh sách vật nhặt / cây / mỏ (để kiểm thử)
 })();
