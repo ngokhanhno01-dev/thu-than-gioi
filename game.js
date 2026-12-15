@@ -2738,6 +2738,7 @@
       ctx.restore();
     }
     veBanDo();
+    { const g = miniGeo(); TIEN.ve(ctx, W - 2, g.y + UI_BD.h * g.k + 3, g.w); }   // tiền: 2 khung nhỏ ngay dưới bản đồ
     const bd = UI['thanh-duoi'];
     if (bd) {                                        // thanh dưới: Cấp, Máu, Kinh nghiệm, 8 ô trống
       const { w, k, x, y } = duoiGeo();                   // nằm giữa cần trái và nút Lăn, không đè nút
@@ -5673,6 +5674,7 @@
     const dyn = [{ z: pl.y, f: drawPlayerLayer }, { z: pl.y - 1, f: veHoiVong }, { z: 1e9 - 4, f: veHoiHat }, { z: pl.y - 0.9, f: veKnVong }, { z: 1e9 - 3, f: veKnChu }, { z: 1e9 - 2.9, f: veChuNoi }];            // vật động xếp theo y cùng vật tĩnh: người chơi, hào quang, bồ câu
     for (const c of LUA_TRAI) if (c.x > left - LUA_RX && c.x < right + LUA_RX && c.y > top - LUA_RY && c.y < bottom + LUA_RY) dyn.push({ z: -5e8, f: () => veQuangLua(c) });
     for (const q of daDs) dyn.push({ z: -4e8, f: () => veVongDa(q) });
+    TIEN.dyn(dyn, ctx, left, top, right, bottom);
     ROT.dyn(dyn, ctx, left, top, right, bottom);      // trang bị rớt dưới đất (rot.js)
     for (const a of auras) dyn.push({ z: a.y - 0.5, f: () => drawAura(a) });
     if (dove.on) dyn.push({ z: dove.air || dove.h > 12 ? 1e9 : dove.gy, f: drawDove });
@@ -5770,7 +5772,7 @@
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
-    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); ROT.capNhat(dt); TB.capNhat(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
+    fxT = now / 1000; updateGates(dt); if (!tele.on || tele.t >= TELE_OUT) updatePlayer(dt); updateRig(dt); updateDust(dt); updateWade(dt); updateFx(dt); capNhatMau(dt); updateKn(dt); if (window.THU) THU.update(dt); ROT.capNhat(dt); TIEN.capNhat(dt); TB.capNhat(dt); NHAT.capNhat(dt, ve.on || guardHeld() || tele.on);
     const f = 1 - Math.exp(-dt * 8);                               // camera đuổi theo nhân vật (mượt)
     cam.x += (pl.x - cam.x) * f; cam.y += (pl.y - 30 - cam.y) * f;
     if (keys.has('=') || keys.has('+')) zoomAt(cam.zoom * (1 + dt), W / 2, H / 2);

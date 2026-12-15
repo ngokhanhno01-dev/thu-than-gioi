@@ -807,6 +807,7 @@
     b.mo = 1; xoaChay(b);
     if (b.ta) ghiTaChet(b.dan.id);
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
+    if (window.TIEN) TIEN.roi(b);                          // vỏ sò / Amber (tien.js)
     if (window.ROT) ROT.roi(b, CS_CAP_LOAI[b.id]);       // rớt trang bị (rot.js)
     chet0(b, g);
   }

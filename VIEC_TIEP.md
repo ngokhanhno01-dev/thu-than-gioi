@@ -25,8 +25,8 @@
    - Tự đánh con nào gây sát thương cho chủ; ƯU TIÊN con chủ đang đánh (A đánh người, người đánh B -> thú đánh B). Hiện `cungMuc` chỉ đặt khi chủ đánh trúng (`trungDon`); thêm nguồn từ `danhTrung`.
    - Kỹ năng HỒI MÁU cho chủ: thấy chủ tụt máu là tung ngay (không cần đang đánh; vẫn theo hồi chiêu). Loài có `hoiMauGiay` (lạc đà, boss hỗ trợ), xem `capNhatKnCung` trong `thu.js`.
 
-1. HỆ THỐNG TIỀN TỆ làm TRƯỚC, có Amber. Hỏi người dùng trước khi code: có những loại tiền nào, nguồn rơi + số lượng, dùng để làm gì, ảnh icon. (Balo / Kho mở thêm ô bằng tiền: `TUI.mo`, `KHO.mo` trong `balo.js`.)
-2. Sau đó thưởng tinh anh: KN x8 + rơi Amber. BỎ "Tinh Hoa". Trứng tinh anh giữ 5%.
+1. HỆ THỐNG TIỀN TỆ (XONG 15/12, CHỜ DUYỆT): `tien.js`, ảnh `assets/ui/tien-*.png` + `khung-tien.png` (`tools/cat_tien.py`). Vỏ Sò: thường 1-3, tinh anh 10-15, boss 50-80. Amber: chỉ tinh anh 1-2, boss 5-10 (số TẠM, `SL`). Tự bay vào người (3 ô). 2 khung nhỏ dưới bản đồ. CHƯA có chỗ tiêu (hỏi người dùng; `TIEN.tru`), chưa lưu game.
+2. Sau khi duyệt: thưởng tinh anh KN x8 (Amber đã rớt ở bước 1). BỎ "Tinh Hoa". Trứng tinh anh giữ 5%.
 
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.
