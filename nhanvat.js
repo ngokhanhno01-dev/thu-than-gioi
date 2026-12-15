@@ -347,13 +347,17 @@
   // ảnh: assets/vu-khi/<loai>-<bac 01..11>.png, số liệu window.VU_KHI_ANH (assets/vu-khi/vu-khi.js, tools/vk_cat_anh.py)
   const VK_ANH = {};
   const VK_TO = 1.3, KH_TO = 1.15;   // phóng to khi vẽ (vũ khí / khiên), quanh điểm cầm; khiên to hơn nữa sẽ che gần hết người
+  // CÔNG CỤ cầm tay (15/12/2026): loại 'cc-riu' / 'cc-cup' / 'cc-liem' dùng chung đường vẽ vũ khí. Ảnh assets/cong-cu/<riu|cuoc|liem>-<bậc>.png (đứng thẳng, đầu lên, lưỡi rìu quay TRÁI nên KHÔNG soi gương).
+  // Số liệu khung + điểm cầm (tỉ lệ khung) + cao khi vẽ (hạt): ước lượng, chờ người dùng duyệt trong game rồi chỉnh.
+  const CC_ANH = { 'cc-riu': { w: 226, h: 424, cam: { cam: [0.5, 0.78], dai: 22 } }, 'cc-cup': { w: 278, h: 412, cam: { cam: [0.5, 0.8], dai: 22 } }, 'cc-liem': { w: 252, h: 419, cam: { cam: [0.5, 0.8], dai: 20 } } };
+  const CC_FILE = { 'cc-riu': 'riu', 'cc-cup': 'cuoc', 'cc-liem': 'liem' };
   function anhVuKhi(loai, bac) {
     const ten = loai + '-' + String(bac).padStart(2, '0');
-    if (!VK_ANH[ten]) { VK_ANH[ten] = new Image(); VK_ANH[ten].src = 'assets/vu-khi/' + ten + '.png'; }
+    if (!VK_ANH[ten]) { VK_ANH[ten] = new Image(); VK_ANH[ten].src = CC_FILE[loai] ? 'assets/cong-cu/' + CC_FILE[loai] + '-' + String(bac).padStart(2, '0') + '.png' : 'assets/vu-khi/' + ten + '.png'; }
     return VK_ANH[ten];
   }
   // khung + điểm cầm của (loại, bậc): đồ sự kiện (bậc 12, 13) có số liệu riêng (su-kien.js)
-  const ttVK = (loai, bac) => { const t = G.VU_KHI_ANH && G.VU_KHI_ANH[loai]; return t && t.rieng && t.rieng[bac] || t; };
+  const ttVK = (loai, bac) => { if (CC_ANH[loai]) return CC_ANH[loai]; const t = G.VU_KHI_ANH && G.VU_KHI_ANH[loai]; return t && t.rieng && t.rieng[bac] || t; };
   // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
   function veVuKhi(ctx, vk, m, neo, part, goc, lo) {                         // neo / part / goc: điểm bàn tay, mảnh tay, hướng cán riêng (lúc cưỡi); không có thì tay trái + KHOP.vkCam + KHOP.vkGoc
     const tt = ttVK(vk.loai, vk.bac), a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;
@@ -435,6 +439,7 @@
       this.bodyBottom = 3 * CFG.coHat / 0.30;                            // đáy thân cao hơn đất (đơn vị pxu), game dùng khi ngồi lên thú
       this.t = 0; this.mt = 0; this.mv = false; this.tam = new Tam(); this.socket = { x: 0, y: 0 };
       this.vk = null;                                                    // vũ khí đang cầm { loai, bac }
+      this.cc = null;                                                    // công cụ đang cầm { loai: 'cc-riu'|'cc-cup'|'cc-liem', bac }: chỉ để VẼ thay vũ khí lúc nhặt / đào / chặt, không đổi this.vk (đòn đánh vẫn theo vũ khí)
       this.kh = null;                                                    // khiên { bac }: hiện lúc Đỡ, Đứng, Đi, Đánh
     }
     hai() { return !!this.vk && (this.vk.loai === 'cung' || this.vk.loai === 'no'); }                  // vũ khí HAI TAY (Cung, Nỏ): không có khiên, không có nút Đỡ (người dùng chốt 12/12/2026)
@@ -444,6 +449,11 @@
       if (this.hai() && this.kh) { this.khLuu = this.kh.bac; this.kh = null; }                          // đổi sang Cung / Nỏ: cất khiên (nhớ bậc)
       else if (!this.hai() && !this.kh && this.khLuu) { const b = this.khLuu; this.khLuu = 0; this.kh = { bac: b }; anhVuKhi('khien', b); }   // đổi lại vũ khí một tay: khiên hiện lại
     }
+    setCongCu(loai, bac) {                                              // loai: 'riu' | 'cup' | 'liem' | null (cất, hiện lại vũ khí)
+      const k = loai ? 'cc-' + loai : null; if (!k || !CC_ANH[k]) { this.cc = null; return; }
+      if (!this.cc || this.cc.loai !== k || this.cc.bac !== bac) { this.cc = { loai: k, bac: bac || 1 }; anhVuKhi(k, this.cc.bac); }
+    }
+    vkVe() { return this.cc || this.vk; }                              // món đang hiện trong tay
     setKhien(bac) { if (this.hai()) { this.khLuu = bac || 0; return; } this.kh = bac ? { bac } : null; if (bac) anhVuKhi('khien', bac); }
     setGender() {} setTrangBi() {}                                      // nam / nữ: chưa làm cho nhân vật mới
     equipList() { return BO_TB; }
@@ -475,7 +485,7 @@
         : this.mv && act !== 'death' && act !== 'hurt' && act !== 'guard' ? tuTheDi(this.khung) : null;
       if (dang) {
         this.pose.lift = 0;
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq, vk: this.vk, kh: this.kh }); ctx.restore();
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); veDang(ctx, dang, sx, sy, k, { lat: f > 0, eq: this.eq, vk: this.vkVe(), kh: this.kh }); ctx.restore();
         this.socket.x = x + f * 6 * hat; this.socket.y = y - 8 * hat;
         return;
       }
@@ -544,9 +554,9 @@
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       };
       if (khDung && !KHOP.khienDungTruoc) veKhDung();                    // khiên vẽ SAU thân (dưới ảnh người): bàn tay phải đè lên như đang cầm
-      if (this.vk && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
+      if (this.vkVe() && !ve.sit && !khDo) {                                 // vũ khí vẽ SAU thân: bàn tay che chuôi như đang nắm
         ctx.save(); ctx.translate(sx, sy); if (ve.lat) ctx.scale(-1, 1); ctx.scale(k, k);
-        if (cuoi) veVuKhi(ctx, this.vk, matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi, KHOP.vkLoCuoi); else veVuKhi(ctx, this.vk, matTay(than, p, true));   // cưỡi: neo bàn tay phải, góc riêng
+        if (cuoi) veVuKhi(ctx, this.vkVe(), matTay(than, p, false), KHOP.vkCuoi, TAY_P, KHOP.vkGocCuoi, KHOP.vkLoCuoi); else veVuKhi(ctx, this.vkVe(), matTay(than, p, true));   // cưỡi: neo bàn tay phải, góc riêng
         ctx.restore(); ctx.imageSmoothingEnabled = false;
       }
       dua(this.tam.c);

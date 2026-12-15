@@ -74,7 +74,7 @@
     lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
-  function huy() { if (lam) { lam.o.nhat.rung = 0; lam = null; } }
+  function huy() { if (lam) { lam.o.nhat.rung = 0; lam = null; } if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất liềm
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
@@ -97,6 +97,7 @@
       }
     }
     gan = lam ? lam.o : ban() ? null : timGan();
+    if (G().congCu) G().congCu(lam ? 'liem' : null);   // chưa mặc Liềm thì giữ nguyên vũ khí
   }
 
   // Trên đầu vật: TÊN VẬT + mũi tên chỉ xuống (báo là tương tác được). Nút bấm là nút BÀN TAY cạnh Lăn (game.js).

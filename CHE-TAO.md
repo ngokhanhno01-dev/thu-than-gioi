@@ -13,6 +13,8 @@
 ## 0b. Công cụ Rìu / Cúp / Liềm (15/12/2026, đã thêm vào game, chờ duyệt)
 - 33 ảnh đã cắt sẵn: `assets/cong-cu/<riu|cuoc|liem>-<01..11>.png` (gốc `assets/cong-cu-goc/`, cắt bằng `tools/cc_cat_anh.py`). Cúp dùng file `cuoc-*`.
 - `trangbi.js`: món `{ loai: 'riu'|'cup'|'liem', bac 1..11, cap 1..100, pham }` dựng bằng `TRANGBI.tao(loai, bac, cap, pham)` hoặc `TRANGBI.themCongCu(loai, bac, cap, pham)`; vào túi trang bị, mặc vào ô Rìu / Cúp / Liềm (có sẵn ở màn Trang bị). Tên: Rìu đốn củi / Cúp / Liềm + bậc + phẩm. Nút nhận đồ thử (`doThu`) giờ cũng ra 3 công cụ.
+- **Cầm tay (người dùng chốt 15/12/2026):** công cụ bình thường ẨN, chỉ vũ khí hiện; lúc làm việc thì công cụ hiện THAY vũ khí: nhặt = Liềm, đào = Cúp, chặt = Rìu. Đã nối: nhặt tay (`nhat.js` gọi `GAME.congCu('liem')` khi đang đếm giây, ngắt / xong thì `GAME.congCu(null)`). Đào / chặt sau này chỉ cần gọi `GAME.congCu('cup')` / `GAME.congCu('riu')` lúc bắt đầu và `GAME.congCu(null)` lúc xong. Chưa mặc công cụ đó thì giữ nguyên vũ khí.
+- Cách vẽ: `rig.cc` (nhanvat.js, `setCongCu`, `vkVe()`) chỉ đổi HÌNH vẽ, `rig.vk` giữ nguyên nên đòn đánh vẫn theo vũ khí. Số liệu khung + điểm cầm ở `CC_ANH` đầu mục VŨ KHÍ CẦM TAY (nhanvat.js): điểm cầm / độ dài là ước lượng, CHỜ duyệt trong game rồi chỉnh.
 - CHƯA có chỉ số, CHƯA có tác dụng: chặt cây / đào đá / cắt cỏ làm ở bước sau. Đọc công cụ đang cầm: `TRANGBI.daMac().riu` (hoặc `cup`, `liem`) -> `.bac`. Công cụ không cộng vào `TRANGBI.tong()`.
 
 ## 1. Cách lấy nguyên liệu
