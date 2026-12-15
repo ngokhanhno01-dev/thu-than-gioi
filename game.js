@@ -5703,7 +5703,7 @@
       if (o.fx) { drawFx(o.fx); continue; }
       const nh = o.nhat;                                       // vật nhặt được: ẩn khi đã nhặt, rung khi đang nhặt, mọc lại to dần
       if (nh && nh.an) continue;
-      if (nh && (nh.rung || nh.hien < 1)) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(nh.rung || 0); ctx.scale((o.flip ? -1 : 1) * nh.hien, nh.hien); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, -o.h, o.w, o.h); ctx.restore(); continue; }
+      if (nh && (nh.rung || nh.nut || nh.hien < 1)) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(nh.rung || 0); ctx.scale((o.flip ? -1 : 1) * nh.hien, nh.hien); if (nh.nut > 0.02) veCayNut(o, nh); else ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, -o.h, o.w, o.h); ctx.restore(); continue; }
       if (o.shadow) {
         ctx.fillStyle = 'rgba(25,22,12,0.15)';
         ctx.beginPath(); ctx.ellipse(o.x, o.y - 2, o.w * o.shadow, o.w * o.shadow * 0.22, 0, 0, Math.PI * 2); ctx.fill();
@@ -5718,6 +5718,18 @@
     drawVongTam();                                            // vẽ SAU mọi vật để nền bục / vật cản không che vòng
     drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
     drawNpcTags(left, top, right, bottom);
+  }
+  // Cây đang bị chặt: vẽ cây + vết nứt (NHAT.veNut) lên canvas phụ, vết nứt chỉ dính vào điểm ảnh có cây (source-atop) rồi dán ra màn. Gọi khi ctx đã dời về chân cây.
+  let nutCv = null;
+  function veCayNut(o, nh) {
+    const S = 2, W = Math.max(1, Math.ceil(o.w * S)), H = Math.max(1, Math.ceil(o.h * S));
+    if (!nutCv) nutCv = document.createElement('canvas');
+    if (nutCv.width !== W || nutCv.height !== H) { nutCv.width = W; nutCv.height = H; }
+    const c = nutCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
+    c.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, 0, 0, W, H);
+    c.globalCompositeOperation = 'source-atop'; c.save(); c.translate(W / 2, H); c.scale(S, S);
+    NHAT.veNut(c, nh, Math.round(o.x * 7 + o.y * 13), o.w, o.h); c.restore(); c.globalCompositeOperation = 'source-over';
+    ctx.drawImage(nutCv, -o.w / 2, -o.h, o.w, o.h);
   }
   // NPC thở: từ bụng xuống chân nằm im; từ bụng lên co giãn quanh điểm bụng (không cắt sprite, không nhích ngang)
   function drawNpc(o) {

@@ -100,7 +100,7 @@
     if (G().lamViec) G().lamViec(true);                                   // vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
-  function huy() { if (lam) { lam.o.nhat.rung = 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
+  function huy() { if (lam) { lam.o.nhat.rung = 0; lam.o.nhat.nut = 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
@@ -115,9 +115,10 @@
       else {
         const kc = o.nhat.k.cay;
         lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
+        if (kc) o.nhat.nut = Math.min(1, lam.t / o.nhat.k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát
         if (lam.t >= o.nhat.k.giay) {
-          o.nhat.rung = 0; o.nhat.an = true; o.nhat.moc = gio + (o.nhat.k.moc || MOC_LAI); an.push(o); lam = null;
+          o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.an = true; o.nhat.moc = gio + (o.nhat.k.moc || MOC_LAI); an.push(o); lam = null;
           if (o.nhat.sol) for (const s of o.nhat.sol) s.off = true;   // cây đổ: đi xuyên được
           for (const [ten, sl] of o.nhat.k.ra || [[o.nhat.k.nhan, 1]]) { BALO.them(ten, sl || 1); TB.vat(ten, sl || 1); }
           for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, kc ? 22 : 16, 0.45, i * 18, -6);
@@ -141,10 +142,37 @@
     ctx.strokeText(o.nhat.k.nhan, x, y - 19); ctx.fillStyle = '#f3ead2'; ctx.fillText(o.nhat.k.nhan, x, y - 19);
     ctx.restore();
   }
+
+  // VẾT NỨT khi chặt cây (15/12/2026): c = ctx đã dời gốc về GIỮA ĐÁY cây (px game, y lên = âm); nh.nut = 0..1 tiến độ chặt.
+  // Nhiều vết nứt dọc thân gần gốc, mỗi vết bắt đầu ở một mốc tiến độ rồi dài ra; gần đổ (> 0,75) nứt to + thêm nhánh. Hình cố định theo vị trí cây (hạt giống), không nhấp nháy.
+  function veNut(c, nh, seed, w, h) {
+    const u = nh.nut; if (!(u > 0.02)) return;
+    let a = (seed | 0) + 0x6d2b79f5; const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const top = Math.min(h * 0.4, 80), tw = Math.max(5, Math.min(16, w * 0.09)), N = 6;
+    const dam = u > 0.75 ? 1.4 : 1;
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = 0; i < N; i++) {
+      const bd = 0.04 + i * 0.13, vis = Math.max(0, Math.min(1, (u - bd) / 0.28));   // mốc bắt đầu + độ dài hiện ra
+      const x0 = (rnd() - 0.5) * 2 * tw, y0 = -(10 + rnd() * (top - 24)), len = 20 + rnd() * 26, dx = (rnd() - 0.5) * 0.7;
+      const pts = [[x0, y0]]; let x = x0, y = y0;
+      const sg = i % 2 ? 1 : -1;                                                     // vết đi lên hoặc xuống thân
+      for (let d = 0; d < len; d += 5) { x += dx * 5 + (rnd() - 0.5) * 4; y += sg * 5 * (0.7 + rnd() * 0.5); if (y < -top || y > -8) break; pts.push([Math.max(-tw * 1.6, Math.min(tw * 1.6, x)), y]); }   // chạm mép vùng thân thì dừng
+      if (vis <= 0 || pts.length < 2) continue;
+      const n = Math.max(1, Math.round((pts.length - 1) * vis));
+      const trace = (ox) => { c.beginPath(); c.moveTo(pts[0][0] + ox, pts[0][1]); for (let k = 1; k <= n; k++) c.lineTo(pts[k][0] + ox, pts[k][1]); c.stroke(); };
+      c.strokeStyle = '#1b0d05'; c.lineWidth = 3.2 * dam; trace(0);                 // rãnh tối
+      c.strokeStyle = 'rgba(232,196,138,0.85)'; c.lineWidth = 1.2 * dam; trace(1.3);   // mép gỗ sáng bên cạnh
+      if (u > 0.75 && n >= 3) {                                                      // gần đổ: mọc nhánh nhỏ
+        const k = Math.max(1, n >> 1), bx = pts[k][0], by = pts[k][1], sgn = i % 2 ? 1 : -1;
+        c.strokeStyle = '#1b0d05'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + sgn * 8, by - 4); c.lineTo(bx + sgn * 12, by - 1); c.stroke();
+      }
+    }
+    c.restore();
+  }
   const nhan = () => gan ? CONG[gan.nhat.k.cong || 'liem'].nhan : 'Nhặt';   // chữ trên nút (game.js)
   const co = () => !!gan;                      // có vật trong tầm -> hiện nút bàn tay
   const tienDo = () => lam ? { u: Math.min(1, lam.t / lam.o.nhat.k.giay), con: Math.max(0, lam.o.nhat.k.giay - lam.t) } : null;
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
 
-  window.NHAT = { dung, capNhat, ve, co, nhan, tienDo, batDau, huy };
+  window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy };
 })();
