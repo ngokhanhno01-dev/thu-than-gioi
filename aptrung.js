@@ -1,5 +1,5 @@
 // ===== ẤP TRỨNG (15/12/2026, THIET_KE_THU_CUNG.md): NPC "Người nuôi thú cưng" -> 3 ổ ấp (bên trái) + trứng trong Balo (bên phải). Chạm trứng = đặt vào ổ trống; đủ giờ bấm Nở mới biết PHẨM.
-// Giờ ấp đếm theo đồng hồ thật (Date.now), đóng màn hình vẫn chạy. Chưa có lưu game. Thú nở ra nằm trong PET.ds, chờ màn Thú cưng (bước kế).
+// Giờ ấp đếm theo đồng hồ thật (Date.now), đóng màn hình vẫn chạy. Chưa có lưu game. Thú nở ra nằm trong PET.ds, xem ở màn Thú cưng (thucung.js).
 // game.js gọi: APTRUNG.mo / dong / down / move / up / wheel / ve / dangMo.  Vật phẩm ấp trứng boss: CHƯA làm (người dùng dặn để sau) nên trứng boss ấp như thường.
 (function () {
   const FW = 1375, FH = 837, SO_O = 3, anh = {};
@@ -48,8 +48,15 @@
   }
   function no(i) {
     const s = o[i]; if (!s || Date.now() < s.xong) return null;
-    const tr = s.tr, t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], anh: hinh(tr) };
-    napCon(t); pet.push(t); o[i] = null; ketQua = t; return t;
+    const t = taoThu(s.tr); o[i] = null; ketQua = t; return t;
+  }
+  function taoThu(tr) {
+    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], anh: hinh(tr) };
+    napCon(t); pet.push(t); return t;
+  }
+  function thuThu() {                                         // TẠM để test màn Thú cưng: nhận 1 con ngẫu nhiên, khỏi ấp
+    const ids = Object.keys(THU.LOAI).filter(id => PHUT[THU.LOAI[id].vung]);
+    return taoThu(thongTin('Trứng ' + THU.LOAI[ids[Math.floor(Math.random() * ids.length)]].ten));
   }
   function napCon(t) {                                        // ảnh con thú (khung đứng đầu tiên) để khoe lúc nở
     const L = THU.LOAI[t.id], im = new Image(); im.src = L.anh;
@@ -179,6 +186,6 @@
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
     ctx.restore();
   }
-  window.PET = { ds: pet, PHAM };
+  window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu };
   window.APTRUNG = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, o, datTrung, no, thongTin };
 })();

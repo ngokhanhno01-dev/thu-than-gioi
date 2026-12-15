@@ -12,6 +12,7 @@
 ## Trạng thái
 - **15/12/2026, TRỨNG RƠI + NHẶT (XONG, chờ duyệt trong game):** `rot.js` `roiTrung` (tỉ lệ ở `TRUNG_TL`), nhặt vào Balo (mỗi loài gộp 1 ô; tinh anh là vật riêng "(Tinh Anh)"). Ảnh `assets/trung/<id>[-ta].webp` ghép phần ĐẦU thú (người dùng duyệt), sinh bằng `python3 tools/ghep_trung.py` từ `tools/trung-goc.png`. Balo chưa lưu game nên tải lại là mất.
 - **15/12/2026, ẤP TRỨNG (XONG, chờ duyệt trong game):** `aptrung.js`, mở ở NPC Người nuôi thú cưng (nút bàn tay / F). 3 ổ. Phút ấp `PHUT` theo vùng [yếu, thường, mạnh, boss] (người dùng duyệt), tinh anh x2; yếu/thường/mạnh = chia 3 theo cấp loài trong vùng. Nở ra thú vào `PET.ds` (chưa có màn xem). **Tỉ lệ phẩm TẠM** (F 30, E 22, D 16, C 12, B 9, A 5,5, S 3, SS 1,6, SSS 0,7, EX 0,2), chờ người dùng chốt. Vật phẩm ấp trứng boss: người dùng dặn làm sau.
-- **Bước kế:** màn Thú cưng (icon chân thú) -> thú đi theo đánh.
+- **15/12/2026, MÀN THÚ CƯNG (XONG, chờ duyệt):** `thucung.js`; con đang mang = `PET.mang` (chưa đi theo). Nút "Nhận thú thử" là TẠM.
+- **Bước kế:** thú đi theo đánh.
 
 **Chưa chốt:** thời gian ấp cụ thể, vật phẩm ấp trứng boss của từng vùng, hệ số chỉ số theo phẩm và tỉ lệ ra phẩm.
