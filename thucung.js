@@ -86,7 +86,7 @@
       muc('Đánh thường', (L.danhPhu || '').replace(/\s*\([^)]*chưa làm[^)]*\)/, ''));   // bỏ ghi chú nội bộ
       if (cung) muc('Kỹ năng: ' + kn.ten + '  (hồi ' + Math.round(kn.cd * (chon.ta ? 0.75 : 1) * 10) / 10 + ' giây)', cung.moTa.replace(/^CƯNG: /, ''));
       const cs = THU.chiSoCung(chon), so = n => n.toLocaleString('vi-VN');
-      y += 14; doan('Máu ' + so(cs.mau) + '  ·  Công ' + so(cs.cong) + '  ·  Thủ ' + so(cs.thu), 30, '#9fe07a');
+      y += 14; doan('Công ' + so(cs.cong), 30, '#9fe07a');
     };
     const a = P(DS);
     if (xemTT && chon) thongTin(); else {

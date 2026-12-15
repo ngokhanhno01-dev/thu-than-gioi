@@ -16,7 +16,7 @@
 - 15/12: pet tinh anh Máu/Công/Thủ +20%, hồi kỹ năng nhanh 25%, phẩm như thường (người dùng duyệt).
 
 ## VIỆC KẾ TIẾP (người dùng chốt 15/12, đọc trước)
-0. SỬA THÚ CƯNG (làm trước tiền tệ):
+0. SỬA THÚ CƯNG (XONG 15/12, CHỜ DUYỆT trong game):
    - Thú đứng quá gần, người đứng yên thì thú đè lên người -> đứng xa ra (`capNhatCung` trong `thu.js`, điểm theo chủ `pl.x - face*45`).
    - Đòn của thú cưng phải có VÙNG PHẠM VI như thú hoang nhưng màu XANH LÁ (vùng đỏ của thú hoang: `datVung` / `veVung`).
    - Thú không chết: nút Thông tin BỎ Máu và Thủ (giáp), chỉ hiện Công + kỹ năng (`thucung.js`).
