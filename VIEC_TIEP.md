@@ -21,6 +21,8 @@
    - Đòn của thú cưng phải có VÙNG PHẠM VI như thú hoang nhưng màu XANH LÁ (vùng đỏ của thú hoang: `datVung` / `veVung`).
    - Thú không chết: nút Thông tin BỎ Máu và Thủ (giáp), chỉ hiện Công + kỹ năng (`thucung.js`).
    - Tự đánh con nào gây sát thương cho chủ; ƯU TIÊN con chủ đang đánh (A đánh người, người đánh B -> thú đánh B). Hiện `cungMuc` chỉ đặt khi chủ đánh trúng (`trungDon`); thêm nguồn từ `danhTrung`.
+   - Kỹ năng HỒI MÁU cho chủ: thấy chủ tụt máu là tung ngay (không cần đang đánh; vẫn theo hồi chiêu). Loài có `hoiMauGiay` (lạc đà, boss hỗ trợ), xem `capNhatKnCung` trong `thu.js`.
+
 1. HỆ THỐNG TIỀN TỆ làm TRƯỚC, có Amber. Hỏi người dùng trước khi code: có những loại tiền nào, nguồn rơi + số lượng, dùng để làm gì, ảnh icon. (Balo / Kho mở thêm ô bằng tiền: `TUI.mo`, `KHO.mo` trong `balo.js`.)
 2. Sau đó thưởng tinh anh: KN x8 + rơi Amber. BỎ "Tinh Hoa". Trứng tinh anh giữ 5%.
 
