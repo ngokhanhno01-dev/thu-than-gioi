@@ -10,6 +10,11 @@
 - Test Playwright: nhặt đủ 6 vùng, đi thì ngắt, mọc lại, 0 lỗi. Chưa thử điện thoại thật.
 - Sửa thủng màu (13/12/2026): vật có tím / hồng thật bị tách nền ăn mất. Vật mới có màu tím / hồng phải khai vào danh sách `tim(...)` cạnh `const sheets` trong `game.js` (hàm `giuMauTim`).
 
+## 0b. Công cụ Rìu / Cúp / Liềm (15/12/2026, đã thêm vào game, chờ duyệt)
+- 33 ảnh đã cắt sẵn: `assets/cong-cu/<riu|cuoc|liem>-<01..11>.png` (gốc `assets/cong-cu-goc/`, cắt bằng `tools/cc_cat_anh.py`). Cúp dùng file `cuoc-*`.
+- `trangbi.js`: món `{ loai: 'riu'|'cup'|'liem', bac 1..11, cap 1..100, pham }` dựng bằng `TRANGBI.tao(loai, bac, cap, pham)` hoặc `TRANGBI.themCongCu(loai, bac, cap, pham)`; vào túi trang bị, mặc vào ô Rìu / Cúp / Liềm (có sẵn ở màn Trang bị). Tên: Rìu đốn củi / Cúp / Liềm + bậc + phẩm. Nút nhận đồ thử (`doThu`) giờ cũng ra 3 công cụ.
+- CHƯA có chỉ số, CHƯA có tác dụng: chặt cây / đào đá / cắt cỏ làm ở bước sau. Đọc công cụ đang cầm: `TRANGBI.daMac().riu` (hoặc `cup`, `liem`) -> `.bac`. Công cụ không cộng vào `TRANGBI.tong()`.
+
 ## 1. Cách lấy nguyên liệu
 | Cách | Công cụ | Ra gì |
 |---|---|---|
