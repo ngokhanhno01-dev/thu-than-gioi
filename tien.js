@@ -4,15 +4,21 @@
 (function () {
   const LOAI = { voso: { ten: 'Vỏ Sò', anh: 'assets/ui/tien-vo-so.png' }, amber: { ten: 'Amber', anh: 'assets/ui/tien-amber.png' } };
   // SỐ LƯỢNG (15/12/2026, chia theo cấp + vùng; chỉnh ở đây). Vỏ Sò theo CẤP thú: thường ~ 2 + 0,2 x cấp (lệch ±30%), tinh anh x8, boss x25.
-  // Amber hiếm: thú thường không rớt; tinh anh CÓ TỈ LỆ rớt 1 viên theo vùng; boss chắc chắn rớt, vùng cao nhiều hơn.
+  // Amber hiếm: thú thường không rớt; tinh anh CÓ TỈ LỆ rớt theo vùng (số viên theo loài, xem THU_TU); boss chắc chắn rớt.
   const HE_SO = { thuong: 1, tinhanh: 8, boss: 25 };
   const AMBER_TA = { 'dong-co': 0.10, 'rung-ram': 0.15, 'dam-lay': 0.20, 'sa-mac': 0.25, 'nui-tuyet': 0.30, 'nui-lua': 0.35 };
-  const AMBER_BOSS = { 'rung-ram': 1, 'dam-lay': 2, 'sa-mac': 3, 'nui-tuyet': 4, 'nui-lua': 5 };
+  // SỐ VIÊN AMBER (người dùng chốt 15/12): xếp các loài theo thứ tự cấp (Slime Đồng Cỏ ... Đại Bàng Núi Lửa); loài thứ k (đếm từ 0) rớt tối đa k+1, tối thiểu max(1, k) -> slime 1, cừu 1-2, nai 2-3, heo 3-4...
+  // Boss rớt đúng số CAO NHẤT của tinh anh vùng mình (loài cuối vùng). Tỉ lệ rớt của tinh anh vẫn là AMBER_TA.
+  const THU_TU = ['slime', 'cuubong', 'naisungxanh', 'heorung', 'soixam', 'raptor', 'baoden', 'slimedoc', 'ruada', 'cockhonglo', 'chuongchuong', 'hoaanthit',
+    'slimecat', 'lacda', 'bocap', 'thanlan', 'ranhomang', 'dadieu', 'slimephale', 'voimamut', 'tinhlinhtuyet', 'tuanloc', 'cutuyet', 'caotuyet', 'soituyet',
+    'slimedungnham', 'tegiac', 'khunglongbasung', 'kynhong', 'doilua', 'chosan', 'chienma', 'thanglanbay'];
+  const amberToiDa = id => THU_TU.indexOf(id) + 1;
+  const amberCuoiVung = vung => { let m = 1; THU_TU.forEach((id, i) => { const L = window.THU && THU.LOAI[id]; if (L && L.vung === vung) m = i + 1; }); return m; };
   function thuong(b) {                                      // { voso, amber? } của 1 con vừa chết
     const L = b.L, boss = !!L.boss, ta = !boss && !!b.ta;
     const ra = { voso: Math.max(1, Math.round((2 + 0.2 * b.lv) * (0.7 + Math.random() * 0.6) * HE_SO[boss ? 'boss' : ta ? 'tinhanh' : 'thuong'])) };
-    if (boss) ra.amber = AMBER_BOSS[L.vung] || 1;
-    else if (ta && Math.random() < (AMBER_TA[L.vung] || 0)) ra.amber = 1;
+    if (boss) ra.amber = amberCuoiVung(L.vung);
+    else if (ta && Math.random() < (AMBER_TA[L.vung] || 0)) { const mx = Math.max(1, amberToiDa(b.id)), mn = Math.max(1, mx - 1); ra.amber = mn + Math.floor(Math.random() * (mx - mn + 1)); }
     return ra;
   }
   const CHO = 0.8, TAM = 3 * 64, SONG = 120, TOI_DA = 60;   // giây chờ trước khi bay; tầm hút (3 ô); giây nằm đất; số đống tối đa
