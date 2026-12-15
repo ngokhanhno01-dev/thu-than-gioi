@@ -1,7 +1,7 @@
 # HƯỚNG DẪN THÊM THÚ CƯỠI MỚI (kiểu mới 4x4, mẫu là báo đốm tiền sử) - viết lại 09/12/2026
 
 Dành cho Claude sau. Người dùng gửi sprite sheet mới thì làm đúng các bước dưới đây (khoảng 10-15 phút, gần như không cần viết code).
-Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `THEM-THU.md`) xem `CLAUDE.md`, `BAN_GIAO.md`, `THEM-THU.md`.
+Quy ước chung (tiếng Việt, ngắn gọn, đẩy bằng `git` + token trong chat, ĐẨY TRƯỚC TEST SAU, cập nhật `VIEC_TIEP.md`) xem `CLAUDE.md`, `BAN_GIAO_TOM_TAT.md`.
 
 **Hiện trong game có 10 thú cưỡi kiểu mới: ngựa, báo, hổ răng kiếm, sói, heo rừng, gấu khổng lồ, tê giác (rhino), trike, lạc đà, hươu sừng tấm (thêm hàng loạt 09/12/2026 bằng script tự đo, thông số là ước lượng chờ người dùng chỉnh). Các thú cũ (báo đốm tiền sử, hổ/voi/sói tuyết cũ) đã gỡ, còn trong git.** Người dùng chọn kiểu mới (09/12/2026) và đã xoá 8 con kiểu cũ (hổ, voi, sói tuyết, tê giác, gấu, ankylo, bronto, trike; ảnh + code + khai báo; còn trong lịch sử git trước commit "Xoá 8 thú kiểu cũ"). Người dùng sẽ gửi lại từng thú theo kiểu mới. Đừng thêm lại thú kiểu cũ.
 
@@ -30,7 +30,7 @@ Sheet có vạch kẻ xám giữa các khung: tô trắng đúng dòng vạch tr
 1. Clone nhánh `the-gioi-mo` bằng git + token. Chép ảnh vào `assets/thu-cuoi/`.
 2. Đo: `python3 tools/do_thu_cuoi.py assets/thu-cuoi/<id>.png` -> in `h` gợi ý (giữ cùng bề ngang thế giới với ngựa), khung thiếu chấm xanh, và cảnh báo **hình tràn qua biên cột** (khói, đuôi...) để đặt `edges`.
 3. Thêm 1 dòng vào mảng `MOUNTS` (`game.js`, tìm `const MOUNTS`) theo dòng ngựa, và 1 mục trong `assets/thu-cuoi/thu-cuoi-chinh.json` (`sc` 0.822, `offsetX` 0.02 theo ngựa). Cập nhật chú thích đầu khối `// ===== THÚ CƯỠI: ... =====`.
-4. `node --check game.js`, ghi `THEM-THU.md` (mục 3 + 1 dòng ghi chú có ngày), commit 1 lần, đẩy.
+4. `node --check game.js`, ghi 1 dòng ghi chú có ngày vào `VIEC_TIEP.md`, commit 1 lần, đẩy.
 5. Test: `python3 tools/test_thu_cuoi.py <id>` (tự bật máy chủ, chụp ảnh vào `/tmp`; xem bằng `view`) + xuất hàng đứng/chạy SAU xử lý lên nền màu tối để soi viền, khói (xem mục 4). Người ngồi đúng yên, viền đen liền nét không còn vòng sáng, khói/bụi/dấu hợp lý, phím M quay đủ vòng, 0 lỗi console.
 6. Báo người dùng (ngắn): đã làm gì, bảng thông số, cái cần xem trong game (cỡ, tốc độ, ngồi, bụi, dấu móng), chưa thử điện thoại thật; nhắc họ thu hồi token.
 
