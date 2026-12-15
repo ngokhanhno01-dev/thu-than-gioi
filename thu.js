@@ -2521,11 +2521,12 @@
   const CUNG_TAM_XA = 140;         // thú tầm xa đứng cách mục tiêu bấy nhiêu px mà bắn
   const CUNG_LAC = 650;            // cách chủ quá mức này (qua cổng, cưỡi thú phóng xa) thì hiện lại cạnh chủ
   const CUNG_BO = 1100;            // mục tiêu cách chủ quá mức này thì thôi, quay về
+  const CUNG_TA_HE = 1.2;          // pet nở từ trứng tinh anh: Máu / Công / Thủ +20% (người dùng duyệt 15/12; phẩm như thường). Kỹ năng hồi nhanh hơn TA_CD_GIAM
   const PHAM_CUNG = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'EX'];   // F = 80% chỉ số gốc, mỗi bậc +10%, EX = 170%
   let cung = null, cungMuc = null;
   function chiSoCung(t) {
     const L = LOAI[t.id], he = CS_KIEU[CS_RIENG[t.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
-    const k = L.boss ? CS_BOSS : CS_KIEU.canBang, p = 0.8 + 0.1 * Math.max(0, PHAM_CUNG.indexOf(t.pham));
+    const k = L.boss ? CS_BOSS : CS_KIEU.canBang, p = (0.8 + 0.1 * Math.max(0, PHAM_CUNG.indexOf(t.pham))) * (t.ta ? CUNG_TA_HE : 1);
     return { mau: Math.round(1000 * Math.pow(1.08, t.lv - 1) * he.mau * (L.boss ? k.cong : 1) * p), cong: Math.round(100 * Math.pow(1.07, t.lv - 1) * he.cong * k.cong * p),
       thu: Math.round(40 * Math.pow(1.07, t.lv - 1) * he.thu * k.thu * p), toc: he.toc || 1 };
   }
@@ -2647,7 +2648,7 @@
     if (c.knCd > 0 || c.don >= 0 || !b) return false;
     const h = kn.hieu, xa = h.quanhChu || h.vungBao || c.id === 'slimedungnham' ? Math.hypot(b.x - g.pl.x, b.y - g.pl.y) > 140 : kn.muc === 'dich' && Math.hypot(b.x - c.x, b.y - c.y) > 170;
     if (xa) return false;
-    c.knCd = k.cd; c.knQ = 0; c.knMuc = b; c.face = b.x > c.x ? 1 : -1; c.di = false;
+    c.knCd = k.cd * (c.t.ta ? 1 - TA_CD_GIAM : 1); c.knQ = 0; c.knMuc = b; c.face = b.x > c.x ? 1 : -1; c.di = false;
     bay(c.x, c.y - c.L.cao - 14, k.ten, '#6fe8ff');
     return true;
   }

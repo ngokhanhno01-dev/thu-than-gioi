@@ -84,7 +84,7 @@
       doan('Kiểu đánh: ' + (KIEU[L.loai] || L.loai), 32, '#ffe9a8');
       muc('Vai trò', L.vai);
       muc('Đánh thường', (L.danhPhu || '').replace(/\s*\([^)]*chưa làm[^)]*\)/, ''));   // bỏ ghi chú nội bộ
-      if (cung) muc('Kỹ năng: ' + kn.ten + '  (hồi ' + kn.cd + ' giây)', cung.moTa.replace(/^CƯNG: /, ''));
+      if (cung) muc('Kỹ năng: ' + kn.ten + '  (hồi ' + Math.round(kn.cd * (chon.ta ? 0.75 : 1) * 10) / 10 + ' giây)', cung.moTa.replace(/^CƯNG: /, ''));
       const cs = THU.chiSoCung(chon), so = n => n.toLocaleString('vi-VN');
       y += 14; doan('Máu ' + so(cs.mau) + '  ·  Công ' + so(cs.cong) + '  ·  Thủ ' + so(cs.thu), 30, '#9fe07a');
     };
