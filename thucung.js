@@ -1,14 +1,18 @@
 // ===== THÚ CƯNG (15/12/2026): mở bằng icon chân thú ở thanh dưới / phím P. Dùng lại khung trang-bi-khung.png.
 // Ngăn trái: lưới thú đã nở (PET.ds, aptrung.js). Ngăn phải: thú đang chọn trên bệ đá + nút Mang theo / Cất về. Con đang mang = PET.mang (mới ghi nhớ, chưa đi theo - bước 2).
-// Nút "Nhận thú thử" là TẠM để test, xóa khi người dùng duyệt. game.js gọi: THUCUNG.mo / dong / down / move / up / wheel / ve / dangMo. Esc, nút X hoặc bị đánh thì đóng.
+// Nút Chọn (chọn nhiều) / Chọn tất cả / Thả / Khóa: ngoài chế độ chọn thì Thả / Khóa áp cho con đang xem. Con bị khóa và con đang mang theo KHÔNG thả được. game.js gọi: THUCUNG.mo / dong / down / move / up / wheel / ve / dangMo. Esc, nút X hoặc bị đánh thì đóng.
 (function () {
   const FW = 1375, FH = 837, anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/ui/' + f + '.png'; };
-  nap('khung', 'trang-bi-khung'); nap('be', 'trang-bi-be'); nap('o', 'trang-bi-o-thuong'); nap('chon', 'trang-bi-o-chon'); nap('nut', 'balo-nut'); nap('chan', 'menu-thu-cung');
+  nap('khung', 'trang-bi-khung'); nap('be', 'trang-bi-be'); nap('o', 'trang-bi-o-thuong'); nap('chon', 'trang-bi-o-chon'); nap('nut', 'balo-nut'); nap('chan', 'menu-thu-cung'); nap('khoa', 'nut-o-khoa');
   const TEN_VUNG = { 'dong-co': 'Đồng Cỏ', 'rung-ram': 'Rừng Rậm', 'dam-lay': 'Đầm Lầy', 'sa-mac': 'Sa Mạc', 'nui-tuyet': 'Núi Tuyết', 'nui-lua': 'Núi Lửa' };
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const DS = { x: 100, y: 145, w: 728, h: 500 }, COT = 5, O = 136, BUOC = 148;      // lưới ô thú
-  const NUT_THU = { x: 145, y: 668, w: 300, h: 88 }, NUT_TT = { x: 485, y: 668, w: 300, h: 88 }, NUT_MANG = { x: 953, y: 668, w: 300, h: 88 };
+  const HANG_NUT = [0, 1, 2, 3].map(i => ({ x: 100 + i * 184, y: 668, w: 176, h: 88 })), [NUT_CHON, NUT_HET, NUT_THA, NUT_KHOA] = HANG_NUT;
+  const NUT_TT = { x: 908, y: 668, w: 190, h: 88 }, NUT_MANG = { x: 1108, y: 668, w: 190, h: 88 };
+  let nhieu = false, chacT = 0; const dsChon = new Set();      // chế độ chọn nhiều; chacT = hạn bấm lần 2 để thả
+  const dangChon = () => nhieu ? PET.ds.filter(t => dsChon.has(t)) : chon ? [chon] : [];
+  const thaDuoc = () => dangChon().filter(t => !t.khoa && t !== PET.mang);
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, chon = null, xemTT = false;
   const KIEU = { gan: 'Cận chiến', xa: 'Tầm xa', hotro: 'Hỗ trợ', bossGan: 'Boss cận chiến', bossXa: 'Boss tầm xa' };
 
@@ -17,12 +21,20 @@
   const cuonMax = () => Math.max(0, Math.ceil(PET.ds.length / COT) * BUOC - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo() { dangMo = true; tay = null; xemTT = false; chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp; }
+  function mo() { dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp; }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) dong();
-    else if (trong(p, NUT_THU)) { chon = PET.thuThu(); xemTT = false; datCuon(1e9); }
+    else if (trong(p, NUT_CHON)) { nhieu = !nhieu; dsChon.clear(); xemTT = false; chacT = 0; }
+    else if (trong(p, NUT_HET)) {
+      const het = nhieu && dsChon.size === PET.ds.length; nhieu = true; xemTT = false; chacT = 0; dsChon.clear(); if (!het) PET.ds.forEach(t => dsChon.add(t));
+    } else if (trong(p, NUT_THA)) {
+      const bo = thaDuoc(); if (!bo.length) return true;
+      if (performance.now() > chacT) { chacT = performance.now() + 3000; return true; }   // bấm 2 lần mới thả
+      for (const t of bo) { PET.ds.splice(PET.ds.indexOf(t), 1); dsChon.delete(t); }
+      if (!PET.ds.includes(chon)) chon = PET.mang || PET.ds[0] || null; chacT = 0; datCuon(cuon);
+    } else if (trong(p, NUT_KHOA)) { const ds = dangChon(), khoa = ds.some(t => !t.khoa); ds.forEach(t => { t.khoa = khoa; }); chacT = 0; }
     else if (chon && trong(p, NUT_TT)) xemTT = !xemTT;
     else if (chon && trong(p, NUT_MANG)) PET.mang = PET.mang === chon ? null : chon;
     else if (!xemTT && trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
@@ -38,7 +50,8 @@
     if (!tay || tay.id !== id) return;
     if (!huy && !tay.keo) {
       const c = Math.floor(((tay.x - X) / K - DS.x) / BUOC), h = Math.floor(((tay.y - Y) / K - DS.y + cuon) / BUOC);
-      if (c >= 0 && c < COT && PET.ds[h * COT + c]) chon = PET.ds[h * COT + c];
+      const t = c >= 0 && c < COT && PET.ds[h * COT + c];
+      if (t) { chon = t; chacT = 0; if (nhieu && !dsChon.delete(t)) dsChon.add(t); }
     }
     tay = null;
   }
@@ -94,15 +107,20 @@
     PET.ds.forEach((t, i) => {
       const x = DS.x + (i % COT) * BUOC, y = DS.y + Math.floor(i / COT) * BUOC - cuon;
       if (y > DS.y + DS.h || y + O < DS.y) return;
-      hinh(t === chon ? anh.chon : anh.o, x, y, O, O);
+      hinh((nhieu ? dsChon.has(t) : t === chon) ? anh.chon : anh.o, x, y, O, O);
       thu(t, x + O / 2, y + O - 20, O - 30, O - 36);
       chu(t.pham, x + 14, y + O - 22, 28, PET.mauPham(t.pham), 70, 'left');
       if (t === PET.mang) hinh(anh.chan, x + O - 52, y + 6, 46, 46);
+      if (t.khoa) hinh(anh.khoa, x + 8, y + 8, 42, 42);
     });
     ctx.restore();
     if (!PET.ds.length) { chu('Chưa có thú cưng', 465, 340, 36, '#c3b190', 600); chu('Ấp trứng ở Người nuôi thú cưng', 465, 396, 28, '#c3b190', 600); }
     }
-    nut(NUT_THU, 'Nhận thú thử', '#f3ead2');
+    const ds = dangChon(), cho = performance.now() < chacT;
+    nut(NUT_CHON, nhieu ? 'Xong' : 'Chọn', nhieu ? '#9fe07a' : '#f3ead2');
+    nut(NUT_HET, 'Tất cả', '#f3ead2');
+    nut(NUT_THA, cho ? 'Chắc chứ?' : nhieu ? 'Thả (' + thaDuoc().length + ')' : 'Thả', cho ? '#ff8a6a' : thaDuoc().length ? '#f3ead2' : '#8d7d65');
+    nut(NUT_KHOA, ds.length && ds.every(t => t.khoa) ? 'Mở khóa' : 'Khóa', ds.length ? '#f3ead2' : '#8d7d65');
     if (chon) nut(NUT_TT, xemTT ? 'Danh sách' : 'Thông tin', '#f3ead2');
 
     if (anh.be) { const w = 360, h = w * anh.be.height / anh.be.width; hinh(anh.be, 923, 330, w, h); }
