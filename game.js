@@ -5048,7 +5048,7 @@
           // nhịp đánh theo vũ khí (Kiếm nhanh hơn tay không)
     if (sk.w !== vkLoai()) { sk.w = vkLoai(); sk.cd.fill(0); ka.i = -1; }               // đổi loại vũ khí: hồi chiêu kỹ năng làm lại từ đầu (đổi bậc thì giữ)
     const inp = dirInput(), a = pl.act;
-    pl.t += dt; pl.at += dt; pl.invuln = false;
+    pl.t += dt; pl.at += dt * (!pl.sk && (pl.act === 'atk1' || pl.act === 'atk2') ? 1 + (pl.cungDanh || 0) : 1); pl.invuln = false;   // cungDanh: thú cưng buff tốc đánh
     pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); pl.khThuT = pl.act === 'death' ? 0 : Math.max(0, (pl.khThuT || 0) - dt); khUpdate(dt); capNhatChu(dt); tkUpdate(dt); skUpdate(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
@@ -5083,7 +5083,7 @@
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
         const uot = inWater(pl.x, pl.y);
-        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * tocNhan() * pl.tlK * chamLanh() * (pl.nhanhT > 0 ? pl.nhanhK : 1) * dt;   // buff tăng tốc quảng trường x2; cưỡi: tốc độ gốc x (1 + % của thú) (A3)
+        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * tocNhan() * pl.tlK * chamLanh() * (pl.nhanhT > 0 ? pl.nhanhK : 1) * (1 + (pl.cungToc || 0)) * dt;   // buff tăng tốc quảng trường + thú cưng x2; cưỡi: tốc độ gốc x (1 + % của thú) (A3)
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
