@@ -15,6 +15,10 @@
 
 - 15/12: pet tinh anh Máu/Công/Thủ +20%, hồi kỹ năng nhanh 25%, phẩm như thường (người dùng duyệt).
 
+## VIỆC KẾ TIẾP (người dùng chốt 15/12, đọc trước)
+1. HỆ THỐNG TIỀN TỆ làm TRƯỚC, có Amber. Hỏi người dùng trước khi code: có những loại tiền nào, nguồn rơi + số lượng, dùng để làm gì, ảnh icon. (Balo / Kho mở thêm ô bằng tiền: `TUI.mo`, `KHO.mo` trong `balo.js`.)
+2. Sau đó thưởng tinh anh: KN x8 + rơi Amber. BỎ "Tinh Hoa". Trứng tinh anh giữ 5%.
+
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.
 2. Thú đi theo: nhỏ còn 50% so với gốc, đánh mục tiêu người chơi đang đánh; người chơi chạy thì thú vẫn đánh tới khi con kia bỏ cuộc về nhà. Sức mạnh theo đặc tính + chỉ số RIÊNG của loài (KHÔNG theo % Công người), cấp khi nở: Đồng Cỏ 1, Rừng 16, Đầm 31, Sa Mạc 46, Tuyết 63, Lửa 81.
