@@ -348,8 +348,10 @@
   const VK_ANH = {};
   const VK_TO = 1.3, KH_TO = 1.15;   // phóng to khi vẽ (vũ khí / khiên), quanh điểm cầm; khiên to hơn nữa sẽ che gần hết người
   // CÔNG CỤ cầm tay (15/12/2026): loại 'cc-riu' / 'cc-cup' / 'cc-liem' dùng chung đường vẽ vũ khí. Ảnh assets/cong-cu/<riu|cuoc|liem>-<bậc>.png (đứng thẳng, đầu lên, lưỡi rìu quay TRÁI nên KHÔNG soi gương).
-  // Số liệu khung + điểm cầm (tỉ lệ khung) + cao khi vẽ (hạt): ước lượng, chờ người dùng duyệt trong game rồi chỉnh.
-  const CC_ANH = { 'cc-riu': { w: 226, h: 424, cam: { cam: [0.5, 0.78], dai: 22 } }, 'cc-cup': { w: 278, h: 412, cam: { cam: [0.5, 0.8], dai: 22 } }, 'cc-liem': { w: 252, h: 419, cam: { cam: [0.5, 0.8], dai: 20 } } };
+  // Số liệu khung + điểm cầm (đo từ ảnh 15/12/2026): điểm cầm = TÂM CÁN ở hàng cầm của từng bậc (x theo từng bậc, cán Rìu / Liềm lệch phải ~74% bề ngang ảnh, Cúp ở giữa), y cố định như Rìu / Búa vũ khí (tay nắm gần cuối cán,
+  // Rìu 71% chiều cao vật; Cúp / Liềm 80% như Búa / Kiếm); dai = cao khung khi vẽ (hạt), chọn để chiều dài vật bằng Rìu / Búa vũ khí (~19-21 hạt).
+  const CC_SO = { 'cc-riu': { w: 226, h: 424, y: 0.72, dai: 20, x: [0.741, 0.739, 0.754, 0.763, 0.77, 0.746, 0.772, 0.794, 0.779, 0.779, 0.768] }, 'cc-cup': { w: 278, h: 412, y: 0.813, dai: 22.4, x: [0.543, 0.509, 0.513, 0.514, 0.486, 0.489, 0.495, 0.496, 0.495, 0.493, 0.507] }, 'cc-liem': { w: 252, h: 419, y: 0.82, dai: 21, x: [0.738, 0.742, 0.754, 0.758, 0.778, 0.738, 0.762, 0.798, 0.802, 0.802, 0.782] } };
+  const CC_ANH = {}; for (const k in CC_SO) { const c = CC_SO[k]; CC_ANH[k] = c.x.map(x => ({ w: c.w, h: c.h, cam: { cam: [x, c.y], dai: c.dai } })); }   // CC_ANH[loai][bậc - 1]
   const CC_FILE = { 'cc-riu': 'riu', 'cc-cup': 'cuoc', 'cc-liem': 'liem' };
   function anhVuKhi(loai, bac) {
     const ten = loai + '-' + String(bac).padStart(2, '0');
@@ -357,7 +359,7 @@
     return VK_ANH[ten];
   }
   // khung + điểm cầm của (loại, bậc): đồ sự kiện (bậc 12, 13) có số liệu riêng (su-kien.js)
-  const ttVK = (loai, bac) => { if (CC_ANH[loai]) return CC_ANH[loai]; const t = G.VU_KHI_ANH && G.VU_KHI_ANH[loai]; return t && t.rieng && t.rieng[bac] || t; };
+  const ttVK = (loai, bac) => { if (CC_ANH[loai]) return CC_ANH[loai][Math.max(0, Math.min(10, (bac | 0) - 1))]; const t = G.VU_KHI_ANH && G.VU_KHI_ANH[loai]; return t && t.rieng && t.rieng[bac] || t; };
   // ctx: đơn vị HẠT, gốc = điểm đứng, đã lật sẵn; m = ma trận tay trước (matTay) => vũ khí đi theo tay khi tay xoay (Đỡ, Thương, Lăn, Chết)
   function veVuKhi(ctx, vk, m, neo, part, goc, lo) {                         // neo / part / goc: điểm bàn tay, mảnh tay, hướng cán riêng (lúc cưỡi); không có thì tay trái + KHOP.vkCam + KHOP.vkGoc
     const tt = ttVK(vk.loai, vk.bac), a = anhVuKhi(vk.loai, vk.bac), nc = neo || KHOP.vkCam, pt = part || TAY_T;

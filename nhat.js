@@ -71,7 +71,7 @@
     if (t.den === null) t.den = [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40]].some(([a, b]) => !G().blocked(o.x + a, t.y + b));
     return t.den;
   }
-  const ban = () => { const p = G().pl; return p.act || p.sk || p.hp <= 0; };   // 13/12/2026: cưỡi thú vẫn nhặt được
+  const ban = () => { const p = G().pl; return (p.act && !(p.cvAct && (p.act === 'atk1' || p.act === 'atk2'))) || p.sk || p.hp <= 0; };   // p.cvAct: đang vung công cụ (đánh giả của chính việc nhặt / chặt) không tính là bận   // 13/12/2026: cưỡi thú vẫn nhặt được
 
   function timGan() {
     const p = G().pl; let tot = null, d0 = TAM_CAY;
@@ -97,9 +97,10 @@
     if (!(k.ra || [[k.nhan]]).every(([t]) => BALO.conCho(t))) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
     lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
+    if (G().lamViec) G().lamViec(true);                                   // vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
-  function huy() { if (lam) { lam.o.nhat.rung = 0; lam = null; } if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
+  function huy() { if (lam) { lam.o.nhat.rung = 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
@@ -124,6 +125,7 @@
       }
     }
     gan = lam ? lam.o : ban() ? null : timGan();
+    if (G().lamViec) G().lamViec(!!lam);
     if (G().congCu) G().congCu(lam ? lam.o.nhat.k.cong || 'liem' : null);   // chưa mặc công cụ thì giữ nguyên vũ khí
   }
 
