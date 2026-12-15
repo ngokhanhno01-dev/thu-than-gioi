@@ -120,13 +120,28 @@
     chu('Ổ Ấp Trứng', 687, 75, 40, '#ffe9a8', 300);
     chu('Chạm ổ đang ấp để lấy ra', 465, 160, 26, '#c3b190', 600);
 
+    // Trứng trong ổ: CẮT BỎ phần ổ / bệ có sẵn trong ảnh trứng (người dùng dặn 15/12), đáy bo tròn; vẽ lại mép trước của ổ đè lên để trứng nằm lọt trong ổ.
+    const veTrungTrongO = (img, cx, lac) => {
+      if (!img || !img.complete || !img.naturalWidth) return;
+      const c = 250, x0 = cx + lac - c / 2, y0 = 397 - c / 2, px = u => X + (x0 + u * c) * K, py = v => Y + (y0 + v * c) * K;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(1), py(0)); ctx.lineTo(px(1), py(0.6)); ctx.lineTo(px(0.775), py(0.6));
+      ctx.ellipse(px(0.5), py(0.6), 0.275 * c * K, 0.19 * c * K, 0, 0, Math.PI);
+      ctx.lineTo(px(0), py(0.6)); ctx.closePath(); ctx.clip(); ve1(img, cx + lac, 397, c); ctx.restore();
+      if (!anh.o) return;
+      const w = 210, h = w * anh.o.height / anh.o.width, ox = cx - w / 2, oy = 520 - h, qx = u => X + (ox + u * w) * K, qy = v => Y + (oy + v * h) * K;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(qx(0), qy(0.45));
+      ctx.lineTo(qx(0.22), qy(0.45)); ctx.ellipse(qx(0.5), qy(0.45), 0.28 * w * K, 0.2 * h * K, 0, Math.PI, 0, true);
+      ctx.lineTo(qx(1), qy(0.45)); ctx.lineTo(qx(1), qy(1)); ctx.lineTo(qx(0), qy(1)); ctx.closePath(); ctx.clip();
+      ctx.drawImage(anh.o, X + ox * K, Y + oy * K, w * K, h * K); ctx.restore();
+    };
+
     for (let i = 0; i < SO_O; i++) {                          // 3 ổ
       const r = OR(i), s = o[i], cx = r.x + r.w / 2;
       hop(r, 'rgba(243,234,210,0.08)');
       if (anh.o) { const w = 210, h = w * anh.o.height / anh.o.width; ctx.drawImage(anh.o, X + (cx - w / 2) * K, Y + (520 - h) * K, w * K, h * K); }
       if (!s) { chu('Ổ ' + (i + 1) + ' trống', cx, 280, 30, '#c3b190', 220); chu('Chạm trứng bên phải', cx, 580, 24, '#c3b190', 220); continue; }
       const con = s.xong - Date.now(), xong = con <= 0, lac = xong ? Math.sin(now * 14) * 4 : 0;
-      ve1(hinh(s.tr), cx + lac, 370, 250);
+      veTrungTrongO(hinh(s.tr), cx, lac);
       chu(s.tr.ten + (s.tr.ta ? ' (TA)' : ''), cx, 545, 26, s.tr.boss ? '#ff8a5a' : s.tr.ta ? '#ffd65a' : '#f3ead2', 225);
       if (xong) { chu('Sắp nở!', cx, 595, 30, '#9fe07a', 220); nut(NUT(i), 'Nở', '#ffe9a8'); }
       else {
