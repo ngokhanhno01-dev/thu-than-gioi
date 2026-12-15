@@ -186,8 +186,8 @@
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
     ctx.restore();
   }
-  // KN THÚ CƯNG: cấp đầu tiên sau khi nở cần XP_DAU (người dùng chốt 15/12: vùng nào cũng 30), mỗi cấp sau x1,15 như nhân vật (TẠM). Tối đa cấp 100.
-  const XP_DAU = 30, LV_MAX = 100, xpCan = t => Math.round(XP_DAU * Math.pow(1.15, t.lv - t.lv0));
+  // KN THÚ CƯNG: mốc lên cấp Y HỆT người chơi theo cấp của thú (người dùng yêu cầu đồng bộ 15/12; phải khớp `xpCan` trong game.js). Tối đa cấp 100.
+  const LV_MAX = 100, xpCan = t => Math.round(100 * Math.pow(1.15, t.lv - 1));
   // Con đang mang nhận ĐÚNG số KN người chơi nhận (người dùng chốt 15/12). Trả về true nếu lên cấp.
   function nhanKN(xp) {
     const t = window.PET.mang; if (!t || t.lv >= LV_MAX) return false;

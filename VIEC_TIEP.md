@@ -7,7 +7,7 @@
 
 - 15/12: bước 1 màn Thú cưng `thucung.js` (icon chân thú / phím P): lưới thú, Mang theo / Cất về (`PET.mang`), nút TẠM "Nhận thú thử" (`PET.thuThu`, xóa khi duyệt), nút "Thông tin" (vai trò + kỹ năng cưng). XONG, CHỜ DUYỆT.
 
-- 15/12: thú cưng có thanh KN + lên cấp (người dùng yêu cầu thêm sớm): `PET.nhanKN` / `PET.xpCan` trong `aptrung.js`. Cấp đầu sau nở cần 30 KN (người dùng chốt), x1,15 mỗi cấp (TẠM); con đang mang nhận ĐÚNG số KN người chơi nhận (người dùng chốt); trứng đang ấp hiện ở ổ ngoài map, chỉ chủ thấy (`APTRUNG.veNgoai`). CHỜ DUYỆT. Bước 4 còn lại: chỉ số tăng theo cấp.
+- 15/12: thú cưng có thanh KN + lên cấp (người dùng yêu cầu thêm sớm): `PET.nhanKN` / `PET.xpCan` trong `aptrung.js`. Mốc lên cấp giống hệt người chơi theo cấp thú: 100 x 1,15^(cấp-1) (người dùng yêu cầu đồng bộ, bỏ mốc 30); con đang mang nhận ĐÚNG số KN người chơi nhận (người dùng chốt); trứng đang ấp hiện ở ổ ngoài map, chỉ chủ thấy (`APTRUNG.veNgoai`). CHỜ DUYỆT. Bước 4 còn lại: chỉ số tăng theo cấp.
 
 - 15/12: người dùng duyệt giữ tỉ lệ phẩm, F 80% mỗi bậc +10%, thú cưng không chết. Bước 2 thú đi theo đánh: khối "THÚ CƯNG ĐI THEO" trong `thu.js`. XONG, CHỜ DUYỆT. Tạm: boss cưng công/thủ x boss;
 
