@@ -25,7 +25,7 @@
    - Tự đánh con nào gây sát thương cho chủ; ƯU TIÊN con chủ đang đánh (A đánh người, người đánh B -> thú đánh B). Hiện `cungMuc` chỉ đặt khi chủ đánh trúng (`trungDon`); thêm nguồn từ `danhTrung`.
    - Kỹ năng HỒI MÁU cho chủ: thấy chủ tụt máu là tung ngay (không cần đang đánh; vẫn theo hồi chiêu). Loài có `hoiMauGiay` (lạc đà, boss hỗ trợ), xem `capNhatKnCung` trong `thu.js`.
 
-1. TIỀN TỆ + THƯỞNG (XONG 15/12, CHỜ DUYỆT): `tien.js` (ảnh `assets/ui/tien-*.png`, `khung-tien.png`). Vỏ Sò theo cấp thú (~2 + 0,2 x cấp; tinh anh x8, boss x25). Amber: thường không rớt; tinh anh tỉ lệ 10-35% theo vùng, số viên theo loài (slime 1, cừu 1-2, nai 2-3 ... `THU_TU` trong `tien.js`); boss = số cao nhất của tinh anh vùng đó. KN (`nhanKinhNghiem`, `game.js`): con cùng cấp = xpCan / (5 + 0,6 x (cấp-1)); tinh anh x8, boss x15. BỎ "Tinh Hoa". CHƯA có chỗ tiêu tiền (hỏi người dùng; `TIEN.tru`), chưa lưu game.
+1. TIỀN TỆ + THƯỞNG (XONG 15/12, CHỜ DUYỆT): `tien.js` (ảnh `assets/ui/tien-*.png`, `khung-tien.png`). Vỏ Sò theo cấp thú (~2 + 0,2 x cấp; tinh anh x8, boss x25). Amber: thường không rớt; tinh anh tỉ lệ 10-35% theo vùng, số viên theo loài (slime 1, cừu 1-2, nai 2-3 ... `THU_TU` trong `tien.js`); boss = số cao nhất của tinh anh vùng đó. KN (`nhanKinhNghiem`, `game.js`): con cùng cấp = xpCan / (5 + 0,6 x (cấp-1)); tinh anh x8, boss x15. BỎ "Tinh Hoa". Boss hồi sinh 15 phút (`BOSS_HOI_SINH_S`, `thu.js`), chữ đếm ngược nổi ở chỗ boss đứng (`veHoiBoss`). CHƯA có chỗ tiêu tiền (hỏi người dùng; `TIEN.tru`), chưa lưu game.
 
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.

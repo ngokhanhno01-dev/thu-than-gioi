@@ -18,7 +18,7 @@
 
   // ---- HẰNG SỐ TEST CHUNG (chỉnh 1 chỗ, người dùng đã chốt 09/12/2026) ----
   const THU_HOI_SINH_S = 20;       // thú chết hồi sinh ở chỗ cũ sau 20 giây
-  const BOSS_HOI_SINH_S = 30;      // boss hồi sinh ở tế đàn sau 30 giây
+  const BOSS_HOI_SINH_S = 900;     // boss hồi sinh ở tế đàn sau 15 phút (15/12/2026; trước đó 30 s chỉ để test)
   const BOSS_KICH_THEM = 640;      // 2b Rừng Rậm: khu vực tế đàn = bán kính sân + bấy nhiêu px (~10 ô); người vào khu thì boss hiện ra, ra khỏi khu thì boss thôi đuổi
   const BOSS_TRE_DUOI = 0.8;       // boss hiện ra rồi đứng im bấy nhiêu giây mới bắt đầu đuổi
   const BOSS_LUI = 110;            // boss đứng cách miệng hang bấy nhiêu px về phía Nam
@@ -2494,6 +2494,15 @@
     for (let i = 0; i < lai.length; i++) lai[i].f();
   }
   const NGUOI_LAI = { z: 0, f: null };
+  function veHoiBoss(b, x, y) {
+    const c = G().ctx, z = 1 / G().cam.zoom, s = Math.ceil(b.hoiT - tNow), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 3.5 * z; c.strokeStyle = '#140a06';
+    const dy = Math.sin(tNow * 2) * 2 * z;
+    for (const [chu, oy, co, m] of [[b.L.ten, -34, 12, '#f3ead2'], ['Hồi sinh sau ' + t, -16, 14, '#ffc24a']]) {
+      c.font = 'bold ' + co * z + 'px sans-serif'; c.strokeText(chu, x, y + oy * z + dy); c.fillStyle = m; c.fillText(chu, x, y + oy * z + dy);
+    }
+    c.restore();
+  }
   function dyn(list, left, top, right, bottom, veNguoi, pl) {   // render() gọi: thêm thú trong màn hình vào danh sách vật động xếp theo y
     const m = 160;
     vL = left; vT = top; vR = right; vB = bottom;                  // nhớ khung nhìn cho update() (thú ngoài khung nhìn + NGU_M thì ngủ)
@@ -2507,6 +2516,11 @@
       if (b.cayT > 0) { b.cv.z = b.cayY; list.push(b.cv); }
       if (b.bbN > 0) list.push(b.bbv);
       if (b.vetT > 0) for (const o of b.vet) list.push(o);
+    }
+    for (const b of BOSSES) {                                      // chữ nổi đếm ngược hồi sinh ngay chỗ boss đứng (hang), hiện khi boss đã chết
+      if (b.st !== 'an' || b.cho || b.hoiT <= tNow) continue;
+      const x = b.dan.cx, y = b.dan.cy; if (x < left - 120 || x > right + 120 || y < top - 80 || y > bottom + 160) continue;
+      list.push({ z: 1e9 - 3, f: () => veHoiBoss(b, x, y) });
     }
     if (cung) {                                                    // thú cưng: cùng cách xếp lớp như thú hoang
       const c = cung; if (c.z.on) list.push(c.dzv);
