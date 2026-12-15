@@ -1932,7 +1932,6 @@
     const xp = Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - 1) * (boss ? 15 : 1) * he));
     TB.kn(xp);
     nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
-    if (PET.nhanKN(xp)) knFx.so.push({ x: pl.x, y: pl.y - 130, age: -0.45, txt: PET.mang.ten + ' lên cấp ' + PET.mang.lv + '!', lv: true });
     if (pl.lv >= LV_MAX) return;
     pl.xp += xp;
     while (pl.lv < LV_MAX && pl.xp >= pl.xpMax) {

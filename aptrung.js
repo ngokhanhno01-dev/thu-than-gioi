@@ -7,7 +7,6 @@
   nap('khung', 'ui/trang-bi-khung.png'); nap('nut', 'ui/balo-nut.png'); nap('o', 'npc/o-trung.png');
   // PHÚT ấp [yếu, thường, mạnh, boss] theo vùng (người dùng duyệt 15/12). Trứng tinh anh = gấp đôi trứng thường cùng loài.
   const PHUT = { 'dong-co': [2, 3, 5, 0], 'rung-ram': [5, 8, 10, 60], 'dam-lay': [10, 15, 20, 120], 'sa-mac': [20, 30, 40, 180], 'nui-tuyet': [40, 50, 60, 240], 'nui-lua': [60, 75, 90, 360] };
-  const CAP_NO = { 'dong-co': 1, 'rung-ram': 16, 'dam-lay': 31, 'sa-mac': 46, 'nui-tuyet': 63, 'nui-lua': 81 };   // cấp thú khi nở
   // PHẨM thú cưng (nở mới biết). Tỉ lệ % TẠM, chờ người dùng chốt.
   const PHAM = [['F', 30, '#a9a49b'], ['E', 22, '#efe6cf'], ['D', 16, '#c9d8a0'], ['C', 12, '#93cf7a'], ['B', 9, '#7fbdf0'], ['A', 5.5, '#8f9bff'], ['S', 3, '#c39be8'], ['SS', 1.6, '#f08ac0'], ['SSS', 0.7, '#f0ad4e'], ['EX', 0.2, '#ff6a5a']];
   const bocPham = () => { let r = Math.random() * 100; for (const p of PHAM) if ((r -= p[1]) < 0) return p[0]; return 'F'; };
@@ -51,7 +50,7 @@
     const t = taoThu(s.tr); o[i] = null; ketQua = t; return t;
   }
   function taoThu(tr) {
-    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: CAP_NO[tr.vung], lv0: CAP_NO[tr.vung], xp: 0, anh: hinh(tr) };
+    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: THU.capNo(tr.id), anh: hinh(tr) };
     napCon(t); pet.push(t); return t;
   }
   function thuThu() {                                         // TẠM để test màn Thú cưng: nhận 1 con ngẫu nhiên, khỏi ấp
@@ -186,17 +185,7 @@
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
     ctx.restore();
   }
-  // KN THÚ CƯNG: mốc lên cấp Y HỆT người chơi theo cấp của thú (người dùng yêu cầu đồng bộ 15/12; phải khớp `xpCan` trong game.js). Tối đa cấp 100.
-  const LV_MAX = 100, xpCan = t => Math.round(100 * Math.pow(1.15, t.lv - 1));
-  // Con đang mang nhận ĐÚNG số KN người chơi nhận (người dùng chốt 15/12). Trả về true nếu lên cấp.
-  function nhanKN(xp) {
-    const t = window.PET.mang; if (!t || t.lv >= LV_MAX) return false;
-    const cu = t.lv; t.xp += xp;
-    while (t.lv < LV_MAX && t.xp >= xpCan(t)) { t.xp -= xpCan(t); t.lv++; }
-    if (t.lv >= LV_MAX) t.xp = 0;
-    return t.lv > cu;
-  }
-  window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu, xpCan, nhanKN, LV_MAX };
+  window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu };
   // Trứng nằm trong ổ NGOÀI MAP. Chỉ đọc ổ của máy này (o) nên chỉ người ấp thấy; sau này làm online KHÔNG đồng bộ phần vẽ này. (cx, day) = đáy giữa ổ, rong = bề rộng ổ.
   function veNgoai(ctx, i, cx, day, rong) {
     const s = o[i]; if (!s || !anh.o) return;

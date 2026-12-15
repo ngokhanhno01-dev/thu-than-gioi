@@ -48,3 +48,6 @@
 - Hệ số chỉ số theo phẩm (đề xuất: F 80% chỉ số gốc, mỗi bậc +10%, EX 170%).
 - Thú cưng có chết không (Claude đề xuất không chết, người dùng chưa trả lời).
 - Solo 1 boss nên mất bao lâu (đề xuất 1-2 phút); xin người dùng số Công trên màn Nhân Vật.
+
+## Cấp thú cưng (15/12, người dùng chốt, thay mọi mục KN thú cưng ở trên)
+Cấp CỨNG: nở ra ngẫu nhiên trong khoảng cấp của loài (`THU.capNo`), KHÔNG có KN. Nâng cấp thú cưng bằng Amber: làm CÙNG bước tiền tệ (hỏi người dùng trước khi code).

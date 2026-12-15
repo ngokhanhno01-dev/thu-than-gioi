@@ -112,9 +112,6 @@
       chu(chon.ten, 1103, 493, 34, '#ffffff', 360);
       chu('Phẩm ' + chon.pham, 1103, 537, 42, PET.mauPham(chon.pham), 360);
       chu('Cấp ' + chon.lv + '  ·  ' + TEN_VUNG[chon.vung], 1103, 579, 28, '#c3b190', 360);
-      const max = chon.lv >= PET.LV_MAX, q = max ? 1 : chon.xp / PET.xpCan(chon), o = (x, y, w, h, mau) => { ctx.fillStyle = mau; ctx.fillRect(X + x * K, Y + y * K, w * K, h * K); };
-      o(953, 600, 300, 32, '#140a06'); o(956, 603, 294, 26, '#5a4130'); o(956, 603, 294 * Math.min(1, q), 26, '#4a82c0');
-      chu(max ? 'Cấp tối đa' : 'KN ' + chon.xp.toLocaleString('vi-VN') + ' / ' + PET.xpCan(chon).toLocaleString('vi-VN'), 1103, 617, 23, '#ffffff', 280);
       chu(PET.mang === chon ? 'Đang mang theo' : chon.boss ? 'Boss' : chon.ta ? 'Tinh Anh' : '', 1103, 650, 24, PET.mang === chon ? '#9fe07a' : chon.boss ? '#ff8a5a' : '#ffd65a', 360);
       nut(NUT_MANG, PET.mang === chon ? 'Cất về' : 'Mang theo', '#ffe9a8');
     }

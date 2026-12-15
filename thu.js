@@ -2698,8 +2698,11 @@
     c.fr = m > 0 ? (c.fr + m / (L.than * (L.buoc || BUOC))) % nc : 0;
   }
 
+  // Thú cưng nở ra: cấp CỨNG, ngẫu nhiên trong khoảng cấp của loài ngoài map (boss = đúng cấp boss)
+  function capNo(id) { const L = LOAI[id], cap = CS_CAP_LOAI[id] || CS_CAP[L.vung]; return L.boss ? cap[1] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1)); }
+
   window.THU = {
-    knThu, chiSoCung, get cung() { return cung; },
+    capNo, knThu, chiSoCung, get cung() { return cung; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
