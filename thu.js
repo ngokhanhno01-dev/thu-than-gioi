@@ -2544,6 +2544,25 @@
   // ---- KỸ NĂNG THÚ CƯNG (bước 3, 15/12/2026): đọc kn.cung của loài (muc, tiLe, hieu). Sát thương = tiLe x đòn thường của thú. Hồi chiêu = cdThat của loài. Boss chưa có (chờ người dùng duyệt đề xuất).
   // Buff cho chủ nằm ở pl.cung* (game.js đọc cungToc / cungDanh; khiên, giảm sát thương, ẩn nấp xử lý ở danhTrung / trungDon).
   const KN_QUANH_DICH = ['heorung', 'slimedoc', 'slimecat', 'voimamut', 'tegiac', 'khunglongbasung', 'hoaanthit'], KN_QUANH_THU = ['soixam', 'ruada', 'cuubong'];
+  // Kỹ năng cưng của BOSS theo vai trò (người dùng duyệt 15/12): giữ tên kỹ năng của boss, hồi 25 giây. Không đụng kỹ năng boss hoang.
+  const kieuCua = id => CS_RIENG[id] || (/xa$/i.test(LOAI[id].loai) ? 'tamXa' : LOAI[id].loai === 'hotro' ? 'hoTro' : 'canBang');
+  function cungBoss(id) {
+    const v = LOAI[id].vung, kieu = kieuCua(id);
+    if (kieu === 'trau') return { muc: 'dich', vung: 'dich', tiLe: 1.2, moTa: '120% sát thương đánh lan + choáng 1,5 giây, chủ được khiên 20% máu tối đa 5 giây', hieu: { choang: 1.5, khien: 0.2, giay: 5, len: 'chu' } };
+    if (kieu === 'tocDo') return { muc: 'dich', tiLe: 1.4, moTa: 'lao xuyên 140% sát thương, chủ được +25% tốc đánh và tốc chạy 6 giây', hieu: { xuyen: true, tangToc: 0.25, tangTocDanh: 0.25, giay: 6, len: 'chu' } };
+    if (kieu === 'hoTro') return { muc: 'chu', tiLe: 0, moTa: 'hồi cho chủ 3% máu mỗi giây trong 6 giây + giảm 15% sát thương nhận', hieu: { hoiMauGiay: 0.03, giamST: 0.15, giay: 6, len: 'chu' } };
+    if (kieu === 'tamXa') {
+      const h = v === 'nui-lua' ? { bong: true, giay: 6 } : v === 'nui-tuyet' ? { lanh: 0.25, giay: 6 } : { lamCham: 0.25, giay: 5 };
+      return { muc: 'dich', vung: 'dich', tiLe: 1.5, moTa: '150% sát thương đánh lan tại mục tiêu + ' + (h.bong ? 'gây Bỏng' : h.lanh ? 'gây Lạnh (chậm đánh, chậm chạy)' : 'làm chậm'), hieu: h };
+    }
+    return { muc: 'dich', tiLe: 1.8, moTa: '180% sát thương một mục tiêu + chảy máu 6 giây', hieu: { bong: true, giay: 6 } };   // công
+  }
+  const knBoss = {};
+  function knThu(id) {             // { ten, cd, cung } của loài (thú thường lấy trong bảng loài, boss theo vai trò)
+    const L = LOAI[id], k = L.kn || {};
+    if (!L.boss) return { ten: k.ten, cd: k.cdThat || k.cd || 15, cung: k.cung };
+    return knBoss[id] || (knBoss[id] = { ten: k.ten || 'Uy Lực Chúa Tể', cd: 25, cung: cungBoss(id) });
+  }
   const vungKn = [];               // vùng kéo dài: { x, y, theoChu, r, t, nhip, dm, cham, ra }
   let vfxCung = null;              // hình VFX đang phát: { id, L, x, y, t, mau }
   function xoaBuffCung(p) { p.cungToc = p.cungDanh = 0; p.cungTocT = p.cungDanhT = p.cungGiamT = p.cungKhienT = p.cungKhien = p.cungHoiT = p.cungAnT = p.cungNoT = 0; }
@@ -2591,13 +2610,13 @@
     if (h.tangHinh) { p.cungAnK = h.donDauThem || 0; p.cungAnT = s; }
   }
   function raKn(c, b, g) {                       // khoảnh khắc kỹ năng trúng
-    const k = LOAI[c.id].kn, kn = k.cung, h = kn.hieu, p = g.pl, id = c.id;
+    const kn = knThu(c.id).cung, h = kn.hieu, p = g.pl, id = c.id;
     if (kn.muc === 'chu' || h.len === 'chu') buffChu(h, p);
     if (id === 'cuubong') { p.cungNoT = h.giay; vfxCung = { id, x: p.x, y: p.y, t: 0 }; return; }   // xả bông khi hết buff
     let tam = null, r = 0;
     if (h.quanhChu || id === 'slimedungnham' || h.vungBao) { tam = p; r = 130; }
     else if (KN_QUANH_THU.includes(id)) { tam = c; r = 90; }
-    else if (b && KN_QUANH_DICH.includes(id)) { tam = b; r = 75; }
+    else if (b && (KN_QUANH_DICH.includes(id) || kn.vung === 'dich')) { tam = b; r = kn.vung ? 100 : 75; }
     const vx = tam ? tam.x : b && kn.muc === 'dich' ? b.x : p.x, vy = tam ? tam.y : b && kn.muc === 'dich' ? b.y : p.y;
     vfxCung = { id, x: vx, y: vy, t: 0 };
     if (h.vungBao) { vungKn.push({ theoChu: true, x: p.x, y: p.y, r, t: h.giay, nhip: 0, c, kn: { tiLe: kn.tiLe / h.giay, hieu: { lamCham: h.giamTocChay, giay: 1.2 } } }); return; }
@@ -2617,7 +2636,7 @@
     for (const e of ds) hieuDich(c, e, kn, g);
   }
   function capNhatKnCung(c, b, dt, g) {          // trả true nếu thú đang tung kỹ năng (đứng tại chỗ)
-    const k = LOAI[c.id].kn, kn = k && k.cung; if (!kn) return false;
+    const k = knThu(c.id), kn = k.cung; if (!kn) return false;
     if (c.knQ >= 0) {
       const truoc = c.knQ; c.knQ += dt;
       if (truoc < CUNG_KN_S * 0.55 && c.knQ >= CUNG_KN_S * 0.55) raKn(c, c.knMuc, g);
@@ -2628,7 +2647,7 @@
     if (c.knCd > 0 || c.don >= 0 || !b) return false;
     const h = kn.hieu, xa = h.quanhChu || h.vungBao || c.id === 'slimedungnham' ? Math.hypot(b.x - g.pl.x, b.y - g.pl.y) > 140 : kn.muc === 'dich' && Math.hypot(b.x - c.x, b.y - c.y) > 170;
     if (xa) return false;
-    c.knCd = k.cdThat || k.cd || 15; c.knQ = 0; c.knMuc = b; c.face = b.x > c.x ? 1 : -1; c.di = false;
+    c.knCd = k.cd; c.knQ = 0; c.knMuc = b; c.face = b.x > c.x ? 1 : -1; c.di = false;
     bay(c.x, c.y - c.L.cao - 14, k.ten, '#6fe8ff');
     return true;
   }
@@ -2653,8 +2672,8 @@
   function veVfxCung() {
     const v = vfxCung, s = v && sheets[v.id]; if (!s || s.st !== 2 || !s.meta.rows.vfx) return;
     const ctx = G().ctx, L = LOAI[v.id], row = s.meta.rows.vfx, f = row[Math.min(row.length - 1, Math.floor(v.t / CUNG_VFX_S * row.length))]; if (!f) return;
-    const m = (L.kn.vfxK || 1) * CUNG_CO * 1.4, k = L.cao / s.meta.hn * m;
-    ctx.save(); ctx.translate(v.x, v.y); ctx.globalCompositeOperation = (L.kn.vfxThuong || L.vfxThuong) ? 'source-over' : 'lighter';
+    const K = L.kn || {}, m = (K.vfxK || 1) * CUNG_CO * 1.4, k = L.cao / s.meta.hn * m;
+    ctx.save(); ctx.translate(v.x, v.y); ctx.globalCompositeOperation = (K.vfxThuong || L.vfxThuong) ? 'source-over' : 'lighter';
     ctx.drawImage(s.img, f[0] * s.sc, f[1] * s.sc, f[2] * s.sc, f[3] * s.sc, f[4] * k, f[5] * k, f[2] * k, f[3] * k); ctx.restore();
   }
   const VFX_CUNG = { z: 1e9 - 3, f: veVfxCung };
@@ -2739,7 +2758,7 @@
   }
 
   window.THU = {
-    chiSoCung, get cung() { return cung; },
+    knThu, chiSoCung, get cung() { return cung; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,

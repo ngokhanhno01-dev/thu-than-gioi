@@ -11,7 +11,7 @@
 
 - 15/12: người dùng duyệt giữ tỉ lệ phẩm, F 80% mỗi bậc +10%, thú cưng không chết. Bước 2 thú đi theo đánh: khối "THÚ CƯNG ĐI THEO" trong `thu.js`. XONG, CHỜ DUYỆT. Tạm: boss cưng công/thủ x boss; trứng tinh anh chưa mạnh hơn.
 
-- 15/12: bước 3 kỹ năng thú cưng cho 33 loài thường (`thu.js` khối "KỸ NĂNG THÚ CƯNG"). XONG, CHỜ DUYỆT. Boss CHƯA có (đã đề xuất, chờ duyệt). Tạm: Bỏng % máu có trần; giảm hồi máu chưa tác dụng.
+- 15/12: bước 3 kỹ năng thú cưng cho 33 loài thường (`thu.js` khối "KỸ NĂNG THÚ CƯNG"). XONG, CHỜ DUYỆT. Boss: đã làm theo vai trò (người dùng duyệt 15/12), `knThu` / `cungBoss`. Tạm: Bỏng % máu có trần; giảm hồi máu chưa tác dụng.
 
 ## Thứ tự việc (mỗi bước một lượt, người dùng duyệt mới qua bước sau)
 1. Màn Thú cưng (icon chân thú ở thanh dưới, ô 4 `thu-cung`): xem `PET.ds`, chọn 1 con mang theo. Có nút tạm "Nhận thú thử" để test nhanh.

@@ -69,7 +69,7 @@
     chu('Thú Cưng', 687, 75, 44, '#ffe9a8', 300);
 
     const thongTin = () => {                                   // ngăn trái: vai trò + kỹ năng cưng của loài (dữ liệu trong thu.js)
-      const L = THU.LOAI[chon.id], kn = L.kn || {}, cung = kn.cung;
+      const L = THU.LOAI[chon.id], kn = THU.knThu(chon.id), cung = kn.cung;
       let y = 165;
       const doan = (t, co = 28, mau = '#f3ead2') => {          // chữ dài: tự xuống dòng
         ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif';
@@ -84,8 +84,7 @@
       doan('Kiểu đánh: ' + (KIEU[L.loai] || L.loai), 32, '#ffe9a8');
       muc('Vai trò', L.vai);
       muc('Đánh thường', (L.danhPhu || '').replace(/\s*\([^)]*chưa làm[^)]*\)/, ''));   // bỏ ghi chú nội bộ
-      if (cung) muc('Kỹ năng: ' + kn.ten + '  (hồi ' + (kn.cdThat || kn.cd || 15) + ' giây)', cung.moTa.replace(/^CƯNG: /, ''));
-      else muc('Kỹ năng', 'Thú boss chưa có kỹ năng thú cưng.');
+      if (cung) muc('Kỹ năng: ' + kn.ten + '  (hồi ' + kn.cd + ' giây)', cung.moTa.replace(/^CƯNG: /, ''));
       const cs = THU.chiSoCung(chon), so = n => n.toLocaleString('vi-VN');
       y += 14; doan('Máu ' + so(cs.mau) + '  ·  Công ' + so(cs.cong) + '  ·  Thủ ' + so(cs.thu), 30, '#9fe07a');
     };
