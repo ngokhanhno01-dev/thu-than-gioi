@@ -1932,7 +1932,7 @@
     const xp = Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - 1) * (boss ? 15 : 1) * he));
     TB.kn(xp);
     nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
-    if (PET.nhanKN(b)) knFx.so.push({ x: pl.x, y: pl.y - 130, age: -0.45, txt: PET.mang.ten + ' lên cấp ' + PET.mang.lv + '!', lv: true });
+    if (PET.nhanKN(xp)) knFx.so.push({ x: pl.x, y: pl.y - 130, age: -0.45, txt: PET.mang.ten + ' lên cấp ' + PET.mang.lv + '!', lv: true });
     if (pl.lv >= LV_MAX) return;
     pl.xp += xp;
     while (pl.lv < LV_MAX && pl.xp >= pl.xpMax) {
@@ -5702,6 +5702,7 @@
       if (o.npc) { drawNpc(o); continue; }
       if (o.flip) { ctx.save(); ctx.translate(o.x, 0); ctx.scale(-1, 1); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, o.y - o.h, o.w, o.h); ctx.restore(); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h);
+      if (o.oAp !== undefined) APTRUNG.veNgoai(ctx, o.oAp, o.x, o.y, o.w);   // trứng đang ấp (chỉ chủ thấy)
     }
     while (di < dyn.length) dyn[di++].f();
     SK.ve(ctx, rig && rig.vk ? rig.vk.bac : 0, pl.x, pl.y);
@@ -5874,7 +5875,7 @@
         const o = { img: n.kho ? khoImg : n.nghe ? ngheImg : npcSheet, npc: n, sx: n.r[0], sy: n.r[1], sw: n.r[2], sh: n.r[3], x: mid + n.tx * TILE, y: mid + n.ty * TILE, w: n.r[2] * n.sc, h: n.r[3] * n.sc, shadow: 0.2 };
         objs.push(o); npcs.push(o);
       }
-      for (const [tx, ty] of O_TRUNG) objs.push({ img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
+      for (const [oAp, [tx, ty]] of O_TRUNG.entries()) objs.push({ oAp, img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       const do_ = (ph, c) => { ph.width = c.width; ph.height = c.height; ph.getContext('2d').drawImage(c, 0, 0); delete ph.chua; };
       const VUNG_XA = [

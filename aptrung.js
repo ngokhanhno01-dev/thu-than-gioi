@@ -188,16 +188,29 @@
   }
   // KN THÚ CƯNG: cấp đầu tiên sau khi nở cần XP_DAU (người dùng chốt 15/12: vùng nào cũng 30), mỗi cấp sau x1,15 như nhân vật (TẠM). Tối đa cấp 100.
   const XP_DAU = 30, LV_MAX = 100, xpCan = t => Math.round(XP_DAU * Math.pow(1.15, t.lv - t.lv0));
-  // Con đang mang nhận KN khi người chơi hạ thú. Tính theo cấp NỞ (hạ thú bằng cấp nở = 20 KN) để thú vùng cao không nhảy chục cấp một lần; chênh cấp so với thú cưng tính như nhân vật. Trả về true nếu lên cấp.
-  function nhanKN(b) {
+  // Con đang mang nhận ĐÚNG số KN người chơi nhận (người dùng chốt 15/12). Trả về true nếu lên cấp.
+  function nhanKN(xp) {
     const t = window.PET.mang; if (!t || t.lv >= LV_MAX) return false;
-    const L = THU.LOAI[b.id], boss = !!(L && /^boss/i.test(L.loai || '')), ch = b.lv - t.lv, cu = t.lv;
-    const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
-    t.xp += Math.max(1, Math.round(20 * Math.pow(1.1, b.lv - t.lv0) * (boss ? 15 : 1) * he));
+    const cu = t.lv; t.xp += xp;
     while (t.lv < LV_MAX && t.xp >= xpCan(t)) { t.xp -= xpCan(t); t.lv++; }
     if (t.lv >= LV_MAX) t.xp = 0;
     return t.lv > cu;
   }
   window.PET = { ds: pet, mang: null, PHAM, mauPham, thuThu, xpCan, nhanKN, LV_MAX };
-  window.APTRUNG = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, o, datTrung, no, thongTin };
+  // Trứng nằm trong ổ NGOÀI MAP. Chỉ đọc ổ của máy này (o) nên chỉ người ấp thấy; sau này làm online KHÔNG đồng bộ phần vẽ này. (cx, day) = đáy giữa ổ, rong = bề rộng ổ.
+  function veNgoai(ctx, i, cx, day, rong) {
+    const s = o[i]; if (!s || !anh.o) return;
+    const img = hinh(s.tr); if (!img || !img.complete || !img.naturalWidth) return;
+    const k = rong / 210, c = 250 * k, lac = Date.now() >= s.xong ? Math.sin(performance.now() / 1000 * 14) * 4 * k : 0;
+    const x0 = cx + lac - c / 2, y0 = day - 123 * k - c / 2, px = u => x0 + u * c, py = v => y0 + v * c;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(1), py(0)); ctx.lineTo(px(1), py(0.6)); ctx.lineTo(px(0.775), py(0.6));
+    ctx.ellipse(px(0.5), py(0.6), 0.275 * c, 0.19 * c, 0, 0, Math.PI);
+    ctx.lineTo(px(0), py(0.6)); ctx.closePath(); ctx.clip(); ctx.drawImage(img, x0, y0, c, c); ctx.restore();
+    const h = rong * anh.o.height / anh.o.width, ox = cx - rong / 2, oy = day - h, qx = u => ox + u * rong, qy = v => oy + v * h;   // vẽ lại mép trước ổ đè lên trứng
+    ctx.save(); ctx.beginPath(); ctx.moveTo(qx(0), qy(0.45));
+    ctx.lineTo(qx(0.22), qy(0.45)); ctx.ellipse(qx(0.5), qy(0.45), 0.28 * rong, 0.2 * h, 0, Math.PI, 0, true);
+    ctx.lineTo(qx(1), qy(0.45)); ctx.lineTo(qx(1), qy(1)); ctx.lineTo(qx(0), qy(1)); ctx.closePath(); ctx.clip();
+    ctx.drawImage(anh.o, ox, oy, rong, h); ctx.restore();
+  }
+  window.APTRUNG = { veNgoai, mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, o, datTrung, no, thongTin };
 })();
