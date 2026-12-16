@@ -12,6 +12,13 @@ Ký hiệu: **[NGƯỜI DÙNG]** = người dùng đã nói / chốt. **[CÓ S�
 
 NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh `assets/npc/nghe.png`): **Thợ rèn** (-15.0, -20.4), **Thợ may** (-24.0, 20.5), **Đầu bếp** (-17.6, 24.8), **Dược sư** (-15.5, 17.8), **Ngư phủ** (8.8, 13.6), **Người nuôi thú cưng** (14.0, -19.8, đang là chỗ ấp trứng, `aptrung.js`). Theo `PROMPT_VAT_NPC_QUANG_TRUONG.md`, Đầu bếp / Dược sư / Thợ may / Ngư phủ CHƯA có vật riêng (bếp, bàn thuốc, giá may, đồ nghề cá), Thợ rèn và Người nuôi thú cưng đã có.
 
+## 0b. Gia công nguyên liệu (16/12/2026)
+- **[NGƯỜI DÙNG]** Thợ may gia công: cỏ sợi -> dây thừng, làm thêm vải và da.
+- **[NGƯỜI DÙNG]** Farm gỗ -> nung thành Than -> dùng Than nung quặng. Nung ở LÒ CỦA THỢ RÈN. Thay công thức cũ "2 quặng + 1 Gỗ" ở `CHE-TAO.md`.
+- **[NGƯỜI DÙNG]** Lò không có lửa + khói khi để không, chỉ khi đang nung. ĐÃ CODE 16/12/2026: `GAME.loRen(true/false)` trong `game.js`, chưa có gì gọi tới.
+- **[ĐỀ XUẤT, TẠM, chưa chốt]** 3 Cỏ sợi = 1 Vải; 2 Da thú = 1 Da thuộc; 2 Gỗ = 1 Than; 2 quặng + 1 Than = 1 thỏi. (3 Cỏ sợi = 1 Dây thừng là [CÓ SẴN].)
+- Icon Vải, Da thuộc, Than: đã đưa prompt, chờ người dùng vẽ (tấm 2x2, ô dưới phải trống, nền hồng; cắt `COT=2 ... vai da-thuoc than`).
+
 ## 1. Việc dùng chung cho cả 4 (làm trước)
 - **Khung chế tạo chung** [ĐỀ XUẤT]: mở bằng nút bàn tay / F ở NPC, danh sách công thức, hiện nguyên liệu cần / đang có (đủ xanh, thiếu đỏ), nút Chế. Dùng cho rèn, nấu, thuốc; ấp trứng boss dùng thêm kiểm tra nguyên liệu trong `aptrung.js`.
 - **Bảng công thức tập trung một file** [ĐỀ XUẤT] (vd `congthuc.js`), tên nguyên liệu khớp `ICON` của `balo.js`.

@@ -2613,7 +2613,7 @@
   function taoDsSang() {                                                              // gom nguồn sáng tĩnh từ vật hiệu ứng: [x, y, bán kính, tỉ lệ cao, độ mạnh, pha]
     const ds = [];
     for (const o of fxObjs) {
-      const f = o.fx; if (!f) continue;
+      const f = o.fx; if (!f || (f.lo && !loChay)) continue;
       if (f.k === 'fire') ds.push([f.x, f.y, 300 * f.s + 70, 0.8, 0.95, f.ph || 0]);               // đuốc, chậu lửa, lửa trại, lò, bếp
       else if (f.k === 'lglow' && f.fire) ds.push([f.x, f.y, f.r * 3.2, 0.8, 0.8, f.ph || 0]);     // chậu lửa tế đàn núi lửa
       else if (f.k === 'circ' || f.k === 'lcirc' || f.k === 'icirc') ds.push([f.x, f.y, Math.max(f.rx, f.ry) * 1.9, 0.75, 0.7, f.ph || 0]);   // vòng ma pháp tế đàn
@@ -3326,12 +3326,14 @@
   function addSmoke(x, y, s, rise, life) {
     fxObjs.push({ fx: { k: 'smoke', x, y, s, rise, life, ph: hash(Math.round(x) + 7, Math.round(y) + 3) }, x, y, z: SMOKE_Z, w: 260 * s + 80, h: rise + 230 * s + 20 });
   }
+  let loChay = false;                                         // lò Thợ rèn: chỉ có lửa + khói khi đang nung (GAME.loRen)
   function addEmitters(r, x, y, sc, flip) {                   // x, y = chân vật
     const em = EMIT.get(r); if (!em) return;
     const w = r[2] * sc, h = r[3] * sc, top = y - h;
     for (const e of em) {
       const ex = x + (flip ? -(e.ox - 0.5) : (e.ox - 0.5)) * w, ey = top + e.oy * h + (e.dy || 0) * sc;
       if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 3); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
+      if (r === R2.lo1 || r === R2.lo2) fxObjs[fxObjs.length - 1].fx.lo = true;
     }
   }
   function buildFx(img) {
@@ -3353,6 +3355,7 @@
     gg.fillStyle = gr; gg.fillRect(0, 0, 128, 128);
   }
   function drawFx(e) {
+    if (e.lo && !loChay) return;
     const t = fxT;
     if (e.k === 'circ') {                                      // vòng ma pháp tế đàn sa mạc: quầng sáng đỏ vàng nhấp nháy + tàn lửa bay lên (ánh sáng cộng)
       const pu = 0.5 + 0.5 * Math.sin(t * 1.7 + e.ph * 6);
@@ -5991,7 +5994,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { loRen: on => { loChay = !!on; luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
