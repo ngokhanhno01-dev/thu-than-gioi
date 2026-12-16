@@ -44,6 +44,7 @@ Mọi thứ liên quan ổ khóa (ô Balo / Kho, kỹ năng chưa mở, ô Khiê
 | `thongbao.js` | khung thông báo bên trái (KN, đồ rớt / nhặt, đầy túi): `TB.kn / trangBi / vat / bao`; tối đa 3 khung, 3 s, dư thì xếp hàng chờ (người dùng chốt). Chờ duyệt. VIỆC KẾ (người dùng chốt 14/12, chưa làm): đồ có hình rớt ra, của mình (người kết liễu) thì ~5 s tự bay vào người, đứng xa hơn ~3 ô thì không bay; không phải của mình thì chờ hết giờ riêng rồi bấm nút nhặt | nhỏ |
 | `rot.js` | rớt trang bị khi thú chết: tỉ lệ `TL`, bậc theo vùng, vẽ dưới đất, tự nhặt | nhỏ |
 | `chetao.js` | màn riêng từng khung dệt / lò / bàn mài ngoài map, lại gần có mũi tên (`CHO-TIEU-NGUYEN-LIEU.md` mục 0b) | nhỏ |
+| `PROMPT_ICON_GIAP.md` | prompt vẽ 39 icon Mũ / Giáp / Quần (13 bộ), choàng giữ hình thật; chờ ảnh | |
 | `nhat.js` | nhặt tay: danh sách vật, nút, vòng đếm giây, mọc lại (`CHE-TAO.md` mục 0) | nhỏ |
 | `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |
 | `THIET_KE.md`, `THIET_KE_MAP.md`, `THIET_KE_THU.md` | thiết kế (chỉ đọc khi đụng đúng phần) | |
