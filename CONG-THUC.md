@@ -185,7 +185,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Lá | 6 Lá to, 4 Vải, 2 Dây thừng | 50 |
+| 1 Lá | 6 Lá cây, 4 Vải, 2 Dây thừng | 50 |
 | 2 Da | 8 Da thuộc, 2 Vải, 4 Dây thừng | 200 |
 | 3 Xương | 8 Xương, 6 Da thuộc, 2 Vải | 450 |
 | 4 Đồng | 6 Thỏi đồng, 4 Da thuộc, 2 Vải, 2 Nanh vuốt, 1 Lõi Rừng | 800 |
@@ -201,7 +201,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Lá | 5 Lá to, 2 Vải, 2 Dây thừng | 40 |
+| 1 Lá | 5 Lá cây, 2 Vải, 2 Dây thừng | 40 |
 | 2 Da | 6 Da thuộc, 2 Vải, 3 Dây thừng | 150 |
 | 3 Xương | 6 Xương, 4 Da thuộc, 2 Vải | 340 |
 | 4 Đồng | 5 Thỏi đồng, 3 Da thuộc, 2 Vải, 1 Nanh vuốt | 600 |
@@ -217,7 +217,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Lá | 3 Lá to, 2 Vải, 1 Dây thừng | 25 |
+| 1 Lá | 3 Lá cây, 2 Vải, 1 Dây thừng | 25 |
 | 2 Da | 4 Da thuộc, 1 Vải, 2 Dây thừng | 100 |
 | 3 Xương | 4 Xương, 3 Da thuộc, 1 Vải | 225 |
 | 4 Đồng | 4 Thỏi đồng, 2 Da thuộc, 1 Vải, 1 Nanh vuốt | 400 |
@@ -233,7 +233,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Lá | 2 Lá to, 3 Vải, 1 Dây thừng | 25 |
+| 1 Lá | 2 Lá cây, 3 Vải, 1 Dây thừng | 25 |
 | 2 Da | 2 Da thuộc, 3 Vải, 2 Dây thừng | 100 |
 | 3 Xương | 2 Xương, 1 Da thuộc, 5 Vải | 225 |
 | 4 Đồng | 2 Thỏi đồng, 4 Vải, 2 Lông len | 400 |

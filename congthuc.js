@@ -109,7 +109,7 @@ window.CONGTHUC = {
     [{"Khối dung nham": 10, "Than": 6, "Tim lửa": 14, "Nanh vuốt": 4, "Lõi Lửa": 1}, 5000],
   ],
   giap: [
-    [{"Lá to": 6, "Vải": 4, "Dây thừng": 2}, 50],
+    [{"Lá cây": 6, "Vải": 4, "Dây thừng": 2}, 50],
     [{"Da thuộc": 8, "Vải": 2, "Dây thừng": 4}, 200],
     [{"Xương": 8, "Da thuộc": 6, "Vải": 2}, 450],
     [{"Thỏi đồng": 6, "Da thuộc": 4, "Vải": 2, "Nanh vuốt": 2, "Lõi Rừng": 1}, 800],
@@ -121,7 +121,7 @@ window.CONGTHUC = {
     [{"Khối dung nham": 8, "Da thuộc": 6, "Vải": 7, "Tim lửa": 13, "Lõi Lửa": 1}, 5000],
   ],
   quan: [
-    [{"Lá to": 5, "Vải": 2, "Dây thừng": 2}, 40],
+    [{"Lá cây": 5, "Vải": 2, "Dây thừng": 2}, 40],
     [{"Da thuộc": 6, "Vải": 2, "Dây thừng": 3}, 150],
     [{"Xương": 6, "Da thuộc": 4, "Vải": 2}, 340],
     [{"Thỏi đồng": 5, "Da thuộc": 3, "Vải": 2, "Nanh vuốt": 1}, 600],
@@ -133,7 +133,7 @@ window.CONGTHUC = {
     [{"Khối dung nham": 6, "Da thuộc": 5, "Vải": 5, "Tim lửa": 10}, 3750],
   ],
   mu: [
-    [{"Lá to": 3, "Vải": 2, "Dây thừng": 1}, 25],
+    [{"Lá cây": 3, "Vải": 2, "Dây thừng": 1}, 25],
     [{"Da thuộc": 4, "Vải": 1, "Dây thừng": 2}, 100],
     [{"Xương": 4, "Da thuộc": 3, "Vải": 1}, 225],
     [{"Thỏi đồng": 4, "Da thuộc": 2, "Vải": 1, "Nanh vuốt": 1}, 400],
@@ -145,7 +145,7 @@ window.CONGTHUC = {
     [{"Khối dung nham": 4, "Da thuộc": 3, "Vải": 4, "Tim lửa": 7}, 2500],
   ],
   choang: [
-    [{"Lá to": 2, "Vải": 3, "Dây thừng": 1}, 25],
+    [{"Lá cây": 2, "Vải": 3, "Dây thừng": 1}, 25],
     [{"Da thuộc": 2, "Vải": 3, "Dây thừng": 2}, 100],
     [{"Xương": 2, "Da thuộc": 1, "Vải": 5}, 225],
     [{"Thỏi đồng": 2, "Vải": 4, "Lông len": 2}, 400],
