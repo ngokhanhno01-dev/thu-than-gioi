@@ -106,8 +106,6 @@ Lưu `assets/vat-pham/<tên>.png`, 128x128, nền trong suốt.
 
 **Đã cắt thêm 16/12/2026: 3 icon thỏi** (`thoi-dong`, `thoi-bac`, `thoi-vang`, khai `ICON` của `balo.js`: Thỏi đồng / Thỏi bạc / Thỏi vàng). **KHÔNG CÓ SẮT trong game** (người dùng nhắc 16/12/2026; `BAC_TEN` trong `trangbi.js` không có sắt): giáp / mũ bậc 5 dùng Bạc như vũ khí, bỏ `thoi-sat`, `quang-sat`. Còn thiếu: chức năng nung thỏi.
 
-**Icon thỏi xám (người dùng đặt tên 16/12/2026): "Đá đã mài"** (`da-da-mai`, khai `ICON` của `balo.js`; người dùng cho chọn giữa "Đá đã mài" và "Đá đã gia công", Claude chọn "Đá đã mài"). Là bản gia công của Đá (như thỏi là bản nung của quặng). CHƯA chốt: cách làm ra (mài ở Thợ rèn?) và có thay Đá trong công thức bậc 2 không.
-
 (`da` = đá, `da-thu` = da thú.)
 
 ### Khối phong cách chung (dán đầu mọi prompt, tấm 4 đổi màu nền)
