@@ -30,6 +30,9 @@ git push -q "https://x-access-token:${TOKEN}@github.com/ngokhanhno01-dev/thu-tha
 ## 2b. Ổ khóa
 Mọi thứ liên quan ổ khóa (ô Balo / Kho, kỹ năng chưa mở, ô Khiên, về sau mọi ô / tính năng khóa) dùng ĐÚNG ảnh `assets/ui/nut-o-khoa.png`; không tự vẽ bằng code, không xin vẽ ảnh mới. Cách vẽ: tối đi 0,45 + ổ khóa giữa ô cỡ 0,62 x cạnh ô.
 
+## 2c. Icon giáp
+Người dùng chốt 16/12/2026: Mũ / Giáp / Quần / Choàng GIỮ icon cắt từ ảnh mặc trên người (`anhMac`), KHÔNG vẽ icon riêng (icon khác hình mặc thì người chơi chê). Đừng đề xuất lại.
+
 ## 3. Lỗi hay gặp (đã lặp nhiều lần)
 - **Đi xuyên tế đàn:** tế đàn mới phải có MẶT NẠ phủ kín như `platBlocked` (`altarNBlocked`, `game.js`), không dùng vài chân chặn nhỏ. Test đi vòng và đi thẳng vào (`window.__g.blocked` / BFS) trước khi báo xong. Chi tiết: `LOI-TE-DAN.md`.
 - **Lún chân:** tế đàn vẽ theo dải ngang 12 px, `z = đỉnh dải - 8` (vòng lặp `D` trong `game.js`). Độ chìm xuống nền chỉnh ở `ALT_SINK`. Chi tiết: cũng ở `LOI-TE-DAN.md`.
@@ -44,7 +47,6 @@ Mọi thứ liên quan ổ khóa (ô Balo / Kho, kỹ năng chưa mở, ô Khiê
 | `thongbao.js` | khung thông báo bên trái (KN, đồ rớt / nhặt, đầy túi): `TB.kn / trangBi / vat / bao`; tối đa 3 khung, 3 s, dư thì xếp hàng chờ (người dùng chốt). Chờ duyệt. VIỆC KẾ (người dùng chốt 14/12, chưa làm): đồ có hình rớt ra, của mình (người kết liễu) thì ~5 s tự bay vào người, đứng xa hơn ~3 ô thì không bay; không phải của mình thì chờ hết giờ riêng rồi bấm nút nhặt | nhỏ |
 | `rot.js` | rớt trang bị khi thú chết: tỉ lệ `TL`, bậc theo vùng, vẽ dưới đất, tự nhặt | nhỏ |
 | `chetao.js` | màn riêng từng khung dệt / lò / bàn mài ngoài map, lại gần có mũi tên (`CHO-TIEU-NGUYEN-LIEU.md` mục 0b) | nhỏ |
-| `PROMPT_ICON_GIAP.md` | prompt vẽ 39 icon Mũ / Giáp / Quần (13 bộ), choàng giữ hình thật; chờ ảnh | |
 | `nhat.js` | nhặt tay: danh sách vật, nút, vòng đếm giây, mọc lại (`CHE-TAO.md` mục 0) | nhỏ |
 | `assets/vu-khi/vu-khi.js`, `neo.js` | bảng vũ khí, điểm neo tay | nhỏ |
 | `THIET_KE.md`, `THIET_KE_MAP.md`, `THIET_KE_THU.md` | thiết kế (chỉ đọc khi đụng đúng phần) | |
