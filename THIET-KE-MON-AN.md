@@ -1,9 +1,11 @@
 # THIẾT KẾ MÓN ĂN (16/12/2026, CHƯA CODE)
 
-Trạng thái: **bản đề xuất để duyệt (cập nhật lần 2)**, chưa có dòng code nào. Số liệu đều là số TẠM, chỉnh khi test.
+Trạng thái: **bản đề xuất để duyệt (cập nhật lần 3)**, chưa có dòng code nào. Số liệu đều là số TẠM, chỉnh khi test.
 Ký hiệu: **[CÓ SẴN]** đã có trong repo. **[NGƯỜI DÙNG]** người dùng đã chốt. **[ĐỀ XUẤT]** Claude đề xuất, chưa duyệt. **[MỞ]** câu hỏi chưa chốt.
 
-**Người dùng chốt 16/12/2026:** (1) buff món ăn CỘNG DỒN; (2) công thức: để Claude đề xuất, người dùng xem thử trong game (mục 4); (3) Món lạ có hại nhẹ; thịt SỐNG ăn no nhưng ĐAU BỤNG làm mau khát; (4) người dùng không rõ game có độc / lạnh chưa -> Claude đã kiểm tra code, kết quả ở mục 0b.
+**Người dùng chốt 16/12/2026:** (1) buff món ăn CỘNG DỒN; (2) công thức: để Claude đề xuất, người dùng xem thử trong game (mục 4); (3) Món kinh khủng có hại nhẹ; thịt SỐNG ăn no nhưng ĐAU BỤNG làm mau khát; (4) người dùng không rõ game có độc / lạnh chưa -> Claude đã kiểm tra code, kết quả ở mục 0b.
+
+**Người dùng chốt thêm 16/12/2026 (lần 3):** (5) công thức ẨN "???"; (6) người chơi TỰ BỎ nguyên liệu vào bếp để nấu: đúng công thức thì ra món, sai thì ra món KINH KHỦNG; (7) muốn nấu phải TƯƠNG TÁC VỚI BẾP; NPC Đầu bếp chỉ LƯU LẠI công thức các món đã nấu thành công (không nấu hộ).
 
 ## 0. Đã có (không làm lại)
 - **[CÓ SẴN]** Hệ Đói + Khát (`doikhat.js`): 2 thanh 0..100; cạn hết đói 40 phút, khát 25 phút (Sa Mạc / Núi Lửa khát nhanh x1,5). Ăn sống: Thịt +20 đói; mỗi loại Quả +10 đói, +5 khát. Dưới 30 thì cảnh báo; bằng 0 thì mất dần máu, dừng ở 10%.
@@ -52,7 +54,7 @@ Vùng = nơi tìm đủ nguyên liệu. Buff theo mã ở mục 2b.
 | 8 | Súp lê gai | Quả lê gai x2 + Thịt + Than | Sa Mạc | +25 | +30 | G2: 5 phút | 10 s |
 | 9 | Chè quả tuyết | Quả tuyết x2 + Than | Núi Tuyết | +10 | +30 | G3: 5 phút | 8 s |
 | 10 | Tiệc thịt | Thịt x3 + Quả + Nấm + Than | Rừng Rậm trở lên | +60 | +20 | H: 10 phút | 20 s |
-| 11 | Món lạ (???) | công thức sai | | +5 | -10 | X: 20 s | 5 s |
+| 11 | Món kinh khủng (???) | công thức sai | | +5 | -10 | X: 20 s | 5 s |
 
 ### 2b. Mã buff
 | Mã | Tên | Tác dụng | Ghi chú |
@@ -72,40 +74,51 @@ Vùng = nơi tìm đủ nguyên liệu. Buff theo mã ở mục 2b.
 
 **Chưa có món cho Núi Lửa** (debuff Nóng: đá lửa trúng mất 10% máu) và Bụi (Sa Mạc, đánh hụt 20%): để dành khi có nguyên liệu vùng đó, không đưa vào bản này. [MỞ]
 
-## 3. Chỗ nấu [ĐỀ XUẤT]
-- **3 bếp** ở Đầu bếp, làm y như lò Thợ rèn / ổ ấp: mỗi bếp riêng; lại gần có mũi tên; trống thì chọn công thức; đang nấu thì hiện icon món trong vòng đếm giờ, bếp có lửa + khói; xong thì "Lấy đồ"; chạm 2 lần để hủy (trả đủ nguyên liệu).
+## 3. Bếp: chỗ DUY NHẤT để nấu [NGƯỜI DÙNG chốt ý, chi tiết là ĐỀ XUẤT]
+- **[NGƯỜI DÙNG]** Muốn nấu phải đứng lại gần **bếp** và tương tác (chạm vào bếp). NPC Đầu bếp KHÔNG nấu, không có nút nấu.
+- **3 bếp** ở khu Đầu bếp, làm y như lò Thợ rèn / ổ ấp: mỗi bếp riêng; lại gần có mũi tên; trống thì mở màn nấu; đang nấu thì hiện icon món trong vòng đếm giờ, bếp có lửa + khói; xong thì "Lấy đồ"; chạm 2 lần để hủy (trả đủ nguyên liệu).
 - Bếp chỉ có lửa + khói khi đang nấu (dùng `GAME.loRen` làm mẫu).
-- Màn công thức dùng khung chung sẵn có: nguyên liệu đủ xanh, thiếu đỏ; nút Nấu 1 / Nấu tất cả.
 - Ảnh bếp CHƯA có (`PROMPT_VAT_NPC_QUANG_TRUONG.md` ghi Đầu bếp chưa có vật riêng). Làm trước bằng ảnh lò sẵn như khung dệt, người dùng gửi ảnh bếp sau.
 
-## 4. Công thức + Món lạ
-**[NGƯỜI DÙNG]** Món lạ có hại nhẹ. **[NGƯỜI DÙNG]** mục "công thức hiện sẵn hay tự mở khóa": để Claude đề xuất, người dùng xem thử trong game rồi chốt.
+## 4. Cách nấu: tự bỏ nguyên liệu, công thức ẨN [NGƯỜI DÙNG chốt ý, chi tiết là ĐỀ XUẤT]
+**Màn nấu ở bếp (không có danh sách công thức, không có gợi ý xanh / đỏ):**
+- Có **4 ô nguyên liệu** + **1 ô Than** (nhiên liệu). Người chơi tự chọn từ Balo bỏ vào ô; bấm nút **Nấu**.
+- Thứ tự bỏ không quan trọng. Số lượng QUAN TRỌNG (Tiệc thịt cần Thịt x3, không phải x2). Thêm thừa 1 thứ hay thiếu 1 thứ đều tính là SAI.
+- Chưa bỏ Than thì nút Nấu xám (không có lửa thì không nấu).
+- **Đúng công thức** (khớp đúng 1 dòng của bảng mục 2, nhóm Thịt / Cá tính như nhau, mục 5): ra món đúng, đủ buff, theo giờ nấu của món.
+- **Sai công thức**: ra **Món kinh khủng**, MẤT hết nguyên liệu + Than đã bỏ, giờ nấu 5 s. Không có cách nào "hoàn lại" (hủy giữa chừng thì trả đủ, như mục 3).
 
-**Đề xuất để xem thử (làm theo kiểu "hiện sẵn + thưởng khám phá"):**
-- Màn bếp có 2 tab: **Công thức** (danh sách 10 món, nguyên liệu đủ xanh / thiếu đỏ, hiện sẵn hết) và **Nấu thử**.
-- **Nấu thử**: chọn tối đa 4 nguyên liệu bất kỳ + Than, thứ tự không quan trọng. Khớp công thức thì ra món đúng; sai thì ra **Món lạ**, mất nguyên liệu.
-- Lần đầu nấu ra một món nào đó (bằng cách nào cũng tính) hiện thông báo "Món mới: <tên>" + đánh dấu sao trong danh sách. Chỉ để vui, không khóa gì.
-- Nếu người dùng thấy công thức hiện sẵn làm mất vui khám phá thì đổi sang phương án B: danh sách ẩn tên món và nguyên liệu thành "???" cho đến khi nấu đúng lần đầu (chỉ đổi cách hiển thị, không đổi bảng công thức).
-- **Món lạ**: ăn được, đói +5, khát -10, dính **Trúng độc** (mất 1% máu tối đa mỗi giây trong 20 s, dừng ở 10% máu nên không chết). Không có buff tốt.
+**Món kinh khủng** (thay cho "Món lạ" cũ; icon vẫn dùng tên file `mon-la` trong `PROMPT_ICON_MON_AN.md`):
+- Đặt tên ngẫu nhiên cho vui, 1 icon chung: ví dụ "Cục đen cháy khét", "Cháo xanh sền sệt", "Súp bầy nhầy". Chỉ khác tên, không cần vẽ thêm icon. [ĐỀ XUẤT]
+- Ăn được: đói +5, khát -10, dính **Trúng độc** (mất 1% máu tối đa mỗi giây trong 20 s, dừng ở 10% máu nên không chết). Không có buff tốt. Số là TẠM; nếu người dùng muốn "kinh khủng" nặng hơn (ví dụ thêm Đau bụng 3 phút) thì chỉnh sau. [MỞ]
+- Có thể vứt bỏ khỏi Balo như đồ thường.
+
+**Công thức ẨN + sổ của NPC Đầu bếp:**
+- Game KHÔNG cho sẵn công thức nào. Người chơi tự mò, hỏi nhau, hoặc đoán theo vùng.
+- **[NGƯỜI DÙNG]** Lần đầu nấu **ĐÚNG** một món (thành công) thì công thức món đó được **LƯU** ở NPC Đầu bếp + hiện thông báo "Công thức mới: <tên món>". Nấu sai thì không lưu gì.
+- Nói chuyện với Đầu bếp mở **Sổ công thức**: danh sách 10 món, món đã nấu thành công hiện đủ **tên + nguyên liệu + đói / khát + buff**; món chưa nấu được hiện **"???"** (không hiện tên, nguyên liệu, vùng). Sổ chỉ để TRA LẠI, không nấu từ sổ.
+- Sổ lưu theo người chơi (như các dữ liệu tiến trình khác trong game). Món kinh khủng KHÔNG vào sổ.
+- Gợi ý nên có sau này (chưa làm, chỉ ghi): nút "Nấu lại" ở bếp tự điền sẵn nguyên liệu cho món ĐÃ có trong sổ, để khỏi bỏ tay mỗi lần. [MỞ]
 
 ## 5. Chừa chỗ cho Cá
 - Trong công thức, "Thịt" viết thành nhóm **Thịt / Cá** (giống cách `GOP` gộp Gỗ = Cành khô + Cành băng): cho Cá vào thì mọi món dùng Thịt dùng Cá được, không sửa bảng.
 - Món riêng từ Cá (Cá nướng, Súp cá...) thêm sau khi có câu cá.
 
 ## 6. Đã chốt + còn mở
-**Đã chốt (16/12/2026):** buff cộng dồn; Món lạ có hại nhẹ; Thịt sống đau bụng làm mau khát; game ĐÃ CÓ độc + lạnh (Claude kiểm tra code).
+**Đã chốt (16/12/2026):** buff cộng dồn; Thịt sống đau bụng làm mau khát; game ĐÃ CÓ độc + lạnh (Claude kiểm tra code); công thức ẨN "???"; tự bỏ nguyên liệu để nấu, đúng ra món, sai ra Món kinh khủng; phải tương tác với bếp; NPC Đầu bếp chỉ lưu công thức món đã nấu thành công.
 **Còn mở, chờ người dùng xem thử trong game:**
-1. Công thức hiện sẵn (đề xuất) hay ẩn "???" (phương án B ở mục 4).
-2. Con số trần cộng dồn (+15% sát thương, +12% tốc chạy, đói / khát x0,25) và tối đa 4 món cùng lúc có hợp lý không.
-3. Số Đau bụng (x2,5, 3 phút) nặng hay nhẹ.
-4. Thịt Sói / Nai / Lạc Đà có buff riêng hay giữ chung 1 loại "Thịt" (hiện kho chỉ có 1 loại Thịt, giữ chung cho đơn giản).
-5. Món cho Núi Lửa (Nóng) và Sa Mạc (Bụi): làm sau.
+1. Con số trần cộng dồn (+15% sát thương, +12% tốc chạy, đói / khát x0,25) và tối đa 4 món cùng lúc có hợp lý không.
+2. Số Đau bụng (x2,5, 3 phút) nặng hay nhẹ.
+3. Món kinh khủng nhẹ (đói +5, khát -10, độc 20 s) hay phải nặng hơn.
+4. Có thêm nút "Nấu lại" ở bếp cho món đã có trong sổ không (mục 4).
+5. Thịt Sói / Nai / Lạc Đà có buff riêng hay giữ chung 1 loại "Thịt" (hiện kho chỉ có 1 loại Thịt, giữ chung cho đơn giản).
+6. Món cho Núi Lửa (Nóng) và Sa Mạc (Bụi): làm sau.
 
 ## 7. Thứ tự làm sau khi duyệt [ĐỀ XUẤT]
 1. Cắt icon 11 món + 4 icon trạng thái (No lâu, Đỡ khát, Trúng độc, Đau bụng), khai `ICON` ở `balo.js` / `assets/ui/`.
 2. Bảng công thức món ăn (`congthuc.js`) + nút Sử dụng món ăn trong Balo + hệ buff cộng dồn (hàng buff / debuff) + Đau bụng của Thịt sống. Buff làm trước: A, B, C, G1, G2, G3, X, Đ (nằm sẵn trong `doikhat.js` / `game.js`).
-3. Bếp + màn nấu ở Đầu bếp (`chetao.js`), tab Công thức.
-4. Tab Nấu thử + Món lạ.
+3. Bếp + màn nấu tự bỏ nguyên liệu (4 ô + ô Than, so khớp công thức, ra món đúng / Món kinh khủng) ở khu Đầu bếp (`chetao.js`).
+4. Sổ công thức của NPC Đầu bếp (lưu món nấu thành công, món chưa nấu hiện "???") + thông báo "Công thức mới".
 5. Buff D, E, F, H (cần thêm chỗ cộng % sát thương / tốc chạy / tốc hồi thể lực, xem 0b).
 Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.
 
