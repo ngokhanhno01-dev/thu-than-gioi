@@ -1,39 +1,44 @@
-# THIẾT KẾ ITEM RƠI CHO THÚ VÀ BOSS (đề xuất 16/12/2026, CHƯA CODE)
+# THIẾT KẾ ITEM RƠI + THỦ LĨNH (viết lại 16/12/2026, thay bản đầu cùng ngày; CHƯA CODE)
 
-Trạng thái: khung thiết kế, chờ người dùng duyệt. Các con số là đề xuất, chỉnh khi test.
+Đọc kèm: `CHE-TAO.md` (mục 1, 2, 4, 5: bảng thú rơi gì, icon), `THIET_KE_NGAY_DEM.md` (mục 4 tinh anh, 7b Huyết Thực), `THIET_KE_THU_CUNG.md`, `VIEC_TIEP.md`, `rot.js`.
 
-## 1. Ba tầng rơi
-- **Thường:** thú nào cũng rơi, 1-3 cái, là nguyên liệu cơ bản của vùng (da, lông len, thịt, gel slime, vảy cứng, mảnh băng...).
-- **Hiếm:** tỉ lệ thấp (khoảng 5-15%), chỉ thú dữ hoặc THỦ LĨNH rơi (nanh/vuốt, túi độc, tim dung nham...).
-- **Lõi boss:** boss rơi chắc chắn 1 lõi của vùng, kèm nguyên liệu số lượng lớn.
+## Đã có sẵn (KHÔNG làm lại)
+- Rơi trang bị + trứng: `rot.js` (trang bị: thường 1%, tinh anh 10%, boss 20%; trứng 10 / 5 / 1%). Cách nhặt: cột sáng, nảy, giờ riêng rồi giờ chung, tự bay vào người.
+- Vỏ Sò + Amber: `tien.js`. KN theo loại thú: `nhanKinhNghiem` (`game.js`).
+- Tinh anh (chỉ ban đêm, bản "thủ lĩnh" của đàn): đã làm bước 4-7 của THIET_KE_NGAY_DEM.
 
-## 2. Dữ / hiền
-Dùng sẵn `tinh` trong `thu.js`. Thú hiền (Nai, Cừu): rơi nhiều thịt, da, lông, không có đồ hiếm. Thú dữ (Slime, Sói, Raptor...): rơi ít hơn nhưng có đồ hiếm. Người chơi cân nhắc giữa an toàn và phần thưởng.
+## CHỐT 16/12/2026: GIỮ CẢ TINH ANH VÀ THỦ LĨNH
+Thứ bậc: **thú thường < tinh anh < THỦ LĨNH < boss.** Tinh anh giữ nguyên mọi thứ đã làm. Thủ lĩnh là loại mới, mạnh hơn tinh anh.
+- **Xuất hiện (người dùng chốt hướng này):** HIẾM, mỗi vùng chỉ vài con cùng lúc, có cả NGÀY lẫn ĐÊM, đứng giữa tâm đàn, chết thì hồi sinh lâu (đề xuất 10-15 phút, gần giống boss `BOSS_HOI_SINH_S`). Khác tinh anh ở chỗ không phụ thuộc đêm.
+- **Chỉ số (đề xuất, chỉnh khi test):** HP x8, công x2, thủ x1,6, to x1,5 so với thú thường cùng loài (tinh anh hiện: HP x4, công x1,5, thủ x1,3, to x1,25). Kỹ năng nhiều nhịp hơn + 1 chiêu riêng. Ưu tiên làm nó ĐAU (công cao, chiêu khó né) hơn là chỉ trâu máu, vì người dùng thấy boss đánh quá lâu; đo thời gian giết khi test.
+- **Phần thưởng (đề xuất):**
 
-## 3. THỦ LĨNH (thay cho "tinh anh", người dùng chốt 16/12/2026)
-- Thỉnh thoảng một con trong đàn là thủ lĩnh: to hơn, viền sáng, rơi gấp đôi, tỉ lệ đồ hiếm cao hơn.
-- LƯU Ý: khái niệm thủ lĩnh sẽ dính tới thú cưng và nhiều đường chức năng khác sau này. Vì vậy ở bước item rơi CHỈ làm một cờ `thuLinh` trên con thú được sinh ra (+ hệ số rơi), KHÔNG gắn thêm cơ chế nào khác. Chỉ số, tỉ lệ xuất hiện, hình dạng chốt sau cùng với phần thú cưng.
+| | Tinh anh | Thủ lĩnh | Boss |
+|---|---|---|---|
+| KN | x8 | ~x11 | x15 |
+| Trứng | 5% | ~3% | 1% |
+| Trang bị | 10% | ~15% | 20% |
+| Nguyên liệu thường | x2 | x3, chắc chắn có đồ hiếm của vùng | số lượng lớn |
+| Lõi boss | không | không | chắc chắn 1 |
 
-## 4. Thưởng "hạ gọn"
-Giết mà không bị trúng đòn nào thì tăng nhẹ tỉ lệ đồ hiếm. Hợp với tinh thần né vùng đỏ.
+- **CHƯA CHỐT (dính thú cưng và các hệ khác, người dùng đã nhắc):** trứng thủ lĩnh có không + thú cưng nở ra có cộng chỉ số như tinh anh (+20%) không; Amber; hành vi trong Huyết Thực; chấm trên mini-map. Làm phần rơi trước, để trống các mục này.
 
-## 5. Thịt và nấu ăn
-Thịt hiện chưa có công dụng. Đề xuất bếp ở làng: mỗi loại thịt nấu ra một buff ngắn (vd Sói tăng tốc đánh, Lạc Đà tăng tốc chạy, Nai hồi máu). Chưa chốt, làm sau khung rơi.
+## Phần còn thiếu: NGUYÊN LIỆU + LÕI BOSS
+Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Hai tờ icon người dùng gửi 16/12/2026 (chưa cắt vào repo):
+- Nền hồng (6): da thú, lông len, nanh + vuốt, thịt, vảy cứng, mảnh băng.
+- Nền xanh (8): tim lửa, gel slime, túi độc, lõi rừng, lõi đầm, lõi sa mạc, lõi tuyết, lõi lửa. (Kế hoạch cũ ở `CHE-TAO.md` mục 5 có hắc diệm trong tấm này; thực tế thay bằng tim lửa, hắc diệm đã có icon quặng.)
+- Lưu `assets/vat-pham/<tên>.png` (tên theo `CHE-TAO.md` mục 5: da-thu, long-len, nanh-vuot, thit, vay-cung, manh-bang, tim-lua, gel-slime, tui-doc, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua), khai ở `ICON` của `balo.js`, cắt bằng `tools/cat_icon_vat_pham.py`.
+- Rơi vào BALO (không vào túi trang bị), dùng chung cơ chế nhặt của `rot.js`.
+- Thú thường: số lượng 1-3 theo bảng mục 4 (số TẠM). Boss: lõi của vùng chắc chắn 1.
+- Tinh anh x2, thủ lĩnh x3 số lượng. Huyết Thực: nhân đôi thêm (đề xuất, khớp "thưởng gấp đôi" ở mục 7b).
 
-## 6. Nối với chế tạo vũ khí / giáp
-Bậc cao cần: 1 nguyên liệu thường của vùng + 1 đồ hiếm + 1 lõi boss. Cách ghép bậc với vùng sẽ chốt cùng bảng chỉ số vũ khí.
+## Ý chưa chốt, người dùng chưa trả lời
+- Thú dữ rơi đồ hiếm tốt hơn thú hiền (theo `tinh` dữ / hiền).
+- Thưởng "hạ gọn" (giết không bị trúng đòn thì tăng nhẹ tỉ lệ đồ hiếm).
+- Nấu thịt thành buff (`CHE-TAO.md` mục 4: thịt chưa có công dụng).
 
-## 7. Cảm giác nhặt đồ
-- Đồ bắn ra theo cung parabol (dùng lại độ cao `z` + bóng đất).
-- Viền sáng dưới đồ theo độ hiếm (trắng, xanh, tím, vàng); lõi boss có cột sáng nhỏ.
-- Tự hút về người trong khoảng 60 px; nằm đất khoảng 60 giây rồi nhấp nháy trước khi biến mất.
-
-## 8. Ảnh icon đã có
-- Nền hồng (6): da, lông len, nanh trắng + vuốt đen, thịt, vảy cứng, mảnh băng.
-- Nền xanh (8): gel slime, túi độc, tim dung nham, 5 lõi theo vùng (cần người dùng xác nhận cách đọc).
-- Mỗi loại 1 icon dùng chung mọi vùng, phân biệt bằng tên + viền phẩm; chỉ vẽ thêm khi muốn món độc quyền.
-
-## 9. Việc tiếp theo
-1. Người dùng duyệt khung này.
-2. Gán từng loài và từng boss (bảng loài -> nguyên liệu thường / hiếm / lõi).
-3. Code rơi + nhặt, đẩy trước test sau.
+## Thứ tự làm
+1. Cắt 14 icon + khai `balo.js`.
+2. `rot.js`: rơi nguyên liệu theo bảng mục 4 + lõi boss, hệ số tinh anh / Huyết Thực.
+3. Thủ lĩnh: cờ spawn + chỉ số + kỹ năng + hồi sinh + phần thưởng. Làm sau khi chốt phần thú cưng / Amber.
+Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.
