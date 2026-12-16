@@ -1,6 +1,6 @@
 # CÔNG THỨC CHẾ TẠO (người dùng tự thiết kế, bắt đầu 16/12/2026)
 
-**Trạng thái:** để TRỐNG. Người dùng điền dần; Claude chỉ ghi lại đúng những gì người dùng chốt, không tự điền số. Chưa code màn chế đồ.
+**Trạng thái:** ĐỦ BẢNG vũ khí (8 loại) + khiên bậc 1-10, người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Chưa code màn chế đồ (còn công thức giáp). Phí Vỏ Sò giữ như bảng (đã hỏi lại 16/12).
 
 Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm riêng sau (Thợ may).
 
@@ -165,16 +165,18 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 3 Than, 16 Nanh vuốt, 7 Tim lửa, 1 Lõi Lửa | 5000 |
 
 ## Khiên
+**Người dùng chốt 16/12/2026.** Tấm chắn gia cố: nhiều chất liệu chính (10 thay vì 8) và vật cứng.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 10 Gỗ, 2 Đá | 50 |
+| 2 Đá | 10 Đá, 4 Gỗ | 200 |
+| 3 Xương | 10 Xương, 4 Gỗ, 2 Dây thừng | 450 |
+| 4 Đồng | 10 Thỏi đồng, 2 Than, 2 Xương, 1 Lõi Rừng | 800 |
+| 5 Bạc | 10 Thỏi bạc, 3 Than, 4 Xương, 2 Túi độc, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 10 Thỏi vàng, 3 Than, 10 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 10 Kim cương mài, 3 Than, 12 Mảnh băng | 2450 |
+| 8 Lục bảo | 10 Lục bảo mài, 4 Than, 10 Mảnh băng, 3 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 10 Hắc diệm mài, 5 Than, 12 Tim lửa, 4 Nanh vuốt | 4050 |
+| 10 Dung nham | 10 Khối dung nham, 6 Than, 14 Tim lửa, 4 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
