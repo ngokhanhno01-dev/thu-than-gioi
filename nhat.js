@@ -3,6 +3,7 @@
 // Nhặt xong thì vào balo (balo.js). Phím F = bấm nút bàn tay. game.js gọi: NHAT.dung / co / batDau / tienDo / capNhat / ve / huy.
 (function () {
   const TAM = 62;        // px thế giới: đứng cách gốc vật bấy nhiêu thì hiện nút
+  const SL_NHAT = 3;       // nhặt bằng Liềm: mỗi chỗ 3 cái, mỗi nhịp (giây trong DS) nhận 1 cái (người dùng chốt 16/12/2026)
   const MOC_LAI = 90;    // giây: sau khi nhặt bao lâu thì mọc lại
   const HIEN = 0.6;      // giây: mọc lại to dần
   const SG = 128;
@@ -82,6 +83,10 @@
     return n;
   }
 
+  // Đồ ra TỪNG CÁI: nhặt = SL_NHAT cái, mỗi cái k.giay giây; cây / mỏ = đủ số trong k.ra, chia đều tổng k.giay. o.nhat.da = số đã nhận (ngắt thì giữ).
+  const dsRa = k => k.ra ? [].concat(...k.ra.map(([t, n]) => Array(n || 1).fill(t))) : Array(SL_NHAT).fill(k.nhan);
+  const nhip = k => k.ra ? k.giay / dsRa(k).length : k.giay;
+  const phan = o => (o.nhat.da || 0) / dsRa(o.nhat.k).length;   // phần đã lấy (0..1)
   const ds = () => [].concat(...luoi.values());
   function xoayMo(bao) {
     if (!G() || !G().ngay) return;
@@ -96,10 +101,10 @@
       nhom[ten].map(o => [bam(o), o]).sort((a, b) => a[0] - b[0]).forEach(([, o], i) => {
         const t = o.nhat;
         if (i < n) {                                                  // được chọn: hiện (đang ẩn thì mọc dần)
-          if (t.an) { t.an = false; t.hien = dau ? 1 : 0; if (t.sol) for (const s of t.sol) s.off = false; if (!an.includes(o)) an.push(o); }
+          if (t.an) { t.an = false; t.da = 0; t.nut = 0; t.hien = dau ? 1 : 0; if (t.sol) for (const s of t.sol) s.off = false; if (!an.includes(o)) an.push(o); }
         } else {                                                      // không được chọn: ẩn tới lần xoay sau, đi xuyên được
           t.moc = Infinity;
-          if (!t.an) { t.an = true; t.rung = 0; t.nut = 0; if (t.sol) for (const s of t.sol) s.off = true; if (!an.includes(o)) an.push(o); }
+          if (!t.an) { t.an = true; t.rung = 0; t.nut = 0; t.da = 0; if (t.sol) for (const s of t.sol) s.off = true; if (!an.includes(o)) an.push(o); }
         }
       });
     }
@@ -135,20 +140,20 @@
     if (!coCong(k.cong || 'liem')) { TB.bao(CONG[k.cong || 'liem'].thieu); return; }
     if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cuốc bậc ' + k.bacCan + ' trở lên'); return; }   // Cuốc bậc N đào được mỏ tới bậc N+1
     const p = G().pl;
-    if (!(k.ra || [[k.nhan]]).every(([t]) => BALO.conCho(t))) { TB.bao('Balo đầy'); return; }
+    if (!BALO.conCho(dsRa(k)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
     lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
     if (G().lamViec) G().lamViec(true);                                   // vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
-  function huy() { if (lam) { lam.o.nhat.rung = 0; lam.o.nhat.nut = 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
+  function huy() { if (lam) { lam.o.nhat.rung = 0; lam.o.nhat.nut = lam.o.nhat.k.cay ? phan(lam.o) : 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
     xoayMo(true);                               // sang ngày mới thì xoay mỏ quặng
     for (let i = an.length - 1; i >= 0; i--) {
       const t = an[i].nhat, p = G().pl;
-      if (t.an) { if (gio >= t.moc && Math.hypot(an[i].x - p.x, t.y - p.y) > (t.k.tam || TAM)) { t.an = false; t.hien = 0; if (t.sol) for (const s of t.sol) s.off = false; } }   // cây mọc lại: chân chặn bật lại
+      if (t.an) { if (gio >= t.moc && Math.hypot(an[i].x - p.x, t.y - p.y) > (t.k.tam || TAM)) { t.an = false; t.hien = 0; t.da = 0; if (t.sol) for (const s of t.sol) s.off = false; } }   // cây mọc lại: chân chặn bật lại
       else if ((t.hien += dt / HIEN) >= 1) { t.hien = 1; an.splice(i, 1); }
     }
     if (lam) {
@@ -157,13 +162,17 @@
       else {
         const kc = o.nhat.k.cay;
         lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
-        if (kc) o.nhat.nut = Math.min(1, lam.t / o.nhat.k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
+        const k = o.nhat.k, ra = dsRa(k), moi = nhip(k);
+        if (kc) o.nhat.nut = Math.min(1, phan(o) + lam.t / k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát
-        if (lam.t >= o.nhat.k.giay) {
-          o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.an = true; o.nhat.moc = gio + (o.nhat.k.moc || MOC_LAI); an.push(o); lam = null;
-          if (o.nhat.sol) for (const s of o.nhat.sol) s.off = true;   // cây đổ: đi xuyên được
-          for (const [ten, sl] of o.nhat.k.ra || [[o.nhat.k.nhan, 1]]) { BALO.them(ten, sl || 1); TB.vat(ten, sl || 1); }
-          for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, kc ? 22 : 16, 0.45, i * 18, -6);
+        if (lam.t >= moi) {                                            // xong 1 nhịp: nhận 1 cái
+          lam.t -= moi;
+          const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
+          if (o.nhat.da >= ra.length) {                                // hết đồ: vật biến mất
+            o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI); an.push(o); lam = null;
+            if (o.nhat.sol) for (const s of o.nhat.sol) s.off = true;   // cây đổ: đi xuyên được
+            for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, kc ? 22 : 16, 0.45, i * 18, -6);
+          } else if (!BALO.conCho(ra[o.nhat.da])) { TB.bao('Balo đầy'); huy(); }
         }
       }
     }
@@ -214,7 +223,11 @@
   }
   const nhan = () => gan ? CONG[gan.nhat.k.cong || 'liem'].nhan : 'Nhặt';   // chữ trên nút (game.js)
   const co = () => !!gan;                      // có vật trong tầm -> hiện nút bàn tay
-  const tienDo = () => lam ? { u: Math.min(1, lam.t / lam.o.nhat.k.giay), con: Math.max(0, lam.o.nhat.k.giay - lam.t) } : null;
+  const tienDo = () => {   // vòng + số giây của CẢ chỗ đang nhặt (không phải từng nhịp)
+    if (!lam) return null;
+    const o = lam.o, n = dsRa(o.nhat.k).length, moi = nhip(o.nhat.k), da = (o.nhat.da || 0) * moi + lam.t;
+    return { u: Math.min(1, da / (n * moi)), con: Math.max(0, n * moi - da) };
+  };
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
 
   window.NHAT = { dung, capNhat, ve, veNut, co, nhan, tienDo, batDau, huy, ds };   // ds: danh sách vật nhặt / cây / mỏ (để kiểm thử)
