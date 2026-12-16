@@ -4,6 +4,8 @@
 
 Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm riêng sau (Thợ may).
 
+**Luật chốt 16/12/2026: cùng bậc thì mọi loại vũ khí ngang nhau về TỔNG số nguyên liệu và Vỏ Sò (lấy Kiếm làm chuẩn); mỗi loại khác nhau ở LOẠI nguyên liệu theo hình dạng; mỗi bậc chỉ dùng nguyên liệu cùng chủ đề.**
+
 Đã chốt: phẩm món chế ra là NGẪU NHIÊN; không có sắt; Balo chỉ chứa nguyên liệu + thuốc.
 
 ## Cách điền
@@ -49,18 +51,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 16 Tim lửa, 4 Nanh vuốt, 6 Than, 1 Lõi Lửa | 5000 |
 
 ## Đao
+**Người dùng duyệt 16/12/2026.** Tổng số nguyên liệu + Vỏ Sò mỗi bậc BẰNG Kiếm; khác ở loại nguyên liệu (nhiều Than tôi lưỡi cong).
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 8 Gỗ, 2 Dây thừng, 2 Lông len | 50 |
+| 2 Đá | 8 Đá, 2 Gỗ, 2 Dây thừng, 2 Lông len | 200 |
+| 3 Xương | 8 Xương, 2 Gỗ, 2 Dây thừng, 4 Lông len | 450 |
+| 4 Đồng | 8 Thỏi đồng, 4 Than, 2 Xương, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 4 Than, 4 Túi độc, 3 Xương, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 5 Than, 10 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 5 Than, 8 Mảnh băng, 4 Lông len | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 6 Than, 10 Mảnh băng, 3 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 6 Than, 15 Tim lửa, 2 Nanh vuốt | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 7 Than, 17 Tim lửa, 2 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Rìu chiến
 | Bậc | Nguyên liệu | Vỏ Sò |
