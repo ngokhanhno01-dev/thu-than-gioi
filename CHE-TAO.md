@@ -102,6 +102,8 @@ Lưu `assets/vat-pham/<tên>.png`, 128x128, nền trong suốt.
 | 3 | hồng | kim-cuong, luc-bao, quang-dung-nham, manh-bang, tim-lua, vay-cung, nanh-vuot, thit |
 | 4 | xanh lá | hac-diem, tui-doc, gel-slime, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua |
 
+**Đã cắt 16/12/2026 (thực tế, thay cho tấm 3-4 ở trên cho 14 icon nguyên liệu/lõi):** tấm xanh = tim-lua, gel-slime, tui-doc, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua (hắc diệm đã có icon sẵn nên bỏ khỏi tấm); tấm hồng 3 cột x 2 hàng = da-thu, long-len, nanh-vuot (1 icon gồm nanh + vuốt), thit, vay-cung, manh-bang. Đã khai ở `ICON` của `balo.js` (tên hiển thị: Da thú, Lông len, Nanh vuốt, Thịt, Vảy cứng, Mảnh băng, Tim lửa, Gel slime, Túi độc, Lõi Rừng, Lõi Đầm, Lõi Sa Mạc, Lõi Tuyết, Lõi Lửa). Chưa có thú nào rơi chúng (bước 2).
+
 (`da` = đá, `da-thu` = da thú.)
 
 ### Khối phong cách chung (dán đầu mọi prompt, tấm 4 đổi màu nền)

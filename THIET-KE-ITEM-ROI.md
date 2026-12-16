@@ -24,7 +24,7 @@ Thứ bậc: **thú thường < tinh anh < THỦ LĨNH < boss.** Tinh anh giữ 
 - **CHƯA CHỐT (dính thú cưng và các hệ khác, người dùng đã nhắc):** trứng thủ lĩnh có không + thú cưng nở ra có cộng chỉ số như tinh anh (+20%) không; Amber; hành vi trong Huyết Thực; chấm trên mini-map. Làm phần rơi trước, để trống các mục này.
 
 ## Phần còn thiếu: NGUYÊN LIỆU + LÕI BOSS
-Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Hai tờ icon người dùng gửi 16/12/2026 (chưa cắt vào repo):
+Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Hai tờ icon người dùng gửi 16/12/2026 (ĐÃ cắt vào repo + khai `balo.js` ngày 16/12/2026, bước 1 xong):
 - Nền hồng (6): da thú, lông len, nanh + vuốt, thịt, vảy cứng, mảnh băng.
 - Nền xanh (8): tim lửa, gel slime, túi độc, lõi rừng, lõi đầm, lõi sa mạc, lõi tuyết, lõi lửa. (Kế hoạch cũ ở `CHE-TAO.md` mục 5 có hắc diệm trong tấm này; thực tế thay bằng tim lửa, hắc diệm đã có icon quặng.)
 - Lưu `assets/vat-pham/<tên>.png` (tên theo `CHE-TAO.md` mục 5: da-thu, long-len, nanh-vuot, thit, vay-cung, manh-bang, tim-lua, gel-slime, tui-doc, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua), khai ở `ICON` của `balo.js`, cắt bằng `tools/cat_icon_vat_pham.py`.
@@ -38,7 +38,7 @@ Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Ha
 - Nấu thịt thành buff (`CHE-TAO.md` mục 4: thịt chưa có công dụng).
 
 ## Thứ tự làm
-1. Cắt 14 icon + khai `balo.js`.
+1. ~~Cắt 14 icon + khai `balo.js`.~~ XONG 16/12/2026 (`tools/cat_icon_vat_pham.py` thêm biến COT=3 cho tấm 3 cột).
 2. `rot.js`: rơi nguyên liệu theo bảng mục 4 + lõi boss, hệ số tinh anh / Huyết Thực.
 3. Thủ lĩnh: cờ spawn + chỉ số + kỹ năng + hồi sinh + phần thưởng. Làm sau khi chốt phần thú cưng / Amber.
 Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.
