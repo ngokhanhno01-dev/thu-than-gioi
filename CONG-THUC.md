@@ -246,7 +246,13 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 
 ## Công cụ (Rìu đốn củi, Cuốc, Liềm)
-**Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công cụ có THANH ĐỘ BỀN (chi tiết chưa chốt).
+**Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công cụ có THANH ĐỘ BỀN. Số lần dùng (người dùng chốt 16/12/2026):
+
+| Bậc | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Số lần dùng | 15 | 18 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 60 |
+
+[ĐỀ XUẤT, chờ xác nhận] Xong 1 lần chặt / đào / nhặt thì trừ 1; hết thì không dùng được (không mất); sửa ở Thợ rèn, tốn khoảng 1/4 công thức. Chỉ công cụ có độ bền.
 
 ### Rìu đốn củi
 **Người dùng chốt 16/12/2026.**
