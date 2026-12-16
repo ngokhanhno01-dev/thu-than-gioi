@@ -57,6 +57,7 @@ Người dùng chốt 16/12/2026: Mũ / Giáp / Quần / Choàng GIỮ icon cắ
 Không `cat` / `view` nguyên `game.js`, `thu.js`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
 
 ## 6. Việc đang làm
+**Món ăn (16/12/2026, MỚI THIẾT KẾ, chưa code, chờ duyệt):** `THIET-KE-MON-AN.md` (11 món, buff, bếp ở Đầu bếp, câu hỏi mở mục 6).
 **Đồ khởi đầu (16/12/2026, ĐÃ CODE, chờ duyệt trong game):** ở Đồng Cỏ, Cành khô / Đá cuội / Cỏ sợi nhặt tay không cần Liềm (tay không 1 cái, mặc Liềm 3 cái); Đá cuội tính là Đá. Nói chuyện với Trưởng làng được tặng 1 lần Rìu + Cuốc + Liềm Gỗ. Code: `nhat.js` (`TAY`, `raiCanhKho`), `game.js` (`tangDoKhoiDau`).
 **Công thức chế tạo (16/12/2026): XONG toàn bộ bảng trong `CONG-THUC.md`.** **Màn chế tạo ở Thợ rèn / Thợ may ĐÃ CODE (16/12/2026, chờ duyệt trong game):** `ren.js` + `congthuc.js`, kèm độ bền công cụ + sửa đồ. Nút "Nhận nguyên liệu thử" TẠM. Số lượng / giây của Vải, mài, Khối dung nham vẫn TẠM.
 **Chỉ số (12/12/2026): XONG cơ bản Đồng Cỏ + nhân vật cấp 1.** Chi tiết + việc còn lại: `THEM-CHI-SO.md`. Nút Biến Về đã làm 13/12/2026 (mục cuối `THEM-CHI-SO.md`), chờ duyệt.
