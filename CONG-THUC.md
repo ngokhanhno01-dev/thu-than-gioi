@@ -83,18 +83,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 6 Than, 14 Tim lửa, 6 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Búa
+**Người dùng chốt 16/12/2026.** Loại nặng nhất: nhiều Đá và Than, ít vật rơi từ thú.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 8 Gỗ, 3 Đá, 1 Dây thừng | 50 |
+| 2 Đá | 10 Đá, 3 Gỗ, 1 Dây thừng | 200 |
+| 3 Xương | 8 Xương, 4 Đá, 3 Gỗ, 1 Dây thừng | 450 |
+| 4 Đồng | 8 Thỏi đồng, 4 Than, 2 Nanh vuốt, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 5 Than, 3 Túi độc, 3 Xương, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 6 Than, 5 Vảy cứng, 4 Gel slime, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 6 Than, 6 Mảnh băng, 5 Lông len | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 7 Than, 7 Mảnh băng, 5 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 8 Than, 10 Tim lửa, 5 Nanh vuốt | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 9 Than, 12 Tim lửa, 5 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Thương
 | Bậc | Nguyên liệu | Vỏ Sò |
