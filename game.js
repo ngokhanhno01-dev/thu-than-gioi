@@ -2745,7 +2745,7 @@
     ctx.lineWidth = vd; ctx.strokeStyle = '#fff8e0'; ctx.stroke();
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(26,15,6,0.9)'; ctx.beginPath(); ctx.arc(x, y, r + vd, 0, Math.PI * 2); ctx.stroke();   // viền tối ngoài cho nổi trên nền sáng
     const gl = NPC_GLYPH[n.name];
-    if (gl && r >= 4) { ctx.fillStyle = '#2a1a0a'; ctx.strokeStyle = '#2a1a0a'; gl(ctx, x, y, r); }
+    if (gl && r >= 3.2) { ctx.fillStyle = '#2a1a0a'; ctx.strokeStyle = '#2a1a0a'; gl(ctx, x, y, r); }
     ctx.restore();
   }
   function veDauBanDo(f, sz, ppt) {                          // f(wx, wy) -> [x, y] trên màn hình. Thú, boss, tế đàn, cổng
@@ -2763,7 +2763,7 @@
     // NPC quảng trường (16/12/2026): huy hiệu tròn có viền trắng, màu + biểu tượng theo nhóm để người chơi biết chỗ NPC
     for (const n of NPCS) {
       const q = f(mid + n.tx * TILE, mid + n.ty * TILE); if (!q) continue;
-      veIconNpcBanDo(q[0], q[1], Math.max(2.6, Math.min(9, (ppt || 0.5) * 4.7)), n);   // cỡ theo thu phóng: các trạm cách nhau ~10 ô nên huy hiệu không chồng nhau
+      veIconNpcBanDo(q[0], q[1], Math.max(2.6, Math.min(9, (ppt || 0.5) * 5)), n);   // cỡ theo thu phóng: các trạm cách nhau ~10 ô nên huy hiệu không chồng nhau
     }
     if (window.THU) {
       const ds = new Set(THU.beasts || []);
