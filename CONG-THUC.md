@@ -244,3 +244,6 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 9 Hắc diệm | 2 Hắc diệm mài, 8 Vải, 6 Tim lửa | 2025 |
 | 10 Dung nham | 2 Khối dung nham, 9 Vải, 7 Tim lửa | 2500 |
 
+
+## Công cụ (Rìu đốn củi, Cuốc, Liềm)
+**Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công thức: đang thiết kế.
