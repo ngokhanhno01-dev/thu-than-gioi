@@ -880,7 +880,7 @@
     tram('Dược sư', R.leu, 0.62, false, [[R14.thuoc, 4.5, 0.8, 0.48], [R15.quayThuoc, -4.6, 0.6, 0.30], [R2.binh, -6.7, 0.7, 0.5]]);
     tram('Thợ may', R.nha, 0.52, true, []);
     // 3 lò của Thợ rèn + 3 khung dệt của Thợ may (chế tạo có thời gian, chetao.js): 1 ở sau bên trái, 2 ở trước hai bên, chừa lối giữa tới NPC
-    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R2.lo1, 0.5]]) {   // Đầu bếp: 3 bếp dùng tạm ảnh lò (chờ ảnh bếp riêng), chỉ có lửa + khói khi đang nấu
+    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R14.bep, 0.5]]) {   // Đầu bếp: 3 bếp (ảnh bếp lửa dưới vạc R14.bep), chỉ có lửa + khói khi đang nấu (t.chay)
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
       (ten === 'Thợ rèn' ? [[-4.7, -1.9], [-4.7, 0.5], [-4.7, 2.9]] : [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]]).forEach(([dx, dy], i) => {   // Thợ rèn: 3 lò cột trái, 3 bàn mài cột phải
         n(r, x + dx, yp + dy, sc * 1.25, false);
@@ -6117,7 +6117,11 @@
         objs.push(oo);
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
-        } else if (r === R14.bep) { addFire(x + (fl ? 1 : -1) * r[2] * sc * 0.13, y - r[3] * sc * 0.20, 0.5, y + 1); addEmitters(r, x, y, sc, fl); }   // bếp lửa dưới vạc
+        } else if (r === R14.bep) {                              // bếp lửa dưới vạc: chỉ cháy khi bếp đó đang nấu (t.chay, chetao.js)
+          const n0 = fxObjs.length, tb = TRAM_CHE.find(t => t.npc === 'Đầu bếp' && Math.hypot(t.x - x, t.y - y) < 4);
+          addFire(x + (fl ? 1 : -1) * r[2] * sc * 0.13, y - r[3] * sc * 0.20, 0.5, y + 1); addEmitters(r, x, y, sc, fl);
+          if (tb) for (let q = n0; q < fxObjs.length; q++) fxObjs[q].fx.lo = tb;
+        }
         else addEmitters(r, x, y, sc, fl);                // lửa/khói trên đuốc, đống lửa, lò, lều
       }
       cloudImgs = gateImgs.slice(10, 15);                           // 5 ô mây (rừng, đầm lầy, sa mạc, núi tuyết, núi lửa)
