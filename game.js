@@ -2637,7 +2637,7 @@
     return 'Biển';
   }
   // ---- BẢN ĐỒ NHỎ, phần 2 (12/12/2026): mũi tên hướng, chấm thú/boss, tế đàn, cổng, nút +/- thu phóng, chạm khung để mở bản đồ lớn ----
-  const MINI_ZOOM = [40, 75, 130, 220]; let miniZ = 1, bigMap = false;
+  const MINI_ZOOM = [40, 50, 130, 220]; let miniZ = 1, bigMap = false;
   function miniGeo() {                                  // vị trí khung trên màn hình (px CSS): sát góc phải trên
     const w = Math.min(215, W * 0.29), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
     return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 10 };
