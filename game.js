@@ -5973,7 +5973,7 @@
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H);
   }
 
-  const STICK_DEDAI = 150;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
+  const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
   function drawStick() { // cần trái (16/12/2026): ảnh đế + núm người dùng vẽ (assets/ui/can-nen.png, can-num.png); chưa nạp xong ảnh thì vẽ vòng tạm
     const on = stick.id !== null, b = stickBase(), bx = b.x, by = b.y, R = stick.R, en = UI['can-nen'], nu = UI['can-num'];
     if (en && nu) {
