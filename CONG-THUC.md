@@ -67,18 +67,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 7 Than, 17 Tim lửa, 2 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Rìu chiến
+**Người dùng duyệt 16/12/2026.** Cán dài + đầu nặng (Gỗ, Đá ở bậc thấp; nhiều Than, Mảnh băng ở bậc cao). Núi Lửa chỉ có Tim lửa / Nanh vuốt / Than / Lõi Lửa nên bậc 9-10 các loại khá giống nhau; muốn khác cần thêm nguyên liệu Núi Lửa.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 8 Gỗ, 2 Đá, 2 Dây thừng | 50 |
+| 2 Đá | 8 Đá, 4 Gỗ, 2 Dây thừng | 200 |
+| 3 Xương | 8 Xương, 4 Gỗ, 4 Dây thừng | 450 |
+| 4 Đồng | 8 Thỏi đồng, 3 Than, 3 Nanh vuốt, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 3 Than, 5 Túi độc, 3 Gel slime, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 4 Than, 6 Vảy cứng, 5 Gel slime, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 4 Than, 13 Mảnh băng | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 5 Than, 14 Mảnh băng, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 5 Than, 12 Tim lửa, 6 Nanh vuốt | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 6 Than, 14 Tim lửa, 6 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Búa
 | Bậc | Nguyên liệu | Vỏ Sò |
