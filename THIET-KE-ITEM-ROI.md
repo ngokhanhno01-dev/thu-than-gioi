@@ -39,6 +39,6 @@ Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Ha
 
 ## Thứ tự làm
 1. ~~Cắt 14 icon + khai `balo.js`.~~ XONG 16/12/2026 (`tools/cat_icon_vat_pham.py` thêm biến COT=3 cho tấm 3 cột).
-2. `rot.js`: rơi nguyên liệu theo bảng mục 4 + lõi boss, hệ số tinh anh / Huyết Thực.
+2. ~~`rot.js`: rơi nguyên liệu theo bảng mục 4 + lõi boss, hệ số tinh anh / Huyết Thực.~~ XONG 16/12/2026 (commit a56c75f), CHƯA test trong game thật. Mỗi loại trong bảng rơi CHẮC CHẮN 1-3 cái (`NL_SL`, TẠM), tinh anh x2 (`HE_TINH_ANH`), boss chỉ rơi 1 Lõi của vùng. Nguyên liệu nằm đất không cột sáng, tự bay vào Balo sau 1 giây nếu chủ đứng trong 3 ô; lõi có cột sáng. Đầy chỗ trên đất (40) thì bỏ nguyên liệu cũ nhất trước. GIẢ ĐỊNH cần người dùng xác nhận: 'thú có lông' ở Núi Tuyết = Sói Tuyết, Voi Ma Mút, Tuần Lộc, Cáo Tuyết; 'thú lớn' ở Núi Lửa = Chiến Mã, Khủng Long Ba Sừng, Tê Giác, Chó Săn Địa Ngục. Huyết Thực x2 chưa gắn (đợi bước 8-9 của THIET_KE_NGAY_DEM).
 3. Thủ lĩnh: cờ spawn + chỉ số + kỹ năng + hồi sinh + phần thưởng. Làm sau khi chốt phần thú cưng / Amber.
 Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.
