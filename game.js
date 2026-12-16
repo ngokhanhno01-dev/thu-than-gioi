@@ -2471,7 +2471,7 @@
   }
   // ---- HUD KIỂU KHUNG ĐÁ-GỖ-DÂY (12/12/2026): khung mục tiêu giữa trên + thanh dưới (Cấp, Máu, Kinh nghiệm, 8 ô trống). Ảnh: assets/ui/. Khung chat đã bỏ; khung bản đồ tròn (assets/ui/khung-ban-do.png) chưa dùng. ----
   const UI = {};
-  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do-ngay-dem', 'mat-troi', 'mat-trang', 'nut-do-lan', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-tuongtac', 'nut-icon-cuoi', 'khung-chien-dau', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
+  for (const n of ['khung-muc-tieu', 'thanh-duoi', 'khung-ban-do-ngay-dem', 'mat-troi', 'mat-trang', 'nut-do-lan', 'nut-o-khoa', 'nut-icon-lan', 'nut-atk-kiem', 'nut-atk-dao', 'nut-atk-riu', 'nut-atk-thuong', 'nut-atk-bua', 'nut-atk-cung', 'nut-atk-no', 'nut-atk-boomerang', 'nut-atk-tay', 'nut-icon-do', 'nut-icon-ve', 'nut-icon-nhat', 'nut-icon-tuongtac', 'nut-icon-cuoi', 'khung-chien-dau', 'khung-niem', 'buff-toc', 'kn-kiem-1', 'kn-kiem-2', 'kn-kiem-3', 'kn-kiem-4', 'kn-dao-1', 'kn-dao-2', 'kn-dao-3', 'kn-dao-4', 'kn-riu-1', 'kn-riu-2', 'kn-riu-3', 'kn-riu-4', 'kn-thuong-1', 'kn-thuong-2', 'kn-thuong-3', 'kn-thuong-4', 'kn-bua-1', 'kn-bua-2', 'kn-bua-3', 'kn-bua-4', 'kn-cung-1', 'kn-cung-2', 'kn-cung-3', 'kn-cung-4', 'kn-no-1', 'kn-no-2', 'kn-no-3', 'kn-no-4', 'kn-boomerang-1', 'kn-boomerang-2', 'kn-boomerang-3', 'kn-boomerang-4', 'menu-nhan-vat', 'menu-balo', 'menu-trang-bi', 'menu-thu-cung', 'menu-thu-cuoi', 'menu-hop-thu', 'menu-cai-dat', 'menu-tai-khoan', 'can-nen', 'can-num']) loadImg('ui/' + n + '.png').then(im => { UI[n] = im; }).catch(() => {});
   // vùng ô trong ảnh (px ảnh đã cắt): [x, y, w, h]
   const UI_MT = { w: 674, h: 172, anh: [58, 30, 97, 99], mau: [181, 30, 437, 68], ten: [216, 114, 279, 33] };
   const UI_DUOI = { w: 837, h: 212, cap: [42, 23, 49, 49], mau: [121, 28, 325, 41], kn: [488, 29, 289, 38],
@@ -5973,8 +5973,16 @@
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H);
   }
 
-  function drawStick() { // cần trái: vòng mờ ở góc khi chưa chạm; khi chạm thì nằm ở chỗ ngón đặt xuống
-    const on = stick.id !== null, b = stickBase(), bx = b.x, by = b.y, R = stick.R;
+  const STICK_DEDAI = 150;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
+  function drawStick() { // cần trái (16/12/2026): ảnh đế + núm người dùng vẽ (assets/ui/can-nen.png, can-num.png); chưa nạp xong ảnh thì vẽ vòng tạm
+    const on = stick.id !== null, b = stickBase(), bx = b.x, by = b.y, R = stick.R, en = UI['can-nen'], nu = UI['can-num'];
+    if (en && nu) {
+      const w = STICK_DEDAI, h = w * en.height / en.width, nw = w * nu.width / en.width, nh = nw * nu.height / nu.width, tr = R * 0.5;
+      ctx.globalAlpha = on ? 0.95 : 0.7;
+      ctx.drawImage(en, bx - w / 2, by - h / 2, w, h);
+      ctx.drawImage(nu, bx + stick.dx * tr - nw / 2, by + stick.dy * tr - nh / 2, nw, nh);
+      ctx.globalAlpha = 1; return;
+    }
     ctx.globalAlpha = on ? 0.6 : 0.4;
     ctx.fillStyle = 'rgba(20,18,12,0.5)'; ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#e8dfc4'; ctx.stroke();
