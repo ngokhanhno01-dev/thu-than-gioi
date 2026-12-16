@@ -67,3 +67,6 @@ Thiết kế + bảng bước: `THIET_KE_NGAY_DEM.md`. Bước 1 (đồng hồ `
 
 ## Màn hình Nhân Vật (14/12/2026, chờ duyệt trong game)
 `hoso.js` (`HOSO`): mở bằng icon "Nhân vật" (ô 1 thanh dưới, cạnh Balo) / phím C; Esc, nút X hoặc bị đánh thì đóng. Dùng lại khung `trang-bi-khung.png`. Người dùng chốt bố cục: ngăn TRÁI (rộng) = bảng chỉ số mỗi dòng một ô (Máu / Công / Thủ ghi gốc + đồ + vũ khí, Chí mạng, ST chí mạng), cuối là vũ khí + nội tại + thông thạo; ngăn PHẢI = nhân vật + cấp + thanh KN. Chỉ đọc số.
+
+## Thông tin vật phẩm trong Balo (16/12/2026, CHỜ DUYỆT)
+Chọn 1 vật ở Balo / Kho: hiện tên, loại, số lượng + 4 dòng nguồn / công dụng. Dữ liệu ở `vatpham.js` (nguồn + loại ghi tay; ăn được lấy từ `DOIKHAT.giaTri`, làm ở trạm từ `CHETAO.ct`, chế đồ từ `CONGTHUC`). Vật mới: thêm vào `them(...)` trong `vatpham.js`.

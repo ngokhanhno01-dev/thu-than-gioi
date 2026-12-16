@@ -70,7 +70,7 @@
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'g' && G()) uong(); });
 
   window.DOIKHAT = {
-    v, capNhat, ve, an, uong, coNuoc: () => nuoc,
+    v, capNhat, ve, an, uong, giaTri: ten => AN[ten] || null, coNuoc: () => nuoc,
     datGieng: ds => { gieng = ds; },
     thieu: () => v.doi < NGUONG || v.khat < NGUONG,
     reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; },

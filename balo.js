@@ -142,6 +142,21 @@
     oMenu.forEach((a, i) => { if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); ctx.strokeText(MENU[i], W / 2, a.y + h / 2 + 1); ctx.fillText(MENU[i], W / 2, a.y + h / 2 + 1); });
     ctx.restore();
   }
+  const tinCache = {};
+  function thongTinVat(ten) {                  // loại + đoạn mô tả (VATPHAM trong vatpham.js), nhớ lại để khỏi tính mỗi khung
+    if (!tinCache[ten]) { const r = window.VATPHAM ? VATPHAM.dong(ten) : { loai: 'Vật phẩm', dong: [] }; tinCache[ten] = { loai: r.loai, van: r.dong.join(' ') }; }
+    return tinCache[ten];
+  }
+  function xuongDong(ctx, chuoi, rong, toiDa) { // cắt theo từ cho vừa bề rộng; quá số dòng thì thêm …
+    const tu = chuoi.split(' '), out = []; let cur = '';
+    for (const w of tu) {
+      const th = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(th).width > rong) { out.push(cur); cur = w; } else cur = th;
+    }
+    if (cur) out.push(cur);
+    if (out.length > toiDa) { out.length = toiDa; let l = out[toiDa - 1]; while (l.length > 1 && ctx.measureText(l + '…').width > rong) l = l.slice(0, -1); out[toiDa - 1] = l + '…'; }
+    return out;
+  }
   let truoc = 0;
   function ve(ctx, W, H) {
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
@@ -190,7 +205,11 @@
     const v = !nhieu && chon >= 0 ? cur.o[chon] : null, [tx, ty, ta] = giua(V.ten);
     if (v) {
       veVat(v.ten, V.hinh, 40);
-      chu(v.ten, tx, ty - 28 * K, 40, '#ffe9a8', ta.w * 0.92); chu('Đang có: ' + v.n, tx, ty + 34 * K, 32);
+      const tt = thongTinVat(v.ten), y0 = ta.y;                 // tên + loại / số lượng + 4 dòng mô tả (nguồn, công dụng)
+      chu(v.ten, tx, y0 + 22 * K, 36, '#ffe9a8', ta.w * 0.92); chu(tt.loai + ' · Đang có: ' + v.n, tx, y0 + 52 * K, 24, '#cdbfa0', ta.w * 0.96);
+      const co = 20, cf = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.font = cf;
+      const ds = xuongDong(ctx, tt.van, ta.w * 0.96, 4);
+      ds.forEach((c, i) => chu(c, tx, y0 + (80 + i * 25) * K, co, '#f3ead2'));
     } else chu(nhieu ? 'Đã chọn ' + danh.size + ' ô' : 'Chạm vào vật để xem', tx, ty, 32, '#cdbfa0', ta.w * 0.92);
     if (baoT > 0) chu(bao, tx, P(V.soChu).y + P(V.soChu).h / 2, 28, '#ffb347', ta.w);
     else if (v) chu('Số lượng: ' + sl, tx, P(V.soChu).y + P(V.soChu).h / 2, 30);
