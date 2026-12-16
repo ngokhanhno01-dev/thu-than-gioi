@@ -876,11 +876,11 @@
     // ================= TÂY BẮC: LÒ RÈN + DÂN CƯ =================
     tram('Thợ rèn', R.nha, 0.58, true, [[R15.giaVuKhi, 3.1, 2.4, 0.28], [R15.giaGiap, -3.1, 2.4, 0.27]]);   // lò nung (có lửa + khói) + đe + kệ vũ khí / giáp
     tram('Thợ khai thác', R.hang, 0.56, false, [[R14.mo, 4.5, 0.8, 0.46], [R2.daDong, -4.3, 0.8, 0.5, true], [R2.chong, -6.6, 0.3, 0.45]]);
-    tram('Đầu bếp', R.hang, 0.58, true, [[R14.bep, 4.4, 0.8, 0.5], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.4, 0.6, 0.5, true]]);                              // bếp lửa dưới vạc
+    tram('Đầu bếp', R.hang, 0.58, true, []);                  // 3 bếp nấu ăn (17/12/2026) đặt bên dưới, cùng cách Thợ may; bếp vạc trang trí cũ đã bỏ
     tram('Dược sư', R.leu, 0.62, false, [[R14.thuoc, 4.5, 0.8, 0.48], [R15.quayThuoc, -4.6, 0.6, 0.30], [R2.binh, -6.7, 0.7, 0.5]]);
     tram('Thợ may', R.nha, 0.52, true, []);
     // 3 lò của Thợ rèn + 3 khung dệt của Thợ may (chế tạo có thời gian, chetao.js): 1 ở sau bên trái, 2 ở trước hai bên, chừa lối giữa tới NPC
-    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42]]) {
+    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R2.lo1, 0.5]]) {   // Đầu bếp: 3 bếp dùng tạm ảnh lò (chờ ảnh bếp riêng), chỉ có lửa + khói khi đang nấu
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
       (ten === 'Thợ rèn' ? [[-4.7, -1.9], [-4.7, 0.5], [-4.7, 2.9]] : [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]]).forEach(([dx, dy], i) => {   // Thợ rèn: 3 lò cột trái, 3 bàn mài cột phải
         n(r, x + dx, yp + dy, sc * 1.25, false);
@@ -1877,6 +1877,7 @@
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); REN.mo(o.npc.name); return; }
+    if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
     if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
   }
@@ -2153,7 +2154,7 @@
   const BUFF_TOC_S = 5, BUFF_TOC_X = 2, TOC_CHI_BUC = true;
   const toc = { on: false, t: 0, trong: false };
   function trongQuangTruong() { return TOC_CHI_BUC ? trenBuc(pl.x, pl.y) : Math.abs(pl.x - mid) < HALF * TILE && Math.abs(pl.y - mid) < HALF * TILE; }
-  function tocNhan() { return toc.on ? BUFF_TOC_X : 1; }            // nhân vào tốc độ chạy (updatePlayer)
+  function tocNhan() { return (toc.on ? BUFF_TOC_X : 1) * (window.MONAN ? MONAN.heToc() : 1); }            // nhân vào tốc độ chạy (updatePlayer)
   function tocCapNhat(dt) {
     if (pl.act === 'death') { toc.on = false; toc.t = 0; toc.trong = false; return; }
     if (trongQuangTruong()) { toc.on = true; toc.t = BUFF_TOC_S; toc.trong = true; return; }
@@ -2213,10 +2214,11 @@
     db.cur = song && !sach && tt.cur && tt.cur.vung.includes(playerZone()) ? tt.cur.id : (song && !sach && playerZone() === 3 && gio().pha === 'dem' ? 'tuyet' : null);   // ngày đêm: đêm ở Sa Mạc lạnh (dùng debuff Lạnh của Núi Tuyết), đứng lửa trại 3 giây thì sạch
     if (!song || sach) xoaDebuff();
     db.uot = db.cur === 'mua' ? UOT_DU : Math.max(0, db.uot - dt);
-    if (db.cur === 'suong') { pl.hp = Math.max(0, pl.hp - pl.hpMax * DOC_TI * dt); if (pl.hp <= 0) matMau(0); }   // trừ thẳng máu: không ngắt biến về
+    if (db.cur === 'suong') { pl.hp = Math.max(0, pl.hp - pl.hpMax * DOC_TI * (window.MONAN ? MONAN.heDoc() : 1) * dt); if (pl.hp <= 0) matMau(0); }   // buff Chống ô nhiễm: mất máu giảm 75%   // trừ thẳng máu: không ngắt biến về
     if (db.cur === 'tuyet') {
-      if (!(db.bang > 0) && (db.lanhT += dt) >= LANH_S) {
-        db.lanhT -= LANH_S;
+      const lanhS = LANH_S * (window.MONAN ? MONAN.heLanh() : 1);   // buff Chịu lạnh: lên tầng chậm gấp đôi
+      if (!(db.bang > 0) && (db.lanhT += dt) >= lanhS) {
+        db.lanhT -= lanhS;
         if (++db.lanh >= LANH_MAX) { db.lanh = 0; db.bang = BANG_S; veHuy(); baoTT('Đóng băng!', '#bfe8ff'); } else baoTT('Lạnh ' + db.lanh, '#bfe8ff');
       }
     } else { db.lanh = 0; db.lanhT = 0; }
@@ -2258,8 +2260,9 @@
   function theLucCapNhat(dt) {
     ttCapNhat(dt); debuffCapNhat(dt);
     if (pl.act !== 'death') {
-      if (trongTuong()) pl.tl += TL_QT * dt;
-      else if (trongLua()) { if (!DOIKHAT.thieu()) pl.tl += TL_LUA * dt; }   // đói / khát dưới 30: trại lửa không hồi thể lực
+      const hs = window.MONAN ? MONAN.heHoiSuc() : 1;            // buff Mau hồi sức
+      if (trongTuong()) pl.tl += TL_QT * hs * dt;
+      else if (trongLua()) { if (!DOIKHAT.thieu()) pl.tl += TL_LUA * hs * dt; }   // đói / khát dưới 30: trại lửa không hồi thể lực
       else pl.tl -= TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * (playerZone() !== 5 && gio().pha === 'dem' ? TL_DEM_X : 1) * dt;   // đêm x1,25 (Núi Lửa nóng quanh năm không đổi)
       pl.tl = Math.max(0, Math.min(TL_MAX, pl.tl));
     }
@@ -2419,12 +2422,13 @@
   }
   // ---- HÀNG ICON BUFF (trên thanh Máu) / DEBUFF (trên thanh KN): icon nhỏ BUFF_S px; ngoài khu giữ thì có vòng tối quét + số giây còn lại ----
   const BUFF_S = 20;
-  function buffDs() { const a = []; if (!icLua) taoIcon(); if (trongLua() && !trongTuong()) a.push({ img: icLua, giu: true }); if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); return a; }
+  function buffDs() { const a = []; if (!icLua) taoIcon(); if (trongLua() && !trongTuong()) a.push({ img: icLua, giu: true }); if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); if (window.MONAN) a.push(...MONAN.buffDs()); return a; }   // + buff món ăn (cộng dồn, monan.js)
   function debuffDs() {
     if (!icDb) taoIcon(); const a = [];
     if (tlMoc()) a.push({ k: 'met', img: icMet[tlMoc() - 1], giu: true });
     if (db.uot > 0) a.push({ k: 'mua', img: icDb.mua, t: db.uot, tot: UOT_DU, giu: db.cur === 'mua' });
     if (db.cur && db.cur !== 'mua') a.push({ k: db.cur, img: icDb[db.cur], giu: true, so: db.cur === 'tuyet' ? db.lanh : 0 });
+    if (window.MONAN) a.push(...MONAN.debuffDs());          // Trúng độc (Món kinh khủng), Đau bụng (Thịt sống)
     return a;
   }
   function veHangBuff(ds, x, yDay) {
@@ -2470,6 +2474,7 @@
     lua: ['Nóng', '#ff9a4a', ['Hồi máu giảm một nửa', 'Đá lửa rơi: mất 10% máu (khiên đỡ được)']]
   };
   function ttDebuff(k) {
+    if (k === 'trungdoc' || k === 'daubung') return window.MONAN ? MONAN.ttDebuff(k) : null;
     if (k !== 'met') return TT_DB[k];
     const m = tlMoc(); if (!m) return null;
     const giam = Math.round((1 - TL_K[m]) * 100);
@@ -2478,7 +2483,7 @@
   function veTinDebuff() {
     if (!xemDb) return;
     const q = oDebuff.find(o => o.k === xemDb.k), t = q && ttDebuff(xemDb.k); if (!t) return;
-    const [ten, mau, dong] = t, ds = dong.concat(xemDb.k === 'met' ? [] : ['Đứng lửa trại 3 giây là hết' + (xemDb.k === 'mua' ? '' : ', hoặc khi tan / rời vùng')]);
+    const [ten, mau, dong] = t, ds = dong.concat(xemDb.k === 'met' || xemDb.k === 'trungdoc' || xemDb.k === 'daubung' ? [] : ['Đứng lửa trại 3 giây là hết' + (xemDb.k === 'mua' ? '' : ', hoặc khi tan / rời vùng')]);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '12px sans-serif';
     const w = Math.max(...ds.map(d => ctx.measureText(d).width), 90) + 20, h = 28 + ds.length * 16 + 6;
     const x = Math.max(6, Math.min(W - w - 6, q.x + BUFF_S / 2 - w / 2)), y = Math.max(6, q.y - h - 8);
@@ -3368,7 +3373,7 @@
     for (const e of em) {
       const ex = x + (flip ? -(e.ox - 0.5) : (e.ox - 0.5)) * w, ey = top + e.oy * h + (e.dy || 0) * sc;
       if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 3); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
-      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => t.npc === 'Thợ rèn' && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
+      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp') && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
     }
   }
   function buildFx(img) {
@@ -4165,7 +4170,7 @@
     // 14/12/2026: Đánh + 4 kỹ năng nằm trong khung chiến đấu (kcdGeo); Lăn / Cưỡi bên trái khung, Biến về + Đỡ cùng hàng trên khung, Đổi ở góc trên-phải khung
     const G = kcdGeo(), a = kcdDiem(G, KCD.atk), d = kcdDiem(G, KCD.doi), L = G.x - 23;
     return { atk: { ...a, t: 'Đánh' }, roll: { x: L, y: H - 34, r: 21, t: 'Lăn' }, cuoi: { x: L - 48, y: H - 34, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' },
-      ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().tram ? CHETAO.nhanTram(ganNpcO().tram) : ganNpcO().npc.kho ? 'Kho' : ganNpcO().npc.name === 'Thợ rèn' ? 'Rèn đồ' : ganNpcO().npc.name === 'Thợ may' ? 'May đồ' : 'Nói chuyện') : NHAT.nhan() } } : {}),
+      ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().tram ? CHETAO.nhanTram(ganNpcO().tram) : ganNpcO().npc.kho ? 'Kho' : ganNpcO().npc.name === 'Thợ rèn' ? 'Rèn đồ' : ganNpcO().npc.name === 'Thợ may' ? 'May đồ' : ganNpcO().npc.name === 'Đầu bếp' ? 'Sổ công thức' : 'Nói chuyện') : NHAT.nhan() } } : {}),
       ...(DOIKHAT.coNuoc() && !ganNpc() ? { uong: { x: L - 70, y: H - 148, r: 23, t: 'Uống' } } : {}),   // cạnh sông / ao / giếng; nút riêng để không tranh chỗ nút Nhặt
       ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 28, y: G.y - 34, r: 21, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ve: { x: W - 76, y: G.y - 34, r: 21, t: 'Biến về' },

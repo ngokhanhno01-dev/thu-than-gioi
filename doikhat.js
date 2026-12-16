@@ -2,6 +2,7 @@
 // Cạn hết: đói 40 phút, khát 25 phút (khát ở Sa Mạc / Núi Lửa nhanh x1,5). Trong tường làng không giảm.
 // Ăn: Balo -> chọn món -> Sử dụng. Uống: đứng cạnh sông / ao / giếng -> nút "Uống" (phím G).
 // Dưới 30: cảnh báo + trại lửa không hồi thể lực. Bằng 0: mất dần Máu, dừng ở 10% (không chết vì đói khát). Hồi sinh thì đầy lại.
+// Buff món ăn (monan.js) nhân vào tốc tụt đói / khát ở capNhat; Thịt sống gây Đau bụng ở an().
 // game.js gọi: DOIKHAT.datGieng / capNhat / ve / coNuoc / uong / thieu / reset / thu.
 (function () {
   const MAX = 100, NGUONG = 30, GIAY_DOI = 40 * 60, GIAY_KHAT = 25 * 60, NONG_X = 1.5;
@@ -24,11 +25,13 @@
   function capNhat(dt, env) {
     const p = G().pl;
     cho -= dt;
+    if (window.MONAN) MONAN.capNhat(dt);
     if (p.act === 'death') { nuoc = false; return; }
     nuoc = ganNuoc();
     if (!env.trong) {
-      v.doi = kep(v.doi - MAX / GIAY_DOI * dt);
-      v.khat = kep(v.khat - MAX / GIAY_KHAT * (env.vung === 3 || env.vung === 5 ? NONG_X : 1) * dt);
+      const M = window.MONAN;                                  // buff / debuff món ăn (monan.js): A, H giảm tụt đói; B giảm tụt khát; Đau bụng tăng tụt khát; G2 bỏ x1,5 vùng nóng
+      v.doi = kep(v.doi - MAX / GIAY_DOI * (M ? M.heDoi() : 1) * dt);
+      v.khat = kep(v.khat - MAX / GIAY_KHAT * (env.vung === 3 || env.vung === 5 ? (M && M.chongNong() ? 1 : NONG_X) : 1) * (M ? M.heKhat() : 1) * dt);
       const san = p.hpMax * SAN_MAU;
       if ((v.doi <= 0 || v.khat <= 0) && p.hp > san) {
         const mat = Math.min(p.hp - san, p.hpMax * MAT_MAU * dt);
@@ -42,9 +45,11 @@
     }
   }
   function an(ten) {                                          // trả: null = không ăn được; false = đang no; true = đã ăn
+    if (window.MONAN && MONAN.mon(ten)) return MONAN.an(ten);   // món đã nấu: luôn ăn được (kèm buff), kể cả khi đã no
     const a = AN[ten]; if (!a) return null;
     if ((!a[0] || v.doi >= MAX) && (!a[1] || v.khat >= MAX)) return false;
     v.doi = kep(v.doi + a[0]); v.khat = kep(v.khat + a[1]);
+    if (ten === 'Thịt' && window.MONAN) MONAN.datDauBung();       // Thịt SỐNG: no nhưng Đau bụng
     return true;
   }
   function uong() {
@@ -70,10 +75,10 @@
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'g' && G()) uong(); });
 
   window.DOIKHAT = {
-    v, capNhat, ve, an, uong, giaTri: ten => AN[ten] || null, coNuoc: () => nuoc,
+    v, capNhat, ve, an, uong, giaTri: ten => AN[ten] || null, cong: (d, k) => { v.doi = kep(v.doi + d); v.khat = kep(v.khat + k); }, coNuoc: () => nuoc,
     datGieng: ds => { gieng = ds; },
     thieu: () => v.doi < NGUONG || v.khat < NGUONG,
-    reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; },
+    reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; if (window.MONAN) MONAN.reset(); },
     thu: n => { if (v.doi <= 0 && v.khat <= 0) v.doi = v.khat = MAX; else { v.doi = kep(v.doi - n); v.khat = kep(v.khat - n); } },   // TẠM: nút thử "Thể lực -50"
   };
 })();

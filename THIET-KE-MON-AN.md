@@ -1,6 +1,6 @@
-# THIẾT KẾ MÓN ĂN (16/12/2026, CHƯA CODE)
+# THIẾT KẾ MÓN ĂN (16/12/2026; ĐÃ CODE 17/12/2026, xem mục 9)
 
-Trạng thái: **bản đề xuất để duyệt (cập nhật lần 3)**, chưa có dòng code nào. Số liệu đều là số TẠM, chỉnh khi test.
+Trạng thái: **đã code theo bản đề xuất lần 3, chờ người dùng test**. (Phần dưới là thiết kế gốc.) Số liệu đều là số TẠM, chỉnh khi test.
 Ký hiệu: **[CÓ SẴN]** đã có trong repo. **[NGƯỜI DÙNG]** người dùng đã chốt. **[ĐỀ XUẤT]** Claude đề xuất, chưa duyệt. **[MỞ]** câu hỏi chưa chốt.
 
 **Người dùng chốt 16/12/2026:** (1) buff món ăn CỘNG DỒN; (2) công thức: để Claude đề xuất, người dùng xem thử trong game (mục 4); (3) Món kinh khủng có hại nhẹ; thịt SỐNG ăn no nhưng ĐAU BỤNG làm mau khát; (4) người dùng không rõ game có độc / lạnh chưa -> Claude đã kiểm tra code, kết quả ở mục 0b.
@@ -127,3 +127,10 @@ Dán khối phong cách chung của `PROMPT_ICON_MON_AN.md` mục "3 icon trạn
 ```
 A simple round belly shape with a small green swirl of nausea and two tiny sweat drops, pale green and warm beige tones. Tiny icon, extremely simple.
 ```
+
+## 9. ĐÃ CODE (17/12/2026) - chờ test
+**File mới:** `monan.js` (bảng 10 món + Món kinh khủng, buff cộng dồn, Đau bụng, Trúng độc, so khớp công thức, Sổ công thức), `bep.js` (màn nấu ở bếp + màn Sổ). Số tạm nằm ở đầu `monan.js` (`MON`, `BUFF`, `TRAN`, `DAU_BUNG`, `KK`).
+**Đã nối:** `doikhat.js` (hệ số tụt đói / khát, Đau bụng khi ăn Thịt sống), `chetao.js` (3 bếp là trạm 'Đầu bếp', lấy đồ thì lưu công thức), `game.js` (3 bếp dùng TẠM ảnh lò; NPC Đầu bếp mở Sổ; hàng buff / debuff; Chống ô nhiễm, Chịu lạnh, tốc chạy, hồi thể lực), `thu.js` (sát thương gây ra / nhận vào), `balo.js` (icon 11 món), `vatpham.js` (thông tin món; KHÔNG lộ nguyên liệu).
+**Đủ 10 buff:** A, B, C, D, E, F, G1, G2, G3, H + debuff Trúng độc, Đau bụng. Trần: sát thương +15%, tốc chạy +12%, đói / khát tụt tối thiểu x0,25, tối đa 4 món.
+**Cách hiểu của Claude (chưa duyệt):** (a) "Quả" và "Nấm" của Tiệc thịt là QUẢ / NẤM BẤT KỲ ăn được (Nấm độc không tính). (b) Công thức lưu lúc LẤY ĐỒ (không phải lúc bắt đầu nấu). (c) Trong lúc nấu bếp hiện "?" nên không lộ đúng / sai. (d) Ô Than nhận đúng 1 Than. (e) Nấu thì trừ nguyên liệu khỏi Balo ngay; hủy giữa chừng trả đủ. (f) Ăn món đã nấu luôn được, kể cả khi đã no (để lấy buff).
+**Chưa làm:** ảnh bếp riêng (đang dùng ảnh lò rèn); nút "Nấu lại"; món Núi Lửa / Sa Mạc (Bụi); lưu game (sổ công thức mất khi tải lại, như mọi dữ liệu khác).
