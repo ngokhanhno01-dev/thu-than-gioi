@@ -1926,7 +1926,7 @@
   addEventListener('blur', () => keys.clear());
 
   // ===== Nhân vật: ĐÃ XÓA nhân vật cũ (06/12/2026), làm lại từ đầu. Tạm là hình tròn để thử đi lại, va chạm, đánh/lăn/đỡ. =====
-  const PL_SPEED = 200, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
+  const PL_SPEED = 260, PL_R = 10;                            // tốc độ (px thế giới/giây), bán kính chân để va chạm
   const PL_BODY_R = 16;                                       // bán kính thân tạm (cũng là bán kính vệt chém)
   const PL_H = 52;                                            // chiều cao tạm của người (px thế giới)
   const ATK_NHAM_R = 200;                                     // mục tiêu trong bấy nhiêu px thì bấm Đánh tự quay đòn về phía nó
