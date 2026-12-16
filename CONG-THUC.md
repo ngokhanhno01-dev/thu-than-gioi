@@ -252,7 +252,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Số lần dùng | 15 | 18 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 60 |
 
-[ĐỀ XUẤT, chờ xác nhận] Xong 1 lần chặt / đào / nhặt thì trừ 1; hết thì không dùng được (không mất); sửa ở Thợ rèn, tốn khoảng 1/4 công thức. Chỉ công cụ có độ bền.
+Cách chạy (người dùng chốt 16/12/2026): xong 1 lần chặt / đào / nhặt thì trừ 1; hết thì không dùng được (không mất); sửa ở Thợ rèn, tốn khoảng 1/4 công thức. Chỉ công cụ có độ bền.
 
 ### Rìu đốn củi
 **Người dùng chốt 16/12/2026.**
@@ -269,3 +269,19 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 8 Lục bảo | 8 Lục bảo mài, 6 Than | 1600 |
 | 9 Hắc diệm | 8 Hắc diệm mài, 5 Than, 3 Tim lửa | 2025 |
 | 10 Dung nham | 8 Khối dung nham, 6 Than, 4 Tim lửa | 2500 |
+
+### Cuốc
+**Người dùng chốt 16/12/2026.**
+
+| Bậc | Nguyên liệu | Vỏ Sò |
+|---|---|---|
+| 1 Gỗ | 3 Gỗ, 2 Đá, 1 Dây thừng | 25 |
+| 2 Đá | 5 Đá, 1 Gỗ, 1 Dây thừng | 100 |
+| 3 Xương | 4 Xương, 2 Đá, 1 Gỗ, 1 Dây thừng | 225 |
+| 4 Đồng | 6 Thỏi đồng, 2 Than | 400 |
+| 5 Bạc | 7 Thỏi bạc, 3 Than | 625 |
+| 6 Vàng | 8 Thỏi vàng, 4 Than | 900 |
+| 7 Kim cương | 9 Kim cương mài, 4 Than | 1225 |
+| 8 Lục bảo | 9 Lục bảo mài, 5 Than | 1600 |
+| 9 Hắc diệm | 9 Hắc diệm mài, 5 Than, 2 Tim lửa | 2025 |
+| 10 Dung nham | 9 Khối dung nham, 6 Than, 3 Tim lửa | 2500 |
