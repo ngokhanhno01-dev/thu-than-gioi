@@ -1882,7 +1882,7 @@
     if (HOSO.down(p)) return;                                // màn hình Nhân vật đang mở: nhận hết cú chạm
     if (BALO.down(p, e.pointerId)) return;                   // balo đang mở: nhận hết cú chạm
     if (TRANGBI.down(p, e.pointerId)) return;                // màn hình Trang bị đang mở: nhận hết cú chạm
-    if (hudDown(p)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
+    if (hudDown(p, e.pointerId)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (chamIconMenu(p, 'nhan-vat')) { moHoSo(); return; }
     if (chamIconBalo(p)) { moBalo(); return; }
     if (chamIconTB(p)) { moTrangBi(); return; }
@@ -1894,6 +1894,7 @@
   });
   canvas.addEventListener('pointermove', e => {
     const p = toLocal(e);
+    if (bigMap) { bmMove(p, e.pointerId); return; }   // bản đồ lớn đang mở: kéo / chụm ngón
     if (APTRUNG.dangMo()) { APTRUNG.move(p, e.pointerId); return; }
     if (THUCUNG.dangMo()) { THUCUNG.move(p, e.pointerId); return; }
     if (BALO.move(p, e.pointerId)) return;
@@ -1908,8 +1909,11 @@
   canvas.addEventListener('pointerup', e => { APTRUNG.up(e.pointerId); THUCUNG.up(e.pointerId); BALO.up(e.pointerId); TRANGBI.up(e.pointerId); });
   canvas.addEventListener('pointercancel', e => { APTRUNG.up(e.pointerId, true); THUCUNG.up(e.pointerId, true); BALO.up(e.pointerId, true); TRANGBI.up(e.pointerId, true); });
   canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointerup', e => bmUp(e.pointerId));
+  canvas.addEventListener('pointercancel', e => bmUp(e.pointerId));
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
+    if (bigMap) { e.preventDefault(); bmZoom(Math.exp(-e.deltaY * 0.0015)); return; }   // bản đồ lớn: lăn chuột để phóng / thu
     if (APTRUNG.wheel(e.deltaY) || THUCUNG.wheel(e.deltaY) || HOSO.dangMo() || BALO.wheel(e.deltaY) || TRANGBI.wheel(e.deltaY)) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
     e.preventDefault(); const p = toLocal(e);
     zoomAt(cam.zoom * Math.exp(-e.deltaY * 0.001), p.x, p.y);
@@ -2652,8 +2656,8 @@
     const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
     ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Nhận đồ thử', n.x + n.w / 2, n.y + n.h / 2);
   }
-  function hudDown(p) {                                 // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
-    if (bigMap) { bigMap = false; return true; }
+  function hudDown(p, id) {                             // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
+    if (bigMap) { bmDown(p, id); return true; }
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
     if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
@@ -2661,7 +2665,7 @@
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
-    if (Math.hypot(p.x - g.cx, p.y - g.cy) <= g.r + 4) { bigMap = true; return true; }
+    if (Math.hypot(p.x - g.cx, p.y - g.cy) <= g.r + 4) { moBanDoLon(); return true; }
     return false;
   }
   function goc() {                                      // hướng nhân vật (rad): đang đi thì theo hướng đi, đứng yên thì theo hướng đang quay
@@ -2828,22 +2832,76 @@
     sao(5.5, wd * 0.7, '#fff2a0');                                                                  // trưa: giữa ban ngày
     ctx.restore();
   }
-  function veBanDoLon() {                                // bản đồ lớn: cả thế giới, chạm bất kỳ đâu để đóng
+  // ===== BẢN ĐỒ LỚN (16/12/2026): nút + / − / về chỗ tôi / đóng, vuốt kéo để xem, chụm 2 ngón hoặc lăn chuột để phóng =====
+  const BM = { z: 1, cx: 0, cy: 0, ptrs: new Map(), drag: null, pinch: null }, BM_ZMAX = 12;   // z = 1: thấy cả thế giới; cx, cy = tâm khung nhìn (ô)
+  function bmGeo() {
+    const sz = Math.min(W, H) - 24, x0 = (W - sz) / 2, y0 = (H - sz) / 2, bx = x0 + sz - 24, r = 17;
+    return { sz, x0, y0, r, dong: { x: bx, y: y0 + 24 }, them: { x: bx, y: y0 + 68 }, bot: { x: bx, y: y0 + 108 }, ve: { x: bx, y: y0 + 148 } };
+  }
+  function bmKep() {                                    // giữ khung nhìn trong thế giới
+    BM.z = Math.max(1, Math.min(BM_ZMAX, BM.z)); const h = COLS / (2 * BM.z);
+    BM.cx = Math.max(h, Math.min(COLS - h, BM.cx)); BM.cy = Math.max(h, Math.min(COLS - h, BM.cy));
+  }
+  function bmZoom(k) { BM.z *= k; bmKep(); }
+  function moBanDoLon() { bigMap = true; BM.z = 1; BM.cx = BM.cy = COLS / 2; BM.ptrs.clear(); BM.drag = BM.pinch = null; }
+  function bmDown(p, id) {
+    const g = bmGeo(), tr = b => Math.hypot(p.x - b.x, p.y - b.y) <= g.r + 6;
+    if (tr(g.dong)) { bigMap = false; return; }
+    if (tr(g.them)) { bmZoom(1.6); return; }
+    if (tr(g.bot)) { bmZoom(1 / 1.6); return; }
+    if (tr(g.ve)) { BM.z = Math.max(BM.z, 4); BM.cx = pl.x / TILE; BM.cy = pl.y / TILE; bmKep(); return; }          // về chỗ nhân vật (phóng gần nếu đang xa)
+    if (p.x < g.x0 || p.x > g.x0 + g.sz || p.y < g.y0 || p.y > g.y0 + g.sz) { bigMap = false; return; }             // chạm ra ngoài khung bản đồ: đóng
+    BM.ptrs.set(id, { x: p.x, y: p.y });
+    if (BM.ptrs.size === 1) BM.drag = { x: p.x, y: p.y, cx: BM.cx, cy: BM.cy };
+    else if (BM.ptrs.size === 2) { const a = [...BM.ptrs.values()]; BM.pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, z: BM.z }; BM.drag = null; }
+  }
+  function bmMove(p, id) {
+    if (!BM.ptrs.has(id)) return;
+    BM.ptrs.set(id, { x: p.x, y: p.y });
+    const g = bmGeo();
+    if (BM.ptrs.size === 1 && BM.drag) {
+      const sc = g.sz * BM.z / COLS; BM.cx = BM.drag.cx - (p.x - BM.drag.x) / sc; BM.cy = BM.drag.cy - (p.y - BM.drag.y) / sc; bmKep();
+    } else if (BM.ptrs.size === 2 && BM.pinch) {
+      const a = [...BM.ptrs.values()]; BM.z = BM.pinch.z * Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) / BM.pinch.d; bmKep();
+    }
+  }
+  function bmUp(id) {
+    if (!BM.ptrs.delete(id)) return;
+    BM.pinch = null; BM.drag = null;
+    if (BM.ptrs.size === 1) { const q = [...BM.ptrs.values()][0]; BM.drag = { x: q.x, y: q.y, cx: BM.cx, cy: BM.cy }; }   // còn 1 ngón: tiếp tục kéo, không giật
+  }
+  function bmNut(b, r, ve) {
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fillStyle = '#2a211a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#8a7660'; ctx.stroke();
+    ctx.strokeStyle = '#f3ead2'; ctx.fillStyle = '#f3ead2'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; const a = r * 0.45; ctx.beginPath();
+    if (ve === 'dong') { ctx.moveTo(b.x - a, b.y - a); ctx.lineTo(b.x + a, b.y + a); ctx.moveTo(b.x + a, b.y - a); ctx.lineTo(b.x - a, b.y + a); }
+    else if (ve === 'them') { ctx.moveTo(b.x - a, b.y); ctx.lineTo(b.x + a, b.y); ctx.moveTo(b.x, b.y - a); ctx.lineTo(b.x, b.y + a); }
+    else if (ve === 'bot') { ctx.moveTo(b.x - a, b.y); ctx.lineTo(b.x + a, b.y); }
+    ctx.stroke();
+    if (ve === 've') { ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.38, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.1, 0, Math.PI * 2); ctx.fill(); for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { ctx.beginPath(); ctx.moveTo(b.x + dx * r * 0.38, b.y + dy * r * 0.38); ctx.lineTo(b.x + dx * r * 0.7, b.y + dy * r * 0.7); ctx.stroke(); } }
+  }
+  function veBanDoLon() {                                // bản đồ lớn: kéo để xem, + / − phóng thu
     if (!bigMap) return;
     if (!miniCv) dungMini();
-    const sz = Math.min(W, H) - 24, x0 = (W - sz) / 2, y0 = (H - sz) / 2, sc = sz / COLS;
+    bmKep();
+    const g = bmGeo(), sz = g.sz, x0 = g.x0, y0 = g.y0, h = COLS / (2 * BM.z), sc = sz * BM.z / COLS, ox = BM.cx - h, oy = BM.cy - h;
+    const sx = tx => x0 + (tx - ox) * sc, sy = ty => y0 + (ty - oy) * sc;
     ctx.save(); ctx.fillStyle = 'rgba(10,8,6,0.88)'; ctx.fillRect(0, 0, W, H);
-    ctx.imageSmoothingEnabled = true; ctx.drawImage(miniCv, x0, y0, sz, sz);
-    ctx.lineWidth = 3; ctx.strokeStyle = '#8a7660'; ctx.strokeRect(x0, y0, sz, sz);
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, sz, sz); ctx.clip();
+    ctx.fillStyle = '#3f7fae'; ctx.fillRect(x0, y0, sz, sz);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(miniCv, ox, oy, 2 * h, 2 * h, x0, y0, sz, sz);
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px sans-serif';
-    const ten = ['Đồng Cỏ', 'Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'], tm = x0 + sz / 2, ym = y0 + sz / 2;
+    const ten = ['Đồng Cỏ', 'Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'], tm = sx(COLS / 2), ym = sy(COLS / 2);
     for (let q = 0; q < 6; q++) {
       ctx.beginPath(); ctx.arc(tm, ym, RZ(q) * sc, 0, Math.PI * 2); ctx.stroke();
       const rm = (q === 0 ? 54 + RZ(0) : RZ(q - 1) + RZ(q)) / 2 * sc; ctx.fillStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(ten[q], tm, ym - rm); ctx.fillText(ten[q], tm, ym - rm); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     }
-    veDauBanDo((wx, wy) => [x0 + wx / TILE * sc, y0 + wy / TILE * sc], Math.max(2, sz * 0.006), sc);
-    veMuiTen(x0 + pl.x / TILE * sc, y0 + pl.y / TILE * sc, Math.max(6, sz * 0.016));
-    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Chạm để đóng', 12, 10);
+    veDauBanDo((wx, wy) => [sx(wx / TILE), sy(wy / TILE)], Math.max(2, sz * 0.006) * Math.min(2.5, 1 + (BM.z - 1) * 0.3), sc);
+    veMuiTen(sx(pl.x / TILE), sy(pl.y / TILE), Math.max(6, sz * 0.016));
+    ctx.restore();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#8a7660'; ctx.strokeRect(x0, y0, sz, sz);
+    bmNut(g.dong, g.r, 'dong'); bmNut(g.them, g.r, 'them'); bmNut(g.bot, g.r, 'bot'); bmNut(g.ve, g.r, 've');
+    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
+    ctx.fillText('Kéo để xem  \u00b7  x' + BM.z.toFixed(1), x0 + 10, y0 + 8);
     ctx.restore();
   }
   function veMauNguoi() {
