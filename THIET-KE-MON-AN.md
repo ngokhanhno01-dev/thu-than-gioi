@@ -31,7 +31,7 @@ Ký hiệu: **[CÓ SẴN]** đã có trong repo. **[NGƯỜI DÙNG]** người d
 - Mỗi lần nấu ra 1 món, tốn 1 Than.
 
 ## 1b. Thịt sống bị ĐAU BỤNG [NGƯỜI DÙNG chốt ý, số là ĐỀ XUẤT]
-- Ăn **Thịt sống** (nút Sử dụng trong Balo như hiện nay): vẫn +20 đói, nhưng ddính debuff **Đau bụng**: khát tụt nhanh **x2,5 trong 3 phút** (khoảng mất thêm 18 khát nếu đứng vùng thường). Ăn thêm Thịt sống khi còn Đau bụng thì chỉ làm mới giờ.
+- Ăn **Thịt sống** (nút Sử dụng trong Balo như hiện nay): vẫn +20 đói, nhưng dính debuff **Đau bụng**: khát tụt nhanh **x2,5 trong 3 phút** (khoảng mất thêm 18 khát nếu đứng vùng thường). Ăn thêm Thịt sống khi còn Đau bụng thì chỉ làm mới giờ.
 - Hiện ở hàng DEBUFF (trên thanh KN), đè giữ icon xem thông tin như các debuff thời tiết. Đứng lửa trại KHÔNG xóa (là bệnh bụng, không phải thời tiết). Uống nước vẫn bình thường.
 - Quả sống thì KHÔNG đau bụng. Mọi món đã nấu KHÔNG đau bụng. Nhờ đó nấu chín thật sự đáng làm.
 - Buff B (Đỡ khát) + Đau bụng nhân với nhau (x0,5 x 2,5 = x1,25). Đau bụng nhân với hệ số vùng nóng (Sa Mạc / Núi Lửa x1,5).
