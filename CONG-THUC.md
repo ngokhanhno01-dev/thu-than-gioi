@@ -1,6 +1,6 @@
 # CÔNG THỨC CHẾ TẠO (người dùng tự thiết kế, bắt đầu 16/12/2026)
 
-**Trạng thái:** ĐỦ BẢNG vũ khí (8 loại) + khiên bậc 1-10, người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Chưa code màn chế đồ (còn công thức giáp). Phí Vỏ Sò giữ như bảng (đã hỏi lại 16/12).
+**Trạng thái:** ĐỦ TOÀN BỘ bảng bậc 1-10 (vũ khí 8 loại, khiên, Giáp, Quần, Mũ, Choàng), người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Chưa code màn chế tạo ở NPC.
 
 Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm bảng riêng. **NPC chế giáp (người dùng chốt 16/12/2026): bậc 1-2 (Lá, Da) ở Thợ may; bậc 3-10 ở Thợ rèn.**
 
@@ -227,3 +227,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 8 Lục bảo | 4 Lục bảo mài, 3 Da thuộc, 3 Vải, 4 Lông len | 1600 |
 | 9 Hắc diệm | 4 Hắc diệm mài, 3 Da thuộc, 3 Vải, 6 Tim lửa | 2025 |
 | 10 Dung nham | 4 Khối dung nham, 3 Da thuộc, 4 Vải, 7 Tim lửa | 2500 |
+
+## Choàng
+**Người dùng chốt 16/12/2026.** Khoảng 1/2 Giáp, nhiều Vải, ít chất liệu cứng, không cần Lõi boss.
+
+| Bậc | Nguyên liệu | Vỏ Sò |
+|---|---|---|
+| 1 Lá | 2 Lá to, 3 Vải, 1 Dây thừng | 25 |
+| 2 Da | 2 Da thuộc, 3 Vải, 2 Dây thừng | 100 |
+| 3 Xương | 2 Xương, 1 Da thuộc, 5 Vải | 225 |
+| 4 Đồng | 2 Thỏi đồng, 4 Vải, 2 Lông len | 400 |
+| 5 Bạc | 2 Thỏi bạc, 5 Vải, 3 Túi độc | 625 |
+| 6 Vàng | 2 Thỏi vàng, 6 Vải, 4 Vảy cứng | 900 |
+| 7 Kim cương | 2 Kim cương mài, 5 Vải, 6 Lông len | 1225 |
+| 8 Lục bảo | 2 Lục bảo mài, 6 Vải, 6 Lông len | 1600 |
+| 9 Hắc diệm | 2 Hắc diệm mài, 8 Vải, 6 Tim lửa | 2025 |
+| 10 Dung nham | 2 Khối dung nham, 9 Vải, 7 Tim lửa | 2500 |
+
