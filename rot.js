@@ -24,7 +24,7 @@
     return id === 'totruyen' && !boss ? 'tinhxao' : id;
   }
   // TRỨNG THÚ CƯNG (15/12/2026, THIET_KE_THU_CUNG.md): giết con nào rơi trứng con đó, rơi độc lập với trang bị; nhặt vào BALO. Ảnh assets/trung/ (tools/ghep_trung.py).
-  const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, thulinh: 0.05, boss: 0.01 };   // thủ lĩnh = như tinh anh (người dùng chốt 16/12/2026), chỉ khác hệ số chỉ số của thú cưng nở ra
+  const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, thulinh: 0.03, boss: 0.01 };   // thủ lĩnh 3% (người dùng chốt 16/12/2026): hiếm hơn tinh anh; cùng ảnh + giờ ấp, thú cưng nở ra chỉ số cao hơn
   function roiTrung(b) {
     const L = b.L; if (!L) return;
     const boss = !!L.boss, ta = !boss && !!b.ta, tl = ta && !!b.ta.tl;
