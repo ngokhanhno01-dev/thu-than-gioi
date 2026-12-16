@@ -195,3 +195,19 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 8 Lục bảo | 8 Lục bảo mài, 6 Da thuộc, 6 Vải, 7 Lông len, 1 Lõi Tuyết | 3200 |
 | 9 Hắc diệm | 8 Hắc diệm mài, 6 Da thuộc, 6 Vải, 11 Tim lửa | 4050 |
 | 10 Dung nham | 8 Khối dung nham, 6 Da thuộc, 7 Vải, 13 Tim lửa, 1 Lõi Lửa | 5000 |
+
+## Quần
+**Người dùng chốt 16/12/2026.** Khoảng 3/4 Giáp, không cần Lõi boss.
+
+| Bậc | Nguyên liệu | Vỏ Sò |
+|---|---|---|
+| 1 Lá | 5 Lá to, 2 Vải, 2 Dây thừng | 40 |
+| 2 Da | 6 Da thuộc, 2 Vải, 3 Dây thừng | 150 |
+| 3 Xương | 6 Xương, 4 Da thuộc, 2 Vải | 340 |
+| 4 Đồng | 5 Thỏi đồng, 3 Da thuộc, 2 Vải, 1 Nanh vuốt | 600 |
+| 5 Bạc | 6 Thỏi bạc, 3 Da thuộc, 3 Vải, 3 Túi độc | 940 |
+| 6 Vàng | 6 Thỏi vàng, 3 Da thuộc, 4 Vải, 5 Vảy cứng | 1350 |
+| 7 Kim cương | 6 Kim cương mài, 4 Da thuộc, 4 Vải, 5 Lông len | 1840 |
+| 8 Lục bảo | 6 Lục bảo mài, 5 Da thuộc, 5 Vải, 5 Lông len | 2400 |
+| 9 Hắc diệm | 6 Hắc diệm mài, 4 Da thuộc, 5 Vải, 8 Tim lửa | 3040 |
+| 10 Dung nham | 6 Khối dung nham, 5 Da thuộc, 5 Vải, 10 Tim lửa | 3750 |
