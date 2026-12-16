@@ -1877,7 +1877,15 @@
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); REN.mo(o.npc.name); return; }
+    if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
+  }
+  let daTangDo = false;                                          // quà khởi đầu: 1 lần (chưa có lưu game nên tải lại là nhận lại, như mọi đồ khác)
+  function tangDoKhoiDau(o) {
+    if (TRANGBI.tui().length > 97) { chuNoi(o.x, o.y - o.h - 56, 'Trưởng làng: Túi trang bị đầy rồi!', '#ff8a6a'); return; }
+    for (const loai of ['riu', 'cup', 'liem']) if (TRANGBI.themCongCu(loai, 1)) TB.trangBi(TRANGBI.tui().pop(), 'Nhận ');
+    daTangDo = true;
+    chuNoi(o.x, o.y - o.h - 100, 'Trưởng làng: Tặng con bộ công cụ gỗ!', '#f3e7b0');
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;

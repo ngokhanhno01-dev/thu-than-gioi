@@ -11,7 +11,7 @@
     'Bàn mài': [['Kim cương mài', { 'Kim cương': 2 }, 10], ['Lục bảo mài', { 'Lục bảo': 2 }, 10], ['Hắc diệm mài', { 'Đá hắc diệm': 2 }, 12]],   // bàn mài cạnh Thợ rèn; số lượng + giây: TẠM
   };
   const TIEU_DE = { 'Thợ may': 'Khung Dệt', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài' };
-  const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
+  const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'], 'Đá': ['Đá', 'Đá cuội'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
   const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6, 'Quặng dung nham': 6 }, 'Bàn mài': { 'Kim cương': 6, 'Lục bảo': 6, 'Đá hắc diệm': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
   const dem = ten => (GOP[ten] || [ten]).reduce((s, t) => s + BALO.tui.o.reduce((a, v) => a + (v && v.ten === t ? v.n : 0), 0), 0);

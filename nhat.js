@@ -42,6 +42,9 @@
   const CONG = { liem: { nhan: 'Nhặt', thieu: 'Cần mặc Liềm để nhặt' }, riu: { nhan: 'Chặt', thieu: 'Cần mặc Rìu để chặt cây' }, cup: { nhan: 'Đào', thieu: 'Cần mặc Cuốc để đào' } };   // công cụ cần mặc cho từng việc
   const coCong = c => !!(window.TRANGBI && TRANGBI.daMac()[c]);
   const G = () => window.GAME;
+  // NHẶT TAY KHÔNG CẦN LIỀM (16/12/2026, người dùng chốt), CHỈ ở Đồng Cỏ: tay không = 1 cái / chỗ; đang mặc Liềm còn độ bền = 3 cái, trừ độ bền.
+  const TAY = new Set(['Cành khô', 'Đá cuội', 'Cỏ sợi']);
+  const coLiem = () => coCong('liem') && TRANGBI.daMac().liem.ben !== 0;
   const luoi = new Map(), an = [];   // an: vật đã nhặt, đang chờ mọc lại
   let gan = null, lam = null, gio = 0, veHuyFn = null;
   const khoa = (x, y) => Math.floor(x / SG) * 100003 + Math.floor(y / SG);
@@ -53,7 +56,7 @@
     for (const v in DS) for (const [ten, nhan, giay, scMax] of DS[v]) {
       const r = bang[v][ten], img = anhVat[v];
       let m = tra.get(img); if (!m) tra.set(img, m = new Map());
-      m.set((r[0] - 1) + ',' + (r[1] - 1), { nhan, giay, scMax });
+      m.set((r[0] - 1) + ',' + (r[1] - 1), { nhan, giay, scMax, tay: v === 'R3' && TAY.has(nhan) });
     }
     for (const kv in CAY) {                                           // cây: cùng bảng tra, k.cong = 'riu'
       const c = CAY[kv], v = c.v || kv;
@@ -68,6 +71,7 @@
       let m = tra.get(img); if (!m) tra.set(img, m = new Map());
       m.set((r[0] - 1) + ',' + (r[1] - 1), { nhan: c.nhan, giay: GIAY_MO, cong: 'cup', cay: true, mo: true, bacCan: Math.max(1, c.bac - 1), tam: TAM_CAY, moc: MOC_MO, ra: [[c.ra, SL_MO]] });
     }
+    raiCanhKho(objs, bang.R3, anhVat.R3, tra);
     const chan = new Set(), chanCay = new Map(); let n = 0;
     for (const o of objs) {
       const m = o.img && tra.get(o.img), k = m && m.get(o.sx + ',' + o.sy);
@@ -83,10 +87,29 @@
     return n;
   }
 
+  // CÀNH KHÔ ở Đồng Cỏ: bộ vật đồng cỏ không có, nên dùng ảnh vật phẩm đặt cạnh khoảng 1/5 số bụi cỏ / đá cuội (chỗ cố định theo toạ độ, tải lại vẫn y nguyên).
+  function raiCanhKho(objs, R3, img3, tra) {
+    const goc = new Set([R3.co1, R3.co2, R3.da4].map(r => (r[0] - 1) + ',' + (r[1] - 1)));
+    const img = new Image(); img.src = 'assets/vat-pham/canh-kho.png';
+    tra.set(img, new Map([['0,0', { nhan: 'Cành khô', giay: 1.5, tay: true }]]));
+    const them = [];
+    for (const o of objs) {
+      if (o.img !== img3 || !goc.has(o.sx + ',' + o.sy)) continue;
+      const h = (Math.imul(Math.round(o.x), 73856093) ^ Math.imul(Math.round(o.y), 19349663)) >>> 0;
+      if (h % 5) continue;
+      const x = o.x + (h & 32 ? 46 : -46), y = o.y + 16;
+      if (G().blocked(x, y)) continue;
+      them.push({ img, sx: 0, sy: 0, sw: 128, sh: 128, x, y: y + 6, w: 44, h: 44, flip: !!(h & 64), shadow: 0, z: y - 20 });
+    }
+    objs.push(...them);
+    const z = o => o.z !== undefined ? o.z : o.y;
+    objs.sort((a, b) => z(a) - z(b));
+  }
+
   // Đồ ra TỪNG CÁI: nhặt = SL_NHAT cái, mỗi cái k.giay giây; cây / mỏ = đủ số trong k.ra, chia đều tổng k.giay. o.nhat.da = số đã nhận (ngắt thì giữ).
-  const dsRa = k => k.ra ? [].concat(...k.ra.map(([t, n]) => Array(n || 1).fill(t))) : Array(SL_NHAT).fill(k.nhan);
-  const nhip = k => k.ra ? k.giay / dsRa(k).length : k.giay;
-  const phan = o => (o.nhat.da || 0) / dsRa(o.nhat.k).length;   // phần đã lấy (0..1)
+  const dsRa = o => { const k = o.nhat.k; return k.ra ? [].concat(...k.ra.map(([t, n]) => Array(n || 1).fill(t))) : Array(k.tay ? o.nhat.sl || 1 : SL_NHAT).fill(k.nhan); };
+  const nhip = o => o.nhat.k.ra ? o.nhat.k.giay / dsRa(o).length : o.nhat.k.giay;
+  const phan = o => (o.nhat.da || 0) / dsRa(o).length;   // phần đã lấy (0..1)
   const ds = () => [].concat(...luoi.values());
   function xoayMo(bao) {
     if (!G() || !G().ngay) return;
@@ -137,14 +160,16 @@
     if (ROT.co()) { huy(); ROT.nhat(); return; }                        // trang bị rớt (rot.js) được ưu tiên hơn vật nhặt tay
     if (lam || !gan) return;
     const k = gan.nhat.k;
-    if (!coCong(k.cong || 'liem')) { TB.bao(CONG[k.cong || 'liem'].thieu); return; }
-    if (!gan.nhat.da && TRANGBI.daMac()[k.cong || 'liem'].ben === 0) { TB.bao('Công cụ đã hỏng, sửa ở Thợ rèn'); return; }   // chỗ đang làm dở thì đã trừ độ bền rồi
+    const cc = k.tay && !coLiem() ? null : k.cong || 'liem';          // cc = công cụ dùng cho lượt này; null = nhặt tay không
+    if (cc && !coCong(cc)) { TB.bao(CONG[cc].thieu); return; }
+    if (cc && !gan.nhat.da && TRANGBI.daMac()[cc].ben === 0) { TB.bao('Công cụ đã hỏng, sửa ở Thợ rèn'); return; }   // chỗ đang làm dở thì đã trừ độ bền rồi
+    if (k.tay) gan.nhat.sl = cc ? SL_NHAT : (gan.nhat.da || 0) + 1;
     if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cuốc bậc ' + k.bacCan + ' trở lên'); return; }   // Cuốc bậc N đào được mỏ tới bậc N+1
     const p = G().pl;
-    if (!BALO.conCho(dsRa(k)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
+    if (!BALO.conCho(dsRa(gan)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
-    lam = { o: gan, t: 0, x0: p.x, y0: p.y, hp: p.hp };
-    if (G().lamViec) G().lamViec(true);                                   // vung công cụ liên tục tới khi xong
+    lam = { o: gan, cc, t: 0, x0: p.x, y0: p.y, hp: p.hp };
+    if (G().lamViec) G().lamViec(!!cc);                                   // tay không thì không vung; có công cụ: vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
   function huy() { if (lam) { lam.o.nhat.rung = 0; lam.o.nhat.nut = lam.o.nhat.k.cay ? phan(lam.o) : 0; lam = null; } if (G().lamViec) G().lamViec(false); if (G().congCu) G().congCu(null); }   // nhặt = cầm LIỀM, chặt = cầm RÌU thay vũ khí (người dùng chốt 15/12/2026); ngắt thì cất công cụ
@@ -159,16 +184,16 @@
     }
     if (lam) {
       const p = G().pl, o = lam.o;
-      if (ngat || ban() || !coCong(o.nhat.k.cong || 'liem') || p.hp < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
+      if (ngat || ban() || (lam.cc && !coCong(lam.cc)) || p.hp < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
       else {
         const kc = o.nhat.k.cay;
         lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
-        const k = o.nhat.k, ra = dsRa(k), moi = nhip(k);
+        const k = o.nhat.k, ra = dsRa(o), moi = nhip(o);
         if (kc) o.nhat.nut = Math.min(1, phan(o) + lam.t / k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát
         if (lam.t >= moi) {                                            // xong 1 nhịp: nhận 1 cái
           lam.t -= moi;
-          if (!o.nhat.da) { const cc = TRANGBI.daMac()[k.cong || 'liem']; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
+          if (!o.nhat.da && lam.cc) { const cc = TRANGBI.daMac()[lam.cc]; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
           const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
           if (o.nhat.da >= ra.length) {                                // hết đồ: vật biến mất
             o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI); an.push(o); lam = null;
@@ -179,8 +204,8 @@
       }
     }
     gan = lam ? lam.o : ban() ? null : timGan();
-    if (G().lamViec) G().lamViec(!!lam);
-    if (G().congCu) G().congCu(lam ? lam.o.nhat.k.cong || 'liem' : null);   // chưa mặc công cụ thì giữ nguyên vũ khí
+    if (G().lamViec) G().lamViec(!!(lam && lam.cc));
+    if (G().congCu) G().congCu(lam ? lam.cc : null);   // chưa mặc công cụ thì giữ nguyên vũ khí
   }
 
   // Trên đầu vật: TÊN VẬT + mũi tên chỉ xuống (báo là tương tác được). Nút bấm là nút BÀN TAY cạnh Lăn (game.js).
@@ -227,7 +252,7 @@
   const co = () => !!gan;                      // có vật trong tầm -> hiện nút bàn tay
   const tienDo = () => {   // vòng + số giây của CẢ chỗ đang nhặt (không phải từng nhịp)
     if (!lam) return null;
-    const o = lam.o, n = dsRa(o.nhat.k).length, moi = nhip(o.nhat.k), da = (o.nhat.da || 0) * moi + lam.t;
+    const o = lam.o, n = dsRa(o).length, moi = nhip(o), da = (o.nhat.da || 0) * moi + lam.t;
     return { u: Math.min(1, da / (n * moi)), con: Math.max(0, n * moi - da) };
   };
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') batDau(); });
