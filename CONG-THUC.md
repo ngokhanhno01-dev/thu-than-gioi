@@ -149,18 +149,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 7 Than, 6 Dây thừng, 6 Nanh vuốt, 7 Tim lửa, 1 Lõi Lửa | 5000 |
 
 ## Boomerang
+**Người dùng chốt 16/12/2026.** Cánh cong nhẹ (ít Than), chủ yếu là thứ làm mép cánh sắc.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 10 Gỗ, 1 Dây thừng, 1 Gel slime | 50 |
+| 2 Đá | 8 Đá, 4 Gỗ, 1 Dây thừng, 1 Lông len | 200 |
+| 3 Xương | 8 Xương, 3 Gỗ, 1 Dây thừng, 4 Nanh vuốt | 450 |
+| 4 Đồng | 8 Thỏi đồng, 1 Than, 3 Nanh vuốt, 2 Lông len, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 2 Than, 6 Xương, 3 Gel slime, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 2 Than, 13 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 2 Than, 15 Mảnh băng | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 2 Than, 14 Mảnh băng, 3 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 3 Than, 14 Nanh vuốt, 6 Tim lửa | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 3 Than, 16 Nanh vuốt, 7 Tim lửa, 1 Lõi Lửa | 5000 |
 
 ## Khiên
 | Bậc | Nguyên liệu | Vỏ Sò |
