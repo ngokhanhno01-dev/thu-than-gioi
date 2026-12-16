@@ -45,6 +45,8 @@ Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Ha
    - Chỉ số: HP x8, công x2, thủ x1,6, tốc x1,15. Kỹ năng: bản tinh anh + CD giảm thêm 20%. CHƯA có chiêu riêng, CHƯA có nhịp nhiều hơn.
    - Xuất hiện: mỗi vùng chọn cố định vài đàn (Đồng Cỏ 1, các vùng còn lại 2; `TL_SO_DAN`), thủ lĩnh đứng tâm đàn, có cả ngày lẫn đêm, KHÔNG ngủ, KHÔNG tan lúc bình minh. Đàn có thủ lĩnh thì không sinh thêm tinh anh ban đêm.
    - Chết: hồi sinh sau 12 phút giờ thật (`TL_HOI_MS`), lưu localStorage `thu_thu_linh` nên tải lại trang không sống lại.
-   - Thưởng: KN x11 (`game.js`), trang bị 15%, nguyên liệu x3, KHÔNG rơi trứng (chờ chốt thú cưng). Vỏ Sò / Amber (`tien.js`) đang tính như tinh anh (x8), chưa chốt.
-   - Chưa làm: chấm trên mini-map / tự toả sáng như tinh anh, thú cưng, Huyết Thực.
+   - Thưởng: KN x11 (`game.js`), trang bị 15%, nguyên liệu x3, trứng 5% (như tinh anh, người dùng chốt 16/12/2026). Vỏ Sò / Amber (`tien.js`) đang tính như tinh anh (x8), chưa chốt.
+   - Trứng thủ lĩnh = như trứng tinh anh (cùng ảnh `-ta.webp`, cùng giờ ấp x2, rơi 5%), tên 'Trứng <loài> (Thủ Lĩnh)'. Thú cưng nở ra: Máu / Công / Thủ +40% (`CUNG_TL_HE` trong `thu.js`, ĐỀ XUẤT; tinh anh +20%), dùng bản kỹ năng thủ lĩnh (CD giảm thêm), hiện nhãn 'Thủ Lĩnh' màu hồng ở màn Thú cưng / ấp trứng. Chưa có ảnh trứng riêng.
+   - Sửa lỗi cũ trong `rot.js`: tên trứng tinh anh dùng `L.ten` đã có tiền tố 'Tinh Anh · ' nên không khớp bảng của `aptrung.js` (trứng tinh anh rơi ra sẽ không ấp được); nay dùng tên loài gốc.
+   - Chưa làm: chấm trên mini-map / tự toả sáng như tinh anh, Amber, Huyết Thực.
 Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.

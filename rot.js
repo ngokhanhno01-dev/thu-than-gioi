@@ -24,13 +24,13 @@
     return id === 'totruyen' && !boss ? 'tinhxao' : id;
   }
   // TRỨNG THÚ CƯNG (15/12/2026, THIET_KE_THU_CUNG.md): giết con nào rơi trứng con đó, rơi độc lập với trang bị; nhặt vào BALO. Ảnh assets/trung/ (tools/ghep_trung.py).
-  const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, boss: 0.01 };
+  const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, thulinh: 0.05, boss: 0.01 };   // thủ lĩnh = như tinh anh (người dùng chốt 16/12/2026), chỉ khác hệ số chỉ số của thú cưng nở ra
   function roiTrung(b) {
     const L = b.L; if (!L) return;
-    if (b.ta && b.ta.tl) return;               // thủ lĩnh: CHƯA rơi trứng (chờ chốt phần thú cưng)
-    const boss = !!L.boss, ta = !boss && !!b.ta;
-    if (Math.random() >= (boss ? TRUNG_TL.boss : ta ? TRUNG_TL.tinhanh : TRUNG_TL.thuong)) return;
-    const ten = 'Trứng ' + L.ten + (ta ? ' (Tinh Anh)' : '');
+    const boss = !!L.boss, ta = !boss && !!b.ta, tl = ta && !!b.ta.tl;
+    if (Math.random() >= (boss ? TRUNG_TL.boss : tl ? TRUNG_TL.thulinh : ta ? TRUNG_TL.tinhanh : TRUNG_TL.thuong)) return;
+    const tenGoc = (window.THU && window.THU.LOAI[b.id] ? window.THU.LOAI[b.id] : L).ten;   // tên loài GỐC (L của tinh anh / thủ lĩnh có tiền tố 'Tinh Anh · ' làm tên trứng không khớp bảng của aptrung.js)
+    const ten = 'Trứng ' + tenGoc + (tl ? ' (Thủ Lĩnh)' : ta ? ' (Tinh Anh)' : '');
     const mon = { trung: b.id, ta, boss, ten, anh: BALO.themAnh(ten, 'assets/trung/' + b.id + (ta ? '-ta' : '') + '.webp'), mau: boss ? '#ff8a5a' : ta ? '#ffd65a' : '#efe6cf' };
     if (ds.length >= TOI_DA) ds.shift();
     ds.push({ x: b.x + 30, y: b.y + 4, mon, t: 0, chu: TOI, rieng: boss ? RIENG_BOSS : RIENG });   // lệch sang bên để không đè lên món trang bị rớt cùng

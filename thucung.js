@@ -130,7 +130,7 @@
       chu(chon.ten, 1103, 493, 34, '#ffffff', 360);
       chu('Phẩm ' + chon.pham, 1103, 537, 42, PET.mauPham(chon.pham), 360);
       chu('Cấp ' + chon.lv + '  ·  ' + TEN_VUNG[chon.vung], 1103, 579, 28, '#c3b190', 360);
-      chu(PET.mang === chon ? 'Đang mang theo' : chon.boss ? 'Boss' : chon.ta ? 'Tinh Anh' : '', 1103, 650, 24, PET.mang === chon ? '#9fe07a' : chon.boss ? '#ff8a5a' : '#ffd65a', 360);
+      chu(PET.mang === chon ? 'Đang mang theo' : chon.boss ? 'Boss' : chon.tl ? 'Thủ Lĩnh' : chon.ta ? 'Tinh Anh' : '', 1103, 650, 24, PET.mang === chon ? '#9fe07a' : chon.boss ? '#ff8a5a' : chon.tl ? '#ff7ad9' : '#ffd65a', 360);
       nut(NUT_MANG, PET.mang === chon ? 'Cất về' : 'Mang theo', '#ffe9a8');
     }
     ctx.restore();

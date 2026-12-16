@@ -2603,18 +2603,19 @@
   const CUNG_LAC = 650;            // cách chủ quá mức này (qua cổng, cưỡi thú phóng xa) thì hiện lại cạnh chủ
   const CUNG_BO = 1100;            // mục tiêu cách chủ quá mức này thì thôi, quay về
   const CUNG_TA_HE = 1.2;          // pet nở từ trứng tinh anh: Máu / Công / Thủ +20% (người dùng duyệt 15/12; phẩm như thường)
+  const CUNG_TL_HE = 1.4;          // pet nở từ trứng thủ lĩnh: Máu / Công / Thủ +40% (ĐỀ XUẤT 16/12/2026, người dùng chỉ nói 'x chỉ số lên'; tinh anh +20%)
   const PHAM_CUNG = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'EX'];   // F = 80% chỉ số gốc, mỗi bậc +10%, EX = 170%
   let cung = null, cungMuc = null, cungMucT = -9, cungThu = null;   // cungMuc: con chủ đang đánh; cungThu: con vừa gây sát thương cho chủ
   const CUNG_THEO = 90;            // đứng cạnh chủ cách bấy nhiêu px (không đè lên người)
   const CUNG_UU_TIEN_S = 3;        // chủ đánh trong bấy nhiêu giây = "đang đánh", thú ưu tiên con đó
   function chiSoCung(t) {
     const L = LOAI[t.id], he = CS_KIEU[CS_RIENG[t.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
-    const k = L.boss ? CS_BOSS : CS_KIEU.canBang, p = (0.8 + 0.1 * Math.max(0, PHAM_CUNG.indexOf(t.pham))) * (t.ta ? CUNG_TA_HE : 1);
+    const k = L.boss ? CS_BOSS : CS_KIEU.canBang, p = (0.8 + 0.1 * Math.max(0, PHAM_CUNG.indexOf(t.pham))) * (t.tl ? CUNG_TL_HE : t.ta ? CUNG_TA_HE : 1);
     return { mau: Math.round(1000 * Math.pow(1.08, t.lv - 1) * he.mau * (L.boss ? k.cong : 1) * p), cong: Math.round(100 * Math.pow(1.07, t.lv - 1) * he.cong * k.cong * p),
       thu: Math.round(40 * Math.pow(1.07, t.lv - 1) * he.thu * k.thu * p), toc: he.toc || 1 };
   }
   // ---- kỹ năng: dùng đúng kn của loài khi hoang (tinh anh: bản knTA). Phần hỗ trợ (len banThan / dongMinh) chuyển sang cho chủ.
-  const loaiCung = t => t.ta ? loaiTA(t.id) : LOAI[t.id];
+  const loaiCung = t => t.tl ? loaiTL(t.id) : t.ta ? loaiTA(t.id) : LOAI[t.id];
   const hoTroCua = kn => { const h = (kn && kn.hieu) || {}; return h.len === 'banThan' || h.len === 'dongMinh' ? h : null; };
   function knThu(id, ta) {         // { ten, cd, moTa } cho bảng Thông tin
     const L = ta ? loaiTA(id) : LOAI[id], k = L.kn || {}, h = hoTroCua(k), y = [], pt = x => Math.round(x * 100) + '%';
@@ -2698,12 +2699,12 @@
     const L = Object.assign({}, goc, { cao, than, bay: goc.bay ? goc.bay * than / goc.cao : goc.bay });
     const c = spawn(t.id, g.pl.x, g.pl.y, g.pl.face, null, null, L), cs = chiSoCung(t);
     c.laCung = c.xanh = c.gian = true; c.pt = t; c.tl0 = tl; c.lv = t.lv; c.cong = cs.cong; c.thu = cs.thu; c.toc = cs.toc; c.hp = c.hpMax = cs.mau;
-    c.ta = t.ta ? { h: 0 } : null; c.trungRoi = new Set(); c.daBuff = false; c.hoiTa = TA_HOI_S;
+    c.ta = t.ta ? { h: 0, tl: !!t.tl } : null; c.trungRoi = new Set(); c.daBuff = false; c.hoiTa = TA_HOI_S;
     return c;
   }
   function veTenCung(c, ctx, L) {
     const bayCao = L.bay || 0, ten = 'Cấp ' + c.pt.lv + ' ' + c.pt.ten, ty = c.y - c.zH - L.than - bayCao - 3;
-    ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = c.pt.ta ? '#ffd54a' : '#b8f09a';
+    ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = c.pt.tl ? TL_MAU_TEN : c.pt.ta ? '#ffd54a' : '#b8f09a';
     ctx.strokeText(ten, c.x, ty); ctx.fillText(ten, c.x, ty); ctx.restore();
   }
   const dangDon = c => c.st === 'bao' || c.st === 'ra' || c.st === 'ket';

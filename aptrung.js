@@ -29,6 +29,7 @@
         const goc = { id, ten: L.ten, vung: L.vung, boss, phut: PHUT[L.vung][hang] };
         bang['Trứng ' + L.ten] = Object.assign({ ta: false, vat: 'Trứng ' + L.ten, file: 'assets/trung/' + id + '.webp' }, goc);
         if (!boss) bang['Trứng ' + L.ten + ' (Tinh Anh)'] = Object.assign({}, goc, { ta: true, phut: goc.phut * 2, vat: 'Trứng ' + L.ten + ' (Tinh Anh)', file: 'assets/trung/' + id + '-ta.webp' });
+        if (!boss) bang['Trứng ' + L.ten + ' (Thủ Lĩnh)'] = Object.assign({}, goc, { ta: true, tl: true, phut: goc.phut * 2, vat: 'Trứng ' + L.ten + ' (Thủ Lĩnh)', file: 'assets/trung/' + id + '-ta.webp' });   // như trứng tinh anh (cùng ảnh + giờ ấp), chỉ chỉ số thú cưng cao hơn
       }
     }
     return bang[ten] || null;
@@ -50,7 +51,7 @@
     const t = taoThu(s.tr); o[i] = null; ketQua = t; return t;
   }
   function taoThu(tr) {
-    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, pham: bocPham(), lv: THU.capNo(tr.id), anh: hinh(tr) };
+    const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, tl: tr.tl, pham: bocPham(), lv: THU.capNo(tr.id), anh: hinh(tr) };
     napCon(t); pet.push(t); return t;
   }
   function thuThu() {                                         // TẠM để test màn Thú cưng: nhận 1 con ngẫu nhiên, khỏi ấp
@@ -148,7 +149,7 @@
       if (!s) { chu('Ổ ' + (i + 1) + ' trống', cx, 280, 30, '#c3b190', 220); chu('Chạm trứng bên phải', cx, 580, 24, '#c3b190', 220); continue; }
       const con = s.xong - Date.now(), xong = con <= 0, lac = xong ? Math.sin(now * 14) * 4 : 0;
       veTrungTrongO(hinh(s.tr), cx, lac);
-      chu(s.tr.ten + (s.tr.ta ? ' (TA)' : ''), cx, 545, 26, s.tr.boss ? '#ff8a5a' : s.tr.ta ? '#ffd65a' : '#f3ead2', 225);
+      chu(s.tr.ten + (s.tr.tl ? ' (TL)' : s.tr.ta ? ' (TA)' : ''), cx, 545, 26, s.tr.boss ? '#ff8a5a' : s.tr.tl ? '#ff7ad9' : s.tr.ta ? '#ffd65a' : '#f3ead2', 225);
       if (xong) { chu('Sắp nở!', cx, 595, 30, '#9fe07a', 220); nut(NUT(i), 'Nở', '#ffe9a8'); }
       else {
         chu(gio(con), cx, 585, 32, '#9fd0ff', 220);
@@ -165,7 +166,7 @@
       const y = DS.y + i * HANG - cuon; if (y > DS.y + DS.h || y + HANG < DS.y) return;
       hop({ x: DS.x, y, w: DS.w, h: HANG - 8 }, 'rgba(243,234,210,0.09)');
       ve1(hinh(m.tr), DS.x + 55, y + 52, 110);
-      chu(m.tr.ten.replace(' Khổng Lồ', ''), DS.x + 110, y + 34, 26, m.tr.boss ? '#ff8a5a' : m.tr.ta ? '#ffd65a' : '#f3ead2', 255, 'left');
+      chu(m.tr.ten.replace(' Khổng Lồ', ''), DS.x + 110, y + 34, 26, m.tr.boss ? '#ff8a5a' : m.tr.tl ? '#ff7ad9' : m.tr.ta ? '#ffd65a' : '#f3ead2', 255, 'left');
       chu('x' + m.n + '  ·  ' + phutChu(m.tr.phut), DS.x + 110, y + 72, 24, '#c3b190', 255, 'left');
     });
     ctx.restore();
@@ -179,7 +180,7 @@
       else ve1(ketQua.anh, 467, 390, 320);
       chu(ketQua.ten, 467, 575, 38, '#ffffff', 700);
       chu('Phẩm ' + ketQua.pham, 467, 640, 60, mauPham(ketQua.pham), 600);
-      chu('Cấp ' + ketQua.lv + (ketQua.ta ? '  ·  Tinh Anh' : ketQua.boss ? '  ·  Boss' : ''), 467, 695, 30, '#c3b190', 700);
+      chu('Cấp ' + ketQua.lv + (ketQua.tl ? '  ·  Thủ Lĩnh' : ketQua.ta ? '  ·  Tinh Anh' : ketQua.boss ? '  ·  Boss' : ''), 467, 695, 30, '#c3b190', 700);
       chu('Chạm để đóng', 467, 738, 22, '#8d7d65', 600);
     }
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
