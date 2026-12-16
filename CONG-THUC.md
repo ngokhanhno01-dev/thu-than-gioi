@@ -99,18 +99,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 9 Than, 12 Tim lửa, 5 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Thương
+**Người dùng chốt 16/12/2026.** Cán dài (nhiều Gỗ bậc thấp), thân nhẹ (ít Than, nhiều vật vùng làm mũi), Lông len làm túm cờ.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 9 Gỗ, 2 Dây thừng, 1 Lông len | 50 |
+| 2 Đá | 8 Đá, 5 Gỗ, 1 Lông len | 200 |
+| 3 Xương | 8 Xương, 5 Gỗ, 2 Dây thừng, 1 Lông len | 450 |
+| 4 Đồng | 8 Thỏi đồng, 2 Than, 4 Lông len, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 3 Than, 6 Túi độc, 2 Gel slime, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 4 Than, 9 Vảy cứng, 2 Gel slime, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 3 Than, 9 Mảnh băng, 5 Lông len | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 4 Than, 11 Mảnh băng, 4 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 5 Than, 16 Tim lửa, 2 Nanh vuốt | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 6 Than, 18 Tim lửa, 2 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Cung
 | Bậc | Nguyên liệu | Vỏ Sò |
