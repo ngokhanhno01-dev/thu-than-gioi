@@ -168,7 +168,7 @@
     const p = G().pl;
     if (!BALO.conCho(dsRa(gan)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
-    lam = { o: gan, cc, t: 0, x0: p.x, y0: p.y, hp: p.hp };
+    lam = { o: gan, cc, t: 0, x0: p.x, y0: p.y, hp: p.hp + (p.doiMat || 0) };
     if (G().lamViec) G().lamViec(!!cc);                                   // tay không thì không vung; có công cụ: vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
   }
@@ -184,10 +184,10 @@
     }
     if (lam) {
       const p = G().pl, o = lam.o;
-      if (ngat || ban() || (lam.cc && !coCong(lam.cc)) || p.hp < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
+      if (ngat || ban() || (lam.cc && !coCong(lam.cc)) || p.hp + (p.doiMat || 0) < lam.hp - 0.01 || Math.hypot(p.x - lam.x0, p.y - lam.y0) > 3) huy();
       else {
         const kc = o.nhat.k.cay;
-        lam.hp = p.hp; lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
+        lam.hp = p.hp + (p.doiMat || 0); lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
         const k = o.nhat.k, ra = dsRa(o), moi = nhip(o);
         if (kc) o.nhat.nut = Math.min(1, phan(o) + lam.t / k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát

@@ -54,7 +54,7 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 **[NGƯỜI DÙNG]** Sau này thêm cá, làm chức năng câu cá ở NPC (Ngư phủ). Cá sẽ là nguyên liệu nấu thêm.
 
 **[ĐỀ XUẤT]**
-- Không làm hệ đói. Món ăn = buff tạm có thời gian. Ví dụ: thịt Sói tăng tốc đánh, thịt Lạc Đà tăng tốc chạy / thể lực, thịt Nai hồi máu (đã nêu trong lúc thảo luận, chưa duyệt).
+- ĐÃ CÓ hệ Đói + Khát (người dùng chốt 16/12/2026, code `doikhat.js`): Cạn 40 / 25 phút, ăn quả + thịt sống ở Balo, uống ở sông / ao / giếng. Món nấu chín làm sau. Món ăn = buff tạm có thời gian. Ví dụ: thịt Sói tăng tốc đánh, thịt Lạc Đà tăng tốc chạy / thể lực, thịt Nai hồi máu (đã nêu trong lúc thảo luận, chưa duyệt).
 - Món cần Thịt + 1 thứ nhặt tay (quả, nấm, hoa) cho vị, chế ở Đầu bếp.
 - Câu cá để sau, công thức nấu viết sao cho thêm Cá sau không phải đập đi làm lại.
 

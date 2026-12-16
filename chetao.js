@@ -111,7 +111,7 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = t => { if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; };
+  const mo = t => { if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
   const dong = () => { npc = null; };
   function down(p) {
     if (!npc) return false;
@@ -127,8 +127,8 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     if (!npc) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
-    hp0 = pl.hp; baoT -= dt; chacT -= dt; chay();
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
+    hp0 = pl.hp + (pl.doiMat || 0); baoT -= dt; chacT -= dt; chay();
     const im = anh.khung, fw = im ? im.width : 1375, fh = im ? im.height : 837;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();

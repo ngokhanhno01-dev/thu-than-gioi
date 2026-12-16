@@ -2259,7 +2259,7 @@
     ttCapNhat(dt); debuffCapNhat(dt);
     if (pl.act !== 'death') {
       if (trongTuong()) pl.tl += TL_QT * dt;
-      else if (trongLua()) pl.tl += TL_LUA * dt;
+      else if (trongLua()) { if (!DOIKHAT.thieu()) pl.tl += TL_LUA * dt; }   // đói / khát dưới 30: trại lửa không hồi thể lực
       else pl.tl -= TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * (playerZone() !== 5 && gio().pha === 'dem' ? TL_DEM_X : 1) * dt;   // đêm x1,25 (Núi Lửa nóng quanh năm không đổi)
       pl.tl = Math.max(0, Math.min(TL_MAX, pl.tl));
     }
@@ -2448,10 +2448,11 @@
   function veBuffHud() {
     const { k, x, y } = duoiGeo();
     veTheLuc();
-    veHangBuff(buffDs(), x + UI_DUOI.mau[0] * k, y - 13);       // buff: trên thanh Máu
+    { const g = duoiGeo(), bw = g.w * 0.92; DOIKHAT.ve(ctx, g.x + (g.w - bw) / 2, g.y - 22, bw); }   // Đói + Khát ngay trên thể lực
+    veHangBuff(buffDs(), x + UI_DUOI.mau[0] * k, y - 24);       // buff: trên thanh Máu
     const ds = debuffDs(), dx = x + UI_DUOI.kn[0] * k;
-    veHangBuff(ds, dx, y - 13);                                 // debuff: trên thanh KN
-    oDebuff = ds.map((d, i) => ({ k: d.k, x: dx + i * (BUFF_S + 3), y: y - 13 - BUFF_S }));
+    veHangBuff(ds, dx, y - 24);                                 // debuff: trên thanh KN
+    oDebuff = ds.map((d, i) => ({ k: d.k, x: dx + i * (BUFF_S + 3), y: y - 24 - BUFF_S }));
   }
   // ĐÈ GIỮ icon debuff -> bảng thông tin, thả tay thì tắt
   let oDebuff = [], xemDb = null;
@@ -2489,11 +2490,12 @@
   function capNhatMau(dt) {
     tocCapNhat(dt);
     theLucCapNhat(dt);
+    DOIKHAT.capNhat(dt, { trong: trongTuong(), vung: playerZone() });
     if (pl.act === 'death') {
       veHuy();
       hoiFx(dt, false);
       if (pl.at < HOI_SINH_S) return;
-      pl.act = null; pl.at = 0; pl.hp = 1; pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
+      pl.act = null; pl.at = 0; pl.hp = 1; DOIKHAT.reset(); pl.x = NHA.x; pl.y = NHA.y; rigPX = pl.x; rigPY = pl.y; cam.x = pl.x; cam.y = pl.y - 30; clampCam();
       if (window.THU && THU.boDuoi) THU.boDuoi();
       spawnAura(pl.x, pl.y);
     } else {
@@ -2695,7 +2697,7 @@
     if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
     if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
     if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
-    if (trongNut(p, nutHang2(1))) { pl.tl = pl.tl <= 0 ? TL_MAX : Math.max(0, pl.tl - 50); return true; }
+    if (trongNut(p, nutHang2(1))) { pl.tl = pl.tl <= 0 ? TL_MAX : Math.max(0, pl.tl - 50); DOIKHAT.thu(40); return true; }
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
@@ -4164,6 +4166,7 @@
     const G = kcdGeo(), a = kcdDiem(G, KCD.atk), d = kcdDiem(G, KCD.doi), L = G.x - 23;
     return { atk: { ...a, t: 'Đánh' }, roll: { x: L, y: H - 34, r: 21, t: 'Lăn' }, cuoi: { x: L - 48, y: H - 34, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' },
       ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().tram ? CHETAO.nhanTram(ganNpcO().tram) : ganNpcO().npc.kho ? 'Kho' : ganNpcO().npc.name === 'Thợ rèn' ? 'Rèn đồ' : ganNpcO().npc.name === 'Thợ may' ? 'May đồ' : 'Nói chuyện') : NHAT.nhan() } } : {}),
+      ...(DOIKHAT.coNuoc() && !ganNpc() ? { uong: { x: L - 70, y: H - 148, r: 23, t: 'Uống' } } : {}),   // cạnh sông / ao / giếng; nút riêng để không tranh chỗ nút Nhặt
       ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 28, y: G.y - 34, r: 21, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ve: { x: W - 76, y: G.y - 34, r: 21, t: 'Biến về' },
       doi: { x: d.x, y: d.y, r: d.r, t: 'Đổi' },          // đổi mục tiêu: nhỏ, 3 mũi tên xoay vòng
@@ -4180,7 +4183,7 @@
       const k = kb, b = bb;
       if (k[0] === 's' && k[1] === 'k') { btnFlash[k] = 0.12; skDown(id, +k[2], p, b); return true; }
       btnFlash[k] = 0.12;
-      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'doi') THU.doiMucTieu(); else if (k === 'nhat') { if (ganNpc()) tuongTac(ganNpcO()); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
+      if (k === 'atk') { atkHeld.add(id); pressAttack(); } else if (k === 'roll') pressRoll(); else if (k === 've') pressVe(); else if (k === 'cuoi') pressCuoi(); else if (k === 'doi') THU.doiMucTieu(); else if (k === 'uong') DOIKHAT.uong(); else if (k === 'nhat') { if (ganNpc()) tuongTac(ganNpcO()); else NHAT.batDau(); } else if (k === 'guard') btnHeld.set(id, true);   // giữ nút = giơ khiên, thả tay (up) thì hạ
       return true;
     }
     const G = kcdGeo();                                        // chạm vào ô khoá trong khung thì không lọt xuống màn chơi
@@ -4197,11 +4200,11 @@
     for (const [k, b] of Object.entries(btnLayout())) {
       if (k[0] === 's' && k[1] === 'k') { skBtnVe(k, b); continue; }
       const on = btnFlash[k] > 0 || (k === 'guard' && guardHeld()) || (k === 've' && ve.on);
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'doi' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'uong' && k !== 'doi' ? 0.2 : on ? 1 : 0.85;   // cưỡi: Đánh/Lăn/Đỡ mờ; nút Về + Cưỡi vẫn dùng được
       if (k !== 'atk') veKhungNut('nut-do-lan', b);
       else if (on) { ctx.lineWidth = 3; ctx.strokeStyle = '#ffe2a0'; ctx.beginPath(); ctx.arc(b.x, b.y, KCD.lo[1] * kcdGeo().k, 0, Math.PI * 2); ctx.stroke(); }   // Đánh nằm sẵn trong khung: bấm thì sáng viền
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
-      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
+      const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'uong' ? 'nut-icon-tuongtac' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
       if (k === 'doi') { veMuiXoay(b); continue; }
       if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
@@ -4246,7 +4249,7 @@
       if (k[0] === 's' && k[1] === 'k') {                              // tên kỹ năng nằm trong thanh dưới ô của khung
         const G = kcdGeo(), q = KCD.ten[+k[2]]; ctx.globalAlpha = pl.mount ? 0.2 : 1; kcdChu(b.t, G.x + q[0] * G.k, G.y + q[1] * G.k + 0.5, 7, q[2] * G.k); continue;
       }
-      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'doi' ? 0.2 : 1;
+      ctx.globalAlpha = pl.mount && k !== 've' && k !== 'cuoi' && k !== 'nhat' && k !== 'uong' && k !== 'doi' ? 0.2 : 1;
       const w = ctx.measureText(b.t).width, x = Math.min(b.x, W - w / 2 - 2), y = b.y + b.r + 5;
       ctx.strokeText(b.t, x, y); ctx.fillText(b.t, x, y);
     }
@@ -6036,7 +6039,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
@@ -6183,6 +6186,7 @@
         if (!VUNG_XA.some(z => z.st === 1)) { const k = can.find(k => !VUNG_XA[k].st); if (k !== undefined) napVung(k); }
       };
       NHAT.dung(objs, { R3, R4, R6, R8, R10, R12, R17 }, { R3: sheets[3], R4: sheets[4], R6: sheets[6], R8: sheets[8], R10: sheets[10], R12: sheets[12], R17: sheets[17] }, SOL, veHuy); solGrid = null;   // nhặt bằng tay (nhat.js)
+      DOIKHAT.datGieng(objs.filter(o => [[sheets[2], R2.gieng], [sheets[3], R3.gieng]].some(([im, r]) => o.img === im && o.sx === r[0] - 1 && o.sy === r[1] - 1)));   // giếng: chỗ uống nước
       clampCam();
       if (location.search.includes('bake')) window.__g = { mounts: MOUNTS, bakeMount };   // chỉ cho tools/bake_thu_cuoi.py
       requestAnimationFrame(loop);                              // chạy sẵn phía sau màn hình chờ

@@ -79,7 +79,7 @@
   const cuonMax = () => Math.max(0, trungTrongBalo().length * HANG - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo(i) { cur = i || 0; dangMo = true; cuon = 0; tay = null; ketQua = null; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; }
+  function mo(i) { cur = i || 0; dangMo = true; cuon = 0; tay = null; ketQua = null; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
@@ -109,8 +109,8 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     if (!dangMo) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
-    hp0 = pl.hp; baoT -= dt; chacT -= dt;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
+    hp0 = pl.hp + (pl.doiMat || 0); baoT -= dt; chacT -= dt;
     const im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();

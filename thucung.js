@@ -21,7 +21,7 @@
   const cuonMax = () => Math.max(0, Math.ceil(PET.ds.length / COT) * BUOC - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo() { dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp; }
+  function mo() { dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
@@ -60,8 +60,8 @@
   function ve(ctx, W, H) {
     if (!dangMo) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
-    hp0 = pl.hp;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
+    hp0 = pl.hp + (pl.doiMat || 0);
     const im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();

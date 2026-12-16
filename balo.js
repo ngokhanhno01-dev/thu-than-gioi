@@ -56,7 +56,13 @@
     }
     if (het) { bao = dich === KHO ? 'Kho đầy' : 'Balo đầy'; baoT = 2; }
   }
-  function mo(kieu = 'balo') { che = kieu; cur = kieu === 'lay' ? KHO : TUI; cuon = 0; bao = ''; tay = null; da = 0; dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp; }
+  function anUong() {                          // Sử dụng ở Balo: ăn 1 cái (quả, thịt) để hồi đói / khát
+    const o = !nhieu && cur.o[chon], kq = o ? DOIKHAT.an(o.ten) : null;
+    bao = kq === null ? 'Vật phẩm này chưa dùng được' : kq ? 'Đã ăn ' + o.ten : 'Đang no'; baoT = 2;
+    if (kq && (o.n -= 1) <= 0) { cur.o[chon] = null; chon = -1; }
+    sl = chon >= 0 ? Math.min(sl, cur.o[chon].n) : 1;
+  }
+  function mo(kieu = 'balo') { che = kieu; cur = kieu === 'lay' ? KHO : TUI; cuon = 0; bao = ''; tay = null; da = 0; dangMo = true; chon = -1; nhieu = false; danh.clear(); sl = 1; keo = null; hoi = 0; baoT = 0; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; keo = null; tay = null; }
   const boChon = () => { chon = -1; sl = 1; hoi = 0; };
   const coGi = () => nhieu ? danh.size > 0 : chon >= 0 && !!cur.o[chon];
@@ -69,7 +75,7 @@
     else if (k === 'tatCa') {
       const co = cur.o.map((v, i) => v ? i : -1).filter(i => i >= 0), het = nhieu && co.length && danh.size === co.length;
       nhieu = true; boChon(); danh.clear(); if (!het) for (const i of co) danh.add(i);
-    } else if (k === 'dung' && coGi()) { if (che === 'balo') { bao = 'Vật phẩm này chưa dùng được'; baoT = 2; } else chuyen(); hoi = 0; }
+    } else if (k === 'dung' && coGi()) { if (che === 'balo') anUong(); else chuyen(); hoi = 0; }
     else if (k === 'vut' && coGi()) {
       if (hoi <= 0) { hoi = 3; return; }       // vứt là mất hẳn: bấm lần 2 mới vứt
       if (nhieu) { for (const i of danh) cur.o[i] = null; danh.clear(); }
@@ -141,8 +147,8 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     if (!dangMo) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
-    hp0 = pl.hp; nhanT -= dt; baoT -= dt; hoi -= dt;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
+    hp0 = pl.hp + (pl.doiMat || 0); nhanT -= dt; baoT -= dt; hoi -= dt;
     if (che === 'hoi') { veMenu(ctx, W, H); return; }
     const im = anh.khung, fw = im ? im.width : 1501, fh = im ? im.height : 902;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;

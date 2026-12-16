@@ -86,7 +86,7 @@
     const v = o.vukhi, k = o.khien, sv = v ? v.vk + ':' + v.bac + ':' + v.cap + ':' + v.pham : '', sk = k ? String(k.bac) : '';   // vũ khí / khiên: chỉ đặt lại khi đổi (đặt lại làm mất trạng thái giương cung...)
     if (G.vuKhi && (ep || sv !== daVk)) { G.vuKhi(v ? v.vk : null, v ? v.bac : 1, v ? v.cap : 1, v ? v.pham : 'tho'); daVk = sv; }
     if (G.khien && (ep || sk !== daKh)) { G.khien(k ? k.bac : 0); daKh = sk; }
-    if (G.datChiSo) { G.datChiSo(); hp0 = G.pl.hp; }   // hp0: để việc hạ máu tối đa khi tháo đồ không bị tính là "bị đánh" (tự đóng màn hình)
+    if (G.datChiSo) { G.datChiSo(); hp0 = G.pl.hp + (G.pl.doiMat || 0); }   // hp0: để việc hạ máu tối đa khi tháo đồ không bị tính là "bị đánh" (tự đóng màn hình)
   }
   function moVuKhi(vk, bac, cap, pham = 'tho') {          // món VŨ KHÍ { loai: 'vukhi', vk: 'kiem'..., bac 1..11, cap 1..100 }; công tính bằng VK_CHISO.cong (game cộng riêng vào pl.congVk, KHÔNG qua tong())
     if (!VK[vk]) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
@@ -184,7 +184,7 @@
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
   const datTt = c => { ttCuon = Math.max(0, Math.min(Math.max(0, ttCao - dsR().h), c)); };
   function chonO(id) { chon = chon === id ? null : id; doi = false; sel = null; cuon = 0; ttCuon = 0; bao = ''; baoT = 0; tay = null; }
-  function mo() { dangMo = true; tuiMo = false; chonNhieu = false; nhieu = new Set(); vutCho = 0; chon = null; doi = false; sel = null; cuon = 0; ttCuon = 0; tay = null; bao = ''; baoT = 0; nhan = null; hp0 = window.GAME.pl.hp; }
+  function mo() { dangMo = true; tuiMo = false; chonNhieu = false; nhieu = new Set(); vutCho = 0; chon = null; doi = false; sel = null; cuon = 0; ttCuon = 0; tay = null; bao = ''; baoT = 0; nhan = null; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; tuiMo = false; chonNhieu = false; nhieu = new Set(); vutCho = 0; tay = null; }
   function moTui() { tuiMo = true; doi = false; chon = null; sel = null; chonNhieu = false; nhieu = new Set(); vutCho = 0; cuon = 0; ttCuon = 0; bao = ''; baoT = 0; tay = null; nhan = 'tui'; nhanT = 0.15; }
   function dongTui() { tuiMo = false; chonNhieu = false; nhieu = new Set(); sel = null; vutCho = 0; cuon = 0; ttCuon = 0; tay = null; }
@@ -271,8 +271,8 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     if (!dangMo) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
-    hp0 = pl.hp; nhanT -= dt; baoT -= dt; if (vutCho > 0) vutCho -= dt;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
+    hp0 = pl.hp + (pl.doiMat || 0); nhanT -= dt; baoT -= dt; if (vutCho > 0) vutCho -= dt;
     const im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();

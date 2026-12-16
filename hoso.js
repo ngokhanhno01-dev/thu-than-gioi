@@ -24,7 +24,7 @@
     }
     return '';
   }
-  function mo() { dangMo = true; hp0 = window.GAME.pl.hp; }
+  function mo() { dangMo = true; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; }
   function down(p) {                              // đang mở: nuốt mọi cú chạm, chỉ nút X đóng
     if (!dangMo) return false;
@@ -35,8 +35,8 @@
   function ve(ctx, W, H) {
     if (!dangMo) return;
     const G = window.GAME, pl = G.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
-    hp0 = pl.hp;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }   // bị đánh: tự đóng để còn thấy đường chạy
+    hp0 = pl.hp + (pl.doiMat || 0);
     const im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();

@@ -72,7 +72,7 @@
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
   function chonMon(m) { mon = m; chonSua = 0; if (m !== 'sua' && !bacCua(npc, m).includes(bac)) bac = bacCua(npc, m)[0]; }
-  function mo(ten) { if (!MON[ten]) return; npc = ten; bao = ''; baoT = 0; hp0 = window.GAME.pl.hp; bac = bacCua(ten, MON[ten][0])[0]; chonMon(MON[ten][0]); }
+  function mo(ten) { if (!MON[ten]) return; npc = ten; bao = ''; baoT = 0; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); bac = bacCua(ten, MON[ten][0])[0]; chonMon(MON[ten][0]); }
   const dong = () => { npc = null; };
   function down(p) {
     if (!npc) return false;
@@ -91,8 +91,8 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     if (!npc) return;
     const pl = window.GAME.pl;
-    if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
-    hp0 = pl.hp; baoT -= dt;
+    if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
+    hp0 = pl.hp + (pl.doiMat || 0); baoT -= dt;
     const im = anh.khung, fw = im ? im.width : 1375, fh = im ? im.height : 837;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();
