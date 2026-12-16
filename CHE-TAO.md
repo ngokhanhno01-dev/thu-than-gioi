@@ -50,7 +50,7 @@
 | 2 | Đá | Đá | Da | Da thú | Đồng Cỏ | |
 | 3 | Xương | Xương | Xương | Xương | Rừng Rậm | |
 | 4 | Đồng | Thỏi đồng | Đồng | Thỏi đồng | Rừng Rậm | Lõi Rừng |
-| 5 | Bạc | Thỏi bạc | Sắt | Thỏi sắt | Đầm Lầy | Túi độc, Lõi Đầm |
+| 5 | Bạc | Thỏi bạc | Bạc | Thỏi bạc | Đầm Lầy | Túi độc, Lõi Đầm |
 | 6 | Vàng | Thỏi vàng | Vàng | Thỏi vàng | Sa Mạc | Vảy cứng, Lõi Sa Mạc |
 | 7 | Kim cương | Kim cương | Kim cương | Kim cương | Núi Tuyết | Mảnh băng |
 | 8 | Lục bảo | Lục bảo | Lục bảo | Lục bảo | Núi Tuyết | Mảnh băng, Lõi Tuyết |
@@ -104,7 +104,7 @@ Lưu `assets/vat-pham/<tên>.png`, 128x128, nền trong suốt.
 
 **Đã cắt 16/12/2026 (thực tế, thay cho tấm 3-4 ở trên cho 14 icon nguyên liệu/lõi):** tấm xanh = tim-lua, gel-slime, tui-doc, loi-rung, loi-dam, loi-sa-mac, loi-tuyet, loi-lua (hắc diệm đã có icon sẵn nên bỏ khỏi tấm); tấm hồng 3 cột x 2 hàng = da-thu, long-len, nanh-vuot (1 icon gồm nanh + vuốt), thit, vay-cung, manh-bang. Đã khai ở `ICON` của `balo.js` (tên hiển thị: Da thú, Lông len, Nanh vuốt, Thịt, Vảy cứng, Mảnh băng, Tim lửa, Gel slime, Túi độc, Lõi Rừng, Lõi Đầm, Lõi Sa Mạc, Lõi Tuyết, Lõi Lửa). Chưa có thú nào rơi chúng (bước 2; từ 16/12/2026 đã làm xong).
 
-**Đã cắt thêm 16/12/2026: 4 icon thỏi** (`thoi-sat`, `thoi-dong`, `thoi-bac`, `thoi-vang`, người dùng gửi tấm riêng, thứ tự trái -> phải: sắt xám, đồng cam, bạc, vàng) + khai `ICON` của `balo.js` (tên: Thỏi sắt / Thỏi đồng / Thỏi bạc / Thỏi vàng). Còn thiếu: icon quặng sắt + mỏ sắt, và chức năng nung thỏi.
+**Đã cắt thêm 16/12/2026: 3 icon thỏi** (`thoi-dong`, `thoi-bac`, `thoi-vang`, khai `ICON` của `balo.js`: Thỏi đồng / Thỏi bạc / Thỏi vàng). **KHÔNG CÓ SẮT trong game** (người dùng nhắc 16/12/2026; `BAC_TEN` trong `trangbi.js` không có sắt): giáp / mũ bậc 5 dùng Bạc như vũ khí, bỏ `thoi-sat`, `quang-sat`. Còn thiếu: chức năng nung thỏi.
 
 (`da` = đá, `da-thu` = da thú.)
 
@@ -144,7 +144,7 @@ Row 2: boss core orbs, same size and round shape, each with its own setting: (5)
 Tấm 5 (quả / nấm / hoa, nền xanh lá) ĐÃ CÓ trong `assets/vat-pham/`: qua-do, qua-tim, le-gai, qua-tuyet, nam-rung, nam-doc, hoa-oai-huong, hoa-sen. Cắt tấm mới bằng `tools/cat_icon_vat_pham.py`. Gộp: cành khô / cành băng -> go; đá cuội / đá dung nham vụn -> da; các loại lá -> la.
 
 ## 6. Còn thiếu ảnh ngoài icon
-- Mỏ quặng / đá quý đặt trên map: ĐÃ CÓ 15/12/2026 (đá, đồng, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham; xem mục 0b). Chưa có mỏ sắt.
+- Mỏ quặng / đá quý đặt trên map: ĐÃ CÓ 15/12/2026 (đá, đồng, bạc, vàng, kim cương, lục bảo, hắc diệm, dung nham; xem mục 0b).
 - Cây / đá / bụi: dùng vật sẵn trên map.
 
 ## 7. Thứ tự làm đề xuất (mỗi bước duyệt rồi mới sang bước sau)
