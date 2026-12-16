@@ -1,4 +1,4 @@
-// ===== ẤP TRỨNG (15/12/2026, THIET_KE_THU_CUNG.md): NPC "Người nuôi thú cưng" -> 3 ổ ấp (bên trái) + trứng trong Balo (bên phải). Chạm trứng = đặt vào ổ trống; đủ giờ bấm Nở mới biết PHẨM.
+// ===== ẤP TRỨNG (15/12/2026, THIET_KE_THU_CUNG.md; 16/12 đổi): 3 ổ ấp RIÊNG ngoài map. Lại gần ổ nào (có mũi tên) bấm thì mở màn CỦA Ổ ĐÓ: ổ (bên trái) + trứng trong Balo (bên phải). Chạm trứng = đặt vào ổ này; đủ giờ bấm Nở mới biết PHẨM.
 // Giờ ấp đếm theo đồng hồ thật (Date.now), đóng màn hình vẫn chạy. Chưa có lưu game. Thú nở ra nằm trong PET.ds, xem ở màn Thú cưng (thucung.js).
 // game.js gọi: APTRUNG.mo / dong / down / move / up / wheel / ve / dangMo.  Vật phẩm ấp trứng boss: CHƯA làm (người dùng dặn để sau) nên trứng boss ấp như thường.
 (function () {
@@ -14,7 +14,7 @@
 
   const pet = [];                                             // thú đã nở: { id, ten, vung, boss, ta, pham, lv, anh }
   const o = new Array(SO_O).fill(null);                       // ổ ấp: { tr, xong: mốc ms, tong: ms }
-  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, ketQua = null, bao = '', baoT = 0, chacO = -1, chacT = 0, truoc = 0;
+  let cur = 0, dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, ketQua = null, bao = '', baoT = 0, chacO = -1, chacT = 0, truoc = 0;
 
   let bang = null;                                            // tên vật trong Balo -> thông tin trứng
   function thongTin(ten) {
@@ -40,8 +40,8 @@
   const thongBao = t => { bao = t; baoT = 2; };
 
   function datTrung(tr) {
-    const i = o.indexOf(null);
-    if (i < 0) { thongBao('Cả 3 ổ đang có trứng'); return false; }
+    const i = cur;
+    if (o[i]) { thongBao('Ổ này đang có trứng'); return false; }
     if (!layKhoiBalo(tr.vat)) return false;
     const tong = tr.phut * 60000; o[i] = { tr, tong, xong: Date.now() + tong };
     return true;
@@ -71,22 +71,22 @@
 
   // ---- bố cục (px ảnh khung)
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
-  const OR = i => ({ x: 95 + i * 250, y: 190, w: 240, h: 540 });
-  const NUT = i => ({ x: 105 + i * 250, y: 640, w: 220, h: 80 });
+  const OR = () => ({ x: 347, y: 190, w: 240, h: 540 });       // 1 ổ, giữa nửa trái
+  const NUT = () => ({ x: 357, y: 640, w: 220, h: 80 });
   const DS = { x: 915, y: 200, w: 376, h: 555 }, HANG = 111;
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
   const cuonMax = () => Math.max(0, trungTrongBalo().length * HANG - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo() { dangMo = true; cuon = 0; tay = null; ketQua = null; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; }
+  function mo(i) { cur = i || 0; dangMo = true; cuon = 0; tay = null; ketQua = null; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
     if (ketQua) { ketQua = null; return true; }              // đang khoe thú mới nở: chạm để tắt
     if (trong(p, DS)) { tay = { id, y: p.y, goc: cuon, keo: false }; return true; }
-    for (let i = 0; i < SO_O; i++) if (o[i] && trong(p, NUT(i), 3)) { if (Date.now() >= o[i].xong) no(i); else layRa(i); return true; }
+    if (o[cur] && trong(p, NUT(), 3)) { if (Date.now() >= o[cur].xong) no(cur); else layRa(cur); return true; }
     return true;
   }
   function move(p, id) {
@@ -124,8 +124,7 @@
     const hop = (r, nen) => { const a = P(r); ctx.beginPath(); ctx.roundRect(a.x, a.y, a.w, a.h, 14 * K); ctx.fillStyle = nen; ctx.fill(); };
     const ve1 = (img, x, y, c) => { if (img && img.complete && img.naturalWidth) ctx.drawImage(img, X + (x - c / 2) * K, Y + (y - c / 2) * K, c * K, c * K); };
     const nut = (r, t, mau) => { const a = P(r); if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); else hop(r, '#5a4130'); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 32, mau, r.w * 0.75); };
-    chu('Ổ Ấp Trứng', 687, 75, 40, '#ffe9a8', 300);
-    chu('Chạm ổ đang ấp để lấy ra', 465, 160, 26, '#c3b190', 600);
+    chu('Ổ Ấp Trứng ' + (cur + 1), 687, 75, 40, '#ffe9a8', 360);
 
     // Trứng trong ổ: CẮT BỎ phần ổ / bệ có sẵn trong ảnh trứng (người dùng dặn 15/12), đáy bo tròn; vẽ lại mép trước của ổ đè lên để trứng nằm lọt trong ổ.
     const veTrungTrongO = (img, cx, lac) => {
@@ -142,19 +141,20 @@
       ctx.drawImage(anh.o, X + ox * K, Y + oy * K, w * K, h * K); ctx.restore();
     };
 
-    for (let i = 0; i < SO_O; i++) {                          // 3 ổ
-      const r = OR(i), s = o[i], cx = r.x + r.w / 2;
+    for (const i of [cur]) {                                    // chỉ ổ này
+      const r = OR(), s = o[i], cx = r.x + r.w / 2;
       hop(r, 'rgba(243,234,210,0.08)');
       if (anh.o) { const w = 210, h = w * anh.o.height / anh.o.width; ctx.drawImage(anh.o, X + (cx - w / 2) * K, Y + (520 - h) * K, w * K, h * K); }
-      if (!s) { chu('Ổ ' + (i + 1) + ' trống', cx, 280, 30, '#c3b190', 220); chu('Chạm trứng bên phải', cx, 580, 24, '#c3b190', 220); continue; }
+      if (!s) { chu('Ổ trống', cx, 280, 30, '#c3b190', 220); chu('Chạm trứng bên phải', cx, 580, 24, '#c3b190', 220); continue; }
       const con = s.xong - Date.now(), xong = con <= 0, lac = xong ? Math.sin(now * 14) * 4 : 0;
       veTrungTrongO(hinh(s.tr), cx, lac);
       chu(s.tr.ten + (s.tr.tl ? ' (TL)' : s.tr.ta ? ' (TA)' : ''), cx, 545, 26, s.tr.boss ? '#ff8a5a' : s.tr.tl ? '#ff7ad9' : s.tr.ta ? '#ffd65a' : '#f3ead2', 225);
-      if (xong) { chu('Sắp nở!', cx, 595, 30, '#9fe07a', 220); nut(NUT(i), 'Nở', '#ffe9a8'); }
+      if (xong) { chu('Sắp nở!', cx, 595, 30, '#9fe07a', 220); nut(NUT(), 'Nở', '#ffe9a8'); }
       else {
         chu(gio(con), cx, 585, 32, '#9fd0ff', 220);
+        chu('Lấy ra: mất thời gian đã ấp', cx, 668 + 80, 22, '#c3b190', 300);
         hop({ x: r.x + 20, y: 610, w: r.w - 40, h: 16 }, '#140a06'); hop({ x: r.x + 22, y: 612, w: Math.max(2, (r.w - 44) * (1 - con / s.tong)), h: 12 }, '#d99a3d');
-        nut(NUT(i), chacO === i && chacT > 0 ? 'Chắc chứ?' : 'Lấy ra', chacO === i && chacT > 0 ? '#ff8a6a' : '#f3ead2');
+        nut(NUT(), chacO === i && chacT > 0 ? 'Chắc chứ?' : 'Lấy ra', chacO === i && chacT > 0 ? '#ff8a6a' : '#f3ead2');
       }
     }
 

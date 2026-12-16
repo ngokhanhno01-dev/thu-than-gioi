@@ -1871,13 +1871,11 @@
   function tuongTac(o) {                                     // NPC Kho mở Kho; NPC khác tạm chào (hội thoại / nhiệm vụ làm sau)
     if (!o || pl.act === 'death') return;
     if (o.tram) {
-      if (CHETAO.tuongTac(o.tram) === 'ap') { const i = o.tram.i; tuongTac({ npc: { name: 'Người nuôi thú cưng' } }); APTRUNG.no(i); }
+      if (CHETAO.tuongTac(o.tram) === 'ap') { const i = o.tram.i; stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); THUCUNG.dong(); CHETAO.dong(); APTRUNG.mo(i); APTRUNG.no(i); }
       else if (CHETAO.dangMo()) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); }
       return;
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
-    if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); THUCUNG.dong(); APTRUNG.mo(); return; }
-    if (CHETAO.co(o.npc.name)) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); CHETAO.mo(o.npc.name); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
@@ -4155,7 +4153,7 @@
     // 14/12/2026: Đánh + 4 kỹ năng nằm trong khung chiến đấu (kcdGeo); Lăn / Cưỡi bên trái khung, Biến về + Đỡ cùng hàng trên khung, Đổi ở góc trên-phải khung
     const G = kcdGeo(), a = kcdDiem(G, KCD.atk), d = kcdDiem(G, KCD.doi), L = G.x - 23;
     return { atk: { ...a, t: 'Đánh' }, roll: { x: L, y: H - 34, r: 21, t: 'Lăn' }, cuoi: { x: L - 48, y: H - 34, r: 21, t: pl.mount ? 'Xuống' : 'Cưỡi' },
-      ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().tram ? CHETAO.nhanTram(ganNpcO().tram) : ganNpcO().npc.kho ? 'Kho' : ganNpcO().npc.name === 'Người nuôi thú cưng' ? 'Ấp trứng' : ganNpcO().npc.name === 'Thợ may' ? 'Gia công' : ganNpcO().npc.name === 'Thợ rèn' ? 'Nung' : 'Nói chuyện') : NHAT.nhan() } } : {}),
+      ...(ganNpc() || NHAT.co() || ROT.co() ? { nhat: { x: L - 8, y: H - 148, r: 27, t: ganNpc() ? (ganNpcO().tram ? CHETAO.nhanTram(ganNpcO().tram) : ganNpcO().npc.kho ? 'Kho' : 'Nói chuyện') : NHAT.nhan() } } : {}),
       ...(rig && rig.hai && rig.hai() ? {} : { guard: { x: W - 28, y: G.y - 34, r: 21, t: 'Đỡ' } }),   // Cung / Nỏ cầm HAI TAY: không khiên nên không có nút Đỡ
       ve: { x: W - 76, y: G.y - 34, r: 21, t: 'Biến về' },
       doi: { x: d.x, y: d.y, r: d.r, t: 'Đổi' },          // đổi mục tiêu: nhỏ, 3 mũi tên xoay vòng
@@ -5925,7 +5923,7 @@
     if (window.CHETAO) CHETAO.veNgoai(ctx);                    // vòng đếm giờ trên lò / khung dệt / ổ ấp
     drawVongTam();                                            // vẽ SAU mọi vật để nền bục / vật cản không che vòng
     drawClouds(left, top);                                    // mây che vùng ngoài kế bên (trên cả vật + thú)
-    drawNpcTags(left, top, right, bottom);
+    drawNpcTags(left, top, right, bottom); veMuiTenTram(left, top);
   }
   // LẤP LÁNH TRẮNG trên mỏ quặng (15/12/2026): người chạy ngang thấy mỏ từ xa. Mỗi mỏ 3 điểm sáng (mỏ bậc cao 4 điểm, to hơn), mỗi điểm chớp sao 4 cánh theo chu kỳ riêng (1,7 - 2,9 s), hình cố định theo vị trí mỏ. Vẽ ngay sau mỏ (nhân vật đứng trước mỏ vẫn che đúng). Zoom xa thì sao to lên để vẫn thấy.
   function veLapLanh(o, nh) {
@@ -5989,6 +5987,14 @@
         ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#2a2010'; ctx.fillText('!', sx, by + 1);
       }
     }
+  }
+  function veMuiTenTram(left, top) {                          // mũi tên chỉ xuống đúng lò / bàn mài / khung dệt / ổ ấp đang chọn (như NPC)
+    const g = ganNpcO(); if (!g || !g.tram) return;
+    const s = cam.zoom, nang = CHETAO.dangLam(g.tram) ? 58 : 0;   // đang làm: nằm trên vòng đếm giờ
+    const sx = (g.x - left) * s, by = (g.y - g.h - top - nang) * s - 4 + Math.sin(performance.now() / 1000 * 5) * 2.5;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.closePath();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
   }
   let fps = 0, fpsN = 0, fpsT = 0;
   function hud(dt) {

@@ -1,7 +1,8 @@
 // ===== CHẾ TẠO / GIA CÔNG (16/12/2026, CHO-TIEU-NGUYEN-LIEU.md mục 0b): Thợ may + Thợ rèn, mỗi người 3 trạm (khung dệt / lò) trên map, làm việc có thời gian như ấp trứng.
 // Đang làm: trên trạm hiện vòng tròn đếm giờ + icon vật (lò rèn có lửa + khói). Xong: lại gần trạm bấm Lấy đồ. Đồng hồ thật, đóng màn vẫn chạy. Chưa có lưu game.
 // Ổ ấp trứng cũng dùng vòng đếm giờ này, xong thì bấm Nở ngay tại ổ.
-// game.js gọi: CHETAO.datTram(ds) / mo(tên NPC) / dong / down / ve / veNgoai / dangMo / co(tên NPC) / gan(x, y) / tuongTac(trạm).
+// MỖI trạm là riêng (người dùng chốt 16/12): lại gần trạm nào có mũi tên chỉ trạm đó, bấm thì mở màn CỦA TRẠM ĐÓ (chọn công thức / đếm giờ / hủy / lấy đồ). NPC không liên quan.
+// game.js gọi: CHETAO.datTram(ds) / mo(trạm) / dong / down / ve / veNgoai / dangMo / gan(x, y) / dangLam(trạm) / tuongTac(trạm).
 (function () {
   // [ra, {nguyên liệu: số}, giây làm mỗi cái]. Công thức dùng cho rèn / nấu / thuốc sau này thêm vào đây.
   const CT = {
@@ -9,7 +10,7 @@
     'Thợ rèn': [['Than', { 'Gỗ': 2 }, 5], ['Thỏi đồng', { 'Quặng đồng': 2, 'Than': 1 }, 8], ['Thỏi bạc', { 'Quặng bạc': 2, 'Than': 1 }, 8], ['Thỏi vàng', { 'Quặng vàng': 2, 'Than': 1 }, 8], ['Khối dung nham', { 'Quặng dung nham': 2, 'Than': 1 }, 12]],   // giây: TẠM
     'Bàn mài': [['Kim cương mài', { 'Kim cương': 2 }, 10], ['Lục bảo mài', { 'Lục bảo': 2 }, 10], ['Hắc diệm mài', { 'Đá hắc diệm': 2 }, 12]],   // bàn mài cạnh Thợ rèn; số lượng + giây: TẠM
   };
-  const TIEU_DE = { 'Thợ may': 'Gia Công', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài' };
+  const TIEU_DE = { 'Thợ may': 'Khung Dệt', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài' };
   const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
   const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6, 'Quặng dung nham': 6 }, 'Bàn mài': { 'Kim cương': 6, 'Lục bảo': 6, 'Đá hắc diệm': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
@@ -23,7 +24,6 @@
   const toiDa = c => Math.min(...Object.entries(c[1]).map(([t, n]) => Math.floor(dem(t) / n)));
 
   const O = { 'Thợ may': [null, null, null], 'Thợ rèn': [null, null, null], 'Bàn mài': [null, null, null] };   // mỗi trạm 1 mẻ: { ra, n: số cái, tong: ms, xong: mốc ms }
-  const TEN_TRAM = { 'Thợ may': 'Khung', 'Thợ rèn': 'Lò', 'Bàn mài': 'Bàn' };
   let tram = [];                                              // trạm trên map (game.js): { npc, i, x, y: đáy giữa, h: cao ảnh }; npc = 'ap' là ổ ấp trứng
   const datTram = ds => { tram = ds; };
   function viec(t) {                                          // việc đang chạy ở 1 trạm: { ten, n, tong, con: ms còn lại } | null
@@ -51,13 +51,12 @@
     for (const [t, n] of Object.entries(s.nl)) BALO.them(t, n);
     O[ten][i] = null; chacO = -1; thongBao('Đã hủy, trả lại nguyên liệu'); chay();
   }
-  const bamO = (ten, i) => { const s = O[ten][i]; if (s) Date.now() >= s.xong ? lay(ten, i) : huy(ten, i); };   // chạm ô trạm ở đáy màn
   const gio = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), p = Math.floor(s / 60) % 60; return (h ? h + ':' + String(p).padStart(2, '0') : p) + ':' + String(s % 60).padStart(2, '0'); };
 
   // ---- ngoài map
-  function gan(x, y) {                                        // trạm tương tác được gần nhất (ổ ấp: chỉ khi có trứng)
+  function gan(x, y) {                                        // trạm tương tác được gần nhất
     let best = null, d0 = 90;
-    for (const t of tram) { if (t.npc === 'ap' && !viec(t)) continue; const d = Math.hypot(t.x - x, (t.y - y) * 1.2); if (d < d0) { d0 = d; best = t; } }
+    for (const t of tram) { const d = Math.hypot(t.x - x, (t.y - y) * 1.2); if (d < d0) { d0 = d; best = t; } }
     return best;
   }
   function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : 'Gia công'; }
@@ -65,7 +64,7 @@
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
     if (v && v.con <= 0) { if (lay(t.npc, t.i)) window.GAME.chuNoi(t.x, t.y - t.h - 40, '+' + v.n + ' ' + v.ten, '#9fe07a'); else window.GAME.chuNoi(t.x, t.y - t.h - 40, 'Balo đầy', '#ff8a6a'); }
-    else mo(t.npc);
+    else mo(t);
     return '';
   }
   function veNgoai(ctx) {                                     // vòng đếm giờ + icon vật trên từng trạm đang làm
@@ -89,7 +88,7 @@
     }
   }
 
-  let npc = null, bao = '', baoT = 0, truoc = 0, hp0 = 0, K = 1, X = 0, Y = 0;
+  let npc = null, vt = 0, bao = '', baoT = 0, truoc = 0, hp0 = 0, K = 1, X = 0, Y = 0;
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f; };
   nap('khung', 'ui/trang-bi-khung.png'); nap('nut', 'ui/balo-nut.png');
@@ -97,31 +96,29 @@
   function che(i, het) {
     const c = CT[npc][i], n = het ? toiDa(c) : Math.min(1, toiDa(c));
     if (n < 1) return thongBao('Thiếu nguyên liệu');
-    const j = O[npc].indexOf(null);
-    if (j < 0) return thongBao('Cả 3 ' + TEN_TRAM[npc].toLowerCase() + ' đang bận');
+    const j = vt;
+    if (O[npc][j]) return thongBao('Đang bận');
     const nl = {}; for (const [t, k] of Object.entries(c[1])) tru(t, k * n, nl);
     const tong = c[2] * n * 1000; O[npc][j] = { ra: c[0], n, nl, tong, xong: Date.now() + tong }; chay();
   }
 
   // ---- bố cục (px ảnh khung 1375x837)
   const DONG = { x: 1255, y: 40, w: 110, h: 110 }, THU_R = { x: 90, y: 715, w: 270, h: 70 };
-  const OT = j => ({ x: 375 + j * 305, y: 703, w: 295, h: 74 });   // 3 ô trạm ở đáy màn
+  const BTN = { x: 560, y: 600, w: 255, h: 85 };               // nút Lấy đồ / Hủy khi trạm đang bận
   const BUOC = () => Math.min(134, 540 / CT[npc].length);     // 5 công thức thì hàng thấp lại
   const HANG = i => ({ x: 90, y: 155 + i * BUOC(), w: 1195, h: BUOC() - 8 });
   const NUT = (i, k) => ({ x: 900 + k * 190, y: 155 + i * BUOC() + (BUOC() - 80) / 2, w: 175, h: 72 });
-  const DOI = { x: 90, y: 40, w: 250, h: 75 };                // Thợ rèn: đổi qua lại Lò nung / Bàn mài
-  const laRen = () => npc === 'Thợ rèn' || npc === 'Bàn mài';
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = ten => { if (!CT[ten]) return; npc = ten; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; };
+  const mo = t => { if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; };
   const dong = () => { npc = null; };
   function down(p) {
     if (!npc) return false;
+    const v = O[npc][vt];
     if (trong(p, DONG, 4)) dong();
-    else if (laRen() && trong(p, DOI, 4)) mo(npc === 'Thợ rèn' ? 'Bàn mài' : 'Thợ rèn');
     else if (trong(p, THU_R, 4)) { for (const [t, n] of Object.entries(THU_NL[npc])) BALO.them(t, n); thongBao('Đã nhận nguyên liệu thử'); }
-    else if ([0, 1, 2].some(j => trong(p, OT(j), 3) && (bamO(npc, j), true))) return true;
+    else if (v) { if (trong(p, BTN, 4)) { if (Date.now() >= v.xong) lay(npc, vt); else huy(npc, vt); } }
     else for (let i = 0; i < CT[npc].length; i++) for (let k = 0; k < 2; k++) if (trong(p, NUT(i, k), 3)) che(i, k === 1);
     return true;
   }
@@ -145,9 +142,19 @@
     const hop = (r, nen) => { const a = P(r); ctx.beginPath(); ctx.roundRect(a.x, a.y, a.w, a.h, 14 * K); ctx.fillStyle = nen; ctx.fill(); };
     const hinh = (ten, x, y, c) => { const a = BALO.anhVat(ten); if (a) ctx.drawImage(a, X + (x - c / 2) * K, Y + (y - c / 2) * K, c * K, c * K); };
     const nut = (r, t, bat) => { const a = P(r); ctx.globalAlpha = bat ? 1 : 0.45; if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); else hop(r, '#5a4130'); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 30, '#f3ead2', r.w * 0.72); ctx.globalAlpha = 1; };
-    chu(TIEU_DE[npc], 687, 75, 40, '#ffe9a8', 330);
-    CT[npc].forEach((c, i) => {
-      const r = HANG(i), y = r.y + r.h / 2, max = toiDa(c), ban = O[npc].indexOf(null) < 0;
+    chu(TIEU_DE[npc] + ' ' + (vt + 1), 687, 75, 40, '#ffe9a8', 330);
+    const v = O[npc][vt];
+    if (v) {                                                  // trạm này đang làm / đã xong
+      const con = Math.max(0, v.xong - Date.now()), xong = con <= 0;
+      hinh(v.ra, 687, 285, 200);
+      chu(v.ra + (v.n > 1 ? ' x' + v.n : ''), 687, 440, 40, '#ffe9a8', 600);
+      chu(xong ? 'Xong rồi!' : gio(con), 687, 495, 44, xong ? '#9fe07a' : '#ffb347', 500);
+      hop({ x: 437, y: 535, w: 500, h: 20 }, '#140a06'); hop({ x: 440, y: 538, w: Math.max(2, 494 * (xong ? 1 : 1 - con / v.tong)), h: 14 }, xong ? '#9fe07a' : '#d99a3d');
+      const chac = !xong && chacO === vt && chacT > 0;
+      nut(BTN, xong ? 'Lấy đồ' : chac ? 'Chắc chứ?' : 'Hủy', true);
+      if (!xong) chu('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 687, 710, 24, '#c3b190', 700);
+    } else CT[npc].forEach((c, i) => {
+      const r = HANG(i), y = r.y + r.h / 2, max = toiDa(c);
       hop(r, 'rgba(243,234,210,0.09)');
       hinh(c[0], r.x + 70, y, Math.min(100, r.h - 8));
       chu(c[0], r.x + 140, y - 21, 32, '#ffe9a8', 220, 'left');
@@ -158,22 +165,12 @@
         chu(t, x + 45, y - 20, 22, '#c3b190', 145, 'left');
         chu(co + '/' + n, x + 45, y + 18, 30, co >= n ? '#9fe07a' : '#ff8a6a', 145, 'left');
       });
-      nut(NUT(i, 0), npc === 'Thợ rèn' ? 'Nung 1' : npc === 'Bàn mài' ? 'Mài 1' : 'Làm 1', max > 0 && !ban);
-      nut(NUT(i, 1), 'Tất cả' + (max > 1 ? ' ' + max : ''), max > 0 && !ban);
+      nut(NUT(i, 0), npc === 'Thợ rèn' ? 'Nung 1' : npc === 'Bàn mài' ? 'Mài 1' : 'Làm 1', max > 0);
+      nut(NUT(i, 1), 'Tất cả' + (max > 1 ? ' ' + max : ''), max > 0);
     });
     nut(THU_R, 'Nhận nguyên liệu thử', true);
-    if (laRen()) nut(DOI, npc === 'Thợ rèn' ? 'Qua Bàn mài' : 'Qua Lò nung', true);
-    O[npc].forEach((v, j) => {                                // 3 trạm: trống / đang làm / xong (chạm để lấy)
-      const r = OT(j), y = r.y + r.h / 2, con = v ? Math.max(0, v.xong - Date.now()) : 0, ten = TEN_TRAM[npc] + ' ' + (j + 1);
-      hop(r, v && !con ? 'rgba(90,150,60,0.55)' : 'rgba(20,12,8,0.75)');
-      if (!v) return chu(ten + ': trống', r.x + r.w / 2, y, 26, '#c3b190', 270);
-      hinh(v.ra, r.x + 40, y, 60);
-      chu(v.ra + ' x' + v.n, r.x + 78, y - 17, 25, '#ffe9a8', 205, 'left');
-      const chac = con && chacO === j && chacT > 0;
-      chu(chac ? 'Chạm nữa để hủy' : con ? gio(con) + '  ·  chạm: hủy' : 'Xong! Chạm để lấy', r.x + 78, y + 18, 25, chac ? '#ff8a6a' : con ? '#ffb347' : '#9fe07a', 205, 'left');
-    });
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc, co: ten => !!CT[ten], o: O };
+  window.CHETAO = { datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc, dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();
