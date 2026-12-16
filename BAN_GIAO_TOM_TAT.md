@@ -57,7 +57,7 @@ Người dùng chốt 16/12/2026: Mũ / Giáp / Quần / Choàng GIỮ icon cắ
 Không `cat` / `view` nguyên `game.js`, `thu.js`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
 
 ## 6. Việc đang làm
-**Công thức chế tạo (16/12/2026): XONG toàn bộ bảng trong `CONG-THUC.md`.** Việc kế: code màn chế tạo ở NPC (giáp bậc 1-2 Thợ may, bậc 3-10 Thợ rèn). Số lượng / giây của Vải, mài, Khối dung nham vẫn TẠM.
+**Công thức chế tạo (16/12/2026): XONG toàn bộ bảng trong `CONG-THUC.md`.** **Màn chế tạo ở Thợ rèn / Thợ may ĐÃ CODE (16/12/2026, chờ duyệt trong game):** `ren.js` + `congthuc.js`, kèm độ bền công cụ + sửa đồ. Nút "Nhận nguyên liệu thử" TẠM. Số lượng / giây của Vải, mài, Khối dung nham vẫn TẠM.
 **Chỉ số (12/12/2026): XONG cơ bản Đồng Cỏ + nhân vật cấp 1.** Chi tiết + việc còn lại: `THEM-CHI-SO.md`. Nút Biến Về đã làm 13/12/2026 (mục cuối `THEM-CHI-SO.md`), chờ duyệt.
 **Thu thập + chế tạo:** `CHE-TAO.md` (13/12/2026: mới có danh sách + prompt icon, chờ duyệt, chưa code).
 Vũ khí: xong đủ 9 loại (ghi chú cũ đã xóa 15/12/2026, xem lịch sử git). Thú vùng: xong 6 vùng, luật VFX / kỹ năng ở `HUONG-DAN-THEM-THU.md`. Bệ dịch chuyển + mây che vùng: `MAP-890-VA-BE.md`.

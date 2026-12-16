@@ -1,6 +1,6 @@
 # CÔNG THỨC CHẾ TẠO (người dùng tự thiết kế, bắt đầu 16/12/2026)
 
-**Trạng thái:** ĐỦ TOÀN BỘ bảng bậc 1-10 (vũ khí 8 loại, khiên, Giáp, Quần, Mũ, Choàng, công cụ Rìu / Cuốc / Liềm + độ bền), người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Chưa code màn chế tạo ở NPC.
+**Trạng thái:** ĐỦ TOÀN BỘ bảng bậc 1-10 (vũ khí 8 loại, khiên, Giáp, Quần, Mũ, Choàng, công cụ Rìu / Cuốc / Liềm + độ bền), người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Đã code màn chế tạo (`ren.js`); `congthuc.js` chép từ bảng này, sửa thì sửa cả 2.
 
 Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm bảng riêng. **NPC chế giáp (người dùng chốt 16/12/2026): bậc 1-2 (Lá, Da) ở Thợ may; bậc 3-10 ở Thợ rèn.**
 

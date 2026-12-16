@@ -102,9 +102,10 @@
     return { loai, bo: BO_BAC[bac - 1], bac, cap, ten: ten + ' ' + BAC_TEN[bac - 1] + ' ' + phamCua({ pham }).ten, pham, cs: VK_CHISO.giap(loai, bac, cap, pham) };
   }
   const CC = { riu: { ten: 'Rìu đốn củi', anh: 'riu', dung: 'Công cụ: chặt cây' }, cup: { ten: 'Cúp', anh: 'cuoc', dung: 'Công cụ: đào đá, quặng' }, liem: { ten: 'Liềm', anh: 'liem', dung: 'Công cụ: cắt cỏ, bụi' } };   // 3 CÔNG CỤ (15/12/2026): ô Rìu / Cúp / Liềm; ảnh assets/cong-cu/<riu|cuoc|liem>-<bậc 01..11>.png (tools/cc_cat_anh.py); chưa có tác dụng trong game (chặt cây / đào / cắt làm ở bước sau)
-  function moCongCu(loai, bac, cap, pham = 'tho') {      // món CÔNG CỤ { loai: 'riu'|'cup'|'liem', bac 1..11, cap 1..100 }; chưa có chỉ số, cs rỗng
-    const c = CC[loai]; if (!c) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); cap = Math.max(1, Math.min(100, cap | 0 || 1));
-    return { loai, bac, cap, ten: c.ten + ' ' + BAC_TEN[bac - 1] + ' ' + phamCua({ pham }).ten, pham, icon: 'assets/cong-cu/' + c.anh + '-' + b2(bac) + '.png', cs: [['Bậc', bac], ['Cấp', cap]] };
+  const BEN = [15, 18, 20, 25, 30, 35, 40, 45, 50, 60];          // số lần dùng theo bậc (CONG-THUC.md); bậc 11 (chỉ đồ thử) dùng mức bậc 10
+  function moCongCu(loai, bac) {                  // món CÔNG CỤ { loai: 'riu'|'cup'|'liem', bac 1..11, ben, benMax }: KHÔNG có cấp và phẩm (người dùng chốt), có độ bền
+    const c = CC[loai]; if (!c) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); const ben = BEN[Math.min(bac, 10) - 1];
+    return { loai, bac, ben, benMax: ben, ten: c.ten + ' ' + BAC_TEN[bac - 1], icon: 'assets/cong-cu/' + c.anh + '-' + b2(bac) + '.png', cs: [['Bậc', bac]] };
   }
   function doThu(cap) {                           // NÚT TẠM: 1 món ngẫu nhiên vào túi (8 vũ khí, khiên, mũ, giáp, quần, choàng, rìu, cúp, liềm; bậc 1..11). Xóa khi có hệ rớt đồ
     const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 16), pham = VK_CHISO.ngauNhienPham();
@@ -148,7 +149,7 @@
       no: () => 'Phá Giáp: mục tiêu nhận thêm ' + pt(n.them) + ' trong ' + giay(n.giay), boomerang: () => 'Đà Xoay: lượt về +' + pt(n.them) + ', dội sang mục tiêu khác ' + pt(n.doi) }[vk]();
   }
   function thongTin(m, cu) {                     // [[chữ, màu]] mọi thông tin của món; cu = món đang mặc để hiện chênh lệch
-    const r = [[(SLOTS.find(s => s.id === m.loai) || {}).ten + ' · ' + phamCua(m).ten + (m.loai === 'khien' ? '' : ' (x' + String(phamCua(m).he).replace('.', ',') + ')'), phamCua(m).mau]];
+    const r = CC[m.loai] ? [['Độ bền: ' + m.ben + '/' + m.benMax + (m.ben ? '' : ' (hỏng, sửa ở Thợ rèn)'), m.ben ? '#8dff9f' : '#ff8a6a']] : [[(SLOTS.find(s => s.id === m.loai) || {}).ten + ' · ' + phamCua(m).ten + (m.loai === 'khien' ? '' : ' (x' + String(phamCua(m).he).replace('.', ',') + ')'), phamCua(m).mau]];
     if (m.khoa) r.push(['Đã khóa: không vứt được', '#ffd98a']);
     if (m.bac) r.push(['Bậc: ' + BAC_TEN[m.bac - 1] + ' (' + m.bac + '/11)']);
     if (m.cap) r.push(['Cấp: ' + m.cap + '/100']);

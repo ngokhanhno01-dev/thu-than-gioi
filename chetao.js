@@ -178,5 +178,5 @@
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc, dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc, dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();

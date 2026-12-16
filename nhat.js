@@ -138,6 +138,7 @@
     if (lam || !gan) return;
     const k = gan.nhat.k;
     if (!coCong(k.cong || 'liem')) { TB.bao(CONG[k.cong || 'liem'].thieu); return; }
+    if (!gan.nhat.da && TRANGBI.daMac()[k.cong || 'liem'].ben === 0) { TB.bao('Công cụ đã hỏng, sửa ở Thợ rèn'); return; }   // chỗ đang làm dở thì đã trừ độ bền rồi
     if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cuốc bậc ' + k.bacCan + ' trở lên'); return; }   // Cuốc bậc N đào được mỏ tới bậc N+1
     const p = G().pl;
     if (!BALO.conCho(dsRa(k)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
@@ -167,6 +168,7 @@
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát
         if (lam.t >= moi) {                                            // xong 1 nhịp: nhận 1 cái
           lam.t -= moi;
+          if (!o.nhat.da) { const cc = TRANGBI.daMac()[k.cong || 'liem']; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
           const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
           if (o.nhat.da >= ra.length) {                                // hết đồ: vật biến mất
             o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI); an.push(o); lam = null;
