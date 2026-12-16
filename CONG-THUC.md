@@ -6,6 +6,8 @@ Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không l
 
 **Luật chốt 16/12/2026: cùng bậc thì mọi loại vũ khí ngang nhau về TỔNG số nguyên liệu và Vỏ Sò (lấy Kiếm làm chuẩn); mỗi loại khác nhau ở LOẠI nguyên liệu theo hình dạng; mỗi bậc chỉ dùng nguyên liệu cùng chủ đề.**
 
+**Ngoại lệ (người dùng chốt 16/12/2026): Cung và Nỏ bậc nào cũng có Dây thừng, kể cả bậc 4-10.** (Gỗ vẫn chỉ bậc 1-3.)
+
 Đã chốt: phẩm món chế ra là NGẪU NHIÊN; không có sắt; Balo chỉ chứa nguyên liệu + thuốc.
 
 ## Cách điền
@@ -115,34 +117,36 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 8 Khối dung nham, 6 Than, 18 Tim lửa, 2 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
 ## Cung
-**Người dùng chốt 16/12/2026.** Cung nhẹ (ít Than), chủ yếu là thứ làm dây cung: Dây thừng bậc 1-3; bậc cao dùng Lông len, Gel slime, Nanh vuốt.
+**Người dùng chốt 16/12/2026.** Bậc nào cũng có Dây thừng (dây cung), nhiều dây hơn Nỏ.
 
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
 | 1 Gỗ | 8 Gỗ, 4 Dây thừng | 50 |
 | 2 Đá | 8 Đá, 2 Gỗ, 4 Dây thừng | 200 |
 | 3 Xương | 8 Xương, 3 Gỗ, 5 Dây thừng | 450 |
-| 4 Đồng | 8 Thỏi đồng, 1 Than, 3 Lông len, 2 Nanh vuốt, 1 Lõi Rừng | 800 |
-| 5 Bạc | 8 Thỏi bạc, 2 Than, 5 Gel slime, 4 Túi độc, 1 Lõi Đầm | 1250 |
-| 6 Vàng | 8 Thỏi vàng, 2 Than, 8 Gel slime, 5 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
-| 7 Kim cương | 8 Kim cương mài, 2 Than, 10 Lông len, 5 Mảnh băng | 2450 |
-| 8 Lục bảo | 8 Lục bảo mài, 2 Than, 11 Lông len, 6 Mảnh băng, 1 Lõi Tuyết | 3200 |
-| 9 Hắc diệm | 8 Hắc diệm mài, 3 Than, 10 Nanh vuốt, 10 Tim lửa | 4050 |
-| 10 Dung nham | 8 Khối dung nham, 3 Than, 12 Nanh vuốt, 11 Tim lửa, 1 Lõi Lửa | 5000 |
+| 4 Đồng | 8 Thỏi đồng, 4 Dây thừng, 1 Than, 1 Nanh vuốt, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 5 Dây thừng, 2 Than, 4 Túi độc, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 6 Dây thừng, 2 Than, 4 Gel slime, 3 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 7 Dây thừng, 2 Than, 5 Lông len, 3 Mảnh băng | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 8 Dây thừng, 2 Than, 5 Lông len, 4 Mảnh băng, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 9 Dây thừng, 3 Than, 4 Nanh vuốt, 7 Tim lửa | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 10 Dây thừng, 3 Than, 5 Nanh vuốt, 8 Tim lửa, 1 Lõi Lửa | 5000 |
 
 ## Nỏ
+**Người dùng chốt 16/12/2026.** Bậc nào cũng có Dây thừng; báng và lẫy cứng nên nhiều Than hơn Cung.
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 8 Gỗ, 3 Dây thừng, 1 Đá | 50 |
+| 2 Đá | 8 Đá, 3 Gỗ, 2 Dây thừng, 1 Lông len | 200 |
+| 3 Xương | 8 Xương, 4 Gỗ, 3 Dây thừng, 1 Nanh vuốt | 450 |
+| 4 Đồng | 8 Thỏi đồng, 3 Than, 2 Dây thừng, 1 Nanh vuốt, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 4 Than, 3 Dây thừng, 4 Túi độc, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 4 Than, 4 Dây thừng, 7 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 4 Than, 4 Dây thừng, 9 Mảnh băng | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 5 Than, 5 Dây thừng, 9 Mảnh băng, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 6 Than, 5 Dây thừng, 6 Nanh vuốt, 6 Tim lửa | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 7 Than, 6 Dây thừng, 6 Nanh vuốt, 7 Tim lửa, 1 Lõi Lửa | 5000 |
 
 ## Boomerang
 | Bậc | Nguyên liệu | Vỏ Sò |
