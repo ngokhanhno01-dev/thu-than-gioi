@@ -194,7 +194,7 @@
     return don && don.lien && !don.moiNhip ? tl / don.lien.length : tl;
   }
   function satThuongNguoi(b, tl) {      // sát thương người chơi thực nhận = Công^2 / (Công + Thủ người chơi) x tỉ lệ đòn, +-10%
-    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu * (G().pl.tlK || 1) * (G().pl.khThuT > 0 ? 1 + G().pl.khThuK : 1)) * tl * (b.huT > 0 ? TA_HU_CONG : 1) * (window.MONAN ? MONAN.heNhanST() : 1) * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
+    return tl > 0 ? Math.max(1, Math.round(b.cong * b.cong / (b.cong + G().pl.thu * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heThu() : 1) * (G().pl.khThuT > 0 ? 1 + G().pl.khThuK : 1)) * tl * (b.huT > 0 ? TA_HU_CONG : 1) * (window.MONAN ? MONAN.heNhanST() : 1) * rnd(0.9, 1.1) * heChenhCapNhan(b.lv - G().pl.lv))) : 0;
   }
   function gon(n) {                // 950, 12,5K, 3,2M
     const f = (v, k) => String(Math.round(v * 10) / 10).replace('.', ',') + k;

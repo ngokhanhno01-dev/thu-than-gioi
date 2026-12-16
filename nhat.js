@@ -195,6 +195,7 @@
           lam.t -= moi;
           if (!o.nhat.da && lam.cc) { const cc = TRANGBI.daMac()[lam.cc]; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
           const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
+          { const ex = window.MONAN ? MONAN.chanThem(k.mo ? 'dao' : kc ? 'chat' : 'nhat') : 0; if (ex > 0 && Math.random() < ex && BALO.conCho(ten)) { BALO.them(ten, 1); TB.vat(ten, 1); } }   // buff món ăn: thêm 1 cái (không tính vào số cái của vật)
           if (o.nhat.da >= ra.length) {                                // hết đồ: vật biến mất
             o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI); an.push(o); lam = null;
             if (o.nhat.sol) for (const s of o.nhat.sol) s.off = true;   // cây đổ: đi xuyên được

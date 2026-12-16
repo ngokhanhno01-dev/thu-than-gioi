@@ -2,6 +2,7 @@
 // Số liệu đều là số TẠM (theo thiết kế), chỉnh ở bảng MON / BUFF / TRAN bên dưới khi test. Chưa có lưu game (tải lại là mất, như mọi dữ liệu khác).
 // Công thức ẨN: game không cho sẵn. Nấu ĐÚNG lần đầu (lúc Lấy đồ ở bếp) thì món vào Sổ công thức; Món kinh khủng không vào sổ.
 // doikhat.js gọi: MONAN.mon / an / capNhat / heDoi / heKhat / chongNong / datDauBung / reset.  game.js + thu.js gọi: heSatThuong / heNhanST / heToc / heHoiSuc / heDoc / heLanh / buffDs / debuffDs.
+// Món ăn buff: đánh / thủ / chạy / thêm đồ khi farm (người dùng chốt 17/12/2026); kháng độc / lạnh / nóng để Dược sư chế thuốc.
 // bep.js + chetao.js gọi: nau / khop / daLay / so / MON / ghiNL.
 (function () {
   const G = () => window.GAME;
@@ -12,19 +13,19 @@
   // nl: [[tên | @nhóm, số lượng]]. Mọi món cần thêm 1 Than (ô riêng). giay = thời gian BUFF; nau = giây nấu.
   const MON = [
     { ten: 'Thịt nướng',   icon: 'thit-nuong',    nl: [['Thịt', 1]],                                         doi: 35, khat: 0,  buff: 'A',  giay: 300, nau: 6 },
-    { ten: 'Mứt quả',      icon: 'mut-qua',       nl: [['Quả mọng', 2], ['Quả đỏ', 1]],                      doi: 10, khat: 15, buff: 'D',  giay: 180, nau: 8 },
+    { ten: 'Mứt quả',      icon: 'mut-qua',       nl: [['Quả mọng', 2], ['Quả đỏ', 1]],                      doi: 10, khat: 15, buff: 'L',  giay: 180, nau: 8 },
     { ten: 'Canh nấm',     icon: 'canh-nam',      nl: [['Thịt', 1], ['Nấm đỏ', 2]],                          doi: 25, khat: 20, buff: 'C',  giay: 60,  nau: 8 },
     { ten: 'Nấm xào',      icon: 'nam-xao',       nl: [['Nấm rừng', 1], ['Nấm lớn', 1]],                     doi: 25, khat: 0,  buff: 'E',  giay: 180, nau: 6 },
     { ten: 'Thịt hầm hoa', icon: 'thit-ham-hoa',  nl: [['Thịt', 1], ['Hoa oải hương', 1]],                   doi: 40, khat: 10, buff: 'F',  giay: 300, nau: 12 },
     { ten: 'Trà hoa sen',  icon: 'tra-hoa-sen',   nl: [['Hoa sen', 1], ['Hoa oải hương', 1]],                doi: 0,  khat: 35, buff: 'B',  giay: 300, nau: 8 },
-    { ten: 'Cháo đầm lầy', icon: 'chao-dam-lay',  nl: [['Thịt', 1], ['Nấm nâu', 1], ['Cỏ đuôi mèo', 1]],     doi: 40, khat: 15, buff: 'G1', giay: 300, nau: 10 },
-    { ten: 'Súp lê gai',   icon: 'sup-le-gai',    nl: [['Quả lê gai', 2], ['Thịt', 1]],                      doi: 25, khat: 30, buff: 'G2', giay: 300, nau: 10 },
-    { ten: 'Chè quả tuyết', icon: 'che-qua-tuyet', nl: [['Quả tuyết', 2]],                                   doi: 10, khat: 30, buff: 'G3', giay: 300, nau: 8 },
+    { ten: 'Cháo đầm lầy', icon: 'chao-dam-lay',  nl: [['Thịt', 1], ['Nấm nâu', 1], ['Cỏ đuôi mèo', 1]],     doi: 40, khat: 15, buff: 'N',  giay: 300, nau: 10 },
+    { ten: 'Súp lê gai',   icon: 'sup-le-gai',    nl: [['Quả lê gai', 2], ['Thịt', 1]],                      doi: 25, khat: 30, buff: 'T',  giay: 300, nau: 10 },
+    { ten: 'Chè quả tuyết', icon: 'che-qua-tuyet', nl: [['Quả tuyết', 2]],                                   doi: 10, khat: 30, buff: 'K',  giay: 300, nau: 8 },
     { ten: 'Tiệc thịt',    icon: 'tiec-thit',     nl: [['Thịt', 3], ['@Quả', 1], ['@Nấm', 1]],               doi: 60, khat: 20, buff: 'H',  giay: 600, nau: 20 },
   ];
   const KK_TEN = ['Cục đen cháy khét', 'Cháo xanh sền sệt', 'Súp bầy nhầy', 'Khối nhão bốc mùi', 'Món bí ẩn sủi bọt', 'Bã đen vón cục'];   // Món kinh khủng: tên ngẫu nhiên, chung icon mon-la
   const KK = { doi: 5, khat: -10, doc: 20, nau: 5 };
-  const TRAN = { st: 0.15, toc: 0.12, tieu: 0.25, toiDa: 4 };   // trần cộng dồn: sát thương +15%, tốc chạy +12%, đói / khát tụt tối thiểu x0,25; tối đa 4 món cùng lúc
+  const TRAN = { st: 0.15, thu: 0.15, toc: 0.12, them: 0.5, tieu: 0.25, toiDa: 4 };   // trần cộng dồn: sát thương +15%, tốc chạy +12%, đói / khát tụt tối thiểu x0,25; tối đa 4 món cùng lúc
   const DAU_BUNG = { giay: 180, khat: 2.5 };                    // Thịt sống: khát tụt x2,5 trong 3 phút
   const DOC = { mat: 0.01, san: 0.1 };                          // Trúng độc: mất 1% máu tối đa mỗi giây, dừng ở 10%
 
@@ -32,12 +33,12 @@
     A:  { ten: 'No lâu',        mau: '#ffb347', doi: 0.5,  mo: 'Đói tụt chậm một nửa' },
     B:  { ten: 'Đỡ khát',       mau: '#7fd0ff', khat: 0.5, mo: 'Khát tụt chậm một nửa' },
     C:  { ten: 'Hồi máu',       mau: '#ff8a8a', hoi: 0.003, mo: 'Hồi 0,3% máu tối đa mỗi giây' },
-    D:  { ten: 'Mau hồi sức',   mau: '#9fe07a', hoiSuc: 0.25, mo: 'Thể lực hồi nhanh hơn 25%' },
     E:  { ten: 'Nhanh chân',    mau: '#ffe9a8', toc: 0.08, mo: 'Tốc chạy +8%' },
     F:  { ten: 'Mạnh mẽ',       mau: '#ff9a4a', st: 0.06, mo: 'Sát thương +6%' },
-    G1: { ten: 'Chống ô nhiễm', mau: '#b7e08a', doc: true, mo: 'Sương mù Đầm Lầy: mất máu giảm 75%' },
-    G2: { ten: 'Chịu nóng',     mau: '#ff9a4a', nong: true, mo: 'Sa Mạc / Núi Lửa: khát tụt như vùng thường' },
-    G3: { ten: 'Chịu lạnh',     mau: '#d8f2ff', lanh: true, mo: 'Lạnh lên tầng chậm gấp đôi' },
+    T:  { ten: 'Vững chắc',     mau: '#c9b27a', thu: 0.08, mo: 'Thủ +8%' },
+    L:  { ten: 'Chặt thêm',     mau: '#c98a4a', chat: 0.3, mo: 'Chặt cây: 30% ra thêm 1 Gỗ mỗi lần' },
+    N:  { ten: 'Nhặt thêm',     mau: '#9fe07a', nhat: 0.3, mo: 'Hái, nhặt: 30% ra thêm 1 mỗi lần' },
+    K:  { ten: 'Đào thêm',      mau: '#9fd7ff', dao: 0.3, mo: 'Đào mỏ: 30% ra thêm 1 mỗi lần' },
     H:  { ten: 'Bữa tiệc',      mau: '#ffd86a', st: 0.08, nhan: 0.08, doi: 0.5, mo: 'Sát thương +8%, nhận sát thương -8%, đói tụt chậm một nửa' },
   };
   const ICON_UI = { A: 'buff-no-lau', B: 'buff-do-khat' };      // A, B dùng icon trạng thái; còn lại dùng icon của chính món
@@ -89,8 +90,11 @@
   const heKhat = () => Math.max(TRAN.tieu, nhan('khat')) * (dauBung > 0 ? DAU_BUNG.khat : 1);
   const heSatThuong = () => 1 + Math.min(TRAN.st, tong('st'));
   const heToc = () => 1 + Math.min(TRAN.toc, tong('toc'));
+  const heThu = () => 1 + Math.min(TRAN.thu, tong('thu'));
+  const chanThem = loai => Math.min(TRAN.them, tong(loai));   // loai: 'chat' (chặt cây) | 'nhat' (hái, nhặt) | 'dao' (đào mỏ): xác suất ra thêm 1 mỗi lần
   const heNhanST = () => 1 - tong('nhan');
   const heHoiSuc = () => 1 + tong('hoiSuc');
+  // heDoc / heLanh / chongNong / heHoiSuc: móc sẵn cho THUỐC của Dược sư (kháng độc, lạnh, nóng) sau này; món ăn không còn dùng (người dùng chốt 17/12/2026)
   const heDoc = () => co('doc') ? 0.25 : 1;
   const heLanh = () => co('lanh') ? 2 : 1;
   const chongNong = () => co('nong');
@@ -143,7 +147,7 @@
   window.MONAN = {
     MON, BUFF, KK, mon, an, capNhat, reset, nau, khop, daLay, moTa, ghiNL, ghiAn, phut, datDauBung,
     so, dsTen: () => MON.map(m => m.ten).concat(KK_TEN), tenKK: KK_TEN,
-    heDoi, heKhat, heSatThuong, heToc, heNhanST, heHoiSuc, heDoc, heLanh, chongNong, buffDs, debuffDs,
+    heDoi, heKhat, heSatThuong, heThu, chanThem, heToc, heNhanST, heHoiSuc, heDoc, heLanh, chongNong, buffDs, debuffDs,
     ttDebuff: k => k === 'trungdoc' ? ['Trúng độc', '#b7e08a', ['Mất 1% máu tối đa mỗi giây, dừng ở 10% máu']] : k === 'daubung' ? ['Đau bụng', '#c7d98a', ['Khát tụt nhanh x2,5', 'Đứng lửa trại không hết, chỉ hết theo thời gian']] : null,
   };
 })();

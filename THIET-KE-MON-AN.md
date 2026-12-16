@@ -134,3 +134,9 @@ A simple round belly shape with a small green swirl of nausea and two tiny sweat
 **Đủ 10 buff:** A, B, C, D, E, F, G1, G2, G3, H + debuff Trúng độc, Đau bụng. Trần: sát thương +15%, tốc chạy +12%, đói / khát tụt tối thiểu x0,25, tối đa 4 món.
 **Cách hiểu của Claude (chưa duyệt):** (a) "Quả" và "Nấm" của Tiệc thịt là QUẢ / NẤM BẤT KỲ ăn được (Nấm độc không tính). (b) Công thức lưu lúc LẤY ĐỒ (không phải lúc bắt đầu nấu). (c) Trong lúc nấu bếp hiện "?" nên không lộ đúng / sai. (d) Ô Than nhận đúng 1 Than. (e) Nấu thì trừ nguyên liệu khỏi Balo ngay; hủy giữa chừng trả đủ. (f) Ăn món đã nấu luôn được, kể cả khi đã no (để lấy buff).
 **Chưa làm:** nút "Nấu lại"; món Núi Lửa / Sa Mạc (Bụi); lưu game (sổ công thức mất khi tải lại, như mọi dữ liệu khác).
+
+## 10. ĐỔI BUFF (17/12/2026, người dùng chốt)
+Món ăn chỉ buff: **sát thương, thủ, tốc chạy, thêm đồ khi farm (nhặt / chặt / đào)** (+ vài buff ăn uống có sẵn). **Kháng độc / lạnh / nóng KHÔNG làm bằng món ăn: để Dược sư chế THUỐC.**
+Đã bỏ 3 buff G1 / G2 / G3 và buff D (Mau hồi sức). Món đổi buff: Mứt quả -> **Chặt thêm** (30% ra thêm 1 Gỗ), Cháo đầm lầy -> **Nhặt thêm** (30% ra thêm 1 khi hái / nhặt), Súp lê gai -> **Vững chắc** (Thủ +8%), Chè quả tuyết -> **Đào thêm** (30% ra thêm 1 khi đào mỏ). Trần: thủ +15%, thêm đồ tối đa 50%.
+Hook chống độc / lạnh / nóng (`heDoc`, `heLanh`, `chongNong` trong `monan.js`, đã nối ở `game.js`, `doikhat.js`) giữ lại cho thuốc của Dược sư dùng sau. Buff thêm đồ hook ở `nhat.js` (1 chỗ, chung nhặt / chặt / đào).
+**Còn chờ người dùng chốt:** giữ hay bỏ No lâu / Đỡ khát / Hồi máu (hiện vẫn còn); số 30% thêm đồ.
