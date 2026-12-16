@@ -33,18 +33,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 | Dung nham |
 
 ## Kiếm
+**Người dùng duyệt hướng 16/12/2026; số lượng và Vỏ Sò vẫn TẠM.** Luật: mỗi bậc chỉ dùng nguyên liệu cùng chủ đề (chất liệu của bậc + đồ rơi của vùng); Gỗ + Dây thừng chỉ bậc 1-3, từ bậc 4 dùng Than tôi luyện. Lõi boss chỉ ở bậc 4, 5, 6, 8, 10. Không dùng Da thuộc / Vải (để dành cho giáp). Mỗi loại vũ khí phải có công thức KHÁC nhau theo hình dạng (người dùng chốt).
+
 | Bậc | Nguyên liệu | Vỏ Sò |
 |---|---|---|
-| 1 Gỗ | | |
-| 2 Đá | | |
-| 3 Xương | | |
-| 4 Đồng | | |
-| 5 Bạc | | |
-| 6 Vàng | | |
-| 7 Kim cương | | |
-| 8 Lục bảo | | |
-| 9 Hắc diệm | | |
-| 10 Dung nham | | |
+| 1 Gỗ | 8 Gỗ, 2 Dây thừng, 2 Gel slime | 50 |
+| 2 Đá | 8 Đá, 3 Gỗ, 3 Dây thừng | 200 |
+| 3 Xương | 8 Xương, 4 Nanh vuốt, 2 Gỗ, 2 Dây thừng | 450 |
+| 4 Đồng | 8 Thỏi đồng, 4 Nanh vuốt, 2 Than, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 6 Túi độc, 3 Gel slime, 2 Than, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 8 Vảy cứng, 4 Gel slime, 3 Than, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 10 Mảnh băng, 4 Lông len, 3 Than | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 12 Mảnh băng, 4 Lông len, 3 Than, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 14 Tim lửa, 4 Nanh vuốt, 5 Than | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 16 Tim lửa, 4 Nanh vuốt, 6 Than, 1 Lõi Lửa | 5000 |
 
 ## Đao
 | Bậc | Nguyên liệu | Vỏ Sò |
