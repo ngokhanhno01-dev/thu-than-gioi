@@ -180,3 +180,18 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 9 Hắc diệm | 10 Hắc diệm mài, 5 Than, 12 Tim lửa, 4 Nanh vuốt | 4050 |
 | 10 Dung nham | 10 Khối dung nham, 6 Than, 14 Tim lửa, 4 Nanh vuốt, 1 Lõi Lửa | 5000 |
 
+## Giáp
+**Người dùng chốt 16/12/2026.** Tổng nguyên liệu + Vỏ Sò bằng Kiếm. Bậc 1-2 ở Thợ may, bậc 3-10 ở Thợ rèn. Quần khoảng 3/4 Giáp; Mũ và Choàng khoảng 1/2 (cả nguyên liệu lẫn Vỏ Sò).
+
+| Bậc | Nguyên liệu | Vỏ Sò |
+|---|---|---|
+| 1 Lá | 6 Lá to, 4 Vải, 2 Dây thừng | 50 |
+| 2 Da | 8 Da thuộc, 2 Vải, 4 Dây thừng | 200 |
+| 3 Xương | 8 Xương, 6 Da thuộc, 2 Vải | 450 |
+| 4 Đồng | 6 Thỏi đồng, 4 Da thuộc, 2 Vải, 2 Nanh vuốt, 1 Lõi Rừng | 800 |
+| 5 Bạc | 8 Thỏi bạc, 4 Da thuộc, 3 Vải, 4 Túi độc, 1 Lõi Đầm | 1250 |
+| 6 Vàng | 8 Thỏi vàng, 4 Da thuộc, 5 Vải, 6 Vảy cứng, 1 Lõi Sa Mạc | 1800 |
+| 7 Kim cương | 8 Kim cương mài, 6 Da thuộc, 5 Vải, 6 Lông len | 2450 |
+| 8 Lục bảo | 8 Lục bảo mài, 6 Da thuộc, 6 Vải, 7 Lông len, 1 Lõi Tuyết | 3200 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 6 Da thuộc, 6 Vải, 11 Tim lửa | 4050 |
+| 10 Dung nham | 8 Khối dung nham, 6 Da thuộc, 7 Vải, 13 Tim lửa, 1 Lõi Lửa | 5000 |
