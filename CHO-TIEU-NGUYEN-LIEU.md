@@ -26,6 +26,8 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 - Icon **thỏi** (đồng / bạc / vàng) ĐÃ CÓ từ 16/12/2026 (`assets/vat-pham/thoi-*.png`, đã khai `balo.js`). Vẫn chưa có chức năng nung thỏi. Game KHÔNG có sắt (người dùng nhắc 16/12/2026): bậc 5 giáp / mũ cũng dùng Bạc.
 - Bậc 11 (Hư không) chưa có nguyên liệu chế, chỉ rơi từ Núi Lửa (`THIET_KE_NGAY_DEM.md` mục 4).
 
+**[NGƯỜI DÙNG 16/12/2026]** Trưởng làng sẽ tặng 1 bộ khởi đầu (làm sau), nên KHÔNG tặng riêng Liềm lúc vào game. Hiện nhặt tay bắt buộc mặc Liềm (`CHE-TAO.md` mục 0b); lúc test cần tự thêm công cụ bằng `TRANGBI.themCongCu(loai, bac, cap, pham)`.
+
 **[MỞ]**
 - Ai làm món nào: Thợ rèn làm hết, hay Thợ rèn = vũ khí / khiên / dụng cụ, Thợ may = giáp / mũ / choàng (chất liệu da, lông, lá)?
 - Nung thỏi ở lửa trại ngoài map hay ở lò Thợ rèn?
