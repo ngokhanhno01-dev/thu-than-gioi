@@ -6,11 +6,12 @@
   // [ra, {nguyên liệu: số}, giây làm mỗi cái]. Công thức dùng cho rèn / nấu / thuốc sau này thêm vào đây.
   const CT = {
     'Thợ may': [['Dây thừng', { 'Cỏ sợi': 3 }, 5], ['Vải', { 'Cỏ sợi': 8 }, 10], ['Da thuộc', { 'Da thú': 2 }, 8]],   // Vải 8 cỏ + giây: TẠM
-    'Thợ rèn': [['Than', { 'Gỗ': 2 }, 5], ['Thỏi đồng', { 'Quặng đồng': 2, 'Than': 1 }, 8], ['Thỏi bạc', { 'Quặng bạc': 2, 'Than': 1 }, 8], ['Thỏi vàng', { 'Quặng vàng': 2, 'Than': 1 }, 8]],   // giây: TẠM
+    'Thợ rèn': [['Than', { 'Gỗ': 2 }, 5], ['Thỏi đồng', { 'Quặng đồng': 2, 'Than': 1 }, 8], ['Thỏi bạc', { 'Quặng bạc': 2, 'Than': 1 }, 8], ['Thỏi vàng', { 'Quặng vàng': 2, 'Than': 1 }, 8], ['Khối dung nham', { 'Quặng dung nham': 2, 'Than': 1 }, 12]],   // giây: TẠM
+    'Bàn mài': [['Kim cương mài', { 'Kim cương': 2 }, 10], ['Lục bảo mài', { 'Lục bảo': 2 }, 10], ['Hắc diệm mài', { 'Đá hắc diệm': 2 }, 12]],   // bàn mài cạnh Thợ rèn; số lượng + giây: TẠM
   };
-  const TIEU_DE = { 'Thợ may': 'Gia Công', 'Thợ rèn': 'Lò Nung' };
+  const TIEU_DE = { 'Thợ may': 'Gia Công', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài' };
   const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
-  const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
+  const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6, 'Quặng dung nham': 6 }, 'Bàn mài': { 'Kim cương': 6, 'Lục bảo': 6, 'Đá hắc diệm': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
   const dem = ten => (GOP[ten] || [ten]).reduce((s, t) => s + BALO.tui.o.reduce((a, v) => a + (v && v.ten === t ? v.n : 0), 0), 0);
   function tru(ten, n, da) {                                  // trừ khỏi Balo, ghi vào da đúng những vật đã trừ (để trả lại khi hủy)
@@ -21,8 +22,8 @@
   }
   const toiDa = c => Math.min(...Object.entries(c[1]).map(([t, n]) => Math.floor(dem(t) / n)));
 
-  const O = { 'Thợ may': [null, null, null], 'Thợ rèn': [null, null, null] };   // mỗi trạm 1 mẻ: { ra, n: số cái, tong: ms, xong: mốc ms }
-  const TEN_TRAM = { 'Thợ may': 'Khung', 'Thợ rèn': 'Lò' };
+  const O = { 'Thợ may': [null, null, null], 'Thợ rèn': [null, null, null], 'Bàn mài': [null, null, null] };   // mỗi trạm 1 mẻ: { ra, n: số cái, tong: ms, xong: mốc ms }
+  const TEN_TRAM = { 'Thợ may': 'Khung', 'Thợ rèn': 'Lò', 'Bàn mài': 'Bàn' };
   let tram = [];                                              // trạm trên map (game.js): { npc, i, x, y: đáy giữa, h: cao ảnh }; npc = 'ap' là ổ ấp trứng
   const datTram = ds => { tram = ds; };
   function viec(t) {                                          // việc đang chạy ở 1 trạm: { ten, n, tong, con: ms còn lại } | null
@@ -59,7 +60,7 @@
     for (const t of tram) { if (t.npc === 'ap' && !viec(t)) continue; const d = Math.hypot(t.x - x, (t.y - y) * 1.2); if (d < d0) { d0 = d; best = t; } }
     return best;
   }
-  function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Thợ rèn' ? 'Nung' : 'Gia công'; }
+  function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : 'Gia công'; }
   function tuongTac(t) {                                      // trả về 'ap' nếu game cần mở màn ấp trứng
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
@@ -74,6 +75,11 @@
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fillStyle = 'rgba(25,16,10,0.85)'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#140a06'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (xong ? 1 : 1 - v.con / v.tong)); ctx.lineWidth = 4; ctx.strokeStyle = xong ? '#9fe07a' : '#ffb347'; ctx.stroke();
+      if (t.npc === 'Bàn mài' && !xong) {                     // đang mài: tia lửa nhỏ bắn ra từ đá mài
+        ctx.strokeStyle = '#ffd86a'; ctx.lineWidth = 2;
+        for (let k = 0; k < 6; k++) { const u = (performance.now() / 380 + k / 6) % 1, g = -2.6 + (k % 3) * 0.35, sx = t.x + 8 + Math.cos(g) * u * 34, sy = t.y - t.h * 0.62 + Math.sin(g) * u * 26 + u * u * 22; ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - Math.cos(g) * 6, sy - Math.sin(g) * 5); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+      }
       const a = BALO.anhVat(v.ten); if (a) ctx.drawImage(a, x - 18, y - 18, 36, 36);
       ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       const chu = (s, cx, cy, mau) => { ctx.strokeText(s, cx, cy); ctx.fillStyle = mau; ctx.fillText(s, cx, cy); };
@@ -100,8 +106,11 @@
   // ---- bố cục (px ảnh khung 1375x837)
   const DONG = { x: 1255, y: 40, w: 110, h: 110 }, THU_R = { x: 90, y: 715, w: 270, h: 70 };
   const OT = j => ({ x: 375 + j * 305, y: 703, w: 295, h: 74 });   // 3 ô trạm ở đáy màn
-  const HANG = i => ({ x: 90, y: 160 + i * 134, w: 1195, h: 126 });
-  const NUT = (i, k) => ({ x: 900 + k * 190, y: 188 + i * 134, w: 175, h: 72 });
+  const BUOC = () => Math.min(134, 540 / CT[npc].length);     // 5 công thức thì hàng thấp lại
+  const HANG = i => ({ x: 90, y: 155 + i * BUOC(), w: 1195, h: BUOC() - 8 });
+  const NUT = (i, k) => ({ x: 900 + k * 190, y: 155 + i * BUOC() + (BUOC() - 80) / 2, w: 175, h: 72 });
+  const DOI = { x: 90, y: 40, w: 250, h: 75 };                // Thợ rèn: đổi qua lại Lò nung / Bàn mài
+  const laRen = () => npc === 'Thợ rèn' || npc === 'Bàn mài';
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
@@ -110,6 +119,7 @@
   function down(p) {
     if (!npc) return false;
     if (trong(p, DONG, 4)) dong();
+    else if (laRen() && trong(p, DOI, 4)) mo(npc === 'Thợ rèn' ? 'Bàn mài' : 'Thợ rèn');
     else if (trong(p, THU_R, 4)) { for (const [t, n] of Object.entries(THU_NL[npc])) BALO.them(t, n); thongBao('Đã nhận nguyên liệu thử'); }
     else if ([0, 1, 2].some(j => trong(p, OT(j), 3) && (bamO(npc, j), true))) return true;
     else for (let i = 0; i < CT[npc].length; i++) for (let k = 0; k < 2; k++) if (trong(p, NUT(i, k), 3)) che(i, k === 1);
@@ -139,19 +149,20 @@
     CT[npc].forEach((c, i) => {
       const r = HANG(i), y = r.y + r.h / 2, max = toiDa(c), ban = O[npc].indexOf(null) < 0;
       hop(r, 'rgba(243,234,210,0.09)');
-      hinh(c[0], r.x + 70, y, 100);
-      chu(c[0], r.x + 140, y - 24, 32, '#ffe9a8', 220, 'left');
-      chu('Đang có: ' + dem(c[0]) + '  ·  ' + c[2] + 's', r.x + 140, y + 24, 24, '#c3b190', 220, 'left');
+      hinh(c[0], r.x + 70, y, Math.min(100, r.h - 8));
+      chu(c[0], r.x + 140, y - 21, 32, '#ffe9a8', 220, 'left');
+      chu('Đang có: ' + dem(c[0]) + '  ·  ' + c[2] + 's', r.x + 140, y + 21, 24, '#c3b190', 220, 'left');
       Object.entries(c[1]).forEach(([t, n], j) => {
         const x = r.x + 420 + j * 200, co = dem(t);
-        hinh(t, x, y, 76);
+        hinh(t, x, y, Math.min(76, r.h - 14));
         chu(t, x + 45, y - 20, 22, '#c3b190', 145, 'left');
         chu(co + '/' + n, x + 45, y + 18, 30, co >= n ? '#9fe07a' : '#ff8a6a', 145, 'left');
       });
-      nut(NUT(i, 0), npc === 'Thợ rèn' ? 'Nung 1' : 'Làm 1', max > 0 && !ban);
+      nut(NUT(i, 0), npc === 'Thợ rèn' ? 'Nung 1' : npc === 'Bàn mài' ? 'Mài 1' : 'Làm 1', max > 0 && !ban);
       nut(NUT(i, 1), 'Tất cả' + (max > 1 ? ' ' + max : ''), max > 0 && !ban);
     });
     nut(THU_R, 'Nhận nguyên liệu thử', true);
+    if (laRen()) nut(DOI, npc === 'Thợ rèn' ? 'Qua Bàn mài' : 'Qua Lò nung', true);
     O[npc].forEach((v, j) => {                                // 3 trạm: trống / đang làm / xong (chạm để lấy)
       const r = OT(j), y = r.y + r.h / 2, con = v ? Math.max(0, v.xong - Date.now()) : 0, ten = TEN_TRAM[npc] + ' ' + (j + 1);
       hop(r, v && !con ? 'rgba(90,150,60,0.55)' : 'rgba(20,12,8,0.75)');

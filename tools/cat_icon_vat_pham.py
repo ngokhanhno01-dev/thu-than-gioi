@@ -1,5 +1,6 @@
 # Cắt tấm icon 4x2 nền xanh/hồng thành assets/vat-pham/<tên>.png 128x128 nền trong.
 # Chạy: python3 tools/cat_icon_vat_pham.py <tấm> ten1 ... ten8   (trái -> phải, trên -> dưới)
+# Vật màu xanh lá trên nền xanh bị thủng: đặt VIEN=1.
 # Tấm 3 cột x 2 hàng (6 icon): đặt biến môi trường COT=3 (mặc định 4 cột).
 import sys, os, numpy as np
 COT = int(os.environ.get('COT', 4))
@@ -10,6 +11,8 @@ r, g, b = a[..., 0], a[..., 1], a[..., 2]
 if g[2, 2] > r[2, 2]:                                   # nền xanh lá
     bg = (g > 215) & (r < 90) & (b < 90)
     bg |= ndimage.binary_dilation(bg, iterations=3) & (g - np.maximum(r, b) > 50) & (g > 110)
+    if os.environ.get('VIEN'):                          # vật màu xanh lá (lục bảo): chỉ xoá nền nối với mép tấm
+        lb, _ = ndimage.label(bg); bg = np.isin(lb, np.unique(np.r_[lb[0], lb[-1], lb[:, 0], lb[:, -1]])) & bg
     edge = ndimage.binary_dilation(bg, iterations=3) & ~bg
     g = np.where(edge, np.minimum(g, np.maximum(r, b) + 12), g)
 else:                                                   # nền hồng: chỉ xoá đúng màu nền, giữ vật tím / hồng

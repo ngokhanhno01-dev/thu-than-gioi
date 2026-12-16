@@ -786,6 +786,7 @@
     if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
     SOL.push({ k, x, y, hw: w * wf / 2, d, cy: y - d / 2 });
   }
+  const MAI_W = 130, MAI_H = 111;                             // cỡ vẽ bàn mài (map/quang-truong/ban-mai.png)
   const TRAM_CHE = [];                                        // trạm chế tạo + ổ ấp trên map (chetao.js)
   const put = (sh, r, tx, ty, sc, shadow, flip) => {
     const x = mid + tx * TILE, y = mid + ty * TILE;
@@ -873,7 +874,7 @@
     for (const y of QT_H) for (const x of [-17.5, -7.5, 7.5, 17.5]) n((x < 0 ? R2.bui1 : R2.bui3), x, y + 2.1, 0.5, x > 0);
 
     // ================= TÂY BẮC: LÒ RÈN + DÂN CƯ =================
-    tram('Thợ rèn', R.nha, 0.58, true, [[R2.ren2, 4.4, 0.9, 0.5], [R15.giaVuKhi, 3.1, 2.4, 0.28], [R15.giaGiap, -3.1, 2.4, 0.27]]);   // lò nung (có lửa + khói) + đe + kệ vũ khí / giáp
+    tram('Thợ rèn', R.nha, 0.58, true, [[R15.giaVuKhi, 3.1, 2.4, 0.28], [R15.giaGiap, -3.1, 2.4, 0.27]]);   // lò nung (có lửa + khói) + đe + kệ vũ khí / giáp
     tram('Thợ khai thác', R.hang, 0.56, false, [[R14.mo, 4.5, 0.8, 0.46], [R2.daDong, -4.3, 0.8, 0.5, true], [R2.chong, -6.6, 0.3, 0.45]]);
     tram('Đầu bếp', R.hang, 0.58, true, [[R14.bep, 4.4, 0.8, 0.5], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.4, 0.6, 0.5, true]]);                              // bếp lửa dưới vạc
     tram('Dược sư', R.leu, 0.62, false, [[R14.thuoc, 4.5, 0.8, 0.48], [R15.quayThuoc, -4.6, 0.6, 0.30], [R2.binh, -6.7, 0.7, 0.5]]);
@@ -881,9 +882,18 @@
     // 3 lò của Thợ rèn + 3 khung dệt của Thợ may (chế tạo có thời gian, chetao.js): 1 ở sau bên trái, 2 ở trước hai bên, chừa lối giữa tới NPC
     for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42]]) {
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
-      [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]].forEach(([dx, dy], i) => {
+      (ten === 'Thợ rèn' ? [[-4.7, -1.9], [-4.7, 0.5], [-4.7, 2.9]] : [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]]).forEach(([dx, dy], i) => {   // Thợ rèn: 3 lò cột trái, 3 bàn mài cột phải
         n(r, x + dx, yp + dy, sc * 1.25, false);
         TRAM_CHE.push({ npc: ten, i, x: mid + (x + dx) * TILE, y: mid + (yp + dy) * TILE, h: r[3] * sc * 1.25 });
+      });
+    }
+    {                                                          // 3 bàn mài (cột phải) + đe (trước, bên trái NPC)
+      const [, x, yp] = QT_TRAM.find(t => t[0] === 'Thợ rèn');
+      n(R2.ren2, x - 2.4, yp + 2.7, 0.5 * 1.25, false);
+      [-1.9, 0.5, 2.9].forEach((dy, i) => {
+        const bx = mid + (x + 4.7) * TILE, by = mid + (yp + dy) * TILE;
+        solid([0, 0, MAI_W, MAI_H], bx, by, 1, [0.85, 0.4, 'r']);
+        TRAM_CHE.push({ npc: 'Bàn mài', i, x: bx, y: by, h: MAI_H });
       });
     }
     tram('Kho', R.nha, 0.50, false, [[R14.kho, 4.5, 0.8, 0.5], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.3, 0.7, 0.5, true]]);
@@ -6029,11 +6039,11 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.webp'), loadImg('map/quang-truong/diem-nhan.webp'),
-               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('map/quang-truong/ban-mai.webp'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
                loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), loadImg('map/mo-quang/quang.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, maiImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig();
@@ -6121,6 +6131,7 @@
       }
       for (const [oAp, [tx, ty]] of O_TRUNG.entries()) objs.push({ oAp, img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
       for (const [i, [tx, ty]] of O_TRUNG.entries()) TRAM_CHE.push({ npc: 'ap', i, x: mid + tx * TILE, y: mid + ty * TILE, h: 100 * oImg.height / oImg.width });
+      for (const t of TRAM_CHE) if (t.npc === 'Bàn mài') objs.push({ img: maiImg, sx: 0, sy: 0, sw: maiImg.width, sh: maiImg.height, x: t.x, y: t.y, w: MAI_W, h: MAI_H, shadow: 0.35 });
       CHETAO.datTram(TRAM_CHE);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       const do_ = (ph, c) => { ph.width = c.width; ph.height = c.height; ph.getContext('2d').drawImage(c, 0, 0); delete ph.chua; };

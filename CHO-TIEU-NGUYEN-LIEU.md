@@ -20,6 +20,8 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 - Icon Vải, Da thuộc, Than: ĐÃ CẮT + khai `balo.js`.
 - **[NGƯỜI DÙNG 16/12]** 3 lò ở Thợ rèn, 3 trạm ở Thợ may; làm có thời gian như ấp trứng; trên trạm hiện icon vật trong vòng tròn đếm giờ (lò thì cháy); xong thì tương tác trạm để lấy. Ổ ấp trứng làm giống vậy.
 - **ĐÃ CODE 16/12/2026, chờ duyệt trong game** (`chetao.js`): 3 lò (`R2.lo1`) + 3 khung dệt (`R14.det`, tạm dùng ảnh sẵn) đặt trong `game.js` (`TRAM_CHE`). NPC mở màn công thức; mỗi trạm 1 mẻ, thời gian = số cái x giây/cái. Dây 5 s, Vải 10 s, Da thuộc 8 s, Than 5 s, thỏi 8 s (TẠM). Xong thì lại gần trạm bấm "Lấy đồ" (hoặc chạm ô trạm ở đáy màn NPC). Ổ ấp: vòng đếm giờ + nút "Nở" tại ổ. "Gỗ" tính gộp Cành khô + Cành băng (`GOP`). Nút "Nhận nguyên liệu thử" TẠM (`THU_NL`). **Hủy mẻ** [NGƯỜI DÙNG 16/12]: chạm ô trạm đang làm ở đáy màn NPC 2 lần; trả đủ nguyên liệu, mất thời gian đã chờ. Chưa lưu game.
+- **[NGƯỜI DÙNG 16/12]** Kim cương, lục bảo, hắc diệm, dung nham cũng gia công, có bàn mài riêng. ĐÃ CODE, chờ duyệt: 3 bàn mài cột phải Thợ rèn (`map/quang-truong/ban-mai.webp`), 3 lò dời sang cột trái, đe ra trước. Mài (không lửa, có tia lửa nhỏ): 2 Kim cương / 2 Lục bảo / 2 Đá hắc diệm = 1 bản mài (10/10/12 s). Lò: 2 Quặng dung nham + 1 Than = 1 Khối dung nham (12 s). Số TẠM. Icon cắt từ tấm thỏi người dùng gửi (lục bảo cắt với `VIEN=1`). Tên "Khối dung nham" do Claude đặt, chờ người dùng.
+- **[ĐỀ XUẤT]** Rèn bậc 7-10 dùng bản đã mài / Khối dung nham thay đá thô (bảng `CHE-TAO.md` mục 2), chốt khi làm màn rèn.
 - **[MỞ]** Cỏ rừng / Cỏ đuôi mèo / Cỏ băng có tính là Cỏ sợi không (hiện KHÔNG).
 - Chưa làm: màn rèn đồ, nút Dùng trong Balo.
 
