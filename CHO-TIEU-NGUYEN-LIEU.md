@@ -16,8 +16,11 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 - **[NGƯỜI DÙNG]** Thợ may gia công: cỏ sợi -> dây thừng, làm thêm vải và da.
 - **[NGƯỜI DÙNG]** Farm gỗ -> nung thành Than -> dùng Than nung quặng. Nung ở LÒ CỦA THỢ RÈN. Thay công thức cũ "2 quặng + 1 Gỗ" ở `CHE-TAO.md`.
 - **[NGƯỜI DÙNG]** Lò không có lửa + khói khi để không, chỉ khi đang nung. ĐÃ CODE 16/12/2026: `GAME.loRen(true/false)` trong `game.js`, chưa có gì gọi tới.
-- **[ĐỀ XUẤT, TẠM, chưa chốt]** 3 Cỏ sợi = 1 Vải; 2 Da thú = 1 Da thuộc; 2 Gỗ = 1 Than; 2 quặng + 1 Than = 1 thỏi. (3 Cỏ sợi = 1 Dây thừng là [CÓ SẴN].)
-- Icon Vải, Da thuộc, Than: đã đưa prompt, chờ người dùng vẽ (tấm 2x2, ô dưới phải trống, nền hồng; cắt `COT=2 ... vai da-thuoc than`).
+- **[NGƯỜI DÙNG chốt 16/12]** 3 Cỏ sợi = 1 Dây thừng; 2 Da thú = 1 Da thuộc; 2 Gỗ = 1 Than; 2 quặng + 1 Than = 1 thỏi. Vải phải tốn nhiều cỏ hơn dây -> **[ĐỀ XUẤT, TẠM]** 8 Cỏ sợi = 1 Vải.
+- Icon Vải, Da thuộc, Than: ĐÃ CẮT + khai `balo.js`.
+- **ĐÃ CODE 16/12/2026, chờ duyệt trong game:** `chetao.js`. Thợ may (nút "Gia công" / F) làm ngay: Làm 1 / Tất cả. Thợ rèn (nút "Nung") nung theo mẻ: Than 5 s/cái, thỏi 8 s/cái (TẠM), mỗi lúc 1 mẻ, đóng màn vẫn nung, lò có lửa + khói khi đang nung, xong cái nào tự vào Balo. Công thức ở bảng `CT` đầu file. "Gỗ" tính gộp Cành khô + Cành băng (`GOP`). Nút "Nhận nguyên liệu thử" là TẠM (`THU_NL`), xóa khi duyệt. Đã test Playwright: làm dây / vải / da, nung than + thỏi đồng, 0 lỗi.
+- **[MỞ]** Cỏ rừng / Cỏ đuôi mèo / Cỏ băng có tính là Cỏ sợi không (hiện KHÔNG).
+- Chưa làm: màn rèn đồ, nút Dùng trong Balo.
 
 ## 1. Việc dùng chung cho cả 4 (làm trước)
 - **Khung chế tạo chung** [ĐỀ XUẤT]: mở bằng nút bàn tay / F ở NPC, danh sách công thức, hiện nguyên liệu cần / đang có (đủ xanh, thiếu đỏ), nút Chế. Dùng cho rèn, nấu, thuốc; ấp trứng boss dùng thêm kiểm tra nguyên liệu trong `aptrung.js`.
