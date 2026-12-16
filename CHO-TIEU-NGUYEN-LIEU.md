@@ -19,7 +19,7 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 - **[NGƯỜI DÙNG chốt 16/12]** 3 Cỏ sợi = 1 Dây thừng; 2 Da thú = 1 Da thuộc; 2 Gỗ = 1 Than; 2 quặng + 1 Than = 1 thỏi. Vải phải tốn nhiều cỏ hơn dây -> **[ĐỀ XUẤT, TẠM]** 8 Cỏ sợi = 1 Vải.
 - Icon Vải, Da thuộc, Than: ĐÃ CẮT + khai `balo.js`.
 - **[NGƯỜI DÙNG 16/12]** 3 lò ở Thợ rèn, 3 trạm ở Thợ may; làm có thời gian như ấp trứng; trên trạm hiện icon vật trong vòng tròn đếm giờ (lò thì cháy); xong thì tương tác trạm để lấy. Ổ ấp trứng làm giống vậy.
-- **ĐÃ CODE 16/12/2026, chờ duyệt trong game** (`chetao.js`): 3 lò (`R2.lo1`) + 3 khung dệt (`R14.det`, tạm dùng ảnh sẵn) đặt trong `game.js` (`TRAM_CHE`). NPC mở màn công thức; mỗi trạm 1 mẻ, thời gian = số cái x giây/cái. Dây 5 s, Vải 10 s, Da thuộc 8 s, Than 5 s, thỏi 8 s (TẠM). Xong thì lại gần trạm bấm "Lấy đồ" (hoặc chạm ô trạm ở đáy màn NPC). Ổ ấp: vòng đếm giờ + nút "Nở" tại ổ. "Gỗ" tính gộp Cành khô + Cành băng (`GOP`). Nút "Nhận nguyên liệu thử" TẠM (`THU_NL`). Chưa hủy được mẻ đang làm; chưa lưu game.
+- **ĐÃ CODE 16/12/2026, chờ duyệt trong game** (`chetao.js`): 3 lò (`R2.lo1`) + 3 khung dệt (`R14.det`, tạm dùng ảnh sẵn) đặt trong `game.js` (`TRAM_CHE`). NPC mở màn công thức; mỗi trạm 1 mẻ, thời gian = số cái x giây/cái. Dây 5 s, Vải 10 s, Da thuộc 8 s, Than 5 s, thỏi 8 s (TẠM). Xong thì lại gần trạm bấm "Lấy đồ" (hoặc chạm ô trạm ở đáy màn NPC). Ổ ấp: vòng đếm giờ + nút "Nở" tại ổ. "Gỗ" tính gộp Cành khô + Cành băng (`GOP`). Nút "Nhận nguyên liệu thử" TẠM (`THU_NL`). **Hủy mẻ** [NGƯỜI DÙNG 16/12]: chạm ô trạm đang làm ở đáy màn NPC 2 lần; trả đủ nguyên liệu, mất thời gian đã chờ. Chưa lưu game.
 - **[MỞ]** Cỏ rừng / Cỏ đuôi mèo / Cỏ băng có tính là Cỏ sợi không (hiện KHÔNG).
 - Chưa làm: màn rèn đồ, nút Dùng trong Balo.
 

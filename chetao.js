@@ -13,10 +13,10 @@
   const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
   const dem = ten => (GOP[ten] || [ten]).reduce((s, t) => s + BALO.tui.o.reduce((a, v) => a + (v && v.ten === t ? v.n : 0), 0), 0);
-  function tru(ten, n) {
+  function tru(ten, n, da) {                                  // trừ khỏi Balo, ghi vào da đúng những vật đã trừ (để trả lại khi hủy)
     for (const t of GOP[ten] || [ten]) for (let i = 0; i < BALO.tui.o.length && n > 0; i++) {
       const v = BALO.tui.o[i]; if (!v || v.ten !== t) continue;
-      const k = Math.min(n, v.n); n -= k; if ((v.n -= k) <= 0) BALO.tui.o[i] = null;
+      const k = Math.min(n, v.n); n -= k; da[t] = (da[t] || 0) + k; if ((v.n -= k) <= 0) BALO.tui.o[i] = null;
     }
   }
   const toiDa = c => Math.min(...Object.entries(c[1]).map(([t, n]) => Math.floor(dem(t) / n)));
@@ -41,6 +41,16 @@
     O[ten][i] = null; thongBao('+' + s.n + ' ' + s.ra);
     return true;
   }
+  let chacO = -1, chacT = 0;                                  // hủy mẻ: chạm 2 lần
+  function huy(ten, i) {                                      // hủy mẻ đang làm: trả đủ nguyên liệu, mất thời gian đã chờ
+    const s = O[ten][i]; if (!s || Date.now() >= s.xong) return;
+    if (chacO !== i || chacT <= 0) { chacO = i; chacT = 3; return; }
+    const o = BALO.tui.o, moi = Object.keys(s.nl).filter(t => !o.some(v => v && v.ten === t)).length;
+    if (moi > o.slice(0, BALO.tui.mo).filter(v => !v).length) return thongBao('Balo đầy, chưa hủy được');
+    for (const [t, n] of Object.entries(s.nl)) BALO.them(t, n);
+    O[ten][i] = null; chacO = -1; thongBao('Đã hủy, trả lại nguyên liệu'); chay();
+  }
+  const bamO = (ten, i) => { const s = O[ten][i]; if (s) Date.now() >= s.xong ? lay(ten, i) : huy(ten, i); };   // chạm ô trạm ở đáy màn
   const gio = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), p = Math.floor(s / 60) % 60; return (h ? h + ':' + String(p).padStart(2, '0') : p) + ':' + String(s % 60).padStart(2, '0'); };
 
   // ---- ngoài map
@@ -83,8 +93,8 @@
     if (n < 1) return thongBao('Thiếu nguyên liệu');
     const j = O[npc].indexOf(null);
     if (j < 0) return thongBao('Cả 3 ' + TEN_TRAM[npc].toLowerCase() + ' đang bận');
-    for (const [t, k] of Object.entries(c[1])) tru(t, k * n);
-    const tong = c[2] * n * 1000; O[npc][j] = { ra: c[0], n, tong, xong: Date.now() + tong }; chay();
+    const nl = {}; for (const [t, k] of Object.entries(c[1])) tru(t, k * n, nl);
+    const tong = c[2] * n * 1000; O[npc][j] = { ra: c[0], n, nl, tong, xong: Date.now() + tong }; chay();
   }
 
   // ---- bố cục (px ảnh khung 1375x837)
@@ -95,13 +105,13 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = ten => { if (!CT[ten]) return; npc = ten; bao = ''; baoT = 0; hp0 = window.GAME.pl.hp; };
+  const mo = ten => { if (!CT[ten]) return; npc = ten; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp; };
   const dong = () => { npc = null; };
   function down(p) {
     if (!npc) return false;
     if (trong(p, DONG, 4)) dong();
     else if (trong(p, THU_R, 4)) { for (const [t, n] of Object.entries(THU_NL[npc])) BALO.them(t, n); thongBao('Đã nhận nguyên liệu thử'); }
-    else if ([0, 1, 2].some(j => trong(p, OT(j), 3) && (lay(npc, j), true))) return true;
+    else if ([0, 1, 2].some(j => trong(p, OT(j), 3) && (bamO(npc, j), true))) return true;
     else for (let i = 0; i < CT[npc].length; i++) for (let k = 0; k < 2; k++) if (trong(p, NUT(i, k), 3)) che(i, k === 1);
     return true;
   }
@@ -111,7 +121,7 @@
     if (!npc) return;
     const pl = window.GAME.pl;
     if (pl.hp < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
-    hp0 = pl.hp; baoT -= dt; chay();
+    hp0 = pl.hp; baoT -= dt; chacT -= dt; chay();
     const im = anh.khung, fw = im ? im.width : 1375, fh = im ? im.height : 837;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();
@@ -148,7 +158,8 @@
       if (!v) return chu(ten + ': trống', r.x + r.w / 2, y, 26, '#c3b190', 270);
       hinh(v.ra, r.x + 40, y, 60);
       chu(v.ra + ' x' + v.n, r.x + 78, y - 17, 25, '#ffe9a8', 205, 'left');
-      chu(con ? gio(con) : 'Xong! Chạm để lấy', r.x + 78, y + 18, 25, con ? '#ffb347' : '#9fe07a', 205, 'left');
+      const chac = con && chacO === j && chacT > 0;
+      chu(chac ? 'Chạm nữa để hủy' : con ? gio(con) + '  ·  chạm: hủy' : 'Xong! Chạm để lấy', r.x + 78, y + 18, 25, chac ? '#ff8a6a' : con ? '#ffb347' : '#9fe07a', 205, 'left');
     });
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
