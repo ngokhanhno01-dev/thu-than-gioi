@@ -246,4 +246,20 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 
 
 ## Công cụ (Rìu đốn củi, Cuốc, Liềm)
-**Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công thức: đang thiết kế.
+**Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công cụ có THANH ĐỘ BỀN (chi tiết chưa chốt).
+
+### Rìu đốn củi
+**Người dùng chốt 16/12/2026.**
+
+| Bậc | Nguyên liệu | Vỏ Sò |
+|---|---|---|
+| 1 Gỗ | 4 Gỗ, 1 Đá, 1 Dây thừng | 25 |
+| 2 Đá | 4 Đá, 2 Gỗ, 1 Dây thừng | 100 |
+| 3 Xương | 4 Xương, 2 Gỗ, 2 Dây thừng | 225 |
+| 4 Đồng | 5 Thỏi đồng, 3 Than | 400 |
+| 5 Bạc | 6 Thỏi bạc, 4 Than | 625 |
+| 6 Vàng | 7 Thỏi vàng, 5 Than | 900 |
+| 7 Kim cương | 8 Kim cương mài, 5 Than | 1225 |
+| 8 Lục bảo | 8 Lục bảo mài, 6 Than | 1600 |
+| 9 Hắc diệm | 8 Hắc diệm mài, 5 Than, 3 Tim lửa | 2025 |
+| 10 Dung nham | 8 Khối dung nham, 6 Than, 4 Tim lửa | 2500 |
