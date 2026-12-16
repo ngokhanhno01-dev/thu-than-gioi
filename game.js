@@ -2776,7 +2776,7 @@
         if (!(b.hp > 0) || b.st === 'chet' || b.st === 'an') continue;
         const L = THU.LOAI[b.id], boss = !!(L && L.boss), q = f(b.x, b.y); if (!q) continue;
         const ta = b.ta && b.L; if (ta && performance.now() % 700 > 500) continue;   // tinh anh: chấm sáng nhấp nháy
-        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : ta ? 1.6 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : ta ? ta.mauTa : '#e24b3b'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(q[0], q[1], sz * (boss ? 1.7 : ta ? 1.6 : 1), 0, Math.PI * 2); ctx.fillStyle = boss ? '#c04bd8' : ta ? (b.ta.tl ? '#8e0b0b' : ta.mauTa) : '#e24b3b'; ctx.fill(); ctx.stroke();   // thủ lĩnh: đỏ đậm, cũng nhấp nháy như tinh anh
       }
     }
   }

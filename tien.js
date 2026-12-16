@@ -5,7 +5,9 @@
   const LOAI = { voso: { ten: 'Vỏ Sò', anh: 'assets/ui/tien-vo-so.png' }, amber: { ten: 'Amber', anh: 'assets/ui/tien-amber.png' } };
   // SỐ LƯỢNG (15/12/2026, chia theo cấp + vùng; chỉnh ở đây). Vỏ Sò theo CẤP thú: thường ~ 2 + 0,2 x cấp (lệch ±30%), tinh anh x8, boss x25.
   // Amber hiếm: thú thường không rớt; tinh anh CÓ TỈ LỆ rớt theo vùng (số viên theo loài, xem THU_TU); boss chắc chắn rớt.
-  const HE_SO = { thuong: 1, tinhanh: 8, boss: 25 };
+  const HE_SO = { thuong: 1, tinhanh: 8, thulinh: 14, boss: 25 };   // thủ lĩnh x14 (ĐỀ XUẤT 16/12/2026, giữa tinh anh x8 và boss x25)
+  // THỦ LĨNH (ĐỀ XUẤT 16/12/2026): tỉ lệ rớt Amber GẤP ĐÔI tinh anh cùng vùng; số viên luôn bằng mức TỐI ĐA của loài (tinh anh: từ mức đó trừ 1 tới mức đó) nên không vượt boss cùng vùng
+  const AMBER_TL = { 'dong-co': 0.20, 'rung-ram': 0.30, 'dam-lay': 0.40, 'sa-mac': 0.50, 'nui-tuyet': 0.60, 'nui-lua': 0.70 };
   const AMBER_TA = { 'dong-co': 0.10, 'rung-ram': 0.15, 'dam-lay': 0.20, 'sa-mac': 0.25, 'nui-tuyet': 0.30, 'nui-lua': 0.35 };
   // SỐ VIÊN AMBER (người dùng chốt 15/12): xếp các loài theo thứ tự cấp (Slime Đồng Cỏ ... Đại Bàng Núi Lửa); loài thứ k (đếm từ 0) rớt tối đa k+1, tối thiểu max(1, k) -> slime 1, cừu 1-2, nai 2-3, heo 3-4...
   // Boss rớt đúng số CAO NHẤT của tinh anh vùng mình (loài cuối vùng). Tỉ lệ rớt của tinh anh vẫn là AMBER_TA.
@@ -15,9 +17,10 @@
   const amberToiDa = id => THU_TU.indexOf(id) + 1;
   const amberCuoiVung = vung => { let m = 1; THU_TU.forEach((id, i) => { const L = window.THU && THU.LOAI[id]; if (L && L.vung === vung) m = i + 1; }); return m; };
   function thuong(b) {                                      // { voso, amber? } của 1 con vừa chết
-    const L = b.L, boss = !!L.boss, ta = !boss && !!b.ta;
-    const ra = { voso: Math.max(1, Math.round((2 + 0.2 * b.lv) * (0.7 + Math.random() * 0.6) * HE_SO[boss ? 'boss' : ta ? 'tinhanh' : 'thuong'])) };
+    const L = b.L, boss = !!L.boss, ta = !boss && !!b.ta, tl = ta && !!b.ta.tl;
+    const ra = { voso: Math.max(1, Math.round((2 + 0.2 * b.lv) * (0.7 + Math.random() * 0.6) * HE_SO[boss ? 'boss' : tl ? 'thulinh' : ta ? 'tinhanh' : 'thuong'])) };
     if (boss) ra.amber = amberCuoiVung(L.vung);
+    else if (tl) { if (Math.random() < (AMBER_TL[L.vung] || 0)) ra.amber = Math.max(1, amberToiDa(b.id)); }
     else if (ta && Math.random() < (AMBER_TA[L.vung] || 0)) { const mx = Math.max(1, amberToiDa(b.id)), mn = Math.max(1, mx - 1); ra.amber = mn + Math.floor(Math.random() * (mx - mn + 1)); }
     return ra;
   }
