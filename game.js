@@ -2674,6 +2674,36 @@
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.75, sz * 0.7); ctx.lineTo(-sz * 0.35, 0); ctx.lineTo(-sz * 0.75, -sz * 0.7); ctx.closePath();
     ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, sz * 0.22); ctx.strokeStyle = '#2a1a0a'; ctx.stroke(); ctx.restore();
   }
+  const NPC_NHOM = {                                    // nhóm NPC trên bản đồ: màu huy hiệu + biểu tượng
+    'Trưởng làng': ['nv', '#e3b73c'], 'Ly Ly': ['nv', '#5db4e6'],
+    'Thương nhân': ['mua', '#e8873a'], 'Kho': ['kho', '#a07c52'],
+    'Người nuôi thú cưng': ['thu', '#e07aa0'], 'Chủ trại thú cưỡi': ['thu', '#e07aa0']
+  };                                                    // còn lại (thợ rèn, khai thác, may, đầu bếp, dược sư, săn, thu thập, ngư phủ) = nhóm nghề, xanh lá
+  function veIconNpcBanDo(x, y, r, n) {
+    const nh = NPC_NHOM[n.name] || ['nghe', '#4fae5a'], dai = nh[0];
+    ctx.save(); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = nh[1]; ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * 0.22); ctx.strokeStyle = '#fff8e0'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(26,15,6,0.9)'; ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth + Math.max(1.2, r * 0.22) / 2, 0, Math.PI * 2); ctx.stroke();   // viền tối ngoài cho nổi trên nền sáng
+    if (r >= 4.6) {                                                                                 // đủ lớn mới vẽ biểu tượng
+      ctx.fillStyle = '#2a1a0a'; ctx.strokeStyle = '#2a1a0a';
+      if (dai === 'nv') {                                                                           // dấu "!"
+        ctx.fillRect(x - r * 0.13, y - r * 0.55, r * 0.26, r * 0.62);
+        ctx.beginPath(); ctx.arc(x, y + r * 0.45, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      } else if (dai === 'mua') {                                                                   // đồng xu
+        ctx.lineWidth = Math.max(1, r * 0.2); ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, Math.PI * 2); ctx.stroke();
+      } else if (dai === 'kho') {                                                                   // hòm
+        ctx.fillRect(x - r * 0.5, y - r * 0.32, r, r * 0.64);
+        ctx.fillStyle = nh[1]; ctx.fillRect(x - r * 0.5, y - r * 0.06, r, r * 0.12);
+      } else if (dai === 'thu') {                                                                   // dấu chân thú
+        ctx.beginPath(); ctx.arc(x, y + r * 0.22, r * 0.3, 0, Math.PI * 2); ctx.fill();
+        for (const [dx, dy] of [[-0.42, -0.1], [-0.15, -0.4], [0.15, -0.4], [0.42, -0.1]]) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, r * 0.14, 0, Math.PI * 2); ctx.fill(); }
+      } else {                                                                                      // nghề: viên kim cương nhỏ
+        ctx.beginPath(); ctx.moveTo(x, y - r * 0.5); ctx.lineTo(x + r * 0.4, y); ctx.lineTo(x, y + r * 0.5); ctx.lineTo(x - r * 0.4, y); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function veDauBanDo(f, sz) {                          // f(wx, wy) -> [x, y] trên màn hình. Thú, boss, tế đàn, cổng
     ctx.lineWidth = Math.max(1, sz * 0.3); ctx.strokeStyle = '#1a0f06'; ctx.lineJoin = 'round';
     for (const g of GATES) {
@@ -2685,6 +2715,11 @@
     for (const arr of [TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5]) for (const a of arr) {
       const q = f(a.x, a.y); if (!q) continue; const d = sz * 1.5;
       ctx.beginPath(); ctx.moveTo(q[0], q[1] - d); ctx.lineTo(q[0] + d, q[1]); ctx.lineTo(q[0], q[1] + d); ctx.lineTo(q[0] - d, q[1]); ctx.closePath(); ctx.fillStyle = '#f2c14e'; ctx.fill(); ctx.stroke();
+    }
+    // NPC quảng trường (16/12/2026): huy hiệu tròn có viền trắng, màu + biểu tượng theo nhóm để người chơi biết chỗ NPC
+    for (const n of NPCS) {
+      const q = f(mid + n.tx * TILE, mid + n.ty * TILE); if (!q) continue;
+      veIconNpcBanDo(q[0], q[1], Math.max(3, sz * 1.8), n);
     }
     if (window.THU) {
       const ds = new Set(THU.beasts || []);
