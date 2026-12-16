@@ -104,7 +104,7 @@
 
   // ---- bố cục (px ảnh khung 1375x837)
   const DONG = { x: 1255, y: 40, w: 110, h: 110 }, THU_R = { x: 90, y: 715, w: 270, h: 70 };
-  const BTN = { x: 560, y: 600, w: 255, h: 85 };               // nút Lấy đồ / Hủy khi trạm đang bận
+  const BTN = { x: 340, y: 600, w: 255, h: 85 };               // nút Lấy đồ / Hủy khi trạm đang bận
   const BUOC = () => Math.min(134, 540 / CT[npc].length);     // 5 công thức thì hàng thấp lại
   const HANG = i => ({ x: 90, y: 155 + i * BUOC(), w: 1195, h: BUOC() - 8 });
   const NUT = (i, k) => ({ x: 900 + k * 190, y: 155 + i * BUOC() + (BUOC() - 80) / 2, w: 175, h: 72 });
@@ -146,13 +146,19 @@
     const v = O[npc][vt];
     if (v) {                                                  // trạm này đang làm / đã xong
       const con = Math.max(0, v.xong - Date.now()), xong = con <= 0;
-      hinh(v.ra, 687, 285, 200);
-      chu(v.ra + (v.n > 1 ? ' x' + v.n : ''), 687, 440, 40, '#ffe9a8', 600);
-      chu(xong ? 'Xong rồi!' : gio(con), 687, 495, 44, xong ? '#9fe07a' : '#ffb347', 500);
-      hop({ x: 437, y: 535, w: 500, h: 20 }, '#140a06'); hop({ x: 440, y: 538, w: Math.max(2, 494 * (xong ? 1 : 1 - con / v.tong)), h: 14 }, xong ? '#9fe07a' : '#d99a3d');
+      hinh(v.ra, 467, 285, 200);
+      chu(v.ra + (v.n > 1 ? ' x' + v.n : ''), 467, 440, 40, '#ffe9a8', 700);
+      chu(xong ? 'Xong rồi!' : gio(con), 467, 495, 44, xong ? '#9fe07a' : '#ffb347', 500);
+      hop({ x: 217, y: 535, w: 500, h: 20 }, '#140a06'); hop({ x: 220, y: 538, w: Math.max(2, 494 * (xong ? 1 : 1 - con / v.tong)), h: 14 }, xong ? '#9fe07a' : '#d99a3d');
       const chac = !xong && chacO === vt && chacT > 0;
       nut(BTN, xong ? 'Lấy đồ' : chac ? 'Chắc chứ?' : 'Hủy', true);
-      if (!xong) chu('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 687, 710, 24, '#c3b190', 700);
+      if (!xong) chu('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 467, 710, 22, '#c3b190', 740);
+      chu('Đã bỏ vào', 1103, 170, 30, '#ffe9a8', 370);       // nửa phải: nguyên liệu của mẻ này
+      Object.entries(v.nl).forEach(([t, n], k) => {
+        const r = { x: 915, y: 200 + k * 111, w: 376, h: 103 };
+        hop(r, 'rgba(243,234,210,0.09)'); hinh(t, r.x + 55, r.y + 52, 90);
+        chu(t, r.x + 110, r.y + 36, 26, '#f3ead2', 255, 'left'); chu('x' + n, r.x + 110, r.y + 72, 28, '#ffe9a8', 255, 'left');
+      });
     } else CT[npc].forEach((c, i) => {
       const r = HANG(i), y = r.y + r.h / 2, max = toiDa(c);
       hop(r, 'rgba(243,234,210,0.09)');
