@@ -2674,37 +2674,81 @@
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.75, sz * 0.7); ctx.lineTo(-sz * 0.35, 0); ctx.lineTo(-sz * 0.75, -sz * 0.7); ctx.closePath();
     ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, sz * 0.22); ctx.strokeStyle = '#2a1a0a'; ctx.stroke(); ctx.restore();
   }
-  const NPC_NHOM = {                                    // nhóm NPC trên bản đồ: màu huy hiệu + biểu tượng
-    'Trưởng làng': ['nv', '#e3b73c'], 'Ly Ly': ['nv', '#5db4e6'],
-    'Thương nhân': ['mua', '#e8873a'], 'Kho': ['kho', '#a07c52'],
-    'Người nuôi thú cưng': ['thu', '#e07aa0'], 'Chủ trại thú cưỡi': ['thu', '#e07aa0']
-  };                                                    // còn lại (thợ rèn, khai thác, may, đầu bếp, dược sư, săn, thu thập, ngư phủ) = nhóm nghề, xanh lá
-  function veIconNpcBanDo(x, y, r, n) {
-    const nh = NPC_NHOM[n.name] || ['nghe', '#4fae5a'], dai = nh[0];
-    ctx.save(); ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = nh[1]; ctx.fill();
-    ctx.lineWidth = Math.max(1.2, r * 0.22); ctx.strokeStyle = '#fff8e0'; ctx.stroke();
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(26,15,6,0.9)'; ctx.beginPath(); ctx.arc(x, y, r + ctx.lineWidth + Math.max(1.2, r * 0.22) / 2, 0, Math.PI * 2); ctx.stroke();   // viền tối ngoài cho nổi trên nền sáng
-    if (r >= 4.6) {                                                                                 // đủ lớn mới vẽ biểu tượng
-      ctx.fillStyle = '#2a1a0a'; ctx.strokeStyle = '#2a1a0a';
-      if (dai === 'nv') {                                                                           // dấu "!"
-        ctx.fillRect(x - r * 0.13, y - r * 0.55, r * 0.26, r * 0.62);
-        ctx.beginPath(); ctx.arc(x, y + r * 0.45, r * 0.16, 0, Math.PI * 2); ctx.fill();
-      } else if (dai === 'mua') {                                                                   // đồng xu
-        ctx.lineWidth = Math.max(1, r * 0.2); ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, Math.PI * 2); ctx.stroke();
-      } else if (dai === 'kho') {                                                                   // hòm
-        ctx.fillRect(x - r * 0.5, y - r * 0.32, r, r * 0.64);
-        ctx.fillStyle = nh[1]; ctx.fillRect(x - r * 0.5, y - r * 0.06, r, r * 0.12);
-      } else if (dai === 'thu') {                                                                   // dấu chân thú
-        ctx.beginPath(); ctx.arc(x, y + r * 0.22, r * 0.3, 0, Math.PI * 2); ctx.fill();
-        for (const [dx, dy] of [[-0.42, -0.1], [-0.15, -0.4], [0.15, -0.4], [0.42, -0.1]]) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, r * 0.14, 0, Math.PI * 2); ctx.fill(); }
-      } else {                                                                                      // nghề: viên kim cương nhỏ
-        ctx.beginPath(); ctx.moveTo(x, y - r * 0.5); ctx.lineTo(x + r * 0.4, y); ctx.lineTo(x, y + r * 0.5); ctx.lineTo(x - r * 0.4, y); ctx.closePath(); ctx.fill();
-      }
+  const NPC_NHOM = {                                    // màu huy hiệu theo nhóm; biểu tượng riêng từng NPC ở NPC_GLYPH
+    'Trưởng làng': '#e3b73c', 'Ly Ly': '#5db4e6', 'Thương nhân': '#e8873a', 'Kho': '#a07c52',
+    'Người nuôi thú cưng': '#e07aa0', 'Chủ trại thú cưỡi': '#e07aa0'
+  };                                                    // còn lại (nhóm nghề) = xanh lá
+  const NPC_GLYPH = {                                   // (ctx, x, y, r): vẽ bằng màu nâu đen đã đặt sẵn (fillStyle / strokeStyle), r = bán kính huy hiệu
+    'Trưởng làng': (c, x, y, r) => { c.fillRect(x - r * 0.14, y - r * 0.6, r * 0.28, r * 0.72); c.beginPath(); c.arc(x, y + r * 0.5, r * 0.18, 0, 7); c.fill(); },   // "!"
+    'Ly Ly': (c, x, y, r) => { c.fillRect(x - r * 0.14, y - r * 0.6, r * 0.28, r * 0.72); c.beginPath(); c.arc(x, y + r * 0.5, r * 0.18, 0, 7); c.fill(); },
+    'Thợ rèn': (c, x, y, r) => {                                                                 // đe + búa
+      c.beginPath(); c.moveTo(x - r * 0.62, y - r * 0.05); c.lineTo(x + r * 0.5, y - r * 0.05); c.lineTo(x + r * 0.22, y + r * 0.2); c.lineTo(x + r * 0.3, y + r * 0.2); c.lineTo(x + r * 0.4, y + r * 0.5); c.lineTo(x - r * 0.4, y + r * 0.5); c.lineTo(x - r * 0.3, y + r * 0.2); c.lineTo(x - r * 0.1, y + r * 0.2); c.closePath(); c.fill();
+      c.lineWidth = Math.max(1, r * 0.17); c.lineCap = 'round'; c.beginPath(); c.moveTo(x - r * 0.35, y - r * 0.12); c.lineTo(x + r * 0.35, y - r * 0.68); c.stroke();
+      c.save(); c.translate(x + r * 0.38, y - r * 0.66); c.rotate(-0.67); c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.restore();
+    },
+    'Thợ khai thác': (c, x, y, r) => {                                                           // cuốc chim
+      c.lineWidth = Math.max(1, r * 0.17); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - r * 0.35, y + r * 0.6); c.lineTo(x + r * 0.2, y - r * 0.45); c.stroke();
+      c.beginPath(); c.arc(x, y + r * 0.3, r * 0.75, -Math.PI * 0.88, -Math.PI * 0.12); c.stroke();
+    },
+    'Thợ may': (c, x, y, r) => {                                                                 // kim + chỉ
+      c.lineWidth = Math.max(1, r * 0.15); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - r * 0.55, y + r * 0.55); c.lineTo(x + r * 0.4, y - r * 0.45); c.stroke();
+      c.beginPath(); c.arc(x + r * 0.45, y - r * 0.5, r * 0.15, 0, 7); c.stroke();
+      c.beginPath(); c.moveTo(x - r * 0.55, y + r * 0.55); c.bezierCurveTo(x - r * 0.1, y + r * 0.7, x + r * 0.3, y + r * 0.1, x + r * 0.62, y + r * 0.35); c.stroke();
+    },
+    'Đầu bếp': (c, x, y, r) => {                                                                 // nồi
+      c.beginPath(); c.moveTo(x - r * 0.5, y - r * 0.15); c.lineTo(x + r * 0.5, y - r * 0.15); c.quadraticCurveTo(x + r * 0.5, y + r * 0.6, x, y + r * 0.6); c.quadraticCurveTo(x - r * 0.5, y + r * 0.6, x - r * 0.5, y - r * 0.15); c.fill();
+      c.fillRect(x - r * 0.62, y - r * 0.28, r * 1.24, r * 0.16);
+      c.lineWidth = Math.max(1, r * 0.14); c.beginPath(); c.arc(x, y - r * 0.28, r * 0.42, Math.PI, 0); c.stroke();
+    },
+    'Dược sư': (c, x, y, r) => {                                                                 // bình thuốc
+      c.beginPath(); c.moveTo(x - r * 0.14, y - r * 0.6); c.lineTo(x + r * 0.14, y - r * 0.6); c.lineTo(x + r * 0.14, y - r * 0.15); c.lineTo(x + r * 0.5, y + r * 0.5); c.lineTo(x - r * 0.5, y + r * 0.5); c.lineTo(x - r * 0.14, y - r * 0.15); c.closePath(); c.fill();
+      c.fillRect(x - r * 0.22, y - r * 0.7, r * 0.44, r * 0.14);
+    },
+    'Thợ săn': (c, x, y, r) => {                                                                 // cung + tên
+      c.lineWidth = Math.max(1, r * 0.17); c.lineCap = 'round';
+      c.beginPath(); c.arc(x - r * 0.3, y, r * 0.7, -Math.PI * 0.42, Math.PI * 0.42); c.stroke();
+      c.lineWidth = Math.max(1, r * 0.1); c.beginPath(); c.moveTo(x - r * 0.3 + Math.cos(-Math.PI * 0.42) * r * 0.7, y - Math.sin(Math.PI * 0.42) * r * 0.7); c.lineTo(x - r * 0.3 + Math.cos(Math.PI * 0.42) * r * 0.7, y + Math.sin(Math.PI * 0.42) * r * 0.7); c.stroke();
+      c.lineWidth = Math.max(1, r * 0.14); c.beginPath(); c.moveTo(x - r * 0.45, y); c.lineTo(x + r * 0.6, y); c.stroke();
+      c.beginPath(); c.moveTo(x + r * 0.7, y); c.lineTo(x + r * 0.4, y - r * 0.2); c.lineTo(x + r * 0.4, y + r * 0.2); c.closePath(); c.fill();
+    },
+    'Thu thập': (c, x, y, r) => {                                                                 // giỏ
+      c.beginPath(); c.moveTo(x - r * 0.6, y - r * 0.1); c.lineTo(x + r * 0.6, y - r * 0.1); c.lineTo(x + r * 0.42, y + r * 0.55); c.lineTo(x - r * 0.42, y + r * 0.55); c.closePath(); c.fill();
+      c.lineWidth = Math.max(1, r * 0.15); c.beginPath(); c.arc(x, y - r * 0.1, r * 0.45, Math.PI, 0); c.stroke();
+    },
+    'Ngư phủ': (c, x, y, r) => {                                                                  // con cá
+      c.beginPath(); c.ellipse(x - r * 0.1, y, r * 0.5, r * 0.32, 0, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(x + r * 0.3, y); c.lineTo(x + r * 0.68, y - r * 0.3); c.lineTo(x + r * 0.68, y + r * 0.3); c.closePath(); c.fill();
+    },
+    'Chủ trại thú cưỡi': (c, x, y, r) => {                                                        // móng ngựa
+      c.lineWidth = Math.max(1.2, r * 0.26); c.lineCap = 'butt';
+      c.beginPath(); c.arc(x, y + r * 0.05, r * 0.45, Math.PI * 0.85, Math.PI * 0.15 + Math.PI * 2, false); c.stroke();
+      c.beginPath(); c.arc(x, y + r * 0.05, r * 0.45, -Math.PI * 1.15, Math.PI * 0.15, true); c.stroke();
+    },
+    'Người nuôi thú cưng': (c, x, y, r) => {                                                      // quả trứng
+      c.beginPath(); c.moveTo(x, y - r * 0.65); c.bezierCurveTo(x + r * 0.62, y - r * 0.5, x + r * 0.55, y + r * 0.6, x, y + r * 0.6); c.bezierCurveTo(x - r * 0.55, y + r * 0.6, x - r * 0.62, y - r * 0.5, x, y - r * 0.65); c.fill();
+    },
+    'Thương nhân': (c, x, y, r) => {                                                              // túi tiền
+      c.beginPath(); c.arc(x, y + r * 0.2, r * 0.45, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(x - r * 0.2, y - r * 0.12); c.lineTo(x - r * 0.3, y - r * 0.55); c.lineTo(x + r * 0.3, y - r * 0.55); c.lineTo(x + r * 0.2, y - r * 0.12); c.closePath(); c.fill();
+    },
+    'Kho': (c, x, y, r) => {                                                                      // hòm
+      c.fillRect(x - r * 0.55, y - r * 0.35, r * 1.1, r * 0.8);
+      c.fillStyle = '#e8c89a'; c.fillRect(x - r * 0.55, y - r * 0.05, r * 1.1, r * 0.12); c.fillRect(x - r * 0.1, y - r * 0.12, r * 0.2, r * 0.26);
     }
+  };
+  function veIconNpcBanDo(x, y, r, n) {
+    ctx.save(); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = NPC_NHOM[n.name] || '#4fae5a'; ctx.fill();
+    const vd = Math.max(1.2, r * 0.2);
+    ctx.lineWidth = vd; ctx.strokeStyle = '#fff8e0'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(26,15,6,0.9)'; ctx.beginPath(); ctx.arc(x, y, r + vd, 0, Math.PI * 2); ctx.stroke();   // viền tối ngoài cho nổi trên nền sáng
+    const gl = NPC_GLYPH[n.name];
+    if (gl && r >= 4) { ctx.fillStyle = '#2a1a0a'; ctx.strokeStyle = '#2a1a0a'; gl(ctx, x, y, r); }
     ctx.restore();
   }
-  function veDauBanDo(f, sz) {                          // f(wx, wy) -> [x, y] trên màn hình. Thú, boss, tế đàn, cổng
+  function veDauBanDo(f, sz, ppt) {                          // f(wx, wy) -> [x, y] trên màn hình. Thú, boss, tế đàn, cổng
     ctx.lineWidth = Math.max(1, sz * 0.3); ctx.strokeStyle = '#1a0f06'; ctx.lineJoin = 'round';
     for (const g of GATES) {
       const q = f(g.px != null ? g.px : mid + g.gx * TILE, g.py != null ? g.py : mid + g.gy * TILE); if (!q) continue;
@@ -2719,7 +2763,7 @@
     // NPC quảng trường (16/12/2026): huy hiệu tròn có viền trắng, màu + biểu tượng theo nhóm để người chơi biết chỗ NPC
     for (const n of NPCS) {
       const q = f(mid + n.tx * TILE, mid + n.ty * TILE); if (!q) continue;
-      veIconNpcBanDo(q[0], q[1], Math.max(3, sz * 1.8), n);
+      veIconNpcBanDo(q[0], q[1], Math.max(2.6, Math.min(9, (ppt || 0.5) * 4.7)), n);   // cỡ theo thu phóng: các trạm cách nhau ~10 ô nên huy hiệu không chồng nhau
     }
     if (window.THU) {
       const ds = new Set(THU.beasts || []);
@@ -2754,7 +2798,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(miniCv, tx - R, ty - R, 2 * R, 2 * R, cx - r, cy - r, 2 * r, 2 * r);
     ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-    veDauBanDo((wx, wy) => { const dx = (wx / TILE - tx) / R * r, dy = (wy / TILE - ty) / R * r; return dx * dx + dy * dy > r * r ? null : [cx + dx, cy + dy]; }, Math.max(1.6, r * 0.045));
+    veDauBanDo((wx, wy) => { const dx = (wx / TILE - tx) / R * r, dy = (wy / TILE - ty) / R * r; return dx * dx + dy * dy > r * r ? null : [cx + dx, cy + dy]; }, Math.max(1.6, r * 0.045), r / R);
     veMuiTen(cx, cy, Math.max(5, r * 0.14));
     ctx.restore();
     ctx.drawImage(fr, 0, 0, g.w, UI_BD.h * k);
@@ -2797,7 +2841,7 @@
       ctx.beginPath(); ctx.arc(tm, ym, RZ(q) * sc, 0, Math.PI * 2); ctx.stroke();
       const rm = (q === 0 ? 54 + RZ(0) : RZ(q - 1) + RZ(q)) / 2 * sc; ctx.fillStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(ten[q], tm, ym - rm); ctx.fillText(ten[q], tm, ym - rm); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     }
-    veDauBanDo((wx, wy) => [x0 + wx / TILE * sc, y0 + wy / TILE * sc], Math.max(2, sz * 0.006));
+    veDauBanDo((wx, wy) => [x0 + wx / TILE * sc, y0 + wy / TILE * sc], Math.max(2, sz * 0.006), sc);
     veMuiTen(x0 + pl.x / TILE * sc, y0 + pl.y / TILE * sc, Math.max(6, sz * 0.016));
     ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Chạm để đóng', 12, 10);
     ctx.restore();
