@@ -40,5 +40,11 @@ Bảng "thú nào rơi gì" đã có ở `CHE-TAO.md` mục 4, giữ nguyên. Ha
 ## Thứ tự làm
 1. ~~Cắt 14 icon + khai `balo.js`.~~ XONG 16/12/2026 (`tools/cat_icon_vat_pham.py` thêm biến COT=3 cho tấm 3 cột).
 2. ~~`rot.js`: rơi nguyên liệu theo bảng mục 4 + lõi boss, hệ số tinh anh / Huyết Thực.~~ XONG 16/12/2026 (commit a56c75f), CHƯA test trong game thật. Mỗi loại trong bảng rơi CHẮC CHẮN 1-3 cái (`NL_SL`, TẠM), tinh anh x2 (`HE_TINH_ANH`), boss chỉ rơi 1 Lõi của vùng. Nguyên liệu nằm đất không cột sáng, tự bay vào Balo sau 1 giây nếu chủ đứng trong 3 ô; lõi có cột sáng. Đầy chỗ trên đất (40) thì bỏ nguyên liệu cũ nhất trước. GIẢ ĐỊNH cần người dùng xác nhận: 'thú có lông' ở Núi Tuyết = Sói Tuyết, Voi Ma Mút, Tuần Lộc, Cáo Tuyết; 'thú lớn' ở Núi Lửa = Chiến Mã, Khủng Long Ba Sừng, Tê Giác, Chó Săn Địa Ngục. Huyết Thực x2 chưa gắn (đợi bước 8-9 của THIET_KE_NGAY_DEM).
-3. Thủ lĩnh: cờ spawn + chỉ số + kỹ năng + hồi sinh + phần thưởng. Làm sau khi chốt phần thú cưng / Amber.
+3. ~~Thủ lĩnh: cờ spawn + chỉ số + kỹ năng + hồi sinh + phần thưởng.~~ LÀM 16/12/2026, CHƯA test trong game thật (người dùng bảo làm dù phần thú cưng / Amber chưa chốt). Chi tiết (số đề xuất, chỉnh ở hằng `TL_*` trong `thu.js`, `HE_THU_LINH` / `TL.thulinh` trong `rot.js`):
+   - Là `b.ta = { h, tl: true }`: tái dùng toàn bộ hành vi tinh anh (hú gọi, đẩy lùi, hồi máu đàn nếu hỗ trợ, hào quang, không vào quảng trường). Tên 'Thủ Lĩnh · <loài>' màu hồng; to 1,5x.
+   - Chỉ số: HP x8, công x2, thủ x1,6, tốc x1,15. Kỹ năng: bản tinh anh + CD giảm thêm 20%. CHƯA có chiêu riêng, CHƯA có nhịp nhiều hơn.
+   - Xuất hiện: mỗi vùng chọn cố định vài đàn (Đồng Cỏ 1, các vùng còn lại 2; `TL_SO_DAN`), thủ lĩnh đứng tâm đàn, có cả ngày lẫn đêm, KHÔNG ngủ, KHÔNG tan lúc bình minh. Đàn có thủ lĩnh thì không sinh thêm tinh anh ban đêm.
+   - Chết: hồi sinh sau 12 phút giờ thật (`TL_HOI_MS`), lưu localStorage `thu_thu_linh` nên tải lại trang không sống lại.
+   - Thưởng: KN x11 (`game.js`), trang bị 15%, nguyên liệu x3, KHÔNG rơi trứng (chờ chốt thú cưng). Vỏ Sò / Amber (`tien.js`) đang tính như tinh anh (x8), chưa chốt.
+   - Chưa làm: chấm trên mini-map / tự toả sáng như tinh anh, thú cưng, Huyết Thực.
 Mỗi bước: đẩy trước, test sau, cập nhật file này, người dùng duyệt mới sang bước kế.

@@ -154,6 +154,23 @@
     const L = LOAI[id];
     return LOAI_TA[id] || (LOAI_TA[id] = Object.assign({}, L, { cao: L.cao * TA_HE.to, ten: 'Tinh Anh · ' + L.ten, tinh: 'du', ta: true, mauTa: TA_VUNG[L.vung], mauTen: '#ffd54a', kn: knTA(L) }));
   }
+  // ---- THỦ LĨNH (16/12/2026, THIET-KE-ITEM-ROI.md bước 3): bậc trên tinh anh, dưới boss. HIẾM, vài con mỗi vùng, có cả NGÀY lẫn ĐÊM, không ngủ, chết thì hồi sinh lâu. Số ĐỀ XUẤT, chỉnh 1 chỗ khi test. ----
+  // Dùng lại toàn bộ hành vi tinh anh (b.ta = { h, tl: true }): hú gọi cả đàn, đẩy lùi, hồi máu đàn (hỗ trợ), hào quang, không vào quảng trường. Khác: chỉ số, CD, tên, KHÔNG tan lúc bình minh, hồi sinh theo giờ thật.
+  const TL_HE = { mau: 8, cong: 2, thu: 1.6, toc: 1.15, to: 1.5 };
+  const TL_CD_THEM = 0.2;          // CD kỹ năng giảm thêm 20% (tổng với tinh anh ~40%): chiêu ra dồn hơn, đau hơn. CHƯA có chiêu riêng (còn chờ thiết kế)
+  const TL_SO_DAN = { 'dong-co': 1, 'rung-ram': 2, 'dam-lay': 2, 'sa-mac': 2, 'nui-tuyet': 2, 'nui-lua': 2 };   // số đàn có thủ lĩnh mỗi vùng (chọn cố định theo id đàn)
+  const TL_HOI_MS = 12 * 60 * 1000;   // chết thì 12 phút (giờ thật) sau mới hồi sinh; lưu localStorage nên tải lại trang không sống lại
+  const TL_MAU_TEN = '#ff5fd2';
+  function knTL(L) {
+    const k = knTA(L); if (!k) return k;
+    const cd = k.cdThat || k.cd; if (cd) { k.cdThat = Math.round(cd * (1 - TL_CD_THEM) * 10) / 10; k.cd = k.cdThat; }
+    return k;
+  }
+  const LOAI_TL = {};
+  function loaiTL(id) {            // bản thủ lĩnh của loài: cùng ảnh, to 1,5x, tên hồng
+    const L = LOAI[id];
+    return LOAI_TL[id] || (LOAI_TL[id] = Object.assign({}, L, { cao: L.cao * TL_HE.to, ten: 'Thủ Lĩnh · ' + L.ten, tinh: 'du', ta: true, tl: true, mauTa: TA_VUNG[L.vung], mauTen: TL_MAU_TEN, kn: knTL(L) }));
+  }
   function ganChiSo(b) {           // tung cấp + tính máu / công / thủ; gọi lúc spawn và mỗi lần hồi sinh
     const L = b.L, cap = CS_CAP_LOAI[b.id] || CS_CAP[L.vung], he = CS_KIEU[CS_RIENG[b.id] || (/xa$/i.test(L.loai) ? 'tamXa' : L.loai === 'hotro' ? 'hoTro' : 'canBang')];
     const k = L.boss ? CS_BOSS : CS_KIEU.canBang;
@@ -162,7 +179,7 @@
     b.cong = Math.round(100 * Math.pow(1.07, b.lv - 1) * he.cong * k.cong);
     b.thu = Math.round(40 * Math.pow(1.07, b.lv - 1) * he.thu * k.thu);
     b.toc = he.toc || 1;
-    if (b.ta) { b.hp = b.hpMax = b.hpMax * TA_HE.mau; b.cong = Math.round(b.cong * TA_HE.cong); b.thu = Math.round(b.thu * TA_HE.thu); b.toc *= TA_HE.toc; }
+    if (b.ta) { const H = b.ta.tl ? TL_HE : TA_HE; b.hp = b.hpMax = b.hpMax * H.mau; b.cong = Math.round(b.cong * H.cong); b.thu = Math.round(b.thu * H.thu); b.toc *= H.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
     const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
@@ -752,7 +769,7 @@
 
   function spawn(id, x, y, face, dan, ta, cungL) {   // ta (tuỳ chọn): {h: 0..1} = con này là tinh anh   // dan (tuỳ chọn): {cx, cy, r} = vòng nhà chung của đàn (Đồng Cỏ 2b); không có thì thú dùng nhà riêng như B0
     if (!LOAI[id]) { console.warn('thu: không có loài', id); return null; }
-    const L = cungL || (ta ? loaiTA(id) : LOAI[id]), g = G();
+    const L = cungL || (ta ? (ta.tl ? loaiTL(id) : loaiTA(id)) : LOAI[id]), g = G();
     if (x === undefined && g) { x = g.pl.x + g.pl.face * 110; y = g.pl.y; }
     if (face === undefined) face = g && x < g.pl.x ? 1 : -1;       // mặc định quay về phía người chơi
     // st: 'dung' (nghỉ) / 'di' (lang thang tới điểm tx,ty) / 'nhin' (đứng quay về phía người) / 've' (chạy về nhà); fr: khung hàng chạy (số thực); w: hẹn giờ nghỉ; stk: thời gian kẹt
@@ -805,7 +822,7 @@
 
   function chet(b, g) {                // (bỏ trạng thái ẩn bóng)
     b.mo = 1; xoaChay(b);
-    if (b.ta) ghiTaChet(b.dan.id);
+    if (b.ta) { if (b.ta.tl) ghiTlChet(b.dan.id); else ghiTaChet(b.dan.id); }
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
     if (window.TIEN) TIEN.roi(b);                          // vỏ sò / Amber (tien.js)
     if (window.ROT) ROT.roi(b, CS_CAP_LOAI[b.id]);       // rớt trang bị (rot.js)
@@ -831,7 +848,7 @@
   const MAT_NGUOI_O = 25;          // đêm sâu: người cách con thú quá bấy nhiêu ô thì nó bỏ cuộc
   const LEN_THEM = 0.3;            // đánh lén: đòn đầu lên thú đang ngủ +30%
   function gioNgu(b, L, G0) {      // con này có đang trong giờ ngủ không (tính theo đồng hồ chung, đúng cả với thú ngoài màn hình vừa được cập nhật lại)
-    if (!G0 || L.boss) return false;
+    if (!G0 || L.boss || L.tl) return false;     // boss và thủ lĩnh không ngủ
     const qua = (G0.phut - G0.p.a) * 60;
     return G0.doan === 'dem-sau' ? qua >= b.nd : G0.doan === 'dem-muon' && qua < b.nd;
   }
@@ -1981,6 +1998,37 @@
     const o = luoi.get(b.gk); if (o) { const j = o.indexOf(b); if (j >= 0) o.splice(j, 1); }
     b.st = 'an'; if (mt.b === b) { mt.b = null; mt.khoa = 0; }
   }
+  // ---- THỦ LĨNH: quản lý sinh / hồi sinh (xem hằng ở trên) ----
+  const TLS = [], TL_KHOA = 'thu_thu_linh';
+  let tlChet = {}, tlDan = null, tlDanN = -1;   // tlChet: id đàn -> giờ thật (ms) được hồi sinh
+  try { const o = JSON.parse(localStorage.getItem(TL_KHOA)); if (o && typeof o === 'object') tlChet = o; } catch (e) {}
+  function ghiTlChet(id) { tlChet[id] = Date.now() + TL_HOI_MS; try { localStorage.setItem(TL_KHOA, JSON.stringify(tlChet)); } catch (e) {} }
+  function chonDanTl() {           // mỗi vùng chọn cố định vài đàn (xếp theo băm id đàn), loài boss / vùng lạ bị loại
+    const set = new Set();
+    for (const v in TL_SO_DAN) {
+      const ds = DAN.filter(d => LOAI[d.loai] && !LOAI[d.loai].boss && LOAI[d.loai].vung === v).sort((a, b) => hatGiong(0, a.id + '#tl') - hatGiong(0, b.id + '#tl'));
+      for (const d of ds.slice(0, TL_SO_DAN[v])) set.add(d.id);
+    }
+    return set;
+  }
+  const coTl = d => !!tlDan && tlDan.has(d.id);
+  function goTl(i) {
+    const b = TLS[i]; TLS.splice(i, 1);
+    const k = beasts.indexOf(b); if (k >= 0) beasts.splice(k, 1);
+    const o = luoi.get(b.gk); if (o) { const j = o.indexOf(b); if (j >= 0) o.splice(j, 1); }
+    b.st = 'an'; if (mt.b === b) { mt.b = null; mt.khoa = 0; }
+  }
+  function capNhatThuLinh(g) {
+    if (!DAN.length) return;
+    if (!tlDan || tlDanN !== DAN.length) { tlDan = chonDanTl(); tlDanN = DAN.length; }
+    for (let i = TLS.length - 1; i >= 0; i--) if (TLS[i].st === 'an') goTl(i);   // đã chết xong (mờ hết): gỡ khỏi game
+    const now = Date.now();
+    for (const d of DAN) {
+      if (!tlDan.has(d.id) || (tlChet[d.id] || 0) > now || TLS.some(b => b.dan === d)) continue;
+      const p = choBoss(LOAI[d.loai], d.cx, d.cy), b = spawn(d.loai, p.x, p.y, 1, d, { h: hatGiong(1, d.id + '#cap'), tl: true });   // đứng giữa tâm đàn
+      if (!b) continue; b.al = 0; TLS.push(b);
+    }
+  }
   function capNhatTinhAnh(g, G0, dt) {
     if (!G0) return;
     const mo = G0.pha === 'hoang-hon' || G0.pha === 'dem';
@@ -1991,7 +2039,7 @@
         if (d.taKy === G0.ky) continue;
         const L = LOAI[d.loai]; if (!TA_VUNG[L.vung]) continue;
         d.taKy = G0.ky;
-        if (taChet.ds.includes(d.id) || TA.some(b => b.dan === d) || hatGiong(G0.ky, d.id) >= TA_TI_LE) continue;
+        if (taChet.ds.includes(d.id) || TA.some(b => b.dan === d) || coTl(d) || hatGiong(G0.ky, d.id) >= TA_TI_LE) continue;   // đàn có thủ lĩnh thì không thêm tinh anh
         const p = choBoss(L, d.cx, d.cy), b = spawn(d.loai, p.x, p.y, 1, d, { h: hatGiong(G0.ky, d.id + '#cap') });   // đứng giữa tâm đàn
         b.al = 0; b.taDem = G0.ky; TA.push(b);
       }
@@ -2048,6 +2096,7 @@
     capNhatBoss(g);
     const G0 = g.gio ? g.gio() : null;
     capNhatTinhAnh(g, G0, dt);
+    capNhatThuLinh(g);
     const sau = !!(G0 && G0.sau), anTa = !!(g.anToan && g.anToan()), anToan = sau && anTa;   // đêm sâu; người đang ở quảng trường / vòng sáng trại lửa
     if (vR < vL) { vL = g.pl.x - 700; vR = g.pl.x + 700; vT = g.pl.y - 500; vB = g.pl.y + 500; }   // chưa vẽ lần nào: lấy quanh người
     luoiLay(vL - NGU_M, vT - NGU_M, vR + NGU_M, vB + NGU_M, thuc);    // chỉ thú trong + quanh màn hình; thú xa "ngủ"
@@ -2717,7 +2766,7 @@
   function capNo(id) { const L = LOAI[id], cap = CS_CAP_LOAI[id] || CS_CAP[L.vung]; return L.boss ? cap[1] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1)); }
 
   window.THU = {
-    capNo, knThu, chiSoCung, get cung() { return cung; },
+    capNo, knThu, chiSoCung, get cung() { return cung; }, get thuLinh() { return TLS; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,

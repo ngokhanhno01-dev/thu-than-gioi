@@ -1978,7 +1978,7 @@
     const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
     // 15/12/2026: KN chia theo cấp thú: con CÙNG CẤP thường cho 1 / soCon lượng KN cần lên cấp; soCon tăng đều 5 (cấp 1) -> ~64 (cấp 100). Tinh anh x8, boss x15.
     const soCon = 5 + 0.6 * (b.lv - 1);
-    const xp = Math.max(1, Math.round(xpCan(b.lv) / soCon * (boss ? 15 : b.ta ? 8 : 1) * he));
+    const xp = Math.max(1, Math.round(xpCan(b.lv) / soCon * (boss ? 15 : b.ta ? (b.ta.tl ? 11 : 8) : 1) * he));
     TB.kn(xp);
     nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
     if (pl.lv >= LV_MAX) return;

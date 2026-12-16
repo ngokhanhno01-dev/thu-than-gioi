@@ -4,7 +4,7 @@
 // 16/12/2026 (THIET-KE-ITEM-ROI.md bước 2): thú chết còn rớt NGUYÊN LIỆU (bảng CHE-TAO.md mục 4) + boss rớt LÕI BOSS; nằm đất không cột sáng (lõi thì có), tự bay vào BALO sau 1 giây nếu chủ đứng trong 3 ô.
 // thu.js gọi ROT.roi(thú, khoảng cấp loài) lúc chết; game.js gọi ROT.capNhat(dt) và ROT.dyn(list, ...) (vẽ xếp theo y). Đồ dưới đất chưa lưu game.
 (function () {
-  const TL = { thuong: 0.01, tinhanh: 0.10, boss: 0.20 };   // tỉ lệ rớt 1 món / 1 con
+  const TL = { thuong: 0.01, tinhanh: 0.10, thulinh: 0.15, boss: 0.20 };   // tỉ lệ rớt 1 món / 1 con
   const BAC_VUNG = { 'dong-co': [1, 2], 'rung-ram': [3, 4], 'dam-lay': [5, 6], 'sa-mac': [7, 8], 'nui-tuyet': [9, 10], 'nui-lua': [11, 11] };   // THIET_KE_NGAY_DEM.md mục 4: 70% bậc thấp / 30% bậc cao
   const VU_KHI = ['kiem', 'dao', 'riu', 'bua', 'thuong', 'cung', 'no', 'boomerang', 'khien'], GIAP = ['mu', 'giap', 'quan', 'choang'];
   const TAM = 62;          // px thế giới: đứng gần bấy nhiêu thì hiện nút bàn tay (bằng vật nhặt tay, nhat.js)
@@ -27,6 +27,7 @@
   const TRUNG_TL = { thuong: 0.10, tinhanh: 0.05, boss: 0.01 };
   function roiTrung(b) {
     const L = b.L; if (!L) return;
+    if (b.ta && b.ta.tl) return;               // thủ lĩnh: CHƯA rơi trứng (chờ chốt phần thú cưng)
     const boss = !!L.boss, ta = !boss && !!b.ta;
     if (Math.random() >= (boss ? TRUNG_TL.boss : ta ? TRUNG_TL.tinhanh : TRUNG_TL.thuong)) return;
     const ten = 'Trứng ' + L.ten + (ta ? ' (Tinh Anh)' : '');
@@ -36,7 +37,7 @@
     TB.trangBi(mon, 'Rớt ');
   }
   // NGUYÊN LIỆU THÚ RƠI (CHE-TAO.md mục 4; tên khớp ICON của balo.js). Khoá = id loài trong thu.js. Rơi CHẮC CHẮN mọi loại trong danh sách.
-  const NL_SL = [1, 3], HE_TINH_ANH = 2;     // số lượng mỗi loại / 1 thú thường (TẠM, chỉnh khi test); tinh anh x2. Huyết Thực x2 thêm sau khi làm xong bước 8-9 THIET_KE_NGAY_DEM
+  const NL_SL = [1, 3], HE_TINH_ANH = 2, HE_THU_LINH = 3;     // số lượng mỗi loại / 1 thú thường (TẠM, chỉnh khi test); tinh anh x2. Huyết Thực x2 thêm sau khi làm xong bước 8-9 THIET_KE_NGAY_DEM
   const DA_XUONG_NANH = ['Da thú', 'Xương', 'Nanh vuốt', 'Thịt'], LONG_DA = ['Mảnh băng', 'Lông len', 'Da thú'], THU_LON_LUA = ['Tim lửa', 'Xương', 'Nanh vuốt'];
   const NL = {
     slime: ['Gel slime'], cuubong: ['Lông len', 'Da thú', 'Thịt'], naisungxanh: ['Da thú', 'Thịt'],                                    // Đồng Cỏ
@@ -57,7 +58,7 @@
     const L = b.L; if (!L) return;
     const ra = [];                              // [tên, số lượng, là lõi?]
     if (L.boss) { if (LOI[L.vung]) ra.push([LOI[L.vung], 1, true]); }
-    else for (const ten of NL[b.id] || []) ra.push([ten, (NL_SL[0] + Math.floor(Math.random() * (NL_SL[1] - NL_SL[0] + 1))) * (b.ta ? HE_TINH_ANH : 1), false]);
+    else for (const ten of NL[b.id] || []) ra.push([ten, (NL_SL[0] + Math.floor(Math.random() * (NL_SL[1] - NL_SL[0] + 1))) * (b.ta ? (b.ta.tl ? HE_THU_LINH : HE_TINH_ANH) : 1), false]);
     ra.forEach(([ten, n, loi], i) => {
       const mon = { nl: true, loi, ten, n, anh: BALO.anhVat(ten), mau: loi ? '#ffb347' : '#efe6cf' };
       themDs({ x: b.x + (i - (ra.length - 1) / 2) * 28, y: b.y + 20, mon, t: 0, chu: TOI, rieng: L.boss ? RIENG_BOSS : RIENG });   // xếp hàng ngang dưới xác thú
@@ -71,7 +72,7 @@
     roiNguyenLieu(b);
     const L = b.L, bv = L && BAC_VUNG[L.vung]; if (!bv) return;
     const boss = !!L.boss;
-    if (Math.random() >= (boss ? TL.boss : b.ta ? TL.tinhanh : TL.thuong)) return;
+    if (Math.random() >= (boss ? TL.boss : b.ta ? (b.ta.tl ? TL.thulinh : TL.tinhanh) : TL.thuong)) return;
     const loai = Math.random() < 0.5 ? trong(VU_KHI) : trong(GIAP);
     const bac = Math.random() < 0.7 ? bv[0] : bv[1];
     const cap = boss || !khoang ? b.lv : khoang[0] + Math.floor(Math.random() * (khoang[1] - khoang[0] + 1));
