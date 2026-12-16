@@ -2,7 +2,7 @@
 
 **Trạng thái:** ĐỦ BẢNG vũ khí (8 loại) + khiên bậc 1-10, người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Chưa code màn chế đồ (còn công thức giáp). Phí Vỏ Sò giữ như bảng (đã hỏi lại 16/12).
 
-Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm riêng sau (Thợ may).
+Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm bảng riêng. **NPC chế giáp (người dùng chốt 16/12/2026): bậc 1-2 (Lá, Da) ở Thợ may; bậc 3-10 ở Thợ rèn.**
 
 **Luật chốt 16/12/2026: cùng bậc thì mọi loại vũ khí ngang nhau về TỔNG số nguyên liệu và Vỏ Sò (lấy Kiếm làm chuẩn); mỗi loại khác nhau ở LOẠI nguyên liệu theo hình dạng; mỗi bậc chỉ dùng nguyên liệu cùng chủ đề.**
 
