@@ -2033,6 +2033,9 @@
   function datChiSoTheoCap() {                                           // chỉ số theo cấp + CỘNG chỉ số trang bị đang mặc (TRANGBI.tong(): 'Máu' / 'Công' / 'Thủ', số cộng thẳng)
     const tb = window.TRANGBI ? TRANGBI.tong() : {};
     pl.hpMax = Math.round(1000 * Math.pow(1.07, pl.lv - 1)) + (tb['Máu'] || 0); pl.cong = Math.round(100 * Math.pow(1.08, pl.lv - 1)) + (tb['Công'] || 0); pl.thu = Math.round(40 * Math.pow(1.07, pl.lv - 1)) + (tb['Thủ'] || 0); pl.xpMax = xpCan(pl.lv);
+    { const bf = window.THUCUOI ? THUCUOI.buff(pl.thuCuoi) : {}, m0 = pl.hpMax, c0 = pl.cong, t0 = pl.thu;   // buff phụ của thú cưỡi đang Chọn cưỡi (thucuoi.js BUFF)
+      pl.hpMax = Math.round(m0 * (1 + (bf.mau || 0))); pl.cong = Math.round(c0 * (1 + (bf.cong || 0))); pl.thu = Math.round(t0 * (1 + (bf.thu || 0)));
+      pl.cuoiMau = pl.hpMax - m0; pl.cuoiCong = pl.cong - c0; pl.cuoiThu = pl.thu - t0; pl.cuoiCrit = bf.crit || 0; pl.cuoiNe = Math.min(0.5, bf.ne || 0); pl.cuoiXg = Math.min(0.6, bf.xg || 0); }
   }
   Object.assign(pl, { lv: 1, hp: 1000, xp: 0 }); datChiSoTheoCap();
   const knFx = { t: 0, ring: 0, so: [] };                                // hiệu ứng: số +KN bay lên, vòng vàng + chữ LÊN CẤP
@@ -4442,7 +4445,7 @@
   }
   const vkLoai = () => rig && rig.vk ? rig.vk.loai : null;
   // CHỈ SỐ VŨ KHÍ (13/12/2026, assets/vu-khi/chiso.js): công vũ khí cộng vào công người (pl.congVk), chí mạng theo bậc (pl.vkCrit). Cấp vũ khí = rig.vk.cap, chưa có hệ chế tạo thì lấy theo cấp người chơi.
-  const vkCrit = loai => window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0;
+  const vkCrit = loai => Math.min(1, (window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0) + (pl.cuoiCrit || 0));   // + buff chí mạng của thú cưỡi
   let vkNtKey = '';
   const ntVk = loai => pl.vkNt && pl.vkNt.loai === loai ? pl.vkNt : null;
   function vkCapNhatChiSo() { const lo = vkLoai(), key = lo + ':' + kBac(); if (key !== vkNtKey) { vkNtKey = key; pl.vkNt = lo && window.VK_CHISO ? VK_CHISO.noiTai(lo, kBac()) : null; }
@@ -5686,7 +5689,7 @@
   }
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') pressCuoi(); });
   window.THUCUOI_DS = MOUNTS;                                  // cho thucuoi.js
-  window.doiThuCuoi = id => { pl.thuCuoi = id; if (pl.mount) setMount(id); };
+  window.doiThuCuoi = id => { pl.thuCuoi = id; datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; if (pl.mount) setMount(id); };
   // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ - TINH CHỈNH Ở ĐÂY =====
   const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
   const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
@@ -6062,7 +6065,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (pl.cuoiNe > 0 && Math.random() < pl.cuoiNe) { chuNoi(pl.x, pl.y - 70, 'Né', '#9fe0ff'); return false; } /* né tránh (buff thú cưỡi) */  if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game

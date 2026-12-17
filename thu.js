@@ -182,7 +182,7 @@
     if (b.ta) { const H = b.ta.tl ? TL_HE : TA_HE; b.hp = b.hpMax = b.hpMax * H.mau; b.cong = Math.round(b.cong * H.cong); b.thu = Math.round(b.thu * H.thu); b.toc *= H.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu) * heChenhCapDanh(b.lv - G().pl.lv)));
+    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
   }
   // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)

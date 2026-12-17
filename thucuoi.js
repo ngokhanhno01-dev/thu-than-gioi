@@ -7,6 +7,19 @@
   const BAC = { thuong: ['Thường', '#efe6cf'], vip: ['VIP', '#7fbdf0'], sieuvip: ['Siêu VIP', '#ff7ad9'], event: ['Sự kiện', '#9fe07a'] };
   const bacCua = id => id.slice(id.lastIndexOf('-') + 1);
   const VONG = [{ bac: 'thuong', gia: 30, len: 'vip', tl: 0.03 }, { bac: 'vip', gia: 150, len: 'sieuvip', tl: 0.02 }, { bac: 'sieuvip', gia: 500, tl: 0 }];
+  // BUFF PHỤ THÚ CƯỠI (17/12/2026, người dùng chốt): thú đang Chọn cưỡi cộng chỉ số, không cần đang cưỡi. mau / cong / thu = % chỉ số nhân vật; crit = cộng vào tỉ lệ chí mạng; ne = tỉ lệ né đòn (tối đa 50%); xg = bỏ qua % Thủ của địch (tối đa 60%).
+  const BUFF = {
+    'ngua-thuong': { mau: 0.03 }, 'bao-thuong': { ne: 0.05 }, 'ho-rang-kiem-thuong': { xg: 0.05 }, 'soi-thuong': { cong: 0.04 }, 'huu-sung-tam-thuong': { ne: 0.04 },
+    'heo-rung-thuong': { mau: 0.04 }, 'lac-da-thuong': { mau: 0.05 }, 'gau-khong-lo-thuong': { mau: 0.06 }, 'rhino-thuong': { thu: 0.06 }, 'trike-thuong': { thu: 0.05 },
+    'bao-tuyet-bang-gia-vip': { ne: 0.10, crit: 0.09 }, 'ho-bao-to-vip': { cong: 0.10, ne: 0.08 }, 'ky-lan-sam-set-vip': { xg: 0.10, cong: 0.09 }, 'magma-lion-vip': { cong: 0.11, crit: 0.08 },
+    'soi-lua-dia-nguc-vip': { cong: 0.10, crit: 0.10 }, 'manticore-vip': { xg: 0.11, crit: 0.09 }, 'venom-megalania-vip': { xg: 0.09, mau: 0.09 }, 'magmasaur-vip': { thu: 0.12, mau: 0.10 },
+    'void-cosmic-dragon-sieuvip': { cong: 0.18, mau: 0.18, xg: 0.15 }, 'void-abyssal-griffin-sieuvip': { ne: 0.18, crit: 0.16, cong: 0.16 }, 'void-rift-wolf-beast-sieuvip': { crit: 0.18, cong: 0.17, ne: 0.16 },
+    'void-devourer-wyrm-beast-sieuvip': { mau: 0.20, cong: 0.17, xg: 0.16 }, 'void-ocular-behemoth-sieuvip': { thu: 0.20, mau: 0.20, ne: 0.15 },
+    'lan-su-tet-event': { mau: 0.10, thu: 0.10 }, 'tuan-loc-giangsinh-event': { ne: 0.10, mau: 0.10 }
+  };
+  const BUFF_TEN = { mau: 'Máu', cong: 'Công', thu: 'Thủ', crit: 'Chí mạng', ne: 'Né tránh', xg: 'Xuyên giáp' };
+  const buff = id => BUFF[id] || {};
+  const moTaBuff = id => Object.entries(buff(id)).map(([k, v]) => BUFF_TEN[k] + ' +' + Math.round(v * 100) + '%');
   const co = ['ngua-thuong'];                                 // thú đã có (Ngựa thường là thú ban đầu)
   const ds = () => window.THUCUOI_DS, thu = id => ds().find(m => m.id === id);
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
@@ -94,13 +107,14 @@
     chu('Amber đang có: ' + TIEN.vi.amber, 464, 628, 30, '#ffc24a', 700);
     chu('Quay thú ở 3 máy ngoài quảng trường', 464, 690, 30, '#f3ead2', 700);
     chu(VONG.map(v => BAC[v.bac][0] + ' ' + v.gia).join('  ·  ') + ' Amber', 464, 735, 26, '#ffc24a', 700);
-    if (anh.be) { const w = 360; hinh(anh.be, 923, 330, w, w * anh.be.height / anh.be.width); }
+    if (anh.be) { const w = 360; hinh(anh.be, 923, 300, w, w * anh.be.height / anh.be.width); }
     const m = thu(chon);
     if (m) {
-      veThu(chon, 1103, 415, 340, 260);
-      chu(m.ten, 1103, 500, 30, '#ffffff', 370);
-      chu(BAC[bacCua(chon)][0], 1103, 548, 38, BAC[bacCua(chon)][1], 360);
-      chu('Tốc chạy +' + Math.round(m.toc * 100) + '%', 1103, 598, 32, '#9fe07a', 360);
+      veThu(chon, 1103, 395, 340, 235);
+      chu(m.ten, 1103, 458, 30, '#ffffff', 370);
+      chu(BAC[bacCua(chon)][0], 1103, 497, 34, BAC[bacCua(chon)][1], 360);
+      chu('Tốc chạy +' + Math.round(m.toc * 100) + '%', 1103, 535, 28, '#9fe07a', 360);
+      moTaBuff(chon).forEach((t, i) => chu(t, 1103, 574 + i * 30, 25, '#ffd27a', 360));
       hinh(anh.nut, NUT_DUNG.x, NUT_DUNG.y, NUT_DUNG.w, NUT_DUNG.h);
       chu(chon === pl.thuCuoi ? 'Đang dùng' : 'Chọn cưỡi', 1103, NUT_DUNG.y + 45, 32, chon === pl.thuCuoi ? '#9fe07a' : '#ffe9a8', 280);
     }
@@ -243,12 +257,13 @@
       const s = Math.min(560 / f[2], 330 / f[3]) * pop;
       ctx.drawImage(a.im, f[0], f[1], f[2], f[3], X + (687 - f[2] * s / 2) * K, Y + (400 - f[3] * s / 2) * K, f[2] * s * K, f[3] * s * K);
     }
-    chu(k.ten, 687, 575, 38, '#ffffff');
-    chu(c[0], 687, 640, 52, c[1], 600);
-    chu('Tốc chạy +' + Math.round(k.toc * 100) + '%', 687, 697, 30, '#9fe07a');
+    chu(k.ten, 687, 560, 38, '#ffffff');
+    chu(c[0], 687, 612, 48, c[1], 600);
+    chu('Tốc chạy +' + Math.round(k.toc * 100) + '%', 687, 658, 28, '#9fe07a');
+    chu(moTaBuff(kq.id).join('  ·  '), 687, 698, 26, '#ffd27a', 1000);
     if (kq.trung) chu('Hoàn lại ' + kq.hoan + ' Amber', 687, 738, 28, '#ffc24a'); else chu('Chạm để đóng', 687, 738, 22, '#8d7d65');
     if (kq.trung) chu('Chạm để đóng', 1230, 738, 20, '#8d7d65', 200);
     ctx.restore();
   }
-  window.THUCUOI = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, co, quay, VONG, datAnh, veMay, veNo, downNo, quayMay, nhan };
+  window.THUCUOI = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, co, quay, VONG, datAnh, veMay, veNo, downNo, quayMay, nhan, buff, moTaBuff, BUFF_TEN };
 })();

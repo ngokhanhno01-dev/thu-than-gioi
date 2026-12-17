@@ -70,34 +70,36 @@
 
     // ----- ngăn trái (rộng): bảng chỉ số, mỗi dòng một ô; vũ khí + thông thạo ở cuối
     const tb = window.TRANGBI ? TRANGBI.tong() : {}, tbMau = tb['Máu'] || 0, tbCong = tb['Công'] || 0, tbThu = tb['Thủ'] || 0;
-    const ghep = (goc, do_, vkc) => 'Gốc ' + so(goc) + (do_ ? ' + Đồ ' + so(do_) : '') + (vkc ? ' + Vũ khí ' + so(vkc) : '');
+    const ghep = (goc, do_, vkc, cuoi) => 'Gốc ' + so(goc) + (do_ ? ' + Đồ ' + so(do_) : '') + (vkc ? ' + Vũ khí ' + so(vkc) : '') + (cuoi ? ' + Thú cưỡi ' + so(cuoi) : '');
     const congVk = pl.congVk || 0, critX = pl.vkNt && pl.vkNt.critX ? pl.vkNt.critX : 1.5;
     const loai = G.vkLoai();
     const DONG = [
-      ['Máu', so(pl.hpMax), ghep(pl.hpMax - tbMau, tbMau), '#ff8a7a'],
-      ['Công', so(pl.cong + congVk), ghep(pl.cong - tbCong, tbCong, congVk), '#ffb347'],
-      ['Thủ', so(pl.thu), ghep(pl.thu - tbThu, tbThu), '#8fc7ff'],
-      ['Chí mạng', pt(pl.vkCrit || 0), '', '#ffe066'],
+      ['Máu', so(pl.hpMax), ghep(pl.hpMax - tbMau - (pl.cuoiMau || 0), tbMau, 0, pl.cuoiMau), '#ff8a7a'],
+      ['Công', so(pl.cong + congVk), ghep(pl.cong - tbCong - (pl.cuoiCong || 0), tbCong, congVk, pl.cuoiCong), '#ffb347'],
+      ['Thủ', so(pl.thu), ghep(pl.thu - tbThu - (pl.cuoiThu || 0), tbThu, 0, pl.cuoiThu), '#8fc7ff'],
+      ['Chí mạng', pt(pl.vkCrit || 0), pl.cuoiCrit ? 'Thú cưỡi +' + pt(pl.cuoiCrit) : '', '#ffe066'],
       ['ST chí mạng', 'x' + thapPhan(critX), '', '#e7a6ff'],
+      ['Né tránh', pt(pl.cuoiNe || 0), pl.cuoiNe ? 'Thú cưỡi' : '', '#9fe0ff'],
+      ['Xuyên giáp', pt(pl.cuoiXg || 0), pl.cuoiXg ? 'Thú cưỡi' : '', '#ffa36b'],
     ];
     DONG.forEach(([ten, gt, phu, mau], i) => {
-      const y = 142 + i * 76;
-      hop(95, y, 740, 68);
-      chu(ten, 118, y + 35, 34, mau, 200);
-      if (phu) chu(phu, 335, y + 35, 26, '#c3b190', 340);
-      chu(gt, 812, y + 35, 40, '#ffffff', 130, 'right');
+      const y = 142 + i * 62;
+      hop(95, y, 740, 56);
+      chu(ten, 118, y + 29, 30, mau, 200);
+      if (phu) chu(phu, 335, y + 29, 23, '#c3b190', 340);
+      chu(gt, 812, y + 29, 36, '#ffffff', 130, 'right');
     });
 
     const mac = window.TRANGBI ? TRANGBI.daMac() : {}, vk = mac.vukhi, t = loai && G.thongThao();
-    hop(95, 532, 740, 226, 'rgba(0,0,0,0.28)');
+    hop(95, 588, 740, 170, 'rgba(0,0,0,0.28)');
     if (!loai) {
-      chu('Tay không', 465, 622, 36, '#f3ead2', 700, 'center');
-      chu('Cầm vũ khí để có chí mạng', 465, 672, 28, '#c3b190', 700, 'center');
+      chu('Tay không', 465, 650, 34, '#f3ead2', 700, 'center');
+      chu('Cầm vũ khí để có chí mạng', 465, 698, 26, '#c3b190', 700, 'center');
     } else {
-      chu(vk ? vk.ten : loai, 118, 570, 36, vk ? VK_CHISO.pham(vk.pham).mau : '#f3ead2', 440);
-      chu(VK_CHISO.VAI_TRO[loai] || '', 812, 570, 28, '#ffc977', 260, 'right');
-      chu(moTaNoiTai(pl.vkNt), 118, 626, 28, '#f3ead2', 690);
-      if (t) thanh(118, 680, 694, 44, t.lv >= 100 ? 1 : t.xp / t.can, '#c2842c', 'Thông thạo cấp ' + t.lv);
+      chu(vk ? vk.ten : loai, 118, 618, 34, vk ? VK_CHISO.pham(vk.pham).mau : '#f3ead2', 440);
+      chu(VK_CHISO.VAI_TRO[loai] || '', 812, 618, 26, '#ffc977', 260, 'right');
+      chu(moTaNoiTai(pl.vkNt), 118, 662, 26, '#f3ead2', 690);
+      if (t) thanh(118, 694, 694, 44, t.lv >= 100 ? 1 : t.xp / t.can, '#c2842c', 'Thông thạo cấp ' + t.lv);
     }
     ctx.restore();
   }
