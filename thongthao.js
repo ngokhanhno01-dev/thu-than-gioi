@@ -31,7 +31,8 @@
   // Hiệu ứng CẤP 5 của 4 kỹ năng (chỉ vũ khí đã code ở bước 3b; chưa có thì hiện 'đang soạn'). Nội tại / Hướng riêng của loại đã code: cấp thấp tăng đều theo cấp.
   const KN5 = { kiem: ['Lướt xong chạy nhanh +20% trong 2 giây, đòn thường kế +30% sát thương.', 'Bắn thêm lưỡi thứ hai bay theo, 60% sát thương.', 'Vòng xoáy rộng thêm 30% và hút nhẹ địch vào tâm.', 'Địch trúng chịu thêm 15% sát thương từ mọi nguồn trong 4 giây.'] };
   KN5.dao = ['Sau 0,3 giây chém thêm một nhát nữa, 50% sát thương.', 'Địch bị đẩy lùi còn choáng 0,8 giây.', 'Dao bay về tay và trúng thêm lần nữa, 60% sát thương.', 'Để lại vết nứt đất 2 giây, gây 40% sát thương mỗi 0,5 giây.'];
-  const DA_CODE = { kiem: true, dao: true };
+  KN5.riu = ['Vết chảy máu kéo dài thêm 1 giây, địch trúng luôn dính thêm 1 tầng mới.', 'Xếp tầng chảy máu nhanh gấp đôi.', 'Rìu bay về tay, trúng lần về gây 60% sát thương và chảy máu.', 'Để lại vùng 6 giây, mỗi giây hồi 2% máu tối đa nếu có địch đang chảy máu trong vùng.'];
+  const DA_CODE = { kiem: true, dao: true, riu: true };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
