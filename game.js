@@ -6332,6 +6332,15 @@
     ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
   }
   let fps = 0, fpsN = 0, fpsT = 0;
+  function veMuiTenNV() {                                      // A4: mũi tên chỉ NPC của nhiệm vụ gần nhất (chưa gặp / chưa làm)
+    if (!window.NHIEMVU || bigMap || pl.act === 'death') return;
+    const ds = NHIEMVU.dichDs(); if (!ds.length) return;
+    let t = null, d0 = 1e9;
+    for (const o of npcs) if (ds.includes(o.npc.name)) { const d = Math.hypot(o.x - pl.x, o.y - pl.y); if (d < d0) { d0 = d; t = o; } }
+    if (!t) return;
+    const z = cam.zoom;
+    NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - t.h - cam.y) * z, t.npc.name, d0 < NPC_TAM);
+  }
   function hud(dt) {
     fpsN++; fpsT += dt;
     if (fpsT >= 0.5) { fps = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
@@ -6339,7 +6348,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); veMuiTenNV(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5

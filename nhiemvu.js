@@ -111,11 +111,34 @@
     ctx.restore();
   }
 
+  // ===== A4: mũi tên chỉ đường. Mục tiêu = NPC của mục chưa xong (mục có `den` thì tới `den`, mục kiểu 'npc' thì tới chính NPC đó).
+  const dichDs = () => { const nv = hienTai(); return nv ? nv.muc.filter(m => m.co < m.can).map(m => m.den || (m.sk === 'npc' ? m.ten : null)).filter(Boolean) : []; };
+  function tam(ctx, x, y, goc, r, mau) {            // tam giác vàng viền tối, mũi hướng theo `goc`
+    ctx.save(); ctx.translate(x, y); ctx.rotate(goc); ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(-r * 0.7, -r * 0.75); ctx.lineTo(-r * 0.3, 0); ctx.lineTo(-r * 0.7, r * 0.75); ctx.closePath();
+    ctx.strokeStyle = 'rgba(20,10,4,0.9)'; ctx.stroke(); ctx.fillStyle = mau; ctx.fill(); ctx.restore();
+  }
+  // px, py = người chơi trên màn hình; sx, sy = đầu NPC đích trên màn hình; ten = tên NPC; gan = đã đứng sát NPC thì khỏi chỉ
+  function muiTen(ctx, W, H, px, py, sx, sy, ten, gan) {
+    if (gan) return;
+    const nhay = Math.sin(Date.now() / 220) * 5;
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (sx > 24 && sx < W - 24 && sy > 40 && sy < H - 24) {          // NPC đang trong màn hình: mũi tên nhún xuống đầu NPC
+      tam(ctx, sx, sy - 22 + nhay, Math.PI / 2, 13, '#ffd24a');
+      ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(20,10,4,0.9)'; ctx.fillStyle = '#ffe9a8';
+      ctx.strokeText(ten, sx, sy - 48 + nhay); ctx.fillText(ten, sx, sy - 48 + nhay);
+    } else {                                                          // ngoài màn hình: mũi tên quanh người chơi chỉ hướng
+      const goc = Math.atan2(sy - py, sx - px), r = 78 + nhay;
+      tam(ctx, px + Math.cos(goc) * r, py + Math.sin(goc) * r, goc, 12, '#ffd24a');
+    }
+    ctx.restore();
+  }
+
   nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
     if (kieu !== 'xong' || !nv.thuong) return;
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { noi, them, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { muiTen, dichDs, noi, them, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
