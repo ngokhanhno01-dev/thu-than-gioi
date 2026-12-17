@@ -1895,6 +1895,12 @@
       else if (CHETAO.dangMo()) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); }
       return;
     }
+    const gt = window.NV && NV.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
+    if (gt) {
+      chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': ' + gt.loi, '#f3e7b0');
+      chuNoi(o.x, o.y - o.h - 100, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, gt.hoanTat ? '#ffd24a' : '#bfe8ff');
+      if (o.npc.name !== 'Trưởng làng' || daTangDo) return;
+    }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.mo(o.npc.name); return; }
     if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo(true); return; }   // nâng cấp thú cưng

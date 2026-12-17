@@ -22,7 +22,7 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 ## Các bước
 ### Đợt A - khung (chưa có nội dung dài)
 - [ ] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
-- [ ] A1. `nhiemvu.js`: dữ liệu nhiệm vụ 1 + trạng thái (đang làm / tiến độ / xong), API `NV.bao(sự kiện, tên, số)`. Nạp vào `index.html`. Chưa vẽ gì.
+- [x] A1. `nhiemvu.js`: dữ liệu + trạng thái + API `NV.bao(sk, ten, so)`, `NV.gioiThieu(ten)`, `NV.chuaGap()`. Nạp trước `game.js`. ĐÃ CÓ nhiệm vụ 0 "Làm quen làng Booga" (14 NPC, xem Ghi chú). Nhiệm vụ 1 (hình nộm) CHƯA thêm dữ liệu, làm ở B1.
 - [ ] A2. Khung nhỏ ghi việc đang làm trên màn hình (vd "Hình nộm 2/5").
 - [ ] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua.
 - [ ] A4. Mũi tên chỉ đường tới NPC / mục tiêu.
@@ -44,3 +44,4 @@ Chia bước nhỏ khi chương trước được duyệt.
 ## Ghi chú
 - Công thức Kiếm gỗ (`congthuc.js`): 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò. Dây thừng = 3 Cỏ sợi (Thợ may).
 - Gacha vòng thường = 30 Amber (`thucuoi.js` `VONG`). Nút thử "+1000 Amber" ở màn gacha: đã xóa 17/12.
+- 17/12 A1 + nhiệm vụ 0 "Làm quen làng Booga": nhiệm vụ đầu chuỗi, giới thiệu đủ 14 NPC quảng trường (Trưởng làng, Ly Ly, Thương nhân, Thợ rèn, Thợ may, Thợ khai thác, Đầu bếp, Dược sư, Thợ săn, Thu thập, Ngư phủ, Chủ trại thú cưỡi, Người nuôi thú cưng, Kho). Cách chạy: LẦN ĐẦU bấm mỗi NPC chỉ hiện 1 câu giới thiệu + "n/14" (chưa mở màn chức năng); bấm lần sau mới mở như cũ. Trưởng làng lần đầu vẫn tặng bộ công cụ. Móc ở `game.js` `tuongTac` (khối `NV.gioiThieu`). Câu giới thiệu của Dược sư, Thu thập, Ngư phủ, Thương nhân là nháp (chưa rõ chức năng chính), cần người dùng sửa. Chưa có quà (`thuong: null`). Đã chạy `node --check` + thử logic bằng node, chưa chơi trong game.
