@@ -1,6 +1,6 @@
 # VIỆC ĐANG LÀM: NHIỆM VỤ TRƯỞNG LÀNG (chia bước nhỏ)
 
-Cốt truyện + 18 nhiệm vụ: `THIET-KE-NHIEM-VU.md` (40 dòng). File này là thứ tự làm.
+Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). File này là thứ tự làm.
 
 ## Cách làm để đỡ tốn quota
 - Mỗi phiên làm ĐÚNG 1 bước, người dùng thử trong game rồi mới sang bước sau.
@@ -21,27 +21,26 @@ Cốt truyện + 18 nhiệm vụ: `THIET-KE-NHIEM-VU.md` (40 dòng). File này l
 
 ## Các bước
 ### Đợt A - khung (chưa có nội dung dài)
-- [ ] A0. Người dùng duyệt 6 nhiệm vụ chương 1 (xem "Cần chốt").
+- [ ] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
 - [ ] A1. `nhiemvu.js`: dữ liệu nhiệm vụ 1 + trạng thái (đang làm / tiến độ / xong), API `NV.bao(sự kiện, tên, số)`. Nạp vào `index.html`. Chưa vẽ gì.
 - [ ] A2. Khung nhỏ ghi việc đang làm trên màn hình (vd "Hình nộm 2/5").
 - [ ] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua.
 - [ ] A4. Mũi tên chỉ đường tới NPC / mục tiêu.
 
 ### Đợt B - chương 1, mỗi nhiệm vụ 1 bước
-- [ ] B1. NV1 Gặp Trưởng làng (chuyển quà Rìu, Cuốc, Liềm vào đây).
-- [ ] B2. NV2 Đánh hình nộm 5 lần + giới thiệu Đánh, Lăn, Đỡ.
-- [ ] B3. NV3 Nhặt Cỏ sợi, chặt Gỗ.
-- [ ] B4. NV4 Chế vũ khí gỗ (trước khi code: xem công thức bậc 1 có kiếm đủ không).
-- [ ] B5. NV5 Mặc vũ khí vừa chế.
-- [ ] B6. NV6 Hạ 5 Slime.
-- [ ] B7. Chơi lại từ đầu NV1 đến NV6, sửa chỗ khó hiểu.
+- [ ] B1. NV1 Trưởng làng (chuyển quà công cụ vào đây, hình nộm).
+- [ ] B2. NV2 Thợ may: Dây thừng.
+- [ ] B3. NV3 Thợ rèn: Gỗ + Slime, bù Gel slime.
+- [ ] B4. NV4 Thợ rèn: tặng 50 Sò, chế + mặc Kiếm gỗ.
+- [ ] B5. Chơi lại từ đầu NV1 đến NV4, sửa chỗ khó hiểu.
 
 ### Đợt C, D, E - chương 2, 3, 4
 Chia bước nhỏ khi chương trước được duyệt.
 
 ## Cần chốt
-1. Cốt truyện và 6 nhiệm vụ chương 1 trong bản nháp đã ổn chưa, sửa gì?
-2. Game chưa có lưu: tải lại là về NV1. Tạm chấp nhận, hay làm lưu tiến độ trước?
+1. Thứ tự NPC và quà trong `THIET-KE-NHIEM-VU.md` mục 3.
+2. Game chưa có lưu: tải lại là về NV1. Tạm chấp nhận, hay làm lưu trước?
 
 ## Ghi chú
-(trống)
+- Công thức Kiếm gỗ (`congthuc.js`): 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò. Dây thừng = 3 Cỏ sợi (Thợ may).
+- Gacha vòng thường = 30 Amber (`thucuoi.js` `VONG`). Màn gacha còn nút tạm "+1000 Amber" (`NUT_THU`): xóa trước khi cho người mới chơi.

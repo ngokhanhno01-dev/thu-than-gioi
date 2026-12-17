@@ -12,42 +12,38 @@ Người chơi là kẻ lạc đến làng Booga. Đêm xuống thú ngày càng
 - Mũi tên chỉ đường tới NPC / mục tiêu; khung nhỏ ghi việc đang làm (vd Slime 2/5).
 - Không bắt buộc may rủi (không yêu cầu rơi trứng, rơi đồ, gacha).
 
-## 3. Chuỗi nhiệm vụ (đề xuất)
-### Chương 1 - Đứng vững (trong làng + Đồng Cỏ)
-| # | Nhiệm vụ | Dạy | Thưởng |
+## 3. Chuỗi nhiệm vụ theo NPC (người dùng chốt hướng 17/12/2026, chi tiết chờ duyệt)
+Mỗi nhiệm vụ: tới 1 NPC -> nghe NPC làm gì -> được tặng vốn -> BẮT BUỘC làm thử đúng việc đó mới sang nhiệm vụ kế.
+
+### Chương 1 - Vũ khí đầu tiên
+| # | NPC | Việc phải làm | Được tặng |
 |---|---|---|---|
-| 1 | Gặp Trưởng làng | cần điều khiển, nút tương tác | Rìu, Cuốc, Liềm gỗ (quà đang có) |
-| 2 | Đánh hình nộm 5 lần | Đánh, Lăn, Đỡ | Vỏ Sò |
-| 3 | Nhặt Cỏ sợi, chặt Gỗ | nhặt, chặt, Balo | Vỏ Sò |
-| 4 | Gặp Thợ rèn, chế vũ khí gỗ | chế tạo | KN |
-| 5 | Mặc vũ khí vừa chế | màn Trang bị | KN |
-| 6 | Hạ 5 Slime | chiến đấu, né vùng đỏ | Lá + Vỏ Sò để may áo |
+| 1 | Trưởng làng | đánh hình nộm 5 lần (Đánh, Lăn, Đỡ) | Rìu, Cuốc, Liềm gỗ |
+| 2 | Thợ may | cắt 6 Cỏ sợi, xe 2 Dây thừng | KN |
+| 3 | Thợ rèn | chặt 8 Gỗ, hạ 5 Slime | đủ 2 Gel slime (bù nếu không rơi) |
+| 4 | Thợ rèn | chế Kiếm gỗ rồi mặc vào | 50 Vỏ Sò (tặng trước khi chế) |
 
 ### Chương 2 - Sống sót
-| # | Nhiệm vụ | Dạy | Thưởng |
+| # | NPC | Việc phải làm | Được tặng |
 |---|---|---|---|
-| 7 | May áo Lá ở Thợ may | giáp, chỉ số | KN |
-| 8 | Uống nước | khát | Thịt |
-| 9 | Nấu 1 món ở bếp | đói, tự thử công thức | công thức gợi ý |
-| 10 | Chế 1 bình thuốc | thuốc, buff | thuốc |
-| 11 | Cất đồ vào Kho | Kho | Vỏ Sò |
+| 5 | Thợ may | may và mặc áo Lá | nguyên liệu |
+| 6 | Đầu bếp | nấu 1 món, ăn, uống nước | nguyên liệu |
+| 7 | Dược sư | chế 1 bình thuốc và dùng | nguyên liệu |
+| 8 | Kho | cất 1 món vào Kho | Vỏ Sò |
 
 ### Chương 3 - Bạn đồng hành
-| # | Nhiệm vụ | Dạy | Thưởng |
+| # | NPC | Việc phải làm | Được tặng |
 |---|---|---|---|
-| 12 | Ấp trứng ở Người nuôi thú cưng | ấp trứng | **tặng 1 trứng Slime** |
-| 13 | Mang thú cưng đi săn | thú cưng | Amber |
-| 14 | Cưỡi ngựa ra ngoài | thú cưỡi (Ngựa có sẵn) | KN |
-| 15 | Nâng 1 nhánh Khai thác | cây nghề | nguyên liệu |
+| 9 | Người nuôi thú cưng | ấp trứng, mang thú đi săn | 1 trứng Slime |
+| 10 | Chủ trại thú cưỡi | quay gacha vòng thường 1 lần, cưỡi thử | 30 Amber (đúng giá 1 lượt) |
+| 11 | Thợ khai thác | nâng 1 nhánh | đủ vốn nâng 1 lần |
 
 ### Chương 4 - Ra khỏi Đồng Cỏ
-| # | Nhiệm vụ | Dạy | Thưởng |
+| # | NPC | Việc phải làm | Được tặng |
 |---|---|---|---|
-| 16 | Hạ 1 tinh anh | thú mạnh, Amber | đá quý / Amber |
-| 17 | Hạ boss Đồng Cỏ | boss, Cuồng Nộ | trang bị tốt |
-| 18 | Qua cổng sang Rừng Rậm | cổng, mây che | mở chuỗi vùng 2 |
+| 12 | Trưởng làng | hạ 1 tinh anh, hạ boss, qua cổng Rừng Rậm | trang bị tốt |
 
-Sau đó: Thợ săn (Thông thạo, cần cấp vũ khí 21) và mỗi vùng 1 chương ngắn.
+Để sau: Thợ săn (Thông thạo cần cấp vũ khí 21); Thương nhân, Ly Ly (chưa có chức năng).
 
 ## 4. Kỹ thuật (đề xuất)
 - File mới `nhiemvu.js`: danh sách nhiệm vụ là dữ liệu; game.js báo sự kiện (nhặt, chế, hạ thú...).
@@ -55,4 +51,4 @@ Sau đó: Thợ săn (Thông thạo, cần cấp vũ khí 21) và mỗi vùng 1 
 - Phải kiểm khi code: công thức / Vỏ Sò bậc 1 (`CONG-THUC.md`), cấp đạt được ở từng chương, thịt / nước / nguyên liệu thuốc kiếm được ở Đồng Cỏ.
 
 ## 5. Thứ tự làm
-B1 khung + thoại + mũi tên + nhiệm vụ 1-6 → B2 chương 2 → B3 chương 3 → B4 chương 4.
+Xem `VIEC_NHIEM_VU.md`.
