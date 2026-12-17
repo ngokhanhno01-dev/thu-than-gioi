@@ -23,7 +23,7 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 ### Đợt A - khung (chưa có nội dung dài)
 - [ ] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
 - [x] A1. `nhiemvu.js`: dữ liệu + trạng thái + API `NV.bao(sk, ten, so)`, `NV.gioiThieu(ten)`, `NV.chuaGap()`. Nạp trước `game.js`. ĐÃ CÓ nhiệm vụ 0 "Làm quen làng Booga" (14 NPC, xem Ghi chú). Nhiệm vụ 1 (hình nộm) CHƯA thêm dữ liệu, làm ở B1.
-- [ ] A2. Khung nhỏ ghi việc đang làm trên màn hình (vd "Hình nộm 2/5").
+- [x] A2. Khung nhỏ ghi việc đang làm (`NV.ve` trong `nhiemvu.js`, gọi ở `game.js` ngay trước `TB.ve`): bảng tối bo góc, tên nhiệm vụ + tiến độ + thanh xanh, góc trái, ngay trên khung thông báo nhặt (y = 33% chiều cao - 52). Chưa chơi thử, vị trí có thể đè thanh khác: chỉnh `x, y` trong `ve`.
 - [ ] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua.
 - [ ] A4. Mũi tên chỉ đường tới NPC / mục tiêu.
 

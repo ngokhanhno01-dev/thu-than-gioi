@@ -55,5 +55,26 @@
   };
   const chuaGap = () => { const nv = hienTai(); return nv ? nv.muc.filter(m => m.co < m.can).map(m => m.ten) : []; };   // cho mũi tên chỉ đường (A4)
 
-  window.NV = { ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  // ===== A2: khung nhỏ ghi việc đang làm (trái màn hình, ngay trên khung thông báo nhặt). Không dùng ảnh: bảng tối bo góc + thanh tiến độ.
+  function bo(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function ve(ctx, W, H) {
+    const nv = hienTai(); if (!nv) return;
+    const t = tienDo(nv), moi = nv.muc.every(m => m.can === 1);
+    const m = nv.muc.find(q => q.co < q.can);
+    const dong2 = moi ? 'Tiến độ ' + t.xong + '/' + t.tong : (m.nhan || m.ten) + ' ' + m.co + '/' + m.can;
+    const w = Math.round(Math.max(150, Math.min(210, W * 0.2))), h = 46, x = 4, y = Math.max(8, Math.round(H * 0.33) - h - 6);
+    const phan = moi ? t.xong / t.tong : m.co / m.can;
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.88; ctx.fillStyle = 'rgba(20,12,8,0.88)'; bo(ctx, x, y, w, h, 8); ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.strokeStyle = '#e3b73c'; bo(ctx, x, y, w, h, 8); ctx.stroke();
+    let cc = 13; ctx.font = 'bold ' + cc + 'px sans-serif';
+    while (cc > 9 && ctx.measureText(nv.ten).width > w - 16) ctx.font = 'bold ' + --cc + 'px sans-serif';
+    ctx.fillStyle = '#ffd24a'; ctx.fillText(nv.ten, x + 8, y + 12, w - 16);
+    ctx.font = '12px sans-serif'; ctx.fillStyle = '#f3e7b0'; ctx.fillText(dong2, x + 8, y + 27, w - 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; bo(ctx, x + 8, y + 36, w - 16, 5, 2.5); ctx.fill();
+    if (phan > 0) { ctx.fillStyle = '#7dff8a'; bo(ctx, x + 8, y + 36, Math.max(5, (w - 16) * phan), 5, 2.5); ctx.fill(); }
+    ctx.restore();
+  }
+
+  window.NV = { ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
