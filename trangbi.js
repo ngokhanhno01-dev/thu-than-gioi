@@ -125,7 +125,7 @@
     o[m.loai] = m; if (cu) tui[i] = cu; else tui.splice(i, 1);
     if (cat) { catKhien(); thongBao('Khiên đã về túi (Cung / Nỏ dùng 2 tay)'); }
     dongBo();
-    if (window.NHIEMVU && m.loai === 'vukhi') NHIEMVU.bao('mac', m.vk + m.bac, 1);   // nhiệm vụ: mặc vũ khí
+    if (window.NHIEMVU && m.loai === 'vukhi') NHIEMVU.bao('mac', 'vukhi', 1);   // nhiệm vụ: mặc 1 vũ khí bất kỳ
     return true;
   }
   function tong() { const t = {}; for (const l in o) if (l !== 'vukhi' && l !== 'khien' && !CC[l]) for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }

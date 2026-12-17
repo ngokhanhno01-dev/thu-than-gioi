@@ -25,7 +25,7 @@
       id: 'lamquen', npc: 'Trưởng làng', ten: 'Làm quen làng Booga',
       mota: 'Đi chào hết mọi người ở quảng trường.',
       muc: NPC_LOI.map(a => ({ sk: 'npc', ten: a[0], can: 1, co: 0, nhan: a[0], loi: a[1] })),
-      thuong: { voso: 30 }   // đề xuất: 30 Vỏ Sò (nhỏ, vì NV4 sẽ tặng 50 Sò mua đồ chế Kiếm gỗ)
+      thuong: { voso: 30 }   // đề xuất: 30 Vỏ Sò (nhỏ, vì NV4 sẽ tặng 50 Sò để chế vũ khí)
     },
     {                                                // B1 (17/12): NV1 Trưởng làng. Hình nộm đứng yên nên Lăn và Đỡ chỉ cần làm 1 lần (không cần trúng nộm).
       id: 'hinhnom', npc: 'Trưởng làng', ten: 'Luyện tay với hình nộm',
@@ -49,30 +49,31 @@
       thuong: { kn: 0.3 },                           // 30% KN cần để lên cấp hiện tại
       loiXong: 'Giờ sang gặp Thợ rèn, người chế vũ khí cho con nhé.'
     },
-    {                                                // B3 (17/12): NV3 Thợ rèn. Gel slime rơi từ Slime (1-3 / con, phải nhặt); xong thì bù cho đủ 2 để chế Kiếm gỗ ở NV4.
-      id: 'gosime', npc: 'Thợ rèn', ten: 'Nguyên liệu kiếm gỗ',
+    {                                                // B3 (17/12): NV3 Thợ rèn. Gel slime rơi từ Slime (1-3 / con, phải nhặt); xong thì bù cho đủ 2 để chế vũ khí ở NV4.
+      id: 'gosime', npc: 'Thợ rèn', ten: 'Nguyên liệu chế vũ khí',
       mota: 'Chặt Gỗ, hạ Slime lấy Gel slime.',
       muc: [
         { sk: 'gap', ten: 'Thợ rèn', can: 1, co: 0, nhan: 'Gặp Thợ rèn', den: 'Thợ rèn',
-          loi: ['Muốn có kiếm gỗ, con cần Gỗ và Gel slime. Dùng Rìu chặt cây lấy 8 Gỗ, mỗi cây ra 3 Gỗ.', 'Rồi hạ 5 con Slime ngoài đồng, chúng rơi Gel slime. Nhớ nhặt Gel slime dưới xác chúng.'] },
+          loi: ['Muốn có vũ khí, con cần Gỗ và Gel slime. Dùng Rìu chặt cây lấy 8 Gỗ, mỗi cây ra 3 Gỗ.', 'Rồi hạ 5 con Slime ngoài đồng, chúng rơi Gel slime. Nhớ nhặt Gel slime dưới xác chúng.'] },
         { sk: 'nhat', ten: 'Gỗ', can: 8, co: 0, nhan: 'Chặt Gỗ (cần mặc Rìu)', den: 'vat:Gỗ' },
         { sk: 'giet', ten: 'slime', can: 5, co: 0, nhan: 'Hạ Slime', den: 'thu:slime' }
       ],
-      thuong: { bu: { 'Gel slime': 2 } },            // đủ 2 Gel slime cho Kiếm gỗ (công thức: 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò)
-      loiXong: 'Đủ Gỗ và Gel slime rồi. Quay lại gặp ta, ta giúp con chế kiếm.'
+      thuong: { bu: { 'Gel slime': 2 } },            // đủ 2 Gel slime (Kiếm, Boomerang cần Gel slime)
+      loiXong: 'Đủ Gỗ và Gel slime rồi. Quay lại gặp ta, ta giúp con chế vũ khí.'
     },
-    {                                                // B4 (17/12): NV4 Thợ rèn. Tặng 50 Vỏ Sò lúc gặp (kèm bù Gỗ, Dây thừng, Gel slime nếu thiếu, khỏi kẹt), rồi chế + mặc Kiếm gỗ.
-      id: 'kiemgo', npc: 'Thợ rèn', ten: 'Kiếm gỗ đầu tiên',
-      mota: 'Chế Kiếm gỗ ở Thợ rèn rồi mặc vào.',
+    {                                                // B4 (17/12): NV4 Thợ rèn. Người chơi TỰ CHỌN 1 vũ khí bậc Gỗ (kiếm, đao, rìu chiến, búa, thương, cung, nỏ, boomerang; người dùng chốt 17/12).
+                                                     // Tặng 50 Vỏ Sò + bù nguyên liệu bằng mức CAO NHẤT mỗi thứ qua 8 công thức bậc 1 (congthuc.js), nên chọn món nào cũng đủ, không kẹt.
+      id: 'vukhi', npc: 'Thợ rèn', ten: 'Vũ khí đầu tiên',
+      mota: 'Tự chọn chế 1 vũ khí ở Thợ rèn rồi mặc vào.',
       muc: [
         { sk: 'gap', ten: 'Thợ rèn', can: 1, co: 0, nhan: 'Gặp Thợ rèn', den: 'Thợ rèn',
-          qua: { voso: 50, bu: { 'Gỗ': 8, 'Dây thừng': 2, 'Gel slime': 2 } },
-          loi: ['Ta tặng con 50 Vỏ Sò để chế kiếm. Kiếm Gỗ cần 8 Gỗ, 2 Dây thừng, 2 Gel slime và 50 Vỏ Sò.', 'Bấm vào ta, để Kiếm bậc Gỗ rồi bấm nút Rèn. Chế xong, mở màn Trang bị, chạm ô vũ khí rồi bấm Mặc.'] },
-        { sk: 'chebi', ten: 'kiem1', can: 1, co: 0, nhan: 'Chế Kiếm gỗ (bấm Thợ rèn)', den: 'Thợ rèn' },
-        { sk: 'mac', ten: 'kiem1', can: 1, co: 0, nhan: 'Mặc Kiếm gỗ (màn Trang bị)' }
+          qua: { voso: 50, bu: { 'Gỗ': 10, 'Dây thừng': 4, 'Đá': 3, 'Gel slime': 2, 'Lông len': 2 } },
+          loi: ['Ta tặng con 50 Vỏ Sò và đủ nguyên liệu. Con tự chọn một vũ khí bậc Gỗ hợp tay mình: kiếm, đao, búa, cung...', 'Bấm vào ta, chọn loại vũ khí rồi bấm nút Rèn. Chế xong, mở màn Trang bị, chạm ô vũ khí rồi bấm Mặc.'] },
+        { sk: 'chebi', ten: 'vukhi', can: 1, co: 0, nhan: 'Chế 1 vũ khí (bấm Thợ rèn)', den: 'Thợ rèn' },
+        { sk: 'mac', ten: 'vukhi', can: 1, co: 0, nhan: 'Mặc vũ khí (màn Trang bị)' }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Kiếm vừa tay rồi đấy. Mang nó ra đồng đánh thú cho quen.'
+      loiXong: 'Vũ khí vừa tay rồi đấy. Mang nó ra đồng đánh thú cho quen.'
     }
   ];
 
