@@ -28,6 +28,8 @@
   const datTram = ds => { tram = ds; };
   function viec(t) {                                          // việc đang chạy ở 1 trạm: { ten, n, tong, con: ms còn lại } | null
     const s = t.npc === 'ap' ? window.APTRUNG && APTRUNG.o[t.i] : O[t.npc][t.i];
+    if (s && s.ds) { let qua = Date.now() - (s.xong - s.tong), d = s.ds[0]; for (const x of s.ds) { d = x; if (qua < x.n * x.giay * 1000) break; qua -= x.n * x.giay * 1000; }
+      return { ten: d.ra, n: d.n, tong: s.tong, con: Math.max(0, s.xong - Date.now()) }; }
     return s ? { ten: s.tr ? s.tr.vat : s.giau && Date.now() < s.xong ? '???' : s.ra, n: s.tr ? 1 : s.n, tong: s.tong, con: Math.max(0, s.xong - Date.now()) } : null;
   }
   function chay() {                                           // bật / tắt lửa từng lò rèn
@@ -38,8 +40,10 @@
   setInterval(chay, 300);
   function lay(ten, i) {                                      // lấy đồ đã xong vào Balo
     const s = O[ten][i]; if (!s || Date.now() < s.xong) return false;
-    if (!BALO.them(s.ra, s.n)) { thongBao('Balo đầy'); return false; }
-    O[ten][i] = null; thongBao('+' + s.n + ' ' + s.ra);
+    const ra = s.ds || [s], o = BALO.tui.o;                    // mẻ lò nung có thể ra nhiều loại: đủ chỗ cho tất cả mới lấy
+    if (ra.filter(d => !o.some(v => v && v.ten === d.ra)).length > o.slice(0, BALO.tui.mo).filter(v => !v).length) { thongBao('Balo đầy'); return false; }
+    for (const d of ra) BALO.them(d.ra, d.n);
+    O[ten][i] = null; thongBao(ra.map(d => '+' + d.n + ' ' + d.ra).join(', '));
     if (ten === 'Đầu bếp' && window.MONAN) MONAN.daLay(s);   // nấu ĐÚNG lần đầu: lưu công thức vào Sổ của Đầu bếp
     return true;
   }
@@ -64,7 +68,8 @@
   function tuongTac(t) {                                      // trả về 'ap' nếu game cần mở màn ấp trứng
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
-    if (v && v.con <= 0) { if (lay(t.npc, t.i)) window.GAME.chuNoi(t.x, t.y - t.h - 40, '+' + v.n + ' ' + v.ten, '#9fe07a'); else window.GAME.chuNoi(t.x, t.y - t.h - 40, 'Balo đầy', '#ff8a6a'); }
+    if (v && v.con <= 0) { const s = O[t.npc][t.i], txt = (s.ds || [s]).map(d => '+' + d.n + ' ' + d.ra).join(', ');
+      if (lay(t.npc, t.i)) window.GAME.chuNoi(t.x, t.y - t.h - 40, txt, '#9fe07a'); else window.GAME.chuNoi(t.x, t.y - t.h - 40, 'Balo đầy', '#ff8a6a'); }
     else mo(t);
     return '';
   }
@@ -112,10 +117,11 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = t => { if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
-  const dong = () => { npc = null; if (window.BEP) BEP.dong(); };
+  const mo = t => { if (t && t.npc === 'Thợ rèn') { if (window.LONUNG) LONUNG.mo(t); return; } if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
+  const dong = () => { npc = null; if (window.BEP) BEP.dong(); if (window.LONUNG) LONUNG.dong(); };
   function down(p) {
     if (window.BEP && BEP.dangMo()) return BEP.down(p);
+    if (window.LONUNG && LONUNG.dangMo()) return LONUNG.down(p);
     if (!npc) return false;
     const v = O[npc][vt];
     if (trong(p, DONG, 4)) dong();
@@ -129,6 +135,7 @@
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     chacT -= dt;
     if (window.BEP && BEP.dangMo()) { BEP.ve(ctx, W, H, dt); return; }
+    if (window.LONUNG && LONUNG.dangMo()) { LONUNG.ve(ctx, W, H, dt); return; }
     if (!npc) return;
     const pl = window.GAME.pl;
     if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
@@ -182,5 +189,5 @@
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();
