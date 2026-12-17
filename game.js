@@ -1899,6 +1899,8 @@
     if (gt) {
       NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, true);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
     }
+    const tc = o.npc.name === 'Trưởng làng' && NHIEMVU.traCongCu();       // còn nợ công cụ vì túi đầy
+    if (tc) { NHIEMVU.noi('Trưởng làng', tc.loi); return; }
     const gp = window.NHIEMVU && NHIEMVU.gap(o.npc.name);                 // nhiệm vụ đang chờ gặp NPC này: nghe dặn rồi mới dùng chức năng
     if (gp) { NHIEMVU.noi(o.npc.name, gp.loi); return; }
     if (o.npc.kho) { moBalo('hoi'); return; }
@@ -6336,12 +6338,19 @@
     ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
   }
   let fps = 0, fpsN = 0, fpsT = 0;
-  function veMuiTenNV() {                                      // A4: mũi tên chỉ đích của nhiệm vụ gần nhất (NPC, hoặc 'Hình nộm')
+  const cacheDen = {};                                         // vật nhặt theo tên, lập 1 lần (vật ẩn thì bỏ qua lúc xét)
+  const vatDen = ten => { let a = cacheDen[ten]; if (a) return a; a = window.NHAT ? NHAT.ds().filter(o => { const k = o.nhat.k; return k.nhan === ten || (k.ra && k.ra.some(r => r[0] === ten)); }) : []; if (a.length) cacheDen[ten] = a; return a; };
+  function veMuiTenNV() {                                      // A4: mũi tên chỉ đích của nhiệm vụ gần nhất (NPC, Hình nộm, Khung Dệt, vật nhặt)
     if (!window.NHIEMVU || bigMap || pl.act === 'death') return;
     const ds = NHIEMVU.dichDs(); if (!ds.length) return;
     let t = null, d0 = 1e9;
-    for (const o of npcs) if (ds.includes(o.npc.name)) { const d = Math.hypot(o.x - pl.x, o.y - pl.y); if (d < d0) { d0 = d; t = { x: o.x, y: o.y - o.h, ten: o.npc.name, tam: NPC_TAM }; } }
-    if (ds.includes('Hình nộm')) for (const n of NOM) { const d = Math.hypot(n[0] - pl.x, n[1] - pl.y); if (d < d0) { d0 = d; t = { x: n[0], y: n[1] - 118, ten: 'Hình nộm', tam: 150 }; } }
+    const xet = (fx, fy, hy, ten, tam) => { const d = Math.hypot(fx - pl.x, fy - pl.y); if (d < d0) { d0 = d; t = { x: fx, y: hy, ten, tam }; } };
+    for (const d of ds) {
+      if (d === 'Hình nộm') for (const n of NOM) xet(n[0], n[1], n[1] - 118, d, 150);
+      else if (d === 'Khung Dệt') for (const r of TRAM_CHE) { if (r.npc === 'Thợ may') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d.startsWith('vat:')) { const ten = d.slice(4); for (const o of vatDen(ten)) if (!o.nhat.an) xet(o.x, o.nhat.y, o.y - o.h - 8, ten, 70); }
+      else for (const o of npcs) if (o.npc.name === d) xet(o.x, o.y, o.y - o.h, d, NPC_TAM);
+    }
     if (!t) return;
     const z = cam.zoom;
     NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - cam.y) * z, t.ten, d0 < t.tam);

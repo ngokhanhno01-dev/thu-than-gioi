@@ -43,8 +43,8 @@
       muc: [
         { sk: 'gap', ten: 'Thợ may', can: 1, co: 0, nhan: 'Gặp Thợ may', den: 'Thợ may',
           loi: ['Dây thừng xe từ Cỏ sợi, 3 sợi ra 1 dây. Con ra đồng cắt 6 Cỏ sợi bằng Liềm, tay không cũng được.', 'Mang cỏ tới Khung Dệt của ta, chọn Dây thừng, đợi xong rồi bấm Lấy đồ. Xe đủ 2 dây nhé.'] },
-        { sk: 'nhat', ten: 'Cỏ sợi', can: 6, co: 0, nhan: 'Cắt Cỏ sợi' },
-        { sk: 'che', ten: 'Dây thừng', can: 2, co: 0, nhan: 'Xe Dây thừng (Khung Dệt)' }
+        { sk: 'nhat', ten: 'Cỏ sợi', can: 6, co: 0, nhan: 'Cắt Cỏ sợi', den: 'vat:Cỏ sợi' },
+        { sk: 'che', ten: 'Dây thừng', can: 2, co: 0, nhan: 'Xe Dây thừng (Khung Dệt)', den: 'Khung Dệt' }
       ],
       thuong: { kn: 0.3 }                            // 30% KN cần để lên cấp hiện tại
     }
@@ -151,7 +151,14 @@
   }
 
   // ===== A4: mũi tên chỉ đường. Mục tiêu = NPC của mục chưa xong (mục có `den` thì tới `den`, mục kiểu 'npc' thì tới chính NPC đó).
-  const dichDs = () => { const nv = hienTai(); return nv ? nv.muc.filter(m => m.co < m.can).map(m => m.den || (m.sk === 'npc' ? m.ten : null)).filter(Boolean) : []; };
+  // Trả danh sách đích: mục kiểu 'npc' (làm quen) = mọi NPC chưa gặp; còn lại chỉ mục CHƯA XONG ĐẦU TIÊN có `den` (làm lần lượt, khỏi nhiều mũi tên).
+  // `den`: tên NPC | 'Hình nộm' | 'Khung Dệt' | 'vat:<tên>' (vật nhặt / cây / mỏ cho ra vật đó, vd 'vat:Cỏ sợi', 'vat:Gỗ'). game.js đổi ra toạ độ.
+  const dichDs = () => {
+    const nv = hienTai(); if (!nv) return [];
+    const ch = nv.muc.filter(m => m.co < m.can), out = ch.filter(m => m.sk === 'npc').map(m => m.ten), dau = ch.find(m => m.den);
+    if (dau) out.push(dau.den);
+    return out;
+  };
   function tam(ctx, x, y, goc, r, mau) {            // tam giác vàng viền tối, mũi hướng theo `goc`
     ctx.save(); ctx.translate(x, y); ctx.rotate(goc); ctx.lineJoin = 'round'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(r, 0); ctx.lineTo(-r * 0.7, -r * 0.75); ctx.lineTo(-r * 0.3, 0); ctx.lineTo(-r * 0.7, r * 0.75); ctx.closePath();
@@ -178,6 +185,17 @@
     'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
     'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.',
     'Mặc xong thì đi gặp Thợ may, người sẽ dạy con xe dây thừng.'];
+  let noCong = [];                                  // công cụ chưa nhận được vì túi trang bị đầy
+  function phatCongCu(ds) {
+    for (const loai of ds) {
+      if (window.TRANGBI.themCongCu(loai, 1)) { if (window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận '); } else noCong.push(loai);
+    }
+  }
+  const traCongCu = () => {                         // game gọi khi bấm Trưởng làng: nhận nốt công cụ còn nợ; trả { loi } hoặc null
+    if (!noCong.length || !window.TRANGBI) return null;
+    const ds = noCong; noCong = []; phatCongCu(ds);
+    return { loi: noCong.length ? 'Túi trang bị vẫn đầy. Dọn bớt chỗ rồi quay lại nhé.' : 'Đây, công cụ còn thiếu của con. Nhớ mặc vào ở màn Trang bị nhé.' };
+  };
   nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
     if (kieu !== 'xong' || nv.id !== 'lamquen') return;
     xepTrang(['Con quen hết mọi người rồi. Giờ ra bãi hình nộm tập Đánh, Lăn, Đỡ cho quen tay.', 'Các nút Đánh, Lăn, Đỡ ở bên phải màn hình. Đánh hình nộm 5 lần, lăn 1 lần, đỡ 1 lần.']);
@@ -185,13 +203,13 @@
   nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
     if (kieu !== 'xong' || !nv.thuong) return;
     if (nv.thuong.congCu && window.TRANGBI) {
-      for (const loai of ['riu', 'cup', 'liem']) if (window.TRANGBI.themCongCu(loai, 1) && window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận ');
-      xepTrang(CONG_CU_TRANG);
+      phatCongCu(['riu', 'cup', 'liem']);
+      xepTrang(noCong.length ? ['Túi trang bị đầy nên con chưa nhận đủ công cụ. Dọn chỗ rồi tới gặp ta nhận nốt.'].concat(CONG_CU_TRANG) : CONG_CU_TRANG);
     }
     if (nv.thuong.kn && window.nhanKNNhiemVu) { window.nhanKNNhiemVu(nv.thuong.kn); xepTrang([{ ten: nv.npc, t: 'Con làm khéo lắm! Nhận chút kinh nghiệm này nhé.' }]); }
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traCongCu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
