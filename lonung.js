@@ -10,7 +10,7 @@
   const R = (x1, y1, x2, y2) => ({ x: x1 - 24, y: y1 - 17, w: x2 - x1, h: y2 - y1 });   // toạ độ ảnh gốc trừ viền đã cắt
   const DONG = R(1497, 53, 1641, 196), PER = 24, CX = [127, 263, 400, 537, 674, 807], CY = [205, 340, 475, 608];
   const CELL = i => R(CX[i % 6], CY[Math.floor(i / 6)], CX[i % 6] + 127, CY[Math.floor(i / 6)] + 127);
-  const PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836), THU = R(590, 756, 790, 826);
+  const PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836);
   const SLOT = i => R(i % 2 ? 1314 : 1156, i < 2 ? 336 : 457, i % 2 ? 1449 : 1292, i < 2 ? 450 : 565);
   const THAN = R(1083, 654, 1197, 752), XOA = R(1243, 662, 1513, 744), NUNG = R(1027, 761, 1543, 852);
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
@@ -60,8 +60,7 @@
     if (trong(p, DONG, 4)) { dong(); return true; }
     const v = O()[tram.i];
     if (v) { if (Date.now() < v.xong && trong(p, XOA, 4)) CHETAO.nhan('Thợ rèn', tram.i); else if (trong(p, NUNG, 4)) { if (Date.now() >= v.xong) CHETAO.lay('Thợ rèn', tram.i); else CHETAO.huy('Thợ rèn', tram.i); } return true; }
-    if (trong(p, THU, 4)) { for (const [t, n] of Object.entries(CHETAO.thu('Thợ rèn'))) BALO.them(t, n); tb('Đã nhận nguyên liệu thử'); }
-    else if (trong(p, XOA, 4)) xoaHet();
+    if (trong(p, XOA, 4)) xoaHet();
     else if (trong(p, NUNG, 4)) nungNgay();
     else {
       for (let i = 0; i < 4; i++) if (trong(p, SLOT(i), 3)) { const s = slots[i]; if (s && --s.n <= 0) slots[i] = null; return true; }
@@ -133,7 +132,6 @@
       if (k) oDo(THAN, 'Than', 'x' + k, 56); else T('Than', 1140, 704, 26, '#c98a4a', 95);
       nutDa(XOA, 'Bỏ ra hết', slots.some(Boolean)); nutDa(NUNG, 'Nung', slots.some(Boolean));
       T('Chạm món để thêm 1 cái', 360, 791, 24, '#e0cfa8', 420);
-      hop(THU, '#5a4130'); chu('Nhận đồ thử', THU.x + THU.w / 2, THU.y + THU.h / 2, 24, '#f3ead2', THU.w - 14);
     }
     if (baoT > 0) chu(bao, 531 - 24, 182 - 17, 30, '#ffe9a8', 760);
     ctx.restore();

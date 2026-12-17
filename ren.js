@@ -55,17 +55,9 @@
     if (!du(nl, vo)) return thongBao(TIEN.vi.voso < vo ? 'Thiếu Vỏ Sò' : 'Thiếu nguyên liệu', '#ff8a6a');
     tra(nl, vo); m.ben = m.benMax; chonSua = 0; thongBao('Đã sửa ' + m.ten, '#9fe07a');
   }
-  function nhanThu() {                                        // TẠM: cho đủ phần còn thiếu của món đang chọn để thử, xóa khi duyệt
-    const m = mon === 'sua' ? canSua()[chonSua] : null;
-    if (mon === 'sua' && !m) return;
-    const [nl, vo] = m ? giaSua(m) : CONGTHUC[mon][bac - 1];
-    for (const [t, n] of Object.entries(nl)) if (CHETAO.dem(t) < n && !BALO.them(t, n - CHETAO.dem(t))) return thongBao('Balo đầy', '#ff8a6a');
-    if (TIEN.vi.voso < vo) TIEN.them('voso', vo - TIEN.vi.voso);
-    thongBao('Đã nhận nguyên liệu thử');
-  }
 
   // ---- bố cục (px ảnh khung 1375x837)
-  const DONG = { x: 1255, y: 40, w: 110, h: 110 }, THU_R = { x: 90, y: 700, w: 330, h: 66 }, NUT = { x: 975, y: 682, w: 260, h: 78 };
+  const DONG = { x: 1255, y: 40, w: 110, h: 110 }, NUT = { x: 975, y: 682, w: 260, h: 78 };
   const TAB = i => ({ x: 82 + (i % 6) * 127, y: 145 + Math.floor(i / 6) * 70, w: 122, h: 64 });
   const O_BAC = i => ({ x: 82 + (i % 5) * 152, y: 375 + Math.floor(i / 5) * 160, w: 146, h: 150 });
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
@@ -77,7 +69,6 @@
   function down(p) {
     if (!npc) return false;
     if (trong(p, DONG, 4)) dong();
-    else if (trong(p, THU_R, 4)) nhanThu();
     else if (trong(p, NUT, 6)) mon === 'sua' ? sua() : che();
     else {
       MON[npc].forEach((m, i) => { if (trong(p, TAB(i), 2)) chonMon(m); });
@@ -148,7 +139,6 @@
       hinh(hinhMon(mon, bac), 1103, 245, 110);
       dsNl(nl, 312); giaVo(vo); nut(NUT, npc === 'Thợ may' ? 'May' : 'Rèn', du(nl, vo));
     }
-    nut(THU_R, 'Nhận nguyên liệu thử', true);
     if (baoT > 0) chu(bao, 687, 805, 30, mauBao, 800);
     ctx.restore();
   }

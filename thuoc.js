@@ -57,7 +57,7 @@
   const tb = t => { bao = t; baoT = 2; };
   const O = () => window.CHETAO.o[TEN_TRAM];
   const R = (x1, y1, x2, y2) => ({ x: x1 - 24, y: y1 - 18, w: x2 - x1, h: y2 - y1 });   // toạ độ ảnh gốc trừ viền đã cắt
-  const DONG = R(1497, 58, 1641, 200), PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836), THU = R(285, 756, 545, 826);
+  const DONG = R(1497, 58, 1641, 200), PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836);
   const HANG = i => R(130, 205 + i * 134, 934, 334 + i * 134);
   const SLOT = i => R(i % 2 ? 1312 : 1156, i < 2 ? 335 : 457, i % 2 ? 1447 : 1292, i < 2 ? 449 : 566);
   const PHU = R(1083, 653, 1198, 752), XOA = R(1247, 662, 1507, 744), CHE = R(1027, 761, 1543, 852);
@@ -91,18 +91,12 @@
   function mo(t) { mo_ = true; tram = t; xoaHet(); bao = ''; baoT = 0; hp0 = mau(); }
   const dong = () => { mo_ = false; tram = null; xoaHet(); };
   const soTrang = Math.ceil(DS.length / MOI_TRANG);
-  function thu() {                                            // TẠM: nhận đủ nguyên liệu 1 bình mỗi loại, xóa khi duyệt
-    const t = {}; for (const d of DS) for (const [k, n] of Object.entries(d.nl)) t[k] = (t[k] || 0) + n;
-    for (const [k, n] of Object.entries(t)) BALO.them(k, n);
-    tb('Đã nhận nguyên liệu thử');
-  }
   function down(p) {
     if (!mo_) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
     const v = O()[tram.i];
     if (v) { if (Date.now() < v.xong && trong(p, XOA, 4)) CHETAO.nhan(TEN_TRAM, tram.i); else if (trong(p, CHE, 4)) { if (Date.now() >= v.xong) CHETAO.lay(TEN_TRAM, tram.i); else CHETAO.huy(TEN_TRAM, tram.i); } return true; }
-    if (trong(p, THU, 4)) thu();
-    else if (trong(p, PREV, 4)) trang = (trang + soTrang - 1) % soTrang;
+    if (trong(p, PREV, 4)) trang = (trang + soTrang - 1) % soTrang;
     else if (trong(p, NEXT, 4)) trang = (trang + 1) % soTrang;
     else if (trong(p, XOA, 4)) xoaHet();
     else if (trong(p, CHE, 4)) cheNgay();
@@ -168,11 +162,10 @@
         ctx.globalAlpha = 1;
       });
       slots.forEach((s, i) => { if (s) oDo(SLOT(i), s.ten, 'x' + s.n, 90); });
-      T('Trang ' + (trang + 1) + '/' + soTrang, 680, 792, 30, '#e0cfa8', 230);
+      T('Trang ' + (trang + 1) + '/' + soTrang, 531, 792, 30, '#e0cfa8', 230);
       const sl = slots.reduce((a, o) => a + (o ? o.n : 0), 0);   // ô nhỏ: tổng số bình sẽ chế
       T('x' + sl, 1140, 704, 40, sl ? '#ffe9a8' : '#8d7f66', 95);
       nutDa(XOA, 'Bỏ ra hết', slots.some(Boolean)); nutDa(CHE, 'Chế thuốc', slots.some(Boolean));
-      hop(THU, '#5a4130'); chu('Nhận đồ thử', THU.x + THU.w / 2, THU.y + THU.h / 2, 24, '#f3ead2', THU.w - 14);
     }
     if (baoT > 0) chu(bao, 531 - 24, 182 - 18, 30, '#ffe9a8', 760);
     ctx.restore();

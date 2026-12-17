@@ -107,11 +107,6 @@
     const c = CC[loai]; if (!c) return null; bac = Math.max(1, Math.min(11, bac | 0 || 1)); const ben = BEN[Math.min(bac, 10) - 1];
     return { loai, bac, ben, benMax: ben, ten: c.ten + ' ' + BAC_TEN[bac - 1], icon: 'assets/cong-cu/' + c.anh + '-' + b2(bac) + '.png', cs: [['Bậc', bac]] };
   }
-  function doThu(cap) {                           // NÚT TẠM: 1 món ngẫu nhiên vào túi (8 vũ khí, khiên, mũ, giáp, quần, choàng, rìu, cúp, liềm; bậc 1..11). Xóa khi có hệ rớt đồ
-    const bac = 1 + Math.floor(Math.random() * 11), r = Math.floor(Math.random() * 16), pham = VK_CHISO.ngauNhienPham();
-    const m = r < 8 ? moVuKhi(Object.keys(VK)[r], bac, cap, pham) : r === 8 ? moKhien(bac, cap, pham) : r < 13 ? moGiap(['mu', 'giap', 'quan', 'choang'][r - 9], bac, cap, pham) : moCongCu(['riu', 'cup', 'liem'][r - 13], bac, cap, pham);
-    return m && them(m) ? m : null;
-  }
   const laHai = m => !!m && m.loai === 'vukhi' && (m.vk === 'cung' || m.vk === 'no');   // Cung / Nỏ cầm 2 tay: không dùng khiên
   const khoaKhien = () => laHai(o.vukhi);                                              // ô Khiên có ổ khóa khi đang trang bị Cung / Nỏ
   function catKhien() { if (!o.khien) return; tui.push(o.khien); delete o.khien; }     // khiên đang mặc văng về túi (người gọi đã kiểm túi còn chỗ)
@@ -393,5 +388,5 @@
     ctx.restore();
   }
   const tao = (loai, bac, cap, pham) => CC[loai] ? moCongCu(loai, bac, cap, pham) : loai === 'khien' ? moKhien(bac, cap, pham) : VK[loai] ? moVuKhi(loai, bac, cap, pham) : moGiap(loai, bac, cap, pham);   // dựng món, chưa bỏ vào túi (rot.js)
-  window.TRANGBI = { tao, anhCua, mo, dong, down, move, up, wheel, ve, them, themVuKhi: (vk, bac, cap, pham) => { const m = moVuKhi(vk, bac, cap, pham); return !!m && them(m); }, themKhien: (bac, cap, pham) => them(moKhien(bac, cap, pham)), themCongCu: (loai, bac, cap, pham) => { const m = moCongCu(loai, bac, cap, pham); return !!m && them(m); }, themGiap: (loai, bac, cap, pham) => { const m = moGiap(loai, bac, cap, pham); return !!m && them(m); }, doThu, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
+  window.TRANGBI = { tao, anhCua, mo, dong, down, move, up, wheel, ve, them, themVuKhi: (vk, bac, cap, pham) => { const m = moVuKhi(vk, bac, cap, pham); return !!m && them(m); }, themKhien: (bac, cap, pham) => them(moKhien(bac, cap, pham)), themCongCu: (loai, bac, cap, pham) => { const m = moCongCu(loai, bac, cap, pham); return !!m && them(m); }, themGiap: (loai, bac, cap, pham) => { const m = moGiap(loai, bac, cap, pham); return !!m && them(m); }, dat, thao, tong, dongBo, tui: () => tui.slice(), daMac: () => Object.assign({}, o), dangMo: () => dangMo };
 })();

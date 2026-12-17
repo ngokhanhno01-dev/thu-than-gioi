@@ -2198,10 +2198,6 @@
     if (x.id === 'lua' && window.THU && THU.napDaLua) THU.napDaLua();
   }
   function tatTT() { if (tt.cur) baoTT('Hết ' + tt.cur.ten.toLowerCase(), tt.cur.mau); tt.cur = null; tt.ke = null; tt.t = TT_NGHI; }
-  function thuTT() {                                          // NÚT TẠM: tắt -> Mưa -> Sương -> Cát -> Tuyết -> Lửa -> tắt
-    const i = tt.cur ? TT.indexOf(tt.cur) + 1 : 0;
-    if (i >= TT.length) tatTT(); else batTT(TT[i]);
-  }
   function ttCapNhat(dt) {
     tt.t -= dt;
     if (tt.cur) { if (tt.t <= 0) tatTT(); }
@@ -2581,17 +2577,12 @@
     { id: 'dem-sau', ten: 'Đêm sâu', a: 15, b: 20, mau: '#2a3aa8' },        // giờ cao điểm: thú ngủ (bước 3b)
     { id: 'dem-muon', ten: 'Đêm muộn', a: 20, b: 22, mau: '#5a74cc' },
     { id: 'binh-minh', ten: 'Bình minh', a: 22, b: 24, mau: '#f08aa0' }];
-  let gioLech = 0;                                                      // NÚT TẠM "Đổi giờ" cộng vào đây (giây); XÓA khi duyệt
   function gio() {
-    const ph = ((((Date.now() / 1000 + gioLech) % NGAY_S) + NGAY_S) % NGAY_S) / 60;
+    const ph = ((((Date.now() / 1000) % NGAY_S) + NGAY_S) % NGAY_S) / 60;
     let i = 0; while (i < 5 && ph >= GIO_PHA[i].b) i++;
     const p = GIO_PHA[i], f = (ph - p.a) / (p.b - p.a), e = f * f * (3 - 2 * f);
     const toi = [0, 0.6 * e, 0.6 + 0.4 * e, 1, 1 - 0.4 * e, 0.6 * (1 - e)][i];
-    return { pha: i === 0 ? 'ngay' : i === 1 ? 'hoang-hon' : i < 5 ? 'dem' : 'binh-minh', doan: p.id, ky: Math.floor((Date.now() / 1000 + gioLech - 11 * 60) / NGAY_S), t: ph / 24, toi, sau: i === 3, p, phut: ph, con: (p.b - ph) * 60 };
-  }
-  function doiGioThu() {                                                // NÚT TẠM: nhảy tới đầu đoạn kế tiếp
-    const G = gio(), nx = GIO_PHA[(GIO_PHA.indexOf(G.p) + 1) % GIO_PHA.length];
-    gioLech += ((nx.a - G.phut) * 60 + NGAY_S) % NGAY_S + 0.5;
+    return { pha: i === 0 ? 'ngay' : i === 1 ? 'hoang-hon' : i < 5 ? 'dem' : 'binh-minh', doan: p.id, ky: Math.floor((Date.now() / 1000 - 11 * 60) / NGAY_S), t: ph / 24, toi, sau: i === 3, p, phut: ph, con: (p.b - ph) * 60 };
   }
   const toiCv = document.createElement('canvas'), toiCtx = toiCv.getContext('2d'), TOI_MAX = 0.55;
   const ZONE_TOI = [[14, 22, 70, 1], [8, 38, 40, 1], [10, 40, 74, 1], [44, 22, 84, 1], [34, 66, 120, 0.75], [76, 18, 14, 0.3]];   // màu đêm theo vùng [r, g, b, hệ số độ tối]: Đồng Cỏ xanh dương, Rừng lục thẫm, Đầm Lầy lam xanh, Sa Mạc tím lạnh, Núi Tuyết xanh băng (ít tối), Núi Lửa ám đỏ (gần như không tối)
@@ -2697,22 +2688,8 @@
     const w = Math.min(215, W * 0.29), k = w / UI_BD.w, x = W - w - 2, y = 2, cx = x + UI_BD.cx * k, cy = y + UI_BD.cy * k;
     return { w, k, x, y, cx, cy, r: UI_BD.r * k, zin: { x: x + UI_BD.zin[0] * k, y: y + UI_BD.zin[1] * k }, zout: { x: x + UI_BD.zout[0] * k, y: y + UI_BD.zout[1] * k }, zr: 10 };
   }
-  // NÚT TẠM (14/12/2026): "Nhận đồ thử" = mỗi lần bấm nhận 1 món ngẫu nhiên (vũ khí / khiên / giáp) vào TÚI TRANG BỊ, vì chưa có hệ rớt đồ. Thay cho 2 nút thử cũ (Đổi vũ khí, Khiên). XÓA khi làm xong bước 7 (rớt trang bị).
-  const NUT_THU = { x: 8, y: 8, w: 84, h: 26 };
-  function nhanDoThu() { if (!rig) return; const m = TRANGBI.doThu(Math.max(1, Math.min(100, pl.lv + Math.floor(Math.random() * 6) - 2))); if (m) TB.trangBi(m, 'Nhận '); else TB.bao('Túi trang bị đầy'); }
-  const nutHang2 = i => ({ x: NUT_THU.x + i * (NUT_THU.w + 6), y: NUT_THU.y + NUT_THU.h + 6, w: NUT_THU.w, h: NUT_THU.h });   // NÚT TẠM thử thời tiết + thể lực: XÓA khi duyệt xong
-  const trongNut = (p, n) => p.x >= n.x && p.x <= n.x + n.w && p.y >= n.y && p.y <= n.y + n.h;
-  function veNutThu() {
-    for (const [i, chu] of [[0, tt.cur ? tt.cur.ten : 'Thời tiết'], [1, 'Thể lực -50'], [2, gio().p.ten + (window.THU && THU.tinhAnh ? ' TA:' + THU.tinhAnh.length : '')]]) { const n = nutHang2(i); ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h); ctx.fillStyle = '#f3ead2'; ctx.font = 'bold ' + (i === 2 ? 11 : 12) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(chu, n.x + n.w / 2, n.y + n.h / 2); }
-    const n = NUT_THU; ctx.fillStyle = 'rgba(20,18,12,0.7)'; ctx.fillRect(n.x, n.y, n.w, n.h);
-    ctx.fillStyle = '#f3ead2'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Nhận đồ thử', n.x + n.w / 2, n.y + n.h / 2);
-  }
   function hudDown(p, id) {                             // true nếu chạm trúng phần giao diện (bản đồ nhỏ, nút +/-, bản đồ lớn)
     if (bigMap) { bmDown(p, id); return true; }
-    if (p.x >= NUT_THU.x && p.x <= NUT_THU.x + NUT_THU.w && p.y >= NUT_THU.y && p.y <= NUT_THU.y + NUT_THU.h) { nhanDoThu(); return true; }
-    if (trongNut(p, nutHang2(0))) { thuTT(); return true; }
-    if (trongNut(p, nutHang2(2))) { doiGioThu(); return true; }
-    if (trongNut(p, nutHang2(1))) { pl.tl = pl.tl <= 0 ? TL_MAX : Math.max(0, pl.tl - 50); DOIKHAT.thu(40); return true; }
     const g = miniGeo();
     if (Math.hypot(p.x - g.zin.x, p.y - g.zin.y) <= g.zr + 4) { miniZ = Math.max(0, miniZ - 1); return true; }      // + : gần hơn (ít ô hơn)
     if (Math.hypot(p.x - g.zout.x, p.y - g.zout.y) <= g.zr + 4) { miniZ = Math.min(MINI_ZOOM.length - 1, miniZ + 1); return true; }
@@ -2985,7 +2962,6 @@
     }
     veBuffHud();
     veThanhVe();
-    veNutThu();
     veBanDoLon();
     if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); if (phatKn > 0) { ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ff6a5a'; ctx.fillText('Mất ' + phatKn + ' KN', W / 2, H * 0.3 + 30); } }
     ctx.restore();

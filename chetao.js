@@ -13,7 +13,6 @@
   CT['Dược sư'] = THUOC.DS.map(d => [d.ten, d.nl, d.giay]);   // thuốc: màn riêng ở thuoc.js
   const TIEU_DE = { 'Thợ may': 'Khung Dệt', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài', 'Đầu bếp': 'Bếp', 'Dược sư': 'Vạc Thuốc' };   // 'Đầu bếp' = bếp nấu: màn riêng ở bep.js (tự bỏ nguyên liệu, công thức ẩn), không có trong CT
   const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'], 'Đá': ['Đá', 'Đá cuội'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
-  const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6, 'Quặng dung nham': 6 }, 'Bàn mài': { 'Kim cương': 6, 'Lục bảo': 6, 'Đá hắc diệm': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
   const dem = ten => (GOP[ten] || [ten]).reduce((s, t) => s + BALO.tui.o.reduce((a, v) => a + (v && v.ten === t ? v.n : 0), 0), 0);
   function tru(ten, n, da) {                                  // trừ khỏi Balo, ghi vào da đúng những vật đã trừ (để trả lại khi hủy)
@@ -131,7 +130,7 @@
   }
 
   // ---- bố cục (px ảnh khung 1375x837)
-  const DONG = { x: 1255, y: 40, w: 110, h: 110 }, THU_R = { x: 90, y: 715, w: 270, h: 70 };
+  const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const BTN = { x: 340, y: 600, w: 255, h: 85 };               // nút Lấy đồ / Hủy khi trạm đang bận
   const BUOC = () => Math.min(134, 540 / CT[npc].length);     // 5 công thức thì hàng thấp lại
   const HANG = i => ({ x: 90, y: 155 + i * BUOC(), w: 1195, h: BUOC() - 8 });
@@ -149,7 +148,6 @@
     if (!npc) return false;
     const v = O[npc][vt];
     if (trong(p, DONG, 4)) dong();
-    else if (trong(p, THU_R, 4)) { for (const [t, n] of Object.entries(THU_NL[npc])) BALO.them(t, n); thongBao('Đã nhận nguyên liệu thử'); }
     else if (v) { if (trong(p, BTN, 4)) { if (Date.now() >= v.xong) lay(npc, vt); else huy(npc, vt); } }
     else for (let i = 0; i < CT[npc].length; i++) for (let k = 0; k < 2; k++) if (trong(p, NUT(i, k), 3)) che(i, k === 1);
     return true;
@@ -211,9 +209,8 @@
       nut(NUT(i, 0), npc === 'Thợ rèn' ? 'Nung 1' : npc === 'Bàn mài' ? 'Mài 1' : 'Làm 1', max > 0);
       nut(NUT(i, 1), 'Tất cả' + (max > 1 ? ' ' + max : ''), max > 0);
     });
-    nut(THU_R, 'Nhận nguyên liệu thử', true);
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { nhan, san, xongCua, thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || THUOC.dangMo() || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { nhan, san, xongCua, gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || THUOC.dangMo() || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();

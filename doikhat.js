@@ -81,6 +81,5 @@
     datGieng: ds => { gieng = ds; },
     thieu: () => v.doi < NGUONG || v.khat < NGUONG,
     reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; if (window.MONAN) MONAN.reset(); THUOC.reset(); },
-    thu: n => { if (v.doi <= 0 && v.khat <= 0) v.doi = v.khat = MAX; else { v.doi = kep(v.doi - n); v.khat = kep(v.khat - n); } },   // TẠM: nút thử "Thể lực -50"
   };
 })();
