@@ -182,7 +182,7 @@
     if (b.ta) { const H = b.ta.tl ? TL_HE : TA_HE; b.hp = b.hpMax = b.hpMax * H.mau; b.cong = Math.round(b.cong * H.cong); b.thu = Math.round(b.thu * H.thu); b.toc *= H.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * (b.ktDauHet > tNow ? 1.15 : 1) * (b.choangHet > tNow && G().buaNut ? G().buaNut() : 1) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
+    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - Math.min(0.6, (G().pl.cuoiXg || 0) + xgThem + (b.hpMax ? xgThuong(b) : 0)))) * (b.ktDauHet > tNow ? 1.15 : 1) * (b.choangHet > tNow && G().buaNut ? G().buaNut() : 1) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
   }
   // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
@@ -961,6 +961,8 @@
   }
   // Bão cát (game.js): đòn của người có thể HỤT: không mất máu, không kèm chảy máu / đẩy / choáng
   function hutBui(b) { const g = G(); if (!g.hutDon || Math.random() >= g.hutDon()) return false; baoNt(b, 'Hụt', '#e8d2a0'); return true; }
+  let nguonDon = '', xgThem = 0;             // Thông thạo Thương: nguồn đòn đang gây (k.nguon) + xuyên giáp riêng của đòn (k.xg)
+  const xgThuong = b => { const c = G().thuongTT && G().thuongTT(); return c && b.hp < b.hpMax * (0.4 + 0.05 * c.noiTai / 5) ? 0.15 * c.r1 / 5 : 0; };   // Xuyên Tâm
   let ktBo = false;                          // đòn của Kiếm Thánh (Thông thạo): không tính vào chuỗi chí mạng
   function trungDon(b, L, x, y, dame, crit) {
     let nt1 = null, lh = 0, lan = 0;         // Thông thạo Dao: lh = sát thương lần Liên Trảm kích hoạt thêm (Liên Hoàn), lan = sát thương lan sang xung quanh (Vạn Dao)
@@ -976,22 +978,26 @@
         if (tc && tc.r1 > 0 && Math.random() < 0.25 * tc.r1 / 5) lh = dame;          // Liên Hoàn: 25% tự kích hoạt thêm 1 lần
         if (tc && tc.tuyetKy) lan = dame * 0.4 * (lh ? 2 : 1);                         // Vạn Dao: lan 40% sát thương (mỗi lần kích hoạt) sang địch xung quanh
       } }
-      else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) { dame *= 1 + nt.them; nt1 = ['Kết Liễu', '#ff7ad0']; }   // Thương - Kết Liễu
+      else if (lo === 'thuong') { const tc = G().thuongTT ? G().thuongTT() : null, k = tc ? tc.noiTai / 5 : 0;
+        if (b.hp < b.hpMax * (nt.nguong + 0.05 * k)) { dame *= 1 + nt.them + 0.3 * k; nt1 = ['Kết Liễu', '#ff7ad0']; } }   // Thương - Kết Liễu
     }
     { const P = G().pl; if (P.cungAnT > 0) { dame = (dame || DON_CHUAN) * (1 + P.cungAnK); P.cungAnT = 0; baoNt(b, 'Phục kích', '#c9a8ff'); } }
     { const P = G().pl; if (P.cungSTT > 0) dame = (dame || DON_CHUAN) * (1 + P.cungSTK); }
     const len = b.ngu || b.lenT === tNow;                             // đánh lén thú đang ngủ
-    const dm = Math.round(satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)) * (len ? 1 + LEN_THEM : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
+    let dm = Math.round(satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)) * (len ? 1 + LEN_THEM : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
+    const tt = G().thuongTT ? G().thuongTT() : null, dm15 = !!(tt && tt.tuyetKy), cung = L.boss || b.ta;   // Đoạt Mệnh
+    if (dm15 && cung && b.hp < b.hpMax * 0.15) { dm *= 3; chuSo = '-' + gon(dm) + '!'; }              // boss / tinh anh / thủ lĩnh: chịu 3 lần đòn
     if (!ktBo && G().kiemDon) G().kiemDon(!!crit);   // báo game.js (Thông thạo Kiếm): có đòn trúng, chí mạng hay không
     if (len) baoNt(b, 'Đánh lén', '#c9b8ff');
     else if (nt1) baoNt(b, nt1[0], nt1[1]);
     if (b.ngu) danhThuc(b);
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
     b.hp = Math.max(0, b.hp - dm);
+    if (dm15 && !cung && b.hp > 0 && b.hp < b.hpMax * 0.15) { b.hp = 0; baoNt(b, 'Đoạt Mệnh', '#ff4a8a'); }   // thú thường: kết liễu ngay
     const lanRa = () => { if (lan > 0) nguoiGayVung({ t: 'tron', x: b.x, y: b.y, r: 90 }, lan, new Set([b]), 0, 1); };   // Vạn Dao: vòng r 90 px quanh con bị chém (không chí mạng, bỏ con đó)
-    if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); lanRa(); return; }
+    if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); if (G().thuongHa) G().thuongHa(nguonDon); lanRa(); return; }
     b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
     bay(b.x, dau, chuSo, mauSo);
     const moving = b.st === 'bao' || b.st === 'ra';                     // đang báo hiệu / ra đòn: không đẩy lùi (giữ đúng vùng đỏ đã khóa + đường lao/nhảy)
@@ -1037,6 +1043,9 @@
       cho.push({ x, y, r: NO_MAU_R });
     }
     return cho;
+  }
+  function lamCham(x, y, r, giay, he) {   // làm chậm thuần (không sát thương): Phi Thương cấp 5
+    for (const b of beasts) if (songDuoc(b) && !b.boCuoc && Math.hypot(b.x - x, b.y - y) <= r + b.L.cao * 0.25) { b.chamK = b.chamT > 0 ? Math.min(b.chamK, he) : he; b.chamT = Math.max(b.chamT || 0, giay); }
   }
   function coChayMau(x, y, r) { return beasts.some(b => songDuoc(b) && b.cmOn && Math.hypot(b.x - x, b.y - y) <= r + b.L.cao * 0.25); }   // Thiên Phủ cấp 5
   function capNhatChay(b, L, dt, g) {          // mỗi khung (thu.js update): đếm giờ các tầng, mỗi 1 s trừ máu
@@ -1131,7 +1140,7 @@
       if (daTrung) daTrung.add(b);
       if (hutBui(b)) continue;
       const c = Math.random() < (tiLeCrit || 0);
-      ktBo = !!k.ktBo; trungDon(b, b.L, ox, oy, Math.round(dame * (c ? (nhanCrit || 1.5) + (G().ktCritX ? G().ktCritX() : 0) : 1)), c); ktBo = false;
+      ktBo = !!k.ktBo; nguonDon = k.nguon || ''; xgThem = k.xg || 0; trungDon(b, b.L, ox, oy, Math.round(dame * (c ? (nhanCrit || 1.5) + (G().ktCritX ? G().ktCritX() : 0) : 1)), c); ktBo = false; nguonDon = ''; xgThem = 0;
       if (k.dauAn && b.hp > 0 && songDuoc(b)) { b.ktDauHet = tNow + k.dauAn; baoNt(b, 'Dấu Thập Tự', '#ff8a8a'); }   // Thập Tự Trảm cấp 5: chịu thêm 15% sát thương mọi nguồn
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
@@ -2813,7 +2822,7 @@
     capNo, knThu, chiSoCung, get cung() { return cung; }, get thuLinh() { return TLS; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, noMauXuLy, coChayMau, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, noMauXuLy, coChayMau, lamCham, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {
