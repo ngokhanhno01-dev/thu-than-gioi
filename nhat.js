@@ -197,9 +197,9 @@
         if (lam.t >= moi) {                                            // xong 1 nhịp: nhận 1 cái
           lam.t -= moi;
           if (!o.nhat.da && lam.cc && !KHAITHAC.giuBen(nghe(k))) { const cc = TRANGBI.daMac()[lam.cc]; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
-          const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
+          const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); if (window.NHIEMVU) NHIEMVU.bao('nhat', ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
           { const ex = window.MONAN ? MONAN.chanThem(k.mo ? 'dao' : kc ? 'chat' : 'nhat') : 0; if (ex > 0 && Math.random() < ex && BALO.conCho(ten)) { BALO.them(ten, 1); TB.vat(ten, 1); } }   // buff món ăn: thêm 1 cái (không tính vào số cái của vật)
-          const ng = nghe(k), themMon = (t, sl) => { let n = 0; while (n < sl && BALO.conCho(t)) { BALO.them(t, 1); n++; } if (n) TB.vat(t, n); };
+          const ng = nghe(k), themMon = (t, sl) => { let n = 0; while (n < sl && BALO.conCho(t)) { BALO.them(t, 1); n++; } if (n) { TB.vat(t, n); if (window.NHIEMVU) NHIEMVU.bao('nhat', t, n); } };
           if (KHAITHAC.them(ng)) themMon(ten, 1);                        // Sản lượng
           KHAITHAC.cong(ng, ng === 'dao' ? 6 + 2 * k.bacCan : ng === 'chat' ? 5 : 4);   // KN theo từng món
           if (o.nhat.da >= ra.length) {

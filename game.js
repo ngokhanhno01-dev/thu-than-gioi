@@ -1899,6 +1899,8 @@
     if (gt) {
       NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, true);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
     }
+    const gp = window.NHIEMVU && NHIEMVU.gap(o.npc.name);                 // nhiệm vụ đang chờ gặp NPC này: nghe dặn rồi mới dùng chức năng
+    if (gp) { NHIEMVU.noi(o.npc.name, gp.loi); return; }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.mo(o.npc.name); return; }
     if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo(true); return; }   // nâng cấp thú cưng
@@ -2096,6 +2098,17 @@
     ctx.restore();
   }
   window.nhanKinhNghiem = nhanKinhNghiem;
+  function nhanKNNhiemVu(tiLe) {                                         // thưởng nhiệm vụ: tiLe x KN cần để lên cấp hiện tại (không phụ thuộc thú)
+    if (pl.act === 'death' || pl.lv >= LV_MAX) return;
+    const xp = Math.max(1, Math.round(xpCan(pl.lv) * tiLe));
+    TB.kn(xp); pl.xp += xp;
+    while (pl.lv < LV_MAX && pl.xp >= pl.xpMax) {
+      pl.xp -= pl.xpMax; pl.lv++; datChiSoTheoCap(); pl.hp = pl.hpMax;
+      knFx.ring = 1.6; knFx.t = 0; knFx.so.push({ x: pl.x, y: pl.y - 88, age: -0.15, txt: 'LÊN CẤP ' + pl.lv + '!', lv: true });
+    }
+    if (pl.lv >= LV_MAX) pl.xp = 0;
+  }
+  window.nhanKNNhiemVu = nhanKNNhiemVu;
   // ---- HÌNH PHẠT KHI CHẾT (13/12/2026): mất KN_PHAT_CHET (10%) lượng KN cần để lên cấp kế (xpMax), trừ vào thanh KN hiện tại. Sàn 0: KHÔNG tụt cấp, không âm. Chỉ KN nhân vật; thông thạo vũ khí không bị trừ. Max cấp thì không phạt (thanh KN không dùng). ----
   const KN_PHAT_CHET = 0.10;
   let phatKn = 0;                                                        // số KN vừa mất ở lần chết này (hiện trên màn hình chết)

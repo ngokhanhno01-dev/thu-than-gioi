@@ -49,7 +49,7 @@
     xongCua(s).forEach((k, j) => {
       const d = s.ds[j], m = k - (d.lay || 0); if (m <= 0) return;
       if (!BALO.them(d.ra, m)) return thongBao('Balo đầy');
-      d.lay = k; txt.push('+' + m + ' ' + d.ra);
+      d.lay = k; txt.push('+' + m + ' ' + d.ra); if (window.NHIEMVU) NHIEMVU.bao('che', d.ra, m);
       for (const [t, c] of Object.entries(d.nl)) {            // bỏ nguyên liệu đã dùng khỏi phần được trả lại khi hủy
         let can = c * m;
         for (const x of GOP[t] || [t]) { const tru_ = Math.min(can, s.nl[x] || 0); can -= tru_; if (tru_ && !(s.nl[x] -= tru_)) delete s.nl[x]; }
@@ -62,7 +62,7 @@
     const s = O[ten][i]; if (!s || Date.now() < s.xong) return false;
     const ra = (s.ds || [s]).map(d => ({ ra: d.ra, n: d.n - (d.lay || 0) })).filter(d => d.n > 0), o = BALO.tui.o;                    // mẻ lò nung có thể ra nhiều loại: đủ chỗ cho tất cả mới lấy
     if (ra.filter(d => !o.some(v => v && v.ten === d.ra)).length > o.slice(0, BALO.tui.mo).filter(v => !v).length) { thongBao('Balo đầy'); return false; }
-    for (const d of ra) BALO.them(d.ra, d.n);
+    for (const d of ra) { BALO.them(d.ra, d.n); if (window.NHIEMVU) NHIEMVU.bao('che', d.ra, d.n); }
     O[ten][i] = null; thongBao(ra.map(d => '+' + d.n + ' ' + d.ra).join(', '));
     if (ten === 'Đầu bếp' && window.MONAN) MONAN.daLay(s);   // nấu ĐÚNG lần đầu: lưu công thức vào Sổ của Đầu bếp
     return true;

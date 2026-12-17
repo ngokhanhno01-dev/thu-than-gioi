@@ -36,6 +36,17 @@
         { sk: 'nom', ten: 'Đỡ', can: 1, co: 0, nhan: 'Giữ nút Đỡ' }
       ],
       thuong: { congCu: true }                      // tặng Rìu, Cúp, Liềm gỗ + trang hướng dẫn (chuyển từ quà khi gặp Trưởng làng)
+    },
+    {                                                // B2 (17/12): NV2 Thợ may. Dây thừng làm ở Khung Dệt (chetao.js), lấy đồ xong mới tính.
+      id: 'daythung', npc: 'Thợ may', ten: 'Xe dây thừng',
+      mota: 'Học xe Dây thừng ở Thợ may.',
+      muc: [
+        { sk: 'gap', ten: 'Thợ may', can: 1, co: 0, nhan: 'Gặp Thợ may', den: 'Thợ may',
+          loi: ['Dây thừng xe từ Cỏ sợi, 3 sợi ra 1 dây. Con ra đồng cắt 6 Cỏ sợi bằng Liềm, tay không cũng được.', 'Mang cỏ tới Khung Dệt của ta, chọn Dây thừng, đợi xong rồi bấm Lấy đồ. Xe đủ 2 dây nhé.'] },
+        { sk: 'nhat', ten: 'Cỏ sợi', can: 6, co: 0, nhan: 'Cắt Cỏ sợi' },
+        { sk: 'che', ten: 'Dây thừng', can: 2, co: 0, nhan: 'Xe Dây thừng (Khung Dệt)' }
+      ],
+      thuong: { kn: 0.3 }                            // 30% KN cần để lên cấp hiện tại
     }
   ];
 
@@ -62,6 +73,14 @@
     bao('npc', ten);
     const t = tienDo(nv);
     return { loi: m.loi, xong: t.xong, tong: t.tong, ten: nv.ten, hoanTat: !hienTai() || hienTai() !== nv };
+  };
+  // B2: bấm NPC đang chờ trong nhiệm vụ ('gap'): đánh dấu xong mục, trả { loi: [trang...] } để game hiện khung thoại; không có thì null.
+  const gap = ten => {
+    const nv = hienTai(); if (!nv) return null;
+    const m = nv.muc.find(q => q.sk === 'gap' && q.ten === ten && q.co < q.can);
+    if (!m) return null;
+    bao('gap', ten);
+    return { loi: m.loi };
   };
   const chuaGap = () => { const nv = hienTai(); return nv ? nv.muc.filter(m => m.co < m.can).map(m => m.ten) : []; };   // cho mũi tên chỉ đường (A4)
 
@@ -157,7 +176,8 @@
   const CONG_CU_TRANG = [                           // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
     'Giỏi lắm! Tặng con bộ công cụ gỗ: Rìu, Cúp và Liềm.',
     'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
-    'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.'];
+    'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.',
+    'Mặc xong thì đi gặp Thợ may, người sẽ dạy con xe dây thừng.'];
   nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
     if (kieu !== 'xong' || nv.id !== 'lamquen') return;
     xepTrang(['Con quen hết mọi người rồi. Giờ ra bãi hình nộm tập Đánh, Lăn, Đỡ cho quen tay.', 'Các nút Đánh, Lăn, Đỡ ở bên phải màn hình. Đánh hình nộm 5 lần, lăn 1 lần, đỡ 1 lần.']);
@@ -168,9 +188,10 @@
       for (const loai of ['riu', 'cup', 'liem']) if (window.TRANGBI.themCongCu(loai, 1) && window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận ');
       xepTrang(CONG_CU_TRANG);
     }
+    if (nv.thuong.kn && window.nhanKNNhiemVu) { window.nhanKNNhiemVu(nv.thuong.kn); xepTrang([{ ten: nv.npc, t: 'Con làm khéo lắm! Nhận chút kinh nghiệm này nhé.' }]); }
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
