@@ -124,7 +124,9 @@
     if (cat && cu && tui.length >= MAX) { thongBao('Túi đầy, không cất được khiên'); return false; }   // đổi món (túi không đổi chỗ) rồi còn thêm khiên
     o[m.loai] = m; if (cu) tui[i] = cu; else tui.splice(i, 1);
     if (cat) { catKhien(); thongBao('Khiên đã về túi (Cung / Nỏ dùng 2 tay)'); }
-    dongBo(); return true;
+    dongBo();
+    if (window.NHIEMVU && m.loai === 'vukhi') NHIEMVU.bao('mac', m.vk + m.bac, 1);   // nhiệm vụ: mặc vũ khí
+    return true;
   }
   function tong() { const t = {}; for (const l in o) if (l !== 'vukhi' && l !== 'khien' && !CC[l]) for (const [nh, g] of o[l].cs || []) t[nh] = (t[nh] || 0) + g; return t; }
   const mon = id => o[id] || null;              // món trong ô = đồ đang mặc

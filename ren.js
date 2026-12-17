@@ -48,6 +48,7 @@
     const m = TRANGBI.tui().pop();
     thongBao('Đã chế ' + m.ten, CONG_CU[mon] ? '#9fe07a' : VK_CHISO.pham(m.pham).mau);
     if (window.TB) TB.trangBi(m, 'Chế ');
+    if (window.NHIEMVU && m.loai === 'vukhi') NHIEMVU.bao('chebi', m.vk + m.bac, 1);   // nhiệm vụ: chế vũ khí (vd 'kiem1' = Kiếm bậc Gỗ)
   }
   function sua() {
     const m = canSua()[chonSua]; if (!m) return;

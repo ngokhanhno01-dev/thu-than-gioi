@@ -1902,7 +1902,7 @@
     const tc = window.NHIEMVU && NHIEMVU.traNo(o.npc.name);                 // còn nợ quà vì túi đầy: nhận nốt
     if (tc) { NHIEMVU.noi(o.npc.name, tc.loi); return; }
     const gp = window.NHIEMVU && NHIEMVU.gap(o.npc.name);                 // nhiệm vụ đang chờ gặp NPC này: nghe dặn rồi mới dùng chức năng
-    if (gp) { NHIEMVU.noi(o.npc.name, gp.loi); return; }
+    if (gp) { NHIEMVU.noi(o.npc.name, gp.loi, '', true); return; }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.mo(o.npc.name); return; }
     if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo(true); return; }   // nâng cấp thú cưng
