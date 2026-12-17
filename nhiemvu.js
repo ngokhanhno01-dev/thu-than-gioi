@@ -26,6 +26,16 @@
       mota: 'Đi chào hết mọi người ở quảng trường.',
       muc: NPC_LOI.map(a => ({ sk: 'npc', ten: a[0], can: 1, co: 0, nhan: a[0], loi: a[1] })),
       thuong: { voso: 30 }   // đề xuất: 30 Vỏ Sò (nhỏ, vì NV4 sẽ tặng 50 Sò mua đồ chế Kiếm gỗ)
+    },
+    {                                                // B1 (17/12): NV1 Trưởng làng. Hình nộm đứng yên nên Lăn và Đỡ chỉ cần làm 1 lần (không cần trúng nộm).
+      id: 'hinhnom', npc: 'Trưởng làng', ten: 'Luyện tay với hình nộm',
+      mota: 'Ra bãi hình nộm, tập Đánh, Lăn, Đỡ.',
+      muc: [
+        { sk: 'nom', ten: 'Đánh', can: 5, co: 0, nhan: 'Đánh hình nộm', den: 'Hình nộm' },
+        { sk: 'nom', ten: 'Lăn', can: 1, co: 0, nhan: 'Bấm nút Lăn' },
+        { sk: 'nom', ten: 'Đỡ', can: 1, co: 0, nhan: 'Giữ nút Đỡ' }
+      ],
+      thuong: { congCu: true }                      // tặng Rìu, Cúp, Liềm gỗ + trang hướng dẫn (chuyển từ quà khi gặp Trưởng làng)
     }
   ];
 
@@ -78,7 +88,14 @@
 
   // ===== A3: khung thoại NPC (Trưởng làng): mỗi trang tối đa 2 câu, chạm vào khung để qua trang, hết trang thì đóng.
   let thoai = null, hopT = null;                    // thoai = { ten, cau: [trang...], i }; hopT = hộp chạm của khung (toạ độ canvas)
-  const noi = (ten, cau, ghi) => { thoai = { ten, cau: [].concat(cau), i: 0, ghi: ghi || '' }; };   // ghi = dòng nhỏ góc trái dưới (vd tiến độ nhiệm vụ)
+  const noi = (ten, cau, ghi, giuSau) => {            // giuSau = true: giữ các trang đã xếp hàng (xepTrang) từ nhiệm vụ vừa xong, nói sau lời NPC
+    const sau = giuSau && thoai ? thoai.cau.slice(thoai.i).filter(x => x && x.sau) : [];
+    thoai = { ten, cau: [].concat(cau).concat(sau), i: 0, ghi: ghi || '' };
+  };
+  const xepTrang = cau => {                         // xếp thêm trang { ten, t } (người nói riêng); khung đang đóng thì mở luôn
+    const p = [].concat(cau).map(x => ({ ten: x.ten || 'Trưởng làng', t: x.t || x, sau: true }));
+    if (thoai) thoai.cau.push(...p); else thoai = { ten: p[0].ten, cau: p, i: 0, ghi: '' };
+  };   // ghi = dòng nhỏ góc trái dưới (vd tiến độ nhiệm vụ)
   const them = (ten, cau) => { if (thoai && thoai.ten === ten) thoai.cau.push(...[].concat(cau)); else noi(ten, cau); };   // nối thêm trang nếu khung đang mở
   const dangThoai = () => !!thoai;
   const down = p => {                               // trả true nếu cú chạm trúng khung (game bỏ qua cú chạm đó)
@@ -100,11 +117,12 @@
     const w = Math.round(Math.min(560, W * 0.7)), x = Math.round((W - w) / 2), y = Math.round(H * 0.1);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     ctx.font = '15px sans-serif';
-    const dong = xuongDong(ctx, thoai.cau[thoai.i], w - 28), h = 40 + dong.length * 20 + 26;   // khung cao theo số dòng, không cắt chữ
+    const trang = thoai.cau[thoai.i], nguoi = typeof trang === 'string' ? thoai.ten : trang.ten, chu = typeof trang === 'string' ? trang : trang.t;
+    const dong = xuongDong(ctx, chu, w - 28), h = 40 + dong.length * 20 + 26;   // khung cao theo số dòng, không cắt chữ
     hopT = { x, y, w, h };
     ctx.fillStyle = 'rgba(20,12,8,0.92)'; bo(ctx, x, y, w, h, 10); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#e3b73c'; bo(ctx, x, y, w, h, 10); ctx.stroke();
-    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffd24a'; ctx.fillText(thoai.ten, x + 14, y + 16, w - 28);
+    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffd24a'; ctx.fillText(nguoi, x + 14, y + 16, w - 28);
     ctx.font = '15px sans-serif'; ctx.fillStyle = '#f3e7b0';
     dong.forEach((d, k) => ctx.fillText(d, x + 14, y + 42 + k * 20, w - 28));
     if (thoai.ghi && thoai.i + 1 >= thoai.cau.length) { ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#9fd8ff'; ctx.fillText(thoai.ghi, x + 14, y + h - 12, w * 0.55); }   // ghi chú hiện ở trang cuối
@@ -136,11 +154,23 @@
     ctx.restore();
   }
 
+  const CONG_CU_TRANG = [                           // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
+    'Giỏi lắm! Tặng con bộ công cụ gỗ: Rìu, Cúp và Liềm.',
+    'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
+    'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.'];
+  nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
+    if (kieu !== 'xong' || nv.id !== 'lamquen') return;
+    xepTrang(['Con quen hết mọi người rồi. Giờ ra bãi hình nộm tập Đánh, Lăn, Đỡ cho quen tay.', 'Các nút Đánh, Lăn, Đỡ ở bên phải màn hình. Đánh hình nộm 5 lần, lăn 1 lần, đỡ 1 lần.']);
+  });
   nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
     if (kieu !== 'xong' || !nv.thuong) return;
+    if (nv.thuong.congCu && window.TRANGBI) {
+      for (const loai of ['riu', 'cup', 'liem']) if (window.TRANGBI.themCongCu(loai, 1) && window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận ');
+      xepTrang(CONG_CU_TRANG);
+    }
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { muiTen, dichDs, noi, them, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

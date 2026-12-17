@@ -1091,6 +1091,7 @@
   const NOM_THAN = 34;
   const nomDs = () => window.QT_NOM || [];
   function nomTrung(n, dame, crit) {
+    if (window.NHIEMVU) NHIEMVU.bao('nom', 'Đánh');             // nhiệm vụ hình nộm: mỗi lần trúng tính 1
     if (dame === undefined) { crit = Math.random() < (G().pl.vkCrit || 0); dame = DON_CHUAN * (crit ? 1.5 : 1); }
     const dm = satThuong({ thu: 0, lv: G().pl.lv }, dame * rnd(0.9, 1.1));
     bay(n.x, n.y - 118, '-' + gon(dm) + (crit ? '!' : ''), crit ? '#ffd24a' : '#ffffff');

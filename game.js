@@ -1897,8 +1897,7 @@
     }
     const gt = window.NHIEMVU && NHIEMVU.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
     if (gt) {
-      NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
-      if (o.npc.name !== 'Trưởng làng' || daTangDo) return;
+      NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, true);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.mo(o.npc.name); return; }
@@ -1907,19 +1906,8 @@
     if (o.npc.name === 'Thợ khai thác') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); KHAITHAC.mo(); return; }   // màn Khai thác (khaithac.js)
     if (o.npc.name === 'Chủ trại thú cưỡi') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.mo(); return; }   // gacha thú cưỡi (thucuoi.js)
     if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
-    if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
     if (o.npc.name === 'Trưởng làng') { NHIEMVU.noi('Trưởng làng', 'Chào con! Cần gì cứ tới tìm ta.'); return; }
     NHIEMVU.noi(o.npc.name, 'Chào bạn!');
-  }
-  let daTangDo = false;                                          // quà khởi đầu: 1 lần (chưa có lưu game nên tải lại là nhận lại, như mọi đồ khác)
-  function tangDoKhoiDau(o) {
-    if (TRANGBI.tui().length > 97) { NHIEMVU.them('Trưởng làng', 'Túi trang bị đầy rồi! Dọn bớt chỗ rồi quay lại nhận quà nhé.'); return; }
-    for (const loai of ['riu', 'cup', 'liem']) if (TRANGBI.themCongCu(loai, 1)) TB.trangBi(TRANGBI.tui().pop(), 'Nhận ');
-    daTangDo = true;
-    NHIEMVU.them('Trưởng làng', [                                // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
-      'Tặng con bộ công cụ gỗ: Rìu, Cúp và Liềm.',
-      'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
-      'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.']);
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
@@ -3283,6 +3271,7 @@
   function startAct(name) {
     if (dongBang()) return;
     const inp = dirInput(); pl.act = name; pl.at = 0; pl.buf = null;
+    if (name === 'roll' && window.NHIEMVU) NHIEMVU.bao('nom', 'Lăn');                    // nhiệm vụ hình nộm
     if (name === 'roll') {                                    // lăn theo hướng cần; không đẩy cần thì lăn LÙI (giữ mặt, quay ngược chiều)
       if (inp.l > 0.2) { pl.rx = inp.vx / inp.l; pl.ry = inp.vy / inp.l; pl.rback = false; if (Math.abs(pl.rx) > 0.2) pl.face = pl.rx > 0 ? 1 : -1; setDir(pl.rx, pl.ry); }
       else { pl.rx = -pl.face; pl.ry = 0; pl.rback = true; }
@@ -5624,7 +5613,7 @@
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
       if (pl.at >= HURT_T) endAct();
     } else if (a !== 'death') {
-      if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; }
+      if (guardHeld() && a !== 'guard') { pl.act = 'guard'; pl.at = 0; if (window.NHIEMVU) NHIEMVU.bao('nom', 'Đỡ'); }
       else if (!guardHeld() && a === 'guard') { pl.act = null; pl.at = 0; }
       const wasMoving = pl.prevMoving; pl.moving = inp.l > 0.05; pl.prevMoving = pl.moving;
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
@@ -6334,14 +6323,15 @@
     ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
   }
   let fps = 0, fpsN = 0, fpsT = 0;
-  function veMuiTenNV() {                                      // A4: mũi tên chỉ NPC của nhiệm vụ gần nhất (chưa gặp / chưa làm)
+  function veMuiTenNV() {                                      // A4: mũi tên chỉ đích của nhiệm vụ gần nhất (NPC, hoặc 'Hình nộm')
     if (!window.NHIEMVU || bigMap || pl.act === 'death') return;
     const ds = NHIEMVU.dichDs(); if (!ds.length) return;
     let t = null, d0 = 1e9;
-    for (const o of npcs) if (ds.includes(o.npc.name)) { const d = Math.hypot(o.x - pl.x, o.y - pl.y); if (d < d0) { d0 = d; t = o; } }
+    for (const o of npcs) if (ds.includes(o.npc.name)) { const d = Math.hypot(o.x - pl.x, o.y - pl.y); if (d < d0) { d0 = d; t = { x: o.x, y: o.y - o.h, ten: o.npc.name, tam: NPC_TAM }; } }
+    if (ds.includes('Hình nộm')) for (const n of NOM) { const d = Math.hypot(n[0] - pl.x, n[1] - pl.y); if (d < d0) { d0 = d; t = { x: n[0], y: n[1] - 118, ten: 'Hình nộm', tam: 150 }; } }
     if (!t) return;
     const z = cam.zoom;
-    NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - t.h - cam.y) * z, t.npc.name, d0 < NPC_TAM);
+    NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - cam.y) * z, t.ten, d0 < t.tam);
   }
   function hud(dt) {
     fpsN++; fpsT += dt;
