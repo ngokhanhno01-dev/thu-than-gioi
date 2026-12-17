@@ -18,7 +18,7 @@ Mỗi nhiệm vụ: tới 1 NPC -> nghe NPC làm gì -> được tặng vốn ->
 ### Chương 1 - Vũ khí đầu tiên
 | # | NPC | Việc phải làm | Được tặng |
 |---|---|---|---|
-| 1 | Trưởng làng | đánh hình nộm 5 lần (Đánh, Lăn, Đỡ) | Rìu, Cuốc, Liềm gỗ |
+| 1 | Trưởng làng | đánh hình nộm 5 lần (Đánh, Lăn, Đỡ) | Rìu, Cúp, Liềm gỗ |
 | 2 | Thợ may | cắt 6 Cỏ sợi, xe 2 Dây thừng | KN |
 | 3 | Thợ rèn | chặt 8 Gỗ, hạ 5 Slime | đủ 2 Gel slime (bù nếu không rơi) |
 | 4 | Thợ rèn | chế Kiếm gỗ rồi mặc vào | 50 Vỏ Sò (tặng trước khi chế) |

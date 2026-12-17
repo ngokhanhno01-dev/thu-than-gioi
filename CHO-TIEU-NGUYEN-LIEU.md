@@ -34,7 +34,7 @@ NPC đã đặt sẵn trên map quảng trường (`NPCS` trong `game.js`, ảnh
 - **Tiền tệ**: Vỏ Sò / Amber hiện chưa có chỗ tiêu (`tien.js`). Có thể tính phí chế bằng Vỏ Sò [MỞ].
 
 ## 2. Rèn trang bị / giáp / dụng cụ
-**[CÓ SẴN]** `CHE-TAO.md` mục 1-3 đã có: bậc 1-11 theo vùng, nguyên liệu chính từng bậc, công thức (M = nguyên liệu chính của bậc, kèm Gỗ / Da thú / Dây thừng), mỗi món bậc 4 trở lên cần 2 vật đặc trưng vùng, Lõi boss x1 chỉ cho vũ khí và giáp, cấp vũ khí = cấp người chơi lúc chế. Nung quặng thành thỏi ở lửa trại (2 quặng + 1 Gỗ = 1 thỏi), xe dây (3 Cỏ sợi = 1 Dây thừng). Mới vào game thì nhặt cành + đá cuội rồi chế Rìu / Cuốc / Liềm bậc 1. Món dựng bằng `TRANGBI.tao(loai, bac, cap, pham)`.
+**[CÓ SẴN]** `CHE-TAO.md` mục 1-3 đã có: bậc 1-11 theo vùng, nguyên liệu chính từng bậc, công thức (M = nguyên liệu chính của bậc, kèm Gỗ / Da thú / Dây thừng), mỗi món bậc 4 trở lên cần 2 vật đặc trưng vùng, Lõi boss x1 chỉ cho vũ khí và giáp, cấp vũ khí = cấp người chơi lúc chế. Nung quặng thành thỏi ở lửa trại (2 quặng + 1 Gỗ = 1 thỏi), xe dây (3 Cỏ sợi = 1 Dây thừng). Mới vào game thì nhặt cành + đá cuội rồi chế Rìu / Cúp / Liềm bậc 1. Món dựng bằng `TRANGBI.tao(loai, bac, cap, pham)`.
 
 **Chưa có, sẽ chặn việc rèn bậc cao** (đối chiếu `assets/vat-pham/` và `CHE-TAO.md` mục 6):
 - Icon **thỏi** (đồng / bạc / vàng) ĐÃ CÓ từ 16/12/2026 (`assets/vat-pham/thoi-*.png`, đã khai `balo.js`). Vẫn chưa có chức năng nung thỏi. Game KHÔNG có sắt (người dùng nhắc 16/12/2026): bậc 5 giáp / mũ cũng dùng Bạc.

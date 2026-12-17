@@ -6,7 +6,7 @@
 - Người dùng chốt: làm vật tương tác trước, item sau. Lại gần (62 px) hiện nút "Nhặt" trên đầu vật (phím F) -> vòng đếm giây, vật rung -> biến mất -> 90 s mọc lại (không mọc khi người đang đứng ngay đó).
 - Ngắt: đi, lăn, đánh, kỹ năng, khiên, trúng đòn, cưỡi, Biến về.
 - Vật nhặt được + thời gian: bảng `DS` đầu `nhat.js` (bụi quả, bụi lá, cỏ, hoa, nấm, cành khô, xương, đá nhỏ). Vật nhặt được đi xuyên được.
-- Để dành: cây (Rìu), đá to + pha lê (Cuốc). Núi Lửa chỉ có 1 loại nhặt tay (đá dung nham vụn).
+- Để dành: cây (Rìu), đá to + pha lê (Cúp). Núi Lửa chỉ có 1 loại nhặt tay (đá dung nham vụn).
 - Test Playwright: nhặt đủ 6 vùng, đi thì ngắt, mọc lại, 0 lỗi. Chưa thử điện thoại thật.
 - Sửa thủng màu (13/12/2026): vật có tím / hồng thật bị tách nền ăn mất. Vật mới có màu tím / hồng phải khai vào danh sách `tim(...)` cạnh `const sheets` trong `game.js` (hàm `giuMauTim`).
 
@@ -21,11 +21,11 @@
 - **Sửa 15/12/2026 (chờ duyệt):** (1) Điểm cầm công cụ đo lại từ ảnh: tâm CÁN từng bậc (`CC_SO` trong nhanvat.js; cán Rìu / Liềm lệch phải ~74% ảnh, trước đặt nhầm ở giữa lưỡi), cao cầm như Rìu / Búa vũ khí, độ dài vật ~ Rìu / Búa. (2) Nhặt / chặt = vung công cụ LIÊN TỤC bằng hoạt ảnh đánh (`pl.cv` / `pl.cvAct`, `CV_T` 0,55 s / nhát trong game.js, `GAME.lamViec`): đánh GIẢ, không sát thương, không vệt chém, không kỹ năng; đứng yên; đẩy cần / bấm Đánh / Lăn / trúng đòn thì ngắt (bấm Đánh ngắt rồi đánh thật).
 - Cách vẽ: `rig.cc` (nhanvat.js, `setCongCu`, `vkVe()`) chỉ đổi HÌNH vẽ, `rig.vk` giữ nguyên nên đòn đánh vẫn theo vũ khí. Số liệu khung + điểm cầm ở `CC_ANH` đầu mục VŨ KHÍ CẦM TAY (nhanvat.js): điểm cầm / độ dài là ước lượng, CHỜ duyệt trong game rồi chỉnh.
 - **Vết nứt khi chặt cây (15/12/2026, chờ duyệt trong game; mới test vẽ bằng node-canvas, chưa test trình duyệt):** `nhat.js` giữ `nhat.nut` (0..1 = tiến độ chặt), hàm `NHAT.veNut(c, nh, seed, w, h)` vẽ 6 vết nứt dọc thân gần gốc, mỗi vết bắt đầu ở một mốc rồi dài ra; > 75% nứt to + mọc nhánh. `game.js` `veCayNut` vẽ cây lên canvas phụ rồi vẽ nứt bằng `source-atop` (chỉ dính vào điểm ảnh cây). Hình cố định theo vị trí cây. Ngắt / xong thì `nut = 0`. Chỉnh độ dày / số vết / vùng thân ở `veNut` (`tw`, `top`, `N`, `lineWidth`).
-- **Mỏ quặng + đào bằng Cuốc (15/12/2026, chờ duyệt trong game; đã test Playwright: 100 mỏ lên map, đào nhận quặng vào balo, 0 lỗi):**
+- **Mỏ quặng + đào bằng Cúp (15/12/2026, chờ duyệt trong game; đã test Playwright: 100 mỏ lên map, đào nhận quặng vào balo, 0 lỗi):**
   - Ảnh mỏ: `assets/map/mo-quang/quang.png` (+ `.webp`), tấm số 17 trong `game.js` (`R17`: da, dong, bac, vang, kimCuong, lucBao, hacDiem, dungNham). Icon quặng trong balo: `assets/vat-pham/<da|quang-dong|quang-bac|quang-vang|kim-cuong|luc-bao|da-hac-diem|quang-dung-nham>.png` (cắt bằng `tools/cat_icon_vat_pham.py`), khai ở `ICON` của `balo.js`.
   - Rải mỏ (người dùng chốt 15/12/2026: dồn vào NHÀ QUÁI): hàm `moRai` (`game.js`, trước `scatter`), gọi ở CUỐI từng hàm vùng nên dùng đúng `ok` / `gFree` của vùng (không đè đường, tế đàn, nước, vật khác). Mỗi đàn thú (tâm đàn = nhà quái) có 3 - 5 mỏ quanh tâm (cách 130 - 460 px, né vị trí từng con thú >= 80 px), mỗi vùng chỉ rải LẺ TẺ 2 mỏ ngoài lãnh thổ đàn (`MO_QUANH`, `MO_LE`). Tâm đàn lấy từ `assets/map/mo-quang/tam-dan.js` (nạp trước `game.js`, TỰ SINH từ `dan.json` bằng `python3 tools/tinh_tam_dan.py`; ĐỔI `dan.json` thì chạy lại). Loại mỏ theo vùng: Đồng Cỏ = đá (9 đàn), Rừng Rậm = đồng (12), Đầm Lầy = bạc (15), Sa Mạc = vàng (18), Núi Tuyết = kim cương + lục bảo lẫn trong cụm (21), Núi Lửa = hắc diệm + dung nham lẫn trong cụm (24); tổng ~377 mỏ. Vài đàn sát tường / nước / đường nên ít mỏ hơn 3 (hoặc 0). Cỡ vẽ `MO_SC` 0,30; chặn đáy `fp(R17..., 0.74, 0.34)`.
-  - Đào (`nhat.js`, bảng `MO`): phải MẶC Cuốc; Cuốc bậc N đào được mỏ bậc N+1, tức mỏ bậc `bac` cần Cuốc >= `bac - 1` (đá 1, đồng 3, bạc 4, vàng 5, kim cương 6, lục bảo 7, hắc diệm 8, dung nham 9); thiếu thì báo "Cần Cuốc bậc N trở lên". Nút "Đào" (phím F), cầm Cuốc (`GAME.congCu('cup')`), vung liên tục 5 s (`GIAY_MO`), nứt dần như cây (`veNut` có nhánh `k.mo`: nứt khắp thân đá, 9 vết), xong thì mỏ biến mất, đi xuyên được, ra 3 quặng (`SL_MO`) vào balo, KHÔNG mọc lại trong ngày (`MOC_MO = Infinity`, chỉ hiện lại khi xoay mỏ, xem dưới). Số 3 quặng là số TẠM.
-  - **Lấp lánh trắng trên mỏ (15/12/2026, `game.js` hàm `veLapLanh`):** mỗi mỏ đang hiện có 3 điểm sáng (mỏ cần Cuốc bậc >= 6: 4 điểm, to hơn 25%), mỗi điểm chớp sao 4 cánh trắng + quầng nhẹ + viền xanh đen mảnh (để không lẫn vào tuyết) ở nửa sau chu kỳ 1,7 - 2,9 s; hình cố định theo vị trí mỏ; vẽ ngay sau mỏ nên nhân vật đứng trước vẫn che đúng; zoom xa thì sao to lên (`kz`). Mỏ ẩn / đang mọc dần không lấp lánh. Chỉnh cỡ / số điểm / nhịp trong `veLapLanh`.
+  - Đào (`nhat.js`, bảng `MO`): phải MẶC Cúp; Cúp bậc N đào được mỏ bậc N+1, tức mỏ bậc `bac` cần Cúp >= `bac - 1` (đá 1, đồng 3, bạc 4, vàng 5, kim cương 6, lục bảo 7, hắc diệm 8, dung nham 9); thiếu thì báo "Cần Cúp bậc N trở lên". Nút "Đào" (phím F), cầm Cúp (`GAME.congCu('cup')`), vung liên tục 5 s (`GIAY_MO`), nứt dần như cây (`veNut` có nhánh `k.mo`: nứt khắp thân đá, 9 vết), xong thì mỏ biến mất, đi xuyên được, ra 3 quặng (`SL_MO`) vào balo, KHÔNG mọc lại trong ngày (`MOC_MO = Infinity`, chỉ hiện lại khi xoay mỏ, xem dưới). Số 3 quặng là số TẠM.
+  - **Lấp lánh trắng trên mỏ (15/12/2026, `game.js` hàm `veLapLanh`):** mỗi mỏ đang hiện có 3 điểm sáng (mỏ cần Cúp bậc >= 6: 4 điểm, to hơn 25%), mỗi điểm chớp sao 4 cánh trắng + quầng nhẹ + viền xanh đen mảnh (để không lẫn vào tuyết) ở nửa sau chu kỳ 1,7 - 2,9 s; hình cố định theo vị trí mỏ; vẽ ngay sau mỏ nên nhân vật đứng trước vẫn che đúng; zoom xa thì sao to lên (`kz`). Mỏ ẩn / đang mọc dần không lấp lánh. Chỉnh cỡ / số điểm / nhịp trong `veLapLanh`.
   - **Xoay mỏ theo ngày (người dùng chốt 15/12/2026, chống farm, `nhat.js` hàm `xoayMo`):** ~377 điểm do `moRai` đặt chỉ là CHỖ CÓ THỂ có mỏ. Mỗi `MO_NGAY` ngày game (1 ngày = 24 phút thật, `GAME.ngay()` = `gio().ky`) chọn ngẫu nhiên `MO_SL[loại]` điểm mỗi loại để HIỆN (mọc dần), còn lại ẨN + đi xuyên được. Số mỏ hiện mỗi lần, TOÀN MAP (số TẠM, hiếm thì ít): đá 14, đồng 10, bạc 8, vàng 6, kim cương 4, lục bảo 4, hắc diệm 3, dung nham 3 (tổng 52). Chọn theo hạt giống (ngày, toạ độ) nên cùng ngày ai cũng thấy cùng bộ mỏ; sang ngày mới có thông báo "Các mỏ quặng đã đổi chỗ". Đang đào đúng mỏ biến mất thì ngắt. CHƯA có lưu trữ nên tải lại trang là mỏ đã đào hiện lại (lỗ hổng farm còn lại, cần lưu tiến trình mới chặn được). Test Playwright: ngày kế đổi chỗ ~70% mỏ, 325 điểm ẩn đều đi xuyên được, 0 lỗi.
 
   - Tên vật phẩm: Đá, Quặng đồng, Quặng bạc, Quặng vàng, Kim cương, Lục bảo, Đá hắc diệm, Quặng dung nham (đúng bảng bậc ở mục 2). Chưa có nung thỏi, chưa có chỉ số.
@@ -36,13 +36,13 @@
 |---|---|---|
 | Nhặt tay | không cần | cành khô (Gỗ), đá cuội (Đá), lá |
 | Chặt cây | Rìu đốn củi | Gỗ, Lá |
-| Đào mỏ | Cuốc | Đá, quặng, đá quý |
+| Đào mỏ | Cúp | Đá, quặng, đá quý |
 | Cắt cỏ / bụi | Liềm | Cỏ sợi, Lá |
 | Giết thú | vũ khí / tay | da, xương, lông, nanh... |
 | Giết boss | vũ khí | Lõi boss |
 
-- Mới vào game tay trắng: nhặt cành + đá cuội -> chế Rìu, Cuốc, Liềm bậc 1.
-- Cuốc bậc N đào được mỏ tới bậc N+1.
+- Mới vào game tay trắng: nhặt cành + đá cuội -> chế Rìu, Cúp, Liềm bậc 1.
+- Cúp bậc N đào được mỏ tới bậc N+1.
 - Nung quặng thành thỏi ở lửa trại: 2 quặng + 1 Gỗ = 1 thỏi. Xe dây: 3 Cỏ sợi = 1 Dây thừng.
 
 ## 2. Bậc đồ, vùng, nguyên liệu chính
@@ -76,7 +76,7 @@ Cột "Thêm": mỗi món cần 2 vật đặc trưng vùng; Lõi boss x1 chỉ 
 | Khiên | 10 | 4 | 2 | |
 | Mũ | 6 | | 2 | 1 |
 | Giáp | 12 | | 4 | 2 |
-| Rìu đốn củi / Cuốc / Liềm | 5 | 3 | | |
+| Rìu đốn củi / Cúp / Liềm | 5 | 3 | | |
 
 Cấp vũ khí = cấp người chơi lúc chế (đã chốt ở `THEM-CHI-SO.md`).
 
@@ -151,6 +151,6 @@ Tấm 5 (quả / nấm / hoa, nền xanh lá) ĐÃ CÓ trong `assets/vat-pham/`:
 
 ## 7. Thứ tự làm đề xuất (mỗi bước duyệt rồi mới sang bước sau)
 1. Balo + rơi đồ từ thú + nhặt.
-2. Gắn Rìu, Cuốc, Liềm; chặt cây, đào đá ở Đồng Cỏ.
+2. Gắn Rìu, Cúp, Liềm; chặt cây, đào đá ở Đồng Cỏ.
 3. Bảng chế tạo bậc 1-2.
 4. Mỏ quặng + nung thỏi + bậc 3 trở lên.

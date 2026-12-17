@@ -29,7 +29,7 @@
     R10b: { v: 'R10', ten: ['cayTrui1', 'cayTrui2'] },       // cây trụi: chỉ ra Gỗ
     R12: { ten: ['cayKho1', 'cayKho2', 'cayKho3', 'cayKho4'] },
   };
-  // MỎ QUẶNG (15/12/2026): đào bằng CUỐC. Ảnh assets/map/mo-quang/quang.png = tấm 17 trong game.js (R17). bac = bậc nguyên liệu (CHE-TAO.md mục 2); Cuốc bậc N đào được mỏ tới bậc N+1 => cần Cuốc bậc (bac - 1).
+  // MỎ QUẶNG (15/12/2026): đào bằng CUỐC. Ảnh assets/map/mo-quang/quang.png = tấm 17 trong game.js (R17). bac = bậc nguyên liệu (CHE-TAO.md mục 2); Cúp bậc N đào được mỏ tới bậc N+1 => cần Cúp bậc (bac - 1).
   const GIAY_MO = 5, MOC_MO = Infinity, SL_MO = 3;   // giây đào; MOC_MO = Infinity: mỏ đào xong KHÔNG mọc lại trong ngày, chỉ hiện lại khi xoay mỏ (xoayMo); số quặng mỗi mỏ (số TẠM, chờ người dùng chốt)
   // XOAY MỎ THEO NGÀY (15/12/2026, người dùng chốt, chống farm): ~377 điểm đặt mỏ trên map (game.js moRai) chỉ là CHỖ CÓ THỂ có mỏ. Mỗi MO_NGAY ngày game (GAME.ngay(), 1 ngày = 24 phút thật) chọn ngẫu nhiên MO_SL[loại] điểm cho mỗi loại để HIỆN, các điểm còn lại ẨN (đi xuyên được). Hiếm thì ít mỏ.
   // Chọn theo hạt giống (ngày, toạ độ) nên cùng 1 ngày thì ai cũng thấy cùng 1 bộ mỏ. Chưa có lưu trữ: tải lại trang thì mỏ đã đào hiện lại.
@@ -39,7 +39,7 @@
   const MO = { R17: {
     da: { nhan: 'Mỏ đá', bac: 2, ra: 'Đá' }, dong: { nhan: 'Mỏ đồng', bac: 4, ra: 'Quặng đồng' }, bac: { nhan: 'Mỏ bạc', bac: 5, ra: 'Quặng bạc' }, vang: { nhan: 'Mỏ vàng', bac: 6, ra: 'Quặng vàng' },
     kimCuong: { nhan: 'Mỏ kim cương', bac: 7, ra: 'Kim cương' }, lucBao: { nhan: 'Mỏ lục bảo', bac: 8, ra: 'Lục bảo' }, hacDiem: { nhan: 'Mỏ hắc diệm', bac: 9, ra: 'Đá hắc diệm' }, dungNham: { nhan: 'Mỏ dung nham', bac: 10, ra: 'Quặng dung nham' } } };
-  const CONG = { liem: { nhan: 'Nhặt', thieu: 'Cần mặc Liềm để nhặt' }, riu: { nhan: 'Chặt', thieu: 'Cần mặc Rìu để chặt cây' }, cup: { nhan: 'Đào', thieu: 'Cần mặc Cuốc để đào' } };   // công cụ cần mặc cho từng việc
+  const CONG = { liem: { nhan: 'Nhặt', thieu: 'Cần mặc Liềm để nhặt' }, riu: { nhan: 'Chặt', thieu: 'Cần mặc Rìu để chặt cây' }, cup: { nhan: 'Đào', thieu: 'Cần mặc Cúp để đào' } };   // công cụ cần mặc cho từng việc
   const coCong = c => !!(window.TRANGBI && TRANGBI.daMac()[c]);
   const G = () => window.GAME;
   // NHẶT TAY KHÔNG CẦN LIỀM (16/12/2026, người dùng chốt), CHỈ ở Đồng Cỏ: tay không = 1 cái / chỗ; đang mặc Liềm còn độ bền = 3 cái, trừ độ bền.
@@ -165,7 +165,7 @@
     if (cc && !coCong(cc)) { TB.bao(CONG[cc].thieu); return; }
     if (cc && !gan.nhat.da && TRANGBI.daMac()[cc].ben === 0) { TB.bao('Công cụ đã hỏng, sửa ở Thợ rèn'); return; }   // chỗ đang làm dở thì đã trừ độ bền rồi
     if (k.tay) gan.nhat.sl = cc ? SL_NHAT : (gan.nhat.da || 0) + 1;
-    if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cuốc bậc ' + k.bacCan + ' trở lên'); return; }   // Cuốc bậc N đào được mỏ tới bậc N+1
+    if (k.bacCan && TRANGBI.daMac().cup.bac < k.bacCan) { TB.bao('Cần Cúp bậc ' + k.bacCan + ' trở lên'); return; }   // Cúp bậc N đào được mỏ tới bậc N+1
     const p = G().pl;
     if (!BALO.conCho(dsRa(gan)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();

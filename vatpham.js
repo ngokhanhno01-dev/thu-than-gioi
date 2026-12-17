@@ -2,7 +2,7 @@
 // Công dụng tự lấy từ: DOIKHAT (ăn được), CONGTHUC (chế vũ khí / giáp / công cụ), CHETAO (làm ở Lò Nung / Khung Dệt / Bàn Mài). Nguồn + loại ghi tay bên dưới; vật mới thì thêm vào NGUON / LOAI.
 // balo.js gọi: VATPHAM.dong(ten) -> [chuỗi, ...] (mỗi chuỗi là 1 dòng, balo.js tự xuống dòng nếu dài).
 (function () {
-  const DONG_CO = 'Nhặt tay ở ', CHAT = 'Chặt cây bằng Rìu', DAO = 'Đào mỏ bằng Cuốc';
+  const DONG_CO = 'Nhặt tay ở ', CHAT = 'Chặt cây bằng Rìu', DAO = 'Đào mỏ bằng Cúp';
   const NGUON = {};
   const them = (loai, noi, ...ten) => { for (const t of ten) NGUON[t] = { loai, noi }; };
   them('Thực vật', DONG_CO + 'Đồng Cỏ', 'Quả mọng', 'Quả tím', 'Quả đỏ', 'Cỏ sợi', 'Hoa oải hương', 'Nấm đỏ');
@@ -27,7 +27,7 @@
   them('Lõi', 'Boss cuối vùng rơi chắc chắn 1 cái', 'Lõi Rừng', 'Lõi Đầm', 'Lõi Sa Mạc', 'Lõi Tuyết', 'Lõi Lửa');
   them('Thuốc', 'Chế ở Vạc Thuốc (khu Dược sư)', ...THUOC.ten);
   them('Món ăn', 'Nấu ở Bếp (khu Đầu bếp)', ...MONAN.dsTen());
-  const TEN_MON = { kiem: 'Kiếm', dao: 'Dao', riuChien: 'Rìu chiến', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang', khien: 'Khiên', giap: 'Giáp', quan: 'Quần', mu: 'Mũ', choang: 'Choàng', riu: 'Rìu', cup: 'Cuốc', liem: 'Liềm' };
+  const TEN_MON = { kiem: 'Kiếm', dao: 'Dao', riuChien: 'Rìu chiến', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang', khien: 'Khiên', giap: 'Giáp', quan: 'Quần', mu: 'Mũ', choang: 'Choàng', riu: 'Rìu', cup: 'Cúp', liem: 'Liềm' };
 
   const NHOM = [['vũ khí', ['kiem', 'dao', 'riuChien', 'bua', 'thuong', 'cung', 'no', 'boomerang']], ['khiên và giáp', ['khien', 'giap', 'quan', 'mu', 'choang']], ['công cụ', ['riu', 'cup', 'liem']]];
   const monCan = ten => {                       // món chế (CONGTHUC) có dùng vật này ở bậc nào đó; đủ cả nhóm thì ghi tên nhóm cho ngắn

@@ -2,7 +2,7 @@
 // Thợ may: giáp bậc 1-2. Thợ rèn: vũ khí, khiên, công cụ bậc 1-10, giáp bậc 3-10, sửa công cụ (tốn khoảng 1/4 công thức).
 // game.js gọi: REN.mo(tên NPC) / dong / down / ve / dangMo.
 (function () {
-  const TEN = { kiem: 'Kiếm', dao: 'Đao', riuChien: 'Rìu chiến', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang', khien: 'Khiên', mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng', riu: 'Rìu củi', cup: 'Cuốc', liem: 'Liềm', sua: 'Sửa đồ' };
+  const TEN = { kiem: 'Kiếm', dao: 'Đao', riuChien: 'Rìu chiến', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang', khien: 'Khiên', mu: 'Mũ', giap: 'Giáp', quan: 'Quần', choang: 'Choàng', riu: 'Rìu củi', cup: 'Cúp', liem: 'Liềm', sua: 'Sửa đồ' };
   const GIAP = ['mu', 'giap', 'quan', 'choang'], CONG_CU = { riu: 'riu', cup: 'cuoc', liem: 'liem' };
   const MON = { 'Thợ rèn': Object.keys(TEN), 'Thợ may': GIAP };
   const bacCua = (n, m) => n === 'Thợ may' ? [1, 2] : GIAP.includes(m) ? [3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];

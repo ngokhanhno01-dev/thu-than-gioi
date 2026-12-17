@@ -36,7 +36,7 @@ Nhánh này chưa có máy chủ / đăng nhập / đồng bộ. Lộ trình đ�
 | Tên | Lấy từ | Dùng |
 |---|---|---|
 | Mảnh Hư Không | thú thường, đá nứt | nguyên liệu chính |
-| Tinh Thể Vực Thẳm | đào (Cuốc) | chế bậc 11 |
+| Tinh Thể Vực Thẳm | đào (Cúp) | chế bậc 11 |
 | Gỗ Linh Hồn | chặt cây chết (Rìu) | cán vũ khí bậc 11 |
 | Cỏ Tinh Vân | cắt (Liềm) | thuốc tàng hình |
 | Lõi Vực | tinh anh | chế bậc 11 |

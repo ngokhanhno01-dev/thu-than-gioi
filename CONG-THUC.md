@@ -1,6 +1,6 @@
 # CÔNG THỨC CHẾ TẠO (người dùng tự thiết kế, bắt đầu 16/12/2026)
 
-**Trạng thái:** ĐỦ TOÀN BỘ bảng bậc 1-10 (vũ khí 8 loại, khiên, Giáp, Quần, Mũ, Choàng, công cụ Rìu / Cuốc / Liềm + độ bền), người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Đã code màn chế tạo (`ren.js`); `congthuc.js` chép từ bảng này, sửa thì sửa cả 2.
+**Trạng thái:** ĐỦ TOÀN BỘ bảng bậc 1-10 (vũ khí 8 loại, khiên, Giáp, Quần, Mũ, Choàng, công cụ Rìu / Cúp / Liềm + độ bền), người dùng chốt 16/12/2026. Chỉ ghi đúng những gì người dùng chốt. Đã code màn chế tạo (`ren.js`); `congthuc.js` chép từ bảng này, sửa thì sửa cả 2.
 
 Phạm vi hiện tại: **vũ khí + khiên, bậc 1-10** (bậc 11 Hư không làm sau, chưa có nguyên liệu). Chế ở NPC Thợ rèn (chưa chốt chắc, xem `CHO-TIEU-NGUYEN-LIEU.md`). Giáp / mũ / quần / choàng làm bảng riêng. **NPC chế giáp (người dùng chốt 16/12/2026): bậc 1-2 (Lá, Da) ở Thợ may; bậc 3-10 ở Thợ rèn.**
 
@@ -245,7 +245,7 @@ Mỗi ô "Nguyên liệu" ghi dạng `số Tên`, cách nhau dấu phẩy, tên 
 | 10 Dung nham | 2 Khối dung nham, 9 Vải, 7 Tim lửa | 2500 |
 
 
-## Công cụ (Rìu đốn củi, Cuốc, Liềm)
+## Công cụ (Rìu đốn củi, Cúp, Liềm)
 **Người dùng chốt 16/12/2026: công cụ KHÔNG có cấp (level) và phẩm.** Công cụ có THANH ĐỘ BỀN. Số lần dùng (người dùng chốt 16/12/2026):
 
 | Bậc | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -270,7 +270,7 @@ Cách chạy (người dùng chốt 16/12/2026): xong 1 lần chặt / đào / n
 | 9 Hắc diệm | 8 Hắc diệm mài, 5 Than, 3 Tim lửa | 2025 |
 | 10 Dung nham | 8 Khối dung nham, 6 Than, 4 Tim lửa | 2500 |
 
-### Cuốc
+### Cúp
 **Người dùng chốt 16/12/2026.**
 
 | Bậc | Nguyên liệu | Vỏ Sò |

@@ -10,7 +10,7 @@
     ['Thương nhân', 'Ta buôn bán đủ thứ. Sạp chợ sắp mở, con ghé mua bán nhé.'],
     ['Thợ rèn', 'Mang nguyên liệu tới, ta chế vũ khí và trang bị cho con.'],
     ['Thợ may', 'Ta xe dây thừng và may áo từ vải, lá.'],
-    ['Thợ khai thác', 'Ta nâng khả năng thu thập của Rìu, Cuốc, Liềm cho con.'],
+    ['Thợ khai thác', 'Ta nâng khả năng thu thập của Rìu, Cúp, Liềm cho con.'],
     ['Đầu bếp', 'Ta giữ sổ công thức. Nấu món thì ra bếp nhé.'],
     ['Dược sư', 'Ta chế thuốc từ thảo dược. Có thuốc mới sống sót qua đêm.'],
     ['Thợ săn', 'Đánh nhiều một loại vũ khí, ta dạy con thông thạo nó.'],

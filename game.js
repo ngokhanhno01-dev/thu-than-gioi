@@ -686,7 +686,7 @@
     daSo: [667, 710, 252, 282], raoCo: [935, 770, 295, 177], biaTam: [1238, 718, 283, 269]
   };
   const R16 = { nom: [191, 14, 928, 1166] };      // map/quang-truong/hinh-nom.png: 1 hình nộm rơm (bia test sát thương)
-  const R17 = { da: [19, 94, 312, 322], dong: [366, 90, 318, 326], bac: [721, 100, 314, 313], vang: [1067, 94, 318, 322], kimCuong: [19, 536, 313, 323], lucBao: [369, 539, 315, 321], hacDiem: [717, 521, 317, 341], dungNham: [1067, 537, 316, 325] };   // map/mo-quang/quang.png (15/12/2026): 8 mỏ quặng đào bằng Cuốc (nhat.js bảng MO); tấm số 17
+  const R17 = { da: [19, 94, 312, 322], dong: [366, 90, 318, 326], bac: [721, 100, 314, 313], vang: [1067, 94, 318, 322], kimCuong: [19, 536, 313, 323], lucBao: [369, 539, 315, 321], hacDiem: [717, 521, 317, 341], dungNham: [1067, 537, 316, 325] };   // map/mo-quang/quang.png (15/12/2026): 8 mỏ quặng đào bằng Cúp (nhat.js bảng MO); tấm số 17
   const R13 = { tedan: [10, 10, 1514, 990] };      // map/nui-lua/tedan.png: TẾ ĐÀN NÚI LỬA = sàn tròn lát đá có vòng ma pháp (thái cực) phát sáng, 3 bia đá khổng lồ có sừng + xích phía sau, 2 chậu lửa, 2 bia + sọ thú phía trước, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R11 = { tedan: [7, 13, 1522, 990] };      // map/nui-tuyet/tedan.png: TẾ ĐÀN NÚI TUYẾT = nền tròn lát đá có bông tuyết phát sáng, 9 bia đá khắc ký tự, khối pha lê băng khổng lồ phía sau, bậc thang phía Nam (chỗ spawn boss, 4 cái)
   const R12 = { // map/nui-lua/vat-gon.png (núi lửa, 34 vật, đóng gói lại từ vat.png cho khung cắt không dính vật bên cạnh, 07/12/2026)
@@ -1917,9 +1917,9 @@
     for (const loai of ['riu', 'cup', 'liem']) if (TRANGBI.themCongCu(loai, 1)) TB.trangBi(TRANGBI.tui().pop(), 'Nhận ');
     daTangDo = true;
     NHIEMVU.them('Trưởng làng', [                                // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
-      'Tặng con bộ công cụ gỗ: Rìu, Cuốc và Liềm.',
-      'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cuốc hoặc Liềm rồi bấm Mặc.',
-      'Rìu chặt cây lấy Gỗ, Cuốc đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.']);
+      'Tặng con bộ công cụ gỗ: Rìu, Cúp và Liềm.',
+      'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
+      'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.']);
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;

@@ -60,7 +60,7 @@
 - **KN x8** so với thú thường cùng loài (bản 1 là x5).
 - **Tinh Hoa** (vật liệu mới, 1 - 2 viên / con, chắc chắn rớt) + **Trứng Tinh Anh** 8% (thú cưng phẩm cao +10%), như bản 1.
 - **Trang bị ngẫu nhiên (CHỐT): 10% / con rớt 1 món** vũ khí hoặc giáp, **icon dùng đúng ảnh thật có sẵn trong repo** (không vẽ lại):
-  - Vũ khí (50%): 9 loại đều nhau (kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang, khiên) -> ảnh `assets/vu-khi/<loại>-<bậc 2 chữ số>.png` (vd `kiem-04.png`). Cuốc là dụng cụ, không rớt. Bậc 12, 13 (Giáng Sinh, Tết) là đồ sự kiện, KHÔNG rớt từ tinh anh.
+  - Vũ khí (50%): 9 loại đều nhau (kiếm, đao, rìu, búa, thương, cung, nỏ, boomerang, khiên) -> ảnh `assets/vu-khi/<loại>-<bậc 2 chữ số>.png` (vd `kiem-04.png`). Cúp là dụng cụ, không rớt. Bậc 12, 13 (Giáng Sinh, Tết) là đồ sự kiện, KHÔNG rớt từ tinh anh.
   - Giáp (50%): 5 mảnh đều nhau (áo, quần, mũ, choàng, tay) -> ảnh `assets/trang-bi/<mảnh>-<bộ>.webp` (vd `ao-vang.webp`). Bộ giáp theo bậc: Lá, Đá, Xương, Đồng, Bạc, Vàng, Kim cương, Ngọc (lục bảo), Hắc diệm, Dung nham, Hư không (bỏ `lansu`, `tuanloc` vì là bộ sự kiện).
   - **Chia 11 bậc cho 6 vùng:**
 | Vùng | Bậc rớt | Tên bậc |
