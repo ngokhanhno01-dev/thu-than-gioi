@@ -58,6 +58,7 @@ Không `cat` / `view` nguyên `game.js`, `thu.js`. Dùng `grep -n '<từ khoá>'
 
 ## 6. Việc đang làm
 **Nhiệm vụ cốt truyện Trưởng làng (17/12/2026, ƯU TIÊN NHẤT): bản nháp `THIET-KE-NHIEM-VU.md`, chờ duyệt.**
+Thứ tự làm chia bước nhỏ: `VIEC_NHIEM_VU.md` (đọc file này trước, mỗi phiên 1 bước).
 The Void (khu PvP): HOÃN vì cần online (`THIET-KE-THE-VOID.md`).
 **Khai thác ở NPC Thợ khai thác (17/12/2026): ĐÃ CODE, chờ duyệt trong game** (`khaithac.js`, móc trong `nhat.js`). 3 nghề Nhặt / Chặt / Đào, cấp 1-31, 1 điểm mỗi cấp; 6 nhánh x 5 cấp + Tuyệt kỹ. Số là số tạm; chưa lưu game; ô nhánh dùng tạm chữ / ảnh công cụ. Đã chạy: node --check, hái tay không 1 chỗ, mở màn + nâng điểm trong trình duyệt. Chưa thử: chặt / đào bằng công cụ, mở bằng nút ở NPC.
 
