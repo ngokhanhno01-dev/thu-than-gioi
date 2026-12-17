@@ -787,6 +787,7 @@
     SOL.push({ k, x, y, hw: w * wf / 2, d, cy: y - d / 2 });
   }
   const VAC_H = 180, VAC_W = Math.round(VAC_H * 330 / 400);            // cỡ vẽ vạc thuốc
+  let ICON_TRAM = null;                                       // hình thật vật đang tương tác, vẽ trong nút tương tác: [ảnh, vùng cắt?] (nạp ở .then)
   const MAY_H = 190, MAY_W = 150;                            // cỡ vẽ 3 máy gacha thú cưỡi (map/quang-truong/gacha/)
   const MAI_W = 130, MAI_H = 111;                             // cỡ vẽ bàn mài (map/quang-truong/ban-mai.png)
   const TRAM_CHE = [];                                        // trạm chế tạo + ổ ấp trên map (chetao.js)
@@ -1921,6 +1922,10 @@
     if (pl.act === 'death') return;
     stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo();
   }
+  function moThuCuoi() {                                         // mở màn Trại Thú Cưỡi (icon đầu ngựa cạnh icon thú cưng)
+    if (pl.act === 'death') return;
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.mo();
+  }
   function moHoSo() {                                            // mở màn hình Nhân vật (chỉ số tổng)
     if (pl.act === 'death') return;
     stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.dong(); HOSO.mo();
@@ -1934,6 +1939,7 @@
     if (REN.down(p)) return;                                 // màn rèn / may đang mở: nhận hết cú chạm
     if (CHETAO.down(p)) return;                              // màn chế tạo đang mở: nhận hết cú chạm
     if (APTRUNG.down(p, e.pointerId)) return;                // màn ấp trứng đang mở: nhận hết cú chạm
+    if (THUCUOI.downNo()) return;                            // máy gacha vừa vỡ cầu: màn khoe thú phóng to, chạm để đóng
     if (THUCUOI.down(p, e.pointerId)) return;
     if (THUCUNG.down(p, e.pointerId)) return;                // màn Thú cưng đang mở: nhận hết cú chạm
     if (HOSO.down(p)) return;                                // màn hình Nhân vật đang mở: nhận hết cú chạm
@@ -1944,6 +1950,7 @@
     if (chamIconBalo(p)) { moBalo(); return; }
     if (chamIconTB(p)) { moTrangBi(); return; }
     if (chamIconMenu(p, 'thu-cung')) { moThuCung(); return; }
+    if (chamIconMenu(p, 'thu-cuoi')) { moThuCuoi(); return; }
     if (btnDown(e.pointerId, p)) return;                     // chạm nút Đánh/Lăn/Đỡ
     if (stick.id === null && Math.hypot(p.x - stickBase().x, p.y - stickBase().y) <= stick.R * STICK_ZONE) { stick.id = e.pointerId; setStick(p); return; }
     ptrs.set(e.pointerId, p);
@@ -4211,7 +4218,15 @@
       // icon thay chữ (vẽ dưới vòng hồi chiêu). Đánh: theo vũ khí đang cầm + màu bậc; tay không / Đỡ / Lăn: giữ màu cam
       const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'uong' ? 'nut-icon-tuongtac' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
       if (k === 'doi') { veMuiXoay(b); continue; }
-      if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
+      const spIc = k === 'uong' ? ICON_TRAM && ICON_TRAM.uong : k === 'nhat' && ganNpc() && ganNpcO().tram && ICON_TRAM ? (t => t.npc === 'Máy gacha' ? ICON_TRAM[t.npc][t.i] : ICON_TRAM[t.npc])(ganNpcO().tram) : null;
+      if (spIc && spIc[0] && spIc[0].width) {                  // nút tương tác trạm / uống nước: hình thật của vật thay icon tin nhắn (icon tin nhắn chỉ dành cho nói chuyện NPC)
+        const [im, rc] = spIc, R = b.r * 1.36 / 2 * 0.94, sw = rc ? rc[2] : im.width, sh = rc ? rc[3] : im.height, sc = Math.min(R * 1.55 / sw, R * 1.55 / sh);
+        ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fillStyle = 'rgba(38,26,17,0.92)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#140a06'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(b.x, b.y, R - 4, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#c8923a'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(b.x, b.y, R - 6, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(im, rc ? rc[0] : 0, rc ? rc[1] : 0, sw, sh, b.x - sw * sc / 2, b.y - sh * sc / 2 + R * 0.04, sw * sc, sh * sc);
+        ctx.restore();
+      } else if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / (pl.rollTot || ROLL_CD))); ctx.closePath(); ctx.fill();
@@ -6026,7 +6041,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); REN.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
@@ -6170,6 +6185,7 @@
         for (let q = n0; q < fxObjs.length; q++) { fxObjs[q].fx.lo = t; objs.push(fxObjs[q]); }   // fxObjs đã nhập objs ở trên nên phải nhập thêm
       }
       THUCUOI.datAnh({ may: [gm0, gm1, gm2], cau: [gc0, gc1, gc2] });
+      ICON_TRAM = { 'Thợ rèn': [v2, R2.lo1], 'Bàn mài': [maiImg], 'Đầu bếp': [npcVatImg, R14.bep], 'Dược sư': [vacImg], 'Thợ may': [npcVatImg, R14.det], ap: [oImg], 'Máy gacha': [[gm0], [gm1], [gm2]], uong: [v2, R2.gieng] };
       for (const t of TRAM_CHE) if (t.npc === 'Máy gacha') { const im = [gm0, gm1, gm2][t.i]; objs.push({ img: im, sx: 0, sy: 0, sw: im.width, sh: im.height, x: t.x, y: t.y, w: MAY_H * im.width / im.height, h: MAY_H, shadow: 0.4, may: t.i }); }
       CHETAO.datTram(TRAM_CHE);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));

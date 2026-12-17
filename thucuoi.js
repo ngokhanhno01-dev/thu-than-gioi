@@ -113,8 +113,8 @@
     { cx: 0.500, cy: 0.350, rx: 0.260, ry: 0.197, mx: 0.496, my: 0.797 },
     { cx: 0.492, cy: 0.366, rx: 0.261, ry: 0.194, mx: 0.492, my: 0.814 },
     { cx: 0.494, cy: 0.382, rx: 0.260, ry: 0.186, mx: 0.491, my: 0.819 }];
-  const T_QUAY = 2400, T_TUT = 700, T_ROI = 1300, T_NUT = 1900, T_NO = 500, T_HIEN = 6500;
-  const T1 = T_QUAY, T2 = T1 + T_TUT, T3 = T2 + T_ROI, T4 = T3 + T_NUT, T5 = T4 + T_NO, T_TONG = T5 + T_HIEN;
+  const T_QUAY = 2400, T_TUT = 700, T_ROI = 1300, T_NUT = 1900, T_NO = 500;
+  const T1 = T_QUAY, T2 = T1 + T_TUT, T3 = T2 + T_ROI, T4 = T3 + T_NUT, T5 = T4 + T_NO;   // sau T5: màn khoe thú phóng to (veNo), chạm để đóng
   const may = [0, 1, 2].map(() => ({ t0: 0, kq: null })), tamAnh = { may: [], cau: [] };
   let chacMay = -1, chacMayT = 0;
   const datAnh = o => { tamAnh.may = o.may; tamAnh.cau = o.cau; };
@@ -128,12 +128,11 @@
     return pts;
   }));
   function nhan(i) {                                                   // chữ trên nút tương tác khi đứng cạnh máy
-    if (may[i].t0 && performance.now() - may[i].t0 <= T4) return '...';
+    if (may[i].t0) return '...';
     return chacMay === i && performance.now() < chacMayT ? 'Chắc chứ?' : 'Quay ' + VONG[i].gia;
   }
   function quayMay(i) {
     const m = may[i], now = performance.now(), G = window.GAME, ty = m.x !== undefined ? m.x : G.pl.x, tz = m.y !== undefined ? m.y : G.pl.y;
-    if (m.t0 && now - m.t0 > T4) { m.t0 = 0; m.kq = null; }                  // chạm lúc đang hiện thú thì tắt, chạm tiếp để quay lại
     if (m.t0) return;
     const v = VONG[i];
     if (TIEN.vi.amber < v.gia) { G.chuNoi(ty, tz - 210, 'Không đủ Amber', '#ff8a6a'); chacMay = -1; return; }
@@ -141,11 +140,6 @@
     chacMay = -1;
     const kq = quay(v); if (!kq) return;
     m.kq = kq; m.t0 = now;
-  }
-  function veThuTG(ctx, id, cx, day, rong, cao) {                      // vẽ thú đứng trong thế giới (không nhân hệ số K của màn NPC)
-    const a = anhThu(id), f = a.f; if (!f || !a.im.complete || !a.im.naturalWidth) return;
-    const s = Math.min(rong / f[2], cao / f[3]);
-    ctx.drawImage(a.im, f[0], f[1], f[2], f[3], cx - f[2] * s / 2, day - f[3] * s, f[2] * s, f[3] * s);
   }
   function veCau(ctx, i, cx, cy, d, goc, hinh, mo) {                   // 1 cầu; hinh = id thú hiện trong ô sáng ('?' nếu không hỗ trợ lọc màu); mo 0..1 = độ lộ màu thật
     const im = tamAnh.cau[i]; if (!im) return;
@@ -164,7 +158,7 @@
   }
   function veMay(ctx, i, x, y, w, h) {
     const m = may[i], g = GEO[i], now = performance.now(); m.x = x; m.y = y;
-    let t = m.t0 ? now - m.t0 : -1; if (t > T_TONG) { m.t0 = 0; m.kq = null; t = -1; }
+    const t = m.t0 ? now - m.t0 : -1;
     const cx = x - w / 2 + g.cx * w, cy = y - h + g.cy * h, rc = Math.min(g.rx * w, g.ry * h) * 0.97, rb = rc * 0.27, d = rb * 2;
     const mx = x - w / 2 + g.mx * w, my = y - h + g.my * h, yDat = y + 14, D = w * 0.36;
     // 1. cầu trong lồng: nằm đống dưới đáy, đảo xoáy khi quay
@@ -214,23 +208,47 @@
         }
       }
     }
-    // 3. vỡ + thú hiện ra
-    if (t >= T4) {
-      const u = kep((t - T4) / T_NO), c = BAC[bacCua(kq.id)], mauT = c[1];
+    // 3. vỡ: vòng sáng + tia (thú hiện ở màn phóng to veNo)
+    if (t >= T4 && t < T5 + 200) {
+      const u = kep((t - T4) / T_NO), mauT = BAC[bacCua(kq.id)][1];
       ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = mauT; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.arc(bx, yDat, D * (0.4 + u * 1.3), 0, Math.PI * 2); ctx.stroke();
       for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + rnd(k) * 0.4, r0 = D * (0.3 + u * (0.9 + rnd(k + 20) * 0.8)); ctx.beginPath(); ctx.arc(bx + Math.cos(a) * r0, yDat - u * 14 + Math.sin(a) * r0 * 0.7, 3.2 * (1 - u) + 0.8, 0, Math.PI * 2); ctx.fillStyle = k % 3 ? mauT : '#fff6c8'; ctx.fill(); }
       ctx.restore();
-      const hu = kep((t - T4) / 600), pop = hu < 1 ? 1 + 0.18 * Math.sin(hu * Math.PI) : 1, ra = kep((t - T4 - T_NO - T_HIEN + 700) / 700), alpha = 1 - ra;
-      ctx.save(); ctx.globalAlpha = hu * alpha; ctx.translate(bx, yDat + 22); ctx.scale(pop * hu, pop * hu);
-      veThuTG(ctx, kq.id, 0, 0, 128, 104); ctx.restore();
-      const k = thu(kq.id), ty = yDat + 22 - 104 * hu - 14; ctx.save(); ctx.globalAlpha = hu * alpha;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#140a06';
-      const dong = (tx, dy, co, mau) => { ctx.font = 'bold ' + co + 'px sans-serif'; ctx.strokeText(tx, bx, ty + dy); ctx.fillStyle = mau; ctx.fillText(tx, bx, ty + dy); };
-      dong(kq.trung ? 'Bạn đã có con này' : 'Thú cưỡi mới!', -50, 15, '#ffe9a8');
-      dong(k.ten, -32, 16, '#ffffff'); dong(c[0] + '  ·  +' + Math.round(k.toc * 100) + '% tốc chạy', -14, 14, mauT);
-      if (kq.trung) dong('Hoàn lại ' + kq.hoan + ' Amber', 4, 14, '#ffc24a');
-      ctx.restore();
     }
   }
-  window.THUCUOI = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, co, quay, VONG, datAnh, veMay, quayMay, nhan };
+  // ===== MÀN KHOE THÚ PHÓNG TO (giống lúc nở trứng thú cưng, aptrung.js): hiện khi cầu vỡ, chạm để đóng
+  const dangKhoe = () => { const now = performance.now(); return may.findIndex(m => m.t0 && now - m.t0 >= T5); };
+  function downNo() {
+    const i = dangKhoe(); if (i < 0) return false;
+    if (performance.now() - may[i].t0 > T5 + 700) { may[i].t0 = 0; may[i].kq = null; }   // chờ chút để khỏi tắt nhầm
+    return true;
+  }
+  function veNo(ctx, W, H) {
+    const i = dangKhoe(); if (i < 0) return;
+    const m = may[i], kq = m.kq, k = thu(kq.id), c = BAC[bacCua(kq.id)], im = anh.khung, fw = im ? im.width : FW, fh = im ? im.height : FH, now = performance.now();
+    K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
+    const u = kep((now - m.t0 - T5) / 450), pop = 1 + 0.12 * Math.sin(u * Math.PI);
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,' + (0.45 * u) + ')'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = u;
+    if (im) ctx.drawImage(im, X, Y, fw * K, fh * K);
+    ctx.fillStyle = 'rgba(20,12,8,0.96)'; ctx.fillRect(X + 90 * K, Y + 135 * K, 1195 * K, 625 * K);
+    ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const chu = (t, x, y, co, mau, rong = 700) => { ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K); };
+    chu('Trại Thú Cưỡi', 687, 75, 44, '#ffe9a8', 360);
+    chu(kq.trung ? 'Bạn đã có con này' : 'Thú cưỡi mới!', 687, 195, 44, '#ffe9a8');
+    const gx = X + 687 * K, gy = Y + 395 * K, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 260 * K);
+    gr.addColorStop(0, c[1] + '55'); gr.addColorStop(1, c[1] + '00'); ctx.fillStyle = gr; ctx.fillRect(gx - 270 * K, gy - 270 * K, 540 * K, 540 * K);
+    const a = anhThu(kq.id), f = a.f;
+    if (f && a.im.complete && a.im.naturalWidth) {
+      const s = Math.min(560 / f[2], 330 / f[3]) * pop;
+      ctx.drawImage(a.im, f[0], f[1], f[2], f[3], X + (687 - f[2] * s / 2) * K, Y + (400 - f[3] * s / 2) * K, f[2] * s * K, f[3] * s * K);
+    }
+    chu(k.ten, 687, 575, 38, '#ffffff');
+    chu(c[0], 687, 640, 52, c[1], 600);
+    chu('Tốc chạy +' + Math.round(k.toc * 100) + '%', 687, 697, 30, '#9fe07a');
+    if (kq.trung) chu('Hoàn lại ' + kq.hoan + ' Amber', 687, 738, 28, '#ffc24a'); else chu('Chạm để đóng', 687, 738, 22, '#8d7d65');
+    if (kq.trung) chu('Chạm để đóng', 1230, 738, 20, '#8d7d65', 200);
+    ctx.restore();
+  }
+  window.THUCUOI = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, co, quay, VONG, datAnh, veMay, veNo, downNo, quayMay, nhan };
 })();
