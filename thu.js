@@ -824,6 +824,7 @@
     if (b.cmOn && G().riuHa) G().riuHa();   // Khát Máu: hạ địch đang chảy máu
     b.mo = 1; xoaChay(b);
     if (b.ta) { if (b.ta.tl) ghiTlChet(b.dan.id); else ghiTaChet(b.dan.id); }
+    if (window.NHIEMVU) NHIEMVU.bao('giet', b.id, 1);       // nhiệm vụ: hạ thú (ten = id loài, vd 'slime')
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
     if (window.TIEN) TIEN.roi(b);                          // vỏ sò / Amber (tien.js)
     if (window.ROT) ROT.roi(b, CS_CAP_LOAI[b.id]);       // rớt trang bị (rot.js)

@@ -46,7 +46,20 @@
         { sk: 'nhat', ten: 'Cỏ sợi', can: 6, co: 0, nhan: 'Cắt Cỏ sợi', den: 'vat:Cỏ sợi' },
         { sk: 'che', ten: 'Dây thừng', can: 2, co: 0, nhan: 'Xe Dây thừng (Khung Dệt)', den: 'Khung Dệt' }
       ],
-      thuong: { kn: 0.3 }                            // 30% KN cần để lên cấp hiện tại
+      thuong: { kn: 0.3 },                           // 30% KN cần để lên cấp hiện tại
+      loiXong: 'Giờ sang gặp Thợ rèn, người chế vũ khí cho con nhé.'
+    },
+    {                                                // B3 (17/12): NV3 Thợ rèn. Gel slime rơi từ Slime (1-3 / con, phải nhặt); xong thì bù cho đủ 2 để chế Kiếm gỗ ở NV4.
+      id: 'gosime', npc: 'Thợ rèn', ten: 'Nguyên liệu kiếm gỗ',
+      mota: 'Chặt Gỗ, hạ Slime lấy Gel slime.',
+      muc: [
+        { sk: 'gap', ten: 'Thợ rèn', can: 1, co: 0, nhan: 'Gặp Thợ rèn', den: 'Thợ rèn',
+          loi: ['Muốn có kiếm gỗ, con cần Gỗ và Gel slime. Dùng Rìu chặt cây lấy 8 Gỗ, mỗi cây ra 3 Gỗ.', 'Rồi hạ 5 con Slime ngoài đồng, chúng rơi Gel slime. Nhớ nhặt Gel slime dưới xác chúng.'] },
+        { sk: 'nhat', ten: 'Gỗ', can: 8, co: 0, nhan: 'Chặt Gỗ (cần mặc Rìu)', den: 'vat:Gỗ' },
+        { sk: 'giet', ten: 'slime', can: 5, co: 0, nhan: 'Hạ Slime', den: 'thu:slime' }
+      ],
+      thuong: { bu: { 'Gel slime': 2 } },            // đủ 2 Gel slime cho Kiếm gỗ (công thức: 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò)
+      loiXong: 'Đủ Gỗ và Gel slime rồi. Quay lại gặp ta, ta giúp con chế kiếm.'
     }
   ];
 
@@ -185,16 +198,16 @@
     'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
     'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.',
     'Mặc xong thì đi gặp Thợ may, người sẽ dạy con xe dây thừng.'];
-  let noCong = [];                                  // công cụ chưa nhận được vì túi trang bị đầy
-  function phatCongCu(ds) {
-    for (const loai of ds) {
-      if (window.TRANGBI.themCongCu(loai, 1)) { if (window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận '); } else noCong.push(loai);
-    }
-  }
-  const traCongCu = () => {                         // game gọi khi bấm Trưởng làng: nhận nốt công cụ còn nợ; trả { loi } hoặc null
-    if (!noCong.length || !window.TRANGBI) return null;
-    const ds = noCong; noCong = []; phatCongCu(ds);
-    return { loi: noCong.length ? 'Túi trang bị vẫn đầy. Dọn bớt chỗ rồi quay lại nhé.' : 'Đây, công cụ còn thiếu của con. Nhớ mặc vào ở màn Trang bị nhé.' };
+  // Quà chưa giao được (túi đầy) ghi nợ: { npc, thu() -> true nếu giao được }. Bấm lại NPC đó khi có chỗ thì nhận nốt (game gọi traNo).
+  const no = [];
+  const giaoCongCu = loai => { if (!window.TRANGBI.themCongCu(loai, 1)) return false; if (window.TB) window.TB.trangBi(window.TRANGBI.tui().pop(), 'Nhận '); return true; };
+  const giaoVat = (ten, n) => { if (!window.BALO || !window.BALO.them(ten, n)) return false; if (window.TB) window.TB.vat(ten, n); return true; };
+  const coVat = ten => { let n = 0; if (window.BALO) for (const v of window.BALO.tui.o) if (v && v.ten === ten) n += v.n; return n; };
+  const traNo = npc => {
+    const mine = no.filter(x => x.npc === npc); if (!mine.length) return null;
+    let het = true;
+    for (const x of mine) if (x.thu()) no.splice(no.indexOf(x), 1); else het = false;
+    return { loi: het ? 'Đây, phần còn thiếu của con. Nhận lấy nhé!' : 'Túi vẫn đầy. Dọn bớt chỗ rồi quay lại nhé.' };
   };
   nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
     if (kieu !== 'xong' || nv.id !== 'lamquen') return;
@@ -203,13 +216,20 @@
   nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
     if (kieu !== 'xong' || !nv.thuong) return;
     if (nv.thuong.congCu && window.TRANGBI) {
-      phatCongCu(['riu', 'cup', 'liem']);
-      xepTrang(noCong.length ? ['Túi trang bị đầy nên con chưa nhận đủ công cụ. Dọn chỗ rồi tới gặp ta nhận nốt.'].concat(CONG_CU_TRANG) : CONG_CU_TRANG);
+      const dau = no.length;
+      for (const loai of ['riu', 'cup', 'liem']) if (!giaoCongCu(loai)) no.push({ npc: 'Trưởng làng', thu: () => giaoCongCu(loai) });
+      xepTrang(no.length > dau ? ['Túi trang bị đầy nên con chưa nhận đủ công cụ. Dọn chỗ rồi tới gặp ta nhận nốt.'].concat(CONG_CU_TRANG) : CONG_CU_TRANG);
     }
     if (nv.thuong.kn && window.nhanKNNhiemVu) { window.nhanKNNhiemVu(nv.thuong.kn); xepTrang([{ ten: nv.npc, t: 'Con làm khéo lắm! Nhận chút kinh nghiệm này nhé.' }]); }
+    if (nv.thuong.bu) for (const ten in nv.thuong.bu) {        // bù cho đủ số lượng cần cho nhiệm vụ sau (rớt may rủi thì thiếu)
+      const thieu = nv.thuong.bu[ten] - coVat(ten);
+      if (thieu > 0 && !giaoVat(ten, thieu)) { no.push({ npc: nv.npc, thu: () => giaoVat(ten, thieu) }); xepTrang([{ ten: nv.npc, t: 'Balo đầy nên con chưa nhận được ' + thieu + ' ' + ten + '. Dọn chỗ rồi tới gặp ta nhận nốt.' }]); }
+      else if (thieu > 0) xepTrang([{ ten: nv.npc, t: 'Con thiếu ' + ten + ', ta bù ' + thieu + ' cái cho đủ.' }]);
+    }
+    if (nv.loiXong) xepTrang([].concat(nv.loiXong).map(t => ({ ten: nv.npc, t })));
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traCongCu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

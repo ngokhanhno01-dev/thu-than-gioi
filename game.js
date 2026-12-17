@@ -1899,8 +1899,8 @@
     if (gt) {
       NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, true);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
     }
-    const tc = o.npc.name === 'Trưởng làng' && NHIEMVU.traCongCu();       // còn nợ công cụ vì túi đầy
-    if (tc) { NHIEMVU.noi('Trưởng làng', tc.loi); return; }
+    const tc = window.NHIEMVU && NHIEMVU.traNo(o.npc.name);                 // còn nợ quà vì túi đầy: nhận nốt
+    if (tc) { NHIEMVU.noi(o.npc.name, tc.loi); return; }
     const gp = window.NHIEMVU && NHIEMVU.gap(o.npc.name);                 // nhiệm vụ đang chờ gặp NPC này: nghe dặn rồi mới dùng chức năng
     if (gp) { NHIEMVU.noi(o.npc.name, gp.loi); return; }
     if (o.npc.kho) { moBalo('hoi'); return; }
@@ -6348,6 +6348,7 @@
     for (const d of ds) {
       if (d === 'Hình nộm') for (const n of NOM) xet(n[0], n[1], n[1] - 118, d, 150);
       else if (d === 'Khung Dệt') for (const r of TRAM_CHE) { if (r.npc === 'Thợ may') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d.startsWith('thu:')) { const id = d.slice(4); if (window.THU) for (const b of THU.beasts) if (b.id === id && b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0)) xet(b.x, b.y, b.y - ((b.L && b.L.cao) || 60) - 12, b.L && b.L.ten || id, 120); }
       else if (d.startsWith('vat:')) { const ten = d.slice(4); for (const o of vatDen(ten)) if (!o.nhat.an) xet(o.x, o.nhat.y, o.y - o.h - 8, ten, 70); }
       else for (const o of npcs) if (o.npc.name === d) xet(o.x, o.y, o.y - o.h, d, NPC_TAM);
     }
