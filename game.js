@@ -4448,11 +4448,12 @@
   }
   const vkLoai = () => rig && rig.vk ? rig.vk.loai : null;
   // CHỈ SỐ VŨ KHÍ (13/12/2026, assets/vu-khi/chiso.js): công vũ khí cộng vào công người (pl.congVk), chí mạng theo bậc (pl.vkCrit). Cấp vũ khí = rig.vk.cap, chưa có hệ chế tạo thì lấy theo cấp người chơi.
-  const vkCrit = loai => Math.min(1, (window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0) + (pl.cuoiCrit || 0));   // + buff chí mạng của thú cưỡi
-  let vkNtKey = '';
+  const vkCrit = loai => Math.min(1, (window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0) + (pl.cuoiCrit || 0) + (window.THONGTHAO ? THONGTHAO.chiSo(loai).crit / 100 : 0));   // + buff chí mạng của thú cưỡi + nút Chí mạng ở màn Thông thạo; trần 100%
+  let vkNtKey = '', ttDefs = null, ttBanV = -1;                         // ttDefs: bảng kỹ năng 8 vũ khí (gán sau khi KN_DEF có), ttBanV: ver Thông thạo lần áp gần nhất
   const ntVk = loai => pl.vkNt && pl.vkNt.loai === loai ? pl.vkNt : null;
   function vkCapNhatChiSo() { const lo = vkLoai(), key = lo + ':' + kBac(); if (key !== vkNtKey) { vkNtKey = key; pl.vkNt = lo && window.VK_CHISO ? VK_CHISO.noiTai(lo, kBac()) : null; }
-    pl.congVk = lo && window.VK_CHISO ? VK_CHISO.cong(lo, kBac(), (rig.vk && rig.vk.cap) || pl.lv, rig.vk && rig.vk.pham) : 0; pl.vkCrit = lo ? vkCrit(lo) : 0; }
+    pl.congVk = (lo && window.VK_CHISO ? VK_CHISO.cong(lo, kBac(), (rig.vk && rig.vk.cap) || pl.lv, rig.vk && rig.vk.pham) : 0) * (1 + (lo && window.THONGTHAO ? THONGTHAO.chiSo(lo).cong / 100 : 0)); pl.vkCrit = lo ? vkCrit(lo) : 0;   // Công vũ khí x (1 + nút Công Thông thạo)
+    ttApBang(); }
   const kiemOn = () => (vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua' || vkLoai() === 'cung' || vkLoai() === 'no' || vkLoai() === 'boomerang') && !pl.mount && pl.act !== 'death';   // Kiếm, Đao, Thương, Rìu, Búa, Cung đều có 4 nút kỹ năng (tên hàm giữ từ lúc chỉ có Kiếm)
   const KV_H = 104, KV_OFF = 10;                                                    // vệt chém thường của Kiếm: cao 104 px, cách thân 10 px (tầm ~95 px)
   function drawVetKiem() {
@@ -4775,6 +4776,24 @@
     { ten: 'Tên Đẩy Lùi', hoi: 8, dur: 0.45, dame: 20, tam: 350, r: 13, day: 120 },
     { ten: 'Tụ Lực Xuyên Giáp', hoi: 11, dur: 0.45, dame: 30, dameMax: 55, tu: 1.2, tam: 350, r: 18 },
     { ten: 'Nỏ Thần', hoi: 22, dur: 1.55, dame: 30, tam: 350, r: 60, g: Math.PI / 3, dot: [0.45, 0.8, 1.15], day: 90 }];
+  // ===== THÔNG THẠO bước 3a (17/12/2026): áp chỉ số chung + kỹ năng cấp 1-4 vào bảng *_DEF của 8 vũ khí =====
+  // Mỗi kỹ năng: cấp 1 và 3 = +10% sát thương (dame / dameMax / giao / dameNo), cấp 2 và 4 = -8% hồi chiêu; cộng nút Hồi chiêu chung (-3% / cấp). TRẦN giảm hồi chiêu tổng 35% (người dùng chốt; phần Hồi Kiếm ở bước 3b cũng tính vào trần).
+  // Giá trị gốc cất ở D._g, mỗi lần nâng / tẩy tính lại từ gốc (không cộng chồng). HUD hồi chiêu và skCast đọc thẳng D.hoi nên tự theo.
+  const TT_TRAN_HOI = 35, TT_TRUONG_DAME = ['dame', 'dameMax', 'giao', 'dameNo'];
+  ttDefs = { kiem: KS_DEF, dao: KD_DEF, riu: KR_DEF, bua: KB_DEF, thuong: KT_DEF, cung: KC_DEF, no: KN_DEF, boomerang: KM_DEF };
+  function ttApBang() {
+    if (!ttDefs || !window.THONGTHAO) return;
+    const v = THONGTHAO.ver(); if (v === ttBanV) return; ttBanV = v;
+    Object.keys(ttDefs).forEach(l => {
+      const c = THONGTHAO.chiSo(l);
+      ttDefs[l].forEach((D, i) => {
+        const g = D._g || (D._g = { hoi: D.hoi }); TT_TRUONG_DAME.forEach(f => { if (D[f] !== undefined && g[f] === undefined) g[f] = D[f]; });
+        const k = c.kn[i], mul = 1 + k.dame / 100;
+        TT_TRUONG_DAME.forEach(f => { if (g[f] !== undefined) D[f] = g[f] * mul; });
+        D.hoi = g.hoi * (1 - Math.min(TT_TRAN_HOI, k.hoi + c.hoiChieu) / 100);
+      });
+    });
+  }
   const NB_S = 0.3, NC_S = 0.45, NN_S = 0.82, ND_S = 0.55, NT_S = 0.5, NTH_S = 0.62;   // cỡ ảnh: tên bay, chạm, nổ, đẩy lùi, tụ lực, Nỏ Thần
   function noBan() { skDan.push({ w: 'no', k: -1, x: pl.x + pl.ax * 16, y: pl.y + pl.ay * 8, ax: pl.ax, ay: pl.ay, d: 0, t: 0, daTrung: new Set() }); }
   function skTickNo(S, dt) {

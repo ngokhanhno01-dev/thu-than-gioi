@@ -1,7 +1,7 @@
 // ===== THÔNG THẠO (17/12/2026): màn ở NPC Thợ săn. Điểm RIÊNG từng loại vũ khí: từ cấp thông thạo 21 đến 100, mỗi cấp 1 điểm (tối đa 80 / loại).
 // Mỗi loại: 4 nút Kỹ năng + 1 Nội tại + 3 Chỉ số chung (Công, Chí mạng, Hồi chiêu) + 2 Hướng riêng + 1 Tuyệt kỹ. Nút có 5 cấp, tốn 1,2,2,3,3 điểm. Tuyệt kỹ 1 cấp, tốn 6 điểm,
 // cần đã dùng >= 40 điểm trong cây và Nội tại cấp 5. Tốc đánh / tầm đánh KHÔNG có trong cây. Chưa lưu game (như thông thạo hiện nay).
-// BƯỚC 1+2 (chỉ có điểm + màn hình). CHƯA áp hiệu ứng vào trận (bước 3): game đọc THONGTHAO.cap(loai, id) / THONGTHAO.chiSo(loai) sau.
+// BƯỚC 1+2 (điểm + màn hình). BƯỚC 3a (17/12/2026): game.js đã đọc THONGTHAO.chiSo(loai) để áp Công / Chí mạng chung + sát thương / hồi chiêu kỹ năng cấp 1-4 (xem `ttApBang`, `vkCrit`, `vkCapNhatChiSo`). THONGTHAO.ver() tăng mỗi khi nâng / tẩy để game áp lại. CHƯA áp: Nội tại, Hướng riêng, Tuyệt kỹ, hiệu ứng cấp 5 (bước 3b, từng vũ khí).
 // game.js gọi: THONGTHAO.mo / dong / down / move / up / wheel / ve / dangMo. Esc, nút X hoặc bị đánh thì đóng.
 (function () {
   const FW = 1375, FH = 837, anh = {};
@@ -32,6 +32,7 @@
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
 
+  let ver = 0;                                                         // tăng khi nâng / tẩy: game.js so số này để áp lại chỉ số
   const dsLoai = {};                                                   // { kiem: { nut: { id: cấp }, tay: số lần đã tẩy } }
   const st = l => dsLoai[l] || (dsLoai[l] = { nut: {}, tay: 0 });
   const cap = (l, id) => st(l).nut[id] || 0;
@@ -53,12 +54,14 @@
     return '';
   }
   const khoaTk = l => cap(l, 'tk') === 0 && (cap(l, 'nt') < 5 || dungCay(l) < TK_CAN);
-  function nang(l, id) { if (chan(l, id)) return false; st(l).nut[id] = cap(l, id) + 1; return true; }
+  function nang(l, id) { if (chan(l, id)) return false; st(l).nut[id] = cap(l, id) + 1; ver++; return true; }
   const giaTay = l => st(l).tay === 0 ? 0 : GIA_TAY * dung(l);
-  function tay(l) { const g = giaTay(l); if (!dung(l) || !TIEN.tru('amber', g)) return false; st(l).nut = {}; st(l).tay++; return true; }
+  function tay(l) { const g = giaTay(l); if (!dung(l) || !TIEN.tru('amber', g)) return false; st(l).nut = {}; st(l).tay++; ver++; return true; }
 
   // Cộng dồn các chỉ số chung + kỹ năng (cho bước 3 đọc): cong / crit (% cộng), hoiChieu (% giảm), kn[i] = { dame %, hoi % }
-  function chiSo(l) {
+  const bo = {};                                                       // nhớ kết quả chiSo theo loại + ver (vkCrit gọi mỗi đòn, khỏi tạo mảng lại)
+  function chiSo(l) { const m = bo[l]; if (m && m.v === ver) return m.r; const r = tinhChiSo(l); bo[l] = { v: ver, r }; return r; }
+  function tinhChiSo(l) {
     const kn = [1, 2, 3, 4].map(i => { const c = cap(l, 's' + i); return { cap: c, dame: 10 * ((c >= 1) + (c >= 3)), hoi: 8 * ((c >= 2) + (c >= 4)), dacBiet: c >= 5 }; });
     return { cong: 3 * cap(l, 'cong'), crit: 1.5 * cap(l, 'cm'), hoiChieu: 3 * cap(l, 'hc'), kn, noiTai: cap(l, 'nt'), r1: cap(l, 'r1'), r2: cap(l, 'r2'), tuyetKy: cap(l, 'tk') > 0 };
   }
@@ -188,5 +191,5 @@
     ctx.restore();
   }
 
-  window.THONGTHAO = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, cap, diemCon, tong, dung, chiSo };
+  window.THONGTHAO = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, cap, diemCon, tong, dung, chiSo, ver: () => ver };
 })();
