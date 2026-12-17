@@ -1880,14 +1880,15 @@
   function tuongTac(o) {                                     // NPC Kho mở Kho; NPC khác tạm chào (hội thoại / nhiệm vụ làm sau)
     if (!o || pl.act === 'death') return;
     if (o.tram) {
-      if (CHETAO.tuongTac(o.tram) === 'ap') { const i = o.tram.i; stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); THUCUNG.dong(); CHETAO.dong(); REN.dong(); APTRUNG.mo(i); APTRUNG.no(i); }
+      if (CHETAO.tuongTac(o.tram) === 'ap') { const i = o.tram.i; stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); THUCUNG.dong(); THUCUOI.dong(); CHETAO.dong(); REN.dong(); APTRUNG.mo(i); APTRUNG.no(i); }
       else if (CHETAO.dangMo()) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); }
       return;
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
-    if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); REN.mo(o.npc.name); return; }
+    if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); THUCUOI.dong(); REN.mo(o.npc.name); return; }
     if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo(true); return; }   // nâng cấp thú cưng
-    if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
+    if (o.npc.name === 'Chủ trại thú cưỡi') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.mo(); return; }   // gacha thú cưỡi (thucuoi.js)
+    if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); THUCUOI.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
     if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
   }
@@ -1900,11 +1901,11 @@
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
-    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); BALO.mo(kieu);
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.dong(); BALO.mo(kieu);
   }
   function moTrangBi() {                                         // mở màn hình Trang bị (đóng balo nếu đang mở)
     if (pl.act === 'death') return;
-    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); TRANGBI.mo();
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.dong(); TRANGBI.mo();
   }
   function moThuCung() {                                         // mở màn hình Thú cưng
     if (pl.act === 'death') return;
@@ -1912,10 +1913,10 @@
   }
   function moHoSo() {                                            // mở màn hình Nhân vật (chỉ số tổng)
     if (pl.act === 'death') return;
-    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); HOSO.mo();
+    stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.dong(); HOSO.mo();
   }
   addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); if (!e.repeat && window.THU) THU.doiMucTieu(); } });   // đổi mục tiêu
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'c') HOSO.dangMo() ? HOSO.dong() : moHoSo(); else if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 't') TRANGBI.dangMo() ? TRANGBI.dong() : moTrangBi(); else if (k === 'p') THUCUNG.dangMo() ? THUCUNG.dong() : moThuCung(); else if (k === 'escape') { THUCUNG.dong(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); } else if (k === 'f' && !REN.dangMo() && !CHETAO.dangMo() && !APTRUNG.dangMo() && !BALO.dangMo() && !TRANGBI.dangMo() && !HOSO.dangMo() && !THUCUNG.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'c') HOSO.dangMo() ? HOSO.dong() : moHoSo(); else if (k === 'i') BALO.dangMo() ? BALO.dong() : moBalo(); else if (k === 't') TRANGBI.dangMo() ? TRANGBI.dong() : moTrangBi(); else if (k === 'p') THUCUNG.dangMo() ? THUCUNG.dong() : moThuCung(); else if (k === 'escape') { THUCUNG.dong(); THUCUOI.dong(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THUCUOI.dong(); } else if (k === 'f' && !REN.dangMo() && !CHETAO.dangMo() && !APTRUNG.dangMo() && !BALO.dangMo() && !TRANGBI.dangMo() && !HOSO.dangMo() && !THUCUNG.dangMo() && !THUCUOI.dangMo() && ganNpc()) tuongTac(ganNpcO()); });
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
@@ -1923,6 +1924,7 @@
     if (REN.down(p)) return;                                 // màn rèn / may đang mở: nhận hết cú chạm
     if (CHETAO.down(p)) return;                              // màn chế tạo đang mở: nhận hết cú chạm
     if (APTRUNG.down(p, e.pointerId)) return;                // màn ấp trứng đang mở: nhận hết cú chạm
+    if (THUCUOI.down(p, e.pointerId)) return;
     if (THUCUNG.down(p, e.pointerId)) return;                // màn Thú cưng đang mở: nhận hết cú chạm
     if (HOSO.down(p)) return;                                // màn hình Nhân vật đang mở: nhận hết cú chạm
     if (BALO.down(p, e.pointerId)) return;                   // balo đang mở: nhận hết cú chạm
@@ -1941,6 +1943,7 @@
     const p = toLocal(e);
     if (bigMap) { bmMove(p, e.pointerId); return; }   // bản đồ lớn đang mở: kéo / chụm ngón
     if (APTRUNG.dangMo()) { APTRUNG.move(p, e.pointerId); return; }
+    if (THUCUOI.dangMo()) { THUCUOI.move(p, e.pointerId); return; }
     if (THUCUNG.dangMo()) { THUCUNG.move(p, e.pointerId); return; }
     if (BALO.move(p, e.pointerId)) return;
     if (TRANGBI.move(p, e.pointerId)) return;
@@ -1951,15 +1954,15 @@
     if (ptrs.size === 2 && pinch) { const n = dist2(); zoomAt(pinch.z * n.d / pinch.d, n.x, n.y); }
   });
   const up = e => { if (xemDb && e.pointerId === xemDb.id) xemDb = null; if (e.pointerId === ka.id) skUp(); btnHeld.delete(e.pointerId); atkHeld.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } ptrs.delete(e.pointerId); pinch = null; };
-  canvas.addEventListener('pointerup', e => { APTRUNG.up(e.pointerId); THUCUNG.up(e.pointerId); BALO.up(e.pointerId); TRANGBI.up(e.pointerId); });
-  canvas.addEventListener('pointercancel', e => { APTRUNG.up(e.pointerId, true); THUCUNG.up(e.pointerId, true); BALO.up(e.pointerId, true); TRANGBI.up(e.pointerId, true); });
+  canvas.addEventListener('pointerup', e => { APTRUNG.up(e.pointerId); THUCUNG.up(e.pointerId); THUCUOI.up(e.pointerId); BALO.up(e.pointerId); TRANGBI.up(e.pointerId); });
+  canvas.addEventListener('pointercancel', e => { APTRUNG.up(e.pointerId, true); THUCUNG.up(e.pointerId, true); THUCUOI.up(e.pointerId, true); BALO.up(e.pointerId, true); TRANGBI.up(e.pointerId, true); });
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointerup', e => bmUp(e.pointerId));
   canvas.addEventListener('pointercancel', e => bmUp(e.pointerId));
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => {
     if (bigMap) { e.preventDefault(); bmZoom(Math.exp(-e.deltaY * 0.0015)); return; }   // bản đồ lớn: lăn chuột để phóng / thu
-    if (REN.dangMo() || CHETAO.dangMo() || APTRUNG.wheel(e.deltaY) || THUCUNG.wheel(e.deltaY) || HOSO.dangMo() || BALO.wheel(e.deltaY) || TRANGBI.wheel(e.deltaY)) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
+    if (REN.dangMo() || CHETAO.dangMo() || APTRUNG.wheel(e.deltaY) || THUCUNG.wheel(e.deltaY) || THUCUOI.wheel(e.deltaY) || HOSO.dangMo() || BALO.wheel(e.deltaY) || TRANGBI.wheel(e.deltaY)) { e.preventDefault(); return; }   // balo đang mở: lăn chuột cuộn lưới, không thu phóng
     e.preventDefault(); const p = toLocal(e);
     zoomAt(cam.zoom * Math.exp(-e.deltaY * 0.001), p.x, p.y);
   }, { passive: false });
@@ -5657,6 +5660,8 @@
     veHuy(); setMount(pl.thuCuoi);
   }
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') pressCuoi(); });
+  window.THUCUOI_DS = MOUNTS;                                  // cho thucuoi.js
+  window.doiThuCuoi = id => { pl.thuCuoi = id; if (pl.mount) setMount(id); };
   // ===== CẤU HÌNH VẼ NGƯỜI NGỒI TRÊN THÚ - TINH CHỈNH Ở ĐÂY =====
   const MOUNT_HIDE_LEG = 'T';            // chân ẩn khi cưỡi: 'T' = chân xa, 'P' = chân gần, null = hiện cả hai
   const MOUNT_SEAT_SINK = 14;            // px thế giới (ở sc 0.78): hạ người xuống so với chấm xanh để hông + chân lún vào lòng yên; chỉnh 6-10
@@ -6010,7 +6015,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     if (pl.mount) { const d = MOUNT_BY_ID[pl.mount]; ctx.fillText('Cưỡi: ' + d.ten + ' (+' + Math.round(d.toc * 100) + '% tốc chạy)', 10, 24); }
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); CHETAO.ve(ctx, W, H); REN.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); REN.ve(ctx, W, H);
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5

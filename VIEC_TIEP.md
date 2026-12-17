@@ -52,4 +52,4 @@
 Cấp CỨNG: nở ra ngẫu nhiên trong khoảng cấp của loài (`THU.capNo`), KHÔNG có KN. Nâng cấp thú cưng bằng Amber: XONG 17/12, CHỜ DUYỆT. NPC Người nuôi thú cưng mở màn nâng cấp (`thucung.js` `mo(true)`); giá = ceil(cấp/5) Amber, thành công 100%, không vượt cấp nhân vật (người dùng chốt).
 
 ## Thú cưỡi (17/12)
-Tốc chạy riêng từng con trong `MOUNTS` (người dùng chốt): thường +40..60%, VIP +80..100%, siêu VIP +115..130%, sự kiện +90%. Tiếp: gacha Amber ở NPC Chủ trại thú cưỡi (đang bàn gộp / tách).
+Tốc chạy riêng từng con trong `MOUNTS` (người dùng chốt): thường +40..60%, VIP +80..100%, siêu VIP +115..130%, sự kiện +90%. Gacha XONG, CHỜ DUYỆT: `thucuoi.js`, NPC Chủ trại thú cưỡi. Vòng Thường 30 (3% ra VIP), VIP 150 (2% ra Siêu VIP), Siêu VIP 500; trùng hoàn 1/3; Ngựa thường có sẵn; thú sự kiện không quay; chưa lưu game.
