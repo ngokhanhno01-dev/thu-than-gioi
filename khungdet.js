@@ -24,6 +24,7 @@
     for (const [t, n] of Object.entries(CT()[i][1])) if (CHETAO.dem(t) < (can[t] || 0) + n) return tb('Không đủ ' + t);
     const c = chon.find(c => c.i === i); if (c) c.n++; else chon.push({ i, n: 1 });
   }
+  const HANG = i => R(130, 205 + i * 135, 932, 328 + i * 135);   // bảng công thức bên trái
   function detNgay() {
     const j = tram.i, o = O(), can = canNL();
     if (o[j]) return tb('Khung đang bận');
@@ -42,13 +43,13 @@
     if (trong(p, DONG, 4)) { dong(); return true; }
     const v = O()[tram.i];
     if (v) { if (Date.now() < v.xong && trong(p, XOA, 4)) CHETAO.nhan('Thợ may', tram.i); else if (trong(p, DET, 4)) { if (Date.now() >= v.xong) CHETAO.lay('Thợ may', tram.i); else CHETAO.huy('Thợ may', tram.i); } return true; }
-    const tong = Math.max(1, Math.ceil(khoBalo().length / PER));
-    if (trong(p, PREV, 4)) trang = (trang + tong - 1) % tong;
-    else if (trong(p, NEXT, 4)) trang = (trang + 1) % tong;
-    else if (trong(p, THU, 4)) { for (const [t, n] of Object.entries(CHETAO.thu('Thợ may'))) BALO.them(t, n); tb('Đã nhận nguyên liệu thử'); }
+    if (trong(p, THU, 4)) { for (const [t, n] of Object.entries(CHETAO.thu('Thợ may'))) BALO.them(t, n); tb('Đã nhận nguyên liệu thử'); }
     else if (trong(p, XOA, 4)) chon = [];
     else if (trong(p, DET, 4)) detNgay();
-    else for (let i = 0; i < 4; i++) if (trong(p, SLOT(i), 3)) them(i);
+    else {
+      for (let k = 0; k < 4; k++) if (trong(p, SLOT(k), 3)) { const c = chon[k]; if (c && --c.n <= 0) chon.splice(k, 1); return true; }
+      CT().forEach((c, i) => { if (trong(p, HANG(i))) them(i); });
+    }
     return true;
   }
   function ve(ctx, W, H, dt = 1 / 60) {
@@ -73,7 +74,7 @@
     const nutDa = (r, t, bat) => { ctx.globalAlpha = bat ? 1 : 0.45; chu(t, r.x + r.w / 2, r.y + r.h / 2 + 2, 34, '#fff1c4', r.w - 90); ctx.globalAlpha = 1; };
 
     T('Khung Dệt ' + (tram.i + 1), 856, 101, 46, '#ffe9a8', 440);
-    const v = O()[tram.i], ds = khoBalo(), tong = Math.max(1, Math.ceil(ds.length / PER)); if (trang >= tong) trang = tong - 1;
+    const v = O()[tram.i];
     if (v) {                                                  // ---- đang dệt / đã xong
       const cn = Math.max(0, v.xong - Date.now()), xong = cn <= 0, tl = xong ? 1 : 1 - cn / v.tong, items = v.ds || [v];
       hop(R(120, 195, 940, 835), 'rgba(52,30,16,0.97)');
@@ -100,19 +101,27 @@
       let q = v.tong - cn, dang = items[items.length - 1]; for (const d of items) { const t = d.n * (d.giay || 0) * 1000; if (q < t) { dang = d; break; } q -= t; }
       hinh(dang.ra, 1298 - 24, 440 - 17, 110);
       nutDa(DET, xong ? 'Lấy đồ' : CHETAO.dangChac(tram.i) ? 'Chắc chứ?' : 'Hủy', true);
-    } else {                                                  // ---- khung trống: chọn món
-      for (let i = 0; i < PER; i++) { const o = ds[trang * PER + i]; if (o) oDo(CELL(i), o[0], 'x' + o[1], 70); }
-      if (!ds.length) T('Balo trống', 531, 470, 34, '#8d7f66', 400);
-      CT().slice(0, 4).forEach((c, i) => {
-        const r = SLOT(i), k = chon.findIndex(x => x.i === i);
-        hop(r, k >= 0 ? 'rgba(255,190,90,0.28)' : 'rgba(30,18,10,0.55)');
-        ctx.globalAlpha = k >= 0 ? 1 : 0.7; oDo(r, c[0], k >= 0 ? 'x' + chon[k].n : '', 64); ctx.globalAlpha = 1;
-        if (k >= 0) chu((k + 1) + '', r.x + 22, r.y + 22, 24, '#9fd7ff', 30);
+    } else {                                                  // ---- khung trống: bảng công thức
+      const can = canNL();
+      hop(R(120, 195, 940, 835), 'rgba(52,30,16,0.97)');
+      CT().forEach(([ra, nl, giay], i) => {
+        const r = HANG(i), y = r.y + r.h / 2;
+        const du = Object.entries(nl).every(([t, n]) => CHETAO.dem(t) - (can[t] || 0) >= n);
+        hop(r, du ? 'rgba(243,234,210,0.13)' : 'rgba(243,234,210,0.05)');
+        ctx.globalAlpha = du ? 1 : 0.55; hinh(ra, r.x + 70, y, 92);
+        chu(ra, r.x + 135, y - 22, 34, '#ffe9a8', 270, 'left'); chu(giay + ' giây / cái', r.x + 135, y + 24, 23, '#c3b190', 270, 'left');
+        Object.entries(nl).forEach(([t, n], j) => {
+          const x = r.x + 480 + j * 200, co = Math.max(0, CHETAO.dem(t) - (can[t] || 0));
+          hinh(t, x, y, 76); chu(t, x + 50, y - 22, 23, '#e0cfa8', 160, 'left');
+          chu(co + '/' + n, x + 50, y + 22, 32, co >= n ? '#9fe07a' : '#ff8a6a', 160, 'left');
+        });
+        ctx.globalAlpha = 1;
       });
-      const can = canNL(), [t, moi] = Object.entries(CT()[cuoi][1])[0], n = can[t] || moi, co = CHETAO.dem(t);
-      oDo(NL, t, '', 52); chu(n + '/' + co, NL.x + NL.w / 2, NL.y + 16, 22, co >= n ? '#9fe07a' : '#ff8a6a', NL.w - 10);
+      chon.forEach((c, k) => { oDo(SLOT(k), CT()[c.i][0], 'x' + c.n, 64); chu((k + 1) + '', SLOT(k).x + 22, SLOT(k).y + 22, 24, '#9fd7ff', 30); });
+      const t = Object.keys(CT()[cuoi][1])[0];
+      if (can[t]) oDo(NL, t, 'x' + can[t], 52);
       nutDa(XOA, 'Bỏ ra hết', chon.length > 0); nutDa(DET, 'Dệt', chon.length > 0);
-      T('Balo ' + (trang + 1) + '/' + tong, 400, 791, 25, '#e0cfa8', 220);
+      T('Chạm món để thêm 1 cái', 360, 791, 24, '#e0cfa8', 420);
       hop(THU, '#5a4130'); chu('Nhận đồ thử', THU.x + THU.w / 2, THU.y + THU.h / 2, 24, '#f3ead2', THU.w - 14);
     }
     if (baoT > 0) chu(bao, 531 - 24, 182 - 17, 30, '#ffe9a8', 760);
