@@ -117,11 +117,12 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = t => { if (t && t.npc === 'Thợ rèn') { if (window.LONUNG) LONUNG.mo(t); return; } if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
-  const dong = () => { npc = null; if (window.BEP) BEP.dong(); if (window.LONUNG) LONUNG.dong(); };
+  const mo = t => { if (t && t.npc === 'Thợ may') { if (window.KHUNGDET) KHUNGDET.mo(t); return; } if (t && t.npc === 'Thợ rèn') { if (window.LONUNG) LONUNG.mo(t); return; } if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
+  const dong = () => { npc = null; if (window.BEP) BEP.dong(); if (window.LONUNG) LONUNG.dong(); if (window.KHUNGDET) KHUNGDET.dong(); };
   function down(p) {
     if (window.BEP && BEP.dangMo()) return BEP.down(p);
     if (window.LONUNG && LONUNG.dangMo()) return LONUNG.down(p);
+    if (window.KHUNGDET && KHUNGDET.dangMo()) return KHUNGDET.down(p);
     if (!npc) return false;
     const v = O[npc][vt];
     if (trong(p, DONG, 4)) dong();
@@ -136,6 +137,7 @@
     chacT -= dt;
     if (window.BEP && BEP.dangMo()) { BEP.ve(ctx, W, H, dt); return; }
     if (window.LONUNG && LONUNG.dangMo()) { LONUNG.ve(ctx, W, H, dt); return; }
+    if (window.KHUNGDET && KHUNGDET.dangMo()) { KHUNGDET.ve(ctx, W, H, dt); return; }
     if (!npc) return;
     const pl = window.GAME.pl;
     if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
@@ -189,5 +191,5 @@
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();
