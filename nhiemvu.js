@@ -14,7 +14,7 @@
     ['Đầu bếp', 'Ta giữ sổ công thức. Nấu món thì ra bếp nhé.'],
     ['Dược sư', 'Ta chế thuốc từ thảo dược. Có thuốc mới sống sót qua đêm.'],
     ['Thợ săn', 'Đánh nhiều một loại vũ khí, ta dạy con thông thạo nó.'],
-    ['Thu thập', 'Ta lo đồ nhặt ngoài đồng. Cái gì lạ cứ mang tới.'],
+    ['Thu thập', 'Ta nâng khả năng thu thập của Rìu, Cuốc, Liềm. Mang nguyên liệu tới cho ta.'],
     ['Ngư phủ', 'Nghề câu cá sắp mở. Khi có cần câu, cứ tới tìm ta.'],
     ['Chủ trại thú cưỡi', 'Quay máy gacha ra thú cưỡi, chạy nhanh lại đánh giỏi.'],
     ['Người nuôi thú cưng', 'Ấp trứng, nuôi thú cưng, nó theo con đi săn.'],
