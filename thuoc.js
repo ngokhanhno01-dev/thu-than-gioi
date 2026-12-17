@@ -57,7 +57,7 @@
   const tb = t => { bao = t; baoT = 2; };
   const O = () => window.CHETAO.o[TEN_TRAM];
   const R = (x1, y1, x2, y2) => ({ x: x1 - 24, y: y1 - 18, w: x2 - x1, h: y2 - y1 });   // toạ độ ảnh gốc trừ viền đã cắt
-  const DONG = R(1497, 58, 1641, 200), PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836), THU = R(400, 756, 660, 826);
+  const DONG = R(1497, 58, 1641, 200), PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836), THU = R(285, 756, 545, 826);
   const HANG = i => R(130, 205 + i * 134, 934, 334 + i * 134);
   const SLOT = i => R(i % 2 ? 1312 : 1156, i < 2 ? 335 : 457, i % 2 ? 1447 : 1292, i < 2 ? 449 : 566);
   const PHU = R(1083, 653, 1198, 752), XOA = R(1247, 662, 1507, 744), CHE = R(1027, 761, 1543, 852);
@@ -151,6 +151,7 @@
       });
       if (!xong) T('Tổng còn ' + CHETAO.gio(cn), 531, 700, 30, '#ffb347', 600);
       hop(R(281, 730, 781, 750), '#140a06'); hop(R(284, 733, 284 + Math.max(2, 494 * (xong ? 1 : 1 - cn / v.tong)), 747), xong ? '#9fe07a' : '#d99a3d');
+      T('x' + v.ds.reduce((a, d) => a + d.n, 0), 1140, 704, 40, '#ffe9a8', 95);
       if (!xong) T('Hủy: nhận cái đã xong, trả nguyên liệu phần còn lại', 531, 792, 23, '#c3b190', 760);
       nutDa(CHE, xong ? 'Lấy đồ' : CHETAO.dangChac(tram.i) ? 'Chắc chứ?' : 'Hủy', true);
     } else {                                                  // ---- vạc trống: bảng công thức
@@ -167,7 +168,9 @@
         ctx.globalAlpha = 1;
       });
       slots.forEach((s, i) => { if (s) oDo(SLOT(i), s.ten, 'x' + s.n, 90); });
-      T((trang + 1) + '/' + soTrang, 1140, 703, 34, '#e0cfa8', 95);
+      T('Trang ' + (trang + 1) + '/' + soTrang, 680, 792, 30, '#e0cfa8', 230);
+      const sl = slots.reduce((a, o) => a + (o ? o.n : 0), 0);   // ô nhỏ: tổng số bình sẽ chế
+      T('x' + sl, 1140, 704, 40, sl ? '#ffe9a8' : '#8d7f66', 95);
       nutDa(XOA, 'Bỏ ra hết', slots.some(Boolean)); nutDa(CHE, 'Chế thuốc', slots.some(Boolean));
       hop(THU, '#5a4130'); chu('Nhận đồ thử', THU.x + THU.w / 2, THU.y + THU.h / 2, 24, '#f3ead2', THU.w - 14);
     }
