@@ -108,7 +108,8 @@
 
   // Đồ ra TỪNG CÁI: nhặt = SL_NHAT cái, mỗi cái k.giay giây; cây / mỏ = đủ số trong k.ra, chia đều tổng k.giay. o.nhat.da = số đã nhận (ngắt thì giữ).
   const dsRa = o => { const k = o.nhat.k; return k.ra ? [].concat(...k.ra.map(([t, n]) => Array(n || 1).fill(t))) : Array(k.tay ? o.nhat.sl || 1 : SL_NHAT).fill(k.nhan); };
-  const nhip = o => o.nhat.k.ra ? o.nhat.k.giay / dsRa(o).length : o.nhat.k.giay;
+  const nghe = k => k.mo ? 'dao' : k.cay ? 'chat' : 'nhat';   // nghề khai thác (khaithac.js)
+  const nhip = o => o.nhat.tuc ? 1 / dsRa(o).length : (o.nhat.k.ra ? o.nhat.k.giay / dsRa(o).length : o.nhat.k.giay) * KHAITHAC.heGiay(nghe(o.nhat.k));
   const phan = o => (o.nhat.da || 0) / dsRa(o).length;   // phần đã lấy (0..1)
   const ds = () => [].concat(...luoi.values());
   function xoayMo(bao) {
@@ -168,6 +169,7 @@
     const p = G().pl;
     if (!BALO.conCho(dsRa(gan)[gan.nhat.da || 0])) { TB.bao('Balo đầy'); return; }
     if (veHuyFn) veHuyFn();
+    if (gan.nhat.tuc === undefined) gan.nhat.tuc = KHAITHAC.tucThi(nghe(k));   // quay 1 lần cho mỗi chỗ, ngắt rồi làm lại không quay lại
     lam = { o: gan, cc, t: 0, x0: p.x, y0: p.y, hp: p.hp + (p.doiMat || 0) };
     if (G().lamViec) G().lamViec(!!cc);                                   // tay không thì không vung; có công cụ: vung công cụ liên tục tới khi xong
     if (Math.abs(gan.x - p.x) > 12) { p.face = gan.x > p.x ? 1 : -1; p.dir = 1; }
@@ -176,6 +178,7 @@
 
   function capNhat(dt, ngat) {                 // ngat = đang giơ khiên / niệm biến về / chuyển cổng
     gio += dt;
+    KHAITHAC.dongBo();
     xoayMo(true);                               // sang ngày mới thì xoay mỏ quặng
     for (let i = an.length - 1; i >= 0; i--) {
       const t = an[i].nhat, p = G().pl;
@@ -189,15 +192,21 @@
         const kc = o.nhat.k.cay;
         lam.hp = p.hp + (p.doiMat || 0); lam.t += dt; o.nhat.rung = Math.sin(lam.t * 34) * (kc ? 0.025 : 0.09);
         const k = o.nhat.k, ra = dsRa(o), moi = nhip(o);
-        if (kc) o.nhat.nut = Math.min(1, phan(o) + lam.t / k.giay);   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
+        if (kc) o.nhat.nut = Math.min(1, phan(o) + lam.t / (moi * ra.length));   // vết nứt thân cây tăng dần theo tiến độ chặt (game.js vẽ qua NHAT.veNut)
         if (kc && Math.floor(lam.t / 0.6) !== Math.floor((lam.t - dt) / 0.6)) for (let i = -1; i <= 1; i += 2) G().puff(o.x + i * 14, o.nhat.y, 10, 0.35, i * 22, -8);   // mảnh gỗ văng mỗi nhát
         if (lam.t >= moi) {                                            // xong 1 nhịp: nhận 1 cái
           lam.t -= moi;
-          if (!o.nhat.da && lam.cc) { const cc = TRANGBI.daMac()[lam.cc]; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
+          if (!o.nhat.da && lam.cc && !KHAITHAC.giuBen(nghe(k))) { const cc = TRANGBI.daMac()[lam.cc]; if (cc.ben > 0 && !--cc.ben) TB.bao(cc.ten + ' đã hỏng, sửa ở Thợ rèn'); }   // mỗi chỗ trừ 1 độ bền
           const ten = ra[o.nhat.da || 0]; BALO.them(ten, 1); TB.vat(ten, 1); o.nhat.da = (o.nhat.da || 0) + 1;
           { const ex = window.MONAN ? MONAN.chanThem(k.mo ? 'dao' : kc ? 'chat' : 'nhat') : 0; if (ex > 0 && Math.random() < ex && BALO.conCho(ten)) { BALO.them(ten, 1); TB.vat(ten, 1); } }   // buff món ăn: thêm 1 cái (không tính vào số cái của vật)
-          if (o.nhat.da >= ra.length) {                                // hết đồ: vật biến mất
-            o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI); an.push(o); lam = null;
+          const ng = nghe(k), themMon = (t, sl) => { let n = 0; while (n < sl && BALO.conCho(t)) { BALO.them(t, 1); n++; } if (n) TB.vat(t, n); };
+          if (KHAITHAC.them(ng)) themMon(ten, 1);                        // Sản lượng
+          KHAITHAC.cong(ng, ng === 'dao' ? 6 + 2 * k.bacCan : ng === 'chat' ? 5 : 4);   // KN theo từng món
+          if (o.nhat.da >= ra.length) {
+            if (KHAITHAC.x2(ng)) { TB.bao('Nổ đôi!'); for (const t of new Set(ra)) themMon(t, ra.filter(q => q === t).length); }
+            themMon(ra[0], KHAITHAC.themDao(ng));                      // Tuyệt kỹ Mạch quặng
+            o.nhat.tuc = undefined;                                // hết đồ: vật biến mất
+            o.nhat.rung = 0; o.nhat.nut = 0; o.nhat.da = 0; o.nhat.an = true; o.nhat.moc = gio + (k.moc || MOC_LAI) * KHAITHAC.heMoc(ng); an.push(o); lam = null;
             if (o.nhat.sol) for (const s of o.nhat.sol) s.off = true;   // cây đổ: đi xuyên được
             for (let i = -1; i <= 1; i++) G().puff(o.x + i * 12, o.nhat.y, kc ? 22 : 16, 0.45, i * 18, -6);
           } else if (!BALO.conCho(ra[o.nhat.da])) { TB.bao('Balo đầy'); huy(); }
