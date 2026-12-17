@@ -786,6 +786,7 @@
     if (k === 'a') { for (const s of [-1, 1]) SOL.push({ k: 'r', x: x + s * w * 0.36, y, hw: w * 0.1, d: r[3] * sc * 0.3 }); return; }
     SOL.push({ k, x, y, hw: w * wf / 2, d, cy: y - d / 2 });
   }
+  const VAC_H = 180, VAC_W = Math.round(VAC_H * 330 / 400);            // cỡ vẽ vạc thuốc
   const MAI_W = 130, MAI_H = 111;                             // cỡ vẽ bàn mài (map/quang-truong/ban-mai.png)
   const TRAM_CHE = [];                                        // trạm chế tạo + ổ ấp trên map (chetao.js)
   const put = (sh, r, tx, ty, sc, shadow, flip) => {
@@ -880,11 +881,19 @@
     tram('Dược sư', R.leu, 0.62, false, []);                  // 3 vạc thuốc (17/12/2026) đặt bên dưới, cùng cách Đầu bếp
     tram('Thợ may', R.nha, 0.52, true, []);
     // 3 lò của Thợ rèn + 3 khung dệt của Thợ may (chế tạo có thời gian, chetao.js): 1 ở sau bên trái, 2 ở trước hai bên, chừa lối giữa tới NPC
-    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R14.bep, 0.5], ['Dược sư', R14.bep, 0.5]]) {   // Đầu bếp: 3 bếp (ảnh bếp lửa dưới vạc R14.bep), chỉ có lửa + khói khi đang nấu (t.chay)
+    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R14.bep, 0.5]]) {   // Đầu bếp: 3 bếp (ảnh bếp lửa dưới vạc R14.bep), chỉ có lửa + khói khi đang nấu (t.chay)
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
       (ten === 'Thợ rèn' ? [[-4.7, -1.9], [-4.7, 0.5], [-4.7, 2.9]] : [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]]).forEach(([dx, dy], i) => {   // Thợ rèn: 3 lò cột trái, 3 bàn mài cột phải
         n(r, x + dx, yp + dy, sc * 1.25, false);
         TRAM_CHE.push({ npc: ten, i, x: mid + (x + dx) * TILE, y: mid + (yp + dy) * TILE, h: r[3] * sc * 1.25 });
+      });
+    }
+    {                                                          // 3 vạc thuốc của Dược sư (ảnh riêng map/quang-truong/vac-thuoc.webp)
+      const [, x, yp] = QT_TRAM.find(t => t[0] === 'Dược sư');
+      [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]].forEach(([dx, dy], i) => {
+        const vx = mid + (x + dx) * TILE, vy = mid + (yp + dy) * TILE;
+        solid([0, 0, VAC_W, VAC_H], vx, vy, 1, [0.85, 0.25, 'r']);
+        TRAM_CHE.push({ npc: 'Dược sư', i, x: vx, y: vy, h: VAC_H });
       });
     }
     {                                                          // 3 bàn mài (cột phải) + đe (trước, bên trái NPC)
@@ -3374,7 +3383,7 @@
     for (const e of em) {
       const ex = x + (flip ? -(e.ox - 0.5) : (e.ox - 0.5)) * w, ey = top + e.oy * h + (e.dy || 0) * sc;
       if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 3); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
-      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp' || t.npc === 'Dược sư') && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
+      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp') && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
     }
   }
   function buildFx(img) {
@@ -6064,11 +6073,11 @@
   addEventListener('resize', () => { resize(); clampCam(); });
   resize();
   Promise.all([loadImg('map/quang-truong/nen.webp'), loadImg('map/quang-truong/diem-nhan.webp'),
-               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('map/quang-truong/ban-mai.webp'), loadImg('hieu-ung/bui-chay.png'), 
+               loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('map/quang-truong/ban-mai.webp'), loadImg('map/quang-truong/vac-thuoc.webp'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
                loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), loadImg('map/mo-quang/quang.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, maiImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, maiImg, vacImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig();
@@ -6119,7 +6128,7 @@
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
         } else if (r === R14.bep) {                              // bếp lửa dưới vạc: chỉ cháy khi bếp đó đang nấu (t.chay, chetao.js)
-          const n0 = fxObjs.length, tb = TRAM_CHE.find(t => (t.npc === 'Đầu bếp' || t.npc === 'Dược sư') && Math.hypot(t.x - x, t.y - y) < 4);
+          const n0 = fxObjs.length, tb = TRAM_CHE.find(t => (t.npc === 'Đầu bếp') && Math.hypot(t.x - x, t.y - y) < 4);
           addFire(x + (fl ? 1 : -1) * r[2] * sc * 0.13, y - r[3] * sc * 0.20, 0.5, y + 1); addEmitters(r, x, y, sc, fl);
           if (tb) for (let q = n0; q < fxObjs.length; q++) fxObjs[q].fx.lo = tb;
         }
@@ -6161,6 +6170,12 @@
       for (const [oAp, [tx, ty]] of O_TRUNG.entries()) objs.push({ oAp, img: oImg, sx: 0, sy: 0, sw: oImg.width, sh: oImg.height, x: mid + tx * TILE, y: mid + ty * TILE, w: 100, h: 100 * oImg.height / oImg.width, shadow: 0.2 });
       for (const [i, [tx, ty]] of O_TRUNG.entries()) TRAM_CHE.push({ npc: 'ap', i, x: mid + tx * TILE, y: mid + ty * TILE, h: 100 * oImg.height / oImg.width });
       for (const t of TRAM_CHE) if (t.npc === 'Bàn mài') objs.push({ img: maiImg, sx: 0, sy: 0, sw: maiImg.width, sh: maiImg.height, x: t.x, y: t.y, w: MAI_W, h: MAI_H, shadow: 0.35 });
+      for (const t of TRAM_CHE) if (t.npc === 'Dược sư') {        // vạc thuốc: lửa dưới đáy + khói miệng vạc, chỉ khi đang chế (t.chay)
+        objs.push({ img: vacImg, sx: 0, sy: 0, sw: vacImg.width, sh: vacImg.height, x: t.x, y: t.y, w: VAC_W, h: VAC_H, shadow: 0.35 });
+        const n0 = fxObjs.length;
+        addFire(t.x, t.y - VAC_H * 0.11, 0.18, t.y + 1); addSmoke(t.x, t.y - VAC_H * 0.5, 0.35, 120, 2.8);
+        for (let q = n0; q < fxObjs.length; q++) { fxObjs[q].fx.lo = t; objs.push(fxObjs[q]); }   // fxObjs đã nhập objs ở trên nên phải nhập thêm
+      }
       CHETAO.datTram(TRAM_CHE);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       const do_ = (ph, c) => { ph.width = c.width; ph.height = c.height; ph.getContext('2d').drawImage(c, 0, 0); delete ph.chua; };
