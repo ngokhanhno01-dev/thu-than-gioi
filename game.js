@@ -4902,11 +4902,11 @@
   // Mô tả trong bảng là hiệu quả khi ĐỦ cấp 5; cấp 1-4 của Nội tại / Hướng riêng tăng đều theo cấp (cấp / 5). Chỉ chạy khi đang cầm Kiếm (ktC() = null thì thôi).
   // Sự kiện đòn trúng báo từ thu.js (GAME.kiemDon). Gom theo KHUNG: nhiều con trúng cùng lúc chỉ tính 1 lần (có chí mạng bất kỳ = chí mạng), khỏi đòn vùng cộng dồn quá nhanh.
   const KT_SB = 0.2, KT_KY = 0.03, KT_KY_TANG = 3, KT_KY_GIAY = 3, KT_HOI_KIEM = 0.3, KT_TK_DAME = 15;   // Sắc Bén +0,2x chí mạng | Kiếm Ý +3% / tầng, 3 tầng, 3 s | Hồi Kiếm 0,3 s / lần chí mạng | Kiếm Thánh 150% Công (đơn vị `dame`: 10 = 100% Công)
-  ktS = { kyN: 0, kyT: 0, chuoi: 0, chayT: 0, danhK: false, danhT: 0, danhDung: false, fHit: false, fCrit: false, ngan: [0, 0, 0, 0], dN: 0, dT: 0, dHit: false, vet: [], vung: [] };
+  ktS = { kyN: 0, kyT: 0, chuoi: 0, chayT: 0, danhK: false, danhT: 0, danhDung: false, fHit: false, fCrit: false, ngan: [0, 0, 0, 0], dN: 0, dT: 0, dHit: false, vet: [], vung: [], da: [], thanhT: 0, canT: 0, bHit: false };
   const ktC = () => window.THONGTHAO && vkLoai() === 'kiem' ? THONGTHAO.chiSo('kiem') : null;
   const ktCritX = () => { const c = ktC(); return c ? KT_SB * c.noiTai / 5 : 0; };
   function ktKyCrit() { if (!ktS || ktS.kyN <= 0 || !window.THONGTHAO) return 0; return KT_KY * THONGTHAO.chiSo('kiem').r1 / 5 * ktS.kyN; }
-  const ktDon = crit => { if (!ktS) return; const l = vkLoai(); if (l === 'kiem') { ktS.fHit = true; if (crit) ktS.fCrit = true; } else if (l === 'dao') ktS.dHit = true; };
+  const ktDon = crit => { if (!ktS) return; const l = vkLoai(); if (l === 'kiem') { ktS.fHit = true; if (crit) ktS.fCrit = true; } else if (l === 'dao') ktS.dHit = true; else if (l === 'bua') ktS.bHit = true; };
   function ktDonKe() { if (!ktS || !ktS.danhK) return 1; ktS.danhDung = true; return 1.3; }      // Nhất Thiểm cấp 5: +30% cho đòn thường kế (hết khi dùng hoặc sau 5 s)
   const ktToc = () => { if (!ktS) return 1; const c = ktS.dN > 0 ? daoC() : null; return (ktS.chayT > 0 ? 1.2 : 1) * (c ? 1 + 0.02 * c.r2 / 5 * ktS.dN : 1); };   // + Bước Dao: +2% / tầng (cấp / 5), tối đa 3 tầng                                           // Nhất Thiểm cấp 5: chạy nhanh +20% trong 2 s
   const ktPhongR = () => { const c = ktC(); return c && c.kn[2].dacBiet ? 1.3 : 1; };             // Phong Vũ cấp 5: vòng rộng thêm 30%
@@ -4960,11 +4960,46 @@
   }
   function riuVeVung() {                                                                           // hình TẠM vẽ bằng canvas
     if (!ktS || !ktS.vung.length) return;
-    ctx.save(); ctx.strokeStyle = '#e8453a';
+    ctx.save();
     for (const z of ktS.vung) {
+      ctx.strokeStyle = z.mau || '#e8453a';
       const r = z.no ? z.r * Math.min(1, 0.3 + z.t / 0.25) : z.r;
       ctx.globalAlpha = z.no ? Math.max(0, 1 - z.t / 0.35) : 0.45 * Math.min(1, (6 - z.t) / 0.5); ctx.lineWidth = z.no ? 6 : 2.5;
       ctx.beginPath(); ctx.ellipse(z.x, z.y, r, r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // ===== THÔNG THẠO bước 3b - BÚA (17/12/2026). Phần trong thu.js: Giáp Nứt (satThuong), Địa Chấn (diaChan). Ở đây: Chấn Động, Tường Thành + 4 hiệu ứng cấp 5 =====
+  function buaC() { return window.THONGTHAO && vkLoai() === 'bua' ? THONGTHAO.chiSo('bua') : null; }
+  const buaLv5 = i => { const c = buaC(); return !!(c && c.kn[i].dacBiet); };
+  function buaNut() { const c = buaC(); return c ? 1 + 0.2 * c.r1 / 5 : 1; }                       // Giáp Nứt: địch đang choáng chịu thêm 20% (cấp / 5)
+  function buaGiam() {                                                                             // hệ số sát thương mình nhận: Tường Thành -10% (cấp / 5), Thiên Cân cấp 5 -20%; hai cái nhân nhau
+    const c = buaC(); if (!c || !ktS) return 1;
+    return (ktS.thanhT > 0 ? 1 - 0.1 * c.r2 / 5 : 1) * (ktS.canT > 0 ? 0.8 : 1);
+  }
+  function buaChoang() {                                                                           // đòn thường: Chấn Động (+10% xác suất, +0,75 s; cấp / 5)
+    const nt = ntVk('bua'), c = buaC(); if (!nt) return {};
+    const k = c ? c.noiTai / 5 : 0; return { choang: nt.giay + 0.75 * k, choangXs: nt.xs + 0.1 * k };
+  }
+  function buaSong(x, y, r) { if (ktS) ktS.vung.push({ no: true, mau: '#ffe066', x, y, r, t: 0 }); }
+  const DARO_N = 5, DARO_R = 45;
+  function buaDaRoi(x, y, r) { for (let i = 0; i < DARO_N; i++) { const a = i * Math.PI * 2 / DARO_N - Math.PI / 2; ktS.da.push({ x: x + Math.cos(a) * r * 0.6, y: y + Math.sin(a) * r * 0.6 * 0.7, t: -0.12 * i, no: false }); } }   // Sơn Băng cấp 5: 5 đá nhỏ rơi lần lượt
+  function buaCapNhat(dt) {
+    ktS.thanhT = Math.max(0, ktS.thanhT - dt); ktS.canT = Math.max(0, ktS.canT - dt);
+    if (ktS.bHit) { ktS.bHit = false; const c = buaC(); if (c && c.r2 > 0) ktS.thanhT = 3; }
+    for (let i = ktS.da.length - 1; i >= 0; i--) {
+      const z = ktS.da[i]; z.t += dt;
+      if (!z.no && z.t >= 0.3) { z.no = true; gay({ t: 'tron', x: z.x, y: z.y, r: DARO_R }, KB_DEF[3].dame * 0.2, null, vkCrit('bua'), KS_CRIT_X); }
+      if (z.t >= 0.55) ktS.da.splice(i, 1);
+    }
+  }
+  function buaVeDa() {                                                                             // đá nhỏ: hình TẠM vẽ bằng canvas
+    if (!ktS || !ktS.da.length) return;
+    ctx.save();
+    for (const z of ktS.da) {
+      if (z.t < 0) continue;
+      if (!z.no) { const h = 130 * (1 - z.t / 0.3); ctx.globalAlpha = 1; ctx.fillStyle = '#8a7358'; ctx.strokeStyle = '#3d3024'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(z.x, z.y - h, 11, 9, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      else { const p = (z.t - 0.3) / 0.25; ctx.globalAlpha = 1 - p; ctx.strokeStyle = '#d8b98a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(z.x, z.y, DARO_R * (0.4 + 0.6 * p), DARO_R * (0.4 + 0.6 * p) * 0.45, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -4987,7 +5022,7 @@
     const k = ktS; if (!k) return;
     k.dT = Math.max(0, k.dT - dt); if (k.dT <= 0) k.dN = 0;                                       // Bước Dao: mỗi nhát trúng +1 tầng, tối đa 3, giữ 2 s
     if (k.dHit) { k.dHit = false; const cd = daoC(); if (cd && cd.r2 > 0) { k.dN = Math.min(3, k.dN + 1); k.dT = 2; } }
-    ktVetCapNhat(dt); riuVungCapNhat(dt);
+    ktVetCapNhat(dt); riuVungCapNhat(dt); buaCapNhat(dt);
     k.kyT = Math.max(0, k.kyT - dt); if (k.kyT <= 0) k.kyN = 0;
     k.chayT = Math.max(0, k.chayT - dt); k.danhT = Math.max(0, k.danhT - dt);
     if (k.danhDung || k.danhT <= 0) { k.danhK = false; k.danhDung = false; }
@@ -5141,8 +5176,8 @@
   function skTickBua(S, dt) {                                                       // kỹ năng BÚA đang tung (xem KB_DEF); Chấn Địa không cần hướng, Liên Chấn ngắm hướng, Thiên Cân + Sơn Băng ngắm điểm (S.dist)
     const D = KB_DEF[S.i];
     if (S.i === 0) {                                                                // Chấn Địa: dậm ở 0,16 s, sóng tròn r 100 quanh người + choáng 1,5 s (hình: 2 vòng sóng, xem drawBuaFx)
-      if (!S.ok) { S.ok = true; skFx.push({ w: 'bua', i: 0, t: 0, x: pl.x, y: pl.y }); }
-      if (!S.n && S.t >= 0.16) { S.n = 1; gay({ t: 'tron', x: pl.x, y: pl.y - 6, r: D.r, choang: D.choang }, D.dame, null, vkCrit('bua'), KS_CRIT_X); }
+      if (!S.ok) { S.ok = true; skFx.push({ w: 'bua', i: 0, t: 0, x: pl.x, y: pl.y, to: buaLv5(0) ? 1.3 : 1 }); }
+      if (!S.n && S.t >= 0.16) { S.n = 1; gay({ t: 'tron', x: pl.x, y: pl.y - 6, r: D.r * (buaLv5(0) ? 1.3 : 1), choang: D.choang + (buaLv5(0) ? 0.5 : 0) }, D.dame, null, vkCrit('bua'), KS_CRIT_X); }
     } else if (S.i === 1) {                                                         // Liên Chấn: 3 cú đập ở KB_T0 + n x KB_DT s, mỗi cú tâm cách người 60 px (vòng r 55) rồi người TIẾN 70 px => tâm các cú cách nhau 70 px; đẩy lùi
       if (!S.ok) { S.ok = true; if (Math.abs(S.ax) >= 0.5) skFx.push({ w: 'bua', i: 1, t: 0, x: pl.x, y: pl.y, ax: S.ax, ay: S.ay }); }   // hướng gần ngang: 1 dải 3 vòng liền; hướng gần dọc: mỗi cú 1 vòng riêng (i 4)
       const ph = (S.t - KB_T0 - 0.03) / KB_DT, k = Math.floor(ph);
@@ -5152,16 +5187,21 @@
         gay({ t: 'tron', x: dd[0], y: dd[1], r: D.r, lui: D.lui }, D.dame, null, vkCrit('bua'), KS_CRIT_X);
         if (Math.abs(S.ax) < 0.5) skFx.push({ w: 'bua', i: 4, t: 0, x: dd[0], y: dd[1] + 10 });
       }
+      if (S.n === 3 && S.t >= KB_T0 + 3 * KB_DT && buaLv5(1)) {                     // cấp 5: thêm 1 đợt chấn ở cuối, rộng hơn chút, đẩy lùi mạnh
+        S.n = 4; const dd = diemDung(pl.x, pl.y - 10, pl.x + S.ax * BUA_TAM, pl.y - 10 + S.ay * BUA_TAM);
+        gay({ t: 'tron', x: dd[0], y: dd[1], r: D.r * 1.3, lui: D.lui * 2 }, D.dame, null, vkCrit('bua'), KS_CRIT_X);
+        skFx.push({ w: 'bua', i: 4, t: 0, x: dd[0], y: dd[1] + 10 }); puff(dd[0], dd[1] + 10, 46, 0.4, 0, -8);
+      }
     } else if (S.i === 2) {                                                         // Thiên Cân: nhảy bổ tới điểm ngắm trong 0,4 s (miễn sát thương), tiếp đất ở 0,4 s: vùng r 80 + choáng 2 s
       if (!S.ok) { S.ok = true; const L = Math.min(S.dist, D.tam), dd = diemDung(pl.x, pl.y, pl.x + S.ax * L, pl.y + S.ay * L); S.tx = dd[0]; S.ty = dd[1]; S.ox = pl.x; S.oy = pl.y; skFx.push({ w: 'bua', i: 2, t: 0, x: dd[0], y: dd[1] }); }
       if (S.t < 0.4) { pl.invuln = true; const dx = S.tx - pl.x, dy = S.ty - pl.y, d = Math.hypot(dx, dy), v = Math.hypot(S.tx - S.ox, S.ty - S.oy) / 0.4; if (d > 1) { const st = Math.min(d, v * dt); tryMove(dx / d * st, dy / d * st); } }
-      else if (!S.n) { S.n = 1; gay({ t: 'tron', x: pl.x, y: pl.y, r: D.r, choang: D.choang }, D.dame, null, vkCrit('bua'), KS_CRIT_X); puff(pl.x, pl.y + 1, 46, 0.4, 0, -8); }
+      else if (!S.n) { S.n = 1; if (gay({ t: 'tron', x: pl.x, y: pl.y, r: D.r, choang: D.choang }, D.dame, null, vkCrit('bua'), KS_CRIT_X) > 0 && buaLv5(2)) ktS.canT = 3; puff(pl.x, pl.y + 1, 46, 0.4, 0, -8); }
     } else if (!S.ok) {                                                             // Sơn Băng: điểm ngắm (kéo xa = xa, tối đa D.tam), búa ánh sáng giáng xuống, nổ ở 0,4 s (xem buaFx); bị vật cản chặn thì dừng trước vật
       S.ok = true; const L = Math.min(S.dist, D.tam), dd = diemDung(pl.x, pl.y, pl.x + S.ax * L, pl.y + S.ay * L); skFx.push({ w: 'bua', i: 3, t: 0, x: dd[0], y: dd[1], hit: false });
     }
   }
   function buaFx(f) {                                                               // cập nhật hiệu ứng Búa mỗi khung; trả true khi xong để xoá
-    if (f.i === 3) { const D = KB_DEF[3]; if (!f.hit && f.t >= 0.4) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: D.r, choang: D.choang }, D.dame, null, vkCrit('bua'), KS_CRIT_X); } return f.t >= 0.88; }
+    if (f.i === 3) { const D = KB_DEF[3]; if (!f.hit && f.t >= 0.4) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: D.r, choang: D.choang }, D.dame, null, vkCrit('bua'), KS_CRIT_X); if (buaLv5(3)) buaDaRoi(f.x, f.y, D.r); } return f.t >= 0.88; }
     return f.t >= (f.i === 0 ? 0.76 : f.i === 1 ? 1.1 : f.i === 2 ? 0.8 : 0.6);
   }
   function riuFx(f) {                                                               // cập nhật hiệu ứng Rìu mỗi khung; trả true khi xong để xoá
@@ -5328,7 +5368,7 @@
       kVe('tuN', l < 0.5 ? 0 : 1, pl.x + pl.face * 26, y, 0, NT_S * (0.45 + 0.4 * l), 1, 0.9, 0.5);
       ctx.save(); ctx.strokeStyle = l >= 1 ? '#ffd24a' : '#efe6cc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pl.x, pl.y - 70, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * l); ctx.stroke(); ctx.restore();
     }
-    drawBoom(); ktVeVet(); riuVeVung();
+    drawBoom(); ktVeVet(); riuVeVung(); buaVeDa();
     for (const f of skFx) {
       if (f.w === 'boom') { drawBoomFx(f); continue; }
       if (f.w === 'dao') { drawDaoFx(f); continue; }
@@ -5359,7 +5399,7 @@
   // Hình 4 kỹ năng Búa (tất cả đặt theo tâm vòng đá dưới đất: BB_RING = tâm vòng đá thấp hơn tâm khung bao nhiêu phần chiều cao). Chấn Địa: 2 vòng sóng r 100 quanh người | Liên Chấn: dải 3 vòng liền (hướng ngang) hoặc mỗi cú 1 vòng nhỏ (hướng dọc) | Thiên Cân: tia sáng + búa rơi, nổ ở 0,4 s | Sơn Băng: búa ánh sáng khổng lồ giáng xuống, nổ ở 0,4 s. Chỉnh cỡ: CD_S, LC_S, CB_S, TC_S, SB_S.
   const CD_S = 0.95, LC_S = 0.95, CB_S = 0.55, TC_S = 0.62, SB_S = 0.68, BB_RING = 0.2;
   function drawBuaFx(f) {
-    if (f.i === 0) { const sc = CD_S * kBoost(); if (f.t >= 0.1) kVe('chanB', Math.min(5, Math.floor((f.t - 0.1) / 0.11)), f.x, f.y + 4 - BB_RING * KS.chanB.fh * sc, 0, CD_S, 1, 1, 0.5, true); }
+    if (f.i === 0) { const to = f.to || 1, sc = CD_S * to * kBoost(); if (f.t >= 0.1) kVe('chanB', Math.min(5, Math.floor((f.t - 0.1) / 0.11)), f.x, f.y + 4 - BB_RING * KS.chanB.fh * sc, 0, CD_S * to, 1, 1, 0.5, true); }
     else if (f.i === 1) {                                                           // dải 3 vòng: khung 0 = 1 vòng (cú 1), khung 1 = 2 vòng (cú 2), khung 2+ = 3 vòng; đặt giữa 3 tâm đập
       const k = KB_T0, i = f.t < k ? -1 : f.t < k + KB_DT ? 0 : f.t < k + 2 * KB_DT ? 1 : 2 + Math.floor((f.t - k - 2 * KB_DT) / 0.14), L = f.ax < 0, sc = LC_S * kBoost();
       const d = BUA_TAM + KB_BUOC, mx = f.x + f.ax * d, my = f.y + f.ay * d - 10;
@@ -5449,7 +5489,7 @@
       if (p < 0.25) { pl.daDanh = false; pl.daVet = false; }
       else if (p >= 0.28 && !pl.daVet) { pl.daVet = true; if (!(rig && rig.vk) || vkLoai() === 'kiem' || vkLoai() === 'dao' || vkLoai() === 'thuong' || vkLoai() === 'riu' || vkLoai() === 'bua') tkSpawn(a === 'atk2'); }   // vệt tay không / Kiếm / Đao / Thương / Rìu / Búa
       else if (p >= chamP() && !pl.daDanh) { pl.daDanh = true; const hh = quayVeMucTieu(0, false); if (vkLoai() === 'boomerang') boomNem(); else if (vkLoai() === 'no') noBan(); else if (vkLoai() === 'cung') cungBan(); else if (window.THU && vkLoai() === 'bua') { const bdd = hh ? Math.max(20, Math.min(BUA_TAM + 25, hh.d)) : BUA_TAM, dd = diemDung(pl.x, pl.y - 10, pl.x + pl.ax * bdd, pl.y - 10 + pl.ay * bdd);   // Búa: tâm vòng đập đặt ngay chỗ thú (tối đa tầm + 25)
-          THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R, choang: (ntVk('bua') || {}).giay, choangXs: (ntVk('bua') || {}).xs }, BUA_DAME, null, vkCrit('bua'), KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? riuChay() : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
+          THU.nguoiGayVung({ t: 'tron', x: dd[0], y: dd[1], r: BUA_R, ...buaChoang() }, BUA_DAME, null, vkCrit('bua'), KS_CRIT_X); } else if (window.THU) THU.nguoiDanh(pl.x, pl.y, pl.ax, pl.ay, vkLoai() === 'kiem' ? KIEM_TAM : vkLoai() === 'dao' ? DAO_TAM : vkLoai() === 'thuong' ? THUONG_TAM : vkLoai() === 'riu' ? RIU_TAM : 0, vkLoai() === 'dao' ? DAO_GOC : vkLoai() === 'riu' ? RIU_GOC : 0, vkLoai() === 'thuong' ? THUONG_RONG : 0, vkLoai() === 'riu' ? riuChay() : null); }   // đòn chạm: thú trong quạt bị trừ máu + chọc giận (thu.js, B0.5)
       if (pl.at >= dur) endAct();
     } else if (a === 'hurt') {
       if (!pl.noKnock) tryMove(-pl.face * 140 * Math.max(0, 1 - pl.at / 0.3) * dt, 0);   // noKnock: thú đánh thử (B0.4) chỉ nháy đỏ, không đẩy lùi
@@ -6194,7 +6234,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { riuTT: riuC, riuHa, daoTT: daoC, ktCritX, ktDonKe, kiemDon: ktDon, tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), ttCap: loai => layThongThao(loai).lv, ttThu: (loai, n) => { const t = layThongThao(loai); t.lv = Math.min(LV_MAX, t.lv + n); t.xp = 0; },   /* TẠM: nút thử màn Thông thạo, xóa khi duyệt */ thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (pl.cuoiNe > 0 && Math.random() < pl.cuoiNe) { chuNoi(pl.x, pl.y - 70, 'Né', '#9fe0ff'); return false; } /* né tránh (buff thú cưỡi) */  if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { buaTT: buaC, buaNut, buaSong, riuTT: riuC, riuHa, daoTT: daoC, ktCritX, ktDonKe, kiemDon: ktDon, tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), ttCap: loai => layThongThao(loai).lv, ttThu: (loai, n) => { const t = layThongThao(loai); t.lv = Math.min(LV_MAX, t.lv + n); t.xp = 0; },   /* TẠM: nút thử màn Thông thạo, xóa khi duyệt */ thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (pl.cuoiNe > 0 && Math.random() < pl.cuoiNe) { chuNoi(pl.x, pl.y - 70, 'Né', '#9fe0ff'); return false; } /* né tránh (buff thú cưỡi) */  const bg = buaGiam(); if (bg < 1 && dm > 0) dm = Math.max(1, Math.round(dm * bg)); /* Thông thạo Búa */ if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game

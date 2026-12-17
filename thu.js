@@ -182,7 +182,7 @@
     if (b.ta) { const H = b.ta.tl ? TL_HE : TA_HE; b.hp = b.hpMax = b.hpMax * H.mau; b.cong = Math.round(b.cong * H.cong); b.thu = Math.round(b.thu * H.thu); b.toc *= H.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * (b.ktDauHet > tNow ? 1.15 : 1) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
+    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * (b.ktDauHet > tNow ? 1.15 : 1) * (b.choangHet > tNow && G().buaNut ? G().buaNut() : 1) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
   }
   // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
@@ -945,7 +945,13 @@
     m[ten] = tNow; g.chuNoi(b.x, b.y - b.L.cao - 64, ten, mau);
   }
   function phanDon(b, dm) { if (songDuoc(b) && !b.boCuoc) b.phanCho = (b.phanCho || 0) + Math.max(1, Math.round(dm)); }   // trừ máu ở khung sau (đang giữa đòn của chính nó, chết ngay sẽ bị đòn ghi đè trạng thái)
-  function choangThu(b, giay) { if (!songDuoc(b) || b.boCuoc) return; b.tre = Math.max(b.tre || 0, giay); baoNt(b, 'Choáng!', '#ffe066'); }
+  function datChoang(b, giay) { b.tre = Math.max(b.tre || 0, giay); b.choangHet = Math.max(b.choangHet || 0, tNow + giay); }
+  const SONG_R = 150;
+  function diaChan(tam, giay, k) {      // Địa Chấn (Tuyệt kỹ Búa): choáng lan sang địch trong 150 px; con bị lan KHÔNG lan tiếp
+    for (const e of beasts) if (e !== tam && songDuoc(e) && !e.boCuoc && Math.hypot(e.x - tam.x, e.y - tam.y) <= SONG_R + e.L.cao * 0.25) datChoang(e, giay);
+    if (!k.daSong && G().buaSong) { k.daSong = true; G().buaSong(tam.x, tam.y, SONG_R); }   // mỗi đòn chỉ vẽ 1 vòng
+  }
+  function choangThu(b, giay) { if (!songDuoc(b) || b.boCuoc) return; datChoang(b, giay); baoNt(b, 'Choáng!', '#ffe066'); }
   function apPhan(b, L, g) {                  // trả true nếu thú chết
     const dm = b.phanCho; b.phanCho = 0;
     if (b.boCuoc) return false;
@@ -1134,7 +1140,7 @@
       if (k.day && b.st !== 'bao' && b.st !== 'ra' && b.st !== 'chet') { const dx = b.x - ox, dy = b.y - oy, d = Math.hypot(dx, dy) || 1; b.kbT = 0; b.dayT = 0.18; b.dayX = dx / d * k.day / 0.18; b.dayY = dy / d * k.day / 0.18; }   // đẩy lùi k.day px (đang ra đòn thì không bị đẩy)
       if (k.no) k.no.push({ w: 'no', i: 5, t: 0, x: b.x, y: b.y });                  // hình nổ trên từng con (đợt cuối Nỏ Thần)
       if (k.cham && (!k.chamXs || Math.random() < k.chamXs)) { b.chamT = Math.max(b.chamT || 0, k.cham.giay); b.chamK = k.cham.he; k.procN = (k.procN || 0) + 1; if (k.chamXs && songDuoc(b)) baoNt(b, 'Ghim Chân', '#8fe0ff'); }                    // LÀM CHẬM (Cung - Lộn Tiễn): thú đi chậm còn `he` x tốc độ trong `giay` giây
-      if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) { b.tre = Math.max(b.tre || 0, k.choang); if (k.choangXs && songDuoc(b)) baoNt(b, 'Chấn Động', '#ffe066'); }                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
+      if (k.choang && (!k.choangXs || Math.random() < k.choangXs)) { datChoang(b, k.choang); if (k.choangXs && songDuoc(b)) baoNt(b, 'Chấn Động', '#ffe066'); const tb = G().buaTT ? G().buaTT() : null; if (tb && tb.tuyetKy) diaChan(b, k.choang, k); }                          // choáng (giây): thú đứng khựng, không đuổi không đánh (dùng `tre` có sẵn; Địa Thứ của Thương)
     }
     if (!k.thu) for (const n of nomDs()) {                       // hình nộm: mỗi đòn kỹ năng trúng 1 lần (daTrung)
       if (daTrung && daTrung.has(n)) continue;
