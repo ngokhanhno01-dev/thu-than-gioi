@@ -75,8 +75,9 @@
   // ---- màn hình (cùng khung với Thông thạo)
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, nghe = 'nhat', chonId = 'nhanh', chacT = 0, ghiChu = '', ghiT = 0;
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
-  const THANH = NGHE.map((_, i) => ({ x: 110, y: 150 + i * 76, w: 730, h: 66 }));
-  const viTri = i => i < 6 ? { x: 250 + (i % 3) * 190 - 40, y: 398 + Math.floor(i / 3) * 140, w: 80, h: 80 } : { x: 710, y: 455, w: 104, h: 104 };
+  const COT = [285, 475, 665];                                         // 3 cột thẳng: tab nghề ở trên, nhánh ở dưới
+  const TAB = COT.map(x => ({ x: x - 42, y: 138, w: 84, h: 84 }));
+  const viTri = i => i < 6 ? { x: COT[i % 3] - 40, y: 322 + Math.floor(i / 3) * 140, w: 80, h: 80 } : { x: COT[1] - 45, y: 602, w: 90, h: 90 };
   const IDS = NUT.map(x => x.id).concat('tk');
   const NUT_NANG = { x: 908, y: 668, w: 190, h: 88 }, NUT_TAY = { x: 1108, y: 668, w: 190, h: 88 };
   const trong = (p, r, le = 0) => p.x >= X + r.x * K - le && p.x <= X + (r.x + r.w) * K + le && p.y >= Y + r.y * K - le && p.y <= Y + (r.y + r.h) * K + le;
@@ -88,7 +89,7 @@
   function down(p) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    THANH.forEach((r, i) => { if (trong(p, r, 4)) { nghe = NGHE[i]; chacT = 0; } });
+    TAB.forEach((r, i) => { if (trong(p, r, 14)) { nghe = NGHE[i]; chacT = 0; } });
     for (let i = 0; i < IDS.length; i++) if (trong(p, viTri(i), 6)) { chonId = IDS[i]; chacT = 0; return true; }
     if (trong(p, NUT_NANG)) { const ly = chan(nghe, chonId); if (ly) bao(ly); else nang(nghe, chonId); return true; }
     if (trong(p, NUT_TAY)) {
@@ -127,14 +128,14 @@
     };
 
     chu('Khai Thác', 687, 75, 44, '#ffe9a8', 360);
-    NGHE.forEach((n, i) => {                                           // 3 thanh kinh nghiệm = 3 tab
-      const r = THANH[i], s = st[n], sel = n === nghe, max = s.cap >= CAP_MAX;
-      o(r.x, r.y, r.w, r.h, sel ? 'rgba(255,233,168,0.16)' : 'rgba(0,0,0,0.25)');
-      hinh(nap(CC[n][1]), r.x + 8, r.y + 7, 52, 52);
-      chu(TEN[n] + ' · cấp ' + s.cap, r.x + 74, r.y + 19, 25, sel ? '#ffe9a8' : '#c3b190', 280, 'left');
-      chu(max ? 'Tối đa' : Math.floor(s.kn) + ' / ' + knCan(s.cap) + ' KN', r.x + 640, r.y + 19, 20, '#f3ead2', 250, 'right');
-      o(r.x + 74, r.y + 40, 566, 14, '#140a06'); o(r.x + 76, r.y + 42, 562 * (max ? 1 : s.kn / knCan(s.cap)), 10, '#9fe07a');
-      if (diemCon(n) > 0) { hinh(ui('tt-diem'), r.x + 672, r.y + 13, 40, 40); chu(String(diemCon(n)), r.x + 692, r.y + 34, 22, '#ffffff', 40); }
+    NGHE.forEach((n, i) => {                                           // 3 ô chọn nghề, mỗi ô 1 thanh kinh nghiệm
+      const r = TAB[i], s = st[n], sel = n === nghe, max = s.cap >= CAP_MAX;
+      hinh(ui(sel ? 'trang-bi-o-chon' : 'trang-bi-o-thuong'), r.x, r.y, r.w, r.h);
+      hinh(nap(CC[n][1]), r.x + 12, r.y + 12, r.w - 24, r.h - 24, sel ? 1 : 0.6);
+      chu(TEN[n] + ' · cấp ' + s.cap, COT[i], 242, 23, sel ? '#ffe9a8' : '#c3b190', 170);
+      o(COT[i] - 70, 258, 140, 12, '#140a06'); o(COT[i] - 68, 260, 136 * (max ? 1 : s.kn / knCan(s.cap)), 8, '#9fe07a');
+      chu(max ? 'Tối đa' : Math.floor(s.kn) + ' / ' + knCan(s.cap) + ' KN', COT[i], 284, 17, '#c3b190', 150);
+      if (diemCon(n) > 0) { hinh(ui('tt-diem'), r.x + r.w - 20, r.y - 10, 32, 32); chu(String(diemCon(n)), r.x + r.w - 4, r.y + 6, 19, '#ffffff', 36); }
     });
     const anhNut = id => id === 'nhanh' ? ui('tt-hoichieu') : nap(CC[nghe][1]);
     IDS.forEach((id, i) => {
@@ -147,15 +148,17 @@
       if (id === chonId) { ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 4 * K; ctx.strokeRect(X + (r.x - 3) * K, Y + (r.y - 3) * K, (r.w + 6) * K, (r.h + 6) * K); }
       const cx = r.x + r.w / 2, py = r.y + r.h + 4;
       for (let k = 0; k < mx; k++) hinh(ui(k < c ? 'tt-vien-day' : 'tt-vien-rong'), cx - mx * 9.5 + k * 19, py, 18, 18);
-      chu(tk ? TK[nghe][0] : x.ten, cx, py + 32, 21, c ? '#ffe9a8' : '#c3b190', 180);
+      chu(tk ? TK[nghe][0] : x.ten, cx, py + 30, 21, c ? '#ffe9a8' : '#c3b190', 180);
     });
-    chu('Điểm còn: ' + diemCon(nghe) + ' / ' + (st[nghe].cap - 1) + ' · Amber ' + TIEN.vi.amber, 475, 715, 24, '#f3ead2', 700);
-    // ngăn phải
+    const tc = st[nghe].cap - 1;
+    chu('Điểm còn', 148, 622, 22, '#c3b190', 130); chu(diemCon(nghe) + ' / ' + tc, 148, 660, 34, diemCon(nghe) > 0 ? '#9fe07a' : '#c3b190', 130);
+    chu('Amber ' + TIEN.vi.amber, 790, 715, 22, '#f3ead2', 130);
+    // ngăn phải: hình lớn + chi tiết nhánh đang chọn
     const tk = chonId === 'tk', nu = tk ? null : NUT[IDS.indexOf(chonId)], c = cap(nghe, chonId), mx = tk ? 1 : TOI_DA, ly = chan(nghe, chonId);
-    chu(TEN[nghe], 1103, 250, 28, '#c3b190', 360);
-    chu(tk ? TK[nghe][0] : nu.ten, 1103, 300, 34, '#ffffff', 360);
-    chu(tk ? (c ? 'Đã học' : 'Tuyệt kỹ · ' + GIA_TK + ' điểm') : 'Cấp ' + c + ' / ' + mx, 1103, 345, 28, '#ffe9a8', 360);
-    let y = 395;
+    if (nu && nu.chu) chu(nu.chu, 1103, 255, 72, '#ffc24a', 160); else hinh(anhNut(chonId), 1053, 205, 100, 100);
+    chu(tk ? TK[nghe][0] : nu.ten, 1103, 340, 34, '#ffffff', 360);
+    chu(tk ? (c ? 'Đã học' : 'Tuyệt kỹ · ' + GIA_TK + ' điểm') : 'Cấp ' + c + ' / ' + mx, 1103, 378, 28, '#ffe9a8', 360);
+    let y = 430;
     if (tk) y = doan(TK[nghe][1] + ' Cần đã dùng ' + TK_CAN + ' điểm trong cây (đang ' + dungCay(nghe) + ').', 922, y, 22, '#f3ead2', 372, 28);
     else {
       y = doan(c ? 'Hiện: ' + nu.moTa(c) : 'Hiện: chưa có gì.', 922, y, 22, c ? '#9fe07a' : '#8d7d65', 372, 28);
