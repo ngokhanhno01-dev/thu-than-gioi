@@ -67,3 +67,4 @@ Vũ khí: xong đủ 9 loại (ghi chú cũ đã xóa 15/12/2026, xem lịch s�
 
 **Quảng trường (13/12/2026):** quy hoạch lại theo đường lưới + trạm NPC, khu luyện tập có hình nộm test dame, nút tương tác NPC: (ghi chú cũ đã xóa, xem `QT_V` / `QT_H` / `QT_TRAM` trong `game.js`) (chờ duyệt trong game).
 
+**Máy gacha thú cưỡi (17/12/2026): ĐÃ CODE, chờ duyệt trong game.** 3 máy (Thường / VIP / Siêu VIP) đặt quanh NPC Chủ trại thú cưỡi (`game.js` khối "3 máy quay thú cưỡi", ảnh `assets/map/quang-truong/gacha/`). Lại gần bấm Quay, bấm 2 lần: cầu đảo trong lồng, rơi ra máng, nảy, rung, nứt, vỡ, thú hiện (`veMay` trong `thucuoi.js`). Màn NPC chỉ còn xem thú + Chọn cưỡi (đã bỏ 3 nút quay). Chưa chơi thử trong trình duyệt (phiên không có Playwright), chỉ chạy thử logic bằng canvas giả.

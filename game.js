@@ -787,6 +787,7 @@
     SOL.push({ k, x, y, hw: w * wf / 2, d, cy: y - d / 2 });
   }
   const VAC_H = 180, VAC_W = Math.round(VAC_H * 330 / 400);            // cỡ vẽ vạc thuốc
+  const MAY_H = 190, MAY_W = 150;                            // cỡ vẽ 3 máy gacha thú cưỡi (map/quang-truong/gacha/)
   const MAI_W = 130, MAI_H = 111;                             // cỡ vẽ bàn mài (map/quang-truong/ban-mai.png)
   const TRAM_CHE = [];                                        // trạm chế tạo + ổ ấp trên map (chetao.js)
   const put = (sh, r, tx, ty, sc, shadow, flip) => {
@@ -896,6 +897,14 @@
         TRAM_CHE.push({ npc: 'Dược sư', i, x: vx, y: vy, h: VAC_H });
       });
     }
+    {                                                          // 3 máy quay thú cưỡi của Chủ trại thú cưỡi: Thường (sau trái), VIP (trước trái), Siêu VIP (trước phải)
+      const [, x, yp] = QT_TRAM.find(t => t[0] === 'Chủ trại thú cưỡi');
+      [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]].forEach(([dx, dy], i) => {
+        const gx = mid + (x + dx) * TILE, gy = mid + (yp + dy) * TILE;
+        solid([0, 0, MAY_W, MAY_H], gx, gy, 1, [0.85, 0.25, 'r']);
+        TRAM_CHE.push({ npc: 'Máy gacha', i, x: gx, y: gy, h: MAY_H });
+      });
+    }
     {                                                          // 3 bàn mài (cột phải) + đe (trước, bên trái NPC)
       const [, x, yp] = QT_TRAM.find(t => t[0] === 'Thợ rèn');
       n(R2.ren2, x - 2.4, yp + 2.7, 0.5 * 1.25, false);
@@ -911,7 +920,7 @@
     tram('Ngư phủ', R.leu, 0.58, true, [[R14.ca, 4.5, 0.8, 0.54], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.binh, -6.3, 0.7, 0.5, true]]);
     tram('Người nuôi thú cưng', R.hang, 0.52, false, [[R3.chuong, -4.8, 0.6, 0.8], [R3.rom1, -7.0, 0.5, 0.4]]);                                                // 3 ổ trứng đặt bên phải NPC (O_TRUNG)
     tram('Thương nhân', R.nha, 0.55, false, [[R1.quan, 4.6, 0.9, 0.40], [R2.thungBinh, -4.3, 0.8, 0.5], [R2.hop1, -6.3, 0.7, 0.5, true]]);
-    tram('Chủ trại thú cưỡi', R.leu, 0.60, true, [[R14.trai, 4.6, 0.8, 0.46], [R3.rom1, -4.4, 0.6, 0.45], [R2.coCo, -6.6, 0.6, 0.5]]);
+    tram('Chủ trại thú cưỡi', R.leu, 0.60, true, []);        // 3 máy gacha (17/12/2026) đặt bên dưới, cùng cách Dược sư; lều + rơm cũ đã bỏ
     tram('Thợ săn', R.leu, 0.62, false, [[R14.san, 4.5, 0.8, 0.54], [R15.giaCung, -4.4, 0.6, 0.30], [R15.bia3, -6.8, 0.6, 0.34]]);
     tram('Thu thập', R.hang, 0.52, true, [[R14.hai, 4.5, 0.8, 0.54], [R2.co, -4.3, 0.8, 0.5], [R2.binh, -6.0, 0.7, 0.5]]);
 
@@ -1880,6 +1889,7 @@
   function tuongTac(o) {                                     // NPC Kho mở Kho; NPC khác tạm chào (hội thoại / nhiệm vụ làm sau)
     if (!o || pl.act === 'death') return;
     if (o.tram) {
+      if (o.tram.npc === 'Máy gacha') { THUCUOI.quayMay(o.tram.i); return; }
       if (CHETAO.tuongTac(o.tram) === 'ap') { const i = o.tram.i; stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); THUCUNG.dong(); THUCUOI.dong(); CHETAO.dong(); REN.dong(); APTRUNG.mo(i); APTRUNG.no(i); }
       else if (CHETAO.dangMo()) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); }
       return;
@@ -5927,6 +5937,7 @@
       if (o.flip) { ctx.save(); ctx.translate(o.x, 0); ctx.scale(-1, 1); ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, -o.w / 2, o.y - o.h, o.w, o.h); ctx.restore(); if (nh && nh.k.mo) veLapLanh(o, nh); continue; }
       ctx.drawImage(o.img, o.sx, o.sy, o.sw, o.sh, o.x - o.w / 2, o.y - o.h, o.w, o.h); if (nh && nh.k.mo) veLapLanh(o, nh);
       if (o.oAp !== undefined) APTRUNG.veNgoai(ctx, o.oAp, o.x, o.y, o.w);   // trứng đang ấp (chỉ chủ thấy)
+      if (o.may !== undefined) THUCUOI.veMay(ctx, o.may, o.x, o.y, o.w, o.h);   // cầu đảo / rơi / nứt của máy gacha (thucuoi.js)
     }
     while (di < dyn.length) dyn[di++].f();
     SK.ve(ctx, rig && rig.vk ? rig.vk.bac : 0, pl.x, pl.y);
@@ -6058,8 +6069,8 @@
                loadImg('map/quang-truong/vat.webp'), loadImg('map/quang-truong/vat-2.webp'), loadImg('npc/dan-lang.webp'), loadImg('npc/nghe.png'), loadImg('npc/kho.png'), loadImg('npc/o-trung.png'), loadImg('map/quang-truong/ban-mai.webp'), loadImg('map/quang-truong/vac-thuoc.webp'), loadImg('hieu-ung/bui-chay.png'), 
                loadImg('trang-bi/trang-bi.webp'), fetch(ASSET + 'trang-bi/trang-bi-cat.json').then(r => r.json()),
                fetch(ASSET + 'trang-bi/trang-bi-chinh.json').then(r => r.json()).catch(() => ({})), loadImg('map/dong-co/nen.webp'), loadImg('map/dong-co/vat.webp'), loadImg('map/quang-truong/vfx.webp'), loadImg('map/dong-co/vfx.webp'),
-               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), loadImg('map/mo-quang/quang.webp'), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
-    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, maiImg, vacImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, ...gateImgs]) => {
+               loadImg('map/quang-truong/vat-npc.webp'), loadImg('map/quang-truong/luyen-tap.webp'), loadImg('map/quang-truong/hinh-nom.webp'), loadImg('map/mo-quang/quang.webp'), ...['may-thuong', 'may-vip', 'may-sieuvip', 'cau-thuong', 'cau-vip', 'cau-sieuvip'].map(n => loadImg('map/quang-truong/gacha/' + n + '.webp')), ...GATE_TEN.map(n => loadImg('map/cong/be-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/cong/tia-' + n + '.png')), ...GATE_TEN.map(n => loadImg('map/may/may-' + n + '.png'))])
+    .then(([nen, diem, v1, v2, npcImg, ngheImg, khoImg, oImg, maiImg, vacImg, buiImg, tbImg, tbCat, tbChinh, dnen, dvat, vfxImg, mvfxImg, npcVatImg, luyenImg, nomImg, moImg, gm0, gm1, gm2, gc0, gc1, gc2, ...gateImgs]) => {
       dustImg = buildDust(buiImg);
       buildFx(vfxImg); buildMd(mvfxImg);
       rig = new NV.Rig();
@@ -6158,6 +6169,8 @@
         addFire(t.x, t.y - VAC_H * 0.11, 0.18, t.y + 1); addSmoke(t.x, t.y - VAC_H * 0.5, 0.35, 120, 2.8);
         for (let q = n0; q < fxObjs.length; q++) { fxObjs[q].fx.lo = t; objs.push(fxObjs[q]); }   // fxObjs đã nhập objs ở trên nên phải nhập thêm
       }
+      THUCUOI.datAnh({ may: [gm0, gm1, gm2], cau: [gc0, gc1, gc2] });
+      for (const t of TRAM_CHE) if (t.npc === 'Máy gacha') { const im = [gm0, gm1, gm2][t.i]; objs.push({ img: im, sx: 0, sy: 0, sw: im.width, sh: im.height, x: t.x, y: t.y, w: MAY_H * im.width / im.height, h: MAY_H, shadow: 0.4, may: t.i }); }
       CHETAO.datTram(TRAM_CHE);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
       const do_ = (ph, c) => { ph.width = c.width; ph.height = c.height; ph.getContext('2d').drawImage(c, 0, 0); delete ph.chua; };

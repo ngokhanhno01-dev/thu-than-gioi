@@ -27,7 +27,7 @@
   let tram = [];                                              // trạm trên map (game.js): { npc, i, x, y: đáy giữa, h: cao ảnh }; npc = 'ap' là ổ ấp trứng
   const datTram = ds => { tram = ds; };
   function viec(t) {                                          // việc đang chạy ở 1 trạm: { ten, n, tong, con: ms còn lại } | null
-    const s = t.npc === 'ap' ? window.APTRUNG && APTRUNG.o[t.i] : O[t.npc][t.i];
+    const s = t.npc === 'ap' ? window.APTRUNG && APTRUNG.o[t.i] : (O[t.npc] || [])[t.i];   // 'Máy gacha' không có mẻ
     if (s && s.ds) { let qua = Date.now() - (s.xong - s.tong), d = s.ds[0]; for (const x of s.ds) { d = x; if (qua < x.n * x.giay * 1000) break; qua -= x.n * x.giay * 1000; }
       return { ten: d.ra, n: d.n, tong: s.tong, con: Math.max(0, s.xong - Date.now()) }; }
     return s ? { ten: s.tr ? s.tr.vat : s.giau && Date.now() < s.xong ? '???' : s.ra, n: s.tr ? 1 : s.n, tong: s.tong, con: Math.max(0, s.xong - Date.now()) } : null;
@@ -85,7 +85,7 @@
     for (const t of tram) { const d = Math.hypot(t.x - x, (t.y - y) * 1.2); if (d < d0) { d0 = d; best = t; } }
     return best;
   }
-  function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : t.npc === 'Đầu bếp' ? 'Nấu' : t.npc === 'Dược sư' ? 'Chế' : 'Gia công'; }
+  function nhanTram(t) { if (t.npc === 'Máy gacha') return window.THUCUOI ? THUCUOI.nhan(t.i) : 'Quay'; const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : t.npc === 'Đầu bếp' ? 'Nấu' : t.npc === 'Dược sư' ? 'Chế' : 'Gia công'; }
   function tuongTac(t) {                                      // trả về 'ap' nếu game cần mở màn ấp trứng
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
