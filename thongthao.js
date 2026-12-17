@@ -129,7 +129,7 @@
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0, ghiMau = '#ff8a6a';
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const TAB = LOAI.map((_, i) => ({ x: 100 + i * 91 + 10, y: 128, w: 72, h: 72 }));   // 8 tab nằm gọn trong ngăn trái
-  const NUT_THU1 = { x: 100, y: 668, w: 128, h: 88 }, NUT_THU2 = { x: 232, y: 668, w: 128, h: 88 }, NUT_THU3 = { x: 364, y: 668, w: 128, h: 88 };   // TẠM: nút thử, xóa khi duyệt
+  const NUT_THU1 = { x: 100, y: 668, w: 96, h: 88 }, NUT_THU2 = { x: 200, y: 668, w: 96, h: 88 }, NUT_THU3 = { x: 300, y: 668, w: 96, h: 88 }, NUT_THU4 = { x: 400, y: 668, w: 96, h: 88 };   // TẠM: nút thử, xóa khi duyệt
   const NUT_NANG = { x: 908, y: 668, w: 190, h: 88 }, NUT_TAY = { x: 1108, y: 668, w: 190, h: 88 };
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
@@ -151,6 +151,11 @@
       else if (!T.themVuKhi(loai, 5, 1, 'tho')) bao('Túi trang bị đầy');
       else { const ds = T.tui(); T.mac(ds[ds.length - 1].uid); bao('Đã cầm ' + TEN[loai]); }
       return true;
+    }
+    if (trong(p, NUT_THU4)) {                                                          // TẠM: thêm điểm rồi nâng theo thứ tự Nội tại, 4 Kỹ năng, Tuyệt kỹ, 2 Hướng riêng để thấy hết hiệu ứng
+      window.GAME.ttThu(loai, 99);
+      for (const id of ['nt', 's1', 's2', 's3', 's4', 'tk', 'r1', 'r2', 'cong', 'cm', 'hc']) while (nang(loai, id));
+      bao('Đã nâng ' + dung(loai) + ' / ' + tong(loai) + ' điểm cho ' + TEN[loai], '#9fe07a'); return true;
     }
     if (trong(p, NUT_NANG)) { const ly = chan(loai, chonId); if (ly) bao(ly); else { nang(loai, chonId); const nn = dsNut(loai).find(x => x.id === chonId), cc = cap(loai, chonId); bao(nn.kieu === 'tk' ? 'Đã học Tuyệt kỹ ' + tenHien(nn) + ': ' + hqThem(loai, nn, cc) : 'Đã nâng ' + tenHien(nn).replace(/^Nội tại: /, '') + ' lên cấp ' + cc + ': ' + hqThem(loai, nn, cc), '#9fe07a'); } return true; }
     if (trong(p, NUT_TAY)) {
@@ -218,7 +223,7 @@
     });
     // tổng điểm (ngăn trái dưới)
     const tc = capThongThao(loai);
-    nut(NUT_THU1, '+10 cấp', '#ff9ad9'); nut(NUT_THU2, '+20 Amber', '#ff9ad9'); nut(NUT_THU3, 'Vũ khí', '#ff9ad9');
+    nut(NUT_THU1, '+10 cấp', '#ff9ad9'); nut(NUT_THU2, '+20 Amber', '#ff9ad9'); nut(NUT_THU3, 'Vũ khí', '#ff9ad9'); nut(NUT_THU4, 'Max', '#ff9ad9');
     chu(TEN[loai] + ' · cấp ' + tc + '  ·  Amber ' + TIEN.vi.amber, 660, 690, 24, '#f3ead2', 320);
     chu(tc < BAT_DAU ? 'Cần cấp ' + BAT_DAU + ' để có điểm' : 'Điểm còn: ' + diemCon(loai) + ' / ' + tong(loai) + '  (dùng ' + dung(loai) + ')', 660, 735, 28, diemCon(loai) > 0 ? '#9fe07a' : '#c3b190', 320);
     // ngăn phải: chi tiết nút đang chọn
