@@ -1047,6 +1047,11 @@
   function lamCham(x, y, r, giay, he) {   // làm chậm thuần (không sát thương): Phi Thương cấp 5
     for (const b of beasts) if (songDuoc(b) && !b.boCuoc && Math.hypot(b.x - x, b.y - y) <= r + b.L.cao * 0.25) { b.chamK = b.chamT > 0 ? Math.min(b.chamK, he) : he; b.chamT = Math.max(b.chamT || 0, giay); }
   }
+  function dauDs() {   // Thông thạo: quái đang mang dấu Thập Tự / Thợ Săn (game.js vẽ trên đầu)
+    const r = [];
+    for (const b of beasts) if (songDuoc(b) && !b.boCuoc && (b.ktDauHet > tNow || b.sanHet > tNow)) r.push({ x: b.x, y: b.y - b.L.cao - 34, dau: (b.ktDauHet || 0) - tNow, san: (b.sanHet || 0) - tNow });
+    return r;
+  }
   function coChayMau(x, y, r) { return beasts.some(b => songDuoc(b) && b.cmOn && Math.hypot(b.x - x, b.y - y) <= r + b.L.cao * 0.25); }   // Thiên Phủ cấp 5
   function capNhatChay(b, L, dt, g) {          // mỗi khung (thu.js update): đếm giờ các tầng, mỗi 1 s trừ máu
     if (b.st === 'an' || b.st === 'chet' || b.boCuoc || !b.cm) { xoaChay(b); return; }
@@ -2827,7 +2832,7 @@
     capNo, knThu, chiSoCung, get cung() { return cung; }, get thuLinh() { return TLS; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
-    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, noMauXuLy, coChayMau, lamCham, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
+    rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, noMauXuLy, coChayMau, dauDs, lamCham, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };
   // Đồng Cỏ 2b: tự nạp đàn khi chạy trong trình duyệt
   if (typeof fetch === 'function' && typeof location !== 'undefined') {

@@ -4414,7 +4414,21 @@
     tenN: { src: 'no-ten.png', n: 6, fw: 269, fh: 164 }, noN: { src: 'no-no.png', n: 6, fw: 277, fh: 184 }, dayN: { src: 'no-day.png', n: 6, fw: 272, fh: 184 },
     tuN: { src: 'no-tu.png', n: 6, fw: 290, fh: 170 }, thanN: { src: 'no-than.png', n: 6, fw: 295, fh: 254 },
     boomT: { src: 'boom-thuong.png', n: 6, fw: 223, fh: 171 }, boomD: { src: 'boom-doi.png', n: 6, fw: 234, fh: 182 }, boomL: { src: 'boom-loc.png', n: 6, fw: 273, fh: 200 },
-    boomH: { src: 'boom-lien.png', n: 6, fw: 251, fh: 181 }, boomN: { src: 'boom-nguyet.png', n: 6, fw: 260, fh: 258 } };
+    boomH: { src: 'boom-lien.png', n: 6, fw: 251, fh: 181 }, boomN: { src: 'boom-nguyet.png', n: 6, fw: 260, fh: 258 },
+    // HIỆU ỨNG THÔNG THẠO (ảnh người dùng gửi 17/12/2026, tách bằng tools/thongthao_cat_hieu_ung.py). ax, ay = điểm neo; rong = bề rộng chuẩn (px ảnh); giu = giữ màu gốc, không nhuộm theo bậc
+    ttGio: { src: 'tt-boom-gio.png', n: 4, fw: 356, fh: 232, ax: 178, ay: 128, rong: 335 },
+    ttTuLuc: { src: 'tt-no-tuluc.png', n: 4, fw: 337, fh: 338, ax: 167, ay: 250, rong: 310, giu: true },
+    ttXuyen: { src: 'tt-no-xuyentam.png', n: 4, fw: 385, fh: 202, ax: 224, ay: 104, rong: 340, giu: true },
+    ttTienXuyen: { src: 'tt-cung-tienxuyen.png', n: 4, fw: 383, fh: 249, ax: 193, ay: 130, rong: 340, giu: true },
+    ttThoSan: { src: 'tt-cung-thosan.png', n: 4, fw: 286, fh: 290, ax: 145, ay: 143, rong: 270, giu: true },
+    ttThapTu: { src: 'tt-kiem-thaptu.png', n: 4, fw: 289, fh: 248, ax: 146, ay: 120, rong: 230, giu: true },
+    ttKiemThanh: { src: 'tt-kiem-kiemthanh.png', n: 4, fw: 371, fh: 263, ax: 223, ay: 137, rong: 210, giu: true },
+    ttThuong: { src: 'tt-thuong-cam.png', n: 4, fw: 377, fh: 288, ax: 182, ay: 201, rong: 340 },
+    ttDiaChan: { src: 'tt-bua-diachan.png', n: 4, fw: 395, fh: 296, ax: 211, ay: 156, rong: 335 },
+    ttDa: { src: 'tt-bua-da.png', n: 6, fw: 249, fh: 362, ax: 120, ay: 320, rong: 225 },
+    ttHuyet: { src: 'tt-riu-huyetno.png', n: 4, fw: 406, fh: 322, ax: 205, ay: 197, rong: 345, giu: true },
+    ttVung: { src: 'tt-riu-vung.png', n: 4, fw: 358, fh: 298, ax: 183, ay: 181, rong: 330 },
+    ttVet: { src: 'tt-dao-vet.png', n: 6, fw: 297, fh: 247, ax: 131, ay: 155, rong: 230 } };
   for (const k in KS) { const S = KS[k]; S.img = new Image(); S.img.src = ASSET + 'hieu-ung/' + S.src; S.cache = {}; }
   function kNhuom(img, hex) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -4433,7 +4447,7 @@
     return c;
   }
   const kBac = () => Math.max(1, Math.min(13, (rig && rig.vk && rig.vk.bac) || 1));
-  function kSheet(k) { const S = KS[k]; if (!S.img.complete || !S.img.naturalWidth) return null; const b = kBac(); return S.cache[b] || (S.cache[b] = kNhuom(S.img, TIER_COL[b - 1])); }
+  function kSheet(k) { const S = KS[k]; if (!S.img.complete || !S.img.naturalWidth) return null; if (S.giu) return S.img; const b = kBac(); return S.cache[b] || (S.cache[b] = kNhuom(S.img, TIER_COL[b - 1])); }
   const kBoost = () => 1 + 0.04 * (Math.min(11, kBac()) - 1);                                      // HOÀNH TRÁNG THEO BẬC (12/12/2026): kỹ năng bậc 11 to hơn bậc 1 40%
   function kVe(k, i, x, y, ang, sc, flip, al, ox, bs, rot) {                        // khung i của tấm k tại (x, y), quay ang, co sc; ox = điểm neo ngang (0 mép trái, 0.5 giữa); bs = kỹ năng (to dần + vầng sáng cộng màu từ bậc 5); rot = góc xoay riêng của hình (rad, trước lật)
     const sh = kSheet(k); if (!sh) return; const S = KS[k], b = kBac(), m = bs ? kBoost() : 1, fr = Math.min(S.n - 1, Math.max(0, i)) * S.fw;
@@ -4445,6 +4459,11 @@
       ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s2, s2 * flip); if (rot) ctx.rotate(rot);
       ctx.drawImage(sh, fr, 0, S.fw, S.fh, -S.fw * ox, -S.fh / 2, S.fw, S.fh); ctx.restore();
     }
+  }
+  function ttVe(k, i, x, y, w, al, ang) {                                                          // hiệu ứng Thông thạo: điểm neo tại (x, y), bề rộng chuẩn = w px thế giới, xoay ang
+    const sh = kSheet(k); if (!sh) return; const S = KS[k], s = w / S.rong;
+    ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.translate(x, y); if (ang) ctx.rotate(ang); ctx.scale(s, ang && Math.cos(ang) < 0 ? -s : s);
+    ctx.drawImage(sh, Math.max(0, Math.min(S.n - 1, i)) * S.fw, 0, S.fw, S.fh, -S.ax, -S.ay, S.fw, S.fh); ctx.restore();
   }
   const vkLoai = () => rig && rig.vk ? rig.vk.loai : null;
   // CHỈ SỐ VŨ KHÍ (13/12/2026, assets/vu-khi/chiso.js): công vũ khí cộng vào công người (pl.congVk), chí mạng theo bậc (pl.vkCrit). Cấp vũ khí = rig.vk.cap, chưa có hệ chế tạo thì lấy theo cấp người chơi.
@@ -4585,7 +4604,7 @@
     if (ntC && o.procN) { pl.nhanhT = ntC.giay; pl.nhanhK = 1 + ntC.chay; }                  // làm chậm được địch thì người chạy nhanh hơn           // Lưu Tinh Tiễn: chắc chắn chí mạng
     const het = dd[2] || q.d >= tam - 0.01;
     if (k === 3) { if (!het) return false; gay({ t: 'tron', x: q.x, y: q.y, r: D.no }, D.dameNo, null, 1, KS_CRIT_X); skFx.push({ w: 'cung', i: 3, t: 0, x: q.x, y: q.y, ax: q.ax }); cungNo2Moi(q.x, q.y); return true; }
-    if (q.xuyen && n === 1 && !het) { q.xuyen = false; skFx.push({ w: 'cung', i: 0, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return false; }   // Tiễn Xuyên: bay tiếp tới con thứ hai
+    if (q.xuyen && n === 1 && !het) { q.xuyen = false; skFx.push({ w: 'tt', k: 'ttTienXuyen', t: 0, d: 0.28, x: q.x, y: q.y + CH_Y, ang: Math.atan2(q.ay, q.ax), rong: 100 }); return false; }   // Tiễn Xuyên: bay tiếp tới con thứ hai
     if (n > 0 || het) { skFx.push({ w: 'cung', i: k === 2 ? 1 : 0, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return true; }
     return false;
   }
@@ -4777,7 +4796,7 @@
       const k = q.k, fr = Math.floor(q.t / 0.05) % 3, y = q.y + CH_Y;
       boomVet(q, k === 3 ? 34 * kBoost() : k === -1 ? 13 : 16);
       if (q.xong) continue;
-      const gio3 = bmC(); if (gio3 && gio3.r2 > 0) { ctx.save(); ctx.globalAlpha = 0.3; ctx.strokeStyle = '#bfeee0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, BM_GIO_R, BM_GIO_R * 0.45, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }   // Gió Xoáy: vòng TẠM
+      const gio3 = bmC(); if (gio3 && gio3.r2 > 0) ttVe('ttGio', Math.floor(q.t / 0.08) % 3, q.x, q.y, BM_GIO_R * 2, 0.7);   // Gió Xoáy
       if (k === 1 && q.pha === 2) boomVe('boomL', q.t < 0.1 ? 1 : q.t > q.giay - 0.15 ? 4 : 2 + Math.floor(q.t / 0.08) % 2, q.x, y, BM_LOC_S, 0.95, true, q.t * 30, 50 * kBoost());
       else if (k === 2) boomVe('boomH', fr === 1 ? 2 : 0, q.x, y, BM_S * 1.1, 1, true, q.t * BM_XOAY, 42);
       else if (k === 3) {
@@ -4885,6 +4904,7 @@
   }
   function drawNoDan(q) {
     const a = Math.atan2(q.ay, q.ax), fl = q.ax < 0 ? -1 : 1, fr = Math.floor(q.t / 0.05) % 2, y = q.y + CH_Y;
+    if (q.xt) { ttVe('ttXuyen', Math.floor(q.t / 0.06) % 4, q.x, y, 115, 1, a); return; }          // Xuyên Tâm Tiễn đang xuyên hàng
     if (q.k < 0) kVe('tenN', fr, q.x, y, a, NB_S, fl, 1, 0.74);
     else if (q.k === 0) kVe('noN', fr, q.x, y, a, NB_S * 1.15, fl, 1, 0.74, true);
     else if (q.k === 1) kVe('dayN', fr, q.x, y, a, NB_S * 1.2, fl, 1, 0.72, true);
@@ -5002,16 +5022,12 @@
       if (z.t >= (z.no ? 0.35 : 6)) v.splice(i, 1);
     }
   }
-  function riuVeVung() {                                                                           // hình TẠM vẽ bằng canvas
-    if (!ktS || !ktS.vung.length) return;
-    ctx.save();
+  function riuVeVung() {                                                                           // Thiên Phủ (vùng 6 s), Huyết Nộ (vòng nổ), Địa Chấn (vòng sóng, z.mau)
+    if (!ktS) return;
     for (const z of ktS.vung) {
-      ctx.strokeStyle = z.mau || '#e8453a';
-      const r = z.no ? z.r * Math.min(1, 0.3 + z.t / 0.25) : z.r;
-      ctx.globalAlpha = z.no ? Math.max(0, 1 - z.t / 0.35) : 0.45 * Math.min(1, (6 - z.t) / 0.5); ctx.lineWidth = z.no ? 6 : 2.5;
-      ctx.beginPath(); ctx.ellipse(z.x, z.y, r, r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      if (z.no) ttVe(z.mau ? 'ttDiaChan' : 'ttHuyet', Math.floor(z.t / 0.35 * 4), z.x, z.y, z.r * 2.1, 1);
+      else ttVe('ttVung', z.t > 5.5 ? 3 : [0, 1, 2, 1][Math.floor(z.t / 0.2) % 4], z.x, z.y, z.r * 2.05, 0.8 * (6 - z.t) / 0.5 > 0.8 ? 0.8 : 0.8 * (6 - z.t) / 0.5);
     }
-    ctx.restore();
   }
   // ===== THÔNG THẠO bước 3b - BÚA (17/12/2026). Phần trong thu.js: Giáp Nứt (satThuong), Địa Chấn (diaChan). Ở đây: Chấn Động, Tường Thành + 4 hiệu ứng cấp 5 =====
   function buaC() { return window.THONGTHAO && vkLoai() === 'bua' ? THONGTHAO.chiSo('bua') : null; }
@@ -5037,15 +5053,9 @@
       if (z.t >= 0.55) ktS.da.splice(i, 1);
     }
   }
-  function buaVeDa() {                                                                             // đá nhỏ: hình TẠM vẽ bằng canvas
-    if (!ktS || !ktS.da.length) return;
-    ctx.save();
-    for (const z of ktS.da) {
-      if (z.t < 0) continue;
-      if (!z.no) { const h = 130 * (1 - z.t / 0.3); ctx.globalAlpha = 1; ctx.fillStyle = '#8a7358'; ctx.strokeStyle = '#3d3024'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(z.x, z.y - h, 11, 9, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-      else { const p = (z.t - 0.3) / 0.25; ctx.globalAlpha = 1 - p; ctx.strokeStyle = '#d8b98a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(z.x, z.y, DARO_R * (0.4 + 0.6 * p), DARO_R * (0.4 + 0.6 * p) * 0.45, 0, 0, Math.PI * 2); ctx.stroke(); }
-    }
-    ctx.restore();
+  function buaVeDa() {                                                                             // Sơn Băng cấp 5: đá rơi (2 khung) rồi vỡ (4 khung)
+    if (!ktS) return;
+    for (const z of ktS.da) if (z.t >= 0) ttVe('ttDa', z.t < 0.3 ? Math.floor(z.t / 0.15) : 2 + Math.min(3, Math.floor((z.t - 0.3) / 0.063)), z.x, z.y, DARO_R * 2, 1);
   }
   // ===== THÔNG THẠO bước 3b - THƯƠNG (17/12/2026). Phần trong thu.js: Kết Liễu, Xuyên Tâm, Đoạt Mệnh. Ở đây: Truy Kích + 4 hiệu ứng cấp 5 =====
   function thuongC() { return window.THONGTHAO && vkLoai() === 'thuong' ? THONGTHAO.chiSo('thuong') : null; }
@@ -5065,15 +5075,9 @@
     for (let i = ktS.cam.length - 1; i >= 0; i--) { const z = ktS.cam[i]; z.t += dt; THU.lamCham(z.x, z.y, CAM_R, 0.2, 0.7); if (z.t >= CAM_GIAY) ktS.cam.splice(i, 1); }
     for (let i = ktS.gai.length - 1; i >= 0; i--) { const z = ktS.gai[i]; z.cho -= dt; if (z.cho <= 0) { skFx.push(z.fx); ktS.gai.splice(i, 1); } }   // Địa Thứ cấp 5: hàng gai thứ 2
   }
-  function thuongVeCam() {                                                                         // thương cắm: hình TẠM vẽ bằng canvas
-    if (!ktS || !ktS.cam.length) return;
-    ctx.save(); ctx.lineCap = 'round';
-    for (const z of ktS.cam) {
-      ctx.globalAlpha = 0.5 * Math.min(1, (CAM_GIAY - z.t) / 0.4); ctx.strokeStyle = '#9fe8ff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(z.x, z.y, CAM_R, CAM_R * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.strokeStyle = '#6b4a2c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(z.x, z.y); ctx.lineTo(z.x - 12, z.y - 52); ctx.stroke();
-      ctx.strokeStyle = '#cfd8e0'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(z.x, z.y); ctx.lineTo(z.x - 3, z.y - 13); ctx.stroke();
-    }
-    ctx.restore();
+  function thuongVeCam() {                                                                         // Phi Thương cấp 5: thương cắm + vòng làm chậm
+    if (!ktS) return;
+    for (const z of ktS.cam) ttVe('ttThuong', z.t < 0.15 ? 0 : z.t > CAM_GIAY - 0.4 ? 3 : 1 + Math.floor(z.t / 0.15) % 2, z.x, z.y, CAM_R * 2.2, (CAM_GIAY - z.t) / 0.2);
   }
   // ===== THÔNG THẠO bước 3b - CUNG (17/12/2026). Phần trong thu.js (nguoiGayVung): Mắt Ưng, Thợ Săn Bóng Đêm. Ở đây: Ghim Chân, Tiễn Xuyên + 4 hiệu ứng cấp 5 =====
   function cungC() { return window.THONGTHAO && vkLoai() === 'cung' ? THONGTHAO.chiSo('cung') : null; }
@@ -5114,16 +5118,19 @@
     const v = ktS.vet;
     for (let i = v.length - 1; i >= 0; i--) { const z = v[i]; z.t += dt; while (z.n < 4 && z.t >= (z.n + 1) * 0.5) { z.n++; z.sang = 0.2; gay({ t: 'tron', x: z.x, y: z.y, r: z.r }, KD_DEF[3].dame * 0.4, null, vkCrit('dao'), KS_CRIT_X); } z.sang = Math.max(0, (z.sang || 0) - dt); if (z.t >= 2) v.splice(i, 1); }
   }
-  function ktVeVet() {
-    if (!ktS || !ktS.vet.length) return;
-    ctx.save();
-    for (const z of ktS.vet) {
-      const a = Math.max(0, Math.min(1, (2 - z.t) / 0.5)); ctx.globalAlpha = 0.8 * a; ctx.fillStyle = '#1a0f0a'; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = a * (0.55 + (z.sang > 0 ? 0.45 : 0)); ctx.strokeStyle = z.sang > 0 ? '#ffd9a0' : '#ff9a4a'; ctx.lineWidth = 3; ctx.beginPath();
-      for (let k = 0; k < 7; k++) { const an = k * Math.PI * 2 / 7 + 0.4, r1 = z.r * 0.25, r2 = z.r * (0.7 + 0.25 * ((k * 5) % 3) / 2); ctx.moveTo(z.x + Math.cos(an) * r1, z.y + Math.sin(an) * r1 * 0.45); ctx.lineTo(z.x + Math.cos(an + 0.12) * (r1 + r2) / 2, z.y + Math.sin(an + 0.12) * (r1 + r2) / 2 * 0.45); ctx.lineTo(z.x + Math.cos(an) * r2, z.y + Math.sin(an) * r2 * 0.45); }
-      ctx.stroke();
+  function ktVeVet() {                                                                             // Trảm Sơn cấp 5: vết nứt đất
+    if (!ktS) return;
+    for (const z of ktS.vet) ttVe('ttVet', z.sang > 0 ? 3 : z.t < 0.12 ? 0 : z.t > 1.75 ? (z.t > 1.88 ? 5 : 4) : 1 + Math.floor(z.t / 0.12) % 2, z.x, z.y, z.r * 2.2, 1);
+  }
+  function ttVeThem() {                                                                            // vòng Tụ Lực dưới chân (Nỏ) + dấu Thập Tự / Thợ Săn trên đầu quái
+    const c = noC();
+    if (c && c.r1 > 0 && pl.act !== 'death' && ktS && ktS.yenT >= NO_DUNG_GIAY) { const u = ktS.yenT - NO_DUNG_GIAY; ttVe('ttTuLuc', u < 0.2 ? 2 : Math.floor(u / 0.2) % 2, pl.x, pl.y, 72, 0.8); }
+    if (!window.THU || !THU.dauDs) return;
+    for (const d of THU.dauDs()) {
+      const doi = d.dau > 0 && d.san > 0 ? 21 : 0;
+      if (d.dau > 0) ttVe('ttThapTu', d.dau > 3.8 ? 0 : d.dau < 0.5 ? 3 : 1 + Math.floor(d.dau / 0.25) % 2, d.x - doi, d.y, 36, 1);
+      if (d.san > 0) ttVe('ttThoSan', Math.floor(d.san * 6) % 4, d.x + doi, d.y, 44, d.san / 0.4);
     }
-    ctx.restore();
   }
   function ktCapNhat(dt) {
     const k = ktS; if (!k) return;
@@ -5350,6 +5357,7 @@
     for (let i = 0; i < 4; i++) if (sk.cd[i] > 0) sk.cd[i] = Math.max(0, sk.cd[i] - dt);
     for (let j = skFx.length - 1; j >= 0; j--) {
       const f = skFx[j]; f.t += dt;
+      if (f.w === 'tt') { if (f.t >= f.d) skFx.splice(j, 1); continue; }
       if (f.w === 'thuong') { if (thuongFx(f)) skFx.splice(j, 1); continue; }
       if (f.w === 'riu') { if (riuFx(f)) skFx.splice(j, 1); continue; }
       if (f.w === 'bua') { if (buaFx(f)) skFx.splice(j, 1); continue; }
@@ -5476,8 +5484,9 @@
       kVe('tuN', l < 0.5 ? 0 : 1, pl.x + pl.face * 26, y, 0, NT_S * (0.45 + 0.4 * l), 1, 0.9, 0.5);
       ctx.save(); ctx.strokeStyle = l >= 1 ? '#ffd24a' : '#efe6cc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pl.x, pl.y - 70, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * l); ctx.stroke(); ctx.restore();
     }
-    drawBoom(); ktVeVet(); riuVeVung(); buaVeDa(); thuongVeCam();
+    drawBoom(); ktVeVet(); riuVeVung(); buaVeDa(); thuongVeCam(); ttVeThem();
     for (const f of skFx) {
+      if (f.w === 'tt') { ttVe(f.k, Math.floor(f.t / f.d * 4), f.x, f.y, f.rong, 1, f.ang); continue; }
       if (f.w === 'boom') { drawBoomFx(f); continue; }
       if (f.w === 'dao') { drawDaoFx(f); continue; }
       if (f.w === 'thuong') { drawThuongFx(f); continue; }
@@ -5490,7 +5499,7 @@
       else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, KS_DEF[2].r * ktPhongR() * 2 / KS.xoay.fw, 1, 1, 0.5, true);
       else kVe('thap', Math.floor(f.t / 0.66 * 6), f.x, f.y - 8, 0, KS_DEF[3].r * 2.16 / KS.thap.fw, 1, 1, 0.5, true);
     }
-    for (const q of skDan) { if (q.w === 'no') { drawNoDan(q); continue; } if (q.w === 'cung') { drawCungDan(q); continue; } const a = Math.atan2(q.ay, q.ax); if (q.w === 'riu') { kVe('phiBayR', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, RP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
+    for (const q of skDan) { if (q.w === 'no') { drawNoDan(q); continue; } if (q.w === 'cung') { drawCungDan(q); continue; } const a = Math.atan2(q.ay, q.ax); if (q.kc) { ttVe('ttKiemThanh', Math.min(2, Math.floor(q.t / 0.06)), q.x, q.y, 100, 1, a); continue; } if (q.w === 'riu') { kVe('phiBayR', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, RP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
   }
   // Hình 4 kỹ năng Đao. Cuồng Đao: 3 vệt xước phía trước | Liệt Phong: xoáy quét quanh người | Nguyệt Đao: vầng trăng bay (đuôi chĩa sau) + nổ | Trảm Sơn: gai chém mọc lên từ điểm ngắm (đáy ảnh = điểm ngắm). Chỉnh cỡ: DC_S, DL_S, DN_S, DNO_S, DT_S.
   const DC_S = 0.6, DL_S = 0.85, DN_S = 0.55, DNO_S = 0.7, DT_S = 0.62;
