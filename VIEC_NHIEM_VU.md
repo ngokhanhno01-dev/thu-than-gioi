@@ -43,4 +43,4 @@ Chia bước nhỏ khi chương trước được duyệt.
 
 ## Ghi chú
 - Công thức Kiếm gỗ (`congthuc.js`): 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò. Dây thừng = 3 Cỏ sợi (Thợ may).
-- Gacha vòng thường = 30 Amber (`thucuoi.js` `VONG`). Màn gacha còn nút tạm "+1000 Amber" (`NUT_THU`): xóa trước khi cho người mới chơi.
+- Gacha vòng thường = 30 Amber (`thucuoi.js` `VONG`). Nút thử "+1000 Amber" ở màn gacha: đã xóa 17/12.
