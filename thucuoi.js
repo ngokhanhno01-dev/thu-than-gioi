@@ -11,6 +11,7 @@
   const ds = () => window.THUCUOI_DS, thu = id => ds().find(m => m.id === id);
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const DS = { x: 100, y: 145, w: 728, h: 444 }, COT = 5, O = 136, BUOC = 148;
+  const NUT_THU = { x: 100, y: 55, w: 240, h: 76 };   // NÚT TẠM: +1000 Amber để thử máy (xóa khi duyệt)
   const NUT_DUNG = { x: 908, y: 668, w: 390, h: 88 };
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, chon = null;
 
@@ -36,7 +37,8 @@
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    if (trong(p, NUT_DUNG)) window.doiThuCuoi(chon);
+    if (trong(p, NUT_THU)) TIEN.them('amber', 1000);   // NÚT TẠM
+    else if (trong(p, NUT_DUNG)) window.doiThuCuoi(chon);
     else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
@@ -88,6 +90,7 @@
       if (id === pl.thuCuoi) hinh(anh.chan, x + O - 52, y + 6, 46, 46);
     });
     ctx.restore();
+    hinh(anh.nut, NUT_THU.x, NUT_THU.y, NUT_THU.w, NUT_THU.h); chu('Thử: +1000 Amber', NUT_THU.x + NUT_THU.w / 2, NUT_THU.y + 38, 24, '#9fe07a', NUT_THU.w * 0.85);   // NÚT TẠM
     chu('Amber đang có: ' + TIEN.vi.amber, 464, 628, 30, '#ffc24a', 700);
     chu('Quay thú ở 3 máy ngoài quảng trường', 464, 690, 30, '#f3ead2', 700);
     chu(VONG.map(v => BAC[v.bac][0] + ' ' + v.gia).join('  ·  ') + ' Amber', 464, 735, 26, '#ffc24a', 700);
