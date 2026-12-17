@@ -28,6 +28,9 @@
     no: { nt: ['Phá Giáp', 'Sát thương thêm +20%, thời gian +1,5 giây.'], r1: ['Tụ Lực', 'Đứng yên 1 giây thì mũi kế +40% sát thương.'], r2: ['Xuyên Giáp', '+15% xuyên giáp.'], tk: ['Xuyên Tâm Tiễn', 'Mũi đầu vào địch đầy máu xuyên cả hàng.'] },
     boomerang: { nt: ['Đà Xoay', 'Lượt về +20%, dội +15%, tầm dội +100 px.'], r1: ['Dội Liên Hoàn', 'Boomerang dội sang nhiều con hơn (từ 1 lên 3 con).'], r2: ['Gió Xoáy', 'Boomerang đang bay tạo vùng làm chậm 25%.'], tk: ['Vòng Tử Thần', 'Mỗi 5 giây, lượt về quét một vòng tròn quanh mình.'] }
   };
+  // Hiệu ứng CẤP 5 của 4 kỹ năng (chỉ vũ khí đã code ở bước 3b; chưa có thì hiện 'đang soạn'). Nội tại / Hướng riêng của loại đã code: cấp thấp tăng đều theo cấp.
+  const KN5 = { kiem: ['Lướt xong chạy nhanh +20% trong 2 giây, đòn thường kế +30% sát thương.', 'Bắn thêm lưỡi thứ hai bay theo, 60% sát thương.', 'Vòng xoáy rộng thêm 30% và hút nhẹ địch vào tâm.', 'Địch trúng chịu thêm 15% sát thương từ mọi nguồn trong 4 giây.'] };
+  const DA_CODE = { kiem: true };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
@@ -81,10 +84,10 @@
   const tenHien = n => n.ten2 || n.ten;
   function moTa(l, n) {                                                // [dòng mô tả...], dòng hiện tại
     const d = DL[l], c = cap(l, n.id);
-    if (n.kieu === 'kn') return { mo: 'Cấp 1 và 3: +10% sát thương. Cấp 2 và 4: giảm 8% hồi chiêu. Cấp 5: hiệu ứng riêng của kỹ năng (đang soạn).', nay: c ? 'Hiện: +' + chiSo(l).kn[+n.id[1] - 1].dame + '% sát thương, -' + chiSo(l).kn[+n.id[1] - 1].hoi + '% hồi chiêu' : '' };
+    if (n.kieu === 'kn') return { mo: 'Cấp 1 và 3: +10% sát thương. Cấp 2 và 4: giảm 8% hồi chiêu. Cấp 5: ' + (KN5[l] ? KN5[l][+n.id[1] - 1] : 'hiệu ứng riêng của kỹ năng (đang soạn).'), nay: c ? 'Hiện: +' + chiSo(l).kn[+n.id[1] - 1].dame + '% sát thương, -' + chiSo(l).kn[+n.id[1] - 1].hoi + '% hồi chiêu' : '' };
     if (n.kieu === 'cs') { const m = { cong: ['Tăng Công vũ khí +3% mỗi cấp (tối đa +15%).', 3, '% Công'], cm: ['Tăng tỉ lệ chí mạng +1,5% mỗi cấp (tối đa +7,5%).', 1.5, '% chí mạng'], hc: ['Giảm hồi chiêu mọi kỹ năng -3% mỗi cấp (tối đa -15%).', -3, '% hồi chiêu'] }[n.id]; return { mo: m[0], nay: c ? 'Hiện: ' + (m[1] > 0 ? '+' : '') + String(m[1] * c).replace('.', ',') + m[2] : '' }; }
     const x = d[n.kieu === 'nt' ? 'nt' : n.id];
-    return { mo: (n.kieu === 'tk' ? 'Tuyệt kỹ (1 cấp, 6 điểm). Cần Nội tại cấp 5 và đã dùng ' + TK_CAN + ' điểm trong cây. ' : n.kieu === 'nt' ? 'Nội tại, đủ cấp 5: ' : 'Hướng riêng, đủ cấp 5: ') + x[1], nay: '' };
+    return { mo: (n.kieu === 'tk' ? 'Tuyệt kỹ (1 cấp, 6 điểm). Cần Nội tại cấp 5 và đã dùng ' + TK_CAN + ' điểm trong cây. ' : n.kieu === 'nt' ? 'Nội tại, đủ cấp 5: ' : 'Hướng riêng, đủ cấp 5: ') + x[1] + (DA_CODE[l] && n.kieu !== 'tk' ? ' Cấp thấp hơn tăng đều theo cấp.' : ''), nay: '' };
   }
 
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0;

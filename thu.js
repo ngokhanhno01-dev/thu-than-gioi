@@ -182,7 +182,7 @@
     if (b.ta) { const H = b.ta.tl ? TL_HE : TA_HE; b.hp = b.hpMax = b.hpMax * H.mau; b.cong = Math.round(b.cong * H.cong); b.thu = Math.round(b.thu * H.thu); b.toc *= H.toc; }
   }
   function satThuong(b, dame) {    // sát thương thú thực nhận = Công^2 / (Công + Thủ), giữ tỉ lệ giữa các đòn
-    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
+    const c = (G().pl.cong + (G().pl.congVk || 0)) * (G().pl.tlK || 1) * (window.MONAN ? MONAN.heSatThuong() : 1); return Math.max(1, Math.round(dame / DON_CHUAN * c * c / (c + b.thu * (1 - (G().pl.cuoiXg || 0))) * (b.ktDauHet > tNow ? 1.15 : 1) * heChenhCapDanh(b.lv - G().pl.lv)));   // xuyên giáp (buff thú cưỡi): bỏ qua x% Thủ của thú
   }
   // ---- PHẠT CHÊNH CẤP (12/12/2026): chênh = cấp thú - cấp người. Thú cao cấp hơn thì mình đánh yếu đi mạnh, thú đánh mình đau hơn; thú thấp cấp hơn thì ngược lại (có trần/sàn). ----
   function heChenhCapDanh(ch) { return ch > 0 ? Math.max(0.02, Math.pow(0.8, ch)) : Math.min(1.5, Math.pow(1.05, -ch)); }     // người gây: 0,8^chênh (sàn 2%); thú thấp cấp: +5% mỗi cấp (trần x1,5)
@@ -954,13 +954,15 @@
   }
   // Bão cát (game.js): đòn của người có thể HỤT: không mất máu, không kèm chảy máu / đẩy / choáng
   function hutBui(b) { const g = G(); if (!g.hutDon || Math.random() >= g.hutDon()) return false; baoNt(b, 'Hụt', '#e8d2a0'); return true; }
+  let ktBo = false;                          // đòn của Kiếm Thánh (Thông thạo): không tính vào chuỗi chí mạng
   function trungDon(b, L, x, y, dame, crit) {
     let nt1 = null;
     if (dame === undefined && crit === undefined) {     // đòn thường của người: chí mạng + NỘI TẠI vũ khí (assets/vu-khi/chiso.js, chỉ đòn thường)
       const P = G().pl, nt = P.vkNt, lo = nt && nt.loai;
       crit = Math.random() < (P.vkCrit || 0); dame = DON_CHUAN;
-      if (crit) dame *= lo === 'kiem' ? nt.critX : 1.5;                                             // Kiếm - Sắc Bén
+      if (crit) dame *= lo === 'kiem' ? nt.critX + (G().ktCritX ? G().ktCritX() : 0) : 1.5;         // Kiếm - Sắc Bén (+ nội tại Thông thạo)
       if (crit && lo === 'kiem') nt1 = ['Sắc Bén', '#ffd24a'];
+      if (lo === 'kiem' && G().ktDonKe) { const m = G().ktDonKe(); if (m > 1) { dame *= m; if (!nt1) nt1 = ['Nhất Thiểm', '#9fe8ff']; } }   // Nhất Thiểm cấp 5: đòn thường kế +30%
       if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; nt1 = ['Liên Trảm', '#ff9a4a']; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
       else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) { dame *= 1 + nt.them; nt1 = ['Kết Liễu', '#ff7ad0']; }   // Thương - Kết Liễu
     }
@@ -970,6 +972,7 @@
     const dm = Math.round(satThuong(b, (dame || DON_CHUAN) * (b.giapT > 0 ? b.giapK : 1) * rnd(0.9, 1.1)) * (len ? 1 + LEN_THEM : 1)), mauSo = crit ? '#ffd24a' : '#ffffff', chuSo = '-' + gon(dm) + (crit ? '!' : '');
     const dau = b.y - L.cao - 20;      // trên thanh máu
     if (b.boCuoc || (b.dong === 'ngam' && b.st === 'ra' && !b.landed)) { bay(b.x, dau, 'Miễn', '#d8e4ee'); return; }   // bỏ cuộc về nhà hoặc đang độn thổ lướt ngầm
+    if (!ktBo && G().kiemDon) G().kiemDon(!!crit);   // báo game.js (Thông thạo Kiếm): có đòn trúng, chí mạng hay không
     if (len) baoNt(b, 'Đánh lén', '#c9b8ff');
     else if (nt1) baoNt(b, nt1[0], nt1[1]);
     if (b.ngu) danhThuc(b);
@@ -1089,7 +1092,8 @@
       if (daTrung) daTrung.add(b);
       if (hutBui(b)) continue;
       const c = Math.random() < (tiLeCrit || 0);
-      trungDon(b, b.L, ox, oy, Math.round(dame * (c ? nhanCrit || 1.5 : 1)), c);
+      ktBo = !!k.ktBo; trungDon(b, b.L, ox, oy, Math.round(dame * (c ? (nhanCrit || 1.5) + (G().ktCritX ? G().ktCritX() : 0) : 1)), c); ktBo = false;
+      if (k.dauAn && b.hp > 0 && songDuoc(b)) { b.ktDauHet = tNow + k.dauAn; baoNt(b, 'Dấu Thập Tự', '#ff8a8a'); }   // Thập Tự Trảm cấp 5: chịu thêm 15% sát thương mọi nguồn
       if (k.lui && b.kbT > 0) b.kbT *= k.lui;                                        // đẩy lùi mạnh hơn (Liệt Phong)
       if (k.chay) chayMau(b, k.chay.giay, k.chay.dps, k.chay.key, k.chay.xep);       // chảy máu (Rìu): k.chay = {giay, dps, key, xep}
       if (k.phaGiap && songDuoc(b)) { if (!(b.giapT > 0)) baoNt(b, 'Phá Giáp', '#c9a0ff'); }

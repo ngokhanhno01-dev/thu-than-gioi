@@ -4448,8 +4448,8 @@
   }
   const vkLoai = () => rig && rig.vk ? rig.vk.loai : null;
   // CHỈ SỐ VŨ KHÍ (13/12/2026, assets/vu-khi/chiso.js): công vũ khí cộng vào công người (pl.congVk), chí mạng theo bậc (pl.vkCrit). Cấp vũ khí = rig.vk.cap, chưa có hệ chế tạo thì lấy theo cấp người chơi.
-  const vkCrit = loai => Math.min(1, (window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0) + (pl.cuoiCrit || 0) + (window.THONGTHAO ? THONGTHAO.chiSo(loai).crit / 100 : 0));   // + buff chí mạng của thú cưỡi + nút Chí mạng ở màn Thông thạo; trần 100%
-  let vkNtKey = '', ttDefs = null, ttBanV = -1;                         // ttDefs: bảng kỹ năng 8 vũ khí (gán sau khi KN_DEF có), ttBanV: ver Thông thạo lần áp gần nhất
+  const vkCrit = loai => Math.min(1, (window.VK_CHISO ? VK_CHISO.crit(loai, kBac()) : 0) + (pl.cuoiCrit || 0) + (window.THONGTHAO ? THONGTHAO.chiSo(loai).crit / 100 : 0) + (loai === 'kiem' ? ktKyCrit() : 0));   // + buff chí mạng của thú cưỡi + nút Chí mạng ở màn Thông thạo; trần 100%
+  let vkNtKey = '', ttDefs = null, ttBanV = -1, ktS = null;                         // ttDefs: bảng kỹ năng 8 vũ khí (gán sau khi KN_DEF có), ttBanV: ver Thông thạo lần áp gần nhất
   const ntVk = loai => pl.vkNt && pl.vkNt.loai === loai ? pl.vkNt : null;
   function vkCapNhatChiSo() { const lo = vkLoai(), key = lo + ':' + kBac(); if (key !== vkNtKey) { vkNtKey = key; pl.vkNt = lo && window.VK_CHISO ? VK_CHISO.noiTai(lo, kBac()) : null; }
     pl.congVk = (lo && window.VK_CHISO ? VK_CHISO.cong(lo, kBac(), (rig.vk && rig.vk.cap) || pl.lv, rig.vk && rig.vk.pham) : 0) * (1 + (lo && window.THONGTHAO ? THONGTHAO.chiSo(lo).cong / 100 : 0)); pl.vkCrit = lo ? vkCrit(lo) : 0;   // Công vũ khí x (1 + nút Công Thông thạo)
@@ -4897,6 +4897,39 @@
   const sk = { cd: [0, 0, 0, 0], w: null }, ka = { i: -1, id: null, bx: 0, by: 0, dx: 1, dy: 0, len: 0, keo: false };
   const skFx = [], skDan = [];                                                      // hiệu ứng đang chạy + đạn Kiếm Khí (chỉ tạo đối tượng lúc tung, không mỗi khung)
   const gay = (k, d, set, c, m) => window.THU && THU.nguoiGayVung ? THU.nguoiGayVung(k, d, set, c, m) : 0;
+
+  // ===== THÔNG THẠO bước 3b - KIẾM (17/12/2026): Nội tại Sắc Bén, Hướng riêng Kiếm Ý + Hồi Kiếm, Tuyệt kỹ Kiếm Thánh, hiệu ứng cấp 5 của 4 kỹ năng =====
+  // Mô tả trong bảng là hiệu quả khi ĐỦ cấp 5; cấp 1-4 của Nội tại / Hướng riêng tăng đều theo cấp (cấp / 5). Chỉ chạy khi đang cầm Kiếm (ktC() = null thì thôi).
+  // Sự kiện đòn trúng báo từ thu.js (GAME.kiemDon). Gom theo KHUNG: nhiều con trúng cùng lúc chỉ tính 1 lần (có chí mạng bất kỳ = chí mạng), khỏi đòn vùng cộng dồn quá nhanh.
+  const KT_SB = 0.2, KT_KY = 0.03, KT_KY_TANG = 3, KT_KY_GIAY = 3, KT_HOI_KIEM = 0.3, KT_TK_DAME = 15;   // Sắc Bén +0,2x chí mạng | Kiếm Ý +3% / tầng, 3 tầng, 3 s | Hồi Kiếm 0,3 s / lần chí mạng | Kiếm Thánh 150% Công (đơn vị `dame`: 10 = 100% Công)
+  ktS = { kyN: 0, kyT: 0, chuoi: 0, chayT: 0, danhK: false, danhT: 0, danhDung: false, fHit: false, fCrit: false, ngan: [0, 0, 0, 0] };
+  const ktC = () => window.THONGTHAO && vkLoai() === 'kiem' ? THONGTHAO.chiSo('kiem') : null;
+  const ktCritX = () => { const c = ktC(); return c ? KT_SB * c.noiTai / 5 : 0; };
+  function ktKyCrit() { if (!ktS || ktS.kyN <= 0 || !window.THONGTHAO) return 0; return KT_KY * THONGTHAO.chiSo('kiem').r1 / 5 * ktS.kyN; }
+  const ktDon = crit => { if (!ktS || vkLoai() !== 'kiem') return; ktS.fHit = true; if (crit) ktS.fCrit = true; };
+  function ktDonKe() { if (!ktS || !ktS.danhK) return 1; ktS.danhDung = true; return 1.3; }      // Nhất Thiểm cấp 5: +30% cho đòn thường kế (hết khi dùng hoặc sau 5 s)
+  const ktToc = () => ktS && ktS.chayT > 0 ? 1.2 : 1;                                           // Nhất Thiểm cấp 5: chạy nhanh +20% trong 2 s
+  const ktPhongR = () => { const c = ktC(); return c && c.kn[2].dacBiet ? 1.3 : 1; };             // Phong Vũ cấp 5: vòng rộng thêm 30%
+  function ktDatNgan(i) { const D = SKDf()[i]; if (ktS && D._g) ktS.ngan[i] = Math.max(0, D.hoi - D._g.hoi * (1 - TT_TRAN_HOI / 100)); }   // quỹ giảm hồi chiêu còn lại của Hồi Kiếm cho lượt hồi này: tổng giảm (% + Hồi Kiếm) không vượt trần 35%
+  function ktHoiKiem(giay) { for (let i = 0; i < 4; i++) { if (sk.cd[i] <= 0 || ktS.ngan[i] <= 0) continue; const b = Math.min(giay, sk.cd[i], ktS.ngan[i]); sk.cd[i] -= b; ktS.ngan[i] -= b; } }
+  function ktKiemThanh() {                                                                        // Tuyệt kỹ: chí mạng liên tiếp lần thứ 3 chém ra kiếm khí 150% Công (dùng đạn Kiếm Khí, không chí mạng, không tính vào chuỗi)
+    const L = Math.hypot(pl.ax, pl.ay), ax = L > 0.01 ? pl.ax / L : (pl.face || 1), ay = L > 0.01 ? pl.ay / L : 0;   // chưa có hướng đòn thì chém theo hướng đang quay mặt
+    skDan.push({ x: pl.x + ax * 22, y: pl.y + TK_BODY + ay * 10, ax, ay, d: 0, t: 0, daTrung: new Set(), dm: KT_TK_DAME, kc: true });
+    chuNoi(pl.x, pl.y - 112, 'Kiếm Thánh', '#ffd24a', true);
+  }
+  function ktCapNhat(dt) {
+    const k = ktS; if (!k) return;
+    k.kyT = Math.max(0, k.kyT - dt); if (k.kyT <= 0) k.kyN = 0;
+    k.chayT = Math.max(0, k.chayT - dt); k.danhT = Math.max(0, k.danhT - dt);
+    if (k.danhDung || k.danhT <= 0) { k.danhK = false; k.danhDung = false; }
+    if (!k.fHit) return;
+    const crit = k.fCrit; k.fHit = k.fCrit = false;
+    const c = ktC(); if (!c) return;
+    if (!crit) { k.chuoi = 0; return; }
+    if (c.r1 > 0) { k.kyN = Math.min(KT_KY_TANG, k.kyN + 1); k.kyT = KT_KY_GIAY; }                // Kiếm Ý
+    if (c.r2 > 0) ktHoiKiem(KT_HOI_KIEM * c.r2 / 5);                                              // Hồi Kiếm
+    if (c.tuyetKy && ++k.chuoi >= 3) { k.chuoi = 0; ktKiemThanh(); }                              // Kiếm Thánh
+  }
   // ---- ĐÒN KHÔNG XUYÊN VẬT (12/12/2026): đạn, lướt, đòn vùng đều bị tường / nhà / đá / tế đàn / NPC chặn; sông và nước KHÔNG chặn (đạn bay qua) ----
   function diemDung(x1, y1, x2, y2) {                                               // điểm xa nhất đi tới được trên đoạn (x1,y1)-(x2,y2) trước khi chạm vật: [x, y, chamVat]
     const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.ceil(L / 5));
@@ -4944,7 +4977,7 @@
     pl.sk = { i, w: vkLoai(), t: 0, dur: SKDf()[i].dur, ax, ay, dist: dist || 110, ok: false, n: 0, luc: luc || 0, tu: !!tu, daTrung: new Set() };
     pl.act = 'atk1'; pl.at = 0; pl.buf = null; pl.ax = ax; pl.ay = ay; pl.lunge = false;
     if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay);
-    sk.cd[i] = SKDf()[i].hoi * (2 - pl.tlK); chuNoi(pl.x, pl.y - 112, SKDf()[i].ten, '#ffe9a8', true); return true;
+    sk.cd[i] = SKDf()[i].hoi * (2 - pl.tlK); ktDatNgan(i); chuNoi(pl.x, pl.y - 112, SKDf()[i].ten, '#ffe9a8', true); return true;
   }
   function skTick(dt, inp) {                                                        // mỗi khung của kỹ năng đang tung (act 'atk1' mượn dáng đánh)
     const S = pl.sk, D = KS_DEF[S.i]; S.t += dt; skNhamLai(S);
@@ -4962,12 +4995,15 @@
         tryMove(S.ax * v * dt, S.ay * v * dt);
         gay({ t: 'doan', x1: px, y1: py, x2: pl.x, y2: pl.y, w: D.r }, D.dame, S.daTrung, vkCrit('kiem'), KS_CRIT_X);
       }
+      if (S.t >= 0.24 && !S.n && ktC() && ktC().kn[0].dacBiet) { S.n = 1; ktS.chayT = 2; ktS.danhK = true; ktS.danhT = 5; chuNoi(pl.x, pl.y - 132, 'Thân Pháp', '#9fe8ff'); }   // cấp 5: lướt xong chạy nhanh +20% 2 s, đòn thường kế +30%
     } else if (S.i === 1) {                                                         // Kiếm Khí: sau 0,12 s bắn lưỡi trăng bay D.tam px, xuyên mọi thú
-      if (S.t >= 0.12 && !S.ok) { S.ok = true; skDan.push({ x: pl.x + S.ax * 22, y: pl.y + TK_BODY + S.ay * 10, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set() }); }
+      if (S.t >= 0.12 && !S.ok) { S.ok = true; skDan.push({ x: pl.x + S.ax * 22, y: pl.y + TK_BODY + S.ay * 10, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set() });
+      if (ktC() && ktC().kn[1].dacBiet) skDan.push({ x: pl.x - S.ax * 24, y: pl.y + TK_BODY - S.ay * 14, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set(), mul: 0.6 }); }   // cấp 5: lưỡi thứ hai bay theo sau, 60% sát thương
     } else if (S.i === 2) {                                                         // Phong Vũ: 4 nhịp chém vòng tròn quanh người (0,08 / 0,20 / 0,32 / 0,44 s), mỗi nhịp mỗi con 1 lần, vừa chém vừa đi chậm
       if (inp.l > 0.05) tryMove(inp.vx * PL_SPEED * 0.6 * dt, inp.vy * PL_SPEED * 0.6 * dt);
       if (!S.ok) { S.ok = true; skFx.push({ i: 2, t: 0 }); }
-      while (S.n < 4 && S.t >= 0.08 + S.n * 0.12) { S.n++; gay({ t: 'tron', x: pl.x, y: pl.y - 10, r: D.tam }, D.dame, null, vkCrit('kiem'), KS_CRIT_X); }
+      if (ktPhongR() > 1 && window.THU && THU.hutVao && S.t < 0.56) THU.hutVao(pl.x, pl.y, D.tam * ktPhongR(), 60 * dt);   // cấp 5: hút nhẹ địch vào tâm
+      while (S.n < 4 && S.t >= 0.08 + S.n * 0.12) { S.n++; gay({ t: 'tron', x: pl.x, y: pl.y - 10, r: D.tam * ktPhongR() }, D.dame, null, vkCrit('kiem'), KS_CRIT_X); }
     } else if (!S.ok) {                                                             // Thập Tự Trảm: đánh dấu điểm ngắm (kéo xa = đánh xa, tối đa D.tam); nổ sau 0,3 s (xem skUpdate)
       S.ok = true; const dd = diemDung(pl.x, pl.y, pl.x + S.ax * Math.min(S.dist, D.tam), pl.y + S.ay * Math.min(S.dist, D.tam)); skFx.push({ i: 3, t: 0, x: dd[0], y: dd[1], hit: false });   // điểm đặt bị vật cản chặn thì dừng trước vật
     }
@@ -5108,7 +5144,7 @@
         continue;
       }
       if (f.i === 0 && f.t < 0.3) f.L = Math.max(f.L, Math.hypot(pl.x - f.x0, pl.y - f.y0));
-      if (f.i === 3 && !f.hit && f.t >= 0.3) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: KS_DEF[3].r }, KS_DEF[3].dame, null, 1, 2); }   // luôn chí mạng x2
+      if (f.i === 3 && !f.hit && f.t >= 0.3) { f.hit = true; gay({ t: 'tron', x: f.x, y: f.y, r: KS_DEF[3].r, dauAn: ktC() && ktC().kn[3].dacBiet ? 4 : 0 }, KS_DEF[3].dame, null, 1, 2); }   // luôn chí mạng x2; cấp 5: địch trúng chịu thêm 15% sát thương mọi nguồn 4 s (dauAn)
       if (f.t >= (f.i === 0 ? 0.5 : f.i === 1 ? 0.27 : f.i === 2 ? 0.64 : 0.66)) skFx.splice(j, 1);
     }
     for (let j = skDan.length - 1; j >= 0; j--) {
@@ -5116,7 +5152,7 @@
       const dao = q.w === 'dao', D = dao ? KD_DEF[2] : KS_DEF[1], px = q.x, py = q.y, st = Math.min(D.v * dt, D.tam - q.d); q.t += dt;
       const dd = diemDung(px, py, px + q.ax * st, py + q.ay * st);               // chạm tường / vật thì dừng ngay trước vật, nổ tại đó
       q.x = dd[0]; q.y = dd[1]; q.d += Math.hypot(q.x - px, q.y - py);
-      const n = gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: D.r }, D.dame, q.daTrung, dao ? vkCrit('dao') : vkCrit('kiem'), KS_CRIT_X);
+      const n = gay({ t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: D.r, ktBo: !!q.kc }, q.dm || D.dame * (q.mul || 1), q.daTrung, q.kc ? 0 : dao ? vkCrit('dao') : vkCrit('kiem'), KS_CRIT_X);   // q.dm / q.kc: Kiếm Thánh; q.mul: lưỡi phụ
       if (dao && n > 0) {                                                        // Nguyệt Đao: trúng con đầu thì NỔ (không xuyên), thú quanh đó ăn thêm 60% sát thương
         gay({ t: 'tron', x: q.x, y: q.y, r: D.no }, Math.round(D.dame * 0.6), q.daTrung, vkCrit('dao'), KS_CRIT_X);
         skFx.push({ w: 'dao', i: 2, t: 0, x: q.x, y: q.y }); skDan.splice(j, 1); continue;
@@ -5232,7 +5268,7 @@
       if (f.w === 'no') { drawNoFx(f); continue; }
       if (f.i === 0) kVe('dash', Math.floor(f.t / 0.5 * 6), f.x0, f.y0 + TK_BODY, Math.atan2(f.ay, f.ax), Math.max(70, f.L + 24) / KS.dash.fw, 1, 1, 0, true);
       else if (f.i === 1) kVe('no', Math.floor(f.t / 0.09), f.x, f.y, 0, 100 / KS.no.fh, 1, 1, 0.5, true);
-      else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, KS_DEF[2].r * 2 / KS.xoay.fw, 1, 1, 0.5, true);
+      else if (f.i === 2) kVe('xoay', Math.floor(f.t / 0.64 * 6), pl.x, pl.y - 18, 0, KS_DEF[2].r * ktPhongR() * 2 / KS.xoay.fw, 1, 1, 0.5, true);
       else kVe('thap', Math.floor(f.t / 0.66 * 6), f.x, f.y - 8, 0, KS_DEF[3].r * 2.16 / KS.thap.fw, 1, 1, 0.5, true);
     }
     for (const q of skDan) { if (q.w === 'no') { drawNoDan(q); continue; } if (q.w === 'cung') { drawCungDan(q); continue; } const a = Math.atan2(q.ay, q.ax); if (q.w === 'riu') { kVe('phiBayR', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, RP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'thuong') { kVe('phiBay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, TP_S, q.ax < 0 ? -1 : 1, 1, 0.5, true); continue; } if (q.w === 'dao') kVe('bayD', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, DN_S, 1, 1, 0.5, true); else kVe('bay', Math.floor(q.t / 0.07) % 3, q.x, q.y, a, 90 / KS.bay.fh, 1, 1, 0.5, true); }
@@ -5318,7 +5354,7 @@
     if (pl.cv && !pl.act && !pl.mount && !dongBang()) { pl.act = pl.lastAtk === 'atk1' ? 'atk2' : 'atk1'; pl.at = 0; pl.buf = null; pl.cvAct = true; pl.lunge = false; pl.ax = pl.dir === 1 ? pl.face : 0; pl.ay = pl.dir === 0 ? 1 : pl.dir === 2 ? -1 : 0; pl.daDanh = true; pl.daVet = true; }   // NHẶT / CHẶT (15/12/2026): vung công cụ liên tục tới khi xong = đòn đánh GIẢ (không sát thương, không vệt chém, đứng yên; đẩy cần thì ngắt)
     const inp = dirInput(), a = pl.act;
     pl.t += dt; pl.at += dt * (!pl.sk && (pl.act === 'atk1' || pl.act === 'atk2') ? 1 + (pl.cungDanh || 0) : 1); pl.invuln = false;   // cungDanh: thú cưng buff tốc đánh
-    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); pl.khThuT = pl.act === 'death' ? 0 : Math.max(0, (pl.khThuT || 0) - dt); khUpdate(dt); capNhatChu(dt); tkUpdate(dt); skUpdate(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
+    pl.rollCd = Math.max(0, pl.rollCd - dt); pl.khCd = Math.max(0, pl.khCd - dt); pl.khThuT = pl.act === 'death' ? 0 : Math.max(0, (pl.khThuT || 0) - dt); khUpdate(dt); capNhatChu(dt); tkUpdate(dt); skUpdate(dt); ktCapNhat(dt); if (pl.sk && pl.act !== 'atk1') pl.sk = null; pl.comboT = Math.max(0, pl.comboT - dt); pl.bufT = Math.max(0, pl.bufT - dt);
     for (const k in btnFlash) btnFlash[k] = Math.max(0, btnFlash[k] - dt);
     pl.moving = false;
     if (dongBang()) { db.bang -= dt; pl.act = null; pl.at = 0; pl.buf = null; pl.sk = null; return; }   // đóng băng: đứng yên, không làm gì được
@@ -5354,7 +5390,7 @@
       if (pl.moving && !wasMoving) { pl.dist = 0; pl.foot = 0; }       // bắt đầu chạy: vào khung chạm đất số 1
       if (pl.moving) {
         const uot = inWater(pl.x, pl.y);
-        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * tocNhan() * pl.tlK * chamLanh() * (pl.nhanhT > 0 ? pl.nhanhK : 1) * (1 + (pl.cungToc || 0)) * dt;   // buff tăng tốc quảng trường + thú cưng x2; cưỡi: tốc độ gốc x (1 + % của thú) (A3)
+        const step = PL_SPEED * ((uot ? NUOC_NGUOI : 1) + (pl.mount ? MOUNT_BY_ID[pl.mount].toc : 0)) * (pl.act === 'guard' ? GUARD_SLOW : 1) * tocNhan() * pl.tlK * chamLanh() * (pl.nhanhT > 0 ? pl.nhanhK : 1) * (1 + (pl.cungToc || 0)) * ktToc() * dt;   // buff tăng tốc quảng trường + thú cưng x2; cưỡi: tốc độ gốc x (1 + % của thú) (A3)
         const ox = pl.x, oy = pl.y;
         tryMove(inp.vx * step, inp.vy * step);
         const went = Math.hypot(pl.x - ox, pl.y - oy);        // bị chặn thì không tung bụi
@@ -6087,7 +6123,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), ttCap: loai => layThongThao(loai).lv, ttThu: (loai, n) => { const t = layThongThao(loai); t.lv = Math.min(LV_MAX, t.lv + n); t.xp = 0; },   /* TẠM: nút thử màn Thông thạo, xóa khi duyệt */ thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (pl.cuoiNe > 0 && Math.random() < pl.cuoiNe) { chuNoi(pl.x, pl.y - 70, 'Né', '#9fe0ff'); return false; } /* né tránh (buff thú cưỡi) */  if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { ktCritX, ktDonKe, kiemDon: ktDon, tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), ttCap: loai => layThongThao(loai).lv, ttThu: (loai, n) => { const t = layThongThao(loai); t.lv = Math.min(LV_MAX, t.lv + n); t.xp = 0; },   /* TẠM: nút thử màn Thông thạo, xóa khi duyệt */ thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (pl.cuoiNe > 0 && Math.random() < pl.cuoiNe) { chuNoi(pl.x, pl.y - 70, 'Né', '#9fe0ff'); return false; } /* né tránh (buff thú cưỡi) */  if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
