@@ -4774,7 +4774,7 @@
   // ===== NỎ (12/12/2026; thiết kế đã duyệt ở THEM-VU-KHI.md BƯỚC 9; chờ duyệt trong game; SỐ LIỆU TẠM) =====
   // Bắn CHẬM, công CAO, hai tay. Mọi đòn Nỏ PHÁ GIÁP: thú trúng nhận thêm 20% sát thương trong 3 s (thu.js). Đòn thường + Tên Nổ + Tên Đẩy Lùi trúng 1 con; Tụ Lực xuyên; Nỏ Thần 3 đợt quạt 120 độ.
   const NO_TAM = 350, NO_V = 1000, NO_ATK_T = 1.30, NO_CHAM = 0.30, NO_DAME = 10, NO_R = 9;
-  const phaGiapNt = () => { const nt = ntVk('no'); return nt ? { he: 1 + nt.them, giay: nt.giay } : null; };   // Phá Giáp: chỉ đòn thường
+  const phaGiapNt = () => { const nt = ntVk('no'), c = noC(), k = c ? c.noiTai / 5 : 0; return nt ? { he: 1 + nt.them + 0.2 * k, giay: nt.giay + 1.5 * k } : null; };   // Phá Giáp: chỉ đòn thường
   const KN_DEF = [{ ten: 'Tên Nổ', hoi: 6, dur: 0.45, dame: 30, tam: 350, r: 11, no: 70 },
     { ten: 'Tên Đẩy Lùi', hoi: 8, dur: 0.45, dame: 20, tam: 350, r: 13, day: 120 },
     { ten: 'Tụ Lực Xuyên Giáp', hoi: 11, dur: 0.45, dame: 30, dameMax: 55, tu: 1.2, tam: 350, r: 18 },
@@ -4798,13 +4798,13 @@
     });
   }
   const NB_S = 0.3, NC_S = 0.45, NN_S = 0.82, ND_S = 0.55, NT_S = 0.5, NTH_S = 0.62;   // cỡ ảnh: tên bay, chạm, nổ, đẩy lùi, tụ lực, Nỏ Thần
-  function noBan() { skDan.push({ w: 'no', k: -1, x: pl.x + pl.ax * 16, y: pl.y + pl.ay * 8, ax: pl.ax, ay: pl.ay, d: 0, t: 0, daTrung: new Set() }); }
+  function noBan() { skDan.push({ w: 'no', k: -1, x: pl.x + pl.ax * 16, y: pl.y + pl.ay * 8, ax: pl.ax, ay: pl.ay, d: 0, t: 0, daTrung: new Set(), he: noMui() }); }
   function skTickNo(S, dt) {
     const D = KN_DEF[S.i];
     if (S.i < 3) {                                                                  // 3 kỹ năng đầu: bắn 1 phát ở 0,08 s
       if (!S.ok && S.t >= 0.08) {
         S.ok = true; const luc = S.luc || 0;
-        skDan.push({ w: 'no', k: S.i, x: pl.x + S.ax * 18, y: pl.y + S.ay * 8, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set(), luc });
+        skDan.push({ w: 'no', k: S.i, x: pl.x + S.ax * 18, y: pl.y + S.ay * 8, ax: S.ax, ay: S.ay, d: 0, t: 0, daTrung: new Set(), luc, he: noMui() });
         if (S.i === 2) skFx.push({ w: 'no', i: 2, t: 0, ax: S.ax, ay: S.ay, luc });
       }
     } else if (!S.ok) { S.ok = true; skFx.push({ w: 'no', i: 3, t: 0, n: 0, ang: Math.atan2(S.ay, S.ax), dich: Math.atan2(S.ay, S.ax), dot: [0, 0, 0] }); }
@@ -4814,32 +4814,38 @@
     const px = q.x, py = q.y, st = Math.min(NO_V * dt, tam - q.d); q.t += dt;
     const dd = diemDung(px, py, px + q.ax * st, py + q.ay * st);
     q.x = dd[0]; q.y = dd[1]; q.d += Math.hypot(q.x - px, q.y - py);
-    const o = { t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: r, phaGiap: k < 0 ? phaGiapNt() : null };
+    const o = { t: 'doan', x1: px, y1: py, x2: q.x, y2: q.y, w: r, phaGiap: k < 0 ? phaGiapNt() : null, xg: noXg() }, he = q.he || 1;
     const het = dd[2] || q.d >= tam - 0.01;
     if (k === 2) {                                                                  // Tụ Lực: xuyên mọi thú, sát thương theo lực giữ
-      gay(o, Math.round(D.dame + (D.dameMax - D.dame) * q.luc), q.daTrung, vkCrit('no'), KS_CRIT_X);
+      gay(o, Math.round((D.dame + (D.dameMax - D.dame) * q.luc) * he), q.daTrung, vkCrit('no'), KS_CRIT_X);
       if (!het) return false; skFx.push({ w: 'no', i: 4, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return true;
     }
     o.mot = true; if (k === 1) o.day = D.day;
     if (k === 0) o.thu = true;                                                      // Tên Nổ: chỉ dò va chạm, sát thương tính trong vùng nổ
-    const n = gay(o, k < 0 ? NO_DAME : D.dame, q.daTrung, vkCrit('no'), KS_CRIT_X);
+    if (q.xt) o.mot = false;                                                        // Xuyên Tâm Tiễn: đang xuyên cả hàng
+    else if (k !== 0 && !q.daTrung.size) { const c = noC(); o.xetDay = !!(c && c.tuyetKy); }   // mũi đầu (đòn thường / Tên Đẩy Lùi) vào địch đầy máu
+    if (k === 1 && noLv5(1)) o.ds = [];                                             // Tên Đẩy Lùi cấp 5: ghi lại con bị đẩy để tính va đập
+    const n = gay(o, (k < 0 ? NO_DAME : D.dame) * he, q.daTrung, vkCrit('no'), KS_CRIT_X);
+    if (o.dayMau) { q.xt = true; chuNoi(q.x, q.y - 60, 'Xuyên Tâm Tiễn', '#ffd9a0'); }
+    if (o.ds) for (const z of o.ds) ktS.va.push({ x: z.x, y: z.y, dx: z.dx, dy: z.dy, bo: z.b, t: 0, dm: D.dame * he * 0.4 });
     if (!(n > 0 || het)) return false;
-    if (k === 0) gay({ t: 'tron', x: q.x, y: q.y, r: D.no }, D.dame, null, vkCrit('no'), KS_CRIT_X);
-    skFx.push({ w: 'no', i: k < 0 ? -1 : k, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return true;
+    if (k === 0) { const to = noLv5(0) ? 1.3 : 1; gay({ t: 'tron', x: q.x, y: q.y, r: D.no * to, xg: o.xg, giamThu: to > 1 ? 3 : 0 }, D.dame * he, null, vkCrit('no'), KS_CRIT_X); skFx.push({ w: 'no', i: 0, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay, to }); return true; }
+    skFx.push({ w: 'no', i: k < 0 ? -1 : k, t: 0, x: q.x, y: q.y, ax: q.ax, ay: q.ay }); return !q.xt || het;
   }
   function noFx(f, dt) {
     if (f.i === 3) {                                                                // Nỏ Thần: tự xoay nỏ về phía mục tiêu trong tầm, 3 đợt
       const D = KN_DEF[3], h = window.THU && THU.huongDen ? THU.huongDen(pl.x, pl.y, D.tam) : null;
-      if (h && f.t < D.dot[2]) f.dich = Math.atan2(h.ay, h.ax);
+      const them = noLv5(3), so = them ? 4 : 3, cuoiT = them ? NO_DOT4 : D.dot[2];   // cấp 5: thêm một loạt cuối 70%
+      if (h && f.t < cuoiT) f.dich = Math.atan2(h.ay, h.ax);
       let da = f.dich - f.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); f.ang += Math.max(-14 * dt, Math.min(14 * dt, da));
       const ax = Math.cos(f.ang), ay = Math.sin(f.ang);
-      if (f.t < D.dot[2] && pl.sk) { if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay); }
-      while (f.n < 3 && f.t >= D.dot[f.n]) {
+      if (f.t < cuoiT && pl.sk) { if (Math.abs(ax) > 0.2) pl.face = ax > 0 ? 1 : -1; setDir(ax, ay); }
+      while (f.n < so && f.t >= (f.n < 3 ? D.dot[f.n] : NO_DOT4)) {
         const cuoi = f.n === 2; f.dot[f.n] = f.ang;
-        gay({ t: 'quat', x: pl.x, y: pl.y, ax, ay, r: D.tam, g: D.g, day: cuoi ? D.day : 0, no: cuoi ? skFx : null }, D.dame, null, vkCrit('no'), KS_CRIT_X);
+        gay({ t: 'quat', x: pl.x, y: pl.y, ax, ay, r: D.tam, g: D.g, day: cuoi ? D.day : 0, no: cuoi ? skFx : null, xg: noXg() }, D.dame * (f.n < 3 ? 1 : 0.7), null, vkCrit('no'), KS_CRIT_X);
         f.n++;
       }
-      return f.t >= D.dur;
+      return f.t >= (them ? NO_DOT4 + 0.35 : D.dur);
     }
     return f.t >= (f.i === 0 ? 0.42 : f.i === 1 ? 0.4 : f.i === 2 ? 0.18 : f.i === 4 ? 0.3 : 0.36);
   }
@@ -4853,7 +4859,7 @@
   function drawNoFx(f) {
     const a = Math.atan2(f.ay || 0, f.ax || 1), L = Math.cos(a) < 0, fl = L ? -1 : 1;
     if (f.i === -1) kVe('tenN', 2 + Math.min(3, Math.floor(f.t / 0.09)), f.x, f.y + CH_Y, a, NC_S, fl, 0.95, 0.58);
-    else if (f.i === 0) kVe('noN', 2 + Math.min(3, Math.floor(f.t / 0.105)), f.x, f.y + CH_Y * 0.6, 0, NN_S, 1, 1, 0.5, true);
+    else if (f.i === 0) kVe('noN', 2 + Math.min(3, Math.floor(f.t / 0.105)), f.x, f.y + CH_Y * 0.6, 0, NN_S * (f.to || 1), 1, 1, 0.5, true);
     else if (f.i === 1) kVe('dayN', 2 + Math.min(3, Math.floor(f.t / 0.1)), f.x, f.y + CH_Y, a, ND_S, fl, 1, 0.5, true);
     else if (f.i === 2) kVe('tuN', 2, pl.x + Math.cos(a) * 34, pl.y + TK_BODY + Math.sin(a) * 34, a, NT_S, fl, 1, 0.5, true);
     else if (f.i === 4) kVe('tuN', 4 + Math.min(1, Math.floor(f.t / 0.15)), f.x, f.y + CH_Y, a, NT_S, fl, 1, 0.6, true);
@@ -4861,11 +4867,12 @@
     else {
       const D = KN_DEF[3], ax = Math.cos(f.ang), ay = Math.sin(f.ang);
       let fr = f.t < 0.15 ? 0 : f.t < 0.3 ? 1 : 2;
-      for (let n = 0; n < f.n; n++) { const u = f.t - D.dot[n]; if (u < 0.12) fr = 3; else if (u < 0.24) fr = 4; }
-      if (f.t > D.dot[2] + 0.22) fr = 5;
+      const dotT = n => n < 3 ? D.dot[n] : NO_DOT4;
+      for (let n = 0; n < f.n; n++) { const u = f.t - dotT(n); if (u < 0.12) fr = 3; else if (u < 0.24) fr = 4; }
+      if (f.t > dotT(Math.max(2, f.n - 1)) + 0.22) fr = 5;
       kVe('thanN', fr, pl.x - ax * 44, pl.y + TK_BODY - 10 - ay * 44, f.ang, NTH_S, ax < 0 ? -1 : 1, 0.82, 0.42, true);   // lùi ra SAU LƯNG, hơi trong để còn thấy người
       for (let n = 0; n < f.n; n++) {                                                // mưa tên mỗi đợt: 13 mũi toả quạt (chỉ là hình, sát thương đã tính)
-        const u = f.t - D.dot[n], d = 40 + u * 900; if (d > D.tam) continue;
+        const u = f.t - dotT(n), d = 40 + u * 900; if (d > D.tam) continue;
         for (let j = -6; j <= 6; j++) {
           const b = f.dot[n] + j * D.g / 6.4 + (n - 1) * 0.03, c = Math.cos(b), s = Math.sin(b);
           kVe('tenN', (j & 1), pl.x + c * d, pl.y + CH_Y + s * d, b, NB_S * 0.9, c < 0 ? -1 : 1, 0.95, 0.74);
@@ -4905,7 +4912,7 @@
   // Mô tả trong bảng là hiệu quả khi ĐỦ cấp 5; cấp 1-4 của Nội tại / Hướng riêng tăng đều theo cấp (cấp / 5). Chỉ chạy khi đang cầm Kiếm (ktC() = null thì thôi).
   // Sự kiện đòn trúng báo từ thu.js (GAME.kiemDon). Gom theo KHUNG: nhiều con trúng cùng lúc chỉ tính 1 lần (có chí mạng bất kỳ = chí mạng), khỏi đòn vùng cộng dồn quá nhanh.
   const KT_SB = 0.2, KT_KY = 0.03, KT_KY_TANG = 3, KT_KY_GIAY = 3, KT_HOI_KIEM = 0.3, KT_TK_DAME = 15;   // Sắc Bén +0,2x chí mạng | Kiếm Ý +3% / tầng, 3 tầng, 3 s | Hồi Kiếm 0,3 s / lần chí mạng | Kiếm Thánh 150% Công (đơn vị `dame`: 10 = 100% Công)
-  ktS = { kyN: 0, kyT: 0, chuoi: 0, chayT: 0, danhK: false, danhT: 0, danhDung: false, fHit: false, fCrit: false, ngan: [0, 0, 0, 0], dN: 0, dT: 0, dHit: false, vet: [], vung: [], da: [], thanhT: 0, canT: 0, bHit: false, truyT: 0, lxDa: false, cam: [], gai: [], no2: [] };
+  ktS = { kyN: 0, kyT: 0, chuoi: 0, chayT: 0, danhK: false, danhT: 0, danhDung: false, fHit: false, fCrit: false, ngan: [0, 0, 0, 0], dN: 0, dT: 0, dHit: false, vet: [], vung: [], da: [], thanhT: 0, canT: 0, bHit: false, truyT: 0, lxDa: false, cam: [], gai: [], no2: [], yenT: 0, yenX: 0, yenY: 0, va: [] };
   const ktC = () => window.THONGTHAO && vkLoai() === 'kiem' ? THONGTHAO.chiSo('kiem') : null;
   const ktCritX = () => { const c = ktC(); return c ? KT_SB * c.noiTai / 5 : 0; };
   function ktKyCrit() { if (!ktS || ktS.kyN <= 0 || !window.THONGTHAO) return 0; return KT_KY * THONGTHAO.chiSo('kiem').r1 / 5 * ktS.kyN; }
@@ -5049,6 +5056,26 @@
       const D = KC_DEF[3]; gay({ t: 'tron', x: z.x, y: z.y, r: D.no }, D.dameNo * 0.5, null, 1, KS_CRIT_X); skFx.push({ w: 'cung', i: 3, t: 0, x: z.x, y: z.y, ax: 1 }); ktS.no2.splice(i, 1);
     }
   }
+  // ===== THÔNG THẠO bước 3b - NỎ (17/12/2026). Phần trong thu.js (nguoiGayVung): Xuyên Tâm Tiễn (k.xetDay), giảm Thủ (k.giamThu), ghi con bị đẩy (k.ds). Ở đây: Phá Giáp, Tụ Lực, Xuyên Giáp + 4 hiệu ứng cấp 5 =====
+  const NO_DOT4 = 1.45, NO_TU5 = 0.9, NO_VA_R = 18, NO_DUNG_GIAY = 1;                              // loạt 4 Nỏ Thần | tụ lực cấp 5 | nửa bề rộng quét va đập | đứng yên để Tụ Lực
+  function noC() { return window.THONGTHAO && vkLoai() === 'no' ? THONGTHAO.chiSo('no') : null; }
+  function noLv5(i) { const c = noC(); return !!(c && c.kn[i].dacBiet); }
+  const noXg = () => { const c = noC(); return c ? 0.15 * c.r2 / 5 : 0; };                         // Xuyên Giáp (trần 60% chung trong satThuong)
+  function noMui() {                                                                               // Tụ Lực: đã đứng yên đủ 1 s thì mũi này +40% (cấp / 5), rồi đếm lại
+    const c = noC(); if (!c || !(c.r1 > 0) || ktS.yenT < NO_DUNG_GIAY) return 1;
+    ktS.yenT = 0; chuNoi(pl.x, pl.y - 70, 'Tụ Lực', '#ffe066'); return 1 + 0.4 * c.r1 / 5;
+  }
+  function noCapNhat(dt) {
+    const k = ktS, c = noC();
+    if (c && c.r1 > 0 && pl.act !== 'death' && Math.hypot(pl.x - k.yenX, pl.y - k.yenY) < 0.5) k.yenT += dt; else k.yenT = 0;
+    k.yenX = pl.x; k.yenY = pl.y;
+    for (let i = k.va.length - 1; i >= 0; i--) {                                                   // Tên Đẩy Lùi cấp 5: con bị đẩy đập vào con khác, con bị va chịu 40%
+      const z = k.va[i]; z.t += dt; if (z.t < 0.12) continue; k.va.splice(i, 1);
+      if (!c) continue;
+      const L = KN_DEF[1].day;
+      gay({ t: 'doan', x1: z.x, y1: z.y, x2: z.x + z.dx * L, y2: z.y + z.dy * L, w: NO_VA_R, xg: noXg() }, z.dm, new Set([z.bo]), vkCrit('no'), KS_CRIT_X);
+    }
+  }
   function ktVetCapNhat(dt) {                                                                      // Trảm Sơn cấp 5: vết nứt đất 2 s, mỗi 0,5 s gây 40% sát thương
     const v = ktS.vet;
     for (let i = v.length - 1; i >= 0; i--) { const z = v[i]; z.t += dt; while (z.n < 4 && z.t >= (z.n + 1) * 0.5) { z.n++; z.sang = 0.2; gay({ t: 'tron', x: z.x, y: z.y, r: z.r }, KD_DEF[3].dame * 0.4, null, vkCrit('dao'), KS_CRIT_X); } z.sang = Math.max(0, (z.sang || 0) - dt); if (z.t >= 2) v.splice(i, 1); }
@@ -5068,7 +5095,7 @@
     const k = ktS; if (!k) return;
     k.dT = Math.max(0, k.dT - dt); if (k.dT <= 0) k.dN = 0;                                       // Bước Dao: mỗi nhát trúng +1 tầng, tối đa 3, giữ 2 s
     if (k.dHit) { k.dHit = false; const cd = daoC(); if (cd && cd.r2 > 0) { k.dN = Math.min(3, k.dN + 1); k.dT = 2; } }
-    ktVetCapNhat(dt); riuVungCapNhat(dt); buaCapNhat(dt); thuongCapNhat(dt); cungCapNhat(dt);
+    ktVetCapNhat(dt); riuVungCapNhat(dt); buaCapNhat(dt); thuongCapNhat(dt); cungCapNhat(dt); noCapNhat(dt);
     k.kyT = Math.max(0, k.kyT - dt); if (k.kyT <= 0) k.kyN = 0;
     k.chayT = Math.max(0, k.chayT - dt); k.danhT = Math.max(0, k.danhT - dt);
     if (k.danhDung || k.danhT <= 0) { k.danhK = false; k.danhDung = false; }
@@ -5320,7 +5347,7 @@
   }
   function skDown(id, i, p, b) { if (!kiemOn() || !daMoKn(i) || sk.cd[i] > 0) return; ka.i = i; ka.id = id; ka.bx = b.x; ka.by = b.y; ka.dx = 1; ka.dy = 0; ka.len = 0; ka.keo = false; ka.t0 = performance.now(); }
   function skMove(p) { const vx = p.x - ka.bx, vy = p.y - ka.by, L = Math.hypot(vx, vy); ka.len = L; if (L > KA_DEAD) { ka.keo = true; ka.dx = vx / L; ka.dy = vy / L; } }
-  const tuLuc = t0 => Math.max(0, Math.min(1, (performance.now() - t0) / 1000 / KN_DEF[2].tu));   // lực tụ 0..1 theo thời gian giữ
+  const tuLuc = t0 => Math.max(0, Math.min(1, (performance.now() - t0) / 1000 / (noLv5(2) ? NO_TU5 : KN_DEF[2].tu)));   // lực tụ 0..1 theo thời gian giữ
   function skUp() {
     const i = ka.i; if (i < 0) return; ka.i = -1; ka.id = null;
     const luc = vkLoai() === 'no' && i === 2 ? tuLuc(ka.t0) : 0;
