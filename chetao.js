@@ -38,9 +38,29 @@
     if (doi && window.GAME && GAME.loDoi) GAME.loDoi();
   }
   setInterval(chay, 300);
+  function xongCua(s) {                                       // hàng chờ (s.ds): số cái ĐÃ làm xong của từng món
+    let qua = Date.now() - (s.xong - s.tong); const het = Date.now() >= s.xong;
+    return s.ds.map(d => { const m = d.giay * 1000, k = het ? d.n : Math.max(0, Math.min(d.n, Math.floor(qua / m))); qua -= d.n * m; return k; });
+  }
+  const san = s => s && s.ds ? xongCua(s).reduce((a, k, j) => a + k - (s.ds[j].lay || 0), 0) : 0;   // số cái xong chưa nhận
+  function nhan(ten, i) {                                     // nhận các cái đã xong, phần còn lại làm tiếp
+    const s = O[ten][i]; if (!s || !s.ds) return;
+    const txt = [];
+    xongCua(s).forEach((k, j) => {
+      const d = s.ds[j], m = k - (d.lay || 0); if (m <= 0) return;
+      if (!BALO.them(d.ra, m)) return thongBao('Balo đầy');
+      d.lay = k; txt.push('+' + m + ' ' + d.ra);
+      for (const [t, c] of Object.entries(d.nl)) {            // bỏ nguyên liệu đã dùng khỏi phần được trả lại khi hủy
+        let can = c * m;
+        for (const x of GOP[t] || [t]) { const tru_ = Math.min(can, s.nl[x] || 0); can -= tru_; if (tru_ && !(s.nl[x] -= tru_)) delete s.nl[x]; }
+      }
+    });
+    if (txt.length) thongBao(txt.join(', '));
+    if (s.ds.every(d => (d.lay || 0) >= d.n)) { O[ten][i] = null; chay(); }
+  }
   function lay(ten, i) {                                      // lấy đồ đã xong vào Balo
     const s = O[ten][i]; if (!s || Date.now() < s.xong) return false;
-    const ra = s.ds || [s], o = BALO.tui.o;                    // mẻ lò nung có thể ra nhiều loại: đủ chỗ cho tất cả mới lấy
+    const ra = (s.ds || [s]).map(d => ({ ra: d.ra, n: d.n - (d.lay || 0) })).filter(d => d.n > 0), o = BALO.tui.o;                    // mẻ lò nung có thể ra nhiều loại: đủ chỗ cho tất cả mới lấy
     if (ra.filter(d => !o.some(v => v && v.ten === d.ra)).length > o.slice(0, BALO.tui.mo).filter(v => !v).length) { thongBao('Balo đầy'); return false; }
     for (const d of ra) BALO.them(d.ra, d.n);
     O[ten][i] = null; thongBao(ra.map(d => '+' + d.n + ' ' + d.ra).join(', '));
@@ -51,6 +71,7 @@
   function huy(ten, i) {                                      // hủy mẻ đang làm: trả đủ nguyên liệu, mất thời gian đã chờ
     const s = O[ten][i]; if (!s || Date.now() >= s.xong) return;
     if (chacO !== i || chacT <= 0) { chacO = i; chacT = 3; return; }
+    nhan(ten, i); if (!O[ten][i]) return;                      // cái đã xong thì nhận, chỉ trả nguyên liệu phần chưa làm
     const o = BALO.tui.o, moi = Object.keys(s.nl).filter(t => !o.some(v => v && v.ten === t)).length;
     if (moi > o.slice(0, BALO.tui.mo).filter(v => !v).length) return thongBao('Balo đầy, chưa hủy được');
     for (const [t, n] of Object.entries(s.nl)) BALO.them(t, n);
@@ -68,7 +89,7 @@
   function tuongTac(t) {                                      // trả về 'ap' nếu game cần mở màn ấp trứng
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
-    if (v && v.con <= 0) { const s = O[t.npc][t.i], txt = (s.ds || [s]).map(d => '+' + d.n + ' ' + d.ra).join(', ');
+    if (v && v.con <= 0) { const s = O[t.npc][t.i], txt = (s.ds || [s]).filter(d => d.n > (d.lay || 0)).map(d => '+' + (d.n - (d.lay || 0)) + ' ' + d.ra).join(', ');
       if (lay(t.npc, t.i)) window.GAME.chuNoi(t.x, t.y - t.h - 40, txt, '#9fe07a'); else window.GAME.chuNoi(t.x, t.y - t.h - 40, 'Balo đầy', '#ff8a6a'); }
     else mo(t);
     return '';
@@ -191,5 +212,5 @@
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { nhan, san, xongCua, thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();

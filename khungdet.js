@@ -29,7 +29,7 @@
     if (o[j]) return tb('Khung đang bận');
     if (!chon.length) return tb('Chạm món muốn dệt trước');
     for (const [t, n] of Object.entries(can)) if (CHETAO.dem(t) < n) return tb('Thiếu ' + t);
-    const ds = chon.map(c => ({ ra: CT()[c.i][0], n: c.n, giay: CT()[c.i][2] })), nl = {};
+    const ds = chon.map(c => ({ ra: CT()[c.i][0], n: c.n, giay: CT()[c.i][2], nl: CT()[c.i][1] })), nl = {};
     for (const [t, n] of Object.entries(can)) CHETAO.tru(t, n, nl);
     const tong = ds.reduce((a, d) => a + d.n * d.giay * 1000, 0);
     o[j] = { ra: ds[0].ra, n: ds[0].n, ds, nl, tong, xong: Date.now() + tong };
@@ -41,7 +41,7 @@
     if (!mo_) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
     const v = O()[tram.i];
-    if (v) { if (trong(p, DET, 4)) { if (Date.now() >= v.xong) CHETAO.lay('Thợ may', tram.i); else CHETAO.huy('Thợ may', tram.i); } return true; }
+    if (v) { if (Date.now() < v.xong && trong(p, XOA, 4)) CHETAO.nhan('Thợ may', tram.i); else if (trong(p, DET, 4)) { if (Date.now() >= v.xong) CHETAO.lay('Thợ may', tram.i); else CHETAO.huy('Thợ may', tram.i); } return true; }
     const tong = Math.max(1, Math.ceil(khoBalo().length / PER));
     if (trong(p, PREV, 4)) trang = (trang + tong - 1) % tong;
     else if (trong(p, NEXT, 4)) trang = (trang + 1) % tong;
@@ -78,17 +78,20 @@
       const cn = Math.max(0, v.xong - Date.now()), xong = cn <= 0, tl = xong ? 1 : 1 - cn / v.tong, items = v.ds || [v];
       hop(R(120, 195, 940, 835), 'rgba(52,30,16,0.97)');
       T(xong ? 'Xong rồi!' : 'Đang dệt lần lượt', 531, 250, 40, xong ? '#9fe07a' : '#ffe9a8', 700);
+      const xc = v.ds ? CHETAO.xongCua(v) : [], co = CHETAO.san(v);
+      if (!xong) nutDa(XOA, co ? 'Nhận (' + co + ')' : 'Nhận', co > 0);
       let qua = v.tong - cn;
       items.forEach((d, k) => {
         const r = R(170, 295 + k * 92, 892, 379 + k * 92), t = d.n * (d.giay || 0) * 1000, da = xong || qua >= t, dang = !da && qua >= 0;
         hop(r, dang ? 'rgba(255,170,70,0.2)' : 'rgba(243,234,210,0.09)');
         hinh(d.ra, r.x + 55, r.y + 42, 68); chu(d.ra + ' x' + d.n, r.x + 110, r.y + 43, 28, '#f3ead2', 340, 'left');
-        chu(da ? 'Xong' : dang ? CHETAO.gio(t - qua) : 'Chờ', r.x + r.w - 24, r.y + 43, 28, da ? '#9fe07a' : dang ? '#ffb347' : '#8d7f66', 180, 'right');
+        const nhanRoi = (d.lay || 0) >= d.n;
+        chu(nhanRoi ? 'Đã nhận' : da ? 'Xong' : dang ? (xc[k] ? 'xong ' + xc[k] + '/' + d.n + ' · ' : '') + CHETAO.gio(t - qua) : 'Chờ', r.x + r.w - 24, r.y + 43, 28, nhanRoi ? '#8d7f66' : da ? '#9fe07a' : dang ? '#ffb347' : '#8d7f66', 260, 'right');
         qua -= t;
       });
       if (!xong) T('Tổng còn ' + CHETAO.gio(cn), 531, 700, 30, '#ffb347', 600);
       hop(R(281, 730, 781, 750), '#140a06'); hop(R(284, 733, 284 + Math.max(2, 494 * tl), 747), xong ? '#9fe07a' : '#d99a3d');
-      if (!xong) T('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 531, 790, 23, '#c3b190', 760);
+      if (!xong) T('Hủy: nhận cái đã xong, trả nguyên liệu phần còn lại', 531, 790, 23, '#c3b190', 760);
       // tấm vải dày dần từ dưới lên + con thoi chạy qua lại
       const cao = 270 * tl, y0 = 578 - cao, box = (x1, y1, x2, y2, mau) => { const a = P(R(x1, y1, x2, y2)); ctx.fillStyle = mau; ctx.fillRect(a.x, a.y, a.w, a.h); };
       box(1118, y0, 1478, 578, '#cdb185');
