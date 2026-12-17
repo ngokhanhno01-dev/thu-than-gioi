@@ -89,15 +89,44 @@
   }
   const kichCo = n => n.kieu === 'tk' ? 104 : NO;
   const tenHien = n => n.ten2 || n.ten;
-  function moTa(l, n) {                                                // [dòng mô tả...], dòng hiện tại
-    const d = DL[l], c = cap(l, n.id);
-    if (n.kieu === 'kn') return { mo: 'Cấp 1 và 3: +10% sát thương. Cấp 2 và 4: giảm 8% hồi chiêu. Cấp 5: ' + (KN5[l] ? KN5[l][+n.id[1] - 1] : 'hiệu ứng riêng của kỹ năng (đang soạn).'), nay: c ? 'Hiện: +' + chiSo(l).kn[+n.id[1] - 1].dame + '% sát thương, -' + chiSo(l).kn[+n.id[1] - 1].hoi + '% hồi chiêu' : '' };
-    if (n.kieu === 'cs') { const m = { cong: ['Tăng Công vũ khí +3% mỗi cấp (tối đa +15%).', 3, '% Công'], cm: ['Tăng tỉ lệ chí mạng +1,5% mỗi cấp (tối đa +7,5%).', 1.5, '% chí mạng'], hc: ['Giảm hồi chiêu mọi kỹ năng -3% mỗi cấp (tối đa -15%).', -3, '% hồi chiêu'] }[n.id]; return { mo: m[0], nay: c ? 'Hiện: ' + (m[1] > 0 ? '+' : '') + String(m[1] * c).replace('.', ',') + m[2] : '' }; }
-    const x = d[n.kieu === 'nt' ? 'nt' : n.id];
-    return { mo: (n.kieu === 'tk' ? 'Tuyệt kỹ (1 cấp, 6 điểm). Cần Nội tại cấp 5 và đã dùng ' + TK_CAN + ' điểm trong cây. ' : n.kieu === 'nt' ? 'Nội tại, đủ cấp 5: ' : 'Hướng riêng, đủ cấp 5: ') + x[1] + (DA_CODE[l] && n.kieu !== 'tk' ? ' Cấp thấp hơn tăng đều theo cấp.' : ''), nay: '' };
+  const F = v => String(Math.round(v * 100) / 100).replace('.', ',');
+  // Hiệu quả THẬT đang cộng ở cấp c (k = c / 5; số lấy đúng công thức trong game.js / thu.js). Cộng thêm vào hiệu ứng gốc của vũ khí.
+  const HQ = {
+    kiem: { nt: k => 'Sát thương chí mạng +' + F(0.2 * k) + 'x', r1: k => 'Sau mỗi lần chí mạng, +' + F(3 * k) + '% chí mạng (tối đa 3 tầng, 3 giây)', r2: k => 'Mỗi lần chí mạng giảm hồi chiêu mọi kỹ năng ' + F(0.3 * k) + ' giây' },
+    dao: { nt: k => 'Nhát thứ 3 gây thêm +' + F(40 * k) + '% sát thương', r1: k => F(25 * k) + '% nhát thứ 3 tự kích hoạt thêm 1 lần', r2: k => 'Mỗi nhát trúng +' + F(2 * k) + '% tốc chạy (tối đa 3 tầng, 2 giây)' },
+    riu: { nt: k => 'Chảy máu: xác suất +' + F(15 * k) + '%, sát thương +' + F(40 * k) + '%', r1: k => 'Chảy máu tối đa ' + (4 + Math.round(2 * k)) + ' tầng, lâu thêm ' + F(1.5 * k) + ' giây', r2: k => 'Hạ địch đang chảy máu: hồi ' + F(10 * k) + '% máu tối đa' },
+    bua: { nt: k => 'Xác suất choáng +' + F(10 * k) + '%, choáng lâu thêm ' + F(0.75 * k) + ' giây', r1: k => 'Địch đang choáng chịu thêm +' + F(20 * k) + '% sát thương', r2: k => 'Đòn búa trúng: giảm ' + F(10 * k) + '% sát thương nhận trong 3 giây' },
+    thuong: { nt: k => 'Địch dưới ' + F(40 + 5 * k) + '% máu chịu thêm +' + F(30 * k) + '% sát thương', r1: k => 'Địch dưới ' + F(40 + 5 * (cap('thuong', 'nt') / 5)) + '% máu bị bỏ qua ' + F(15 * k) + '% Thủ', r2: k => 'Hạ gục địch: giảm ' + F(k) + ' giây hồi chiêu mọi kỹ năng, chạy +' + F(15 * k) + '% trong 2 giây' },
+    cung: { nt: k => 'Đòn thường làm chậm thêm ' + F(15 * k) + '%, bản thân chạy nhanh thêm ' + F(10 * k) + '%', r1: k => '+' + F(7.5 * k) + '% chí mạng với địch đang bị làm chậm', r2: k => F(30 * k) + '% mũi tên thường xuyên qua mục tiêu thứ hai' },
+    no: { nt: k => 'Phá Giáp: sát thương thêm +' + F(20 * k) + '%, kéo dài thêm ' + F(1.5 * k) + ' giây', r1: k => 'Đứng yên 1 giây: mũi kế +' + F(40 * k) + '% sát thương', r2: k => '+' + F(15 * k) + '% xuyên giáp' },
+    boomerang: { nt: k => 'Lượt về +' + F(20 * k) + '%, dội +' + F(15 * k) + '%, tầm dội +' + F(100 * k) + ' px', r1: k => 'Dội sang trung bình ' + F(1 + 2 * k) + ' con (tối đa 3)', r2: k => 'Quanh boomerang đang bay làm chậm ' + F(25 * k) + '%' }
+  };
+  const CS = { cong: c => '+' + F(3 * c) + '% Công vũ khí', cm: c => '+' + F(1.5 * c) + '% tỉ lệ chí mạng', hc: c => '-' + F(3 * c) + '% hồi chiêu mọi kỹ năng' };
+  const KN_BUOC = ['+10% sát thương', '-8% hồi chiêu', '+10% sát thương', '-8% hồi chiêu'];
+  const hqTong = (l, n, c) => {                                        // tổng hiệu quả khi nút ở cấp c ('' nếu c = 0)
+    if (c <= 0) return '';
+    if (n.kieu === 'kn') { const d = 10 * ((c >= 1) + (c >= 3)), h = 8 * ((c >= 2) + (c >= 4)); return '+' + d + '% sát thương' + (h ? ', -' + h + '% hồi chiêu' : '') + (c >= 5 && KN5[l] ? '. Cấp 5: ' + KN5[l][+n.id[1] - 1] : ''); }
+    if (n.kieu === 'cs') return CS[n.id](c);
+    if (n.kieu === 'tk') return DL[l].tk[1];
+    return HQ[l][n.id](c / 5);
+  };
+  const hqThem = (l, n, c) => n.kieu === 'kn' ? (c >= 5 ? (KN5[l] ? KN5[l][+n.id[1] - 1] : 'hiệu ứng riêng (đang soạn)') : KN_BUOC[c - 1]) : hqTong(l, n, c);   // phần vừa được cộng khi lên cấp c
+  function moTa(l, n) {                                                // mo = giải thích, nay = đang cộng gì, ke = nâng tiếp được gì
+    const c = cap(l, n.id), mx = toiDa(n.id), T = TEN[l];
+    const mo = {
+      kn: 'Cấp 1, 3: +10% sát thương. Cấp 2, 4: -8% hồi chiêu. Cấp 5: hiệu ứng riêng của kỹ năng.',
+      nt: 'Hiệu ứng riêng của ' + T + ', luôn bật khi đang cầm ' + T + '. Mỗi cấp mạnh thêm 1/5.',
+      cs: 'Áp cho mọi đòn của ' + T + '.',
+      r: 'Nhánh bổ trợ của ' + T + ', luôn bật khi đang cầm ' + T + '. Mỗi cấp mạnh thêm 1/5.',
+      tk: 'Học 1 lần, tốn ' + GIA_TK + ' điểm. Cần Nội tại cấp 5 (đang ' + cap(l, 'nt') + '/5) và đã dùng ' + TK_CAN + ' điểm trong cây (đang ' + dungCay(l) + '/' + TK_CAN + ').'
+    }[n.kieu];
+    const vitri = { kn: 'Kỹ năng ' + n.id[1] + ' · hàng trên', nt: 'Nội tại · hàng giữa, ô đầu tiên', cs: 'Chỉ số chung · hàng giữa', r: 'Hướng riêng · hàng dưới', tk: 'Tuyệt kỹ · ô lớn, hàng dưới' }[n.kieu];
+    const nay = c ? (n.kieu === 'tk' ? 'Đã học, đang bật: ' + DL[l].tk[1] : 'Hiện (cấp ' + c + '): ' + hqTong(l, n, c)) : n.kieu === 'tk' ? '' : 'Hiện: chưa có gì.';
+    const ke = c >= mx ? '' : n.kieu === 'tk' ? 'Học xong sẽ có: ' + DL[l].tk[1] : 'Cấp ' + (c + 1) + ' (' + giaTiep(l, n.id) + ' điểm): ' + (n.kieu === 'kn' ? hqThem(l, n, c + 1) : hqTong(l, n, c + 1));
+    return { mo, nay, ke, vitri };
   }
 
-  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0;
+  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0, ghiMau = '#ff8a6a';
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const TAB = LOAI.map((_, i) => ({ x: 100 + i * 91 + 10, y: 128, w: 72, h: 72 }));   // 8 tab nằm gọn trong ngăn trái
   const NUT_THU1 = { x: 100, y: 668, w: 128, h: 88 }, NUT_THU2 = { x: 232, y: 668, w: 128, h: 88 }, NUT_THU3 = { x: 364, y: 668, w: 128, h: 88 };   // TẠM: nút thử, xóa khi duyệt
@@ -108,7 +137,7 @@
 
   function mo() { dangMo = true; chacT = 0; ghiChu = ''; const v = window.GAME.vkLoai && window.GAME.vkLoai(); if (v && TEN[v]) loai = v; chonId = 'nt'; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; }
-  function bao(t) { ghiChu = t; ghiT = performance.now() + 2200; }
+  function bao(t, mau) { ghiChu = t; ghiMau = mau || '#ff8a6a'; ghiT = performance.now() + (mau ? 4200 : 2200); }
   function down(p) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
@@ -123,7 +152,7 @@
       else { const ds = T.tui(); T.mac(ds[ds.length - 1].uid); bao('Đã cầm ' + TEN[loai]); }
       return true;
     }
-    if (trong(p, NUT_NANG)) { const ly = chan(loai, chonId); if (ly) bao(ly); else nang(loai, chonId); return true; }
+    if (trong(p, NUT_NANG)) { const ly = chan(loai, chonId); if (ly) bao(ly); else { nang(loai, chonId); const nn = dsNut(loai).find(x => x.id === chonId), cc = cap(loai, chonId); bao(nn.kieu === 'tk' ? 'Đã học Tuyệt kỹ ' + tenHien(nn) + ': ' + hqThem(loai, nn, cc) : 'Đã nâng ' + tenHien(nn).replace(/^Nội tại: /, '') + ' lên cấp ' + cc + ': ' + hqThem(loai, nn, cc), '#9fe07a'); } return true; }
     if (trong(p, NUT_TAY)) {
       if (!dung(loai)) { bao('Chưa dùng điểm nào'); return true; }
       if (performance.now() > chacT) { chacT = performance.now() + 3000; return true; }       // bấm 2 lần mới tẩy
@@ -194,17 +223,18 @@
     chu(tc < BAT_DAU ? 'Cần cấp ' + BAT_DAU + ' để có điểm' : 'Điểm còn: ' + diemCon(loai) + ' / ' + tong(loai) + '  (dùng ' + dung(loai) + ')', 660, 735, 28, diemCon(loai) > 0 ? '#9fe07a' : '#c3b190', 320);
     // ngăn phải: chi tiết nút đang chọn
     const c = cap(loai, chonN.id), mx = toiDa(chonN.id), t = moTa(loai, chonN), ly = chan(loai, chonN.id);
-    hinh(nap(chonN.ico), 1043, 240, 120, 120);
-    chu(tenHien(chonN).replace(/^Nội tại: /, ''), 1103, 395, 34, '#ffffff', 360);
-    chu(chonN.kieu === 'tk' ? (c ? 'Đã học' : 'Chưa học') : 'Cấp ' + c + ' / ' + mx, 1103, 435, 32, '#ffe9a8', 360);
-    let y = 478; y = doan(t.mo, 922, y, 23, '#f3ead2', 360, 29);
-    if (t.nay) { y += 4; y = doan(t.nay, 922, y, 24, '#9fe07a', 360, 29); }
-    if (c < mx) chu('Cấp kế: ' + giaTiep(loai, chonN.id) + ' điểm', 1103, 636, 28, '#ffc24a', 360);
+    hinh(nap(chonN.ico), 1053, 236, 100, 100);
+    chu(tenHien(chonN).replace(/^Nội tại: /, ''), 1103, 350, 32, '#ffffff', 360);
+    chu(chonN.kieu === 'tk' ? (c ? 'Đã học' : 'Chưa học') : 'Cấp ' + c + ' / ' + mx, 1103, 384, 28, '#ffe9a8', 360);
+    chu(t.vitri, 1103, 412, 20, '#c3b190', 372);
+    let y = 438; y = doan(t.mo, 922, y, 20, '#f3ead2', 372, 25);
+    if (t.nay) { y += 6; y = doan(t.nay, 922, y, 21, c ? '#9fe07a' : '#8d7d65', 372, 26); }
+    if (t.ke) { y += 4; y = doan(t.ke, 922, y, 21, '#ffc24a', 372, 26); }
     nut(NUT_NANG, c >= mx ? 'Tối đa' : 'Nâng', ly ? '#8d7d65' : '#ffe9a8');
     const cho = performance.now() < chacT, gt = giaTay(loai);
     nut(NUT_TAY, cho ? 'Chắc chứ?' : gt ? 'Tẩy ' + gt + ' Amber' : 'Tẩy miễn phí', cho ? '#ff8a6a' : dung(loai) ? '#f3ead2' : '#8d7d65');
-    if (performance.now() < ghiT) chu(ghiChu, 1103, 770, 26, '#ff8a6a', 390);
-    else if (ly && c < mx) chu(ly, 1103, 770, 24, '#ff8a6a', 390);
+    if (performance.now() < ghiT) doan(ghiChu, 922, 168, 20, ghiMau, 372, 23);                    // thông báo nằm ở khoảng trống phía trên ngăn phải
+    else if (ly && c < mx) doan(ly, 922, 168, 20, '#ff8a6a', 372, 23);
     ctx.restore();
   }
 
