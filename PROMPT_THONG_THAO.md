@@ -107,3 +107,14 @@ Icon 4 (Death Circle, ultimate): a boomerang circling a full ring with sharp bla
 
 ## Gửi lại
 Gửi ảnh gốc (chưa cắt) cho Claude kèm tên tờ (vd "kiếm", "khung F1"). Claude sẽ cắt bằng `tools/cat_luoi.py` hoặc PIL, tách nền hồng, đặt đúng tên vào `assets/ui/`.
+
+## KHUNG RIÊNG màn Thông thạo (17/12/2026, người dùng yêu cầu)
+Lý do: khung Thú cưng / Trang bị có cột đá dày giữa màn nên tab vũ khí và cây điểm bị cắt ngang. Lưu ảnh gốc là `tt-khung-src.png`, gửi lại mình cắt về `assets/ui/tt-khung.png` (1375 x 837). Code tự dùng khung này nếu có, chưa có thì dùng khung cũ.
+
+```
+Game UI window frame for a 2D fantasy RPG skill-tree screen, hand-painted pixel-art style, thick crisp dark-brown outlines (#2B1A10), prehistoric tribal look: carved grey-brown stone border tied with golden rope, bone pieces on the corners, small orange gems. Same style as an existing stone window frame with a title plaque at the top center (two curved bone horns and an orange gem on each side of the plaque, plaque EMPTY, no text) and a round stone CLOSE button with an orange X at the top right corner.
+
+Layout: landscape 1375x837. The inside is ONE big perfectly EMPTY flat dark-brown area (#3A2418) from x 90 to x 1310 and y 110 to y 770, nothing inside. NO thick center pillar, NO big divider in the middle. Only a thin carved stone groove, about 16 px wide, running vertically at x 865 from y 110 to y 770, splitting the inside into a wide left panel and a narrower right panel.
+
+Background: flat solid pure magenta (#FF00FF) outside the frame. No text, no letters, no numbers, no icons, no watermark.
+```

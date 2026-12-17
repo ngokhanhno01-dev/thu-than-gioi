@@ -6,7 +6,7 @@
 (function () {
   const FW = 1375, FH = 837, anh = {};
   const nap = f => { if (anh[f]) return anh[f]; const im = new Image(); im.src = 'assets/ui/' + f + '.png'; anh[f] = im; return im; };
-  ['trang-bi-khung', 'trang-bi-o-thuong', 'trang-bi-o-chon', 'balo-nut', 'nut-o-khoa', 'tt-o-max', 'tt-tk-khoa', 'tt-tk-mo', 'tt-tk-max', 'tt-vien-rong', 'tt-vien-day', 'tt-cong', 'tt-chimang', 'tt-hoichieu', 'tt-diem'].forEach(nap);
+  ['tt-khung', 'trang-bi-khung', 'trang-bi-o-thuong', 'trang-bi-o-chon', 'balo-nut', 'nut-o-khoa', 'tt-o-max', 'tt-tk-khoa', 'tt-tk-mo', 'tt-tk-max', 'tt-vien-rong', 'tt-vien-day', 'tt-cong', 'tt-chimang', 'tt-hoichieu', 'tt-diem'].forEach(nap);
   const sanSang = im => im && im.complete && im.naturalWidth;
 
   const LOAI = [['kiem', 'Kiếm'], ['dao', 'Dao'], ['riu', 'Rìu'], ['bua', 'Búa'], ['thuong', 'Thương'], ['cung', 'Cung'], ['no', 'Nỏ'], ['boomerang', 'Boomerang']];
@@ -30,7 +30,7 @@
   };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
-  const ROW = { A: 250, B: 380, C: 510 }, CX = [191, 373, 555, 737], NO = 80;
+  const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
 
   const dsLoai = {};                                                   // { kiem: { nut: { id: cấp }, tay: số lần đã tẩy } }
   const st = l => dsLoai[l] || (dsLoai[l] = { nut: {}, tay: 0 });
@@ -74,7 +74,7 @@
       { id: 'r2', ten: d.r2[0], ico: 'tt-' + l + '-r2', x: CX[1], y: ROW.C, kieu: 'r' },
       { id: 'tk', ten: d.tk[0], ico: 'tt-' + l + '-tk', x: 646, y: ROW.C, kieu: 'tk' }];
   }
-  const kichCo = n => n.kieu === 'tk' ? 112 : NO;
+  const kichCo = n => n.kieu === 'tk' ? 104 : NO;
   const tenHien = n => n.ten2 || n.ten;
   function moTa(l, n) {                                                // [dòng mô tả...], dòng hiện tại
     const d = DL[l], c = cap(l, n.id);
@@ -86,7 +86,7 @@
 
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0;
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
-  const TAB = LOAI.map((_, i) => ({ x: 100 + i * 150 + 30, y: 118, w: 84, h: 84 }));
+  const TAB = LOAI.map((_, i) => ({ x: 100 + i * 91 + 10, y: 128, w: 72, h: 72 }));   // 8 tab nằm gọn trong ngăn trái
   const NUT_THU1 = { x: 100, y: 668, w: 190, h: 88 }, NUT_THU2 = { x: 300, y: 668, w: 190, h: 88 };   // TẠM: nút thử, xóa khi duyệt
   const NUT_NANG = { x: 908, y: 668, w: 190, h: 88 }, NUT_TAY = { x: 1108, y: 668, w: 190, h: 88 };
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
@@ -118,7 +118,7 @@
     const pl = window.GAME.pl;
     if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
     hp0 = pl.hp + (pl.doiMat || 0);
-    const im = anh['trang-bi-khung'], fw = sanSang(im) ? im.width : FW, fh = sanSang(im) ? im.height : FH;
+    const im = sanSang(anh['tt-khung']) ? anh['tt-khung'] : anh['trang-bi-khung'], fw = sanSang(im) ? im.width : FW, fh = sanSang(im) ? im.height : FH;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
@@ -144,11 +144,10 @@
     // hàng tab 8 loại vũ khí
     LOAI.forEach(([k, ten], i) => {
       const r = TAB[i], sel = k === loai, tc = capThongThao(k), con = diemCon(k);
-      hinh(anh['trang-bi-o-thuong'], r.x, r.y, r.w, r.h);
+      hinh(anh[sel ? 'trang-bi-o-chon' : 'trang-bi-o-thuong'], r.x, r.y, r.w, r.h);
       hinh(nap('nut-atk-' + k), r.x + 8, r.y + 8, r.w - 16, r.h - 16, tc >= BAT_DAU ? 1 : 0.55);
-      if (sel) hinh(anh['trang-bi-o-chon'], r.x - 6, r.y - 6, r.w + 12, r.h + 12);
-      chu(ten + ' ' + tc, r.x + r.w / 2, r.y + r.h + 22, 22, sel ? '#ffe9a8' : '#c3b190', 140);
-      if (con > 0) { hinh(anh['tt-diem'], r.x + r.w - 26, r.y - 8, 34, 34); chu(String(con), r.x + r.w - 9, r.y + 9, 20, '#ffffff', 40); }
+      chu(k === 'boomerang' ? 'Boom ' + tc : ten + ' ' + tc, r.x + r.w / 2, r.y + r.h + 16, 20, sel ? '#ffe9a8' : '#c3b190', 88);
+      if (con > 0) { hinh(anh['tt-diem'], r.x + r.w - 22, r.y - 10, 30, 30); chu(String(con), r.x + r.w - 7, r.y + 5, 18, '#ffffff', 36); }
     });
     // cây điểm
     const ds = dsNut(loai), chonN = ds.find(n => n.id === chonId) || ds[4];
@@ -160,10 +159,10 @@
         hinh(nap(n.ico), x + s * 0.2, y + s * 0.2, s * 0.6, s * 0.6, khoa ? 0.35 : dim);
         if (khoa) hinh(anh['nut-o-khoa'], x + s * 0.19, y + s * 0.19, s * 0.62, s * 0.62);
       } else {
-        hinh(anh[max ? 'tt-o-max' : 'trang-bi-o-thuong'], x, y, s, s);
+        hinh(anh[max ? 'tt-o-max' : n.id === chonId ? 'trang-bi-o-chon' : 'trang-bi-o-thuong'], x, y, s, s);
         hinh(nap(n.ico), x + 12, y + 12, s - 24, s - 24, dim);
       }
-      if (n.id === chonId) hinh(anh['trang-bi-o-chon'], x - 8, y - 8, s + 16, s + 16);
+      if (n.id === chonId && (max || n.kieu === 'tk')) { ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 4 * K; ctx.strokeRect(X + (x - 3) * K, Y + (y - 3) * K, (s + 6) * K, (s + 6) * K); }   // đang chọn (ô max / Tuyệt kỹ giữ khung riêng)
       const py = y + s + 4, mx = toiDa(n.id);
       for (let i = 0; i < mx; i++) hinh(anh[i < c ? 'tt-vien-day' : 'tt-vien-rong'], n.x - mx * 9.5 + i * 19, py, 18, 18);
       chu(tenHien(n), n.x, py + 32, 21, c ? '#ffe9a8' : '#c3b190', 170);
