@@ -57,6 +57,7 @@ Người dùng chốt 16/12/2026: Mũ / Giáp / Quần / Choàng GIỮ icon cắ
 Không `cat` / `view` nguyên `game.js`, `thu.js`. Dùng `grep -n '<từ khoá>' file | head`, rồi `sed -n 'A,Bp' file` hoặc `view` với `view_range` (tối đa ~150 dòng mỗi lần).
 
 ## 6. Việc đang làm
+**The Void (khu PvP, 17/12/2026): mới ở bước ý tưởng, xem `THIET-KE-THE-VOID.md`.**
 **Khai thác ở NPC Thợ khai thác (17/12/2026): ĐÃ CODE, chờ duyệt trong game** (`khaithac.js`, móc trong `nhat.js`). 3 nghề Nhặt / Chặt / Đào, cấp 1-31, 1 điểm mỗi cấp; 6 nhánh x 5 cấp + Tuyệt kỹ. Số là số tạm; chưa lưu game; ô nhánh dùng tạm chữ / ảnh công cụ. Đã chạy: node --check, hái tay không 1 chỗ, mở màn + nâng điểm trong trình duyệt. Chưa thử: chặt / đào bằng công cụ, mở bằng nút ở NPC.
 
 **Thuốc Dược sư (17/12/2026): ĐÃ CODE, chờ duyệt trong game** (`THIET-KE-THUOC.md`, `thuoc.js`). Đã bỏ HẾT nút thử trong game (17/12, người dùng yêu cầu). Sửa kèm: icon buff đếm giờ bị tối cả ô (`veHangBuff`).
