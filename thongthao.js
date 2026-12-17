@@ -34,7 +34,8 @@
   KN5.riu = ['Vết chảy máu kéo dài thêm 1 giây, địch trúng luôn dính thêm 1 tầng mới.', 'Xếp tầng chảy máu nhanh gấp đôi.', 'Rìu bay về tay, trúng lần về gây 60% sát thương và chảy máu.', 'Để lại vùng 6 giây, mỗi giây hồi 2% máu tối đa nếu có địch đang chảy máu trong vùng.'];
   KN5.bua = ['Choáng thêm 0,5 giây, sóng lan xa thêm 30%.', 'Thêm một đợt chấn nữa ở cuối, đẩy lùi mạnh.', 'Đập trúng thì giảm 20% sát thương nhận trong 3 giây.', 'Sau đòn rơi thêm đá nhỏ, mỗi viên 20% sát thương trong vùng.'];
   KN5.thuong = ['Nhát thứ 3 đâm xuyên, bỏ qua 20% Thủ.', 'Thương cắm lại 2 giây, địch đi qua bị làm chậm 30%.', 'Gai đất đâm thêm một đợt nữa, 60% sát thương.', 'Hạ gục bằng kỹ năng này trả lại hồi chiêu (tối đa 50%, tổng giảm không quá 35%).'];
-  const DA_CODE = { kiem: true, dao: true, riu: true, bua: true, thuong: true };
+  KN5.cung = ['Thêm 2 mũi tên, mỗi mũi 50% sát thương.', 'Sau cú lộn bắn thêm một mũi chí mạng chắc chắn.', 'Vùng mưa tên rộng thêm 30%, địch trong vùng bị làm chậm 20%.', 'Mũi tên nổ thêm lần hai, 50% sát thương diện rộng.'];
+  const DA_CODE = { kiem: true, dao: true, riu: true, bua: true, thuong: true, cung: true };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
