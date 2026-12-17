@@ -36,7 +36,8 @@
   KN5.thuong = ['Nhát thứ 3 đâm xuyên, bỏ qua 20% Thủ.', 'Thương cắm lại 2 giây, địch đi qua bị làm chậm 30%.', 'Gai đất đâm thêm một đợt nữa, 60% sát thương.', 'Hạ gục bằng kỹ năng này trả lại hồi chiêu (tối đa 50%, tổng giảm không quá 35%).'];
   KN5.cung = ['Thêm 2 mũi tên, mỗi mũi 50% sát thương.', 'Sau cú lộn bắn thêm một mũi chí mạng chắc chắn.', 'Vùng mưa tên rộng thêm 30%, địch trong vùng bị làm chậm 20%.', 'Mũi tên nổ thêm lần hai, 50% sát thương diện rộng.'];
   KN5.no = ['Vùng nổ rộng thêm 30%, giảm 20% Thủ địch 3 giây.', 'Địch bị đẩy đập vào con khác, con bị va chịu thêm 40% sát thương.', 'Thời gian tụ lực giảm từ 1,2 còn 0,9 giây.', 'Thêm một loạt cuối, 70% sát thương.'];
-  const DA_CODE = { kiem: true, dao: true, riu: true, bua: true, thuong: true, cung: true, no: true };
+  KN5.boomerang = ['Hai boomerang về tới tay giao nhau lần nữa thì nổ, 60% sát thương.', 'Lốc kéo dài thêm 1 giây, hút mạnh hơn 25%.', 'Dội thêm 2 lần, mỗi lần 80% lần trước.', 'Thêm vòng thứ 3, đẩy địch ra ngoài.'];
+  const DA_CODE = { kiem: true, dao: true, riu: true, bua: true, thuong: true, cung: true, no: true, boomerang: true };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
   const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 240, B: 372, C: 506 }, CX = [191, 373, 555, 737], NO = 80;
