@@ -87,6 +87,7 @@
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0;
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const TAB = LOAI.map((_, i) => ({ x: 100 + i * 150 + 30, y: 118, w: 84, h: 84 }));
+  const NUT_THU1 = { x: 100, y: 668, w: 190, h: 88 }, NUT_THU2 = { x: 300, y: 668, w: 190, h: 88 };   // TẠM: nút thử, xóa khi duyệt
   const NUT_NANG = { x: 908, y: 668, w: 190, h: 88 }, NUT_TAY = { x: 1108, y: 668, w: 190, h: 88 };
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
@@ -100,6 +101,8 @@
     if (trong(p, DONG, 4)) { dong(); return true; }
     TAB.forEach((r, i) => { if (trong(p, r, 8)) { loai = LOAI[i][0]; chonId = 'nt'; chacT = 0; } });
     for (const n of dsNut(loai)) if (trong(p, toaDo(n), 6)) { chonId = n.id; chacT = 0; return true; }
+    if (trong(p, NUT_THU1)) { window.GAME.ttThu(loai, 10); return true; }
+    if (trong(p, NUT_THU2)) { TIEN.them('amber', 20); return true; }
     if (trong(p, NUT_NANG)) { const ly = chan(loai, chonId); if (ly) bao(ly); else nang(loai, chonId); return true; }
     if (trong(p, NUT_TAY)) {
       if (!dung(loai)) { bao('Chưa dùng điểm nào'); return true; }
@@ -167,8 +170,9 @@
     });
     // tổng điểm (ngăn trái dưới)
     const tc = capThongThao(loai);
-    chu(TEN[loai] + ' · thông thạo cấp ' + tc, 464, 690, 28, '#f3ead2', 700);
-    chu(tc < BAT_DAU ? 'Cần thông thạo cấp ' + BAT_DAU + ' để có điểm' : 'Điểm còn: ' + diemCon(loai) + ' / ' + tong(loai) + '   (đã dùng ' + dung(loai) + ')', 464, 735, 30, diemCon(loai) > 0 ? '#9fe07a' : '#c3b190', 700);
+    nut(NUT_THU1, 'Thử: +10 cấp', '#ff9ad9'); nut(NUT_THU2, 'Thử: +20 Amber', '#ff9ad9');
+    chu(TEN[loai] + ' · cấp ' + tc + '  ·  Amber ' + TIEN.vi.amber, 660, 690, 24, '#f3ead2', 320);
+    chu(tc < BAT_DAU ? 'Cần cấp ' + BAT_DAU + ' để có điểm' : 'Điểm còn: ' + diemCon(loai) + ' / ' + tong(loai) + '  (dùng ' + dung(loai) + ')', 660, 735, 28, diemCon(loai) > 0 ? '#9fe07a' : '#c3b190', 320);
     // ngăn phải: chi tiết nút đang chọn
     const c = cap(loai, chonN.id), mx = toiDa(chonN.id), t = moTa(loai, chonN), ly = chan(loai, chonN.id);
     hinh(nap(chonN.ico), 1043, 240, 120, 120);
