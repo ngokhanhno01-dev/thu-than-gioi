@@ -21,11 +21,22 @@
   const cuonMax = () => Math.max(0, Math.ceil(PET.ds.length / COT) * BUOC - DS.h);
   const datCuon = c => { cuon = Math.max(0, Math.min(cuonMax(), c)); };
 
-  function mo() { dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
+  // NÂNG CẤP (17/12/2026, người dùng chốt): chỉ mở ở NPC Người nuôi thú cưng. Giá = cấp hiện tại / 5 làm tròn lên (Amber), không vượt cấp nhân vật.
+  let nang = false;
+  const NUT_NANG = { x: 908, y: 668, w: 390, h: 88 };
+  const giaNang = t => Math.ceil(t.lv / 5);
+  const chanNang = t => t.lv >= window.GAME.pl.lv ? 'Đã bằng cấp nhân vật' : TIEN.vi.amber < giaNang(t) ? 'Không đủ Amber' : '';
+  function nangCap(t) { if (chanNang(t) || !TIEN.tru('amber', giaNang(t))) return; t.lv++; }
+
+  function mo(kieuNang) { nang = !!kieuNang; dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) dong();
+    else if (nang) {
+      if (chon && trong(p, NUT_NANG)) nangCap(chon);
+      else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
+    }
     else if (trong(p, NUT_CHON)) { nhieu = !nhieu; dsChon.clear(); xemTT = false; chacT = 0; }
     else if (trong(p, NUT_HET)) {
       const het = nhieu && dsChon.size === PET.ds.length; nhieu = true; xemTT = false; chacT = 0; dsChon.clear(); if (!het) PET.ds.forEach(t => dsChon.add(t));
@@ -79,7 +90,7 @@
       else if (t.anh && t.anh.complete && t.anh.naturalWidth) { const s = Math.min(rong, cao); hinh(t.anh, cx - s / 2, day - s, s, s); }
     };
     const nut = (r, t, mau) => { hinh(anh.nut, r.x, r.y, r.w, r.h); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 32, mau, r.w * 0.72); };
-    chu('Thú Cưng', 687, 75, 44, '#ffe9a8', 300);
+    chu(nang ? 'Nâng Cấp Thú Cưng' : 'Thú Cưng', 687, 75, 44, '#ffe9a8', 360);
 
     const thongTin = () => {                                   // ngăn trái: vai trò + kỹ năng cưng của loài (dữ liệu trong thu.js)
       const L = THU.LOAI[chon.id], kn = THU.knThu(chon.id, chon.ta);
@@ -109,6 +120,7 @@
       if (y > DS.y + DS.h || y + O < DS.y) return;
       hinh((nhieu ? dsChon.has(t) : t === chon) ? anh.chon : anh.o, x, y, O, O);
       thu(t, x + O / 2, y + O - 20, O - 30, O - 36);
+      if (nang) chu('C.' + t.lv, x + O - 14, y + O - 22, 26, '#f3ead2', 70, 'right');
       chu(t.pham, x + 14, y + O - 22, 28, PET.mauPham(t.pham), 70, 'left');
       if (t === PET.mang) hinh(anh.chan, x + O - 52, y + 6, 46, 46);
       if (t.khoa) hinh(anh.khoa, x + 8, y + 8, 42, 42);
@@ -117,15 +129,29 @@
     if (!PET.ds.length) { chu('Chưa có thú cưng', 465, 340, 36, '#c3b190', 600); chu('Ấp trứng ở Người nuôi thú cưng', 465, 396, 28, '#c3b190', 600); }
     }
     const ds = dangChon(), cho = performance.now() < chacT;
+    if (nang) {
+      chu('Amber đang có: ' + TIEN.vi.amber, 464, 712, 34, '#ffc24a', 700);
+    } else {
     nut(NUT_CHON, nhieu ? 'Xong' : 'Chọn', nhieu ? '#9fe07a' : '#f3ead2');
     nut(NUT_HET, 'Tất cả', '#f3ead2');
     nut(NUT_THA, cho ? 'Chắc chứ?' : nhieu ? 'Thả (' + thaDuoc().length + ')' : 'Thả', cho ? '#ff8a6a' : thaDuoc().length ? '#f3ead2' : '#8d7d65');
     nut(NUT_KHOA, ds.length && ds.every(t => t.khoa) ? 'Mở khóa' : 'Khóa', ds.length ? '#f3ead2' : '#8d7d65');
     if (chon) nut(NUT_TT, xemTT ? 'Danh sách' : 'Thông tin', '#f3ead2');
+    }
 
     if (anh.be) { const w = 360, h = w * anh.be.height / anh.be.width; hinh(anh.be, 923, 330, w, h); }
     if (!chon) chu('Chưa chọn thú', 1103, 560, 30, '#c3b190', 350);
-    else {
+    else if (nang) {
+      const chan = chanNang(chon), tran = chon.lv >= pl.lv, cong = THU.chiSoCung(chon).cong, sau = THU.chiSoCung(Object.assign({}, chon, { lv: chon.lv + 1 })).cong;
+      const so = n => n.toLocaleString('vi-VN');
+      thu(chon, 1103, 392, 300, 235);
+      chu(chon.ten, 1103, 475, 34, '#ffffff', 360);
+      chu(tran ? 'Cấp ' + chon.lv : 'Cấp ' + chon.lv + '  →  ' + (chon.lv + 1), 1103, 521, 38, '#ffe9a8', 360);
+      chu(tran ? 'Công ' + so(cong) : 'Công ' + so(cong) + '  →  ' + so(sau), 1103, 565, 30, '#9fe07a', 360);
+      if (!tran) chu('Giá: ' + giaNang(chon) + ' Amber', 1103, 607, 30, '#ffc24a', 360);
+      if (chan) chu(chan, 1103, 646, 26, '#ff8a6a', 360);
+      nut(NUT_NANG, 'Nâng cấp', chan ? '#8d7d65' : '#ffe9a8');
+    } else {
       thu(chon, 1103, 392, 300, 235);
       chu(chon.ten, 1103, 493, 34, '#ffffff', 360);
       chu('Phẩm ' + chon.pham, 1103, 537, 42, PET.mauPham(chon.pham), 360);

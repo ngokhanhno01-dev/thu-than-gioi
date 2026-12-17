@@ -1886,6 +1886,7 @@
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
     if (o.npc.name === 'Thợ rèn' || o.npc.name === 'Thợ may') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); THUCUNG.dong(); REN.mo(o.npc.name); return; }
+    if (o.npc.name === 'Người nuôi thú cưng') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.mo(true); return; }   // nâng cấp thú cưng
     if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
     if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');

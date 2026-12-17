@@ -49,4 +49,4 @@
 - Solo 1 boss nên mất bao lâu (đề xuất 1-2 phút); xin người dùng số Công trên màn Nhân Vật.
 
 ## Cấp thú cưng (15/12, người dùng chốt, thay mọi mục KN thú cưng ở trên)
-Cấp CỨNG: nở ra ngẫu nhiên trong khoảng cấp của loài (`THU.capNo`), KHÔNG có KN. Nâng cấp thú cưng bằng Amber: làm CÙNG bước tiền tệ (hỏi người dùng trước khi code).
+Cấp CỨNG: nở ra ngẫu nhiên trong khoảng cấp của loài (`THU.capNo`), KHÔNG có KN. Nâng cấp thú cưng bằng Amber: XONG 17/12, CHỜ DUYỆT. NPC Người nuôi thú cưng mở màn nâng cấp (`thucung.js` `mo(true)`); giá = ceil(cấp/5) Amber, thành công 100%, không vượt cấp nhân vật (người dùng chốt).

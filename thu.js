@@ -2712,7 +2712,7 @@
     capNhatBuffCung(dt, g);
     const t = window.PET && window.PET.mang, p = g.pl;
     if (!t || !LOAI[t.id]) { cung = null; cungMuc = cungThu = null; return; }
-    if (!cung || cung.pt !== t) { cung = cungTao(t, g); cungMuc = cungThu = null; cungVe0(cung, g); }
+    if (!cung || cung.pt !== t || cung.lv !== t.lv) { cung = cungTao(t, g); cungMuc = cungThu = null; cungVe0(cung, g); }
     const c = cung, L = c.L;
     if (!cungG) cungG = Object.create(g, { pl: { value: cungDich }, speed: { get: () => G().speed * CUNG_NHANH } });
     c.t += dt;
