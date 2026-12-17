@@ -1895,9 +1895,9 @@
       else if (CHETAO.dangMo()) { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); }
       return;
     }
-    const gt = window.NV && NV.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
+    const gt = window.NHIEMVU && NHIEMVU.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
     if (gt) {
-      chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': ' + gt.loi, '#f3e7b0');
+      if (o.npc.name === 'Trưởng làng') NHIEMVU.noi('Trưởng làng', gt.loi); else chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': ' + gt.loi, '#f3e7b0');
       chuNoi(o.x, o.y - o.h - 100, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, gt.hoanTat ? '#ffd24a' : '#bfe8ff');
       if (o.npc.name !== 'Trưởng làng' || daTangDo) return;
     }
@@ -1909,6 +1909,7 @@
     if (o.npc.name === 'Chủ trại thú cưỡi') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.mo(); return; }   // gacha thú cưỡi (thucuoi.js)
     if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
     if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
+    if (o.npc.name === 'Trưởng làng' && window.NHIEMVU) { NHIEMVU.noi('Trưởng làng', 'Chào con! Cần gì cứ tới tìm ta.'); return; }
     chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
   }
   let daTangDo = false;                                          // quà khởi đầu: 1 lần (chưa có lưu game nên tải lại là nhận lại, như mọi đồ khác)
@@ -1916,7 +1917,7 @@
     if (TRANGBI.tui().length > 97) { chuNoi(o.x, o.y - o.h - 56, 'Trưởng làng: Túi trang bị đầy rồi!', '#ff8a6a'); return; }
     for (const loai of ['riu', 'cup', 'liem']) if (TRANGBI.themCongCu(loai, 1)) TB.trangBi(TRANGBI.tui().pop(), 'Nhận ');
     daTangDo = true;
-    chuNoi(o.x, o.y - o.h - 100, 'Trưởng làng: Tặng con bộ công cụ gỗ!', '#f3e7b0');
+    NHIEMVU.them('Trưởng làng', 'Tặng con bộ công cụ gỗ!');
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;
@@ -1943,6 +1944,7 @@
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); canvas.setPointerCapture(e.pointerId);
     const p = toLocal(e);
+    if (window.NHIEMVU && NHIEMVU.down(p)) return;           // khung thoại NPC: chạm để qua trang
     if (!bigMap && chamDebuff(p, e.pointerId)) return;       // đè icon debuff để xem thông tin
     if (REN.down(p)) return;                                 // màn rèn / may đang mở: nhận hết cú chạm
     if (CHETAO.down(p)) return;                              // màn chế tạo đang mở: nhận hết cú chạm
@@ -6337,7 +6339,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); if (window.NV) NV.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5

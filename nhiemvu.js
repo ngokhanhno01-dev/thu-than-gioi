@@ -57,7 +57,7 @@
 
   // ===== A2: khung nhỏ ghi việc đang làm (trái màn hình, ngay trên khung thông báo nhặt). Không dùng ảnh: bảng tối bo góc + thanh tiến độ.
   function bo(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function ve(ctx, W, H) {
+  function veKhung(ctx, W, H) {
     const nv = hienTai(); if (!nv) return;
     const t = tienDo(nv), moi = nv.muc.every(m => m.can === 1);
     const m = nv.muc.find(q => q.co < q.can);
@@ -76,10 +76,46 @@
     ctx.restore();
   }
 
+  // ===== A3: khung thoại NPC (Trưởng làng): mỗi trang tối đa 2 câu, chạm vào khung để qua trang, hết trang thì đóng.
+  let thoai = null, hopT = null;                    // thoai = { ten, cau: [trang...], i }; hopT = hộp chạm của khung (toạ độ canvas)
+  const noi = (ten, cau) => { thoai = { ten, cau: [].concat(cau), i: 0 }; };
+  const them = (ten, cau) => { if (thoai && thoai.ten === ten) thoai.cau.push(...[].concat(cau)); else noi(ten, cau); };   // nối thêm trang nếu khung đang mở
+  const dangThoai = () => !!thoai;
+  const down = p => {                               // trả true nếu cú chạm trúng khung (game bỏ qua cú chạm đó)
+    if (!thoai || !hopT) return false;
+    if (p.x < hopT.x || p.x > hopT.x + hopT.w || p.y < hopT.y || p.y > hopT.y + hopT.h) return false;
+    if (++thoai.i >= thoai.cau.length) thoai = null;
+    return true;
+  };
+  function xuongDong(ctx, txt, rong) {
+    const out = []; let dong = '';
+    for (const tu of String(txt).split(' ')) {
+      const thu = dong ? dong + ' ' + tu : tu;
+      if (dong && ctx.measureText(thu).width > rong) { out.push(dong); dong = tu; } else dong = thu;
+    }
+    if (dong) out.push(dong); return out;
+  }
+  function veThoai(ctx, W, H) {
+    if (!thoai) { hopT = null; return; }
+    const w = Math.round(Math.min(560, W * 0.7)), h = 92, x = Math.round((W - w) / 2), y = Math.round(H * 0.1);
+    hopT = { x, y, w, h };
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(20,12,8,0.92)'; bo(ctx, x, y, w, h, 10); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#e3b73c'; bo(ctx, x, y, w, h, 10); ctx.stroke();
+    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffd24a'; ctx.fillText(thoai.ten, x + 14, y + 16, w - 28);
+    ctx.font = '15px sans-serif'; ctx.fillStyle = '#f3e7b0';
+    const dong = xuongDong(ctx, thoai.cau[thoai.i], w - 28).slice(0, 2);
+    dong.forEach((d, k) => ctx.fillText(d, x + 14, y + 42 + k * 20, w - 28));
+    ctx.textAlign = 'right'; ctx.font = '12px sans-serif'; ctx.fillStyle = 'rgba(243,231,176,0.7)';
+    ctx.fillText((thoai.i + 1 < thoai.cau.length ? 'Chạm để tiếp' : 'Chạm để đóng') + ' ▼', x + w - 12, y + h - 12);
+    ctx.restore();
+  }
+
   nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
     if (kieu !== 'xong' || !nv.thuong) return;
     if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
   });
 
-  window.NV = { ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
+  window.NHIEMVU = { noi, them, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

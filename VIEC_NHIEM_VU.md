@@ -22,9 +22,9 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 ## Các bước
 ### Đợt A - khung (chưa có nội dung dài)
 - [ ] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
-- [x] A1. `nhiemvu.js`: dữ liệu + trạng thái + API `NV.bao(sk, ten, so)`, `NV.gioiThieu(ten)`, `NV.chuaGap()`. Nạp trước `game.js`. ĐÃ CÓ nhiệm vụ 0 "Làm quen làng Booga" (14 NPC, xem Ghi chú). Nhiệm vụ 1 (hình nộm) CHƯA thêm dữ liệu, làm ở B1.
-- [x] A2. Khung nhỏ ghi việc đang làm (`NV.ve` trong `nhiemvu.js`, gọi ở `game.js` ngay trước `TB.ve`): bảng tối bo góc, tên nhiệm vụ + tiến độ + thanh xanh, góc trái, ngay trên khung thông báo nhặt (y = 33% chiều cao - 52). Chưa chơi thử, vị trí có thể đè thanh khác: chỉnh `x, y` trong `ve`.
-- [ ] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua.
+- [x] A1. `nhiemvu.js`: dữ liệu + trạng thái + API `NHIEMVU.bao(sk, ten, so)`, `NHIEMVU.gioiThieu(ten)`, `NHIEMVU.chuaGap()`. Nạp trước `game.js`. ĐÃ CÓ nhiệm vụ 0 "Làm quen làng Booga" (14 NPC, xem Ghi chú). Nhiệm vụ 1 (hình nộm) CHƯA thêm dữ liệu, làm ở B1.
+- [x] A2. Khung nhỏ ghi việc đang làm (`NHIEMVU.ve` trong `nhiemvu.js`, gọi ở `game.js` ngay trước `TB.ve`): bảng tối bo góc, tên nhiệm vụ + tiến độ + thanh xanh, góc trái, ngay trên khung thông báo nhặt (y = 33% chiều cao - 52). Chưa chơi thử, vị trí có thể đè thanh khác: chỉnh `x, y` trong `ve`.
+- [x] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua. (xem Ghi chú, chưa chơi thử)
 - [ ] A4. Mũi tên chỉ đường tới NPC / mục tiêu.
 
 ### Đợt B - chương 1, mỗi nhiệm vụ 1 bước
@@ -45,3 +45,4 @@ Chia bước nhỏ khi chương trước được duyệt.
 - Công thức Kiếm gỗ (`congthuc.js`): 8 Gỗ, 2 Dây thừng, 2 Gel slime, 50 Vỏ Sò. Dây thừng = 3 Cỏ sợi (Thợ may).
 - Gacha vòng thường = 30 Amber (`thucuoi.js` `VONG`). Nút thử "+1000 Amber" ở màn gacha: đã xóa 17/12.
 - 17/12 A1 + nhiệm vụ 0 "Làm quen làng Booga": nhiệm vụ đầu chuỗi, giới thiệu đủ 14 NPC quảng trường (Trưởng làng, Ly Ly, Thương nhân, Thợ rèn, Thợ may, Thợ khai thác, Đầu bếp, Dược sư, Thợ săn, Thu thập, Ngư phủ, Chủ trại thú cưỡi, Người nuôi thú cưng, Kho). Cách chạy: LẦN ĐẦU bấm mỗi NPC chỉ hiện 1 câu giới thiệu + "n/14" (chưa mở màn chức năng); bấm lần sau mới mở như cũ. Trưởng làng lần đầu vẫn tặng bộ công cụ. Móc ở `game.js` `tuongTac` (khối `NV.gioiThieu`). Câu giới thiệu của Dược sư, Thu thập, Ngư phủ, Thương nhân là nháp (chưa rõ chức năng chính), cần người dùng sửa. Quà: 30 Vỏ Sò (`thuong.voso`, tự trao khi xong). Đã sửa câu Dược sư / Ngư phủ / Thương nhân theo người dùng; Thợ khai thác = nâng khả năng thu thập của Rìu, Cuốc, Liềm (đã có). Thu thập = CHƯA CÓ chức năng, sau này ép Totem / Rune cho vũ khí, giáp, thú cưỡi, thú cưng (người dùng chốt 17/12). Đã chạy `node --check` + thử logic bằng node, chưa chơi trong game.
+- 17/12 A3: khung thoại trong `nhiemvu.js` (`NHIEMVU.noi(ten, cau)` mở khung, `NHIEMVU.them(ten, cau)` nối thêm trang, `NHIEMVU.down(p)` nhận cú chạm; vẽ ở `ve`, đầu màn hình y = 10% chiều cao, giữa, rộng tối đa 560). Mỗi trang tối đa 2 dòng chữ; chạm trong khung để qua trang, hết trang thì đóng. Móc ở `game.js`: `tuongTac` (Trưởng làng), `tangDoKhoiDau` (trang 2 'Tặng con bộ công cụ gỗ!'), đầu `pointerdown`. Câu 'Chào con! Cần gì cứ tới tìm ta.' (Trưởng làng gặp lại) là NHÁP, cần người dùng sửa. NPC khác vẫn dùng chữ nổi cũ. SỬA LỖI: `nhiemvu.js` trước đó ghi đè `window.NV` của `nhanvat.js` (Rig, CFG) làm hỏng nhân vật; đã đổi tên module nhiệm vụ thành `window.NHIEMVU` (A1/A2 ở trên đọc `NV.` nay là `NHIEMVU.`).
