@@ -8,19 +8,21 @@
   let mode = null, tram = null, slots = [null, null, null, null], than = false, trang = 0, bao = '', baoT = 0, hp0 = 0, K = 1, X = 0, Y = 0;
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f; };
-  nap('khung', 'ui/trang-bi-khung.png'); nap('nut', 'ui/balo-nut.png');
+  nap('khung', 'ui/trang-bi-khung.png'); nap('bep', 'ui/bep-khung.webp'); nap('nut', 'ui/balo-nut.png');
   const tb = t => { bao = t; baoT = 2; };
   const O = () => window.CHETAO.o['Đầu bếp'];
 
-  // ---- bố cục (px ảnh khung 1375x837)
-  const DONG = { x: 1255, y: 40, w: 110, h: 110 }, BTN = { x: 340, y: 600, w: 255, h: 85 };
-  // khung có cột gỗ ở x ~ 877: nửa trái (90..860) = đồ trong Balo, nửa phải (915..1285) = nồi
-  const COT = 5, HANG_N = 4, PER = COT * HANG_N;
-  const CELL = i => ({ x: 90 + (i % COT) * 153, y: 165 + Math.floor(i / COT) * 108, w: 145, h: 100 });
-  const PREV = { x: 90, y: 610, w: 130, h: 70 }, NEXT = { x: 730, y: 610, w: 130, h: 70 };
-  const SLOT = i => ({ x: 915 + (i % 2) * 185, y: 165 + Math.floor(i / 2) * 135, w: 175, h: 125 });
-  const THAN = { x: 915, y: 435, w: 175, h: 120 };
-  const XOA = { x: 1100, y: 455, w: 175, h: 80 }, NAU = { x: 915, y: 580, w: 360, h: 90 };
+  // ---- bố cục
+  // Sổ công thức: khung cũ 1375x837. Bếp: khung riêng ui/bep-khung.webp (1625x905), toạ độ = toạ độ ảnh gốc trừ viền đã cắt (24, 16).
+  const R = (x1, y1, x2, y2) => ({ x: x1 - 24, y: y1 - 16, w: x2 - x1, h: y2 - y1 });
+  const DONG_SO = { x: 1255, y: 40, w: 110, h: 110 }, DONG = R(1497, 53, 1641, 196);
+  const COT = 6, HANG_N = 4, PER = COT * HANG_N;
+  const CX = [127, 263, 400, 537, 674, 807], CY = [205, 340, 475, 608];
+  const CELL = i => R(CX[i % COT], CY[Math.floor(i / COT)], CX[i % COT] + 127, CY[Math.floor(i / COT)] + 127);
+  const PREV = R(143, 746, 252, 836), NEXT = R(809, 746, 919, 836);
+  const SLOT = i => R(i % 2 ? 1309 : 1147, i < 2 ? 335 : 456, i % 2 ? 1446 : 1284, i < 2 ? 450 : 564);
+  const THAN = R(1086, 651, 1201, 755);
+  const XOA = R(1248, 663, 1506, 744), NAU = R(1027, 761, 1543, 852), BTN = NAU;
   const SO_Y = i => ({ x: 90, y: 150 + i * 54, w: 1195, h: 48 });
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
@@ -62,7 +64,7 @@
 
   function down(p) {
     if (!mode) return false;
-    if (trong(p, DONG, 4)) { dong(); return true; }
+    if (trong(p, mode === 'so' ? DONG_SO : DONG, 4)) { dong(); return true; }
     if (mode === 'so') return true;
     const v = O()[tram.i];
     if (v) {                                                  // bếp đang nấu / đã xong
@@ -86,7 +88,7 @@
     const pl = window.GAME.pl;
     if (pl.hp + (pl.doiMat || 0) < hp0 - 0.01 || pl.hp <= 0) { dong(); return; }
     hp0 = pl.hp + (pl.doiMat || 0); baoT -= dt; CHETAO.chay();
-    const im = anh.khung, fw = im ? im.width : 1375, fh = im ? im.height : 837;
+    const im = mode === 'so' ? anh.khung : anh.bep, fw = im ? im.width : mode === 'so' ? 1375 : 1625, fh = im ? im.height : mode === 'so' ? 837 : 905;
     K = Math.min((W - 12) / fw, (H - 12) / fh); X = (W - fw * K) / 2; Y = (H - fh * K) / 2;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
@@ -118,47 +120,42 @@
       ctx.restore(); return;
     }
 
-    chu('Bếp ' + (tram.i + 1), 687, 75, 40, '#ffe9a8', 330);
+    const T = (t, x, y, co, mau, rong, canh) => chu(t, x - 24, y - 16, co, mau, rong, canh);   // chữ theo toạ độ ảnh gốc
+    const giua = r => [r.x + r.w / 2, r.y + r.h / 2];
+    const oDo = (r, ten, n, c) => { const [x, y] = giua(r); hinh(ten, x, y - 8, c); chu(ten, x, r.y + r.h - 18, 19, '#f3ead2', r.w - 14); if (n) chu('x' + n, r.x + r.w - 12, r.y + 22, 24, '#ffe9a8', 70, 'right'); };
+    const nutDa = (r, t, bat) => { const [x, y] = giua(r); ctx.globalAlpha = bat ? 1 : 0.45; chu(t, x, y + 2, 34, '#fff1c4', r.w - 90); ctx.globalAlpha = 1; };   // nút đá đã vẽ sẵn trên khung
+
+    T('Bếp ' + (tram.i + 1), 856, 101, 46, '#ffe9a8', 440);
     const v = O()[tram.i];
     if (v) {                                                  // ---- bếp đang nấu / xong
       const cn = Math.max(0, v.xong - Date.now()), xong = cn <= 0;
-      if (xong) hinh(v.ra, 467, 285, 200); else chu('?', 467, 285, 170, '#8d7f66', 200);
-      chu(xong ? v.ra : 'Đang nấu...', 467, 440, 40, '#ffe9a8', 700);
+      hop(R(120, 195, 940, 835), 'rgba(52,30,16,0.97)');
+      if (xong) hinh(v.ra, 531 - 24, 360 - 16, 200); else T('?', 531, 360, 170, '#8d7f66', 200);
+      T(xong ? v.ra : 'Đang nấu...', 531, 520, 44, '#ffe9a8', 700);
       const s = Math.ceil(cn / 1000);
-      chu(xong ? 'Xong rồi!' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 467, 495, 44, xong ? '#9fe07a' : '#ffb347', 500);
-      hop({ x: 217, y: 535, w: 500, h: 20 }, '#140a06'); hop({ x: 220, y: 538, w: Math.max(2, 494 * (xong ? 1 : 1 - cn / v.tong)), h: 14 }, xong ? '#9fe07a' : '#d99a3d');
-      nut(BTN, xong ? 'Lấy đồ' : CHETAO.dangChac(tram.i) ? 'Chắc chứ?' : 'Hủy', true);
-      if (!xong) chu('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 467, 710, 22, '#c3b190', 740);
-      chu('Đã bỏ vào', 1103, 170, 30, '#ffe9a8', 370);
-      Object.entries(v.nl).forEach(([t, n], k) => {
-        const r = { x: 915, y: 200 + k * 111, w: 376, h: 103 }; if (r.y + r.h > 700) return;
-        hop(r, 'rgba(243,234,210,0.09)'); hinh(t, r.x + 55, r.y + 52, 90);
-        chu(t, r.x + 110, r.y + 36, 26, '#f3ead2', 255, 'left'); chu('x' + n, r.x + 110, r.y + 72, 28, '#ffe9a8', 255, 'left');
-      });
+      T(xong ? 'Xong rồi!' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 531, 585, 48, xong ? '#9fe07a' : '#ffb347', 500);
+      hop(R(281, 635, 781, 657), '#140a06'); hop(R(284, 638, 284 + Math.max(2, 494 * (xong ? 1 : 1 - cn / v.tong)), 654), xong ? '#9fe07a' : '#d99a3d');
+      nutDa(BTN, xong ? 'Lấy đồ' : CHETAO.dangChac(tram.i) ? 'Chắc chứ?' : 'Hủy', true);
+      if (!xong) T('Hủy: trả đủ nguyên liệu, mất thời gian đã chờ', 531, 740, 24, '#c3b190', 760);
+      let k = 0;
+      for (const [t, n] of Object.entries(v.nl)) { const r = t === 'Than' ? THAN : k < 4 ? SLOT(k++) : null; if (r) oDo(r, t, n, 66); }
     } else {                                                  // ---- bếp trống: tự bỏ nguyên liệu
       const ds = khoBalo(), tong = Math.max(1, Math.ceil(ds.length / PER)); if (trang >= tong) trang = tong - 1;
       for (let i = 0; i < PER; i++) {
-        const o = ds[trang * PER + i], r = CELL(i); if (!o) { hop(r, 'rgba(243,234,210,0.04)'); continue; }
-        const c = o[1] - daBo(o[0]); hop(r, c > 0 ? 'rgba(243,234,210,0.12)' : 'rgba(243,234,210,0.04)');
-        ctx.globalAlpha = c > 0 ? 1 : 0.4; hinh(o[0], r.x + r.w / 2, r.y + 38, 58);
-        chu(o[0], r.x + r.w / 2, r.y + 82, 18, '#f3ead2', r.w - 8); chu('x' + c, r.x + r.w - 6, r.y + 14, 20, '#ffe9a8', 70, 'right'); ctx.globalAlpha = 1;
+        const o = ds[trang * PER + i]; if (!o) continue;
+        const c = o[1] - daBo(o[0]); ctx.globalAlpha = c > 0 ? 1 : 0.4; oDo(CELL(i), o[0], 0, 70);
+        chu('x' + c, CELL(i).x + CELL(i).w - 12, CELL(i).y + 22, 22, '#ffe9a8', 70, 'right'); ctx.globalAlpha = 1;
       }
-      if (!ds.length) chu('Balo trống', 475, 360, 30, '#8d7f66', 400);
-      nut(PREV, '<', tong > 1); nut(NEXT, '>', tong > 1); chu('Balo ' + (trang + 1) + '/' + tong, 475, 645, 24, '#c3b190', 180);
-      slots.forEach((s, i) => {
-        const r = SLOT(i); hop(r, 'rgba(243,234,210,0.12)');
-        if (s) { hinh(s.ten, r.x + r.w / 2, r.y + 48, 70); chu(s.ten, r.x + r.w / 2, r.y + 100, 20, '#f3ead2', r.w - 10); chu('x' + s.n, r.x + r.w - 8, r.y + 16, 28, '#ffe9a8', 80, 'right'); }
-        else chu('Trống', r.x + r.w / 2, r.y + r.h / 2, 22, '#8d7f66', r.w - 10);
-      });
-      hop(THAN, 'rgba(255,170,70,0.16)');
-      if (than) { hinh('Than', THAN.x + THAN.w / 2, THAN.y + 48, 70); chu('Than', THAN.x + THAN.w / 2, THAN.y + 98, 20, '#f3ead2', THAN.w - 10); }
-      else chu('Ô Than', THAN.x + THAN.w / 2, THAN.y + THAN.h / 2, 24, '#c98a4a', THAN.w - 10);
-      chu('Nguyên liệu (4 ô)', 1100, 142, 24, '#ffe9a8', 340);
-      nut(XOA, 'Bỏ ra hết', slots.some(Boolean) || than); nut(NAU, 'Nấu', than && slots.some(Boolean));
-      chu('Chạm đồ ở Balo để bỏ vào bếp, chạm ô để lấy ra 1 cái', 475, 715, 22, '#c3b190', 770);
-      chu('Sai công thức: ra món kinh khủng và mất hết nguyên liệu', 475, 748, 22, '#c3b190', 770);
+      if (!ds.length) T('Balo trống', 531, 470, 34, '#8d7f66', 400);
+      slots.forEach((s, i) => { if (s) oDo(SLOT(i), s.ten, s.n, 66); });
+      if (than) oDo(THAN, 'Than', 0, 62); else T('Than', 1143, 703, 26, '#c98a4a', 95);
+      nutDa(XOA, 'Bỏ ra hết', slots.some(Boolean) || than); nutDa(NAU, 'Nấu', than && slots.some(Boolean));
+      if (!(baoT > 0)) {
+        T('Balo ' + (trang + 1) + '/' + tong + ' · Chạm đồ để bỏ vào bếp', 531, 773, 23, '#e0cfa8', 530);
+        T('Sai công thức: mất hết nguyên liệu', 531, 807, 21, '#c3b190', 530);
+      }
     }
-    if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
+    if (baoT > 0) chu(bao, 531 - 24, 790 - 16, 28, '#ffe9a8', 530);
     ctx.restore();
   }
   window.BEP = { mo, moSo, dong, down, ve, dangMo: () => !!mode };
