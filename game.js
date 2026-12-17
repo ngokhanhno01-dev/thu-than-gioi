@@ -4222,13 +4222,13 @@
       const icL = k === 'atk' ? (vkLoai() ? runeBac('nut-atk-' + vkLoai()) : UI['nut-atk-tay']) : UI[k === 'roll' ? 'nut-icon-lan' : k === 've' ? 'nut-icon-ve' : k === 'cuoi' ? 'nut-icon-cuoi' : k === 'uong' ? 'nut-icon-tuongtac' : k === 'nhat' ? (ganNpc() ? 'nut-icon-tuongtac' : 'nut-icon-nhat') : 'nut-icon-do'];
       if (k === 'doi') { veMuiXoay(b); continue; }
       const spIc = k === 'uong' ? ICON_TRAM && ICON_TRAM.uong : k === 'nhat' && ganNpc() && ganNpcO().tram && ICON_TRAM ? (t => t.npc === 'Máy gacha' ? ICON_TRAM[t.npc][t.i] : ICON_TRAM[t.npc])(ganNpcO().tram) : null;
-      if (spIc && spIc[0] && spIc[0].width) {                  // nút tương tác trạm / uống nước: hình thật của vật thay icon tin nhắn (icon tin nhắn chỉ dành cho nói chuyện NPC)
-        const [im, rc] = spIc, R = b.r * 1.36 / 2 * 0.94, sw = rc ? rc[2] : im.width, sh = rc ? rc[3] : im.height, sc = Math.min(R * 1.55 / sw, R * 1.55 / sh);
-        ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fillStyle = 'rgba(38,26,17,0.92)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#140a06'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(b.x, b.y, R - 4, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#c8923a'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(b.x, b.y, R - 6, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(im, rc ? rc[0] : 0, rc ? rc[1] : 0, sw, sh, b.x - sw * sc / 2, b.y - sh * sc / 2 + R * 0.04, sw * sc, sh * sc);
+      if (spIc && spIc.width) {                                // nút tương tác trạm / uống nước: hình thật của vật (đã cắt khít + đặt nền đá sáng ở taoIconTram), thay icon tin nhắn
+        const R = b.r * 1.36 / 2 * 0.94;
+        ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fillStyle = '#140a06'; ctx.fill();
+        ctx.beginPath(); ctx.arc(b.x, b.y, R - 3, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(spIc, b.x - R, b.y - R, R * 2, R * 2);
         ctx.restore();
+        ctx.beginPath(); ctx.arc(b.x, b.y, R - 3.5, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#c8923a'; ctx.stroke();
       } else if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
@@ -6188,7 +6188,30 @@
         for (let q = n0; q < fxObjs.length; q++) { fxObjs[q].fx.lo = t; objs.push(fxObjs[q]); }   // fxObjs đã nhập objs ở trên nên phải nhập thêm
       }
       THUCUOI.datAnh({ may: [gm0, gm1, gm2], cau: [gc0, gc1, gc2] });
-      ICON_TRAM = { 'Thợ rèn': [v2, R2.lo1], 'Bàn mài': [maiImg], 'Đầu bếp': [npcVatImg, R14.bep], 'Dược sư': [vacImg], 'Thợ may': [npcVatImg, R14.det], ap: [oImg], 'Máy gacha': [[gm0], [gm1], [gm2]], uong: [v2, R2.gieng] };
+      function taoIconTram(im, rc, giuMau) {   // giuMau = ảnh có alpha thật (không có viền hồng) nên không xóa màu; icon nút tương tác: cắt khít vật (bỏ viền trong suốt + viền hồng của nền tách), đặt giữa nền đá sáng, vật chiếm ~84% đường kính
+        const S = 160, sx = rc ? rc[0] : 0, sy = rc ? rc[1] : 0, sw = rc ? rc[2] : im.width, sh = rc ? rc[3] : im.height;
+        const t = document.createElement('canvas'); t.width = sw; t.height = sh; const tc = t.getContext('2d', { willReadFrequently: true });
+        tc.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+        let x0 = 0, y0 = 0, x1 = sw - 1, y1 = sh - 1;
+        try {
+          const d = tc.getImageData(0, 0, sw, sh), q = d.data; x0 = sw; y0 = sh; x1 = -1; y1 = -1;
+          for (let i = 0; i < q.length; i += 4) {
+            if (!giuMau && q[i + 3] > 0 && q[i] > 100 && q[i + 2] > 100 && Math.abs(q[i] - q[i + 2]) < 70 && q[i + 1] < Math.min(q[i], q[i + 2]) * 0.65) q[i + 3] = 0;   // viền hồng
+            if (q[i + 3] > 40) { const n = i >> 2, x = n % sw, y = (n / sw) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          }
+          tc.putImageData(d, 0, 0);
+          if (x1 < x0) { x0 = 0; y0 = 0; x1 = sw - 1; y1 = sh - 1; }
+        } catch (e) { x0 = 0; y0 = 0; x1 = sw - 1; y1 = sh - 1; }
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = S * 0.84 / Math.max(bw, bh);
+        const o = document.createElement('canvas'); o.width = o.height = S; const c = o.getContext('2d');
+        const g = c.createRadialGradient(S / 2, S * 0.42, S * 0.05, S / 2, S / 2, S * 0.72); g.addColorStop(0, '#a58f6c'); g.addColorStop(1, '#4e3d2a');
+        c.fillStyle = g; c.fillRect(0, 0, S, S);
+        c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(S / 2, S / 2 + bh * k / 2 - 2, bw * k * 0.42, S * 0.045, 0, 0, Math.PI * 2); c.fill();   // bóng dưới chân vật
+        c.imageSmoothingEnabled = false;
+        c.drawImage(t, x0, y0, bw, bh, (S - bw * k) / 2, (S - bh * k) / 2, bw * k, bh * k);
+        return o;
+      }
+      ICON_TRAM = { 'Thợ rèn': taoIconTram(v2, R2.lo1), 'Bàn mài': taoIconTram(maiImg, null, true), 'Đầu bếp': taoIconTram(npcVatImg, [R14.bep[0], R14.bep[1], 265, R14.bep[3]]), 'Dược sư': taoIconTram(vacImg, null, true), 'Thợ may': taoIconTram(npcVatImg, [R14.det[0], R14.det[1], 255, R14.det[3]]), ap: taoIconTram(oImg, null, true), 'Máy gacha': [gm0, gm1, gm2].map(m => taoIconTram(m, null, true)), uong: taoIconTram(v2, R2.gieng) };   // bếp = nồi + giàn treo, dệt = khung dệt (bỏ phần thừa bên phải)
       for (const t of TRAM_CHE) if (t.npc === 'Máy gacha') { const im = [gm0, gm1, gm2][t.i]; objs.push({ img: im, sx: 0, sy: 0, sw: im.width, sh: im.height, x: t.x, y: t.y, w: MAY_H * im.width / im.height, h: MAY_H, shadow: 0.4, may: t.i }); }
       CHETAO.datTram(TRAM_CHE);
       objs.sort((a, b) => (a.z !== undefined ? a.z : a.y) - (b.z !== undefined ? b.z : b.y));
