@@ -7,15 +7,15 @@
   const NPC_LOI = [
     ['Trưởng làng', 'Ta là Trưởng làng. Việc lớn của làng đều qua ta.'],
     ['Ly Ly', 'Mình là Ly Ly. Mỗi ngày mình có việc nhỏ cho bạn làm.'],
-    ['Thương nhân', 'Thương nhân đây. Sạp chợ sẽ sớm có hàng.'],
+    ['Thương nhân', 'Ta buôn bán đủ thứ. Sạp chợ sắp mở, con ghé mua bán nhé.'],
     ['Thợ rèn', 'Mang nguyên liệu tới, ta chế vũ khí và trang bị cho con.'],
     ['Thợ may', 'Ta xe dây thừng và may áo từ vải, lá.'],
     ['Thợ khai thác', 'Nhặt, chặt, đào càng nhiều, nghề càng lên cấp.'],
     ['Đầu bếp', 'Ta giữ sổ công thức. Nấu món thì ra bếp nhé.'],
-    ['Dược sư', 'Ta lo thuốc men. Có thuốc mới sống sót qua đêm.'],
+    ['Dược sư', 'Ta chế thuốc từ thảo dược. Có thuốc mới sống sót qua đêm.'],
     ['Thợ săn', 'Đánh nhiều một loại vũ khí, ta dạy con thông thạo nó.'],
     ['Thu thập', 'Ta lo đồ nhặt ngoài đồng. Cái gì lạ cứ mang tới.'],
-    ['Ngư phủ', 'Ta lo chuyện câu cá. Cá nấu lên rất bổ.'],
+    ['Ngư phủ', 'Nghề câu cá sắp mở. Khi có cần câu, cứ tới tìm ta.'],
     ['Chủ trại thú cưỡi', 'Quay máy gacha ra thú cưỡi, chạy nhanh lại đánh giỏi.'],
     ['Người nuôi thú cưng', 'Ấp trứng, nuôi thú cưng, nó theo con đi săn.'],
     ['Kho', 'Đồ nhiều quá thì gửi Kho, khỏi lo đầy túi.']
@@ -25,7 +25,7 @@
       id: 'lamquen', npc: 'Trưởng làng', ten: 'Làm quen làng Booga',
       mota: 'Đi chào hết mọi người ở quảng trường.',
       muc: NPC_LOI.map(a => ({ sk: 'npc', ten: a[0], can: 1, co: 0, nhan: a[0], loi: a[1] })),
-      thuong: null   // chưa chốt quà
+      thuong: { voso: 30 }   // đề xuất: 30 Vỏ Sò (nhỏ, vì NV4 sẽ tặng 50 Sò mua đồ chế Kiếm gỗ)
     }
   ];
 
@@ -75,6 +75,11 @@
     if (phan > 0) { ctx.fillStyle = '#7dff8a'; bo(ctx, x + 8, y + 36, Math.max(5, (w - 16) * phan), 5, 2.5); ctx.fill(); }
     ctx.restore();
   }
+
+  nghe.push((kieu, nv) => {                        // trao thưởng khi xong nhiệm vụ
+    if (kieu !== 'xong' || !nv.thuong) return;
+    if (nv.thuong.voso && window.TIEN) { window.TIEN.them('voso', nv.thuong.voso); if (window.TB) window.TB.bao('Thưởng ' + nv.thuong.voso + ' Vỏ Sò'); }
+  });
 
   window.NV = { ve, ds: DS, hienTai, tienDo, bao, gioiThieu, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
