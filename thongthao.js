@@ -100,7 +100,7 @@
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, loai = 'kiem', chonId = 'nt', chacT = 0, ghiChu = '', ghiT = 0;
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const TAB = LOAI.map((_, i) => ({ x: 100 + i * 91 + 10, y: 128, w: 72, h: 72 }));   // 8 tab nằm gọn trong ngăn trái
-  const NUT_THU1 = { x: 100, y: 668, w: 190, h: 88 }, NUT_THU2 = { x: 300, y: 668, w: 190, h: 88 };   // TẠM: nút thử, xóa khi duyệt
+  const NUT_THU1 = { x: 100, y: 668, w: 128, h: 88 }, NUT_THU2 = { x: 232, y: 668, w: 128, h: 88 }, NUT_THU3 = { x: 364, y: 668, w: 128, h: 88 };   // TẠM: nút thử, xóa khi duyệt
   const NUT_NANG = { x: 908, y: 668, w: 190, h: 88 }, NUT_TAY = { x: 1108, y: 668, w: 190, h: 88 };
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
@@ -116,6 +116,13 @@
     for (const n of dsNut(loai)) if (trong(p, toaDo(n), 6)) { chonId = n.id; chacT = 0; return true; }
     if (trong(p, NUT_THU1)) { window.GAME.ttThu(loai, 10); return true; }
     if (trong(p, NUT_THU2)) { TIEN.them('amber', 20); return true; }
+    if (trong(p, NUT_THU3)) {                                                          // TẠM: nhận + mặc luôn vũ khí của tab đang chọn (Bạc, bậc 5)
+      const T = window.TRANGBI, dang = T.daMac().vukhi;
+      if (dang && dang.vk === loai) bao('Đang cầm ' + TEN[loai] + ' rồi');
+      else if (!T.themVuKhi(loai, 5, 1, 'tho')) bao('Túi trang bị đầy');
+      else { const ds = T.tui(); T.mac(ds[ds.length - 1].uid); bao('Đã cầm ' + TEN[loai]); }
+      return true;
+    }
     if (trong(p, NUT_NANG)) { const ly = chan(loai, chonId); if (ly) bao(ly); else nang(loai, chonId); return true; }
     if (trong(p, NUT_TAY)) {
       if (!dung(loai)) { bao('Chưa dùng điểm nào'); return true; }
@@ -182,7 +189,7 @@
     });
     // tổng điểm (ngăn trái dưới)
     const tc = capThongThao(loai);
-    nut(NUT_THU1, 'Thử: +10 cấp', '#ff9ad9'); nut(NUT_THU2, 'Thử: +20 Amber', '#ff9ad9');
+    nut(NUT_THU1, '+10 cấp', '#ff9ad9'); nut(NUT_THU2, '+20 Amber', '#ff9ad9'); nut(NUT_THU3, 'Vũ khí', '#ff9ad9');
     chu(TEN[loai] + ' · cấp ' + tc + '  ·  Amber ' + TIEN.vi.amber, 660, 690, 24, '#f3ead2', 320);
     chu(tc < BAT_DAU ? 'Cần cấp ' + BAT_DAU + ' để có điểm' : 'Điểm còn: ' + diemCon(loai) + ' / ' + tong(loai) + '  (dùng ' + dung(loai) + ')', 660, 735, 28, diemCon(loai) > 0 ? '#9fe07a' : '#c3b190', 320);
     // ngăn phải: chi tiết nút đang chọn
