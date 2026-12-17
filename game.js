@@ -877,10 +877,10 @@
     tram('Thợ rèn', R.nha, 0.58, true, [[R15.giaVuKhi, 3.1, 2.4, 0.28], [R15.giaGiap, -3.1, 2.4, 0.27]]);   // lò nung (có lửa + khói) + đe + kệ vũ khí / giáp
     tram('Thợ khai thác', R.hang, 0.56, false, [[R14.mo, 4.5, 0.8, 0.46], [R2.daDong, -4.3, 0.8, 0.5, true], [R2.chong, -6.6, 0.3, 0.45]]);
     tram('Đầu bếp', R.hang, 0.58, true, []);                  // 3 bếp nấu ăn (17/12/2026) đặt bên dưới, cùng cách Thợ may; bếp vạc trang trí cũ đã bỏ
-    tram('Dược sư', R.leu, 0.62, false, [[R14.thuoc, 4.5, 0.8, 0.48], [R15.quayThuoc, -4.6, 0.6, 0.30], [R2.binh, -6.7, 0.7, 0.5]]);
+    tram('Dược sư', R.leu, 0.62, false, []);                  // 3 vạc thuốc (17/12/2026) đặt bên dưới, cùng cách Đầu bếp
     tram('Thợ may', R.nha, 0.52, true, []);
     // 3 lò của Thợ rèn + 3 khung dệt của Thợ may (chế tạo có thời gian, chetao.js): 1 ở sau bên trái, 2 ở trước hai bên, chừa lối giữa tới NPC
-    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R14.bep, 0.5]]) {   // Đầu bếp: 3 bếp (ảnh bếp lửa dưới vạc R14.bep), chỉ có lửa + khói khi đang nấu (t.chay)
+    for (const [ten, r, sc] of [['Thợ rèn', R2.lo1, 0.5], ['Thợ may', R14.det, 0.42], ['Đầu bếp', R14.bep, 0.5], ['Dược sư', R14.bep, 0.5]]) {   // Đầu bếp: 3 bếp (ảnh bếp lửa dưới vạc R14.bep), chỉ có lửa + khói khi đang nấu (t.chay)
       const [, x, yp] = QT_TRAM.find(t => t[0] === ten);
       (ten === 'Thợ rèn' ? [[-4.7, -1.9], [-4.7, 0.5], [-4.7, 2.9]] : [[-4.3, -0.7], [-4.3, 2.3], [4.3, 2.3]]).forEach(([dx, dy], i) => {   // Thợ rèn: 3 lò cột trái, 3 bàn mài cột phải
         n(r, x + dx, yp + dy, sc * 1.25, false);
@@ -2013,7 +2013,7 @@
     const he = ch > 0 ? Math.min(2, 1 + 0.1 * ch) : Math.max(0.1, 1 + 0.15 * ch);
     // 15/12/2026: KN chia theo cấp thú: con CÙNG CẤP thường cho 1 / soCon lượng KN cần lên cấp; soCon tăng đều 5 (cấp 1) -> ~64 (cấp 100). Tinh anh x8, boss x15.
     const soCon = 5 + 0.6 * (b.lv - 1);
-    const xp = Math.max(1, Math.round(xpCan(b.lv) / soCon * (boss ? 15 : b.ta ? (b.ta.tl ? 11 : 8) : 1) * he));
+    const xp = Math.max(1, Math.round(xpCan(b.lv) / soCon * (boss ? 15 : b.ta ? (b.ta.tl ? 11 : 8) : 1) * he * THUOC.he('kn', 1.3)));   // Thuốc kinh nghiệm +30%
     TB.kn(xp);
     nhanThongThao(xp);                                                   // vũ khí đang cầm (tính riêng, kể cả khi nhân vật đã max cấp)
     if (pl.lv >= LV_MAX) return;
@@ -2213,7 +2213,7 @@
     const sach = db.luaT >= DB_LUA_S;
     db.cur = song && !sach && tt.cur && tt.cur.vung.includes(playerZone()) ? tt.cur.id : (song && !sach && playerZone() === 3 && gio().pha === 'dem' ? 'tuyet' : null);   // ngày đêm: đêm ở Sa Mạc lạnh (dùng debuff Lạnh của Núi Tuyết), đứng lửa trại 3 giây thì sạch
     if (!song || sach) xoaDebuff();
-    db.uot = db.cur === 'mua' ? UOT_DU : Math.max(0, db.uot - dt);
+    db.uot = THUOC.co('uot') ? 0 : db.cur === 'mua' ? UOT_DU : Math.max(0, db.uot - dt);
     if (db.cur === 'suong') { pl.hp = Math.max(0, pl.hp - pl.hpMax * DOC_TI * (window.MONAN ? MONAN.heDoc() : 1) * dt); if (pl.hp <= 0) matMau(0); }   // buff Chống ô nhiễm: mất máu giảm 75%   // trừ thẳng máu: không ngắt biến về
     if (db.cur === 'tuyet') {
       const lanhS = LANH_S * (window.MONAN ? MONAN.heLanh() : 1);   // buff Chịu lạnh: lên tầng chậm gấp đôi
@@ -2224,7 +2224,7 @@
     } else { db.lanh = 0; db.lanhT = 0; }
     daLuaCapNhat(dt);
   }
-  const hutDon = () => db.cur === 'cat' ? BUI_HUT : 0;      // Bụi: tỉ lệ đánh hụt (thu.js hỏi qua GAME.hutDon)
+  const hutDon = () => db.cur === 'cat' && !THUOC.co('bui') ? BUI_HUT : 0;      // Bụi: tỉ lệ đánh hụt (thu.js hỏi qua GAME.hutDon)
   const chamLanh = () => 1 - LANH_CHAM * db.lanh;
   const dongBang = () => db.bang > 0 && pl.act !== 'death';
   // ĐÁ LỬA (Nóng): vòng đỏ báo trước DA_BAO giây (ảnh thiên thạch của boss Hỏa Long), trúng mất DA_ST máu tối đa, khiên đỡ được.
@@ -2245,7 +2245,7 @@
       daDs.splice(i, 1);
       if (window.THU && THU.daLuaNo) THU.daLuaNo(q, DA_R);
       if (pl.act === 'death' || pl.invuln || !trongVongDa(q)) continue;
-      const dm = Math.round(pl.hpMax * DA_ST);
+      const dm = Math.round(pl.hpMax * DA_ST * THUOC.he('nong', 0.5));
       chuNoi(pl.x, pl.y - 92, '-' + (khDoDuoc() ? khDo(dm, null) : (matMau(dm), dm)), '#ff6a4a', true);
     }
   }
@@ -2263,7 +2263,7 @@
       const hs = window.MONAN ? MONAN.heHoiSuc() : 1;            // buff Mau hồi sức
       if (trongTuong()) pl.tl += TL_QT * hs * dt;
       else if (trongLua()) { if (!DOIKHAT.thieu()) pl.tl += TL_LUA * hs * dt; }   // đói / khát dưới 30: trại lửa không hồi thể lực
-      else pl.tl -= TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * (playerZone() !== 5 && gio().pha === 'dem' ? TL_DEM_X : 1) * dt;   // đêm x1,25 (Núi Lửa nóng quanh năm không đổi)
+      else pl.tl -= THUOC.he('ben', 0.5) * TL_MAT[playerZone()] * (tt.cur && tt.cur.vung.includes(playerZone()) ? TL_TT_X : 1) * (playerZone() !== 5 && gio().pha === 'dem' ? TL_DEM_X : 1) * dt;   // đêm x1,25 (Núi Lửa nóng quanh năm không đổi)
       pl.tl = Math.max(0, Math.min(TL_MAX, pl.tl));
     }
     const m = tlMoc(); pl.tlK = TL_K[m];
@@ -2422,7 +2422,7 @@
   }
   // ---- HÀNG ICON BUFF (trên thanh Máu) / DEBUFF (trên thanh KN): icon nhỏ BUFF_S px; ngoài khu giữ thì có vòng tối quét + số giây còn lại ----
   const BUFF_S = 20;
-  function buffDs() { const a = []; if (!icLua) taoIcon(); if (trongLua() && !trongTuong()) a.push({ img: icLua, giu: true }); if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); if (window.MONAN) a.push(...MONAN.buffDs()); return a; }   // + buff món ăn (cộng dồn, monan.js)
+  function buffDs() { const a = []; if (!icLua) taoIcon(); if (trongLua() && !trongTuong()) a.push({ img: icLua, giu: true }); if (toc.on) a.push({ icon: 'buff-toc', t: toc.t, tot: BUFF_TOC_S, giu: toc.trong }); if (pl.khThuT > 0) a.push({ img: khIcon.complete && khIcon.naturalWidth ? khIcon : null, t: pl.khThuT, tot: 3 }); if (window.MONAN) a.push(...MONAN.buffDs()); a.push(...THUOC.buffDs()); return a; }   // + buff món ăn (cộng dồn, monan.js)
   function debuffDs() {
     if (!icDb) taoIcon(); const a = [];
     if (tlMoc()) a.push({ k: 'met', img: icMet[tlMoc() - 1], giu: true });
@@ -2438,9 +2438,10 @@
       ctx.fillStyle = 'rgba(20,12,8,0.78)'; ctx.fillRect(bx, by, BUFF_S, BUFF_S);
       if (im) ctx.drawImage(im, bx + 1, by + 1, BUFF_S - 2, BUFF_S - 2);
       if (!d.giu) {                                           // đang đếm ngược: phần đã hết tối đi + số giây
+        ctx.save(); ctx.beginPath(); ctx.rect(bx, by, BUFF_S, BUFF_S); ctx.clip();   // cắt theo ô TRƯỚC rồi mới dựng hình quạt
         ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.moveTo(bx + BUFF_S / 2, by + BUFF_S / 2);
         ctx.arc(bx + BUFF_S / 2, by + BUFF_S / 2, BUFF_S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - d.t / d.tot)); ctx.closePath();
-        ctx.save(); ctx.beginPath(); ctx.rect(bx, by, BUFF_S, BUFF_S); ctx.clip(); ctx.fill(); ctx.restore();
+        ctx.fill(); ctx.restore();
         ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
         const tx = String(Math.ceil(d.t)); ctx.strokeText(tx, bx + BUFF_S - 1, by + BUFF_S - 2); ctx.fillText(tx, bx + BUFF_S - 1, by + BUFF_S - 2);
       }
@@ -2504,7 +2505,7 @@
       if (window.THU && THU.boDuoi) THU.boDuoi();
       spawnAura(pl.x, pl.y);
     } else {
-      const ti = (trongTuong() ? HOI_QT : trongLua() ? HOI_LUA : 0) * (db.cur === 'lua' ? NONG_HOI : 1), hoi = ti > 0 && pl.hp < pl.hpMax;
+      const ti = (trongTuong() ? HOI_QT : trongLua() ? HOI_LUA : 0) * (db.cur === 'lua' && !THUOC.co('nong') ? NONG_HOI : 1), hoi = ti > 0 && pl.hp < pl.hpMax;
       if (hoi) pl.hp = Math.min(pl.hpMax, pl.hp + pl.hpMax * ti * dt);
       hoiFx(dt, hoi, ti);
       veCapNhat(dt);
@@ -3373,7 +3374,7 @@
     for (const e of em) {
       const ex = x + (flip ? -(e.ox - 0.5) : (e.ox - 0.5)) * w, ey = top + e.oy * h + (e.dy || 0) * sc;
       if (e.k === 'fire') addFire(ex, ey, e.r * sc, y + 3); else addSmoke(ex, ey, e.r * sc, e.rise * sc, e.life);
-      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp') && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
+      if (r === R2.lo1) fxObjs[fxObjs.length - 1].fx.lo = TRAM_CHE.find(t => (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp' || t.npc === 'Dược sư') && Math.hypot(t.x - x, t.y - y) < 4) || {};   // lò: chỉ cháy khi trạm đó đang nung (t.chay)
     }
   }
   function buildFx(img) {
@@ -6044,7 +6045,7 @@
   }
 
   // ===== Vòng lặp =====
-  window.GAME = { inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
+  window.GAME = { tlMax: TL_MAX, xoaLanh: () => { db.lanh = 0; db.lanhT = 0; db.bang = 0; }, xoaUot: () => { db.uot = 0; }, inWater, loDoi: () => { luaN = -1; }, ngay: () => gio().ky, lamViec: on => { pl.cv = !!on; if (!on && pl.cvAct) { if (pl.act === 'atk1' || pl.act === 'atk2') { pl.act = null; pl.at = 0; } pl.cvAct = false; } }, congCu: loai => { if (!rig) return; const m = loai && window.TRANGBI ? TRANGBI.daMac()[loai] : null; rig.setCongCu(m ? loai : null, m ? m.bac : 0); return !!m; }, vuKhi: (loai, bac, cap, pham) => { if (!rig) return; rig.setVuKhi(loai, bac); if (rig.vk) { rig.vk.cap = cap; rig.vk.pham = pham; } }, khien: bac => { if (rig) rig.setKhien(bac); }, trangBi: (loai, bo) => { if (rig) rig.equip(loai, bo); }, datChiSo: () => { datChiSoTheoCap(); if (pl.hp > pl.hpMax) pl.hp = pl.hpMax; }, veNguoi: (c, x, y, cao) => { if (!rig) return; const s = cao / 52; c.save(); c.translate(x, y); c.scale(s, s); rig.draw(c, 0, 0, { bong: false }); c.restore(); }, vkLoai: () => vkLoai(), vkBac: () => kBac(), thongThao: () => { const l = vkLoai(); if (!l) return null; const t = layThongThao(l); return { lv: t.lv, xp: t.xp, can: xpCan(t.lv) }; }, gio, anToan: () => trongTuong() || trongLua(), hutDon, ctx, pl, cam, blocked, chanTia, blockedBoss: (x, y) => { altarOff = true; try { return blocked(x, y); } finally { altarOff = false; } }, inWater, TILE, mid, TEDAN, TEDAN2, TEDAN3, TEDAN4, TEDAN5, speed: PL_SPEED, puff, chuNoi, ganNpc, hurt: (dm, ai) => { if (pl.act === 'death' || pl.invuln || (pl.sk && pl.sk.w === 'no' && pl.sk.i === 3)) return false; if (khDoDuoc()) return khDo(dm || 0, ai); hurtPlayer(); pl.noKnock = true; matMau(dm || 0); return dm || 0; } };   // cho thu.js (thú vùng) dùng
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);                                   // hẹn khung sau TRƯỚC: một khung lỗi không làm đứng cả game
@@ -6118,7 +6119,7 @@
         if (r === R1.lua && sc === RING_LUA_SC) {           // đống lửa nằm trong vòng đá: lửa ở giữa lòng vòng (cao hơn chân đống củi ~19 px), vẽ TRÊN vòng đá
           addFire(x, y - 19, 1.3 * sc, y + 27); addSmoke(x, y - 19 - 285 * sc, 1.1 * sc, 380 * sc, 3.2);
         } else if (r === R14.bep) {                              // bếp lửa dưới vạc: chỉ cháy khi bếp đó đang nấu (t.chay, chetao.js)
-          const n0 = fxObjs.length, tb = TRAM_CHE.find(t => t.npc === 'Đầu bếp' && Math.hypot(t.x - x, t.y - y) < 4);
+          const n0 = fxObjs.length, tb = TRAM_CHE.find(t => (t.npc === 'Đầu bếp' || t.npc === 'Dược sư') && Math.hypot(t.x - x, t.y - y) < 4);
           addFire(x + (fl ? 1 : -1) * r[2] * sc * 0.13, y - r[3] * sc * 0.20, 0.5, y + 1); addEmitters(r, x, y, sc, fl);
           if (tb) for (let q = n0; q < fxObjs.length; q++) fxObjs[q].fx.lo = tb;
         }

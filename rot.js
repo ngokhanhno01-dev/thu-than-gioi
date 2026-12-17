@@ -72,7 +72,7 @@
     roiNguyenLieu(b);
     const L = b.L, bv = L && BAC_VUNG[L.vung]; if (!bv) return;
     const boss = !!L.boss;
-    if (Math.random() >= (boss ? TL.boss : b.ta ? (b.ta.tl ? TL.thulinh : TL.tinhanh) : TL.thuong)) return;
+    if (Math.random() >= (boss ? TL.boss : b.ta ? (b.ta.tl ? TL.thulinh : TL.tinhanh) : TL.thuong) * THUOC.he('may', 1.3)) return;
     const loai = Math.random() < 0.5 ? trong(VU_KHI) : trong(GIAP);
     const bac = Math.random() < 0.7 ? bv[0] : bv[1];
     const cap = boss || !khoang ? b.lv : khoang[0] + Math.floor(Math.random() * (khoang[1] - khoang[0] + 1));

@@ -25,6 +25,7 @@
   them('Vật từ thú', 'Thú vùng Đầm Lầy rơi', 'Túi độc');
   them('Vật từ thú', 'Thú vùng Đồng Cỏ, Đầm Lầy, Sa Mạc rơi', 'Gel slime');
   them('Lõi', 'Boss cuối vùng rơi chắc chắn 1 cái', 'Lõi Rừng', 'Lõi Đầm', 'Lõi Sa Mạc', 'Lõi Tuyết', 'Lõi Lửa');
+  them('Thuốc', 'Chế ở Vạc Thuốc (khu Dược sư)', ...THUOC.ten);
   them('Món ăn', 'Nấu ở Bếp (khu Đầu bếp)', ...MONAN.dsTen());
   const TEN_MON = { kiem: 'Kiếm', dao: 'Dao', riuChien: 'Rìu chiến', bua: 'Búa', thuong: 'Thương', cung: 'Cung', no: 'Nỏ', boomerang: 'Boomerang', khien: 'Khiên', giap: 'Giáp', quan: 'Quần', mu: 'Mũ', choang: 'Choàng', riu: 'Rìu', cup: 'Cuốc', liem: 'Liềm' };
 
@@ -54,6 +55,7 @@
       else if (ng) out.push('Nguồn: ' + ng.noi + '.');
       const mt = window.MONAN && MONAN.moTa(ten), laMon = !!(window.MONAN && MONAN.mon(ten));
       if (laMon) { loai = 'Món ăn'; out.push(...mt); }
+      if (THUOC.la(ten)) { loai = 'Thuốc'; out.push(...THUOC.moTa(ten)); }
       const an = !laMon && window.DOIKHAT && DOIKHAT.giaTri(ten);
       if (an) { loai = 'Thức ăn'; if (mt) out.push(...mt); out.push('Ăn: ' + [an[0] ? '+' + an[0] + ' Đói' : '', an[1] ? '+' + an[1] + ' Khát' : ''].filter(Boolean).join(', ') + ' (nút Sử dụng).'); }
       const g = chiTiet(ten), lam = [];
@@ -61,7 +63,7 @@
       const mon = monCan(g);
       const dung = [...new Set([...lam, ...mon])];
       if (dung.length) out.push('Dùng để làm: ' + dung.join(', ') + '.');
-      else if (!an && !ra && !laMon) out.push('Chưa có công dụng.');
+      else if (!an && !ra && !laMon && !THUOC.la(ten)) out.push('Chưa có công dụng.');
     }
     return { loai: loai || 'Vật phẩm', dong: out };
   }

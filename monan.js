@@ -95,9 +95,10 @@
   const heNhanST = () => 1 - tong('nhan');
   const heHoiSuc = () => 1 + tong('hoiSuc');
   // heDoc / heLanh / chongNong / heHoiSuc: móc sẵn cho THUỐC của Dược sư (kháng độc, lạnh, nóng) sau này; món ăn không còn dùng (người dùng chốt 17/12/2026)
-  const heDoc = () => co('doc') ? 0.25 : 1;
-  const heLanh = () => co('lanh') ? 2 : 1;
-  const chongNong = () => co('nong');
+  const heDoc = () => window.THUOC.he('doc', 0.25);
+  const heLanh = () => window.THUOC.he('lanh', 2);
+  const chongNong = () => window.THUOC.co('nong');
+  const giaiDoc = () => { doc = 0; };
 
   // ---- HUD: icon vào hàng buff / debuff của game.js
   const tot = im => im && im.complete && im.naturalWidth ? im : null;
@@ -147,7 +148,7 @@
   window.MONAN = {
     MON, BUFF, KK, mon, an, capNhat, reset, nau, khop, daLay, moTa, ghiNL, ghiAn, phut, datDauBung,
     so, dsTen: () => MON.map(m => m.ten).concat(KK_TEN), tenKK: KK_TEN,
-    heDoi, heKhat, heSatThuong, heThu, chanThem, heToc, heNhanST, heHoiSuc, heDoc, heLanh, chongNong, buffDs, debuffDs,
+    heDoi, heKhat, heSatThuong, heThu, chanThem, heToc, heNhanST, heHoiSuc, heDoc, heLanh, chongNong, giaiDoc, buffDs, debuffDs,
     ttDebuff: k => k === 'trungdoc' ? ['Trúng độc', '#b7e08a', ['Mất 1% máu tối đa mỗi giây, dừng ở 10% máu']] : k === 'daubung' ? ['Đau bụng', '#c7d98a', ['Khát tụt nhanh x2,5', 'Đứng lửa trại không hết, chỉ hết theo thời gian']] : null,
   };
 })();

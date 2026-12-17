@@ -26,6 +26,7 @@
     const p = G().pl;
     cho -= dt;
     if (window.MONAN) MONAN.capNhat(dt);
+    THUOC.capNhat(dt);
     if (p.act === 'death') { nuoc = false; return; }
     nuoc = ganNuoc();
     if (!env.trong) {
@@ -45,6 +46,7 @@
     }
   }
   function an(ten) {                                          // trả: null = không ăn được; false = đang no; true = đã ăn
+    if (THUOC.la(ten)) return THUOC.uong(ten);                  // thuốc: uống từ Balo
     if (window.MONAN && MONAN.mon(ten)) return MONAN.an(ten);   // món đã nấu: luôn ăn được (kèm buff), kể cả khi đã no
     const a = AN[ten]; if (!a) return null;
     if ((!a[0] || v.doi >= MAX) && (!a[1] || v.khat >= MAX)) return false;
@@ -78,7 +80,7 @@
     v, capNhat, ve, an, uong, giaTri: ten => AN[ten] || null, cong: (d, k) => { v.doi = kep(v.doi + d); v.khat = kep(v.khat + k); }, coNuoc: () => nuoc,
     datGieng: ds => { gieng = ds; },
     thieu: () => v.doi < NGUONG || v.khat < NGUONG,
-    reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; if (window.MONAN) MONAN.reset(); },
+    reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; if (window.MONAN) MONAN.reset(); THUOC.reset(); },
     thu: n => { if (v.doi <= 0 && v.khat <= 0) v.doi = v.khat = MAX; else { v.doi = kep(v.doi - n); v.khat = kep(v.khat - n); } },   // TẠM: nút thử "Thể lực -50"
   };
 })();

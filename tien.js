@@ -36,6 +36,7 @@
   function roi(b) {
     if (!b.L) return;
     const ra = thuong(b);
+    if (ra.voso) ra.voso = Math.round(ra.voso * THUOC.he('so', 1.3));   // Thuốc vỏ sò +30%
     for (const k in ra) {
       if (ds.length >= TOI_DA) { const c = ds.shift(); them(c.k, c.n); }   // quá nhiều đống: đống cũ nhất vào ví luôn, không mất
       ds.push({ x: b.x + (k === 'amber' ? 22 : -22), y: b.y + 8, k, n: ra[k], t: 0 });

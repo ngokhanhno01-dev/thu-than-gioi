@@ -4,6 +4,7 @@
   const SO_O = 100, COT = 5;
   const TUI = { o: new Array(SO_O).fill(null), mo: 50 }, KHO = { o: new Array(SO_O).fill(null), mo: 10 };   // mo = số ô đã mở; ô còn lại khóa (sau này mở bằng tiền)
   const ICON = { 'Gỗ': 'go', 'Quả mọng': 'qua-mong', 'Lá cây': 'la-cay', 'Lá to': 'la-to', 'Lá thùa': 'la-thua', 'Cỏ sợi': 'co-soi', 'Cỏ rừng': 'co-rung', 'Cỏ đuôi mèo': 'co-duoi-meo', 'Cỏ băng': 'co-bang', 'Nấm đỏ': 'nam-do', 'Nấm lớn': 'nam-lon', 'Nấm nâu': 'nam-nau', 'Nấm tím': 'nam-tim', 'Hoa đỏ': 'hoa-do', 'Lan rừng': 'lan-rung', 'Hoa đầm lầy': 'hoa-dam-lay', 'Hoa sa mạc': 'hoa-sa-mac', 'Đá cuội': 'da-cuoi', 'Đá dung nham vụn': 'da-dung-nham', 'Cành khô': 'canh-kho', 'Cành băng': 'canh-bang', 'Lá thông tuyết': 'la-thong-tuyet', 'Xương': 'xuong', 'Quả đỏ': 'qua-do', 'Quả tím': 'qua-tim', 'Quả lê gai': 'le-gai', 'Quả tuyết': 'qua-tuyet', 'Nấm rừng': 'nam-rung', 'Nấm độc': 'nam-doc', 'Hoa oải hương': 'hoa-oai-huong', 'Hoa sen': 'hoa-sen', 'Đá': 'da', 'Quặng đồng': 'quang-dong', 'Quặng bạc': 'quang-bac', 'Quặng vàng': 'quang-vang', 'Kim cương': 'kim-cuong', 'Lục bảo': 'luc-bao', 'Đá hắc diệm': 'da-hac-diem', 'Quặng dung nham': 'quang-dung-nham', 'Da thú': 'da-thu', 'Lông len': 'long-len', 'Nanh vuốt': 'nanh-vuot', 'Thịt': 'thit', 'Vảy cứng': 'vay-cung', 'Mảnh băng': 'manh-bang', 'Tim lửa': 'tim-lua', 'Gel slime': 'gel-slime', 'Túi độc': 'tui-doc', 'Lõi Rừng': 'loi-rung', 'Lõi Đầm': 'loi-dam', 'Lõi Sa Mạc': 'loi-sa-mac', 'Lõi Tuyết': 'loi-tuyet', 'Lõi Lửa': 'loi-lua', 'Thỏi đồng': 'thoi-dong', 'Thỏi bạc': 'thoi-bac', 'Thỏi vàng': 'thoi-vang', 'Dây thừng': 'day-thung', 'Vải': 'vai', 'Da thuộc': 'da-thuoc', 'Than': 'than', 'Kim cương mài': 'kim-cuong-mai', 'Lục bảo mài': 'luc-bao-mai', 'Hắc diệm mài': 'hac-diem-mai', 'Khối dung nham': 'khoi-dung-nham', 'Thịt nướng': 'thit-nuong', 'Mứt quả': 'mut-qua', 'Canh nấm': 'canh-nam', 'Nấm xào': 'nam-xao', 'Thịt hầm hoa': 'thit-ham-hoa', 'Trà hoa sen': 'tra-hoa-sen', 'Cháo đầm lầy': 'chao-dam-lay', 'Súp lê gai': 'sup-le-gai', 'Chè quả tuyết': 'che-qua-tuyet', 'Tiệc thịt': 'tiec-thit' };
+  for (const t of THUOC.ten) ICON[t] = THUOC.icon(t);
   for (const t of MONAN.tenKK) ICON[t] = 'mon-la';   // Món kinh khủng: nhiều tên, chung 1 icon   // đủ icon cho mọi vật nhặt; vật mới thiếu icon thì hiện tên trong ô
   const anh = {};
   const nap = (k, f) => { const im = new Image(); im.onload = () => { anh[k] = im; }; im.src = 'assets/' + f + '.png'; };
@@ -59,7 +60,7 @@
   }
   function anUong() {                          // Sử dụng ở Balo: ăn 1 cái (quả, thịt) để hồi đói / khát
     const o = !nhieu && cur.o[chon], kq = o ? DOIKHAT.an(o.ten) : null;
-    bao = kq === null ? 'Vật phẩm này chưa dùng được' : kq ? (o.ten === 'Thịt' ? 'Ăn Thịt sống, bị Đau bụng' : 'Đã ăn ' + o.ten) : 'Đang no'; baoT = 2;
+    bao = kq === null ? 'Vật phẩm này chưa dùng được' : kq ? (o.ten === 'Thịt' ? 'Ăn Thịt sống, bị Đau bụng' : (THUOC.la(o.ten) ? 'Đã uống ' : 'Đã ăn ') + o.ten) : 'Đang no'; baoT = 2;
     if (kq && (o.n -= 1) <= 0) { cur.o[chon] = null; chon = -1; }
     sl = chon >= 0 ? Math.min(sl, cur.o[chon].n) : 1;
   }

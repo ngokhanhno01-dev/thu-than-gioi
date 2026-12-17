@@ -10,7 +10,8 @@
     'Thợ rèn': [['Than', { 'Gỗ': 2 }, 5], ['Thỏi đồng', { 'Quặng đồng': 2, 'Than': 1 }, 8], ['Thỏi bạc', { 'Quặng bạc': 2, 'Than': 1 }, 8], ['Thỏi vàng', { 'Quặng vàng': 2, 'Than': 1 }, 8], ['Khối dung nham', { 'Quặng dung nham': 2, 'Than': 1 }, 12]],   // giây: TẠM
     'Bàn mài': [['Kim cương mài', { 'Kim cương': 2 }, 10], ['Lục bảo mài', { 'Lục bảo': 2 }, 10], ['Hắc diệm mài', { 'Đá hắc diệm': 2 }, 12]],   // bàn mài cạnh Thợ rèn; số lượng + giây: TẠM
   };
-  const TIEU_DE = { 'Thợ may': 'Khung Dệt', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài', 'Đầu bếp': 'Bếp' };   // 'Đầu bếp' = bếp nấu: màn riêng ở bep.js (tự bỏ nguyên liệu, công thức ẩn), không có trong CT
+  CT['Dược sư'] = THUOC.DS.map(d => [d.ten, d.nl, d.giay]);   // thuốc: màn riêng ở thuoc.js
+  const TIEU_DE = { 'Thợ may': 'Khung Dệt', 'Thợ rèn': 'Lò Nung', 'Bàn mài': 'Bàn Mài', 'Đầu bếp': 'Bếp', 'Dược sư': 'Vạc Thuốc' };   // 'Đầu bếp' = bếp nấu: màn riêng ở bep.js (tự bỏ nguyên liệu, công thức ẩn), không có trong CT
   const GOP = { 'Gỗ': ['Gỗ', 'Cành khô', 'Cành băng'], 'Đá': ['Đá', 'Đá cuội'] };      // vật được tính chung 1 loại nguyên liệu (trừ theo thứ tự này)
   const THU_NL = { 'Thợ may': { 'Cỏ sợi': 30, 'Da thú': 10 }, 'Thợ rèn': { 'Gỗ': 20, 'Quặng đồng': 6, 'Quặng bạc': 6, 'Quặng vàng': 6, 'Quặng dung nham': 6 }, 'Bàn mài': { 'Kim cương': 6, 'Lục bảo': 6, 'Đá hắc diệm': 6 } };   // TẠM: nút nhận nguyên liệu thử, xóa khi duyệt
 
@@ -23,7 +24,7 @@
   }
   const toiDa = c => Math.min(...Object.entries(c[1]).map(([t, n]) => Math.floor(dem(t) / n)));
 
-  const O = { 'Thợ may': [null, null, null], 'Thợ rèn': [null, null, null], 'Bàn mài': [null, null, null], 'Đầu bếp': [null, null, null] };   // mỗi trạm 1 mẻ: { ra, n: số cái, tong: ms, xong: mốc ms }
+  const O = { 'Thợ may': [null, null, null], 'Thợ rèn': [null, null, null], 'Bàn mài': [null, null, null], 'Đầu bếp': [null, null, null], 'Dược sư': [null, null, null] };   // mỗi trạm 1 mẻ: { ra, n: số cái, tong: ms, xong: mốc ms }
   let tram = [];                                              // trạm trên map (game.js): { npc, i, x, y: đáy giữa, h: cao ảnh }; npc = 'ap' là ổ ấp trứng
   const datTram = ds => { tram = ds; };
   function viec(t) {                                          // việc đang chạy ở 1 trạm: { ten, n, tong, con: ms còn lại } | null
@@ -34,7 +35,7 @@
   }
   function chay() {                                           // bật / tắt lửa từng lò rèn
     let doi = false;
-    for (const t of tram) if (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp') { const v = viec(t), c = !!v && v.con > 0; if (c !== !!t.chay) { t.chay = c; doi = true; } }
+    for (const t of tram) if (t.npc === 'Thợ rèn' || t.npc === 'Đầu bếp' || t.npc === 'Dược sư') { const v = viec(t), c = !!v && v.con > 0; if (c !== !!t.chay) { t.chay = c; doi = true; } }
     if (doi && window.GAME && GAME.loDoi) GAME.loDoi();
   }
   setInterval(chay, 300);
@@ -85,7 +86,7 @@
     for (const t of tram) { const d = Math.hypot(t.x - x, (t.y - y) * 1.2); if (d < d0) { d0 = d; best = t; } }
     return best;
   }
-  function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : t.npc === 'Đầu bếp' ? 'Nấu' : 'Gia công'; }
+  function nhanTram(t) { const v = viec(t); if (t.npc === 'ap') return v && v.con <= 0 ? 'Nở' : 'Ấp trứng'; return v && v.con <= 0 ? 'Lấy đồ' : t.npc === 'Bàn mài' ? 'Mài' : t.npc === 'Thợ rèn' ? 'Nung' : t.npc === 'Đầu bếp' ? 'Nấu' : t.npc === 'Dược sư' ? 'Chế' : 'Gia công'; }
   function tuongTac(t) {                                      // trả về 'ap' nếu game cần mở màn ấp trứng
     if (t.npc === 'ap') return 'ap';
     const v = viec(t);
@@ -138,9 +139,10 @@
   const P = r => ({ x: X + r.x * K, y: Y + r.y * K, w: r.w * K, h: r.h * K });
   const trong = (p, r, le = 0) => { const a = P(r); return p.x >= a.x - le && p.x <= a.x + a.w + le && p.y >= a.y - le && p.y <= a.y + a.h + le; };
 
-  const mo = t => { if (t && t.npc === 'Thợ may') { if (window.KHUNGDET) KHUNGDET.mo(t); return; } if (t && t.npc === 'Thợ rèn') { if (window.LONUNG) LONUNG.mo(t); return; } if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
-  const dong = () => { npc = null; if (window.BEP) BEP.dong(); if (window.LONUNG) LONUNG.dong(); if (window.KHUNGDET) KHUNGDET.dong(); };
+  const mo = t => { if (t && t.npc === 'Dược sư') { THUOC.mo(t); return; } if (t && t.npc === 'Thợ may') { if (window.KHUNGDET) KHUNGDET.mo(t); return; } if (t && t.npc === 'Thợ rèn') { if (window.LONUNG) LONUNG.mo(t); return; } if (t && t.npc === 'Đầu bếp') { if (window.BEP) BEP.mo(t); return; } if (!t || !CT[t.npc]) return; npc = t.npc; vt = t.i; bao = ''; baoT = 0; chacO = -1; hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); };
+  const dong = () => { npc = null; THUOC.dong(); if (window.BEP) BEP.dong(); if (window.LONUNG) LONUNG.dong(); if (window.KHUNGDET) KHUNGDET.dong(); };
   function down(p) {
+    if (THUOC.dangMo()) return THUOC.down(p);
     if (window.BEP && BEP.dangMo()) return BEP.down(p);
     if (window.LONUNG && LONUNG.dangMo()) return LONUNG.down(p);
     if (window.KHUNGDET && KHUNGDET.dangMo()) return KHUNGDET.down(p);
@@ -156,6 +158,7 @@
   function ve(ctx, W, H) {
     const now = performance.now() / 1000, dt = Math.min(0.1, now - truoc); truoc = now;
     chacT -= dt;
+    if (THUOC.dangMo()) { THUOC.ve(ctx, W, H, dt); return; }
     if (window.BEP && BEP.dangMo()) { BEP.ve(ctx, W, H, dt); return; }
     if (window.LONUNG && LONUNG.dangMo()) { LONUNG.ve(ctx, W, H, dt); return; }
     if (window.KHUNGDET && KHUNGDET.dangMo()) { KHUNGDET.ve(ctx, W, H, dt); return; }
@@ -212,5 +215,5 @@
     if (baoT > 0) chu(bao, 687, 805, 28, '#ffe9a8', 700);
     ctx.restore();
   }
-  window.CHETAO = { nhan, san, xongCua, thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
+  window.CHETAO = { nhan, san, xongCua, thu: n => THU_NL[n], gop: GOP, gio, moSo: () => window.BEP && BEP.moSo(), lay, huy, chay, tru, dangChac: i => chacO === i && chacT > 0, ct: CT, tieuDe: TIEU_DE, dem, tru, datTram, mo, dong, down, ve, veNgoai, gan, nhanTram, tuongTac, dangMo: () => !!npc || THUOC.dangMo() || !!(window.BEP && BEP.dangMo()) || !!(window.LONUNG && LONUNG.dangMo()) || !!(window.KHUNGDET && KHUNGDET.dangMo()), dangLam: t => !!viec(t), tram: () => tram, o: O };
 })();
