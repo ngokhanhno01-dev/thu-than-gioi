@@ -1897,8 +1897,7 @@
     }
     const gt = window.NHIEMVU && NHIEMVU.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
     if (gt) {
-      if (o.npc.name === 'Trưởng làng') NHIEMVU.noi('Trưởng làng', gt.loi); else chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': ' + gt.loi, '#f3e7b0');
-      chuNoi(o.x, o.y - o.h - 100, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, gt.hoanTat ? '#ffd24a' : '#bfe8ff');
+      NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
       if (o.npc.name !== 'Trưởng làng' || daTangDo) return;
     }
     if (o.npc.kho) { moBalo('hoi'); return; }
@@ -1909,15 +1908,18 @@
     if (o.npc.name === 'Chủ trại thú cưỡi') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); CHETAO.dong(); REN.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.mo(); return; }   // gacha thú cưỡi (thucuoi.js)
     if (o.npc.name === 'Đầu bếp') { stick.id = null; stick.dx = stick.dy = 0; ptrs.clear(); atkHeld.clear(); btnHeld.clear(); BALO.dong(); TRANGBI.dong(); HOSO.dong(); APTRUNG.dong(); THUCUNG.dong(); THONGTHAO.dong(); KHAITHAC.dong(); THUCUOI.dong(); REN.dong(); CHETAO.dong(); CHETAO.moSo(); return; }   // Sổ công thức (chỉ tra lại, không nấu: nấu ở bếp)
     if (o.npc.name === 'Trưởng làng' && !daTangDo) { tangDoKhoiDau(o); return; }
-    if (o.npc.name === 'Trưởng làng' && window.NHIEMVU) { NHIEMVU.noi('Trưởng làng', 'Chào con! Cần gì cứ tới tìm ta.'); return; }
-    chuNoi(o.x, o.y - o.h - 56, o.npc.name + ': Chào bạn!', '#f3e7b0');
+    if (o.npc.name === 'Trưởng làng') { NHIEMVU.noi('Trưởng làng', 'Chào con! Cần gì cứ tới tìm ta.'); return; }
+    NHIEMVU.noi(o.npc.name, 'Chào bạn!');
   }
   let daTangDo = false;                                          // quà khởi đầu: 1 lần (chưa có lưu game nên tải lại là nhận lại, như mọi đồ khác)
   function tangDoKhoiDau(o) {
-    if (TRANGBI.tui().length > 97) { chuNoi(o.x, o.y - o.h - 56, 'Trưởng làng: Túi trang bị đầy rồi!', '#ff8a6a'); return; }
+    if (TRANGBI.tui().length > 97) { NHIEMVU.them('Trưởng làng', 'Túi trang bị đầy rồi! Dọn bớt chỗ rồi quay lại nhận quà nhé.'); return; }
     for (const loai of ['riu', 'cup', 'liem']) if (TRANGBI.themCongCu(loai, 1)) TB.trangBi(TRANGBI.tui().pop(), 'Nhận ');
     daTangDo = true;
-    NHIEMVU.them('Trưởng làng', 'Tặng con bộ công cụ gỗ!');
+    NHIEMVU.them('Trưởng làng', [                                // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
+      'Tặng con bộ công cụ gỗ: Rìu, Cuốc và Liềm.',
+      'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cuốc hoặc Liềm rồi bấm Mặc.',
+      'Rìu chặt cây lấy Gỗ, Cuốc đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.']);
   }
   function moBalo(kieu) {                                        // mở balo: nhả cần + nút đang giữ
     if (pl.act === 'death') return;

@@ -78,7 +78,7 @@
 
   // ===== A3: khung thoại NPC (Trưởng làng): mỗi trang tối đa 2 câu, chạm vào khung để qua trang, hết trang thì đóng.
   let thoai = null, hopT = null;                    // thoai = { ten, cau: [trang...], i }; hopT = hộp chạm của khung (toạ độ canvas)
-  const noi = (ten, cau) => { thoai = { ten, cau: [].concat(cau), i: 0 }; };
+  const noi = (ten, cau, ghi) => { thoai = { ten, cau: [].concat(cau), i: 0, ghi: ghi || '' }; };   // ghi = dòng nhỏ góc trái dưới (vd tiến độ nhiệm vụ)
   const them = (ten, cau) => { if (thoai && thoai.ten === ten) thoai.cau.push(...[].concat(cau)); else noi(ten, cau); };   // nối thêm trang nếu khung đang mở
   const dangThoai = () => !!thoai;
   const down = p => {                               // trả true nếu cú chạm trúng khung (game bỏ qua cú chạm đó)
@@ -97,15 +97,17 @@
   }
   function veThoai(ctx, W, H) {
     if (!thoai) { hopT = null; return; }
-    const w = Math.round(Math.min(560, W * 0.7)), h = 92, x = Math.round((W - w) / 2), y = Math.round(H * 0.1);
-    hopT = { x, y, w, h };
+    const w = Math.round(Math.min(560, W * 0.7)), x = Math.round((W - w) / 2), y = Math.round(H * 0.1);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '15px sans-serif';
+    const dong = xuongDong(ctx, thoai.cau[thoai.i], w - 28), h = 40 + dong.length * 20 + 26;   // khung cao theo số dòng, không cắt chữ
+    hopT = { x, y, w, h };
     ctx.fillStyle = 'rgba(20,12,8,0.92)'; bo(ctx, x, y, w, h, 10); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#e3b73c'; bo(ctx, x, y, w, h, 10); ctx.stroke();
     ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffd24a'; ctx.fillText(thoai.ten, x + 14, y + 16, w - 28);
     ctx.font = '15px sans-serif'; ctx.fillStyle = '#f3e7b0';
-    const dong = xuongDong(ctx, thoai.cau[thoai.i], w - 28).slice(0, 2);
     dong.forEach((d, k) => ctx.fillText(d, x + 14, y + 42 + k * 20, w - 28));
+    if (thoai.ghi && thoai.i + 1 >= thoai.cau.length) { ctx.textAlign = 'left'; ctx.font = '12px sans-serif'; ctx.fillStyle = '#9fd8ff'; ctx.fillText(thoai.ghi, x + 14, y + h - 12, w * 0.55); }   // ghi chú hiện ở trang cuối
     ctx.textAlign = 'right'; ctx.font = '12px sans-serif'; ctx.fillStyle = 'rgba(243,231,176,0.7)';
     ctx.fillText((thoai.i + 1 < thoai.cau.length ? 'Chạm để tiếp' : 'Chạm để đóng') + ' ▼', x + w - 12, y + h - 12);
     ctx.restore();
