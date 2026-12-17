@@ -956,14 +956,19 @@
   function hutBui(b) { const g = G(); if (!g.hutDon || Math.random() >= g.hutDon()) return false; baoNt(b, 'Hụt', '#e8d2a0'); return true; }
   let ktBo = false;                          // đòn của Kiếm Thánh (Thông thạo): không tính vào chuỗi chí mạng
   function trungDon(b, L, x, y, dame, crit) {
-    let nt1 = null;
+    let nt1 = null, lh = 0, lan = 0;         // Thông thạo Dao: lh = sát thương lần Liên Trảm kích hoạt thêm (Liên Hoàn), lan = sát thương lan sang xung quanh (Vạn Dao)
     if (dame === undefined && crit === undefined) {     // đòn thường của người: chí mạng + NỘI TẠI vũ khí (assets/vu-khi/chiso.js, chỉ đòn thường)
       const P = G().pl, nt = P.vkNt, lo = nt && nt.loai;
       crit = Math.random() < (P.vkCrit || 0); dame = DON_CHUAN;
       if (crit) dame *= lo === 'kiem' ? nt.critX + (G().ktCritX ? G().ktCritX() : 0) : 1.5;         // Kiếm - Sắc Bén (+ nội tại Thông thạo)
       if (crit && lo === 'kiem') nt1 = ['Sắc Bén', '#ffd24a'];
       if (lo === 'kiem' && G().ktDonKe) { const m = G().ktDonKe(); if (m > 1) { dame *= m; if (!nt1) nt1 = ['Nhất Thiểm', '#9fe8ff']; } }   // Nhất Thiểm cấp 5: đòn thường kế +30%
-      if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) { b.daoN = 0; dame *= 1 + nt.them; nt1 = ['Liên Trảm', '#ff9a4a']; } }   // Đao - Liên Trảm: nhát thứ 3 liên tiếp
+      if (lo === 'dao') { if (!(tNow - (b.daoT || 0) < 2.5)) b.daoN = 0; b.daoT = tNow; if (++b.daoN >= 3) {   // Đao - Liên Trảm: nhát thứ 3 liên tiếp (+ nội tại Thông thạo: thêm tối đa +40%)
+        b.daoN = 0; const tc = G().daoTT ? G().daoTT() : null;
+        dame *= 1 + nt.them + (tc ? 0.4 * tc.noiTai / 5 : 0); nt1 = ['Liên Trảm', '#ff9a4a'];
+        if (tc && tc.r1 > 0 && Math.random() < 0.25 * tc.r1 / 5) lh = dame;          // Liên Hoàn: 25% tự kích hoạt thêm 1 lần
+        if (tc && tc.tuyetKy) lan = dame * 0.4 * (lh ? 2 : 1);                         // Vạn Dao: lan 40% sát thương (mỗi lần kích hoạt) sang địch xung quanh
+      } }
       else if (lo === 'thuong' && b.hp < b.hpMax * nt.nguong) { dame *= 1 + nt.them; nt1 = ['Kết Liễu', '#ff7ad0']; }   // Thương - Kết Liễu
     }
     { const P = G().pl; if (P.cungAnT > 0) { dame = (dame || DON_CHUAN) * (1 + P.cungAnK); P.cungAnT = 0; baoNt(b, 'Phục kích', '#c9a8ff'); } }
@@ -978,13 +983,16 @@
     if (b.ngu) danhThuc(b);
     mtKhoa(b);                         // đang đánh con này: khóa mục tiêu, không tự nhảy sang con khác
     b.hp = Math.max(0, b.hp - dm);
-    if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); return; }
+    const lanRa = () => { if (lan > 0) nguoiGayVung({ t: 'tron', x: b.x, y: b.y, r: 90 }, lan, new Set([b]), 0, 1); };   // Vạn Dao: vòng r 90 px quanh con bị chém (không chí mạng, bỏ con đó)
+    if (b.hp <= 0) { bay(b.x, dau, chuSo, mauSo); chet(b, G()); lanRa(); return; }
     b.fl = NHAY_TRANG_S; b.hpT = THANH_MAU_S;
     bay(b.x, dau, chuSo, mauSo);
     const moving = b.st === 'bao' || b.st === 'ra';                     // đang báo hiệu / ra đòn: không đẩy lùi (giữ đúng vùng đỏ đã khóa + đường lao/nhảy)
     if (!moving) { const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) || 1; b.kbx = dx / d; b.kby = dy / d; b.kbT = DAY_LUI_S; }
     cungMuc = b; cungMucT = tNow;                                        // thú cưng đánh theo con chủ vừa đánh trúng
     biDanh(b);                                                           // thú hiền bị đánh thì đuổi theo (B0.4b)
+    lanRa();
+    if (lh > 0) { baoNt(b, 'Liên Hoàn', '#ff9a4a'); trungDon(b, L, x, y, lh, false); }   // lần Liên Trảm thứ hai (dame cho sẵn nên không đếm lại nhát thứ 3)
   }
 
   // ---- CHẢY MÁU (12/12/2026, Rìu): sát thương theo thời gian lên thú. Tối đa 4 tầng/con (mảng cố định, tạo 1 lần). Mỗi 1 s trừ tổng dps các tầng còn hạn, hiện số đỏ + thanh máu.
