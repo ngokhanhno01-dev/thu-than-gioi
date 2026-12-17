@@ -29,7 +29,7 @@
     boomerang: { nt: ['Đà Xoay', 'Lượt về +20%, dội +15%, tầm dội +100 px.'], r1: ['Dội Liên Hoàn', 'Boomerang dội sang nhiều con hơn (từ 1 lên 3 con).'], r2: ['Gió Xoáy', 'Boomerang đang bay tạo vùng làm chậm 25%.'], tk: ['Vòng Tử Thần', 'Mỗi 5 giây, lượt về quét một vòng tròn quanh mình.'] }
   };
   const GIA = [1, 2, 2, 3, 3], GIA_TK = 6, TK_CAN = 40, TOI_DA = 80, BAT_DAU = 21;
-  const GIA_TAY = 20;                                                  // Vỏ Sò cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí)
+  const GIA_TAY = 1;                                                   // Amber cho mỗi điểm đã dùng, từ lần tẩy thứ 2 (lần đầu từng loại miễn phí; số tạm, chỉnh ở đây)
   const ROW = { A: 250, B: 380, C: 510 }, CX = [191, 373, 555, 737], NO = 80;
 
   const dsLoai = {};                                                   // { kiem: { nut: { id: cấp }, tay: số lần đã tẩy } }
@@ -55,7 +55,7 @@
   const khoaTk = l => cap(l, 'tk') === 0 && (cap(l, 'nt') < 5 || dungCay(l) < TK_CAN);
   function nang(l, id) { if (chan(l, id)) return false; st(l).nut[id] = cap(l, id) + 1; return true; }
   const giaTay = l => st(l).tay === 0 ? 0 : GIA_TAY * dung(l);
-  function tay(l) { const g = giaTay(l); if (!dung(l) || !TIEN.tru('voso', g)) return false; st(l).nut = {}; st(l).tay++; return true; }
+  function tay(l) { const g = giaTay(l); if (!dung(l) || !TIEN.tru('amber', g)) return false; st(l).nut = {}; st(l).tay++; return true; }
 
   // Cộng dồn các chỉ số chung + kỹ năng (cho bước 3 đọc): cong / crit (% cộng), hoiChieu (% giảm), kn[i] = { dame %, hoi % }
   function chiSo(l) {
@@ -104,7 +104,7 @@
     if (trong(p, NUT_TAY)) {
       if (!dung(loai)) { bao('Chưa dùng điểm nào'); return true; }
       if (performance.now() > chacT) { chacT = performance.now() + 3000; return true; }       // bấm 2 lần mới tẩy
-      if (!tay(loai)) bao('Không đủ Vỏ Sò'); chacT = 0; return true;
+      if (!tay(loai)) bao('Không đủ Amber'); chacT = 0; return true;
     }
     return true;
   }
@@ -179,7 +179,7 @@
     if (c < mx) chu('Cấp kế: ' + giaTiep(loai, chonN.id) + ' điểm', 1103, 636, 28, '#ffc24a', 360);
     nut(NUT_NANG, c >= mx ? 'Tối đa' : 'Nâng', ly ? '#8d7d65' : '#ffe9a8');
     const cho = performance.now() < chacT, gt = giaTay(loai);
-    nut(NUT_TAY, cho ? 'Chắc chứ?' : gt ? 'Tẩy ' + gt : 'Tẩy điểm', cho ? '#ff8a6a' : dung(loai) ? '#f3ead2' : '#8d7d65');
+    nut(NUT_TAY, cho ? 'Chắc chứ?' : gt ? 'Tẩy ' + gt + ' Amber' : 'Tẩy miễn phí', cho ? '#ff8a6a' : dung(loai) ? '#f3ead2' : '#8d7d65');
     if (performance.now() < ghiT) chu(ghiChu, 1103, 770, 26, '#ff8a6a', 390);
     else if (ly && c < mx) chu(ly, 1103, 770, 24, '#ff8a6a', 390);
     ctx.restore();
