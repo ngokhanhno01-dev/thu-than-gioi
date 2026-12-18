@@ -49,7 +49,7 @@
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    else if (trong(p, NUT_DUNG)) { if (chon) { window.doiThuCuoi(chon); if (window.NHIEMVU) NHIEMVU.bao('chon', 'thu'); } }   // nhiệm vụ D3: Chọn cưỡi
+    else if (trong(p, NUT_DUNG)) { if (chon) { if (chon === window.GAME.pl.thuCuoi) window.doiThuCuoi(null); else { window.doiThuCuoi(chon); if (window.NHIEMVU) NHIEMVU.bao('chon', 'thu'); } } }   // nút Trang Bị / Tháo (nhiệm vụ D3 chỉ tính khi Trang Bị)
     else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
@@ -114,14 +114,14 @@
       chu('Tốc chạy +' + Math.round(m.toc * 100) + '%', 1103, 535, 28, '#9fe07a', 360);
       moTaBuff(chon).forEach((t, i) => chu(t, 1103, 574 + i * 30, 25, '#ffd27a', 360));
       hinh(anh.nut, NUT_DUNG.x, NUT_DUNG.y, NUT_DUNG.w, NUT_DUNG.h);
-      chu(chon === pl.thuCuoi ? 'Đang dùng' : 'Chọn cưỡi', 1103, NUT_DUNG.y + 45, 32, chon === pl.thuCuoi ? '#9fe07a' : '#ffe9a8', 280);
+      chu(chon === pl.thuCuoi ? 'Tháo' : 'Trang Bị', 1103, NUT_DUNG.y + 45, 32, chon === pl.thuCuoi ? '#ff9a7a' : '#ffe9a8', 280);
     }
-    // ---- hướng dẫn (nhiệm vụ D3 Thú cưỡi đầu tiên): dòng chữ phía trên danh sách + vòng sáng nhấp nháy quanh nút Chọn cưỡi
+    // ---- hướng dẫn (nhiệm vụ D3 Thú cưỡi đầu tiên): dòng chữ phía trên danh sách + vòng sáng nhấp nháy quanh nút Trang Bị
     const hd = window.NHIEMVU && NHIEMVU.goiYChon && NHIEMVU.goiYChon();
     if (hd) {
       const ba = { x: X + 100 * K, y: Y + 98 * K, w: 728 * K, h: 44 * K };
       ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(ba.x, ba.y, ba.w, ba.h);
-      chu(m ? 'Bấm nút Chọn cưỡi bên phải' : 'Chưa có thú: quay máy Thường ngoài quảng trường', 464, 121, 26, '#ffe27a', 700);
+      chu(m ? 'Bấm nút Trang Bị bên phải' : 'Chưa có thú: quay máy Thường ngoài quảng trường', 464, 121, 26, '#ffe27a', 700);
       if (m) {
         const xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
         ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;

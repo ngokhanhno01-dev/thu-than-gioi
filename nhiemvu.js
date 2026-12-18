@@ -167,10 +167,10 @@
           qua: { amber: 30 },
           loi: ['Thú cưỡi chạy nhanh hơn, lại cộng thêm chỉ số cho con. Ta cho con đủ 30 Amber để quay thử một lần.',
                 'Máy Thường ở gần ta, mũi tên sẽ chỉ đường. Lại gần bấm nút Quay, bấm lại lần nữa để xác nhận, rồi chạm để đóng màn khoe thú.',
-                'Có thú rồi thì chạm vào ta, chạm thú đó rồi bấm Chọn cưỡi. Sau cùng bấm nút Cưỡi (hoặc phím M) để lên thú.'] },
+                'Có thú rồi thì chạm vào ta, chạm thú đó rồi bấm Trang Bị. Sau cùng bấm nút Cưỡi (hoặc phím M) để lên thú, bấm lần nữa để Xuống.'] },
         { sk: 'quay', ten: 'thuong', can: 1, co: 0, nhan: 'Quay máy Thường (30 Amber)', den: 'Máy gacha', tuan: true },
-        { sk: 'chon', ten: 'thu', can: 1, co: 0, nhan: 'Chọn cưỡi (chạm Chủ trại)', den: 'Chủ trại thú cưỡi', tuan: true, chon: true },
-        { sk: 'cuoi', ten: 'thu', can: 1, co: 0, nhan: 'Cưỡi thử (nút Cưỡi)', tuan: true, cuoi: true }
+        { sk: 'chon', ten: 'thu', can: 1, co: 0, nhan: 'Trang Bị thú cưỡi (chạm Chủ trại)', den: 'Chủ trại thú cưỡi', tuan: true, chon: true },
+        { sk: 'cuoi', ten: 'thu', can: 1, co: 0, nhan: 'Cưỡi (nút Cưỡi)', tuan: true, cuoi: true }
       ],
       thuong: { kn: 0.3 },
       loiXong: ['Cưỡi thú chạy nhanh hơn hẳn, lại có thêm chỉ số. Muốn thú mạnh hơn thì cứ quay thêm Amber nhé.', 'Giờ con sang gặp Thợ khai thác, học nâng cấp công cụ nhé.']

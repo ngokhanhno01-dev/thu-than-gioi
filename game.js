@@ -4251,7 +4251,7 @@
         ctx.restore();
         ctx.beginPath(); ctx.arc(b.x, b.y, R - 3.5, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#c8923a'; ctx.stroke();
       } else if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
-      if (k === 'cuoi' && window.NHIEMVU && NHIEMVU.goiYCuoi()) NHIEMVU.chiNut(ctx, b.x, b.y, b.r, 'Bấm Cưỡi thử (phím M)');   // nhiệm vụ D3
+      if (k === 'cuoi' && window.NHIEMVU && NHIEMVU.goiYCuoi()) NHIEMVU.chiNut(ctx, b.x, b.y, b.r, 'Bấm Cưỡi (phím M)');   // nhiệm vụ D3
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / (pl.rollTot || ROLL_CD))); ctx.closePath(); ctx.fill();
