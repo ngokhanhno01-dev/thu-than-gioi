@@ -186,7 +186,7 @@
         { sk: 'nang', ten: 'chat', can: 1, co: 0, nhan: 'Nâng 1 nhánh nghề Chặt', den: 'Thợ khai thác', tuan: true, khai: true }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Công cụ khéo thì thu hoạch nhiều hơn. Chương ba coi như xong rồi!'
+      loiXong: ['Công cụ khéo thì thu hoạch nhiều hơn. Chương ba coi như xong rồi!', 'Cổng sang Rừng Rậm đã mở cho con. Ngoài đó nguy hiểm hơn Đồng Cỏ nhiều, nhớ mang đủ thuốc.']
     }
   ];
 
