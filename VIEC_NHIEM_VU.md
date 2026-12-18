@@ -49,13 +49,11 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 - [x] D4 (xong 18/12, xem Ghi chú, chưa chơi thử). NV11 Thợ khai thác: Gặp (tặng KN nghề đủ lên 1 cấp = 1 điểm) -> Nâng 1 nhánh (hook `khaithac.js` `nang`; hướng dẫn: chọn nghề, chọn nhánh, bấm Nâng). Thưởng 30% KN.
 - [x] D5. Người dùng chơi thử NV9 đến NV11 rồi duyệt chương 3. (người dùng duyệt 18/12)
   Cần người dùng chốt trước khi làm: ĐÃ CHỐT 18/12: (a) ấp lần đầu 10 giây, (b) hạ 3 quái khi đang mang thú, trứng lấy từ Slime thứ 5. ĐÃ CHỐT TIẾP 18/12: (c) NV11 chỉ tính nhánh của nghề Chặt (người chơi đã lên cấp 2 nghề Chặt nhờ chặt Gỗ ở NV3 nên có sẵn 1 điểm, KHÔNG cần tặng KN nghề; D4 chỉ cần kiểm điểm còn lại, thiếu thì bù KN nghề), (d) thưởng KN mỗi nhiệm vụ vẫn 30%.
-### Đợt E - chương 4 "Ra khỏi Đồng Cỏ" (NV12 Trưởng làng: tinh anh, boss, qua cổng Rừng Rậm). NHÁP chia bước 18/12 sau khi duyệt chương 3, CHỜ NGƯỜI DÙNG DUYỆT; chưa code.
-- [ ] E0. Dò trước, ghi vào Ghi chú (chưa sửa code): tinh anh Đồng Cỏ (`thu.js`, cờ tinh anh, vị trí / tái sinh), boss Đồng Cỏ (id, vị trí, `chet` báo được 'boss' không), cổng Rừng Rậm (`game.js`, chỗ chuyển vùng, điều kiện qua), cấp người chơi lúc tới đây, 'trang bị tốt' lấy ở đâu (`rot.js`, `congthuc.js` bậc 2). Kèm: sửa lời kết NV11 (hiện 'Chương ba coi như xong rồi!') thành dặn quay lại gặp Trưởng làng.
-- [ ] E1. NV12a Trưởng làng: Gặp (dặn về tinh anh) -> Hạ 1 tinh anh (hook `thu.js` `chet`; mũi tên tới tinh anh).
-- [ ] E2. NV12b: Hạ boss Đồng Cỏ (mũi tên tới boss, tính cả trường hợp boss chưa xuất hiện / đã bị hạ).
-- [ ] E3. NV12c (SỬA 18/12: cổng Rừng Rậm đã mở sẵn từ khi xong NV11, không còn bước 'qua cổng' trong nhiệm vụ; có thể giữ bước 'tới Rừng Rậm' bằng hook chuyển vùng + mũi tên tới cổng nếu muốn dạy cách qua cổng) -> thưởng trang bị tốt + 30% KN (trường hợp túi trang bị đầy ghi nợ như `traNo`).
-- [ ] E4. Người dùng chơi thử NV12 rồi duyệt chương 4.
-  Cần người dùng chốt trước khi làm: (a) 'trang bị tốt' là món gì (bậc nào, loại nào, tự chọn hay cố định); (b) NV12 tách 3 nhiệm vụ (E1-E3) hay gộp thành 1 nhiệm vụ 3 mục; (c) boss / tinh anh khó có thể làm người chơi cấp thấp chết: có cần tặng thêm thuốc / áo giáp trước không; (d) làm lưu tiến độ trước chương 4 hay vẫn đợi online (hiện nút Bỏ qua nhiệm vụ còn tạm).
+### Đợt E - chương 4 "Rừng Rậm" (NV12 Trưởng làng). NHÁP chốt 18/12, CHỜ NGƯỜI DÙNG DUYỆT PHẦN THƯỞNG; chưa code. Cổng Rừng Rậm đã mở sẵn khi xong NV11 (`khoacong.js`).
+Người dùng chốt 18/12: (1) NV12 CHỈ hạ 1 boss Rừng Rậm (bỏ tinh anh; 3 boss còn lại + các vùng sau để người chơi tự khám phá, nhiệm vụ chỉ dạy cơ bản); (2) KHÔNG tặng thuốc / giáp / nguyên liệu: người chơi tự thu thập và chế; (3) phần thưởng: ĐỀ XUẤT 400 Vỏ Sò + 30% KN (đúng giá chế 1 vũ khí bậc 2 = 200 Sò + 1 giáp bậc 2 = 200 Sò; nguyên liệu Đá, Da thuộc, Vải, Dây thừng... người chơi tự kiếm). Phương án khác: tặng thẳng 1 vũ khí bậc 2 tự chọn.
+- [ ] E0. Dò trước, ghi vào Ghi chú (chưa sửa code): vị trí 4 tế đàn / boss Rừng Rậm (`thu.js` `TEDAN`, `game.js`; cho mũi tên và dặn đường), boss có thể đang hồi sinh (15 phút) thì xử lý sao, cấp boss so với người chơi sau NV11, `thu.js` `chet` báo được boss Rừng Rậm không (đã có `b.L.boss`, `b.L.vung`).
+- [ ] E1. NV12 Trưởng làng 'Rừng Rậm': Gặp (dặn: cổng sang Rừng Rậm đã mở, boss ở tế đàn, tự chuẩn bị thuốc / giáp) -> Sang Rừng Rậm (mục tùy chọn: hook chuyển vùng, mũi tên tới cổng; chỉ thêm nếu cần dạy cách qua cổng) -> Hạ 1 boss Rừng Rậm (sk 'giet' ten 'boss', chỉ tính boss `rung-ram`; mũi tên tới tế đàn gần nhất) -> thưởng (`phat`: voso + kn). Sửa lời kết NV11 nếu cần.
+- [ ] E2. Người dùng chơi thử NV12 rồi duyệt chương 4.
 
 ## Cần chốt
 1. Thứ tự NPC và quà trong `THIET-KE-NHIEM-VU.md` mục 3.
