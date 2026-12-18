@@ -6350,6 +6350,8 @@
     for (const d of ds) {
       if (d === 'Hình nộm') for (const n of NOM) xet(n[0], n[1], n[1] - 118, d, 150);
       else if (d === 'Khung Dệt') for (const r of TRAM_CHE) { if (r.npc === 'Thợ may') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d === 'Bếp') for (const r of TRAM_CHE) { if (r.npc === 'Đầu bếp') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d === 'Giếng') for (const g of DOIKHAT.gieng()) xet(g.x, g.y, g.y - (g.h || 100) - 8, d, 110);
       else if (d.startsWith('thu:')) { const id = d.slice(4); if (window.THU) for (const b of THU.beasts) if (b.id === id && b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0)) xet(b.x, b.y, b.y - ((b.L && b.L.cao) || 60) - 12, b.L && b.L.ten || id, 120); }
       else if (d.startsWith('vat:')) { const ten = d.slice(4); for (const o of vatDen(ten)) if (!o.nhat.an) xet(o.x, o.nhat.y, o.y - o.h - 8, ten, 70); }
       else for (const o of npcs) if (o.npc.name === d) xet(o.x, o.y, o.y - o.h, d, NPC_TAM);
@@ -6360,9 +6362,9 @@
   }
   function veChiIconTB() {                                     // icon Trang bị sáng lên khi nhiệm vụ cần mặc đồ (không vẽ lúc đang mở màn Trang bị)
     if (!window.NHIEMVU || bigMap || TRANGBI.dangMo()) return;
-    const g = NHIEMVU.goiYTrangBi(); if (!g) return;
-    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('trang-bi')];
-    NHIEMVU.chiIcon(ctx, x + r[0] * k, y + r[1] * k, r[2] * k, r[3] * k, 'Trang bị: ' + g.nhan);
+    const g = NHIEMVU.goiYIcon(); if (!g || BALO.dangMo()) return;
+    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf(g.icon)];
+    NHIEMVU.chiIcon(ctx, x + r[0] * k, y + r[1] * k, r[2] * k, r[3] * k, g.nhan);
   }
   function hud(dt) {
     fpsN++; fpsT += dt;

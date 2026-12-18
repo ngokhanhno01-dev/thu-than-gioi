@@ -47,7 +47,7 @@
   }
   function an(ten) {                                          // trả: null = không ăn được; false = đang no; true = đã ăn
     if (THUOC.la(ten)) return THUOC.uong(ten);                  // thuốc: uống từ Balo
-    if (window.MONAN && MONAN.mon(ten)) return MONAN.an(ten);   // món đã nấu: luôn ăn được (kèm buff), kể cả khi đã no
+    if (window.MONAN && MONAN.mon(ten)) { const r = MONAN.an(ten); if (r && !MONAN.mon(ten).kk && window.NHIEMVU) NHIEMVU.bao('an', 'mon', 1); return r; }   // món đã nấu: luôn ăn được (kèm buff), kể cả khi đã no. Nhiệm vụ: ăn 1 món (không tính Món kinh khủng)
     const a = AN[ten]; if (!a) return null;
     if ((!a[0] || v.doi >= MAX) && (!a[1] || v.khat >= MAX)) return false;
     v.doi = kep(v.doi + a[0]); v.khat = kep(v.khat + a[1]);
@@ -57,6 +57,7 @@
   function uong() {
     if (!nuoc || cho > 0 || G().pl.act === 'death') return;
     const p = G().pl; cho = NGHI_UONG;
+    if (window.NHIEMVU) NHIEMVU.bao('uong', 'nuoc', 1);          // nhiệm vụ: uống nước (tính cả khi Khát đầy, vì trong tường làng Khát không giảm)
     if (v.khat >= MAX) { G().chuNoi(p.x, p.y - 100, 'Không khát', '#cfeaff'); return; }
     v.khat = kep(v.khat + UONG); G().chuNoi(p.x, p.y - 100, '+' + UONG + ' Khát', '#7fd0ff');
   }
@@ -78,7 +79,7 @@
 
   window.DOIKHAT = {
     v, capNhat, ve, an, uong, giaTri: ten => AN[ten] || null, cong: (d, k) => { v.doi = kep(v.doi + d); v.khat = kep(v.khat + k); }, coNuoc: () => nuoc,
-    datGieng: ds => { gieng = ds; },
+    datGieng: ds => { gieng = ds; }, gieng: () => gieng,
     thieu: () => v.doi < NGUONG || v.khat < NGUONG,
     reset: () => { v.doi = v.khat = MAX; muc = { doi: 0, khat: 0 }; if (window.MONAN) MONAN.reset(); THUOC.reset(); },
   };

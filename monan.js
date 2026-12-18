@@ -132,6 +132,7 @@
   function daLay(s) {                                          // lấy món vừa nấu xong ở bếp
     const p = G().pl;
     if (s.kk) { G().chuNoi(p.x, p.y - 140, 'Hỏng rồi! ' + s.ra, '#b7e08a'); return; }
+    if (window.NHIEMVU) NHIEMVU.bao('nau', 'mon', 1);            // nhiệm vụ: nấu ĐÚNG 1 món (Món kinh khủng không tính)
     if (!so.has(s.ra)) { so.add(s.ra); G().chuNoi(p.x, p.y - 140, 'Công thức mới: ' + s.ra, '#ffe9a8'); }
   }
   const ghiNL = m => m.nl.map(([t, n]) => (NHOM[t] ? t.slice(1) + ' bất kỳ' : t) + (n > 1 ? ' x' + n : '')).join(' + ') + ' + Than';

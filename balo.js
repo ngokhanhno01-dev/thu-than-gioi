@@ -226,6 +226,23 @@
       veAnh(nhanT > 0 && nhan === k ? 'nut-nhan' : 'nut', V[k]);
       const [x, y, a] = giua(V[k]); chu(t, x, y + 1, 32, k === 'vut' && hoi > 0 ? '#ff8a6a' : '#f3ead2', a.w * 0.7);
     }
+    // ---- hướng dẫn từng bước (nhiệm vụ cần ăn / uống / cất đồ): vòng sáng nhấp nháy chỉ ô đồ rồi nút Sử dụng / Cất Vào Kho + dòng chữ giữa phía trên lưới
+    const hd = window.NHIEMVU && NHIEMVU.goiYBalo && NHIEMVU.goiYBalo();
+    if (hd && hd.che === che) {
+      const i0 = cur.o.findIndex(v => v && v.ten === hd.ten);
+      if (i0 >= 0) {
+        const xong = !nhieu && chon === i0, nut = che === 'cat' ? 'Cất Vào Kho' : 'Sử dụng', ra = P(oR(i0));
+        const thay = ra.y + ra.h > lg.y && ra.y < lg.y + lg.h, r = xong ? V.dung : (thay ? oR(i0) : null);
+        const bn = P({ x: 190, y: 172, w: 800, h: 56 });
+        ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+        chu(xong ? 'Bước 2/2: bấm nút ' + nut : (thay ? 'Bước 1/2: chạm vào ' + hd.ten : 'Vuốt lưới để tìm ' + hd.ten), bn.x + bn.w / 2, bn.y + bn.h / 2 + 1, 30, '#ffe27a', bn.w * 0.96);
+        if (r) {
+          const a = P(r), xung = 0.5 + 0.5 * Math.sin(now * 5);
+          ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+          ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+        }
+      }
+    }
     ctx.restore();
   }
   window.BALO = { mo, dong, down, move, up, wheel, ve, them, themAnh, conCho, anhVat: ten => anh[ten], tui: TUI, kho: KHO, dangMo: () => dangMo };

@@ -86,7 +86,23 @@
         { sk: 'mac', ten: 'giap', can: 1, co: 0, nhan: 'Mặc áo Lá (màn Trang bị)' }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Áo Lá vừa người đấy. Có áo rồi thì ra đồng đỡ đau hơn nhiều.'
+      loiXong: ['Áo Lá vừa người đấy. Có áo rồi thì ra đồng đỡ đau hơn nhiều.', 'Giờ con sang gặp Đầu bếp, học cách nấu ăn nhé.']
+    },
+    {                                                // C2 (17/12): NV6 Đầu bếp. Người dùng chốt: Đầu bếp CHỈ DẠY công thức Thịt nướng (ngoại lệ cho món đầu tiên; các món khác vẫn ẩn). Tặng 1 Thịt + 1 Than.
+      id: 'nauan', npc: 'Đầu bếp', ten: 'Bữa ăn đầu tiên',
+      mota: 'Nấu Thịt nướng, ăn, rồi uống nước.',
+      muc: [
+        { sk: 'gap', ten: 'Đầu bếp', can: 1, co: 0, nhan: 'Gặp Đầu bếp', den: 'Đầu bếp',
+          qua: { bu: { 'Thịt': 1, 'Than': 1 } },
+          loi: ['Ta dạy con món dễ nhất: Thịt nướng. Bỏ 1 Thịt vào ô nguyên liệu, thêm 1 Than vào ô Than rồi bấm Nấu.',
+                'Ta tặng con 1 Thịt và 1 Than. Bếp ở ngay cạnh ta, lại gần chạm vào bếp để nấu, xong nhớ bấm Lấy đồ.',
+                'Ăn thì mở Balo, chạm món rồi bấm Sử dụng. Khát thì ra giếng, bấm nút Uống (phím G), khát đầy uống thử cũng được tính.'] },
+        { sk: 'nau', ten: 'mon', can: 1, co: 0, nhan: 'Nấu 1 món ở bếp', den: 'Bếp' },
+        { sk: 'an', ten: 'mon', can: 1, co: 0, nhan: 'Ăn món vừa nấu (Balo)', vat: 'Thịt nướng' },
+        { sk: 'uong', ten: 'nuoc', can: 1, co: 0, nhan: 'Uống nước ở giếng (nút Uống)', den: 'Giếng' }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: 'Biết nấu ăn thì ra đồng không lo đói. Nhớ ăn uống đều nhé.'
     }
   ];
 
@@ -211,12 +227,12 @@
   }
 
   // ===== A4: mũi tên chỉ đường. Mục tiêu = NPC của mục chưa xong (mục có `den` thì tới `den`, mục kiểu 'npc' thì tới chính NPC đó).
-  // Trả danh sách đích: mục kiểu 'npc' (làm quen) = mọi NPC chưa gặp; còn lại chỉ mục CHƯA XONG ĐẦU TIÊN có `den` (làm lần lượt, khỏi nhiều mũi tên).
-  // `den`: tên NPC | 'Hình nộm' | 'Khung Dệt' | 'vat:<tên>' (vật nhặt / cây / mỏ cho ra vật đó, vd 'vat:Cỏ sợi', 'vat:Gỗ'). game.js đổi ra toạ độ.
+  // Trả danh sách đích: mục kiểu 'npc' (làm quen) = mọi NPC chưa gặp; còn lại chỉ mục CHƯA XONG ĐẦU TIÊN, nếu mục đó có `den` (làm lần lượt, khỏi nhiều mũi tên).
+  // `den`: tên NPC | 'Hình nộm' | 'Khung Dệt' | 'Bếp' | 'Giếng' | 'vat:<tên>' (vật nhặt / cây / mỏ cho ra vật đó, vd 'vat:Cỏ sợi', 'vat:Gỗ'). game.js đổi ra toạ độ.
   const dichDs = () => {
     const nv = hienTai(); if (!nv) return [];
-    const ch = nv.muc.filter(m => m.co < m.can), out = ch.filter(m => m.sk === 'npc').map(m => m.ten), dau = ch.find(m => m.den);
-    if (dau) out.push(dau.den);
+    const ch = nv.muc.filter(m => m.co < m.can), out = ch.filter(m => m.sk === 'npc').map(m => m.ten), dau = ch.find(m => m.sk !== 'npc');
+    if (dau && dau.den) out.push(dau.den);                // làm lần lượt: chỉ xét mục chưa xong ĐẦU TIÊN; mục đó không có `den` (vd Ăn trong Balo) thì không chỉ đâu cả
     return out;
   };
   function tam(ctx, x, y, goc, r, mau) {            // tam giác vàng viền tối, mũi hướng theo `goc`
@@ -259,17 +275,29 @@
   // ===== Hướng dẫn TRANG BỊ: icon Trang bị ở thanh dưới sáng lên + màn Trang bị chỉ từng bước (trangbi.js `ve`). Hiện khi:
   // (a) vừa nhận công cụ mà Rìu / Cúp / Liềm trong túi chưa mặc; (b) nhiệm vụ 'vukhi' đã chế vũ khí mà chưa mặc. Trả { slots: [id ô cần mặc], nhan } hoặc null.
   let daNhanCC = false;
-  const goiYTrangBi = () => {
-    if (!window.TRANGBI) return null;
-    const d = window.TRANGBI.daMac(), tui = window.TRANGBI.tui();
-    if (daNhanCC) { const ds = ['riu', 'cup', 'liem'].filter(l => !d[l] && tui.some(m => m.loai === l)); if (ds.length) return { slots: ds, nhan: 'Mặc công cụ' }; }
-    const nv = hienTai();
-    const CHO_MAC = { vukhi: ['vukhi', 'Mặc vũ khí'], aola: ['giap', 'Mặc áo giáp'] };   // nhiệm vụ id -> [ô cần mặc, chữ nhắc]
-    if (nv && CHO_MAC[nv.id]) {
-      const [o, chu] = CHO_MAC[nv.id], mc = nv.muc.find(m => m.sk === 'chebi'), mm = nv.muc.find(m => m.sk === 'mac');
-      if (mc && mm && mc.co >= mc.can && mm.co < mm.can && tui.some(m => m.loai === o)) return { slots: [o], nhan: chu };
-    }
-    return null;
+  const CHO_MAC = { vukhi: ['vukhi', 'Mặc vũ khí'], aola: ['giap', 'Mặc áo giáp'] };   // nhiệm vụ id -> [ô cần mặc, chữ nhắc]
+  const macNV = () => {                             // việc mặc đồ CỦA NHIỆM VỤ HIỆN TẠI (ưu tiên cao nhất)
+    const nv = hienTai(); if (!nv || !CHO_MAC[nv.id] || !window.TRANGBI) return null;
+    const [o, chu] = CHO_MAC[nv.id], mc = nv.muc.find(m => m.sk === 'chebi'), mm = nv.muc.find(m => m.sk === 'mac');
+    return mc && mm && mc.co >= mc.can && mm.co < mm.can && window.TRANGBI.tui().some(m => m.loai === o) ? { slots: [o], nhan: chu } : null;
+  };
+  const macCC = () => {                             // công cụ vừa nhận mà chưa mặc (ưu tiên thấp, nhắc dần)
+    if (!daNhanCC || !window.TRANGBI) return null;
+    const d = window.TRANGBI.daMac(), tui = window.TRANGBI.tui(), ds = ['riu', 'cup', 'liem'].filter(l => !d[l] && tui.some(m => m.loai === l));
+    return ds.length ? { slots: ds, nhan: 'Mặc công cụ' } : null;
+  };
+  const goiYTrangBi = () => macNV() || macCC();
+
+  // Hướng dẫn BALO: mục có `vat` (tên đồ) chưa xong mà người chơi đang giữ đồ đó -> icon Balo sáng + màn Balo chỉ ô đồ rồi nút (balo.js `ve`). `che`: 'balo' (Sử dụng) | 'cat' (Cất Vào Kho, mở từ NPC Kho nên không sáng icon).
+  const goiYBalo = () => {
+    const nv = hienTai(); if (!nv || !window.CHETAO) return null;
+    const m = nv.muc.find(q => q.vat && q.co < q.can && window.CHETAO.dem(q.vat) > 0);
+    return m ? { ten: m.vat, che: m.che || 'balo', nhan: m.nhan } : null;
+  };
+  const goiYIcon = () => {                          // icon thanh dưới cần sáng: Trang bị trước, rồi Balo
+    const q = macNV(); if (q) return { icon: 'trang-bi', nhan: 'Trang bị: ' + q.nhan };
+    const b = goiYBalo(); if (b && b.che === 'balo') return { icon: 'balo', nhan: 'Balo: ' + b.nhan };
+    const c = macCC(); return c ? { icon: 'trang-bi', nhan: 'Trang bị: ' + c.nhan } : null;
   };
   function chiIcon(ctx, x, y, w, h, nhan) {          // vòng sáng nhấp nháy + mũi tên nhún chỉ xuống icon (toạ độ màn hình)
     const t = Date.now() / 1000, xung = 0.5 + 0.5 * Math.sin(t * 5), nhay = Math.sin(t * 4.4) * 5;
@@ -308,5 +336,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
