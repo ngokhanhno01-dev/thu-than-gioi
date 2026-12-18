@@ -41,7 +41,14 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 - [x] C3. NV7 Dược sư: chế 1 bình thuốc và dùng (xem Ghi chú, chưa chơi thử) (hook chế thuốc, dùng thuốc).
 - [x] C4. NV8 Kho: cất 1 món vào Kho, tặng Vỏ Sò (xem Ghi chú, chưa chơi thử).
 - [ ] C5. Người dùng chơi thử NV5 đến NV8 rồi duyệt chương 2.
-### Đợt D - chương 3 "Bạn đồng hành" (NV9 ấp trứng + thú đi săn, NV10 gacha thường + cưỡi thử, NV11 nâng 1 nhánh). Chia bước khi chương 2 được duyệt.
+### Đợt D - chương 3 "Bạn đồng hành" (NHÁP chia bước 18/12, CHỜ NGƯỜI DÙNG DUYỆT; chưa code)
+- [ ] D0. Dò trước, ghi vào Ghi chú (chưa sửa code): tên đúng của Trứng Slime trong Balo (`vatpham.js`, `aptrung.js` `datTrung`); Amber nằm ở đâu để tặng 30 (`TIEN`?); thú cưng đi theo có báo được 'thú hạ quái' không (`thu.js` ~2670, 2786); `KHAITHAC` có hàm tặng điểm / KN nghề không (`them`?); chỗ báo khi bấm Cưỡi (`game.js` `setMount`).
+- [ ] D1. NV9a Người nuôi thú cưng: Gặp (tặng 1 Trứng Slime) -> Đặt trứng vào Ổ ấp (hook `aptrung.js` `datTrung`, mũi tên 'Ổ ấp') -> chờ -> bấm Nở (hook `no`). Hướng dẫn từng bước trong màn Ổ ấp như Bếp / Vạc Thuốc.
+- [ ] D2. NV9b: Mang thú theo (hook `thucung.js` nút Mang theo; hướng dẫn trong màn Thú cưng) -> Hạ 3 quái khi đang mang thú (hook `thu.js` `chet` kiểm `PET.mang`). Thưởng 30% KN.
+- [ ] D3. NV10 Chủ trại thú cưỡi: Gặp (tặng 30 Amber, bù nếu thiếu) -> Quay gacha vòng thường 1 lần (hook `thucuoi.js` `quay`) -> Chọn cưỡi + Cưỡi thử (hook `game.js` `setMount`, nút Cưỡi). Vòng thường 97% Thường / 3% VIP nên lượt nào cũng ra thú, không cần may rủi.
+- [ ] D4. NV11 Thợ khai thác: Gặp (tặng KN nghề đủ lên 1 cấp = 1 điểm) -> Nâng 1 nhánh (hook `khaithac.js` `nang`; hướng dẫn: chọn nghề, chọn nhánh, bấm Nâng). Thưởng 30% KN.
+- [ ] D5. Người dùng chơi thử NV9 đến NV11 rồi duyệt chương 3.
+  Cần người dùng chốt trước khi làm: (a) ấp trứng Đồng Cỏ yếu mất 2 phút thật (`aptrung.js` PHUT): để người chơi chờ, hay rút ngắn còn ~10 giây riêng cho trứng nhiệm vụ? (b) 'thú đi săn' = hạ 3 quái khi đang mang thú, được không (hay chỉ cần mang theo)? (c) NV11 nâng nhánh nào cũng được tính, hay chỉ nhánh của nghề Chặt cho dễ hướng dẫn? (d) thưởng KN mỗi nhiệm vụ vẫn 30%?
 ### Đợt E - chương 4 "Ra khỏi Đồng Cỏ" (NV12 Trưởng làng: tinh anh, boss, qua cổng Rừng Rậm). Chia bước khi chương 3 được duyệt.
 
 ## Cần chốt
