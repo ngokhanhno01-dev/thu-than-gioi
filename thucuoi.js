@@ -20,7 +20,7 @@
   const BUFF_TEN = { mau: 'Máu', cong: 'Công', thu: 'Thủ', crit: 'Chí mạng', ne: 'Né tránh', xg: 'Xuyên giáp' };
   const buff = id => BUFF[id] || {};
   const moTaBuff = id => Object.entries(buff(id)).map(([k, v]) => BUFF_TEN[k] + ' +' + Math.round(v * 100) + '%');
-  const co = ['ngua-thuong'];                                 // thú đã có (Ngựa thường là thú ban đầu)
+  const co = [];                                              // thú đã có (17/12: không còn thú ban đầu, quay gacha mới có)
   const ds = () => window.THUCUOI_DS, thu = id => ds().find(m => m.id === id);
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const DS = { x: 100, y: 145, w: 728, h: 444 }, COT = 5, O = 136, BUOC = 148;
@@ -49,7 +49,7 @@
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    else if (trong(p, NUT_DUNG)) window.doiThuCuoi(chon);
+    else if (trong(p, NUT_DUNG)) { if (chon) window.doiThuCuoi(chon); }
     else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
@@ -106,6 +106,7 @@
     chu(VONG.map(v => BAC[v.bac][0] + ' ' + v.gia).join('  ·  ') + ' Amber', 464, 735, 26, '#ffc24a', 700);
     if (anh.be) { const w = 360; hinh(anh.be, 923, 300, w, w * anh.be.height / anh.be.width); }
     const m = thu(chon);
+    if (!m) chu('Chưa có thú cưỡi nào', 1103, 480, 32, '#ffe9a8', 360);
     if (m) {
       veThu(chon, 1103, 395, 340, 235);
       chu(m.ten, 1103, 458, 30, '#ffffff', 370);

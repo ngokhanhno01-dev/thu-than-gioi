@@ -68,7 +68,7 @@
       muc: [
         { sk: 'gap', ten: 'Thợ rèn', can: 1, co: 0, nhan: 'Gặp Thợ rèn', den: 'Thợ rèn',
           qua: { voso: 50, bu: { 'Gỗ': 10, 'Dây thừng': 4, 'Đá': 3, 'Gel slime': 2, 'Lông len': 2 } },
-          loi: ['Ta tặng con 50 Vỏ Sò và đủ nguyên liệu. Con tự chọn một vũ khí bậc Gỗ hợp tay mình: kiếm, đao, búa, cung...', 'Bấm vào ta, chọn loại vũ khí rồi bấm nút Rèn. Chế xong, mở màn Trang bị, chạm ô vũ khí rồi bấm Mặc.'] },
+          loi: ['Ta tặng con 50 Vỏ Sò và đủ nguyên liệu. Con tự chọn một vũ khí bậc Gỗ hợp tay mình: kiếm, đao, búa, cung...', 'Bấm vào ta, chọn loại vũ khí rồi bấm nút Rèn. Chế xong, icon Trang bị ở thanh dưới sẽ sáng lên, con bấm vào đó để mặc.'] },
         { sk: 'chebi', ten: 'vukhi', can: 1, co: 0, nhan: 'Chế 1 vũ khí (bấm Thợ rèn)', den: 'Thợ rèn' },
         { sk: 'mac', ten: 'vukhi', can: 1, co: 0, nhan: 'Mặc vũ khí (màn Trang bị)' }
       ],
@@ -210,7 +210,7 @@
 
   const CONG_CU_TRANG = [                           // quà + hướng dẫn trang bị và công dụng (người dùng chốt 17/12)
     'Giỏi lắm! Tặng con bộ công cụ gỗ: Rìu, Cúp và Liềm.',
-    'Công cụ phải MẶC mới dùng được. Mở màn Trang bị, chạm ô Rìu, Cúp hoặc Liềm rồi bấm Mặc.',
+    'Công cụ phải MẶC mới dùng được. Con bấm vào icon Trang bị đang sáng ở thanh dưới màn hình, rồi làm theo chỉ dẫn từng bước.',
     'Rìu chặt cây lấy Gỗ, Cúp đào mỏ lấy quặng, Liềm nhặt cỏ, lá, quả và hoa. Mặc xong, lại gần cây, mỏ, cỏ sẽ hiện nút Chặt, Đào, Nhặt.',
     'Mặc xong thì đi gặp Thợ may, người sẽ dạy con xe dây thừng.'];
   // Quà chưa giao được (túi đầy) ghi nợ: { npc, thu() -> true nếu giao được }. Bấm lại NPC đó khi có chỗ thì nhận nốt (game gọi traNo).
@@ -224,13 +224,39 @@
     for (const x of mine) if (x.thu()) no.splice(no.indexOf(x), 1); else het = false;
     return { loi: het ? 'Đây, phần còn thiếu của con. Nhận lấy nhé!' : 'Túi vẫn đầy. Dọn bớt chỗ rồi quay lại nhé.' };
   };
+  // ===== Hướng dẫn TRANG BỊ: icon Trang bị ở thanh dưới sáng lên + màn Trang bị chỉ từng bước (trangbi.js `ve`). Hiện khi:
+  // (a) vừa nhận công cụ mà Rìu / Cúp / Liềm trong túi chưa mặc; (b) nhiệm vụ 'vukhi' đã chế vũ khí mà chưa mặc. Trả { slots: [id ô cần mặc], nhan } hoặc null.
+  let daNhanCC = false;
+  const goiYTrangBi = () => {
+    if (!window.TRANGBI) return null;
+    const d = window.TRANGBI.daMac(), tui = window.TRANGBI.tui();
+    if (daNhanCC) { const ds = ['riu', 'cup', 'liem'].filter(l => !d[l] && tui.some(m => m.loai === l)); if (ds.length) return { slots: ds, nhan: 'Mặc công cụ' }; }
+    const nv = hienTai();
+    if (nv && nv.id === 'vukhi') {
+      const mc = nv.muc.find(m => m.sk === 'chebi'), mm = nv.muc.find(m => m.sk === 'mac');
+      if (mc && mm && mc.co >= mc.can && mm.co < mm.can && tui.some(m => m.loai === 'vukhi')) return { slots: ['vukhi'], nhan: 'Mặc vũ khí' };
+    }
+    return null;
+  };
+  function chiIcon(ctx, x, y, w, h, nhan) {          // vòng sáng nhấp nháy + mũi tên nhún chỉ xuống icon (toạ độ màn hình)
+    const t = Date.now() / 1000, xung = 0.5 + 0.5 * Math.sin(t * 5), nhay = Math.sin(t * 4.4) * 5;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3 + 2 * xung; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14;
+    bo(ctx, x - 4, y - 4, w + 8, h + 8, 10); ctx.stroke(); ctx.shadowBlur = 0;
+    tam(ctx, x + w / 2, y - 24 + nhay, Math.PI / 2, 12, '#ffd24a');
+    ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(20,10,4,0.9)'; ctx.fillStyle = '#ffe9a8';
+    const tx = Math.max(70, Math.min(ctx.canvas.clientWidth ? ctx.canvas.clientWidth - 70 : x + w / 2, x + w / 2));
+    ctx.strokeText(nhan, tx, y - 50 + nhay); ctx.fillText(nhan, tx, y - 50 + nhay);
+    ctx.restore();
+  }
+
   nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
     if (kieu !== 'xong' || nv.id !== 'lamquen') return;
     xepTrang(['Con quen hết mọi người rồi. Giờ ra bãi hình nộm tập Đánh, Lăn, Đỡ cho quen tay.', 'Các nút Đánh, Lăn, Đỡ ở bên phải màn hình. Đánh hình nộm 5 lần, lăn 1 lần, đỡ 1 lần.']);
   });
   function phat(th, npc) {                          // trao thưởng: voso | kn | bu {tên: số cần có} | congCu. Dùng cho thưởng xong nhiệm vụ và quà khi gặp NPC (mục có `qua`).
     if (th.congCu && window.TRANGBI) {
-      const dau = no.length;
+      const dau = no.length; daNhanCC = true;
       for (const loai of ['riu', 'cup', 'liem']) if (!giaoCongCu(loai)) no.push({ npc: 'Trưởng làng', thu: () => giaoCongCu(loai) });
       xepTrang(no.length > dau ? ['Túi trang bị đầy nên con chưa nhận đủ công cụ. Dọn chỗ rồi tới gặp ta nhận nốt.'].concat(CONG_CU_TRANG) : CONG_CU_TRANG);
     }
@@ -249,5 +275,5 @@
   });
 
   const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

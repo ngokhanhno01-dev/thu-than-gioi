@@ -387,6 +387,26 @@
       if (doi) nutVe(V.bamMac, 'Mặc', !!mSel, '#f3ead2', 32, 'mac');
       else { nutVe(V.thay, 'Thay', true, '#f3ead2', 32, 'thay'); nutVe(V.tuiNut, 'Túi', true, '#f3ead2', 32, 'tui'); }
     } else nutVe(V.thao, 'Túi (' + tui.length + ')', true, '#f3ead2', 32, 'tui');
+    // ---- hướng dẫn từng bước (khi nhiệm vụ cần mặc đồ): vòng sáng nhấp nháy đúng ô / nút phải bấm + dòng chữ ở giữa phía trên
+    const hd = window.NHIEMVU && NHIEMVU.goiYTrangBi && NHIEMVU.goiYTrangBi();
+    const ts = hd && !tuiMo ? SLOTS.find(s => s.id === hd.slots[0]) : null;
+    if (ts) {
+      let r = oR(ts), buoc = 'Bước 1/4: chạm vào ô ' + ts.ten;
+      if (doi && chon !== ts.id) { r = DONG_LUOI; buoc = 'Nhầm ô rồi: bấm ✕ để quay lại, rồi chọn ô ' + ts.ten; }
+      else if (doi && sel) { r = V.bamMac; buoc = 'Bước 4/4: bấm nút Mặc'; }
+      else if (doi) {
+        const i0 = oLuoi().findIndex(x => x !== 'thao');
+        r = i0 >= 0 ? { x: LUOI.x + (i0 % LUOI.cot) * LUOI.buoc, y: LUOI.y + Math.floor(i0 / LUOI.cot) * LUOI.buoc - cuon, w: LUOI.o, h: LUOI.o } : null; buoc = 'Bước 3/4: chạm vào món muốn mặc';
+      } else if (chon === ts.id) { r = V.thay; buoc = 'Bước 2/4: bấm nút Thay'; }
+      const bn = P({ x: 231, y: 122, w: 470, h: 46 });
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+      chu(buoc, bn.x + bn.w / 2, bn.y + bn.h / 2 + 1, 26, '#ffe27a', bn.w * 0.96);
+      if (r) {
+        const a = P(r), xung = 0.5 + 0.5 * Math.sin(now * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+      }
+    }
     ctx.restore();
   }
   const tao = (loai, bac, cap, pham) => CC[loai] ? moCongCu(loai, bac, cap, pham) : loai === 'khien' ? moKhien(bac, cap, pham) : VK[loai] ? moVuKhi(loai, bac, cap, pham) : moGiap(loai, bac, cap, pham);   // dựng món, chưa bỏ vào túi (rot.js)

@@ -2032,7 +2032,7 @@
   const pl = { x: mid + 0 * TILE, y: mid + 11 * TILE, face: 1, t: 0, moving: false,
     act: null, at: 0,                                         // hành động hiện tại (atk1/atk2/roll/guard/hurt/death) và thời gian đã chạy
     buf: null, bufT: 0, dustT: 0, foot: -1, dir: 0, dist: 0, rollCd: 0, comboT: 0, lastAtk: null,  // lệnh nhớ, hồi chiêu lăn, cửa sổ nối đòn
-    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, thuCuoi: 'ngua-thuong', khCd: 0 };   // thuCuoi: id thú ĐANG TRANG BỊ (null = chưa có). Chưa có màn hình trang bị nên tạm gắn Ngựa thường   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
+    rx: 1, ry: 0, rback: false, ax: 1, ay: 0, invuln: false, mount: null, thuCuoi: null, khCd: 0 };   // thuCuoi: id thú ĐANG TRANG BỊ (null = chưa có). 17/12: người chơi KHÔNG còn có sẵn Ngựa thường, phải quay gacha / nhận thú   // khCd: giây còn lại hồi khiên sau khi đỡ 1 đòn (không giơ được lúc hồi)   // mount: id thú đang cưỡi (A2)
   // ---- CHỈ SỐ NHÂN VẬT (chốt 12/12/2026, THEM-CHI-SO.md): cấp 1 tay trắng, lên cấp bằng kinh nghiệm hạ thú. ----
   // Cấp 1: Máu 1000, Công 100, Thủ 40 (12/12/2026 hạ từ 1500/200: quá mạnh). Mỗi cấp +7% máu, +8% công, +7% thủ. Tối đa cấp LV_MAX. Chưa có lưu game: vào lại là về cấp 1.
   const LV_MAX = 100;
@@ -6356,6 +6356,12 @@
     const z = cam.zoom;
     NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - cam.y) * z, t.ten, d0 < t.tam);
   }
+  function veChiIconTB() {                                     // icon Trang bị sáng lên khi nhiệm vụ cần mặc đồ (không vẽ lúc đang mở màn Trang bị)
+    if (!window.NHIEMVU || bigMap || TRANGBI.dangMo()) return;
+    const g = NHIEMVU.goiYTrangBi(); if (!g) return;
+    const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf('trang-bi')];
+    NHIEMVU.chiIcon(ctx, x + r[0] * k, y + r[1] * k, r[2] * k, r[3] * k, 'Trang bị: ' + g.nhan);
+  }
   function hud(dt) {
     fpsN++; fpsT += dt;
     if (fpsT >= 0.5) { fps = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
@@ -6363,7 +6369,7 @@
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
-    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); veMuiTenNV(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
+    NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); veMuiTenNV(); veChiIconTB(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
