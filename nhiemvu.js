@@ -117,7 +117,21 @@
         { sk: 'dung', ten: 'thuoc', can: 1, co: 0, nhan: 'Dùng thuốc (Balo)', vat: 'Thuốc hồi máu nhỏ' }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Có thuốc trong túi thì ra đồng yên tâm hơn nhiều.'
+      loiXong: ['Có thuốc trong túi thì ra đồng yên tâm hơn nhiều.', 'Giờ con sang gặp Kho, học cách cất đồ nhé.']
+    },
+    {                                                // C4 (18/12): NV8 Kho. Cất 1 món vào Kho (balo.js `chuyen` báo 'cat'). Tặng sẵn 1 Quả đỏ để có đồ mà cất. Thưởng 50 Vỏ Sò (người dùng chốt 17/12).
+      id: 'kho', npc: 'Kho', ten: 'Gửi đồ vào Kho',
+      mota: 'Cất 1 món đồ vào Kho.',
+      muc: [
+        { sk: 'gap', ten: 'Kho', can: 1, co: 0, nhan: 'Gặp Kho', den: 'Kho',
+          qua: { bu: { 'Quả đỏ': 1 } },
+          loi: ['Túi con có hạn, đồ thừa cứ gửi ở chỗ ta. Ta tặng con 1 Quả đỏ để tập cất thử.',
+                'Chạm vào ta, chọn Cất Đồ Vào Kho, chạm món đồ rồi bấm nút Cất Vào Kho.',
+                'Cần lấy lại thì chọn Mở Kho, chạm món rồi bấm Lấy Đồ Ra. Đồ trong Kho không mất đâu.'] },
+        { sk: 'cat', ten: 'do', can: 1, co: 0, nhan: 'Cất 1 món vào Kho (chạm NPC Kho)', den: 'Kho', vat: 'Quả đỏ', che: 'cat' }
+      ],
+      thuong: { kn: 0.3, voso: 50 },
+      loiXong: 'Cất đồ gọn gàng thì ra đồng nhặt được nhiều hơn. Chương hai coi như xong rồi!'
     }
   ];
 

@@ -53,6 +53,7 @@
       const v = cur.o[i]; if (!v) continue;
       const n = nhieu ? v.n : sl;
       if (!them(v.ten, n, dich)) { het = true; continue; }
+      if (che === 'cat' && window.NHIEMVU) NHIEMVU.bao('cat', 'do', 1);   // nhiệm vụ Kho: cất xong 1 món
       if ((v.n -= n) <= 0) { cur.o[i] = null; danh.delete(i); if (i === chon) chon = -1; }
       sl = 1;
     }
@@ -142,6 +143,13 @@
     ctx.font = 'bold 22px sans-serif'; ctx.strokeText('Kho', W / 2, y0 - 22); ctx.fillStyle = '#ffe9a8'; ctx.fillText('Kho', W / 2, y0 - 22);
     ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#f3ead2';
     oMenu.forEach((a, i) => { if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); ctx.strokeText(MENU[i], W / 2, a.y + h / 2 + 1); ctx.fillText(MENU[i], W / 2, a.y + h / 2 + 1); });
+    const hd = window.NHIEMVU && NHIEMVU.goiYBalo && NHIEMVU.goiYBalo();   // nhiệm vụ cất đồ: chỉ nút 'Cất Đồ Vào Kho'
+    if (hd && hd.che === 'cat') {
+      const a = oMenu[1], xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+      ctx.font = 'bold 18px sans-serif'; ctx.strokeText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52); ctx.fillStyle = '#ffe27a'; ctx.fillText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52);
+      ctx.lineWidth = 3 + 2 * xung; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14;
+      ctx.strokeRect(a.x - 3, a.y - 3, a.w + 6, a.h + 6);
+    }
     ctx.restore();
   }
   const tinCache = {};
@@ -235,7 +243,7 @@
         const thay = ra.y + ra.h > lg.y && ra.y < lg.y + lg.h, r = xong ? V.dung : (thay ? oR(i0) : null);
         const bn = P({ x: 190, y: 172, w: 800, h: 56 });
         ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
-        chu(xong ? 'Bước 2/2: bấm nút ' + nut : (thay ? 'Bước 1/2: chạm vào ' + hd.ten : 'Vuốt lưới để tìm ' + hd.ten), bn.x + bn.w / 2, bn.y + bn.h / 2 + 1, 30, '#ffe27a', bn.w * 0.96);
+        chu(xong ? 'Bước ' + (che === 'cat' ? '3/3' : '2/2') + ': bấm nút ' + nut : (thay ? 'Bước ' + (che === 'cat' ? '2/3' : '1/2') + ': chạm vào ' + hd.ten : 'Vuốt lưới để tìm ' + hd.ten), bn.x + bn.w / 2, bn.y + bn.h / 2 + 1, 30, '#ffe27a', bn.w * 0.96);
         if (r) {
           const a = P(r), xung = 0.5 + 0.5 * Math.sin(now * 5);
           ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
