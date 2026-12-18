@@ -158,6 +158,22 @@
       ],
       thuong: { kn: 0.3 },
       loiXong: ['Thú cưng đi cùng thì đi săn nhàn hơn nhiều. Nhớ cho nó theo mỗi lần ra đồng.', 'Giờ con sang gặp Chủ trại thú cưỡi, học cách cưỡi thú nhé.']
+    },
+    {                                                // D3 (18/12): NV10 Chủ trại thú cưỡi. Tặng đủ 30 Amber (`qua.amber`, bù nếu thiếu) -> quay máy gacha THƯỜNG 1 lần (thucuoi.js `quayMay` báo 'quay'; vòng thường 97% Thường / 3% VIP nên lượt nào cũng ra thú) -> Chọn cưỡi (nút trong màn Trại, báo 'chon') -> Cưỡi thử (game.js `pressCuoi`, báo 'cuoi').
+      id: 'thucuoi', npc: 'Chủ trại thú cưỡi', ten: 'Thú cưỡi đầu tiên',
+      mota: 'Quay máy Thường lấy thú cưỡi, chọn cưỡi rồi cưỡi thử.',
+      muc: [
+        { sk: 'gap', ten: 'Chủ trại thú cưỡi', can: 1, co: 0, nhan: 'Gặp Chủ trại thú cưỡi', den: 'Chủ trại thú cưỡi',
+          qua: { amber: 30 },
+          loi: ['Thú cưỡi chạy nhanh hơn, lại cộng thêm chỉ số cho con. Ta cho con đủ 30 Amber để quay thử một lần.',
+                'Máy Thường ở gần ta, mũi tên sẽ chỉ đường. Lại gần bấm nút Quay, bấm lại lần nữa để xác nhận, rồi chạm để đóng màn khoe thú.',
+                'Có thú rồi thì chạm vào ta, chạm thú đó rồi bấm Chọn cưỡi. Sau cùng bấm nút Cưỡi (hoặc phím M) để lên thú.'] },
+        { sk: 'quay', ten: 'thuong', can: 1, co: 0, nhan: 'Quay máy Thường (30 Amber)', den: 'Máy gacha', tuan: true },
+        { sk: 'chon', ten: 'thu', can: 1, co: 0, nhan: 'Chọn cưỡi (chạm Chủ trại)', den: 'Chủ trại thú cưỡi', tuan: true, chon: true },
+        { sk: 'cuoi', ten: 'thu', can: 1, co: 0, nhan: 'Cưỡi thử (nút Cưỡi)', tuan: true, cuoi: true }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: ['Cưỡi thú chạy nhanh hơn hẳn, lại có thêm chỉ số. Muốn thú mạnh hơn thì cứ quay thêm Amber nhé.', 'Giờ con sang gặp Thợ khai thác, học nâng cấp công cụ nhé.']
     }
   ];
 
@@ -366,6 +382,8 @@
     return m ? { ten: m.vat, che: m.che || 'balo', nhan: m.nhan } : null;
   };
   const goiYMang = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.mang && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `mang`: icon Thú cưng sáng + màn Thú cưng chỉ từng bước (thucung.js `ve`)
+  const goiYChon = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.chon && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `chon`: màn Trại Thú Cưỡi chỉ nút Chọn cưỡi (thucuoi.js `ve`)
+  const goiYCuoi = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.cuoi && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `cuoi`: nút Cưỡi ngoài màn hình sáng lên (game.js `drawButtons`)
   const goiYIcon = () => {                          // icon thanh dưới cần sáng: Trang bị trước, rồi Balo
     const q = macNV(); if (q) return { icon: 'trang-bi', nhan: 'Trang bị: ' + q.nhan };
     const b = goiYBalo(); if (b && b.che === 'balo') return { icon: 'balo', nhan: 'Balo: ' + b.nhan };
@@ -384,6 +402,18 @@
     ctx.restore();
   }
 
+  function chiNut(ctx, x, y, r, nhan) {              // vòng sáng nhấp nháy quanh NÚT TRÒN (vd nút Cưỡi) + mũi tên nhún + chữ phía trên
+    const t = Date.now() / 1000, xung = 0.5 + 0.5 * Math.sin(t * 5), nhay = Math.sin(t * 4.4) * 5;
+    ctx.save(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3 + 2 * xung; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+    tam(ctx, x, y - r - 22 + nhay, Math.PI / 2, 12, '#ffd24a');
+    ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(20,10,4,0.9)'; ctx.fillStyle = '#ffe9a8';
+    const tx = Math.max(80, Math.min((ctx.canvas.clientWidth || x + 80) - 80, x));
+    ctx.strokeText(nhan, tx, y - r - 48 + nhay); ctx.fillText(nhan, tx, y - r - 48 + nhay);
+    ctx.restore();
+  }
+
   nghe.push((kieu, nv) => {                        // chuyển nhiệm vụ: Trưởng làng dặn việc kế (xếp hàng, nói sau lời NPC vừa giới thiệu)
     if (kieu !== 'xong' || nv.id !== 'lamquen') return;
     xepTrang(['Con quen hết mọi người rồi. Giờ ra bãi hình nộm tập Đánh, Lăn, Đỡ cho quen tay.', 'Các nút Đánh, Lăn, Đỡ ở bên phải màn hình. Đánh hình nộm 5 lần, lăn 1 lần, đỡ 1 lần.']);
@@ -395,6 +425,7 @@
       xepTrang(no.length > dau ? ['Túi trang bị đầy nên con chưa nhận đủ công cụ. Dọn chỗ rồi tới gặp ta nhận nốt.'].concat(CONG_CU_TRANG) : CONG_CU_TRANG);
     }
     if (th.kn && window.nhanKNNhiemVu) { window.nhanKNNhiemVu(th.kn); xepTrang([{ ten: npc, t: 'Con làm khéo lắm! Nhận chút kinh nghiệm này nhé.' }]); }
+    if (th.amber && window.TIEN && window.TIEN.vi) { const thieu = th.amber - (window.TIEN.vi.amber || 0); if (thieu > 0) { window.TIEN.them('amber', thieu); if (window.TB) window.TB.bao('Nhận ' + thieu + ' Amber'); } }   // amber: bù cho đủ số này (đã đủ thì thôi)
     if (th.voso && window.TIEN) { window.TIEN.them('voso', th.voso); if (window.TB) window.TB.bao('Nhận ' + th.voso + ' Vỏ Sò'); }
     if (th.bu) for (const ten in th.bu) {            // bù cho đủ số lượng cần cho việc sau (rớt may rủi thì thiếu)
       const thieu = th.bu[ten] - coVat(ten);
@@ -409,5 +440,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYChon, goiYCuoi, chiNut, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

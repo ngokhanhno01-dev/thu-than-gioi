@@ -49,7 +49,7 @@
   function down(p, id) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    else if (trong(p, NUT_DUNG)) { if (chon) window.doiThuCuoi(chon); }
+    else if (trong(p, NUT_DUNG)) { if (chon) { window.doiThuCuoi(chon); if (window.NHIEMVU) NHIEMVU.bao('chon', 'thu'); } }   // nhiệm vụ D3: Chọn cưỡi
     else if (trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
@@ -116,6 +116,18 @@
       hinh(anh.nut, NUT_DUNG.x, NUT_DUNG.y, NUT_DUNG.w, NUT_DUNG.h);
       chu(chon === pl.thuCuoi ? 'Đang dùng' : 'Chọn cưỡi', 1103, NUT_DUNG.y + 45, 32, chon === pl.thuCuoi ? '#9fe07a' : '#ffe9a8', 280);
     }
+    // ---- hướng dẫn (nhiệm vụ D3 Thú cưỡi đầu tiên): dòng chữ phía trên danh sách + vòng sáng nhấp nháy quanh nút Chọn cưỡi
+    const hd = window.NHIEMVU && NHIEMVU.goiYChon && NHIEMVU.goiYChon();
+    if (hd) {
+      const ba = { x: X + 100 * K, y: Y + 98 * K, w: 728 * K, h: 44 * K };
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(ba.x, ba.y, ba.w, ba.h);
+      chu(m ? 'Bấm nút Chọn cưỡi bên phải' : 'Chưa có thú: quay máy Thường ngoài quảng trường', 464, 121, 26, '#ffe27a', 700);
+      if (m) {
+        const xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(X + (NUT_DUNG.x - 3) * K, Y + (NUT_DUNG.y - 3) * K, (NUT_DUNG.w + 6) * K, (NUT_DUNG.h + 6) * K); ctx.restore();
+      }
+    }
     ctx.restore();
   }
   // ===== 3 MÁY QUAY NGOÀI QUẢNG TRƯỜNG (17/12/2026, người dùng chốt): lại gần máy nào bấm Quay máy đó, bấm 2 lần mới quay.
@@ -152,6 +164,7 @@
     chacMay = -1;
     const kq = quay(v); if (!kq) return;
     m.kq = kq; m.t0 = now;
+    if (v.bac === 'thuong' && window.NHIEMVU) NHIEMVU.bao('quay', 'thuong');   // nhiệm vụ D3: quay máy Thường
   }
   function veCau(ctx, i, cx, cy, d, goc, hinh, mo) {                   // 1 cầu; hinh = id thú hiện trong ô sáng ('?' nếu không hỗ trợ lọc màu); mo 0..1 = độ lộ màu thật
     const im = tamAnh.cau[i]; if (!im) return;

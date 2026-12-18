@@ -4251,6 +4251,7 @@
         ctx.restore();
         ctx.beginPath(); ctx.arc(b.x, b.y, R - 3.5, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#c8923a'; ctx.stroke();
       } else if (icL) { const s = k === 'atk' ? KCD.lo[1] * kcdGeo().k * 1.6 : b.r * 1.36; ctx.drawImage(icL, b.x - s / 2, b.y - s / 2, s, s); }
+      if (k === 'cuoi' && window.NHIEMVU && NHIEMVU.goiYCuoi()) NHIEMVU.chiNut(ctx, b.x, b.y, b.r, 'Bấm Cưỡi thử (phím M)');   // nhiệm vụ D3
       if (k === 'roll' && pl.rollCd > 0) {                    // vòng hồi chiêu
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.rollCd / (pl.rollTot || ROLL_CD))); ctx.closePath(); ctx.fill();
@@ -5990,6 +5991,7 @@
     if (!pl.thuCuoi) { chuNoi(pl.x, pl.y - 104, 'Chưa có Thú Cưỡi được trang bị', '#ffe9a8', true); return; }
     if (tlMoc() >= 2) { chuNoi(pl.x, pl.y - 104, 'Quá mệt, không cưỡi được', '#ffb347', true); return; }
     veHuy(); setMount(pl.thuCuoi);
+    if (pl.mount && window.NHIEMVU) NHIEMVU.bao('cuoi', 'thu');   // nhiệm vụ D3: cưỡi thử
   }
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') pressCuoi(); });
   window.THUCUOI_DS = MOUNTS;                                  // cho thucuoi.js
@@ -6353,6 +6355,7 @@
       else if (d === 'Bếp') for (const r of TRAM_CHE) { if (r.npc === 'Đầu bếp') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Vạc Thuốc') for (const r of TRAM_CHE) { if (r.npc === 'Dược sư') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Ổ ấp') for (const r of TRAM_CHE) { if (r.npc === 'ap') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d === 'Máy gacha') for (const r of TRAM_CHE) { if (r.npc === 'Máy gacha' && r.i === 0) xet(r.x, r.y, r.y - r.h - 10, d, 110); }   // D3: máy THƯỜNG (i = 0)
       else if (d === 'Giếng') for (const g of DOIKHAT.gieng()) xet(g.x, g.y, g.y - (g.h || 100) - 8, d, 110);
       else if (d.startsWith('thu:')) { const id = d.slice(4); if (window.THU) for (const b of THU.beasts) if (b.id === id && b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0)) xet(b.x, b.y, b.y - ((b.L && b.L.cao) || 60) - 12, b.L && b.L.ten || id, 120); }
       else if (d.startsWith('vat:')) { const ten = d.slice(4); for (const o of vatDen(ten)) if (!o.nhat.an) xet(o.x, o.nhat.y, o.y - o.h - 8, ten, 70); }
