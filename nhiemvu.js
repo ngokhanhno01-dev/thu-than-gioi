@@ -274,6 +274,6 @@
     if (nv.loiXong) xepTrang([].concat(nv.loiXong).map(t => ({ ten: nv.npc, t })));
   });
 
-  const ve = (ctx, W, H) => { veKhung(ctx, W, H); veThoai(ctx, W, H); };
-  window.NHIEMVU = { goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
+  window.NHIEMVU = { veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

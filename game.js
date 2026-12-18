@@ -1898,6 +1898,7 @@
     const gt = window.NHIEMVU && NHIEMVU.gioiThieu(o.npc.name);           // nhiệm vụ Làm quen: lần đầu chỉ nghe giới thiệu (Trưởng làng thì vẫn nhận quà)
     if (gt) {
       NHIEMVU.noi(o.npc.name, gt.loi, gt.hoanTat ? 'Xong: ' + gt.ten + '!' : gt.ten + ' ' + gt.xong + '/' + gt.tong, true);   // mọi NPC nói qua khung thoại (chạm để qua), tiến độ ghi ở trang cuối
+      return;                                                              // lần đầu chỉ nghe giới thiệu: KHÔNG mở màn chức năng đè lên khung thoại
     }
     const tc = window.NHIEMVU && NHIEMVU.traNo(o.npc.name);                 // còn nợ quà vì túi đầy: nhận nốt
     if (tc) { NHIEMVU.noi(o.npc.name, tc.loi); return; }
@@ -6370,6 +6371,7 @@
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); veMuiTenNV(); veChiIconTB(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
+    if (window.NHIEMVU) NHIEMVU.veThoai(ctx, W, H);          // khung thoại NPC vẽ CUỐI CÙNG: luôn nằm trên mọi màn chức năng
   }
 
   const STICK_DEDAI = 125;                                // cỡ đế cần vẽ trên màn hình (px); núm = đế x 181/300 (đúng tỉ lệ ảnh); núm trượt tối đa R x 0,5
