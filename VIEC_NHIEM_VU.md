@@ -47,9 +47,15 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 - [x] D2 (xong 18/12, xem Ghi chú, chưa chơi thử). NV9b: Mang thú theo (hook `thucung.js` nút Mang theo; hướng dẫn trong màn Thú cưng) -> Hạ 3 quái khi đang mang thú (người dùng chốt 18/12; hook `thu.js` `chet` kiểm `PET.mang`). Thưởng 30% KN.
 - [x] D3 (xong 18/12, xem Ghi chú, chưa chơi thử). NV10 Chủ trại thú cưỡi: Gặp (tặng 30 Amber, bù nếu thiếu) -> Quay gacha vòng thường 1 lần (hook `thucuoi.js` `quay`) -> Chọn cưỡi + Cưỡi thử (hook `game.js` `setMount`, nút Cưỡi). Vòng thường 97% Thường / 3% VIP nên lượt nào cũng ra thú, không cần may rủi.
 - [x] D4 (xong 18/12, xem Ghi chú, chưa chơi thử). NV11 Thợ khai thác: Gặp (tặng KN nghề đủ lên 1 cấp = 1 điểm) -> Nâng 1 nhánh (hook `khaithac.js` `nang`; hướng dẫn: chọn nghề, chọn nhánh, bấm Nâng). Thưởng 30% KN.
-- [ ] D5. Người dùng chơi thử NV9 đến NV11 rồi duyệt chương 3.
+- [x] D5. Người dùng chơi thử NV9 đến NV11 rồi duyệt chương 3. (người dùng duyệt 18/12)
   Cần người dùng chốt trước khi làm: ĐÃ CHỐT 18/12: (a) ấp lần đầu 10 giây, (b) hạ 3 quái khi đang mang thú, trứng lấy từ Slime thứ 5. ĐÃ CHỐT TIẾP 18/12: (c) NV11 chỉ tính nhánh của nghề Chặt (người chơi đã lên cấp 2 nghề Chặt nhờ chặt Gỗ ở NV3 nên có sẵn 1 điểm, KHÔNG cần tặng KN nghề; D4 chỉ cần kiểm điểm còn lại, thiếu thì bù KN nghề), (d) thưởng KN mỗi nhiệm vụ vẫn 30%.
-### Đợt E - chương 4 "Ra khỏi Đồng Cỏ" (NV12 Trưởng làng: tinh anh, boss, qua cổng Rừng Rậm). Chia bước khi chương 3 được duyệt.
+### Đợt E - chương 4 "Ra khỏi Đồng Cỏ" (NV12 Trưởng làng: tinh anh, boss, qua cổng Rừng Rậm). NHÁP chia bước 18/12 sau khi duyệt chương 3, CHỜ NGƯỜI DÙNG DUYỆT; chưa code.
+- [ ] E0. Dò trước, ghi vào Ghi chú (chưa sửa code): tinh anh Đồng Cỏ (`thu.js`, cờ tinh anh, vị trí / tái sinh), boss Đồng Cỏ (id, vị trí, `chet` báo được 'boss' không), cổng Rừng Rậm (`game.js`, chỗ chuyển vùng, điều kiện qua), cấp người chơi lúc tới đây, 'trang bị tốt' lấy ở đâu (`rot.js`, `congthuc.js` bậc 2). Kèm: sửa lời kết NV11 (hiện 'Chương ba coi như xong rồi!') thành dặn quay lại gặp Trưởng làng.
+- [ ] E1. NV12a Trưởng làng: Gặp (dặn về tinh anh) -> Hạ 1 tinh anh (hook `thu.js` `chet`; mũi tên tới tinh anh).
+- [ ] E2. NV12b: Hạ boss Đồng Cỏ (mũi tên tới boss, tính cả trường hợp boss chưa xuất hiện / đã bị hạ).
+- [ ] E3. NV12c: Qua cổng Rừng Rậm (hook chuyển vùng; mũi tên tới cổng) -> thưởng trang bị tốt + 30% KN (trường hợp túi trang bị đầy ghi nợ như `traNo`).
+- [ ] E4. Người dùng chơi thử NV12 rồi duyệt chương 4.
+  Cần người dùng chốt trước khi làm: (a) 'trang bị tốt' là món gì (bậc nào, loại nào, tự chọn hay cố định); (b) NV12 tách 3 nhiệm vụ (E1-E3) hay gộp thành 1 nhiệm vụ 3 mục; (c) boss / tinh anh khó có thể làm người chơi cấp thấp chết: có cần tặng thêm thuốc / áo giáp trước không; (d) làm lưu tiến độ trước chương 4 hay vẫn đợi online (hiện nút Bỏ qua nhiệm vụ còn tạm).
 
 ## Cần chốt
 1. Thứ tự NPC và quà trong `THIET-KE-NHIEM-VU.md` mục 3.
