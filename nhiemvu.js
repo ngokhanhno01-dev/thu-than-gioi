@@ -102,7 +102,22 @@
         { sk: 'uong', ten: 'nuoc', can: 1, co: 0, nhan: 'Uống nước ở giếng (nút Uống)', den: 'Giếng' }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Biết nấu ăn thì ra đồng không lo đói. Nhớ ăn uống đều nhé.'
+      loiXong: ['Biết nấu ăn thì ra đồng không lo đói. Nhớ ăn uống đều nhé.', 'Giờ con sang gặp Dược sư, học chế thuốc nhé.']
+    },
+    {                                                // C3 (17/12): NV7 Dược sư. Thuốc hồi máu nhỏ = 3 Quả đỏ + 2 Nấm đỏ + 2 Gel slime, 10 giây, không tốn Sò / Than (thuoc.js DS). Tặng sẵn cả bộ.
+      id: 'thuoc', npc: 'Dược sư', ten: 'Chế thuốc đầu tiên',
+      mota: 'Chế 1 bình thuốc hồi máu rồi dùng.',
+      muc: [
+        { sk: 'gap', ten: 'Dược sư', can: 1, co: 0, nhan: 'Gặp Dược sư', den: 'Dược sư',
+          qua: { bu: { 'Quả đỏ': 3, 'Nấm đỏ': 2, 'Gel slime': 2 } },
+          loi: ['Ta dạy con chế thuốc hồi máu nhỏ. Ta tặng con 3 Quả đỏ, 2 Nấm đỏ và 2 Gel slime, vừa đủ cho 1 bình.',
+                'Chạm vào Vạc Thuốc ở cạnh ta, chạm dòng Hồi máu nhỏ trong bảng, rồi bấm Chế thuốc. Chờ 10 giây rồi bấm Lấy đồ.',
+                'Dùng thuốc thì mở Balo, chạm bình thuốc rồi bấm Sử dụng. Thuốc hồi máu dần trong 2 phút.'] },
+        { sk: 'che', ten: 'Thuốc hồi máu nhỏ', can: 1, co: 0, nhan: 'Chế thuốc (Vạc Thuốc)', den: 'Vạc Thuốc', thuoc: 'Thuốc hồi máu nhỏ' },
+        { sk: 'dung', ten: 'thuoc', can: 1, co: 0, nhan: 'Dùng thuốc (Balo)', vat: 'Thuốc hồi máu nhỏ' }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: 'Có thuốc trong túi thì ra đồng yên tâm hơn nhiều.'
     }
   ];
 
@@ -287,6 +302,7 @@
     return ds.length ? { slots: ds, nhan: 'Mặc công cụ' } : null;
   };
   const goiYTrangBi = () => macNV() || macCC();
+  const goiYThuoc = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.thuoc && q.co < q.can); return m ? { ten: m.thuoc } : null; };   // mục có `thuoc`: màn Vạc Thuốc chỉ từng bước (thuoc.js `ve`)
 
   // Hướng dẫn BALO: mục có `vat` (tên đồ) chưa xong mà người chơi đang giữ đồ đó -> icon Balo sáng + màn Balo chỉ ô đồ rồi nút (balo.js `ve`). `che`: 'balo' (Sử dụng) | 'cat' (Cất Vào Kho, mở từ NPC Kho nên không sáng icon).
   const goiYBalo = () => {
@@ -336,5 +352,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

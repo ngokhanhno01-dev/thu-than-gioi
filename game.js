@@ -6351,6 +6351,7 @@
       if (d === 'Hình nộm') for (const n of NOM) xet(n[0], n[1], n[1] - 118, d, 150);
       else if (d === 'Khung Dệt') for (const r of TRAM_CHE) { if (r.npc === 'Thợ may') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Bếp') for (const r of TRAM_CHE) { if (r.npc === 'Đầu bếp') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d === 'Vạc Thuốc') for (const r of TRAM_CHE) { if (r.npc === 'Dược sư') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Giếng') for (const g of DOIKHAT.gieng()) xet(g.x, g.y, g.y - (g.h || 100) - 8, d, 110);
       else if (d.startsWith('thu:')) { const id = d.slice(4); if (window.THU) for (const b of THU.beasts) if (b.id === id && b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0)) xet(b.x, b.y, b.y - ((b.L && b.L.cao) || 60) - 12, b.L && b.L.ten || id, 120); }
       else if (d.startsWith('vat:')) { const ten = d.slice(4); for (const o of vatDen(ten)) if (!o.nhat.an) xet(o.x, o.nhat.y, o.y - o.h - 8, ten, 70); }

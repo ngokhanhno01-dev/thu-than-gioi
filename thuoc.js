@@ -37,6 +37,7 @@
       if (d.ma === 'uot') G().xoaUot();
     }
     G().chuNoi(p.x, p.y - 100, ten, '#9fe07a');
+    if (window.NHIEMVU) NHIEMVU.bao('dung', 'thuoc', 1);          // nhiệm vụ: dùng 1 bình thuốc
     return true;
   }
   function capNhat(dt) {
@@ -166,6 +167,24 @@
       const sl = slots.reduce((a, o) => a + (o ? o.n : 0), 0);   // ô nhỏ: tổng số bình sẽ chế
       T('x' + sl, 1140, 704, 40, sl ? '#ffe9a8' : '#8d7f66', 95);
       nutDa(XOA, 'Bỏ ra hết', slots.some(Boolean)); nutDa(CHE, 'Chế thuốc', slots.some(Boolean));
+    }
+    // ---- hướng dẫn từng bước (nhiệm vụ chế thuốc): vòng sáng nhấp nháy chỉ đúng dòng / nút + dòng chữ phía trên bảng
+    const hd = window.NHIEMVU && NHIEMVU.goiYThuoc && NHIEMVU.goiYThuoc(), d0 = hd && theoTen[hd.ten];
+    if (d0) {
+      const v2 = O()[tram.i], ngan = d0.ten.replace('Thuốc ', ''), idx = DS.indexOf(d0), pg = Math.floor(idx / MOI_TRANG);
+      let r = null, buoc = '';
+      if (v2) { if (Date.now() >= v2.xong) { r = CHE; buoc = 'Bước 3/3: bấm Lấy đồ'; } else buoc = 'Đang chế, chờ một chút rồi bấm Lấy đồ'; }
+      else if (slots.some(Boolean)) { r = CHE; buoc = 'Bước 2/3: bấm Chế thuốc'; }
+      else if (pg !== trang) { r = NEXT; buoc = 'Bước 1/3: bấm mũi tên sang trang để tìm ' + ngan; }
+      else { r = HANG(idx - pg * MOI_TRANG); buoc = 'Bước 1/3: chạm dòng ' + ngan; }
+      const bn = P({ x: 130, y: 128, w: 804, h: 56 });
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+      chu(buoc, 531 - 24, 156 - 18, 30, '#ffe27a', 780);
+      if (r) {
+        const a = P(r), xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+      }
     }
     if (baoT > 0) chu(bao, 531 - 24, 182 - 18, 30, '#ffe9a8', 760);
     ctx.restore();
