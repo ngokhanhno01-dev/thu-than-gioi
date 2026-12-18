@@ -3185,7 +3185,12 @@
       return;
     }
     if (tele.cd > 0 || pl.act === 'death') return;
-    for (const g of GATES) { const dx = (pl.x - g.tx) / g.rx, dy = (pl.y - g.ty) / g.ry; if (dx * dx + dy * dy < 1) { tele.on = true; tele.t = 0; tele.g = g; g.boost = 1; break; } }
+    for (const g of GATES) {
+      const dx = (pl.x - g.tx) / g.rx, dy = (pl.y - g.ty) / g.ry; if (dx * dx + dy * dy >= 1) continue;
+      const ly = g.side === 0 && window.KHOACONG ? KHOACONG.khoa(g.j) : '';           // cổng khóa (khoacong.js): chỉ chặn chiều đi RA, báo lý do mỗi 2,5 giây
+      if (ly) { const now = performance.now(); if (!g.baoT || now - g.baoT > 2500) { g.baoT = now; chuNoi(pl.x, pl.y - 104, ly, '#ffb347', true); } break; }
+      tele.on = true; tele.t = 0; tele.g = g; g.boost = 1; break;
+    }
   }
   function drawTele() {                                       // chuyển cảnh ngắn: loá màu vùng của bệ
     if (!tele.on) return;
@@ -3472,6 +3477,10 @@
           ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(2) + ')'; ctx.fillRect(px - s * 0.3, py - s * 0.3, s * 0.6, s * 0.6);
         }
         ctx.globalCompositeOperation = 'source-over'; }
+      if (g.side === 0 && window.KHOACONG && KHOACONG.khoa(g.j)) {                  // cổng đang khóa: tối vòng xoáy + ổ khóa nut-o-khoa.png (quy tắc ổ khóa)
+        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(g.x, g.y, g.rx * 1.9, g.ry * 1.9, 0, 0, Math.PI * 2); ctx.fill();
+        const lk = UI['nut-o-khoa'], c = g.w * 0.22; if (lk) ctx.drawImage(lk, g.x - c / 2, g.y - c * 0.62, c, c); ctx.restore();
+      }
       if (g.boost <= 0.01) return;
       const fl = 0.5 + 0.5 * Math.sin(t * 9 + g.gx * 0.7), a = Math.min(1, g.boost * 1.15) * (0.9 + 0.1 * fl), k = 1 + 0.12 * g.boost, tw = e.tw * k, th = e.th * k;
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;

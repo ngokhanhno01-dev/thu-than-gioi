@@ -237,6 +237,7 @@
     if (m.qua) phat(m.qua, ten);                    // quà khi gặp (vd Thợ rèn tặng Vỏ Sò), xếp sau lời NPC
     return { loi: m.loi };
   };
+  const daXong = id => { const i = DS.findIndex(n => n.id === id); return i >= 0 && cur > i; };   // đã làm xong nhiệm vụ id (kể cả bỏ qua)
   const chuaGap = () => { const nv = hienTai(); return nv ? nv.muc.filter(m => m.co < m.can).map(m => m.ten) : []; };   // cho mũi tên chỉ đường (A4)
 
   // ===== A2: khung nhỏ ghi việc đang làm (trái màn hình, ngay trên khung thông báo nhặt). Không dùng ảnh: bảng tối bo góc + thanh tiến độ.
@@ -455,5 +456,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYChon, goiYCuoi, goiYKhai, chiNut, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYChon, goiYCuoi, goiYKhai, chiNut, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, daXong, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
