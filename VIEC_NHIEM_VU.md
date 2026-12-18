@@ -21,7 +21,7 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 
 ## Các bước
 ### Đợt A - khung (chưa có nội dung dài)
-- [ ] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
+- [x] A0. Người dùng duyệt chương 1 (xem "Cần chốt").
 - [x] A1. `nhiemvu.js`: dữ liệu + trạng thái + API `NHIEMVU.bao(sk, ten, so)`, `NHIEMVU.gioiThieu(ten)`, `NHIEMVU.chuaGap()`. Nạp trước `game.js`. ĐÃ CÓ nhiệm vụ 0 "Làm quen làng Booga" (14 NPC, xem Ghi chú). Nhiệm vụ 1 (hình nộm) CHƯA thêm dữ liệu, làm ở B1.
 - [x] A2. Khung nhỏ ghi việc đang làm (`NHIEMVU.ve` trong `nhiemvu.js`, gọi ở `game.js` ngay trước `TB.ve`): bảng tối bo góc, tên nhiệm vụ + tiến độ + thanh xanh, góc trái, ngay trên khung thông báo nhặt (y = 33% chiều cao - 52). Chưa chơi thử, vị trí có thể đè thanh khác: chỉnh `x, y` trong `ve`.
 - [x] A3. Khung thoại Trưởng làng: tối đa 2 câu, chạm để qua. (xem Ghi chú, chưa chơi thử)
@@ -32,10 +32,17 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 - [x] B2. NV2 Thợ may: Dây thừng. (xem Ghi chú, chưa chơi thử)
 - [x] B3. NV3 Thợ rèn: Gỗ + Slime, bù Gel slime. (xem Ghi chú, chưa chơi thử)
 - [x] B4. NV4 Thợ rèn: tặng 50 Sò, chế + mặc 1 vũ khí TỰ CHỌN (không ép Kiếm gỗ). (xem Ghi chú, chưa chơi thử)
-- [ ] B5. Chơi lại từ đầu NV1 đến NV4, sửa chỗ khó hiểu.
+- [x] B5. Chơi lại từ đầu NV1 đến NV4, sửa chỗ khó hiểu. (người dùng duyệt 17/12)
 
-### Đợt C, D, E - chương 2, 3, 4
-Chia bước nhỏ khi chương trước được duyệt.
+### Đợt C - chương 2 "Sống sót" (chia bước 17/12, mỗi nhiệm vụ 1 bước, làm đủ mũi tên + thưởng + trường hợp túi đầy rồi mới đánh dấu xong)
+- [ ] C0. Dò trước, ghi vào Ghi chú: công thức áo Lá (Thợ may), món nấu được ở Đồng Cỏ (Đầu bếp), nước uống, thuốc bậc đầu (Dược sư), nguyên liệu kiếm được ở Đồng Cỏ; cấp người chơi lúc tới đây.
+- [ ] C1. NV5 Thợ may: may và mặc áo Lá (hook may: `ren.js`; mặc: `trangbi.js`; tặng nguyên liệu bù như NV4).
+- [ ] C2. NV6 Đầu bếp: nấu 1 món, ăn, uống nước (cần hook nấu, ăn, uống).
+- [ ] C3. NV7 Dược sư: chế 1 bình thuốc và dùng (hook chế thuốc, dùng thuốc).
+- [ ] C4. NV8 Kho: cất 1 món vào Kho, tặng Vỏ Sò (hook cất Kho).
+- [ ] C5. Người dùng chơi thử NV5 đến NV8 rồi duyệt chương 2.
+### Đợt D - chương 3 "Bạn đồng hành" (NV9 ấp trứng + thú đi săn, NV10 gacha thường + cưỡi thử, NV11 nâng 1 nhánh). Chia bước khi chương 2 được duyệt.
+### Đợt E - chương 4 "Ra khỏi Đồng Cỏ" (NV12 Trưởng làng: tinh anh, boss, qua cổng Rừng Rậm). Chia bước khi chương 3 được duyệt.
 
 ## Cần chốt
 1. Thứ tự NPC và quà trong `THIET-KE-NHIEM-VU.md` mục 3.
