@@ -73,7 +73,20 @@
         { sk: 'mac', ten: 'vukhi', can: 1, co: 0, nhan: 'Mặc vũ khí (màn Trang bị)' }
       ],
       thuong: { kn: 0.3 },
-      loiXong: 'Vũ khí vừa tay rồi đấy. Mang nó ra đồng đánh thú cho quen.'
+      loiXong: ['Vũ khí vừa tay rồi đấy. Mang nó ra đồng đánh thú cho quen.', 'Có vũ khí rồi thì cần thêm áo giáp. Con sang gặp Thợ may nhé.']
+    },
+    {                                                // C1 (17/12): NV5 Thợ may (chương 2 'Sống sót'). Áo Lá = Giáp bậc 1: 6 Lá cây, 4 Vải, 2 Dây thừng, 50 Vỏ Sò. Vải = 8 Cỏ sợi nên TẶNG sẵn cả bộ, khỏi kẹt.
+      id: 'aola', npc: 'Thợ may', ten: 'Áo Lá đầu tiên',
+      mota: 'May áo Lá ở Thợ may rồi mặc vào.',
+      muc: [
+        { sk: 'gap', ten: 'Thợ may', can: 1, co: 0, nhan: 'Gặp Thợ may', den: 'Thợ may',
+          qua: { voso: 50, bu: { 'Lá cây': 6, 'Vải': 4, 'Dây thừng': 2 } },
+          loi: ['Có vũ khí rồi, con cần thêm áo giáp. Ta tặng con 50 Vỏ Sò và đủ nguyên liệu để may áo Lá.', 'Bấm vào ta, chọn Giáp rồi bấm nút May. May xong, icon Trang bị ở thanh dưới sẽ sáng lên, con bấm vào đó để mặc.'] },
+        { sk: 'chebi', ten: 'giap', can: 1, co: 0, nhan: 'May áo Lá (bấm Thợ may)', den: 'Thợ may' },
+        { sk: 'mac', ten: 'giap', can: 1, co: 0, nhan: 'Mặc áo Lá (màn Trang bị)' }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: 'Áo Lá vừa người đấy. Có áo rồi thì ra đồng đỡ đau hơn nhiều.'
     }
   ];
 
@@ -232,9 +245,10 @@
     const d = window.TRANGBI.daMac(), tui = window.TRANGBI.tui();
     if (daNhanCC) { const ds = ['riu', 'cup', 'liem'].filter(l => !d[l] && tui.some(m => m.loai === l)); if (ds.length) return { slots: ds, nhan: 'Mặc công cụ' }; }
     const nv = hienTai();
-    if (nv && nv.id === 'vukhi') {
-      const mc = nv.muc.find(m => m.sk === 'chebi'), mm = nv.muc.find(m => m.sk === 'mac');
-      if (mc && mm && mc.co >= mc.can && mm.co < mm.can && tui.some(m => m.loai === 'vukhi')) return { slots: ['vukhi'], nhan: 'Mặc vũ khí' };
+    const CHO_MAC = { vukhi: ['vukhi', 'Mặc vũ khí'], aola: ['giap', 'Mặc áo giáp'] };   // nhiệm vụ id -> [ô cần mặc, chữ nhắc]
+    if (nv && CHO_MAC[nv.id]) {
+      const [o, chu] = CHO_MAC[nv.id], mc = nv.muc.find(m => m.sk === 'chebi'), mm = nv.muc.find(m => m.sk === 'mac');
+      if (mc && mm && mc.co >= mc.can && mm.co < mm.can && tui.some(m => m.loai === o)) return { slots: [o], nhan: chu };
     }
     return null;
   };

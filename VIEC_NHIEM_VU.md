@@ -36,7 +36,7 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
 
 ### Đợt C - chương 2 "Sống sót" (chia bước 17/12, mỗi nhiệm vụ 1 bước, làm đủ mũi tên + thưởng + trường hợp túi đầy rồi mới đánh dấu xong)
 - [x] C0 (xong 17/12, kết quả ở Ghi chú). Dò trước, ghi vào Ghi chú: công thức áo Lá (Thợ may), món nấu được ở Đồng Cỏ (Đầu bếp), nước uống, thuốc bậc đầu (Dược sư), nguyên liệu kiếm được ở Đồng Cỏ; cấp người chơi lúc tới đây.
-- [ ] C1. NV5 Thợ may: may và mặc áo Lá (hook may: `ren.js`; mặc: `trangbi.js`; tặng nguyên liệu bù như NV4).
+- [x] C1. NV5 Thợ may: may và mặc áo Lá (xem Ghi chú, chưa chơi thử) (hook may: `ren.js`; mặc: `trangbi.js`; tặng nguyên liệu bù như NV4).
 - [ ] C2. NV6 Đầu bếp: nấu 1 món, ăn, uống nước (cần hook nấu, ăn, uống).
 - [ ] C3. NV7 Dược sư: chế 1 bình thuốc và dùng (hook chế thuốc, dùng thuốc).
 - [ ] C4. NV8 Kho: cất 1 món vào Kho, tặng Vỏ Sò (hook cất Kho).
@@ -73,3 +73,5 @@ Cốt truyện + 12 nhiệm vụ theo NPC: `THIET-KE-NHIEM-VU.md` (40 dòng). Fi
   * Hướng dẫn UI: NV6 và NV7 cần người chơi mở Balo, chọn món, bấm Sử dụng; làm như `goiYTrangBi` (icon Balo sáng + chỉ từng bước trong màn Balo). Nên làm một lần dùng chung ở bước C2.
   * CHƯA ĐO: cấp người chơi sau chương 1 (phụ thuộc KN thú, cần chơi thật hoặc tính từ `thu.js`); cần bạn cho biết cấp bạn thấy sau NV4 để mình tính tiếp.
   * Cần bạn chốt: (a) NV6 cho Đầu bếp nói thẳng công thức Thịt nướng (trái nguyên tắc 'công thức ẩn'), đồng ý không? (b) thưởng Vỏ Sò NV8 là bao nhiêu? (c) làm lưu tiến độ trước hay sau chương 2?
+- 17/12 Người dùng cho biết: sau NV4 người chơi khoảng CẤP 2 (số ước lượng, chưa đo).
+- 17/12 C1: NV5 'aola' (Áo Lá đầu tiên) trong `nhiemvu.js`: Gặp Thợ may (tặng 50 Vỏ Sò + bù 6 Lá cây, 4 Vải, 2 Dây thừng; 2 trang dặn: chọn Giáp rồi bấm May; màn Thợ may mở mặc định ở tab Mũ nên phải chọn Giáp) -> May áo Lá (sk 'chebi' ten 'giap', `ren.js` báo khi chế giáp) -> Mặc áo Lá (sk 'mac' ten 'giap', `trangbi.js` giờ báo 'mac' theo `m.loai` cho vũ khí và giáp). Mũi tên: Thợ may ở mục 1 và 2. `goiYTrangBi` gom thành bảng `CHO_MAC` (nhiệm vụ -> ô cần mặc), thêm 'aola' -> ô 'giap' để icon Trang bị sáng + chỉ từng bước. NV4 xong thì Thợ rèn dặn thêm trang sang gặp Thợ may. Thưởng 30% KN. Chưa kiểm: Lá cây (6) và Vải có đếm đúng qua `CHETAO.dem` khi bù (đã thử bằng mô phỏng, chưa chơi).
