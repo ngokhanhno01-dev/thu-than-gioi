@@ -13,6 +13,7 @@
   let nhieu = false, chacT = 0; const dsChon = new Set();      // chế độ chọn nhiều; chacT = hạn bấm lần 2 để thả
   const dangChon = () => nhieu ? PET.ds.filter(t => dsChon.has(t)) : chon ? [chon] : [];
   const thaDuoc = () => dangChon().filter(t => !t.khoa && t !== PET.mang);
+  let daChon = false;                                   // nhiệm vụ D2: người chơi đã chạm chọn thú chưa (hướng dẫn Bước 1 -> 2)
   let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, cuon = 0, tay = null, chon = null, xemTT = false;
   const KIEU = { gan: 'Cận chiến', xa: 'Tầm xa', hotro: 'Hỗ trợ', bossGan: 'Boss cận chiến', bossXa: 'Boss tầm xa' };
 
@@ -28,7 +29,7 @@
   const chanNang = t => t.lv >= window.GAME.pl.lv ? 'Đã bằng cấp nhân vật' : TIEN.vi.amber < giaNang(t) ? 'Không đủ Amber' : '';
   function nangCap(t) { if (chanNang(t) || !TIEN.tru('amber', giaNang(t))) return; t.lv++; }
 
-  function mo(kieuNang) { nang = !!kieuNang; dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
+  function mo(kieuNang) { nang = !!kieuNang; dangMo = true; tay = null; xemTT = false; nhieu = false; chacT = 0; dsChon.clear(); daChon = false; chon = PET.mang || chon || PET.ds[0] || null; datCuon(cuon); hp0 = window.GAME.pl.hp + (window.GAME.pl.doiMat || 0); }
   function dong() { dangMo = false; tay = null; }
   function down(p, id) {
     if (!dangMo) return false;
@@ -47,7 +48,7 @@
       if (!PET.ds.includes(chon)) chon = PET.mang || PET.ds[0] || null; chacT = 0; datCuon(cuon);
     } else if (trong(p, NUT_KHOA)) { const ds = dangChon(), khoa = ds.some(t => !t.khoa); ds.forEach(t => { t.khoa = khoa; }); chacT = 0; }
     else if (chon && trong(p, NUT_TT)) xemTT = !xemTT;
-    else if (chon && trong(p, NUT_MANG)) PET.mang = PET.mang === chon ? null : chon;
+    else if (chon && trong(p, NUT_MANG)) { PET.mang = PET.mang === chon ? null : chon; if (PET.mang && window.NHIEMVU) NHIEMVU.bao('mang', 'thu'); }   // nhiệm vụ D2: mang thú theo
     else if (!xemTT && trong(p, DS)) tay = { id, x: p.x, y: p.y, goc: cuon, keo: false };
     return true;
   }
@@ -62,7 +63,7 @@
     if (!huy && !tay.keo) {
       const c = Math.floor(((tay.x - X) / K - DS.x) / BUOC), h = Math.floor(((tay.y - Y) / K - DS.y + cuon) / BUOC);
       const t = c >= 0 && c < COT && PET.ds[h * COT + c];
-      if (t) { chon = t; chacT = 0; if (nhieu && !dsChon.delete(t)) dsChon.add(t); }
+      if (t) { chon = t; daChon = true; chacT = 0; if (nhieu && !dsChon.delete(t)) dsChon.add(t); }
     }
     tay = null;
   }
@@ -158,6 +159,27 @@
       chu('Cấp ' + chon.lv + '  ·  ' + TEN_VUNG[chon.vung], 1103, 579, 28, '#c3b190', 360);
       chu(PET.mang === chon ? 'Đang mang theo' : chon.boss ? 'Boss' : chon.tl ? 'Thủ Lĩnh' : chon.ta ? 'Tinh Anh' : '', 1103, 650, 24, PET.mang === chon ? '#9fe07a' : chon.boss ? '#ff8a5a' : chon.tl ? '#ff7ad9' : '#ffd65a', 360);
       nut(NUT_MANG, PET.mang === chon ? 'Cất về' : 'Mang theo', '#ffe9a8');
+    }
+    // ---- hướng dẫn từng bước (nhiệm vụ D2 Mang thú theo): vòng sáng nhấp nháy chỉ đúng ô thú / nút Mang theo + dòng chữ phía trên danh sách
+    const hd = window.NHIEMVU && NHIEMVU.goiYMang && NHIEMVU.goiYMang();
+    if (hd) {
+      let r = null, buoc = '';
+      if (nang) buoc = 'Đóng màn này, rồi bấm icon Thú cưng ở thanh dưới';
+      else if (!PET.ds.length) buoc = 'Chưa có thú cưng: ấp trứng ở Người nuôi thú cưng';
+      else if (nhieu) { r = NUT_CHON; buoc = 'Bấm Xong để thoát chế độ chọn nhiều'; }
+      else if (!daChon) {
+        const i = PET.ds.indexOf(chon), y = DS.y + Math.floor(i / COT) * BUOC - cuon;
+        if (i >= 0 && y >= DS.y - 4 && y + O <= DS.y + DS.h + 4) r = { x: DS.x + (i % COT) * BUOC, y, w: O, h: O };
+        buoc = 'Bước 1/2: chạm thú cưng muốn mang';
+      } else { r = NUT_MANG; buoc = 'Bước 2/2: bấm Mang theo'; }
+      const bn = P({ x: 100, y: 98, w: 728, h: 44 });
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+      chu(buoc, 464, 121, 26, '#ffe27a', 700);
+      if (r) {
+        const a = P(r), xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+      }
     }
     ctx.restore();
   }

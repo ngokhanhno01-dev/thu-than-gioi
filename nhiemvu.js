@@ -144,7 +144,20 @@
         { sk: 'dat', ten: 'slime', can: 1, co: 0, nhan: 'Đặt Trứng Slime vào Ổ ấp', den: 'Ổ ấp', tuan: true, ap: true },
         { sk: 'no', ten: 'slime', can: 1, co: 0, nhan: 'Chờ 10 giây rồi bấm Nở', den: 'Ổ ấp', tuan: true, ap: true }
       ],
-      loiXong: 'Chúc mừng, con có thú cưng đầu tiên rồi! Xem nó ở màn Thú cưng nhé.'
+      loiXong: ['Chúc mừng, con có thú cưng đầu tiên rồi! Xem nó ở màn Thú cưng nhé.', 'Xong rồi thì tới gặp lại ta, ta chỉ con cách cho thú đi săn cùng.']
+    },
+    {                                                // D2 (18/12): NV9b Mang thú đi săn. Mang thú theo (thucung.js nút Mang theo báo 'mang'), rồi hạ 3 quái KHI ĐANG MANG THÚ (thu.js `chet` kiểm PET.mang, báo 'giet' 'quai'). Hai mục sau là `tuan`: chỉ tính sau khi đã gặp NPC.
+      id: 'thumang', npc: 'Người nuôi thú cưng', ten: 'Cùng thú cưng đi săn',
+      mota: 'Mang thú cưng theo rồi hạ 3 quái.',
+      muc: [
+        { sk: 'gap', ten: 'Người nuôi thú cưng', can: 1, co: 0, nhan: 'Gặp Người nuôi thú cưng', den: 'Người nuôi thú cưng',
+          loi: ['Cho thú cưng đi cùng thì nó mới giúp con đánh quái. Bấm icon Thú cưng ở thanh dưới, chạm thú rồi bấm Mang theo.',
+                'Con mang thú theo, ra đồng hạ 3 con quái bất kỳ. Nếu cất thú về thì quái hạ lúc đó không tính nhé.'] },
+        { sk: 'mang', ten: 'thu', can: 1, co: 0, nhan: 'Mang thú theo (icon Thú cưng)', tuan: true, mang: true },
+        { sk: 'giet', ten: 'quai', can: 3, co: 0, nhan: 'Hạ 3 quái khi đang mang thú', den: 'thu:slime', tuan: true }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: ['Thú cưng đi cùng thì đi săn nhàn hơn nhiều. Nhớ cho nó theo mỗi lần ra đồng.', 'Giờ con sang gặp Chủ trại thú cưỡi, học cách cưỡi thú nhé.']
     }
   ];
 
@@ -191,6 +204,7 @@
     const m = nv.muc.find(q => q.sk === 'gap' && q.ten === ten && q.co < q.can);
     if (!m) return null;
     bao('gap', ten);
+    if (window.PET && window.PET.mang) bao('mang', 'thu');   // D2: đã mang thú sẵn từ trước thì tính luôn mục 'mang'
     if (m.qua) phat(m.qua, ten);                    // quà khi gặp (vd Thợ rèn tặng Vỏ Sò), xếp sau lời NPC
     return { loi: m.loi };
   };
@@ -351,9 +365,11 @@
     const m = nv.muc.find(q => q.vat && q.co < q.can && window.CHETAO.dem(q.vat) > 0);
     return m ? { ten: m.vat, che: m.che || 'balo', nhan: m.nhan } : null;
   };
+  const goiYMang = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.mang && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `mang`: icon Thú cưng sáng + màn Thú cưng chỉ từng bước (thucung.js `ve`)
   const goiYIcon = () => {                          // icon thanh dưới cần sáng: Trang bị trước, rồi Balo
     const q = macNV(); if (q) return { icon: 'trang-bi', nhan: 'Trang bị: ' + q.nhan };
     const b = goiYBalo(); if (b && b.che === 'balo') return { icon: 'balo', nhan: 'Balo: ' + b.nhan };
+    if (goiYMang()) return { icon: 'thu-cung', nhan: 'Thú cưng: mang thú theo' };
     const c = macCC(); return c ? { icon: 'trang-bi', nhan: 'Trang bị: ' + c.nhan } : null;
   };
   function chiIcon(ctx, x, y, w, h, nhan) {          // vòng sáng nhấp nháy + mũi tên nhún chỉ xuống icon (toạ độ màn hình)
@@ -393,5 +409,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { apNhanh, goiYAp, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

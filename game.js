@@ -6363,7 +6363,7 @@
     NHIEMVU.muiTen(ctx, W, H, W / 2 + (pl.x - cam.x) * z, H / 2 + (pl.y - 70 - cam.y) * z, W / 2 + (t.x - cam.x) * z, H / 2 + (t.y - cam.y) * z, t.ten, d0 < t.tam);
   }
   function veChiIconTB() {                                     // icon Trang bị sáng lên khi nhiệm vụ cần mặc đồ (không vẽ lúc đang mở màn Trang bị)
-    if (!window.NHIEMVU || bigMap || TRANGBI.dangMo()) return;
+    if (!window.NHIEMVU || bigMap || TRANGBI.dangMo() || THUCUNG.dangMo()) return;
     const g = NHIEMVU.goiYIcon(); if (!g || BALO.dangMo()) return;
     const { k, x, y } = duoiGeo(), r = UI_DUOI.o[MENU_DS.indexOf(g.icon)];
     NHIEMVU.chiIcon(ctx, x + r[0] * k, y + r[1] * k, r[2] * k, r[3] * k, g.nhan);
