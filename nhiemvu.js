@@ -174,6 +174,19 @@
       ],
       thuong: { kn: 0.3 },
       loiXong: ['Cưỡi thú chạy nhanh hơn hẳn, lại có thêm chỉ số. Muốn thú mạnh hơn thì cứ quay thêm Amber nhé.', 'Giờ con sang gặp Thợ khai thác, học nâng cấp công cụ nhé.']
+    },
+    {                                                // D4 (18/12): NV11 Thợ khai thác. Người dùng chốt: chỉ tính nhánh của nghề CHẶT (đã có sẵn 1 điểm nhờ chặt Gỗ ở NV3; thiếu thì `qua.diem` bù KN nghề). Nâng 1 nhánh: khaithac.js `nang` báo 'nang' 'chat'.
+      id: 'khaithac', npc: 'Thợ khai thác', ten: 'Nâng cấp công cụ',
+      mota: 'Dùng 1 điểm để nâng 1 nhánh nghề Chặt.',
+      muc: [
+        { sk: 'gap', ten: 'Thợ khai thác', can: 1, co: 0, nhan: 'Gặp Thợ khai thác', den: 'Thợ khai thác',
+          qua: { diem: { chat: 1 } },
+          loi: ['Làm nghề nào quen tay thì nghề đó lên cấp, mỗi cấp được 1 điểm. Con chặt Gỗ nhiều rồi nên nghề Chặt có điểm để dùng.',
+                'Chạm vào ta, chạm nghề Chặt, chạm một nhánh rồi bấm Nâng. Nhánh nào cũng được, dùng nhầm thì bấm Tẩy lấy lại điểm.'] },
+        { sk: 'nang', ten: 'chat', can: 1, co: 0, nhan: 'Nâng 1 nhánh nghề Chặt', den: 'Thợ khai thác', tuan: true, khai: true }
+      ],
+      thuong: { kn: 0.3 },
+      loiXong: 'Công cụ khéo thì thu hoạch nhiều hơn. Chương ba coi như xong rồi!'
     }
   ];
 
@@ -383,6 +396,7 @@
   };
   const goiYMang = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.mang && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `mang`: icon Thú cưng sáng + màn Thú cưng chỉ từng bước (thucung.js `ve`)
   const goiYChon = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.chon && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `chon`: màn Trại Thú Cưỡi chỉ nút Chọn cưỡi (thucuoi.js `ve`)
+  const goiYKhai = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.khai && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `khai`: màn Khai Thác chỉ 3 bước (khaithac.js `ve`)
   const goiYCuoi = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.cuoi && q.co < q.can && luot(nv, q)); return m ? { nhan: m.nhan } : null; };   // mục `cuoi`: nút Cưỡi ngoài màn hình sáng lên (game.js `drawButtons`)
   const goiYIcon = () => {                          // icon thanh dưới cần sáng: Trang bị trước, rồi Balo
     const q = macNV(); if (q) return { icon: 'trang-bi', nhan: 'Trang bị: ' + q.nhan };
@@ -426,6 +440,7 @@
     }
     if (th.kn && window.nhanKNNhiemVu) { window.nhanKNNhiemVu(th.kn); xepTrang([{ ten: npc, t: 'Con làm khéo lắm! Nhận chút kinh nghiệm này nhé.' }]); }
     if (th.amber && window.TIEN && window.TIEN.vi) { const thieu = th.amber - (window.TIEN.vi.amber || 0); if (thieu > 0) { window.TIEN.them('amber', thieu); if (window.TB) window.TB.bao('Nhận ' + thieu + ' Amber'); } }   // amber: bù cho đủ số này (đã đủ thì thôi)
+    if (th.diem && window.KHAITHAC) for (const n in th.diem) if (window.KHAITHAC.buDiem(n, th.diem[n])) xepTrang([{ ten: npc, t: 'Con chưa có điểm nghề Chặt, ta bù kinh nghiệm cho đủ 1 điểm.' }]);   // diem: bù KN nghề cho đủ số điểm chưa dùng
     if (th.voso && window.TIEN) { window.TIEN.them('voso', th.voso); if (window.TB) window.TB.bao('Nhận ' + th.voso + ' Vỏ Sò'); }
     if (th.bu) for (const ten in th.bu) {            // bù cho đủ số lượng cần cho việc sau (rớt may rủi thì thiếu)
       const thieu = th.bu[ten] - coVat(ten);
@@ -440,5 +455,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYChon, goiYCuoi, chiNut, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { apNhanh, goiYAp, goiYMang, goiYChon, goiYCuoi, goiYKhai, chiNut, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();

@@ -42,6 +42,11 @@
     if (s.cap >= CAP_MAX) s.kn = 0;
     if (len && window.TB) TB.bao(TEN[n] + ' lên cấp ' + s.cap + ' (+1 điểm)');
   }
+  function buDiem(n, so) {                                             // nhiệm vụ D4: bù KN nghề `n` cho đủ `so` điểm CHƯA DÙNG; true nếu có bù
+    const s = st[n]; let bu = false;
+    while (diemCon(n) < so && s.cap < CAP_MAX) { s.kn = knCan(s.cap); cong(n, 0); bu = true; }
+    return bu;
+  }
   const may = p => p > 0 && Math.random() < p;
   const heGiay = n => 1 - 0.08 * cap(n, 'nhanh');
   const them = n => may(0.1 * cap(n, 'sl'));
@@ -68,12 +73,12 @@
     const g = id === 'tk' ? GIA_TK : 1;
     return diemCon(n) < g ? 'Thiếu điểm (cần ' + g + ')' : '';
   }
-  function nang(n, id) { if (chan(n, id)) return false; st[n].nut[id] = cap(n, id) + 1; return true; }
+  function nang(n, id) { if (chan(n, id)) return false; st[n].nut[id] = cap(n, id) + 1; if (n === 'chat' && id !== 'tk' && window.NHIEMVU) NHIEMVU.bao('nang', 'chat'); return true; }   // nhiệm vụ D4: nâng 1 nhánh nghề Chặt
   const giaTay = n => st[n].tay === 0 ? 0 : GIA_TAY * dung(n);
   function tay(n) { const g = giaTay(n); if (!dung(n) || !TIEN.tru('amber', g)) return false; st[n].nut = {}; st[n].tay++; return true; }
 
   // ---- màn hình (cùng khung với Thông thạo)
-  let dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, nghe = 'nhat', chonId = 'nhanh', chacT = 0, ghiChu = '', ghiT = 0;
+  let huongNhanh = false, dangMo = false, K = 1, X = 0, Y = 0, hp0 = 0, nghe = 'nhat', chonId = 'nhanh', chacT = 0, ghiChu = '', ghiT = 0;
   const DONG = { x: 1255, y: 40, w: 110, h: 110 };
   const COT = [285, 475, 665];                                         // 3 cột thẳng: tab nghề ở trên, nhánh ở dưới
   const TAB = COT.map(x => ({ x: x - 42, y: 138, w: 84, h: 84 }));
@@ -83,14 +88,14 @@
   const trong = (p, r, le = 0) => p.x >= X + r.x * K - le && p.x <= X + (r.x + r.w) * K + le && p.y >= Y + r.y * K - le && p.y <= Y + (r.y + r.h) * K + le;
   const hpNay = () => window.GAME.pl.hp + (window.GAME.pl.doiMat || 0);
 
-  function mo() { dangMo = true; chacT = 0; ghiT = 0; hp0 = hpNay(); }
+  function mo() { dangMo = true; chacT = 0; ghiT = 0; huongNhanh = false; hp0 = hpNay(); }
   function dong() { dangMo = false; }
   function bao(t) { ghiChu = t; ghiT = performance.now() + 2500; }
   function down(p) {
     if (!dangMo) return false;
     if (trong(p, DONG, 4)) { dong(); return true; }
-    TAB.forEach((r, i) => { if (trong(p, r, 14)) { nghe = NGHE[i]; chacT = 0; } });
-    for (let i = 0; i < IDS.length; i++) if (trong(p, viTri(i), 6)) { chonId = IDS[i]; chacT = 0; return true; }
+    TAB.forEach((r, i) => { if (trong(p, r, 14)) { nghe = NGHE[i]; chacT = 0; huongNhanh = false; } });
+    for (let i = 0; i < IDS.length; i++) if (trong(p, viTri(i), 6)) { chonId = IDS[i]; chacT = 0; huongNhanh = IDS[i] !== 'tk'; return true; }
     if (trong(p, NUT_NANG)) { const ly = chan(nghe, chonId); if (ly) bao(ly); else nang(nghe, chonId); return true; }
     if (trong(p, NUT_TAY)) {
       if (!dung(nghe)) { bao('Chưa dùng điểm nào'); return true; }
@@ -169,8 +174,22 @@
     const cho = performance.now() < chacT, gt = giaTay(nghe);
     nut(NUT_TAY, cho ? 'Chắc chứ?' : gt ? 'Tẩy ' + gt + ' Amber' : 'Tẩy miễn phí', cho ? '#ff8a6a' : dung(nghe) ? '#f3ead2' : '#8d7d65');
     if (performance.now() < ghiT) doan(ghiChu, 922, 170, 21, '#ff8a6a', 372, 25);
+    // ---- hướng dẫn 3 bước (nhiệm vụ D4 Nâng công cụ): dòng chữ giữa tiêu đề và hàng nghề + vòng sáng nhấp nháy
+    const hd = window.NHIEMVU && NHIEMVU.goiYKhai && NHIEMVU.goiYKhai();
+    if (hd) {
+      let r, buoc;
+      if (diemCon('chat') < 1) { r = NUT_TAY; buoc = 'Nghề Chặt hết điểm: bấm Tẩy để lấy lại điểm'; }
+      else if (nghe !== 'chat') { r = TAB[1]; buoc = 'Bước 1/3: chạm nghề Chặt'; }
+      else if (!huongNhanh) { r = viTri(0); buoc = 'Bước 2/3: chạm một nhánh (vd Nhanh tay)'; }
+      else { r = NUT_NANG; buoc = 'Bước 3/3: bấm Nâng'; }
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(X + 100 * K, Y + 100 * K, 728 * K, 34 * K);
+      chu(buoc, 464, 117, 24, '#ffe27a', 700);
+      const xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+      ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+      ctx.strokeRect(X + (r.x - 3) * K, Y + (r.y - 3) * K, (r.w + 6) * K, (r.h + 6) * K); ctx.restore();
+    }
     ctx.restore();
   }
 
-  window.KHAITHAC = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, cong, heGiay, them, x2, giuBen, heMoc, tucThi, themDao, dongBo, st, cap, diemCon };
+  window.KHAITHAC = { mo, dong, down, move, up, wheel, ve, dangMo: () => dangMo, cong, heGiay, them, x2, giuBen, heMoc, tucThi, themDao, dongBo, st, cap, diemCon, buDiem };
 })();
