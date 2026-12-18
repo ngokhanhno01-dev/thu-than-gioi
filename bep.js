@@ -155,6 +155,36 @@
         T('Sai công thức: mất hết nguyên liệu', 531, 807, 21, '#c3b190', 530);
       }
     }
+    // ---- hướng dẫn từng bước (nhiệm vụ nấu ăn, Thịt nướng = 1 Thịt + 1 Than): vòng sáng nhấp nháy chỉ đúng ô / nút + dòng chữ phía trên
+    const hd = mode === 'nau' && window.NHIEMVU && NHIEMVU.goiYBep && NHIEMVU.goiYBep();
+    if (hd) {
+      let r = null, buoc = '';
+      const vv = O()[tram.i];
+      if (vv) { if (Date.now() >= vv.xong) { r = BTN; buoc = 'Bước 4/4: bấm Lấy đồ'; } else buoc = 'Đang nấu, chờ một chút rồi bấm Lấy đồ'; }
+      else {
+        const ds = khoBalo(), chiVao = ten => {
+          const idx = ds.findIndex(o => o[0] === ten);
+          if (idx < 0) return null;
+          const pg = Math.floor(idx / PER);
+          return pg !== trang ? NEXT : CELL(idx - pg * PER);
+        };
+        const sai = slots.some(o => o && (o.ten !== 'Thịt' || o.n > 1));
+        if (sai) { r = XOA; buoc = 'Bỏ nhầm đồ: bấm Bỏ ra hết rồi làm lại'; }
+        else if (!slots.some(Boolean)) {
+          r = chiVao('Thịt'); buoc = r === NEXT ? 'Bước 1/4: bấm mũi tên sang trang để tìm Thịt' : r ? 'Bước 1/4: chạm Thịt trong Balo để bỏ vào bếp' : 'Balo chưa có Thịt: gặp lại Đầu bếp để nhận';
+        } else if (!than) {
+          r = chiVao('Than'); buoc = r === NEXT ? 'Bước 2/4: bấm mũi tên sang trang để tìm Than' : r ? 'Bước 2/4: chạm Than trong Balo (vào ô Than)' : 'Balo chưa có Than: gặp lại Đầu bếp để nhận';
+        } else { r = NAU; buoc = 'Bước 3/4: bấm Nấu'; }
+      }
+      const bn = P(R(120, 132, 940, 188));
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+      T(buoc, 530, 160, 28, '#ffe27a', 780);
+      if (r) {
+        const a = P(r), xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+      }
+    }
     if (baoT > 0) chu(bao, 531 - 24, 790 - 16, 28, '#ffe9a8', 530);
     ctx.restore();
   }

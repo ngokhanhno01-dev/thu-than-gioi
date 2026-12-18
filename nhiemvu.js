@@ -97,7 +97,7 @@
           loi: ['Ta dạy con món dễ nhất: Thịt nướng. Bỏ 1 Thịt vào ô nguyên liệu, thêm 1 Than vào ô Than rồi bấm Nấu.',
                 'Ta tặng con 1 Thịt và 1 Than. Bếp ở ngay cạnh ta, lại gần chạm vào bếp để nấu, xong nhớ bấm Lấy đồ.',
                 'Ăn thì mở Balo, chạm món rồi bấm Sử dụng. Khát thì ra giếng, bấm nút Uống (phím G), khát đầy uống thử cũng được tính.'] },
-        { sk: 'nau', ten: 'mon', can: 1, co: 0, nhan: 'Nấu 1 món ở bếp', den: 'Bếp' },
+        { sk: 'nau', ten: 'mon', can: 1, co: 0, nhan: 'Nấu 1 món ở bếp', den: 'Bếp', bep: true },
         { sk: 'an', ten: 'mon', can: 1, co: 0, nhan: 'Ăn món vừa nấu (Balo)', vat: 'Thịt nướng' },
         { sk: 'uong', ten: 'nuoc', can: 1, co: 0, nhan: 'Uống nước ở giếng (nút Uống)', den: 'Giếng' }
       ],
@@ -302,6 +302,7 @@
     return ds.length ? { slots: ds, nhan: 'Mặc công cụ' } : null;
   };
   const goiYTrangBi = () => macNV() || macCC();
+  const goiYBep = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.bep && q.co < q.can); return m ? { ten: 'Thịt nướng' } : null; };   // mục có `bep`: màn Bếp chỉ từng bước (bep.js `ve`)
   const goiYThuoc = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.thuoc && q.co < q.can); return m ? { ten: m.thuoc } : null; };   // mục có `thuoc`: màn Vạc Thuốc chỉ từng bước (thuoc.js `ve`)
 
   // Hướng dẫn BALO: mục có `vat` (tên đồ) chưa xong mà người chơi đang giữ đồ đó -> icon Balo sáng + màn Balo chỉ ô đồ rồi nút (balo.js `ve`). `che`: 'balo' (Sử dụng) | 'cat' (Cất Vào Kho, mở từ NPC Kho nên không sáng icon).
@@ -352,5 +353,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
