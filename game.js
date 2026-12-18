@@ -1952,6 +1952,7 @@
     if (HOSO.down(p)) return;                                // màn hình Nhân vật đang mở: nhận hết cú chạm
     if (BALO.down(p, e.pointerId)) return;                   // balo đang mở: nhận hết cú chạm
     if (TRANGBI.down(p, e.pointerId)) return;                // màn hình Trang bị đang mở: nhận hết cú chạm
+    if (window.NHIEMVU && NHIEMVU.downBoQua(p)) return;      // nút Bỏ qua nhiệm vụ (TẠM, xóa khi có lưu online)
     if (hudDown(p, e.pointerId)) return;                                  // chạm bản đồ nhỏ / nút +/- / đóng bản đồ lớn
     if (chamIconMenu(p, 'nhan-vat')) { moHoSo(); return; }
     if (chamIconBalo(p)) { moBalo(); return; }

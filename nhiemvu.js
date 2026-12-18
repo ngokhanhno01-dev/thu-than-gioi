@@ -143,7 +143,25 @@
     ctx.font = '12px sans-serif'; ctx.fillStyle = '#f3e7b0'; ctx.fillText(dong2, x + 8, y + 27, w - 16);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; bo(ctx, x + 8, y + 36, w - 16, 5, 2.5); ctx.fill();
     if (phan > 0) { ctx.fillStyle = '#7dff8a'; bo(ctx, x + 8, y + 36, Math.max(5, (w - 16) * phan), 5, 2.5); ctx.fill(); }
+    // Nút BỎ QUA nhiệm vụ (TẠM để thử nhanh vì chưa có lưu; xóa khi game có online + lưu, 17/12 người dùng yêu cầu). Chạm 2 lần mới bỏ qua.
+    hopBo = { x, y: y + h + 4, w: 112, h: 22 };
+    ctx.globalAlpha = 0.85; ctx.fillStyle = Date.now() < xacNhanBo ? 'rgba(150,40,30,0.92)' : 'rgba(20,12,8,0.8)'; bo(ctx, hopBo.x, hopBo.y, hopBo.w, hopBo.h, 6); ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = '#a58a3a'; bo(ctx, hopBo.x, hopBo.y, hopBo.w, hopBo.h, 6); ctx.stroke();
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#f3e7b0'; ctx.textAlign = 'center'; ctx.fillText(Date.now() < xacNhanBo ? 'Chạm lại để bỏ qua' : 'Bỏ qua nhiệm vụ ▶▶', hopBo.x + hopBo.w / 2, hopBo.y + hopBo.h / 2 + 1, hopBo.w - 8);
     ctx.restore();
+  }
+  let hopBo = null, xacNhanBo = 0, im = false;      // hopBo: ô chạm nút bỏ qua; im = đang bỏ qua nên KHÔNG hiện khung thoại
+  function boQua() {                                // hoàn thành nhiệm vụ hiện tại ngay: mục coi như xong, vẫn nhận thưởng nhiệm vụ (công cụ, KN, Vỏ Sò...) nhưng không có quà khi gặp NPC (`qua`)
+    const nv = hienTai(); if (!nv) return;
+    im = true; thoai = null;
+    for (const m of nv.muc) m.co = m.can;
+    cur++; for (const f of nghe) f('xong', nv, null);
+    im = false; thoai = null;
+  }
+  function downBoQua(p) {                           // game gọi SAU các màn (màn mở thì nhận hết cú chạm): true nếu chạm trúng nút
+    if (!hopBo || !hienTai() || p.x < hopBo.x || p.x > hopBo.x + hopBo.w || p.y < hopBo.y || p.y > hopBo.y + hopBo.h) return false;
+    if (Date.now() < xacNhanBo) { xacNhanBo = 0; boQua(); } else xacNhanBo = Date.now() + 2500;
+    return true;
   }
 
   // ===== A3: khung thoại NPC (Trưởng làng): mỗi trang tối đa 2 câu, chạm vào khung để qua trang, hết trang thì đóng.
@@ -152,7 +170,8 @@
     const sau = giuSau && thoai ? thoai.cau.slice(thoai.i).filter(x => x && x.sau) : [];
     thoai = { ten, cau: [].concat(cau).concat(sau), i: 0, ghi: ghi || '' };
   };
-  const xepTrang = cau => {                         // xếp thêm trang { ten, t } (người nói riêng); khung đang đóng thì mở luôn
+  const xepTrang = cau => {                         // xếp thêm trang
+    if (im) return;                                 // đang bỏ qua nhiệm vụ: không hiện thoại { ten, t } (người nói riêng); khung đang đóng thì mở luôn
     const p = [].concat(cau).map(x => ({ ten: x.ten || 'Trưởng làng', t: x.t || x, sau: true }));
     if (thoai) thoai.cau.push(...p); else thoai = { ten: p[0].ten, cau: p, i: 0, ghi: '' };
   };   // ghi = dòng nhỏ góc trái dưới (vd tiến độ nhiệm vụ)
@@ -289,5 +308,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
