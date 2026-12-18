@@ -6364,6 +6364,7 @@
       else if (d === 'Bếp') for (const r of TRAM_CHE) { if (r.npc === 'Đầu bếp') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Vạc Thuốc') for (const r of TRAM_CHE) { if (r.npc === 'Dược sư') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
       else if (d === 'Ổ ấp') for (const r of TRAM_CHE) { if (r.npc === 'ap') xet(r.x, r.y, r.y - r.h - 10, d, 110); }
+      else if (d === 'Tế đàn Rừng Rậm') { const co = window.THU && THU.tedanConBoss ? THU.tedanConBoss('rung-ram') : [], ds = TEDAN.filter(a => a.spawn && co.includes(a.id)); for (const a of (ds.length ? ds : TEDAN.filter(a => a.spawn))) xet(a.spawn.x, a.spawn.y, a.spawn.y - 140, d, 320); }   // NV12: tế đàn còn boss gần nhất (boss đang hồi sinh thì bỏ; hết cả 4 thì chỉ tạm tất cả)
       else if (d === 'Máy gacha') for (const r of TRAM_CHE) { if (r.npc === 'Máy gacha' && r.i === 0) xet(r.x, r.y, r.y - r.h - 10, d, 110); }   // D3: máy THƯỜNG (i = 0)
       else if (d === 'Giếng') for (const g of DOIKHAT.gieng()) xet(g.x, g.y, g.y - (g.h || 100) - 8, d, 110);
       else if (d.startsWith('thu:')) { const id = d.slice(4); if (window.THU) for (const b of THU.beasts) if (b.id === id && b.st !== 'chet' && b.st !== 'an' && !(b.tanS > 0)) xet(b.x, b.y, b.y - ((b.L && b.L.cao) || 60) - 12, b.L && b.L.ten || id, 120); }

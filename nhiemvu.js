@@ -186,7 +186,20 @@
         { sk: 'nang', ten: 'chat', can: 1, co: 0, nhan: 'Nâng 1 nhánh nghề Chặt', den: 'Thợ khai thác', tuan: true, khai: true }
       ],
       thuong: { kn: 0.3 },
-      loiXong: ['Công cụ khéo thì thu hoạch nhiều hơn. Chương ba coi như xong rồi!', 'Cổng sang Rừng Rậm đã mở cho con. Ngoài đó nguy hiểm hơn Đồng Cỏ nhiều, nhớ mang đủ thuốc.']
+      loiXong: ['Công cụ khéo thì thu hoạch nhiều hơn. Chương ba coi như xong rồi!', 'Trưởng làng có việc mới cho con, tới gặp ông ấy nhé.']
+    },
+    {                                                // E1 (18/12): NV12 Trưởng làng, chương 4 'Rừng Rậm'. Cổng Rừng Rậm đã mở sẵn từ khi xong NV11 (khoacong.js). Người dùng chốt: CHỈ hạ 1 boss Rừng Rậm (bất kỳ), KHÔNG tặng đồ (người chơi tự thu thập và chế), thưởng 400 Vỏ Sò (đủ chế 1 vũ khí + 1 giáp bậc 2) + 30% KN. Dặn chung, không ghi số cấp.
+      id: 'rungram', npc: 'Trưởng làng', ten: 'Boss đầu tiên',
+      mota: 'Sang Rừng Rậm, hạ 1 boss ở tế đàn.',
+      muc: [
+        { sk: 'gap', ten: 'Trưởng làng', can: 1, co: 0, nhan: 'Gặp Trưởng làng', den: 'Trưởng làng',
+          loi: ['Cổng sang Rừng Rậm đã mở cho con. Ngoài đó thú mạnh hơn Đồng Cỏ rất nhiều.',
+                'Trong rừng có 4 tế đàn, mỗi nơi một con boss rất mạnh. Con lên cấp, chế đồ tốt, mang đủ thuốc và thức ăn rồi hãy đánh.',
+                'Hạ được 1 con boss, ta sẽ thưởng con. Phần còn lại của vùng đất này con tự khám phá.'] },
+        { sk: 'giet', ten: 'bossrung', can: 1, co: 0, nhan: 'Hạ 1 boss Rừng Rậm (ở tế đàn)', den: 'Tế đàn Rừng Rậm', tuan: true }
+      ],
+      thuong: { voso: 400, kn: 0.3 },
+      loiXong: ['Con hạ được boss rồi, giỏi lắm! Dùng Vỏ Sò này chế đồ bậc hai nhé.', 'Hạ đủ 4 boss Rừng Rậm thì cổng sang Đầm Lầy sẽ mở. Từ đây con tự đi tiếp.']
     }
   ];
 

@@ -827,6 +827,7 @@
     if (window.NHIEMVU) { NHIEMVU.bao('giet', b.id, 1);       // nhiệm vụ: hạ thú (ten = id loài, vd 'slime')
       if (window.PET && window.PET.mang && b !== window.PET.mang) NHIEMVU.bao('giet', 'quai', 1); }   // D2: hạ quái bất kỳ KHI ĐANG MANG THÚ
     if (window.KHOACONG && b.L && b.L.boss) KHOACONG.bossHa(b.id, b.L.vung);   // khoacong.js: đếm 4 boss mỗi vùng để mở cổng
+    if (window.NHIEMVU && b.L && b.L.boss && b.L.vung === 'rung-ram') NHIEMVU.bao('giet', 'bossrung', 1);   // NV12: hạ 1 boss Rừng Rậm bất kỳ
     if (window.nhanKinhNghiem) window.nhanKinhNghiem(b);   // thưởng kinh nghiệm cho người chơi
     if (window.TIEN) TIEN.roi(b);                          // vỏ sò / Amber (tien.js)
     if (window.ROT) ROT.roi(b, CS_CAP_LOAI[b.id]);       // rớt trang bị (rot.js)
@@ -2844,6 +2845,7 @@
   window.THU = {
     capNo, knThu, chiSoCung, get cung() { return cung; }, get thuLinh() { return TLS; },
     CAP_LOAI: CS_CAP_LOAI,   // cấp từng loài thường (aptrung.js xếp yếu / thường / mạnh)
+    tedanConBoss: vung => BOSSES.filter(b => b.L && b.L.vung === vung && !(b.st === 'an' && !b.cho && b.hoiT > tNow)).map(b => b.ted),   // id các tế đàn của vùng mà boss KHÔNG đang chờ hồi sinh (mũi tên nhiệm vụ)
     boDuoi() { for (const b of beasts.concat(BOSSES)) { try { if (b && b.gian) thoiGian(b); } catch (e) {} } },   // qua cổng dịch chuyển: thú đang đuổi bỏ cuộc (không theo qua)
     rung: RUNG, LOAI, beasts, spawn, update, dyn, nguoiDanh, nguoiGayVung, noMauXuLy, coChayMau, dauDs, lamCham, phanDon, choangThu, timThu, danhMot, hutVao, dayRa, huongDen, nhamLai, khoaMucTieu, doiMucTieu, get vatChon() { return mt.vat; }, coThuTrongTam, get mucTieu() { return mt.b; }, chanDung, napDaLua, daLuaRoi, daLuaNo, napDan, dan: DAN, napBoss, bosses: BOSSES, tinhAnh: TA,
   };
