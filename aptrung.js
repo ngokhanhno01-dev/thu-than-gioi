@@ -43,12 +43,16 @@
     const i = cur;
     if (o[i]) { thongBao('Ổ này đang có trứng'); return false; }
     if (!layKhoiBalo(tr.vat)) return false;
-    const tong = tr.phut * 60000; o[i] = { tr, tong, xong: Date.now() + tong };
+    const nhanh = window.NHIEMVU && NHIEMVU.apNhanh && !tr.ta && NHIEMVU.apNhanh(tr.id);   // nhiệm vụ Người nuôi thú cưng: trứng đầu tiên ấp 10 giây
+    const tong = nhanh ? 10000 : tr.phut * 60000; o[i] = { tr, tong, xong: Date.now() + tong };
+    if (window.NHIEMVU && !tr.ta) NHIEMVU.bao('dat', tr.id);
     return true;
   }
   function no(i) {
     const s = o[i]; if (!s || Date.now() < s.xong) return null;
-    const t = taoThu(s.tr); o[i] = null; ketQua = t; return t;
+    const t = taoThu(s.tr); o[i] = null; ketQua = t;
+    if (window.NHIEMVU && !s.tr.ta) NHIEMVU.bao('no', s.tr.id);
+    return t;
   }
   function taoThu(tr) {
     const t = { id: tr.id, ten: tr.ten, vung: tr.vung, boss: tr.boss, ta: tr.ta, tl: tr.tl, pham: bocPham(), lv: THU.capNo(tr.id), anh: hinh(tr) };
@@ -182,6 +186,30 @@
       chu('Phẩm ' + ketQua.pham, 467, 640, 60, mauPham(ketQua.pham), 600);
       chu('Cấp ' + ketQua.lv + (ketQua.tl ? '  ·  Thủ Lĩnh' : ketQua.ta ? '  ·  Tinh Anh' : ketQua.boss ? '  ·  Boss' : ''), 467, 695, 30, '#c3b190', 700);
       chu('Chạm để đóng', 467, 738, 22, '#8d7d65', 600);
+    }
+    // ---- hướng dẫn từng bước (nhiệm vụ Người nuôi thú cưng): vòng sáng nhấp nháy chỉ đúng trứng / nút + dòng chữ phía trên
+    const hd = window.NHIEMVU && NHIEMVU.goiYAp && NHIEMVU.goiYAp();
+    if (hd && !ketQua) {
+      let r = null, buoc = '';
+      const s = o[cur], khac = o.findIndex((q, j) => j !== cur && q && q.tr.id === hd.id);
+      if (s && s.tr.id === hd.id) {
+        if (Date.now() >= s.xong) { r = NUT(); buoc = 'Bước 3/3: bấm Nở'; }
+        else buoc = 'Bước 2/3: chờ ' + Math.ceil((s.xong - Date.now()) / 1000) + ' giây rồi bấm Nở';
+      } else if (s) buoc = 'Ổ này đang có trứng khác, hãy chọn ổ trống';
+      else if (khac >= 0) buoc = 'Trứng đang ấp ở Ổ ' + (khac + 1) + ': ra mở ổ đó';
+      else {
+        const i = ds.findIndex(m => m.tr.id === hd.id && !m.tr.ta);
+        if (i < 0) buoc = 'Chưa có Trứng Slime: hạ đủ 5 Slime để nhận';
+        else { r = { x: DS.x, y: DS.y + i * HANG - cuon, w: DS.w, h: HANG - 8 }; buoc = 'Bước 1/3: chạm Trứng Slime để đặt vào ổ'; }
+      }
+      const bn = P({ x: 290, y: 108, w: 800, h: 60 });
+      ctx.fillStyle = 'rgba(20,10,4,0.78)'; ctx.fillRect(bn.x, bn.y, bn.w, bn.h);
+      chu(buoc, 690, 138, 28, '#ffe27a', 780);
+      if (r) {
+        const a = P(r), xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
+        ctx.save(); ctx.lineWidth = (3 + 2 * xung) * K + 1; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14 * K;
+        ctx.strokeRect(a.x - 3 * K, a.y - 3 * K, a.w + 6 * K, a.h + 6 * K); ctx.restore();
+      }
     }
     if (baoT > 0) chu(bao, 687, 790, 30, '#ff8a6a', 700);
     ctx.restore();

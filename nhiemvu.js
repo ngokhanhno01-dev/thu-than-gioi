@@ -132,6 +132,19 @@
       ],
       thuong: { kn: 0.3, voso: 50 },
       loiXong: 'Cất đồ gọn gàng thì ra đồng nhặt được nhiều hơn. Chương hai coi như xong rồi!'
+    },
+    {                                                // D1 (18/12): NV9a Người nuôi thú cưng. KHÔNG tặng trứng: hạ 5 Slime kể từ lúc nhận nhiệm vụ (`tuan`), con thứ 5 tự rơi 1 Trứng Slime (`roi`, rơi chắc, Balo đầy thì ghi nợ). Ấp LẦN ĐẦU 10 giây (`ap`, aptrung.js hỏi `apNhanh`).
+      id: 'nuoithu', npc: 'Người nuôi thú cưng', ten: 'Thú cưng đầu tiên',
+      mota: 'Hạ 5 Slime lấy trứng, ấp và nở ra thú cưng.',
+      muc: [
+        { sk: 'gap', ten: 'Người nuôi thú cưng', can: 1, co: 0, nhan: 'Gặp Người nuôi thú cưng', den: 'Người nuôi thú cưng',
+          loi: ['Thú cưng nở ra từ trứng. Con hạ 5 con Slime ngoài đồng, con thứ 5 sẽ rơi cho con 1 Trứng Slime.',
+                'Có trứng thì lại gần Ổ ấp cạnh ta, chạm vào ổ rồi chạm trứng để đặt vào. Trứng đầu tiên ta cho ấp nhanh, chỉ 10 giây.'] },
+        { sk: 'giet', ten: 'slime', can: 5, co: 0, nhan: 'Hạ 5 Slime lấy trứng', den: 'thu:slime', tuan: true, roi: 'Slime' },
+        { sk: 'dat', ten: 'slime', can: 1, co: 0, nhan: 'Đặt Trứng Slime vào Ổ ấp', den: 'Ổ ấp', tuan: true, ap: true },
+        { sk: 'no', ten: 'slime', can: 1, co: 0, nhan: 'Chờ 10 giây rồi bấm Nở', den: 'Ổ ấp', tuan: true, ap: true }
+      ],
+      loiXong: 'Chúc mừng, con có thú cưng đầu tiên rồi! Xem nó ở màn Thú cưng nhé.'
     }
   ];
 
@@ -140,11 +153,24 @@
 
   const hienTai = () => DS[cur] || null;
   const tienDo = nv => { nv = nv || hienTai(); if (!nv) return null; let xong = 0; for (const m of nv.muc) if (m.co >= m.can) xong++; return { xong, tong: nv.muc.length }; };
+  const luot = (nv, q) => !q.tuan || nv.muc.slice(0, nv.muc.indexOf(q)).every(p => p.co >= p.can);   // mục `tuan`: chỉ tính khi các mục trước đã xong (vd hạ Slime chỉ tính từ lúc nhận nhiệm vụ)
+  function roiTrung(nv, m) {                      // mục `roi`: xong mục thì tự rơi 1 Trứng của loài `roi` vào Balo; Balo đầy thì ghi nợ, gặp lại NPC để nhận
+    if (!window.BALO || !window.THU || !window.THU.LOAI[m.roi.toLowerCase()]) return;
+    const id = m.roi.toLowerCase(), ten = 'Trứng ' + window.THU.LOAI[id].ten;
+    window.BALO.themAnh(ten, 'assets/trung/' + id + '.webp');
+    if (!giaoVat(ten, 1)) { no.push({ npc: nv.npc, thu: () => giaoVat(ten, 1) }); if (window.TB) window.TB.bao('Balo đầy, tới gặp ' + nv.npc + ' nhận trứng'); }
+  }
+  const apNhanh = id => {                          // aptrung.js hỏi: trứng này có ấp nhanh 10 giây không (lần đầu của nhiệm vụ)
+    const nv = hienTai(); const m = nv && nv.muc.find(q => q.ap && q.sk === 'dat' && q.co < q.can && luot(nv, q));
+    return !!m && m.ten === id;
+  };
+  const goiYAp = () => { const nv = hienTai(), m = nv && nv.muc.find(q => q.ap && q.co < q.can && luot(nv, q)); return m ? { pha: m.sk, id: m.ten } : null; };   // mục `ap`: màn Ổ ấp chỉ từng bước (aptrung.js `ve`)
   const bao = (sk, ten, so) => {                 // game gọi khi có sự kiện; trả mục vừa tiến (hoặc null)
     const nv = hienTai(); if (!nv) return null;
-    const m = nv.muc.find(q => q.sk === sk && q.ten === ten && q.co < q.can);
+    const m = nv.muc.find(q => q.sk === sk && q.ten === ten && q.co < q.can && luot(nv, q));
     if (!m) return null;
     m.co = Math.min(m.can, m.co + (so || 1));
+    if (m.roi && m.co >= m.can) roiTrung(nv, m);
     const t = tienDo(nv), xong = t.xong === t.tong;
     for (const f of nghe) f('tien', nv, m);
     if (xong) { cur++; for (const f of nghe) f('xong', nv, m); }
@@ -367,5 +393,5 @@
   });
 
   const ve = veKhung;                               // khung việc (vẽ dưới các màn); khung thoại vẽ riêng bằng veThoai, game.js gọi SAU CÙNG
-  window.NHIEMVU = { goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
+  window.NHIEMVU = { apNhanh, goiYAp, goiYBep, goiYThuoc, goiYBalo, goiYIcon, downBoQua, veThoai, goiYTrangBi, chiIcon, muiTen, dichDs, noi, them, xepTrang, dangThoai, down, ve, ds: DS, hienTai, tienDo, bao, gioiThieu, gap, traNo, chuaGap, nghe: f => nghe.push(f), xong: () => !hienTai() };
 })();
