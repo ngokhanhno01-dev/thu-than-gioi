@@ -165,15 +165,15 @@
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const co = c => Math.max(8, Math.round(c * K));
     const chu = (t, x, y, c, mau = '#f3ead2', rong = 330, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + co(c) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + co(c) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const hinh = (img, x, y, w, h, a = 1) => { if (!sanSang(img)) return; ctx.globalAlpha = a; ctx.drawImage(img, X + x * K, Y + y * K, w * K, h * K); ctx.globalAlpha = 1; };
     const nut = (r, t, mau) => { hinh(anh['balo-nut'], r.x, r.y, r.w, r.h); chu(t, r.x + r.w / 2, r.y + r.h / 2 + 1, 32, mau, r.w * 0.72); };
     const doan = (t, x, y, c, mau, rong, dd) => {                          // chữ dài tự xuống dòng; trả về y tiếp theo
-      ctx.font = 'bold ' + co(c) + 'px sans-serif'; let d = '';
+      ctx.font = 'bold ' + co(c) + 'px Tiny5, sans-serif'; let d = '';
       for (const tu of t.split(' ')) {
-        if (d && ctx.measureText(d + ' ' + tu).width > rong * K) { chu(d, x, y, c, mau, rong + 10, 'left'); y += dd; ctx.font = 'bold ' + co(c) + 'px sans-serif'; d = tu; }
+        if (d && ctx.measureText(d + ' ' + tu).width > rong * K) { chu(d, x, y, c, mau, rong + 10, 'left'); y += dd; ctx.font = 'bold ' + co(c) + 'px Tiny5, sans-serif'; d = tu; }
         else d = d ? d + ' ' + tu : tu;
       }
       chu(d, x, y, c, mau, rong + 10, 'left'); return y + dd;

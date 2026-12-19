@@ -142,7 +142,7 @@
     ctx.beginPath(); ctx.moveTo(d.x, mui); ctx.lineTo(d.x - 8 * z, mui - 10 * z); ctx.lineTo(d.x + 8 * z, mui - 10 * z); ctx.closePath();
     ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
     for (const [chu, dy, co, m] of [[d.mon.n > 1 ? d.mon.ten + ' x' + d.mon.n : d.mon.ten, -35, 13, d.mon.mau || VK_CHISO.pham(d.mon.pham).mau], [(d.t < d.rieng ? 'Của bạn ' : 'Ai cũng nhặt được ') + con + 's', -19, 11, '#f3ead2']]) {
-      ctx.font = 'bold ' + co * z + 'px sans-serif'; ctx.strokeText(chu, d.x, mui + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, mui + dy * z);
+      ctx.font = 'bold ' + co * z + 'px Tiny5, sans-serif'; ctx.strokeText(chu, d.x, mui + dy * z); ctx.fillStyle = m; ctx.fillText(chu, d.x, mui + dy * z);
     }
     ctx.restore();
   }

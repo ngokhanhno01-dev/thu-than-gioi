@@ -63,7 +63,7 @@
   }
   // 2 thanh mảnh cạnh nhau trên thanh thể lực: x, y = góc trên trái, w = tổng bề rộng
   function ve(ctx, x, y, w) {
-    ctx.save(); ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const rong = (w - 4) / 2;
     [['Đói', v.doi, '#d98a3a'], ['Khát', v.khat, '#3f9fe0']].forEach(([ten, val, mau], i) => {
       const bx = x + i * (rong + 4);

@@ -93,7 +93,7 @@
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const chu = (t, x, y, co, mau = '#f3ead2', rong = 300, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const hop = (r, nen, vien) => { const a = P(r); ctx.beginPath(); ctx.roundRect(a.x, a.y, a.w, a.h, 12 * K); ctx.fillStyle = nen; ctx.fill(); if (vien) { ctx.lineWidth = 2; ctx.strokeStyle = vien; ctx.stroke(); } };

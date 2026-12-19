@@ -932,7 +932,7 @@
   function bay(x, y, txt, mau) { const o = so[soIdx]; soIdx = (soIdx + 1) % SO_MAX; o.t = 0; o.x = x + rnd(-6, 6); o.y = y; o.txt = txt; o.mau = mau; }
   function veSo() {
     const ctx = G().ctx;
-    ctx.save(); ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#1a0a04';
+    ctx.save(); ctx.font = 'bold 26px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#1a0a04';
     for (const o of so) {
       if (o.t < 0) continue;
       const p = o.t / SO_BAY_S, yy = o.y - 34 * (1 - (1 - p) * (1 - p));      // bay lên nhanh rồi chậm
@@ -2390,7 +2390,7 @@
   }
   let zAnh = null;                  // chữ 'z' vẽ sẵn 1 lần (như tên, khỏi strokeText mỗi khung)
   function veZzz(b, ctx, L) {      // 3 chữ z nhỏ bay lên chéo từ trên tên, to dần rồi mờ
-    if (!zAnh) { zAnh = document.createElement('canvas'); zAnh.width = zAnh.height = 40; const c2 = zAnh.getContext('2d'); c2.font = 'bold 30px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.lineJoin = 'round'; c2.lineWidth = 6; c2.strokeStyle = 'rgba(20,16,50,0.85)'; c2.fillStyle = '#ffffff'; c2.strokeText('z', 20, 20); c2.fillText('z', 20, 20); }
+    if (!zAnh) { zAnh = document.createElement('canvas'); zAnh.width = zAnh.height = 40; const c2 = zAnh.getContext('2d'); c2.font = 'bold 30px Tiny5, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.lineJoin = 'round'; c2.lineWidth = 6; c2.strokeStyle = 'rgba(20,16,50,0.85)'; c2.fillStyle = '#ffffff'; c2.strokeText('z', 20, 20); c2.fillText('z', 20, 20); }
     const c = cuTen(b, L), z = (G().cam && G().cam.zoom) || 1, ga = ctx.globalAlpha;
     for (let i = 0; i < 3; i++) {
       const p = (tNow * 0.4 + i / 3 + b.nd) % 1, s = (18 + 12 * p) / z;
@@ -2416,9 +2416,9 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2), key = ten + '|' + L.tinh + '|' + dpr;
     let a = tenAnh[key]; if (a) return a;
     const fs = Math.round(TEN_PX * dpr), pad = Math.ceil(fs * 0.3), cv = document.createElement('canvas'), c2 = cv.getContext('2d');
-    c2.font = 'bold ' + fs + 'px sans-serif'; const w = Math.ceil(c2.measureText(ten).width);
+    c2.font = 'bold ' + fs + 'px Tiny5, sans-serif'; const w = Math.ceil(c2.measureText(ten).width);
     cv.width = w + pad * 2; cv.height = Math.ceil(fs * 1.4) + pad * 2; const base = pad + Math.round(fs * 1.05);
-    c2.font = 'bold ' + fs + 'px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
+    c2.font = 'bold ' + fs + 'px Tiny5, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'alphabetic';
     c2.lineJoin = 'round'; c2.lineWidth = fs * 0.28; c2.strokeStyle = 'rgba(20,10,6,0.85)'; c2.fillStyle = L.mauTen || TEN_MAU[L.tinh] || '#fff';
     c2.strokeText(ten, cv.width / 2, base); c2.fillText(ten, cv.width / 2, base);
     return tenAnh[key] = { cv, base, dpr };
@@ -2439,7 +2439,7 @@
 
   function veDau(b, ctx, L) {          // dấu "!" báo thú vừa chuyển sang đuổi (nằm trên cả tên + thanh máu)
     const c = cuTen(b, L), k = c.fs / TEN_PX, y = c.y - c.fs - 10 * k - 4 * k;
-    ctx.save(); ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7;
+    ctx.save(); ctx.font = 'bold 40px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7;
     ctx.strokeStyle = '#2a0d05'; ctx.fillStyle = '#ffd23a';
     ctx.strokeText('!', b.x, y); ctx.fillText('!', b.x, y); ctx.restore();
   }
@@ -2624,7 +2624,7 @@
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 3.5 * z; c.strokeStyle = '#140a06';
     const dy = Math.sin(tNow * 2) * 2 * z;
     for (const [chu, oy, co, m] of [[b.L.ten, -34, 12, '#f3ead2'], ['Hồi sinh sau ' + t, -16, 14, '#ffc24a']]) {
-      c.font = 'bold ' + co * z + 'px sans-serif'; c.strokeText(chu, x, y + oy * z + dy); c.fillStyle = m; c.fillText(chu, x, y + oy * z + dy);
+      c.font = 'bold ' + co * z + 'px Tiny5, sans-serif'; c.strokeText(chu, x, y + oy * z + dy); c.fillStyle = m; c.fillText(chu, x, y + oy * z + dy);
     }
     c.restore();
   }
@@ -2780,7 +2780,7 @@
   }
   function veTenCung(c, ctx, L) {
     const bayCao = L.bay || 0, ten = 'Cấp ' + c.pt.lv + ' ' + c.pt.ten, ty = c.y - c.zH - L.than - bayCao - 3;
-    ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = c.pt.tl ? TL_MAU_TEN : c.pt.ta ? '#ffd54a' : '#b8f09a';
+    ctx.save(); ctx.globalAlpha = c.al; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round'; ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#14200c'; ctx.fillStyle = c.pt.tl ? TL_MAU_TEN : c.pt.ta ? '#ffd54a' : '#b8f09a';
     ctx.strokeText(ten, c.x, ty); ctx.fillText(ten, c.x, ty); ctx.restore();
   }
   const dangDon = c => c.st === 'bao' || c.st === 'ra' || c.st === 'ket';

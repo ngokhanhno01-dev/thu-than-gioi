@@ -226,7 +226,7 @@
     ctx.save(); ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y - 10); ctx.lineTo(x + 8, y - 10); ctx.closePath();
     ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.stroke(); ctx.fillStyle = '#ffc24a'; ctx.fill();
-    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 12px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeText(o.nhat.k.nhan, x, y - 19); ctx.fillStyle = '#f3ead2'; ctx.fillText(o.nhat.k.nhan, x, y - 19);
     ctx.restore();
   }

@@ -276,7 +276,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const chu = (t, x, y, co, mau = '#f3ead2', rong, canh = 'center') => { ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); ctx.textAlign = 'center'; };
+    const chu = (t, x, y, co, mau = '#f3ead2', rong, canh = 'center') => { ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); ctx.textAlign = 'center'; };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const hinh = (ic, a, ti) => { const c = a.w * ti; if (ic) ctx.drawImage(ic, a.x + (a.w - c) / 2, a.y + (a.h - c) / 2, c, c); };
     const quang = (a, m) => {                     // quầng sáng dịu sau icon, màu theo phẩm (mọi phẩm, phẩm càng cao càng sáng), thở nhẹ; vẽ TRƯỚC icon
@@ -353,12 +353,12 @@
       ctx.fillStyle = 'rgba(20,10,6,0.45)'; ctx.fillRect(a.x, a.y, a.w, a.h);
       if (!xem) { chu(tuiMo ? 'Chạm một món để xem' : 'Chưa có thông tin', a.x + a.w / 2, a.y + a.h / 2, 26, '#cdbfa0', a.w * 0.9); ttCao = 0; }
       else {
-        const rong = a.w - 24 * K; ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px sans-serif';
+        const rong = a.w - 24 * K; ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px Tiny5, sans-serif';
         let y = 8;
         for (const [t, mau] of thongTin(xem, cuSo)) {
           let dong1 = '';                                                          // tự xuống dòng
           const ra = () => { chu(dong1, a.x + 12 * K, a.y + (y + 16 - ttCuon) * K, 23, mau || '#f3ead2', rong, 'left'); y += 31; };
-          for (const tu of t.split(' ')) { ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px sans-serif'; if (dong1 && ctx.measureText(dong1 + ' ' + tu).width > rong) { ra(); dong1 = tu; } else dong1 = dong1 ? dong1 + ' ' + tu : tu; }
+          for (const tu of t.split(' ')) { ctx.font = 'bold ' + Math.max(8, Math.round(23 * K)) + 'px Tiny5, sans-serif'; if (dong1 && ctx.measureText(dong1 + ' ' + tu).width > rong) { ra(); dong1 = tu; } else dong1 = dong1 ? dong1 + ' ' + tu : tu; }
           ra();
         }
         ttCao = y + 8;

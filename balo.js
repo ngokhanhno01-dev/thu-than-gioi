@@ -140,13 +140,13 @@
     oMenu = MENU.map((_, i) => ({ x, y: y0 + i * (h + kh), w, h }));
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
-    ctx.font = 'bold 22px sans-serif'; ctx.strokeText('Kho', W / 2, y0 - 22); ctx.fillStyle = '#ffe9a8'; ctx.fillText('Kho', W / 2, y0 - 22);
-    ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#f3ead2';
+    ctx.font = 'bold 22px Tiny5, sans-serif'; ctx.strokeText('Kho', W / 2, y0 - 22); ctx.fillStyle = '#ffe9a8'; ctx.fillText('Kho', W / 2, y0 - 22);
+    ctx.font = 'bold 15px Tiny5, sans-serif'; ctx.fillStyle = '#f3ead2';
     oMenu.forEach((a, i) => { if (anh.nut) ctx.drawImage(anh.nut, a.x, a.y, a.w, a.h); ctx.strokeText(MENU[i], W / 2, a.y + h / 2 + 1); ctx.fillText(MENU[i], W / 2, a.y + h / 2 + 1); });
     const hd = window.NHIEMVU && NHIEMVU.goiYBalo && NHIEMVU.goiYBalo();   // nhiệm vụ cất đồ: chỉ nút 'Cất Đồ Vào Kho'
     if (hd && hd.che === 'cat') {
       const a = oMenu[1], xung = 0.5 + 0.5 * Math.sin(Date.now() / 1000 * 5);
-      ctx.font = 'bold 18px sans-serif'; ctx.strokeText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52); ctx.fillStyle = '#ffe27a'; ctx.fillText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52);
+      ctx.font = 'bold 18px Tiny5, sans-serif'; ctx.strokeText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52); ctx.fillStyle = '#ffe27a'; ctx.fillText('Bước 1/3: chọn Cất Đồ Vào Kho', W / 2, y0 - 52);
       ctx.lineWidth = 3 + 2 * xung; ctx.strokeStyle = 'rgba(255,214,74,' + (0.65 + 0.35 * xung) + ')'; ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = 14;
       ctx.strokeRect(a.x - 3, a.y - 3, a.w + 6, a.h + 6);
     }
@@ -181,7 +181,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H);
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const chu = (t, x, y, co, mau = '#f3ead2', rong) => { ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); };
+    const chu = (t, x, y, co, mau = '#f3ead2', rong) => { ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, x, y, rong); ctx.fillStyle = mau; ctx.fillText(t, x, y, rong); };
     const giua = r => { const a = P(r); return [a.x + a.w / 2, a.y + a.h / 2, a]; };
     const veVat = (ten, r, co) => {
       const [x, y, a] = giua(r), s = Math.min(a.w, a.h) * (ten.startsWith('Trứng ') ? 1.1 : 0.82);   // ảnh trứng có viền trống nên vẽ to hơn
@@ -217,7 +217,7 @@
       veVat(v.ten, V.hinh, 40);
       const tt = thongTinVat(v.ten), y0 = ta.y;                 // tên + loại / số lượng + 4 dòng mô tả (nguồn, công dụng)
       chu(v.ten, tx, y0 + 22 * K, 36, '#ffe9a8', ta.w * 0.92); chu(tt.loai + ' · Đang có: ' + v.n, tx, y0 + 52 * K, 24, '#cdbfa0', ta.w * 0.96);
-      const co = 20, cf = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.font = cf;
+      const co = 20, cf = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.font = cf;
       const ds = xuongDong(ctx, tt.van, ta.w * 0.96, 4);
       ds.forEach((c, i) => chu(c, tx, y0 + (80 + i * 25) * K, co, '#f3ead2'));
     } else chu(nhieu ? 'Đã chọn ' + danh.size + ' ô' : 'Chạm vào vật để xem', tx, ty, 32, '#cdbfa0', ta.w * 0.92);

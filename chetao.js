@@ -107,7 +107,7 @@
         ctx.globalAlpha = 1;
       }
       const a = BALO.anhVat(v.ten); if (a) ctx.drawImage(a, x - 18, y - 18, 36, 36);
-      ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.font = 'bold 13px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       const chu = (s, cx, cy, mau) => { ctx.strokeText(s, cx, cy); ctx.fillStyle = mau; ctx.fillText(s, cx, cy); };
       chu(xong ? 'Xong!' : gio(v.con), x, y + R + 11, xong ? '#9fe07a' : '#f3ead2');
       if (v.n > 1) chu('x' + v.n, x + R, y + 12, '#ffe9a8');
@@ -171,7 +171,7 @@
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const chu = (t, x, y, co, mau = '#f3ead2', rong = 300, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const hop = (r, nen) => { const a = P(r); ctx.beginPath(); ctx.roundRect(a.x, a.y, a.w, a.h, 14 * K); ctx.fillStyle = nen; ctx.fill(); };

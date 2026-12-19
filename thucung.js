@@ -81,7 +81,7 @@
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const chu = (t, x, y, co, mau = '#f3ead2', rong = 330, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const hinh = (img, x, y, w, h) => { if (img) ctx.drawImage(img, X + x * K, Y + y * K, w * K, h * K); };
@@ -97,10 +97,10 @@
       const L = THU.LOAI[chon.id], kn = THU.knThu(chon.id, chon.ta);
       let y = 165;
       const doan = (t, co = 28, mau = '#f3ead2') => {          // chữ dài: tự xuống dòng
-        ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif';
+        ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif';
         let dong = '';
         for (const tu of t.split(' ')) {
-          if (dong && ctx.measureText(dong + ' ' + tu).width > 690 * K) { chu(dong, 120, y, co, mau, 700, 'left'); y += co + 10; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; dong = tu; }
+          if (dong && ctx.measureText(dong + ' ' + tu).width > 690 * K) { chu(dong, 120, y, co, mau, 700, 'left'); y += co + 10; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; dong = tu; }
           else dong = dong ? dong + ' ' + tu : tu;
         }
         chu(dong, 120, y, co, mau, 700, 'left'); y += co + 10;

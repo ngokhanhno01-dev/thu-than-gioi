@@ -81,7 +81,7 @@
       const x = phai - w - i * (w + 2), im = LOAI[ten].im;
       ctx.drawImage(khung, x, y, w, h);
       if (im.naturalWidth) { const c = TRON[2] * k * (1 + Math.max(0, nhay[ten])); ctx.drawImage(im, x + TRON[0] * k - c / 2, y + TRON[1] * k - c / 2, c, c); }
-      ctx.font = 'bold ' + Math.max(9, Math.round(BANG[3] * k * 0.72)) + 'px sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06';
+      ctx.font = 'bold ' + Math.max(9, Math.round(BANG[3] * k * 0.72)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06';
       const chu = gon(vi[ten]), cx = x + (BANG[0] + BANG[2] / 2) * k, cy = y + (BANG[1] + BANG[3] / 2) * k + 0.5;
       ctx.strokeText(chu, cx, cy, BANG[2] * k); ctx.fillStyle = ten === 'amber' ? '#ffc24a' : '#f3ead2'; ctx.fillText(chu, cx, cy, BANG[2] * k);
     });

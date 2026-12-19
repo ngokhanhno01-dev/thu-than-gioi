@@ -40,10 +40,10 @@
       if (im) {
         const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = co / Math.max(iw, ih);
         ctx.drawImage(im, ox - iw * s / 2, oy - ih * s / 2, iw * s, ih * s);
-      } else if (q.hinh) { ctx.font = 'bold ' + Math.round(co * 0.55) + 'px sans-serif'; ctx.fillStyle = q.mau; ctx.fillText(q.hinh, ox, oy + 1); }
+      } else if (q.hinh) { ctx.font = 'bold ' + Math.round(co * 0.55) + 'px Tiny5, sans-serif'; ctx.fillStyle = q.mau; ctx.fillText(q.hinh, ox, oy + 1); }
       const chu = q.chu(q.n), bx = x + (BANG[0] + BANG[2] / 2) * k, by = y + (BANG[1] + BANG[3] / 2) * k, rong = BANG[2] * k - 8;
-      let cc = 13; ctx.font = 'bold ' + cc + 'px sans-serif';
-      while (cc > 9 && ctx.measureText(chu).width > rong) ctx.font = 'bold ' + --cc + 'px sans-serif';
+      let cc = 13; ctx.font = 'bold ' + cc + 'px Tiny5, sans-serif';
+      while (cc > 9 && ctx.measureText(chu).width > rong) ctx.font = 'bold ' + --cc + 'px Tiny5, sans-serif';
       ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.strokeText(chu, bx, by, rong); ctx.fillStyle = q.mau; ctx.fillText(chu, bx, by, rong);
     });
     ctx.restore();

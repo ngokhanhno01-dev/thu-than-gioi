@@ -3,7 +3,7 @@ addEventListener('error', e => {                       // lỗi lúc chạy: hi�
   if (!e.message || document.getElementById('loi')) return;
   const p = document.createElement('p'); p.id = 'loi';
   p.textContent = 'Lỗi: ' + e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')';
-  p.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;z-index:20;margin:0;padding:6px 8px;background:#1e221e;color:#ffd9c2;font:13px sans-serif';
+  p.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;z-index:20;margin:0;padding:6px 8px;background:#1e221e;color:#ffd9c2;font:13px Tiny5, sans-serif';
   document.body.appendChild(p);
 });
 

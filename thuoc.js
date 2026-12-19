@@ -118,7 +118,7 @@
     if (khung) ctx.drawImage(khung, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const chu = (t, x, y, co_, m = '#f3ead2', rong = 300, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co_ * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(co_ * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = m; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const T = (t, x, y, co_, m, rong) => chu(t, x - 24, y - 18, co_, m, rong);   // chữ theo toạ độ ảnh gốc

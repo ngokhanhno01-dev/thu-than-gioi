@@ -81,7 +81,7 @@
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K); else { ctx.fillStyle = '#2a1c14'; ctx.fillRect(X, Y, fw * K, fh * K); }
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const chu = (t, x, y, coChu, mau = '#f3ead2', rong = 330, canh = 'center') => {
-      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(coChu * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+      ctx.textAlign = canh; ctx.font = 'bold ' + Math.max(8, Math.round(coChu * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
       ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K);
     };
     const hinh = (img, x, y, w, h) => { if (img) ctx.drawImage(img, X + x * K, Y + y * K, w * K, h * K); };
@@ -177,7 +177,7 @@
         const s = Math.min(2.1 * r / f[2], 2.1 * r / f[3]), dx = -f[2] * s / 2, dy = -f[3] * s / 2;
         ctx.filter = 'brightness(0.12)'; ctx.drawImage(a.im, f[0], f[1], f[2], f[3], dx, dy, f[2] * s, f[3] * s); ctx.filter = 'none';
         if (mo > 0) { ctx.globalAlpha = mo; ctx.drawImage(a.im, f[0], f[1], f[2], f[3], dx, dy, f[2] * s, f[3] * s); }
-      } else { ctx.fillStyle = '#5a4630'; ctx.font = 'bold ' + Math.round(d * 0.4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 1); }
+      } else { ctx.fillStyle = '#5a4630'; ctx.font = 'bold ' + Math.round(d * 0.4) + 'px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 1); }
     }
     ctx.restore();
   }
@@ -258,7 +258,7 @@
     if (im) ctx.drawImage(im, X, Y, fw * K, fh * K);
     ctx.fillStyle = 'rgba(20,12,8,0.96)'; ctx.fillRect(X + 90 * K, Y + 135 * K, 1195 * K, 625 * K);
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const chu = (t, x, y, co, mau, rong = 700) => { ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K); };
+    const chu = (t, x, y, co, mau, rong = 700) => { ctx.textAlign = 'center'; ctx.font = 'bold ' + Math.max(8, Math.round(co * K)) + 'px Tiny5, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.strokeText(t, X + x * K, Y + y * K, rong * K); ctx.fillStyle = mau; ctx.fillText(t, X + x * K, Y + y * K, rong * K); };
     chu('Trại Thú Cưỡi', 687, 75, 44, '#ffe9a8', 360);
     chu(kq.trung ? 'Bạn đã có con này' : 'Thú cưỡi mới!', 687, 195, 44, '#ffe9a8');
     const gx = X + 687 * K, gy = Y + 395 * K, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 260 * K);

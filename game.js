@@ -2097,7 +2097,7 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const q of knFx.so) {
       if (q.age < 0) continue; const tot = q.lv ? 2.2 : 1.2; ctx.globalAlpha = Math.min(1, (tot - q.age) * 2.5, q.age * 8 + 0.2);
-      ctx.font = 'bold ' + (q.lv ? 22 : 14) + 'px sans-serif'; ctx.lineWidth = q.lv ? 4 : 3; ctx.strokeStyle = 'rgba(40,24,0,0.9)'; ctx.fillStyle = q.mau || (q.lv ? '#ffe27a' : '#9fd0ff'); ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y);
+      ctx.font = 'bold ' + (q.lv ? 22 : 14) + 'px Tiny5, sans-serif'; ctx.lineWidth = q.lv ? 4 : 3; ctx.strokeStyle = 'rgba(40,24,0,0.9)'; ctx.fillStyle = q.mau || (q.lv ? '#ffe27a' : '#9fd0ff'); ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y);
     }
     ctx.restore();
   }
@@ -2156,7 +2156,7 @@
     if (!hFx.ps.length && !hFx.so.length) return;
     ctx.save();
     for (const q of hFx.ps) { const p = q.age / q.life; ctx.globalAlpha = Math.min(1, p * 6) * (1 - p); ctx.fillStyle = '#8dff9f'; ctx.fillRect(q.x - q.z / 2, q.y - 1, q.z, 2); ctx.fillRect(q.x - 1, q.y - q.z / 2, 2, q.z); }
-    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.font = 'bold 15px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
     for (const q of hFx.so) { ctx.globalAlpha = Math.min(1, (1.1 - q.age) * 2.5); ctx.strokeStyle = 'rgba(10,40,16,0.85)'; ctx.fillStyle = '#8dff9f'; ctx.strokeText(q.txt, q.x, q.y); ctx.fillText(q.txt, q.x, q.y); }
     ctx.restore();
   }
@@ -2198,7 +2198,7 @@
     if (fr) ctx.drawImage(fr, 0, 0, bw, bh); else { ctx.fillStyle = 'rgba(14,10,6,0.78)'; ctx.fillRect(0, 0, bw, bh); }
     uiThanh(k, UI_NIEM.mau, p, ['#4f8fd0', '#bfe4ff'], null);
     const r = UI_NIEM.mau, tx = 'Biến về ' + Math.max(0, VE_S - ve.t).toFixed(1) + 's';
-    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2';
+    ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(20,10,6,0.9)'; ctx.fillStyle = '#f3ead2';
     ctx.strokeText(tx, (r[0] + r[2] / 2) * k, (r[1] + r[3] / 2) * k + 0.5); ctx.fillText(tx, (r[0] + r[2] / 2) * k, (r[1] + r[3] / 2) * k + 0.5);
     ctx.restore();
   }
@@ -2353,7 +2353,7 @@
     ctx.fillStyle = TL_MAU[m]; ctx.fillRect(bx + 1, by + 1, (bw - 2) * pl.tl / TL_MAX, 8);
     ctx.fillStyle = 'rgba(20,12,8,0.9)'; for (const v of [TL_MOC1, TL_MOC2]) ctx.fillRect(bx + bw * v / TL_MAX, by + 1, 1.5, 8);
     ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 9);
-    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
+    ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     const tx = 'Thể lực ' + Math.ceil(pl.tl) + ' / ' + TL_MAX; ctx.strokeText(tx, bx + bw / 2, by + 5.5); ctx.fillText(tx, bx + bw / 2, by + 5.5);
     ctx.restore();
   }
@@ -2438,7 +2438,7 @@
     if (db.cur === 'lua') bi.push('Nóng (hồi máu giảm nửa)');
     if (bi.length && pl.act !== 'death') ds.push(['Bạn đang bị: ' + bi.join(', '), '#ff8a70'], [chiLuaTrai(), '#ffd27a']);
     if (!ds.length) return;
-    ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
+    ctx.save(); ctx.font = 'bold 12px Tiny5, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06';
     ds.forEach(([tx, mau], i) => { ctx.fillStyle = mau; ctx.strokeText(tx, 10, 76 + i * 17); ctx.fillText(tx, 10, 76 + i * 17); });
     ctx.restore();
   }
@@ -2491,10 +2491,10 @@
         ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.moveTo(bx + BUFF_S / 2, by + BUFF_S / 2);
         ctx.arc(bx + BUFF_S / 2, by + BUFF_S / 2, BUFF_S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - d.t / d.tot)); ctx.closePath();
         ctx.fill(); ctx.restore();
-        ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
+        ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
         const tx = String(Math.ceil(d.t)); ctx.strokeText(tx, bx + BUFF_S - 1, by + BUFF_S - 2); ctx.fillText(tx, bx + BUFF_S - 1, by + BUFF_S - 2);
       }
-      if (d.so) { ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#fff'; ctx.strokeText(d.so, bx + BUFF_S - 1, by + BUFF_S - 2); ctx.fillText(d.so, bx + BUFF_S - 1, by + BUFF_S - 2); }
+      if (d.so) { ctx.font = 'bold 11px Tiny5, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#fff'; ctx.strokeText(d.so, bx + BUFF_S - 1, by + BUFF_S - 2); ctx.fillText(d.so, bx + BUFF_S - 1, by + BUFF_S - 2); }
       ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, by + 0.5, BUFF_S - 1, BUFF_S - 1);
       ctx.restore();
     }
@@ -2534,12 +2534,12 @@
     if (!xemDb) return;
     const q = oDebuff.find(o => o.k === xemDb.k), t = q && ttDebuff(xemDb.k); if (!t) return;
     const [ten, mau, dong] = t, ds = dong.concat(xemDb.k === 'met' || xemDb.k === 'trungdoc' || xemDb.k === 'daubung' ? [] : ['Đứng lửa trại 3 giây là hết' + (xemDb.k === 'mua' ? '' : ', hoặc khi tan / rời vùng')]);
-    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '12px sans-serif';
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '12px Tiny5, sans-serif';
     const w = Math.max(...ds.map(d => ctx.measureText(d).width), 90) + 20, h = 28 + ds.length * 16 + 6;
     const x = Math.max(6, Math.min(W - w - 6, q.x + BUFF_S / 2 - w / 2)), y = Math.max(6, q.y - h - 8);
     ctx.fillStyle = 'rgba(20,12,8,0.94)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#d9c796'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = mau; ctx.fillText(ten, x + 10, y + 8);
-    ctx.font = '12px sans-serif'; ctx.fillStyle = '#f3ead2'; ds.forEach((d, i) => ctx.fillText(d, x + 10, y + 28 + i * 16));
+    ctx.font = 'bold 14px Tiny5, sans-serif'; ctx.fillStyle = mau; ctx.fillText(ten, x + 10, y + 8);
+    ctx.font = '12px Tiny5, sans-serif'; ctx.fillStyle = '#f3ead2'; ds.forEach((d, i) => ctx.fillText(d, x + 10, y + 28 + i * 16));
     ctx.restore();
   }
   function capNhatMau(dt) {
@@ -2586,7 +2586,7 @@
   }
   const kcdDiem = (G, q) => ({ x: G.x + q[0] * G.k, y: G.y + q[1] * G.k, r: q[2] * G.k });
   function kcdChu(s, x, y, co, rong) {
-    ctx.font = 'bold ' + co + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5;
+    ctx.font = 'bold ' + co + 'px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(s, x, y, rong); ctx.fillText(s, x, y, rong);
   }
   function veKhoa(b, cap) {                                                        // ô kỹ năng khoá: ảnh ổ khoá chung + cấp cần đạt (nếu đang cầm vũ khí)
@@ -2610,7 +2610,7 @@
     const x = r[0] * k, y = r[1] * k, w = r[2] * k, h = r[3] * k;
     const m = Math.max(2, 3 * k), ix = x + m, iy = y + m, iw = w - 2 * m, ih = h - 2 * m;
     if (p > 0) { ctx.fillStyle = mau[0]; ctx.fillRect(ix, iy, iw * p, ih); ctx.fillStyle = mau[1]; ctx.fillRect(ix, iy, iw * p, ih * 0.35); }
-    if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
+    if (chu) { ctx.font = 'bold ' + Math.max(10, Math.round(h * 0.5)) + 'px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,10,6,0.85)'; ctx.fillStyle = '#f3ead2'; ctx.strokeText(chu, x + w / 2, y + h / 2 + 1); ctx.fillText(chu, x + w / 2, y + h / 2 + 1); }
   }
   // ---- NGÀY ĐÊM, BƯỚC 1 (14/12/2026, theo THIET_KE_NGAY_DEM.md): 1 ngày game = 24 phút thật theo đồng hồ chung (Date.now), 6 đoạn. gio() trả { pha: ngay|hoang-hon|dem|binh-minh, doan, t: 0..1 trong chu kỳ, toi: 0..1 độ tối, sau: true khi đêm sâu, p: đoạn hiện tại, phut, con: giây còn lại của đoạn }. ----
   const NGAY_S = 1440;
@@ -2682,7 +2682,7 @@
   const GATE_HIEN = ['Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'];
   function veTenCong() {                                                              // tên bục, vẽ SAU lớp tối để đêm vẫn đọc được
     const zm = cam.zoom, lf = cam.x - W / 2 / zm, tp = cam.y - H / 2 / zm;
-    ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#140a06';
+    ctx.save(); ctx.font = 'bold 14px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#140a06';
     for (const g of GATES) {
       const sx = (g.x - lf) * zm, sy = (g.y - PAD_CV * g.h - 48 - tp) * zm;             // trên đầu nhân vật đứng ở mép trên bục
       if (sx < -60 || sx > W + 60 || sy < -10 || sy > H + 10) continue;
@@ -2882,13 +2882,13 @@
     veVongGio(cx, cy, UI_BD.r1 * k, UI_BD.r2 * k, G);
     // 5) chữ khung dài
     const dt = Math.hypot(tx - COLS / 2, ty - COLS / 2), tg = (trongTuong() ? 'Quảng Trường' : dt < 54 ? 'Đồng Cỏ' : tenVung(dt)) + ' (' + Math.round(tx - COLS / 2) + ', ' + Math.round(ty - COLS / 2) + ')';
-    const nw = bw - 2 * br * 0.5; let fs = Math.max(8, Math.min(14, Math.round(bh * 0.5))); ctx.font = 'bold ' + fs + 'px sans-serif';
-    while (fs > 7 && ctx.measureText(tg).width > nw) { fs--; ctx.font = 'bold ' + fs + 'px sans-serif'; }
+    const nw = bw - 2 * br * 0.5; let fs = Math.max(8, Math.min(14, Math.round(bh * 0.5))); ctx.font = 'bold ' + fs + 'px Tiny5, sans-serif';
+    while (fs > 7 && ctx.measureText(tg).width > nw) { fs--; ctx.font = 'bold ' + fs + 'px Tiny5, sans-serif'; }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(tg, bx + bw / 2, by + bh / 2 + 1);
     ctx.restore();
     for (const [b, t] of [[g.zin, '+'], [g.zout, '\u2212']]) {                                      // nút thu phóng
       ctx.beginPath(); ctx.arc(b.x, b.y, g.zr, 0, Math.PI * 2); ctx.fillStyle = '#2a211a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#8a7660'; ctx.stroke();
-      ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(t, b.x, b.y + 1);
+      ctx.font = 'bold 16px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText(t, b.x, b.y + 1);
     }
   }
   function veVongGio(cx, cy, r1, r2, G) {               // vòng màu 6 pha (GIO_PHA) quanh bản đồ: đỉnh vòng = giờ hiện tại, quay ngược kim đồng hồ để pha kế tiếp đi tới đỉnh
@@ -2961,7 +2961,7 @@
     ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, sz, sz); ctx.clip();
     ctx.fillStyle = '#3f7fae'; ctx.fillRect(x0, y0, sz, sz);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(miniCv, ox, oy, 2 * h, 2 * h, x0, y0, sz, sz);
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px sans-serif';
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px Tiny5, sans-serif';
     const ten = ['Đồng Cỏ', 'Rừng Rậm', 'Đầm Lầy', 'Sa Mạc', 'Núi Tuyết', 'Núi Lửa'], tm = sx(COLS / 2), ym = sy(COLS / 2);
     for (let q = 0; q < 6; q++) {
       ctx.beginPath(); ctx.arc(tm, ym, RZ(q) * sc, 0, Math.PI * 2); ctx.stroke();
@@ -2972,7 +2972,7 @@
     ctx.restore();
     ctx.lineWidth = 3; ctx.strokeStyle = '#8a7660'; ctx.strokeRect(x0, y0, sz, sz);
     bmNut(g.dong, g.r, 'dong'); bmNut(g.them, g.r, 'them'); bmNut(g.bot, g.r, 'bot'); bmNut(g.ve, g.r, 've');
-    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
+    ctx.font = 'bold 13px Tiny5, sans-serif'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
     ctx.fillText('Kéo để xem  \u00b7  x' + BM.z.toFixed(1), x0 + 10, y0 + 8);
     ctx.restore();
   }
@@ -3007,7 +3007,7 @@
     veBuffHud();
     veThanhVe();
     veBanDoLon();
-    if (pl.act === 'death') { ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); if (phatKn > 0) { ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#ff6a5a'; ctx.fillText('Mất ' + phatKn + ' KN', W / 2, H * 0.3 + 30); } }
+    if (pl.act === 'death') { ctx.font = 'bold 22px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3ead2'; ctx.fillText('Hồi sinh sau ' + Math.max(1, Math.ceil(HOI_SINH_S - pl.at)), W / 2, H * 0.3); if (phatKn > 0) { ctx.font = 'bold 16px Tiny5, sans-serif'; ctx.fillStyle = '#ff6a5a'; ctx.fillText('Mất ' + phatKn + ' KN', W / 2, H * 0.3 + 30); } }
     ctx.restore();
   }
 
@@ -4271,13 +4271,13 @@
       const td = k === 'nhat' && NHAT.tienDo();
       if (td) {                                               // đang nhặt: vòng tiến độ + số giây còn lại trên nút bàn tay
         ctx.lineWidth = 4; ctx.strokeStyle = '#ffc24a'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * td.u); ctx.stroke();
-        ctx.font = 'bold 14px sans-serif'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#140a06'; ctx.strokeText(td.con.toFixed(1), b.x, b.y + 1); ctx.fillStyle = '#f3ead2'; ctx.fillText(td.con.toFixed(1), b.x, b.y + 1);
+        ctx.font = 'bold 14px Tiny5, sans-serif'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#140a06'; ctx.strokeText(td.con.toFixed(1), b.x, b.y + 1); ctx.fillStyle = '#f3ead2'; ctx.fillText(td.con.toFixed(1), b.x, b.y + 1);
       }
       if (k === 'guard' && pl.khCd > 0) {                     // khiên đang hồi sau khi đỡ: vòng hồi chiêu như nút Lăn
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.moveTo(b.x, b.y);
         ctx.arc(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pl.khCd / KH_HOI)); ctx.closePath(); ctx.fill();
       }
-      ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px sans-serif'; if (!icL) ctx.fillText(b.t, b.x, b.y + 1);
+      ctx.fillStyle = '#e8dfc4'; ctx.font = 'bold ' + Math.max(8, Math.round(b.r * 0.4)) + 'px Tiny5, sans-serif'; if (!icL) ctx.fillText(b.t, b.x, b.y + 1);
     }
     skTenVe();
     ctx.globalAlpha = 1;
@@ -4296,7 +4296,7 @@
     ctx.restore();
   }
   function skTenVe() {                                        // tên kỹ năng nhỏ, viền đậm, nằm hẳn dưới khung nút; vẽ sau cùng để nút khác không che
-    ctx.save(); ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    ctx.save(); ctx.font = 'bold 8px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
     ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
     for (const [k, b] of Object.entries(btnLayout())) {                // tên dưới khung: kỹ năng + Lăn + Đỡ + Về (không có Đánh)
       if (k === 'atk' || k === 'doi') continue;
@@ -4361,7 +4361,7 @@
   function capNhatChu(dt) { for (let i = chuDs.length - 1; i >= 0; i--) if ((chuDs[i].t += dt) >= CHU_S) chuDs.splice(i, 1); }
   function veChuNoi() {
     if (!chuDs.length) return;
-    ctx.save(); ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,10,4,0.9)';
+    ctx.save(); ctx.font = 'bold 20px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,10,4,0.9)';
     for (const q of chuDs) {
       const x = q.theo ? pl.x + q.x : q.x, y = (q.theo ? pl.y + q.y : q.y) - 20 * q.t / CHU_S;
       ctx.globalAlpha = Math.min(1, (CHU_S - q.t) * 3); ctx.strokeText(q.txt, x, y); ctx.fillStyle = q.mau; ctx.fillText(q.txt, x, y);
@@ -5472,7 +5472,7 @@
     if (ru) ctx.drawImage(ru, b.x - cr / 2, b.y - cr / 2, cr, cr); else skIcon(i, b.x, b.y, lo);
     if (cd > 0) {                                                                   // vòng hồi chiêu + số giây còn lại
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, lo, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (cd / SKDf()[i].hoi)); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(lo * 0.8) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.ceil(cd)), b.x, b.y + 1);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(lo * 0.8) + 'px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.ceil(cd)), b.x, b.y + 1);
     }
     ctx.restore();
   }
@@ -6326,8 +6326,8 @@
       if (o.x < left - 100 || o.x > right + 100 || o.y < top || o.y - o.h > bottom + 100) continue;
       const n = o.npc, sx = (o.x - left) * s, sy = (o.y - o.h - top) * s - 8;
       let y = sy;
-      if (n.role) { ctx.font = '11px sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
-      ctx.font = 'bold 13px sans-serif'; const nw = ctx.measureText(n.name).width + 12;
+      if (n.role) { ctx.font = '11px Tiny5, sans-serif'; ctx.fillStyle = 'rgba(20,18,12,0.55)'; const w = ctx.measureText(n.role).width + 10; ctx.fillRect(sx - w / 2, y - 8, w, 16); ctx.fillStyle = '#e8dfc4'; ctx.fillText(n.role, sx, y); y -= 17; }
+      ctx.font = 'bold 13px Tiny5, sans-serif'; const nw = ctx.measureText(n.name).width + 12;
       ctx.fillStyle = 'rgba(20,18,12,0.6)'; ctx.fillRect(sx - nw / 2, y - 9, nw, 18); ctx.fillStyle = '#f3ecd6'; ctx.fillText(n.name, sx, y); y -= 22;
       if (o === ganNpcO() || (window.THU && THU.vatChon && THU.vatChon.o === o)) {   // đang chọn / tương tác được: mũi tên chỉ xuống như vật nhặt
         const by = y - (n.mark ? 18 : 0) + Math.sin(t * 5) * 2.5;   // có dấu "!" thì nằm trên dấu, không bị che
@@ -6338,7 +6338,7 @@
         const by = y - 4 + Math.sin(t * 3 + n.ph) * 2;
         ctx.fillStyle = n.mark; ctx.beginPath(); ctx.arc(sx, by, 11, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(30,24,10,0.8)'; ctx.stroke();
-        ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#2a2010'; ctx.fillText('!', sx, by + 1);
+        ctx.font = 'bold 16px Tiny5, sans-serif'; ctx.fillStyle = '#2a2010'; ctx.fillText('!', sx, by + 1);
       }
     }
   }
@@ -6386,7 +6386,7 @@
     if (fpsT >= 0.5) { fps = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = 'rgba(230,220,195,0.7)';
-    ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.font = '12px Tiny5, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     veToi(); veDongBang(); veThoiTiet(dt); veTenCong(); veKietSuc(); veTinTT();
     NHAT.ve(ctx, W, H); drawStick(); drawButtons(); veMauNguoi(); veTinDebuff(); veMuiTenNV(); veChiIconTB(); if (window.NHIEMVU) NHIEMVU.ve(ctx, W, H); TB.ve(ctx, W, H); BALO.ve(ctx, W, H); TRANGBI.ve(ctx, W, H); HOSO.ve(ctx, W, H); APTRUNG.ve(ctx, W, H); THUCUNG.ve(ctx, W, H); THONGTHAO.ve(ctx, W, H); KHAITHAC.ve(ctx, W, H); THUCUOI.ve(ctx, W, H); CHETAO.ve(ctx, W, H); THUCUOI.veNo(ctx, W, H); REN.ve(ctx, W, H);
     if (window.NHIEMVU) NHIEMVU.veThoai(ctx, W, H);          // khung thoại NPC vẽ CUỐI CÙNG: luôn nằm trên mọi màn chức năng
@@ -6423,7 +6423,7 @@
     clampCam();
     if (napVungGan) napVungGan();
     render(); hud(dt); drawTele();
-    if (dangTaiVung) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e221e'; ctx.fillStyle = '#fff3d6'; ctx.strokeText('Đang tải vùng đất…', W / 2, 24); ctx.fillText('Đang tải vùng đất…', W / 2, 24); }
+    if (dangTaiVung) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = 'bold 13px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1e221e'; ctx.fillStyle = '#fff3d6'; ctx.strokeText('Đang tải vùng đất…', W / 2, 24); ctx.fillText('Đang tải vùng đất…', W / 2, 24); }
   }
 
   addEventListener('resize', () => { resize(); clampCam(); });
@@ -6599,5 +6599,5 @@
       requestAnimationFrame(loop);                              // chạy sẵn phía sau màn hình chờ
       requestAnimationFrame(() => requestAnimationFrame(() => CHO.san(() => spawnAura(pl.x, pl.y))));
     })
-    .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;background:#1e221e;z-index:20;position:fixed;top:8px;left:8px;font:14px sans-serif">' + err.message + '</p>'); });
+    .catch(err => { console.error(err); document.body.insertAdjacentHTML('beforeend', '<p style="color:#e6dcc3;background:#1e221e;z-index:20;position:fixed;top:8px;left:8px;font:14px Tiny5, sans-serif">' + err.message + '</p>'); });
 })();
