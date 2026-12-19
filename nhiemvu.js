@@ -161,7 +161,7 @@
     },
     {                                                // D3 (18/12): NV10 Chủ trại thú cưỡi. Tặng đủ 30 Amber (`qua.amber`, bù nếu thiếu) -> quay máy gacha THƯỜNG 1 lần (thucuoi.js `quayMay` báo 'quay'; vòng thường 97% Thường / 3% VIP nên lượt nào cũng ra thú) -> Chọn cưỡi (nút trong màn Trại, báo 'chon') -> Cưỡi thử (game.js `pressCuoi`, báo 'cuoi').
       id: 'thucuoi', npc: 'Chủ trại thú cưỡi', ten: 'Thú cưỡi đầu tiên',
-      mota: 'Quay máy Thường lấy thú cưỡi, chọn cưỡi rồi cưỡi thử.',
+      mota: 'Quay máy Thường lấy thú cưỡi, Trang Bị rồi Cưỡi.',
       muc: [
         { sk: 'gap', ten: 'Chủ trại thú cưỡi', can: 1, co: 0, nhan: 'Gặp Chủ trại thú cưỡi', den: 'Chủ trại thú cưỡi',
           qua: { amber: 30 },
