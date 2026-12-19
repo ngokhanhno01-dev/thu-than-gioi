@@ -1,5 +1,5 @@
 /* Font game (19/12/2026, người dùng chọn): Tiny5 pixel, có đủ chữ tiếng Việt, giấy phép SIL OFL (fonts/OFL.txt). File woff2 đã cắt chỉ giữ chữ Latin + tiếng Việt + ký hiệu hay dùng, giữ trục độ đậm 100-900 (chữ 'bold' trong canvas dùng độ đậm 700). */
-@font-face { font-family: 'Tiny5'; src: url('fonts/Tiny5.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; size-adjust: 135%; }
+@font-face { font-family: 'Tiny5'; src: url('fonts/Tiny5.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: block; size-adjust: 105%; }
 html, body {
   margin: 0;
   padding: 0;
