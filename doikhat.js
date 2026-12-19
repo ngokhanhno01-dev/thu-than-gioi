@@ -63,15 +63,15 @@
   }
   // 2 thanh mảnh cạnh nhau trên thanh thể lực: x, y = góc trên trái, w = tổng bề rộng
   function ve(ctx, x, y, w) {
-    ctx.save(); ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.font = 'bold 8px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const rong = (w - 4) / 2;
     [['Đói', v.doi, '#d98a3a'], ['Khát', v.khat, '#3f9fe0']].forEach(([ten, val, mau], i) => {
       const bx = x + i * (rong + 4);
-      ctx.fillStyle = 'rgba(20,12,8,0.82)'; ctx.fillRect(bx, y, rong, 10);
-      ctx.fillStyle = val < NGUONG ? '#e23b2e' : mau; ctx.fillRect(bx + 1, y + 1, (rong - 2) * val / MAX, 8);
-      ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, y + 0.5, rong - 1, 9);
+      ctx.fillStyle = 'rgba(20,12,8,0.82)'; ctx.fillRect(bx, y, rong, 11);
+      ctx.fillStyle = val < NGUONG ? '#e23b2e' : mau; ctx.fillRect(bx + 1, y + 1, (rong - 2) * val / MAX, 9);
+      ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, y + 0.5, rong - 1, 10);
       const tx = ten + ' ' + Math.ceil(val);
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.strokeText(tx, bx + rong / 2, y + 5.5); ctx.fillStyle = '#f3ead2'; ctx.fillText(tx, bx + rong / 2, y + 5.5);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#140a06'; ctx.strokeText(tx, bx + rong / 2, y + 6.5); ctx.fillStyle = '#f3ead2'; ctx.fillText(tx, bx + rong / 2, y + 6.5);
     });
     ctx.restore();
   }

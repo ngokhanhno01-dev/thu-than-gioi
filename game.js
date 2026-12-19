@@ -2347,14 +2347,14 @@
   }
   const TL_MAU = ['#8fd14f', '#f2cf3f', '#f28a30', '#e23b2e'];
   function veTheLuc() {                        // thanh thể lực mảnh ngay trên thanh dưới, có 2 vạch mốc
-    const { w, x, y } = duoiGeo(), bw = w * 0.92, bx = x + (w - bw) / 2, by = y - 11, m = tlMoc();
+    const { w, x, y } = duoiGeo(), bw = w * 0.92, bx = x + (w - bw) / 2, by = y - 12, m = tlMoc();   // cao 11 (trước 10) cho chữ Tiny5 cỡ 8
     ctx.save();
-    ctx.fillStyle = 'rgba(20,12,8,0.82)'; ctx.fillRect(bx, by, bw, 10);
-    ctx.fillStyle = TL_MAU[m]; ctx.fillRect(bx + 1, by + 1, (bw - 2) * pl.tl / TL_MAX, 8);
-    ctx.fillStyle = 'rgba(20,12,8,0.9)'; for (const v of [TL_MOC1, TL_MOC2]) ctx.fillRect(bx + bw * v / TL_MAX, by + 1, 1.5, 8);
-    ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 9);
-    ctx.font = 'bold 9px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
-    const tx = 'Thể lực ' + Math.ceil(pl.tl) + ' / ' + TL_MAX; ctx.strokeText(tx, bx + bw / 2, by + 5.5); ctx.fillText(tx, bx + bw / 2, by + 5.5);
+    ctx.fillStyle = 'rgba(20,12,8,0.82)'; ctx.fillRect(bx, by, bw, 11);
+    ctx.fillStyle = TL_MAU[m]; ctx.fillRect(bx + 1, by + 1, (bw - 2) * pl.tl / TL_MAX, 9);
+    ctx.fillStyle = 'rgba(20,12,8,0.9)'; for (const v of [TL_MOC1, TL_MOC2]) ctx.fillRect(bx + bw * v / TL_MAX, by + 1, 1.5, 9);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#d9c796'; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 10);
+    ctx.font = 'bold 8px Tiny5, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = '#140a06'; ctx.fillStyle = '#f3ead2';
+    const tx = 'Thể lực ' + Math.ceil(pl.tl) + ' / ' + TL_MAX; ctx.strokeText(tx, bx + bw / 2, by + 6.5); ctx.fillText(tx, bx + bw / 2, by + 6.5);
     ctx.restore();
   }
   // MƯA trên màn hình: 150 hạt cố định + phủ tối nhẹ
@@ -2502,7 +2502,7 @@
   function veBuffHud() {
     const { k, x, y } = duoiGeo();
     veTheLuc();
-    { const g = duoiGeo(), bw = g.w * 0.92; DOIKHAT.ve(ctx, g.x + (g.w - bw) / 2, g.y - 22, bw); }   // Đói + Khát ngay trên thể lực
+    { const g = duoiGeo(), bw = g.w * 0.92; DOIKHAT.ve(ctx, g.x + (g.w - bw) / 2, g.y - 24, bw); }   // Đói + Khát ngay trên thể lực
     veHangBuff(buffDs(), x + UI_DUOI.mau[0] * k, y - 24);       // buff: trên thanh Máu
     const ds = debuffDs(), dx = x + UI_DUOI.kn[0] * k;
     veHangBuff(ds, dx, y - 24);                                 // debuff: trên thanh KN
