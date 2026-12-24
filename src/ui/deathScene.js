@@ -1,4 +1,4 @@
-// Cảnh màn chết: Tử Thần trùm mũ cầm lưỡi hái đứng trước trăng úa, mắt chớp chớp, bàn tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối.
+// Cảnh màn chết: Tử Thần trùm mũ cầm lưỡi hái đứng trước trăng úa, mắt hẹp chớp chậm, bàn tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối.
 // Chết đuối thì tay trắng trồi từ dưới nước; chết vì bóng tối thì tay đen và mắt đỏ. Tất cả vẽ bằng nét mực.
 import { INK, rng, line, blob, oval, hatch, trace } from '../render/ink.js';
 
@@ -93,14 +93,25 @@ const reaper = (drowned) => sprite(420, 400, 210, 180, (g) => {
   for (const f of [[[-98, 72], [-122, 62], [-142, 66], [-154, 82]], [[-98, 76], [-124, 78], [-142, 92], [-146, 110]], [[-96, 80], [-116, 94], [-126, 112], [-122, 128]], [[-94, 82], [-100, 102], [-100, 116], [-92, 126]]]) finger(f);
 });
 
-/** Hai con mắt to nhỏ không đều; chết đuối thì xanh nhợt. */
-function eyes(g, drowned, shut) {
-  const r = rng(4);
-  for (const [x, y, rx, ry] of [[-14, -20, 10, 12.5], [15, -18, 7.5, 9.5]]) {
-    if (shut) { line(g, [[x - rx, y], [x, y + 3], [x + rx, y]], r, 2.5, '#6d6654', 0.3); continue; }
-    blob(g, r, oval(x, y, rx, ry, 14), drowned ? '#d5ecdf' : '#e9e0bd', { width: 2.5, amp: 0.7, shade: 0 });
-    g.fillStyle = INK; g.beginPath(); g.arc(x + 1, y + 2, 2.2, 0, 7); g.fill();
+/** Hai khe mắt hẹp xếch, lạnh, không con ngươi. open: 1 mở, 0 nhắm. */
+function eyes(g, drowned, open) {
+  if (open <= 0.04) return;
+  for (const d of [-1, 1]) {
+    g.save();
+    g.translate(d * 14, -14);
+    g.rotate(-d * 0.3);
+    g.scale(d, open);
+    g.fillStyle = drowned ? '#b7d6c8' : '#cfc9b0';
+    g.beginPath();
+    g.moveTo(-9, 1); g.quadraticCurveTo(1, -3.5, 12, -1.5); g.quadraticCurveTo(2, 3, -9, 1);
+    g.fill();
+    g.restore();
   }
+}
+
+/** Bóng mũ đổ xuống nửa trên khoảng tối, mép rách lởm chởm, che hờ đôi mắt. */
+function brim(g) {
+  blob(g, rng(19), [[-40, -34], [-30, -62], [0, -78], [28, -62], [39, -32], [28, -27], [21, -33], [13, -22], [5, -28], [-3, -19], [-11, -27], [-20, -21], [-28, -30]], '#080405', { width: 2, amp: 1.2, shade: 0 });
 }
 
 /** Khói mực cuộn lên quanh gấu áo, uốn chậm. */
@@ -173,10 +184,9 @@ export function createDeathScene(canvas) {
     put(g, art.moon);
     put(g, art.reaper);
     smoke(g, move, drowned);
-    if (t > 1.8) {                                             // mắt chớp chớp: cứ 2,4 giây chớp đôi
-      const c = t % 2.4;
-      eyes(g, drowned, !calm && (c < 0.13 || (c > 0.27 && c < 0.4)));
-    }
+    const beat = t % 4.6;                                      // lâu lâu mới nhắm chậm một lần
+    eyes(g, drowned, ease((t - 2.2) / 1.6) * (!calm && beat < 0.7 ? Math.abs(beat - 0.35) / 0.35 : 1));
+    brim(g);
     g.restore();
 
     for (const e of art.eyes) {
