@@ -1,5 +1,5 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
-import { contextAction } from '../entities/boat.js';
+import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt } from '../world/daynight.js';
 
 const LIGHT = { light: '☀ Ánh sáng', dim: '◐ Chạng vạng', dark: '● Bóng tối' };
@@ -29,7 +29,7 @@ export function createHud(root, input) {
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
       if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];
-      $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard;
+      $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard || !nearSea(world.map, me);
       els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
     },
   };

@@ -1,24 +1,30 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
-import { isWalkable, isSailable } from '../world/hubIsland.js';
+import { isWalkable, isSailable, coastFactor } from '../world/hubIsland.js';
 
-export const BOAT = { speed: 320, accel: 2.2, drag: 1.1, reach: 140, talk: 170 };
+export const BOAT = { hp: 1, speed: 320, accel: 2.2, drag: 1.1, reach: 210, talk: 170 };
 const facingFrom = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export const nearFerryman = (map, p) => map.props.find((n) => n.type === 'ferryman' && dist(n, p) < BOAT.talk) ?? null;
 
+/** Đang ở gần mép biển hoặc trên bến. */
+export function nearSea(map, p) {
+  const dx = (p.x - map.center.x) / map.rx, dy = (p.y - map.center.y) / map.ry;
+  return Math.hypot(dx, dy) > coastFactor(Math.atan2(dy, dx)) - 230 / map.ry;
+}
+
 /** Gọi thuyền về cạnh cảng gần nhất. */
 export function summonBoat(map, p) {
-  if (!p.hasBoat || p.boat?.aboard) return false;
+  if (!p.hasBoat || p.boat?.aboard || !nearSea(map, p)) return false;
   const d = map.docks.reduce((a, b) => (dist(a.to, p) <= dist(b.to, p) ? a : b));
   const ux = d.to.x - d.from.x, uy = d.to.y - d.from.y, len = Math.hypot(ux, uy);
-  p.boat = { x: d.to.x - (uy / len) * 105, y: d.to.y + (ux / len) * 105, vx: 0, vy: 0,
-    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false };
+  p.boat = { x: d.to.x - (uy / len) * 135 + (ux / len) * 55, y: d.to.y + (ux / len) * 135 + (uy / len) * 55, vx: 0, vy: 0,
+    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, hp: BOAT.hp };
   return true;
 }
 
 function landingSpot(map, p) {
-  for (let r = 50; r <= 180; r += 10) {
+  for (let r = 50; r <= 230; r += 10) {
     for (let i = 0; i < 24; i++) {
       const x = p.boat.x + Math.cos((i * Math.PI) / 12) * r, y = p.boat.y + Math.sin((i * Math.PI) / 12) * r;
       if (isWalkable(map, x, y, p.radius)) return { x, y };

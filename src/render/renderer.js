@@ -7,7 +7,8 @@ import { buildGround, waymarks } from './ground.js';
 import { INK, rng, rough, trace, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
-import { drawBoat, drawFerryman } from './boat.js';
+import { BOAT, contextAction } from '../entities/boat.js';
+import { drawBoat, drawFerryman, drawLabel } from './boat.js';
 import { drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
@@ -209,6 +210,16 @@ export function createRenderer(canvas) {
 
     drawGlows(world, sky.darkness, time);
     for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
+    screenTransform();
+    for (const n of world.map.props) {
+      if (n.type !== 'ferryman') continue;
+      const q = toScreen(n.x, n.y - 165);
+      drawLabel(g, q.x, q.y, ['Lái đò']);
+    }
+    if (contextAction(world.map, me) === 'board') {
+      const q = toScreen(me.boat.x, me.boat.y - 60);
+      drawLabel(g, q.x, q.y, ['Thuyền của bạn', `Máu ${me.boat.hp}/${BOAT.hp} · Tốc độ ${BOAT.speed}`], time);
+    }
     drawEffects(world, me, dt);
   }
 

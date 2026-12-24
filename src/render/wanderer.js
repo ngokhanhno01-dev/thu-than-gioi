@@ -157,7 +157,8 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false } = {}) {
+  const hand = (...a) => { if (!noArms) arm(...a); };
   const r = rng(11), moving = run !== null;
   const t = moving ? Math.sin(run) : 0;
   const lag = moving ? Math.sin(run - 0.9) : 0, step = Math.abs(lag);   // đầu và tóc trễ nhịp
@@ -168,7 +169,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (female && !back) longHair(g, r, side);
 
   // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
-  const pump = (x, s) => arm(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
+  const pump = (x, s) => hand(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
   if (side && moving) {
     pump(-1, -t);
     for (const [hx, p] of [[-3, run + Math.PI], [3, run]]) {       // chân co cao khi đưa ra trước
@@ -176,15 +177,15 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
       leg(g, r, [hx, -15], [hx - 2 + Math.sin(p) * 18, -3 - lift * 13], 1, 2 + lift * 8);
     }
   } else if (side) {
-    arm(g, r, [-1, -39], [-2, -22], -1);
+    hand(g, r, [-1, -39], [-2, -22], -1);
     leg(g, r, [-3, -15], [-3, -3], 1);
     leg(g, r, [3, -15], [3, -3], 1);
   } else {
     for (const s of [-1, 1]) {
       const up = Math.max(0, s * t) * 14;
       leg(g, r, [s * 5, -15], [s * (7 + up * 0.25), -3 - up], s, 1.6 + up * 0.4);
-      if (moving) arm(g, r, [s * 8, -40], [s * (22 + Math.abs(t) * 3), -27 + s * t * 9], s);
-      else arm(g, r, [s * 8, -40], [s * 18, -23], s);
+      if (moving) hand(g, r, [s * 8, -40], [s * (22 + Math.abs(t) * 3), -27 + s * t * 9], s);
+      else hand(g, r, [s * 8, -40], [s * 18, -23], s);
     }
   }
 
@@ -202,7 +203,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
   if (side && moving) pump(1, t);
-  else if (side) arm(g, r, [1, -39], [7, -23], 1);
+  else if (side) hand(g, r, [1, -39], [7, -23], 1);
 
   // đầu (lắc nhẹ theo bước)
   g.save();

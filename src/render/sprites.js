@@ -126,10 +126,10 @@ export function drawCharacter(g, c, kind, time) {
   // người chơi đứng yên: thỉnh thoảng chớp mắt, liếc ngang
   const blink = !guard && !c.moving && time % 3.1 < 0.14;
   const glance = !guard && !c.moving && !blink && time % 7 > 5.6 ? 2.6 : 0;
-  const female = c.hero === 'nu';
-  const sprite = cached(`${kind}|${female}|${facing}|${frame}|${lift}|${blink}|${glance}`, 160, 190, 170,
+  const female = c.hero === 'nu', noArms = !!c.rowing;
+  const sprite = cached(`${kind}|${female}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female })));
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
   const hop = air * (guard ? 3.5 : 11);

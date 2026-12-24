@@ -121,7 +121,7 @@ export function isSailable(map, x, y) {
   if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
   const land = (px, py) => {
     const dx = (px - map.center.x) / map.rx, dy = (py - map.center.y) / map.ry;
-    return Math.hypot(dx, dy) <= coastFactor(Math.atan2(dy, dx)) + 40 / Math.min(map.rx, map.ry);
+    return Math.hypot(dx, dy) <= coastFactor(Math.atan2(dy, dx)) + 65 / Math.min(map.rx, map.ry);
   };
-  return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 24);
+  return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 48);
 }
