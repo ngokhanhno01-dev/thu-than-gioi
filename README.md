@@ -21,7 +21,7 @@ Nhánh trống, độc lập với game cũ ở `main`. HTML + Canvas + ES modul
 ## Cấu trúc
 ```
 src/config.js          số liệu cân bằng
-src/world/             dữ liệu đảo, ngày-đêm, trạng thái thế giới   (không dùng DOM)
+src/world/             dữ liệu đảo, ngày-đêm, sóng biển, trạng thái thế giới   (không dùng DOM)
 src/entities/          người chơi, lính canh                        (không dùng DOM)
 src/systems.js         HP, đói, ánh sáng                            (không dùng DOM)
 src/core/input.js      bàn phím / chuột / cảm ứng → "intent"

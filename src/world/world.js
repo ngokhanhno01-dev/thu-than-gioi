@@ -45,8 +45,8 @@ export function updateWorld(world, intents, dt) {
     if (intent.summon) summonBoat(world.map, p);
     if (intent.act) useAction(world.map, p);
     if (intent.helm) toggleHelm(p);
-    if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt);
-    else if (p.swimming) swim(world.map, p, intent, dt);
+    if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt, world.time);
+    else if (p.swimming) swim(world.map, p, intent, dt, world.time);
     else updatePlayer(world, p, intent, dt);
     p.oxygen = p.swimming ? Math.max(0, p.oxygen - SWIM.drain * dt) : Math.min(SWIM.oxygen, p.oxygen + SWIM.refill * dt);
     updateStats(world, p, sky, dt, CONFIG);

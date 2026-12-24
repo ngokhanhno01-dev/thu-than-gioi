@@ -29,3 +29,10 @@
 - Đảo chính an toàn ở giữa; càng xa càng nguy hiểm: vòng 1 đảo nhỏ dễ, vòng 2 đảo trung bình, vòng 3 đảo lớn có trùm.
 - Đông: rừng. Tây: bãi đá. Nam: đồng cỏ, bãi biển. Bắc: đầm lầy. Làm trọn một đảo rồi mới sang đảo khác.
 - Đi lại bằng thuyền chèo (`entities/boat.js`, `render/boat.js`). Tên người chơi trên thuyền: làm sau.
+
+## Biển và sóng lớn
+- Logic sóng ở `world/sea.js` (tính thẳng từ `world.time`, không lưu trạng thái); vẽ ở `render/sea.js`. Hai bên phải dùng chung `world.time`, đừng dùng giờ của trình duyệt, kẻo thuyền lắc lệch sóng.
+- Cách bờ < 250 px biển lặng, > 1100 px sóng đủ sức (`WAVE.calm`, `WAVE.rough`). Khoảng 13–19 giây một con sóng lớn.
+- Sóng xô thuyền và người bơi, làm người đứng trên sàn trượt (`SURGE` trong `entities/boat.js`). Sóng **không trừ máu thuyền**.
+- Vật nổi mới (đồ trôi, quái biển) lấy dáng nhấp nhô từ `floatPose`.
+- Hiệu năng điện thoại: biển là ô vẽ sẵn lát lặp (một lớp đục + tối đa một lớp phủ). Đừng thêm lớp phủ toàn màn hình hay vẽ từng con sóng nhỏ mỗi khung.

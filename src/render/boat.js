@@ -25,7 +25,7 @@ function drawRaft(g, r, at) {
 
 export function drawBoat(g, p, time) {
   const b = p.boat, r = rng(41), c = Math.cos(b.angle), s = Math.sin(b.angle);
-  const y0 = b.y + Math.sin(time * 2) * 2.5;
+  const y0 = b.y;
   const at = (l, o, lift = 0) => [b.x + l * c - o * s, y0 + (l * s + o * c) * 0.65 - lift];
   const ring = (k, lift) => HULL.map(([l, o]) => at(l * k, o * k, lift));
 

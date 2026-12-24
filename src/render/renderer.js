@@ -2,9 +2,10 @@
 import { CONFIG } from '../config.js';
 import { lightSources } from '../systems.js';
 import { dayNightAt } from '../world/daynight.js';
-import { coastPoint } from '../world/hubIsland.js';
+import { offshore, floatPose } from '../world/sea.js';
+import { createSea, waveShake } from './sea.js';
 import { buildGround, waymarks } from './ground.js';
-import { INK, rng, rough, trace, line } from './ink.js';
+import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
@@ -16,7 +17,7 @@ export function createRenderer(canvas) {
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
   const flashes = [];
-  let ground = null, groundScale = 1, surf = null, marks = null, view = { w: 0, h: 0, dpr: 1 };
+  let ground = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
 
   // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
   // Cách chữa: vẽ lại khi quay lại game, khi trình duyệt báo mất canvas, và định kỳ soi thử 1 điểm ảnh.
@@ -24,7 +25,7 @@ export function createRenderer(canvas) {
   probe.width = probe.height = 1;
   const pg = probe.getContext('2d', { willReadFrequently: true });
   let nextProbe = 0;
-  const rebuild = () => { ground = null; clearSpriteCache(); };
+  const rebuild = () => { ground = null; sea.reset(); clearSpriteCache(); };
   // Quay lại game: chỉ soi ngay, mất thật mới vẽ lại.
   document.addEventListener('visibilitychange', () => { nextProbe = 0; });
   canvas.addEventListener('contextrestored', rebuild);
@@ -45,6 +46,8 @@ export function createRenderer(canvas) {
   const basePixels = (shortSide / CONFIG.viewHeight) * Math.min(window.devicePixelRatio || 1, 1.5);
   groundScale = basePixels < 1.15 ? 0.75 : 1;
   setSpriteResolution(basePixels);
+  const sea = createSea(Math.min(1, Math.max(0.6, basePixels)));
+  const follow = { x: 0, y: 0 };                             // vị trí camera trước khi cộng rung
 
   function resize() {
     if (portraitPhone.matches) return;                         // cầm dọc: giữ nguyên, không cấp phát lại gì
@@ -70,46 +73,6 @@ export function createRenderer(canvas) {
     g.setTransform(s, 0, 0, s, (view.w / 2 - cam.x * cam.zoom) * view.dpr, (view.h / 2 - cam.y * cam.zoom) * view.dpr);
   }
   const screenTransform = () => g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-
-  /** Biển sâu + nét sóng mực (vẽ trong toạ độ thế giới). */
-  function drawSea(time) {
-    screenTransform();
-    g.fillStyle = '#122a33';
-    g.fillRect(0, 0, view.w, view.h);
-    worldTransform();
-    const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h), gap = 92;
-    g.lineCap = 'round';
-    for (let row = Math.floor(tl.y / gap); row <= br.y / gap + 1; row++) {
-      for (let col = Math.floor(tl.x / 150) - 1; col <= br.x / 150 + 1; col++) {
-        const k = Math.abs((row * 73 + col * 151) % 97) / 97;
-        const x = col * 150 + k * 90 + Math.sin(time * 0.7 + row) * 18, y = row * gap + k * 40;
-        for (const [dy, color, width] of [[4, 'rgba(2,8,12,.65)', 4], [0, 'rgba(146,188,180,.3)', 2.4]]) {
-          g.strokeStyle = color; g.lineWidth = width;
-          g.beginPath();
-          g.moveTo(x, y + dy);
-          g.quadraticCurveTo(x + 14, y - 11 + dy, x + 28, y + dy);
-          g.quadraticCurveTo(x + 40, y + 8 + dy, x + 52 + k * 20, y - 2 + dy);
-          g.stroke();
-        }
-      }
-    }
-  }
-
-  /** Vành bọt sóng vỗ quanh bờ. */
-  function drawSurf(time) {
-    surf ??= [1.075, 1.13].map((scale, i) => rough(Array.from({ length: 150 }, (_, j) => {
-      const p = coastPoint((j / 150) * Math.PI * 2, scale);
-      return [p.x, p.y + 26];
-    }), rng(7 + i), 5));
-    surf.forEach((pts, i) => {
-      g.setLineDash(i ? [22, 46] : [70, 26, 14, 26]);
-      g.lineDashOffset = time * (i ? -14 : 20);
-      g.strokeStyle = `rgba(170,204,192,${0.42 - i * 0.18 + 0.1 * Math.sin(time * 1.6 + i * 2)})`;
-      g.lineWidth = 5 - i * 2;
-      trace(g, pts); g.stroke();
-    });
-    g.setLineDash([]);
-  }
 
   /** Những thứ tự phát sáng, vẽ sau bóng tối: rune trên trụ đá, mốc đường, tâm trận pháp. */
   function drawGlows(world, darkness, time) {
@@ -175,26 +138,52 @@ export function createRenderer(canvas) {
     marks ??= waymarks(world.map);
     const me = world.players.get(meId);
     const k = cam.ready ? 1 - Math.exp(-dt * 8) : 1;    // camera bám mượt
-    cam.x += (me.x - cam.x) * k;
-    cam.y += (me.y - 55 - cam.y) * k;
+    follow.x += (me.x - follow.x) * k;
+    follow.y += (me.y - 55 - follow.y) * k;
     cam.ready = true;
+    const tide = world.time;                             // sóng theo giờ thế giới để khớp với thuyền
+    const onWater = me.swimming || me.boat?.aboard;
+    const shake = onWater ? waveShake(world.map, me.x, me.y, tide) : { x: 0, y: 0 };
+    cam.x = follow.x + shake.x;
+    cam.y = follow.y + shake.y;
+    const off = offshore(world.map, me.x, me.y);
 
-    drawSea(time);
-    drawSurf(time);
+    worldTransform();
+    const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h);
+    const area = { x0: tl.x, y0: tl.y, x1: br.x, y1: br.y };
+    sea.drawWater(g, area, tide, off);
+    sea.drawBigWaves(g, world.map, area, tide);
+    sea.drawSurf(g, world.map, tide);
     drawGround();
+
+    // Vật nổi: nhấc, nghiêng và phóng nhẹ quanh mớn nước theo con sóng đang đi qua.
+    const floating = (at, draw) => () => {
+      const s = floatPose(world.map, at.x, at.y, tide);
+      g.save();
+      g.translate(at.x, at.y - s.lift);
+      g.rotate(s.tilt);
+      g.scale(s.scale, s.scale);
+      g.translate(-at.x, -at.y);
+      draw();
+      g.restore();
+    };
 
     const things = [
       ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
-        if (c.swimming) return { y: c.y, draw: () => flashRed(g, c, (t) => drawSwimmer(t, c, time)) };
+        if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
         if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => drawCharacter(t, c, 'player', time)) };
         const up = { ...c, y: c.y - deckLift(c.boat) };
-        return { y: c.boat.y + 60, draw: () => flashRed(g, up, (t) => drawCharacter(t, up, 'player', time)) };
+        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => drawCharacter(t, up, 'player', time))) };
       }),
-      ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: () => drawBoat(g, c, time) })),
+      ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
+    for (const c of world.players.values()) {
+      if (c.boat) sea.drawSpray(g, world.map, c.boat.x, c.boat.y, tide);
+      else if (c.swimming) sea.drawSpray(g, world.map, c.x, c.y, tide);
+    }
 
     if (me.target) {                                    // dấu X mực nơi sẽ đi tới
       const { x, y } = me.target, r = rng(3);
@@ -210,6 +199,7 @@ export function createRenderer(canvas) {
       return { ...s, r: l.r * cam.zoom * (1 + 0.02 * Math.sin(time * 9 + i * 2) + 0.012 * Math.sin(time * 23 + i)) };
     }).filter((l) => l.x > -l.r * 1.2 && l.y > -l.r * 1.2 && l.x < view.w + l.r * 1.2 && l.y < view.h + l.r * 1.2);
     screenTransform();
+    sea.drawMood(g, view.w, view.h, tide, off);
     const duskness = Math.max(0, 1 - Math.abs(sky.darkness - 0.45) / 0.45);
     lighting.draw(g, lights, sky.darkness, duskness);
 

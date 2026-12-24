@@ -1,5 +1,6 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
 import { isWalkable, isSailable, isWater, coastFactor } from '../world/hubIsland.js';
+import { waveAt } from '../world/sea.js';
 
 // Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
 export const BOATS = {
@@ -11,6 +12,8 @@ const DECK = { raft: { l: 80, o: 46, lift: 10 }, wood: { l: 88, o: 42, lift: 26 
 export const deckLift = (boat) => DECK[boat.type].lift;
 
 export const BOAT = { accel: 2.2, drag: 1.1, reach: 210, talk: 170 };
+// Sóng lớn: xô thuyền, xô người bơi, làm người đứng trên sàn trượt chân (px/giây ở con sóng cao 1).
+export const SURGE = { boat: 110, swim: 80, deck: 55 };
 const facingFrom = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -63,8 +66,11 @@ export function useAction(map, p) {
 }
 
 /** Chèo: có đà, thả tay thì trôi chậm dần. */
-export function rowBoat(map, p, intent, dt) {
+export function rowBoat(map, p, intent, dt, time = 0) {
   const b = p.boat;
+  const sea = waveAt(map, b.x, b.y, time), surge = SURGE.boat * dt;
+  if (isSailable(map, b.x + sea.dx * surge, b.y)) b.x += sea.dx * surge;
+  if (isSailable(map, b.x, b.y + sea.dy * surge)) b.y += sea.dy * surge;
   let { mx = 0, my = 0 } = intent;
   if (Math.hypot(mx, my) > 0.05) p.target = null;
   else if (intent.moveTo) p.target = intent.moveTo;
@@ -118,19 +124,24 @@ function steer(p, intent, speed, dt) {
 }
 
 /** Đi lại trên thuyền đã bỏ lái; thuyền trôi chậm dần. Bước hụt thì rơi xuống nước hoặc sang bờ. */
-export function walkDeck(map, p, intent, dt) {
+export function walkDeck(map, p, intent, dt, time = 0) {
   const b = p.boat, before = { x: b.x, y: b.y };
-  rowBoat(map, { boat: b }, {}, dt);
+  rowBoat(map, { boat: b }, {}, dt, time);
   p.x += b.x - before.x; p.y += b.y - before.y;
   Object.assign(p, steer(p, intent, SWIM.deckSpeed, dt));
+  const sea = waveAt(map, b.x, b.y, time);              // sàn nghiêng: chúi trước, ngả sau theo sóng
+  const slide = sea.slope * SURGE.deck * dt / (Math.hypot(sea.dx, sea.dy) || 1);
+  p.x += sea.dx * slide; p.y += sea.dy * slide * 0.65;
   if (onDeck(b, p.x, p.y)) return;
   b.aboard = false;
   p.swimming = !isWalkable(map, p.x, p.y, p.radius);
 }
 
 /** Bơi: chậm như bè tre; tới bờ hoặc bến thì leo lên. */
-export function swim(map, p, intent, dt) {
+export function swim(map, p, intent, dt, time = 0) {
   const to = steer(p, intent, SWIM.speed, dt);
+  const sea = waveAt(map, p.x, p.y, time);
+  to.x += sea.dx * SURGE.swim * dt; to.y += sea.dy * SURGE.swim * dt;
   if (isWalkable(map, to.x, to.y, p.radius)) { Object.assign(p, to, { swimming: false }); return; }
   if (isWater(map, to.x, to.y, p.radius)) Object.assign(p, to);
 }
