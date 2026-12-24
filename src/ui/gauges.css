@@ -1,10 +1,12 @@
 /* Đồng hồ máu, đói, oxy (hình vẽ trong gauges.js). */
 .gauges { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .gauge-row { display: flex; gap: 4px; }
-#hud .gauge { position: relative; width: 62px; height: 62px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+#hud .gauge { display: flex; flex-direction: column; align-items: center; width: 62px; padding: 0; border: 0; background: none; cursor: default; pointer-events: none; }
 .gauge canvas { width: 68px; height: 68px; margin: -3px; }
-.gauge b { display: none; position: absolute; inset: auto 0 -2px; font-weight: 400; font-size: 19px; color: #f0e2b8; text-shadow: 0 0 3px #000, 1px 2px 0 #000; }
-.gauge.show b, .gauge.low b { display: block; }
+.gauge b { font-weight: 400; font-size: 19px; line-height: 1; margin-top: 3px; color: #f0e2b8; text-shadow: 0 0 3px #000, 1px 2px 0 #000; }
+.gauge.low b { color: #ff7a60; }
+#dark-eye { width: 56px; height: 56px; align-self: flex-start; margin-top: 3px; }
+#dark-eye.hurting { animation: gauge-low .7s infinite; }
 .gauge.low canvas { animation: gauge-low .7s infinite; }
 @keyframes gauge-low {
   0%, 100% { transform: rotate(0); filter: none; }
@@ -12,4 +14,3 @@
   75% { transform: rotate(7deg); }
 }
 @media (prefers-reduced-motion: reduce) { .gauge.low canvas { animation: none; filter: drop-shadow(0 0 7px #ff2a10); } }
-#light { font-size: 15px; text-shadow: 1px 2px 0 #000; padding-left: 4px; }

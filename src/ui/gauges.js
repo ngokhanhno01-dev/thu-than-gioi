@@ -49,7 +49,6 @@ function paint(canvas, kind, ratio) {
 export function createGauge(button, kind, label) {
   const canvas = button.querySelector('canvas'), text = button.querySelector('b');
   canvas.width = canvas.height = 136;
-  button.addEventListener('click', () => { button.classList.toggle('show'); button.blur(); });
   let shown = null;
   return (value, max) => {
     const now = Math.ceil(value);
@@ -60,5 +59,29 @@ export function createGauge(button, kind, label) {
     text.textContent = now;
     button.classList.toggle('low', ratio < 0.25);
     button.setAttribute('aria-label', `${label} ${now}`);
+  };
+}
+
+/** Con mắt báo tối: sáng thì ẩn, chạng vạng hé mắt, tối hẳn mở to; đang mất máu thì chớp đỏ. */
+export function createDarkEye(canvas) {
+  let shown = null;
+  return (light, hurting) => {
+    canvas.classList.toggle('hurting', hurting);
+    if (light === shown) return;
+    shown = light;
+    canvas.hidden = light === 'light';
+    if (canvas.hidden) return;
+    const open = light === 'dark' ? 15 : 6, g = canvas.getContext('2d'), r = rng(53);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, 112, 112);
+    g.setTransform(2, 0, 0, 2, 56, 56);
+    const lids = [[-25, 0], [-13, -open], [2, -open - 1], [25, 0], [12, open], [-5, open + 1]];
+    blob(g, r, lids, '#e4dbbd', { width: 4.5, amp: 1, shade: 0.25 });
+    g.save(); trace(g, lids); g.clip();
+    blob(g, r, oval(0, 0, 9, 10, 12), '#140d08', { width: 2, amp: 0.6, shade: 0 });
+    g.fillStyle = '#e8b23c'; g.beginPath(); g.ellipse(0, 0, 2, 6, 0, 0, 7); g.fill();
+    g.restore();
+    for (const x of [-16, -5, 7, 18]) line(g, [[x, -open + 1], [x * 1.3, -open - 8]], r, 2.4, INK, 0.6);   // lông mi
+    canvas.setAttribute('aria-label', light === 'dark' ? 'Bóng tối' : 'Chạng vạng');
   };
 }

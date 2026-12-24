@@ -1,16 +1,15 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
 import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt } from '../world/daynight.js';
-import { createGauge } from './gauges.js';
-
-const LIGHT = { light: '☀ Ánh sáng', dim: '◐ Chạng vạng', dark: '● Bóng tối' };
+import { createGauge, createDarkEye } from './gauges.js';
 
 export function createHud(root, input) {
   const $ = (id) => root.querySelector(`#${id}`);
-  const els = { light: $('light'), phase: $('phase'), dial: $('dial'), oxy: $('oxy') };
+  const els = { phase: $('phase'), dial: $('dial'), oxy: $('oxy') };
   const hpGauge = createGauge($('hp'), 'hp', 'Máu');
   const hungerGauge = createGauge($('hunger'), 'hunger', 'Đói');
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
+  const darkEye = createDarkEye($('dark-eye'));
   for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
@@ -29,9 +28,7 @@ export function createHud(root, input) {
       const sky = dayNightAt(world.time);
       hpGauge(me.hp, me.maxHp);
       hungerGauge(me.hunger, me.maxHunger);
-      const shielded = me.light === 'dark' && world.map.rules.safeZone;
-      els.light.textContent = LIGHT[me.light] + (shielded ? ' (được bảo hộ)' : '');
-      els.light.dataset.state = me.light;
+      darkEye(me.light, me.light === 'dark' && !world.map.rules.safeZone);
       els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.name}`;
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
