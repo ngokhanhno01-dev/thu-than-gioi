@@ -10,6 +10,8 @@ export const CONFIG = {
     spawnRegenPerSec: 4,              // đứng trong trận pháp được hồi máu
     darkDamagePerSec: 3,              // chỉ áp dụng ở vùng KHÔNG an toàn
   },
+  respawnSeconds: 10,                 // chết xong phải đợi mới hồi sinh được
+  drownPerSec: 0.1,                   // hết oxy: mất 10% máu tối đa mỗi giây
   recallSeconds: 1.5,                 // thời gian niệm "Biến về"
   dayNight: {
     day: 90, dusk: 30, night: 60,     // giây cho mỗi pha

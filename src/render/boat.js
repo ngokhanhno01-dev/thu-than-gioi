@@ -1,7 +1,7 @@
 // Thuyền gỗ, mái chèo và ông lái đò, cùng kiểu nét mực với phần còn lại.
 import { INK, rng, blob, line, oval } from './ink.js';
 import { drawCharacter, SCALE } from './sprites.js';
-import { paintReachingArm } from './wanderer.js';
+import { paintReachingArm, paintWanderer } from './wanderer.js';
 
 const HULL = [[98, 0], [68, -34], [18, -48], [-52, -42], [-82, -24], [-82, 24], [-52, 42], [18, 48], [68, 34]];
 const WOOD = '#8d6238', WOOD_DK = '#5a3b22', WOOD_LT = '#b98a52', INSIDE = '#3b2616';
@@ -94,17 +94,46 @@ export function drawBoat(g, p, time) {
   else { rower(); arm(oars[0]); oar(oars[1]); arm(oars[1]); }
 }
 
-/** Đang bơi: chỉ thấy đầu vai, quanh là gợn nước. */
+/** Bơi ếch: thân nằm sấp theo hướng bơi, tay quạt, chân đạp; đầu ngóc khỏi mặt nước. */
 export function drawSwimmer(g, p, time) {
-  g.save();
-  g.beginPath(); g.rect(p.x - 90, p.y - 220, 180, 222); g.clip();
-  drawCharacter(g, { ...p, y: p.y + 44 + Math.sin(time * 3) * 3 }, 'player', time);
-  g.restore();
-  g.strokeStyle = 'rgba(170,204,192,.65)'; g.lineWidth = 3;
+  const r = rng(63), a = p.swimAngle ?? Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+  const beat = time * (p.moving ? 6 : 2.5);
+  const out = (1 - Math.cos(beat)) / 2;                       // 0 = duỗi thẳng, 1 = quạt/co hết cỡ
+  const y0 = p.y + Math.sin(beat) * 2;
+  const at = (l, o) => [p.x + l * c - o * s, y0 + (l * s + o * c) * 0.65];
+  const female = p.hero === 'nu';
+
+  g.strokeStyle = 'rgba(170,204,192,.6)'; g.lineWidth = 3;    // gợn nước
   for (const k of [0, 0.5]) {
     const t = (time * 0.8 + k) % 1;
-    g.beginPath(); g.ellipse(p.x, p.y + 2, 30 + t * 22, 9 + t * 8, 0, 0, 7); g.stroke();
+    g.beginPath(); g.ellipse(p.x, y0, 56 + t * 34, 32 + t * 18, 0, 0, 7); g.stroke();
   }
+  g.save();                                                   // phần chìm mờ hơn
+  g.globalAlpha = 0.72;
+  for (const k of [-1, 1]) {
+    const leg = [at(-44, k * 8), at(-62 + out * 18, k * (10 + out * 34)), at(-92 + out * 40, k * (6 + out * 14))];
+    line(g, leg, r, 7);
+    const [fx, fy] = leg[2];
+    blob(g, r, oval(fx - c * 5, fy - s * 3, 7, 5, 8), INK, { width: 2, shade: 0 });
+  }
+  blob(g, r, [at(-30, -13), at(-52, -11), at(-52, 11), at(-30, 13)], female ? '#7a5560' : '#4a3b30', { width: 3, shade: 0.3 });
+  g.restore();
+  blob(g, r, [at(22, -12), at(8, -17), at(-34, -13), at(-36, 13), at(8, 17), at(22, 12)], female ? '#7a5560' : '#8b7a5b', { width: 3.5, shade: 0.3 });
+
+  for (const k of [-1, 1]) {
+    const sh = at(14, k * 13), hand = at(62 - out * 56, k * (8 + out * 46));
+    const local = ([x, y]) => [(x - p.x) / SCALE, (y - y0) / SCALE];
+    g.save(); g.translate(p.x, y0); g.scale(SCALE, SCALE);
+    paintReachingArm(g, r, local(sh), local(hand), hand[0] >= sh[0] ? 1 : -1, female);
+    g.restore();
+  }
+  const facing = Math.abs(c) > Math.abs(s) ? 'side' : s > 0 ? 'down' : 'up';
+  const [nx, ny] = at(32, 0);
+  g.save();
+  g.translate(nx, ny - 4); g.scale((c < 0 && facing === 'side' ? -1 : 1) * 0.95, 0.95);
+  g.translate(0, 46);                                         // cổ nhân vật ở y = -46
+  paintWanderer(g, facing, { female, headOnly: true });
+  g.restore();
 }
 
 /** Nhãn trên đầu, vẽ theo pixel màn hình để luôn đọc được dù camera xa. */

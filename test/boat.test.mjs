@@ -47,7 +47,14 @@ test('bỏ lái, đi ra khỏi thuyền thì rơi xuống nước, leo lại đ�
   assert.equal(p.boat.aboard, true);
   step({ my: 1 }, 30); step({ mx: 1 }, 60);
   assert.ok(p.oxygen < 100);
-  step({}, 900);
+  step({}, Math.ceil((p.oxygen / (100 / 15)) * 60) + 60);
+  assert.ok(p.hp < 100 && p.hp > 80 && !p.dead, 'hết oxy thì mất máu dần');
+  step({}, 600);
+  assert.equal(p.dead, true);
+  step({ respawn: true });
+  assert.equal(p.dead, true, 'chưa đủ 10 giây');
+  step({}, 600); step({ respawn: true });
+  assert.equal(p.dead, false);
   assert.equal(p.swimming, false);
   assert.ok(Math.hypot(p.x - world.map.spawn.x, p.y - world.map.spawn.y) < 1);
 });

@@ -34,6 +34,14 @@ export function updateWorld(world, intents, dt) {
   for (const g of world.guards) updateGuard(g, players, dt);
   for (const p of players) {
     const intent = intents.get(p.id) ?? {};
+    if (p.dead) {                           // nằm chờ người chơi bấm hồi sinh
+      p.deadTime += dt;
+      if (intent.respawn && p.deadTime >= CONFIG.respawnSeconds) {
+        Object.assign(p, { dead: false, hp: p.maxHp, hunger: p.maxHunger, oxygen: SWIM.oxygen });
+        respawn(world, p);
+      }
+      continue;
+    }
     if (intent.summon) summonBoat(world.map, p);
     if (intent.act) useAction(world.map, p);
     if (intent.helm) toggleHelm(p);
@@ -41,13 +49,11 @@ export function updateWorld(world, intents, dt) {
     else if (p.swimming) swim(world.map, p, intent, dt);
     else updatePlayer(world, p, intent, dt);
     p.oxygen = p.swimming ? Math.max(0, p.oxygen - SWIM.drain * dt) : Math.min(SWIM.oxygen, p.oxygen + SWIM.refill * dt);
-    if (p.oxygen <= 0) p.hp = 0;            // hết oxy thì chết đuối
     updateStats(world, p, sky, dt, CONFIG);
-    if (p.hp <= 0) {                        // chết → hồi sinh tại trận pháp
-      p.hp = p.maxHp;
-      p.hunger = p.maxHunger;
-      p.oxygen = SWIM.oxygen;
-      respawn(world, p);
+    if (p.oxygen <= 0) p.hp = Math.max(0, p.hp - p.maxHp * CONFIG.drownPerSec * dt);
+    if (p.hp <= 0) {
+      Object.assign(p, { dead: true, deadTime: 0, drowned: p.swimming, swimming: false, moving: false, recall: 0, target: null });
+      if (p.boat) Object.assign(p.boat, { aboard: false, rowing: false, vx: 0, vy: 0 });
     }
   }
 }

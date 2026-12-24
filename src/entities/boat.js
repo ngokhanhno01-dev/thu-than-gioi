@@ -112,6 +112,7 @@ function steer(p, intent, speed, dt) {
   p.moving = len > 0.05;
   if (!p.moving) return { x: p.x, y: p.y };
   p.facing = facingFrom(mx, my);
+  p.swimAngle = Math.atan2(my, mx);
   p.walk += dt * 9;
   return { x: p.x + mx * speed * dt, y: p.y + my * speed * dt };
 }

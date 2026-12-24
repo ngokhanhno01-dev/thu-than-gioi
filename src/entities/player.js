@@ -7,7 +7,7 @@ export function createPlayer(id, spawn) {
   const { maxHp, maxHunger, radius } = CONFIG.player;
   return {
     id, x: spawn.x, y: spawn.y, radius,
-    oxygen: 100, swimming: false,
+    oxygen: 100, swimming: false, dead: false, deadTime: 0,
     boatType: 'raft',  // thuyền đang dùng, khóa trong BOATS
     hero: 'nam',      // 'nam' | 'nu'
     facing: 'down', moving: false, walk: 0,

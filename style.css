@@ -109,3 +109,16 @@ button:disabled { opacity: .55; cursor: default; }
 #shop dd.bar { height: 13px; }
 #shop button { padding: 7px 18px; font-size: 18px; }
 .oxy { background-color: #4d93a8; }
+
+/* Màn chết */
+#death { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+  background: radial-gradient(ellipse at center, #1a0202d9 30%, #000 100%); }
+#death svg { width: min(88vw, 520px); max-height: 56vh; overflow: visible; }
+#death text { font: 140px 'Patrick Hand', cursive; letter-spacing: 8px; fill: #9e0b0b; stroke: #000; stroke-width: 7; paint-order: stroke; }
+#death path { fill: #8a0707; }
+#death p { color: #c9b6a6; font-size: 22px; }
+#death button { font-size: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  #death svg { animation: dread 2.6s infinite; }
+  @keyframes dread { 0%, 100% { transform: scale(1); opacity: 1; } 48% { transform: scale(1.05); } 51% { opacity: .55; } 54% { opacity: 1; } }
+}

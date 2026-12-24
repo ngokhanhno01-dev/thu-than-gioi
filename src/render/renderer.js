@@ -186,7 +186,7 @@ export function createRenderer(canvas) {
     const things = [
       ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
-      ...[...world.players.values()].filter((c) => !(c.boat?.aboard && c.boat.helm)).map((c) => {
+      ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
         if (c.swimming) return { y: c.y, draw: () => drawSwimmer(g, c, time) };
         if (!c.boat?.aboard) return { y: c.y, draw: () => drawCharacter(g, c, 'player', time) };
         return { y: c.boat.y + 60, draw: () => drawCharacter(g, { ...c, y: c.y - deckLift(c.boat) }, 'player', time) };

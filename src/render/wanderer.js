@@ -163,7 +163,7 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false } = {}) {
   const hand = (...a) => { if (!noArms) arm(...a); };
   const r = rng(11), moving = run !== null;
   const t = moving ? Math.sin(run) : 0;
@@ -172,10 +172,11 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   thin = side ? 0.74 : 1;
   flow = !moving ? [0, 0] : side ? [-10 - step * 4, step * 6 - 1] : [lag * 5, step * 9 - 4];
   cloth = female ? [DRESS, DRESS_SH] : [CLOTH, CLOTH_SH];
-  if (female && !back) longHair(g, r, side);
+  if (female && !back && !headOnly) longHair(g, r, side);
 
   // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
   const pump = (x, s) => hand(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
+  if (!headOnly) {
   if (side && moving) {
     pump(-1, -t);
     for (const [hx, p] of [[-3, run + Math.PI], [3, run]]) {       // chân co cao khi đưa ra trước
@@ -211,6 +212,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
 
+  }
   // đầu (lắc nhẹ theo bước)
   g.save();
   g.translate(side && moving ? 2 : 0, -46); g.rotate(lag * (side ? 0.06 : 0.08)); g.translate(0, 46 + step * 2);
