@@ -17,8 +17,17 @@ export function createHud(root, input) {
     fill.style.width = `${(value / max) * 100}%`;
     text.textContent = Math.ceil(value);
   };
+  const hurt = document.getElementById('hurt');
+  let lastHp = null, lastFlash = 0;
   return {
     update(world, me) {
+      // mất máu từ từ (đuối nước, đói) thì chớp theo nhịp, không nháy liên tục từng khung
+      const now = performance.now();
+      if (lastHp !== null && me.hp < lastHp && now - lastFlash > 700) {
+        lastFlash = now;
+        hurt.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], 600);
+      }
+      lastHp = me.hp;
       const sky = dayNightAt(world.time);
       bar(els.hp, els.hpText, me.hp, me.maxHp);
       bar(els.hunger, els.hungerText, me.hunger, me.maxHunger);

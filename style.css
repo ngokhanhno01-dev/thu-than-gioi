@@ -122,3 +122,7 @@ button:disabled { opacity: .55; cursor: default; }
   #death svg { animation: dread 2.6s infinite; }
   @keyframes dread { 0%, 100% { transform: scale(1); opacity: 1; } 48% { transform: scale(1.05); } 51% { opacity: .55; } 54% { opacity: 1; } }
 }
+
+/* Chớp đỏ khi mất máu */
+#hurt { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, #a0000020 30%, #c00000b8 100%); }
