@@ -12,6 +12,7 @@ import { createLighting } from './lighting.js';
 import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech } from './labels.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
+import { createWake } from './wake.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
@@ -19,6 +20,7 @@ export function createRenderer(canvas) {
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
   const flashes = [], splashes = [];
+  const wake = createWake();
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
   let ground = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
@@ -203,6 +205,9 @@ export function createRenderer(canvas) {
       leaps.delete(id);
     }
 
+    wake.update(world.map, world.players.values(), tide, dt);
+    wake.drawWaterline(g, world.map);
+
     const things = [
       ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
@@ -221,6 +226,7 @@ export function createRenderer(canvas) {
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
+    wake.drawDrops(g);
     drawSplashes(dt);
     for (const c of world.players.values()) {
       if (c.boat) sea.drawSpray(g, world.map, c.boat.x, c.boat.y, tide);
