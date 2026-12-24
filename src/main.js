@@ -9,7 +9,7 @@ import { createHud } from './ui/hud.js';
 import { createDeathScreen } from './ui/death.js';
 import { createBoatShop } from './ui/boatShop.js';
 import { contextAction, nearFerryman } from './entities/boat.js';
-import { showHeroSelect } from './ui/heroSelect.js';
+import { showCreator } from './ui/creator.js';
 import { setupAppMode } from './ui/appMode.js';
 
 const canvas = document.getElementById('game');
@@ -22,9 +22,9 @@ const hud = createHud(document.getElementById('hud'), input);
 const shop = createBoatShop(me);
 const death = createDeathScreen(input);
 
-// Chọn nhân vật xong mới cho thế giới chạy.
+// Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
-showHeroSelect((hero) => { me.hero = hero; playing = true; });
+showCreator((character) => { Object.assign(me, character); playing = true; });
 
 // Vòng lặp bước cố định: mô phỏng đều 60Hz dù màn hình 30/120Hz.
 let last = performance.now(), acc = 0;
@@ -49,8 +49,10 @@ function frame(now) {
     if (playing && !shop.isOpen) updateWorld(world, new Map([[me.id, intent]]), CONFIG.step);
     acc -= CONFIG.step;
   }
-  renderer.draw(world, me.id, now / 1000, dt);
-  hud.update(world, me);
+  if (playing) {                        // màn tạo nhân vật che kín, khỏi vẽ thế giới cho đỡ nóng máy
+    renderer.draw(world, me.id, now / 1000, dt);
+    hud.update(world, me);
+  }
   death.update(me);
   world.events.length = 0;
   requestAnimationFrame(frame);

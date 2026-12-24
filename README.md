@@ -28,6 +28,7 @@ src/systems.js         HP, đói, ánh sáng                            (không 
 src/core/input.js      bàn phím / chuột / cảm ứng → "intent"
 src/render/            camera, nét mực (ink.js), nền đảo, hình vẽ, ánh sáng
 fonts/                 font viết tay Patrick Hand (giấy phép OFL)
+src/ui/creator.js      tạo nhân vật (dáng, tóc, mặt, tên)
 src/ui/hud.js          thanh chỉ số, đồng hồ, nút
 ```
 

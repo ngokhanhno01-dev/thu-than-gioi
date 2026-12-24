@@ -246,6 +246,13 @@ export function createRenderer(canvas) {
     drawGlows(world, sky.darkness, time);
     for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
     screenTransform();
+    for (const c of world.players.values()) {             // tên trên đầu
+      if (!c.name || c.dead) continue;
+      const q = toScreen(c.x, c.y - (c.swimming ? 85 : 172) - (c.boat?.aboard ? deckLift(c.boat) : 0));
+      g.font = '15px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.strokeStyle = INK; g.lineWidth = 4; g.strokeText(c.name, q.x, q.y);
+      g.fillStyle = '#f1e6c4'; g.fillText(c.name, q.x, q.y);
+    }
     for (const n of world.map.props) {
       if (n.type !== 'ferryman') continue;
       const q = toScreen(n.x, n.y - 165);

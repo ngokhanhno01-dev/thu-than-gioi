@@ -14,6 +14,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
   let mouseHeld = false, mouse = null, click = null;
 
   addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement) return;   // đang gõ tên: để phím cho ô chữ
     if (KEYS[e.code]) { down.add(e.code); e.preventDefault(); }
     if (e.repeat) return;
     if (e.code === 'KeyB' || e.code === 'KeyR') once.recall = true;

@@ -11,6 +11,8 @@ export function createPlayer(id, spawn) {
     oxygen: 100, swimming: false, dead: false, deadTime: 0,
     boatType: 'raft',  // thuyền đang dùng, khóa trong BOATS
     hero: 'nam',      // 'nam' | 'nu'
+    look: { hair: 0, face: 0, color: 0 },
+    name: '',
     facing: 'down', moving: false, walk: 0,
     hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
     target: null,     // điểm đến khi bấm chuột

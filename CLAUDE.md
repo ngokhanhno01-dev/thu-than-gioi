@@ -8,7 +8,7 @@
 - Đổ bóng bằng gạch chéo mảnh ở bên phải.
 - Màu trầm, ngả đất: da `#e6e0cf`, tóc `#17110f`, áo nam `#8b7a5b`, váy nữ `#7a5560`, dây đỏ sẫm `#8e3a2f`, đèn `#ffc25a`.
 - Nhân vật khởi đầu: đầu trần, chân đất, áo vải thô rách, không trang bị.
-- Giao diện: bảng gỗ + giấy da viền mực (class `.panel`), font Patrick Hand, chữ tiếng Việt.
+- Giao diện: font Patrick Hand, chữ tiếng Việt. Bộ bảng gỗ cũ đã bỏ; đang làm lại từng phần (xem mục Giao diện).
 
 ## Cách làm
 - Không dùng file ảnh: mọi hình vẽ bằng canvas trong `src/render/`.
@@ -42,3 +42,13 @@
 - Mặt nước bơi được = `isOpenWater` (ngoài mép bờ, ngoài chân vách `CLIFF` phía nam và ngoài sàn bến). Chạm bờ hay bến là tự leo lên.
 - Cú nhảy xuống / leo lên chỉ là hiệu ứng ở `renderer.js`, nhận sự kiện `leap` từ `world.js`.
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
+
+## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
+- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc → tên. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
+- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): joystick, nút hành động, thanh HP/Đói/Oxy, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
+- Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
+
+## Nhân vật và tên
+- Diện mạo là 3 số `look {hair, face, color}` (`entities/look.js`). Kiểu vẽ mới phải đủ ba hướng `down`, `up`, `side`, và nhớ đưa vào khóa đệm trong `sprites.js`.
+- Luật tên ở `entities/name.js` (có test). Căn cứ Luật An ninh mạng 2025 (116/2025/QH15, Điều 7) và làm thận trọng theo Nghị định 147/2024/NĐ-CP. Thêm từ cấm thì thêm test tên Việt dễ bị chặn nhầm (Đăng, Đặng, Lon, Các…).
+- Khi có server: kiểm tra tên lại ở server, chống trùng, có báo cáo tên xấu. Phát hành chính thức còn cần giấy phép game và xác thực tài khoản người chơi theo Nghị định 147 (hỏi người làm pháp lý).

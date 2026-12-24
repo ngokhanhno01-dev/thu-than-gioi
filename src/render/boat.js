@@ -133,7 +133,7 @@ export function drawSwimmer(g, p, time) {
   g.save();
   g.translate(nx, ny - 4); g.scale((c < 0 && facing === 'side' ? -1 : 1) * 0.95, 0.95);
   g.translate(0, 46);                                         // cổ nhân vật ở y = -46
-  paintWanderer(g, facing, { female, headOnly: true });
+  paintWanderer(g, facing, { female, headOnly: true, look: p.look });
   g.restore();
 }
 

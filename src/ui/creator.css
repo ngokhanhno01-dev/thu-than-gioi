@@ -1,0 +1,57 @@
+/* Tạo nhân vật: bên trái là đêm và quầng đèn, bên phải là tờ giấy xé ghi chép. */
+#creator {
+  --paper: #d8c59a; --ink: #1d130b; --thread: #8e3a2f; --faded: #6a553a;
+  position: fixed; inset: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: radial-gradient(ellipse at 20% 60%, #1c2a2c, #070b0e 70%);
+}
+#cr-stage { width: 100%; height: 100%; min-height: 0; }
+.cr-sheet {
+  display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 30px;
+  color: var(--ink);
+  background: repeating-linear-gradient(0deg, #0000 0 27px, #5a3a1214 27px 28px), radial-gradient(ellipse at 40% 30%, #e5d5ab, var(--paper) 60%, #b89d68);
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 10px 100%, 16px 91%, 6px 84%, 13px 73%, 3px 66%, 11px 55%, 7px 47%, 17px 38%, 5px 29%, 12px 18%, 4px 9%);
+}
+.cr-steps { display: flex; gap: 22px; list-style: decimal inside; font-size: 17px; color: var(--faded); }
+.cr-steps li[aria-current] { color: var(--ink); text-decoration: underline wavy var(--thread) 2px; text-underline-offset: 6px; }
+.cr-sheet section { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.cr-row { display: flex; gap: 10px; }
+.cr-label { font-size: 18px; line-height: 1.1; }
+.cr-label em { font-style: normal; color: var(--thread); margin-left: 8px; }
+
+#creator button { color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.cr-pick { flex: 0 1 70px; min-width: 0; padding: 2px; background: #fff3; border: 2px solid #1d130b55; border-radius: 12px 7px 14px 8px; }
+.cr-pick[aria-pressed="true"] { background: #fff7; border: 3px solid var(--thread); box-shadow: 2px 3px 0 var(--ink); transform: rotate(-1.5deg); }
+.cr-pick canvas { display: block; width: 100%; max-height: 19vh; object-fit: contain; }
+#cr-hero .cr-pick { flex-basis: 130px; font-size: 24px; }
+#cr-hero .cr-pick canvas { max-height: 40vh; }
+#cr-hero .cr-pick::after { content: attr(data-label); display: block; }
+.cr-colors .cr-pick { flex: 0 0 56px; height: 36px; background: var(--hair); border-color: var(--ink); }
+.cr-colors .cr-pick[aria-pressed="true"] { background: var(--hair); box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink); }
+
+.cr-namebar { display: flex; gap: 10px; flex-wrap: wrap; }
+#cr-name {
+  flex: 1 1 180px; min-width: 0; font: 24px 'Patrick Hand', cursive; color: var(--ink); padding: 6px 4px;
+  background: transparent; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; user-select: text; -webkit-user-select: text;
+}
+#cr-name::placeholder { color: #6a553a99; }
+#cr-error { min-height: 1.2em; color: #8c1d12; font-size: 17px; }
+.cr-rules { font-size: 14px; line-height: 1.25; color: #4d3c27; max-width: 52ch; }
+
+.cr-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cr-quiet { background: none; border: 2px solid #1d130b77; border-radius: 9px 13px 8px 12px; padding: 9px 16px; align-self: flex-start; }
+.cr-go { font-size: 22px !important; padding: 9px 34px; color: #f4e7c6 !important; background: var(--thread); border: 3px solid var(--ink); border-radius: 14px 8px 16px 9px; box-shadow: 0 4px 0 var(--ink); }
+.cr-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.cr-go:disabled { opacity: .45; }
+
+/* Bàn phím điện thoại mở ra thì chỉ còn chỗ cho ô tên và nút. */
+@media (max-height: 260px) {
+  #creator { grid-template-columns: 1fr; }
+  #cr-stage, .cr-steps, .cr-rules { display: none; }
+}
+
+/* Bước diện mạo: nhãn đứng bên trái mỗi hàng cho vừa màn hình thấp. */
+.cr-sheet section[data-step="1"]:not([hidden]) { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-content: center; align-items: center; gap: 8px 8px; }
+section[data-step="1"] .cr-label em { display: block; margin: 0; }
+section[data-step="1"] .cr-pick canvas { max-height: 17vh; }
+section[data-step="1"] .cr-row { gap: 8px; }

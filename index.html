@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#140d08">
   <title>Đảo Khởi Nguyên</title>
   <link rel="icon" href="/icons/icon-192.png">
@@ -12,80 +12,86 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="src/ui/creator.css">
 </head>
 <body>
-  <!-- Bộ lọc làm viền bảng gỗ run như nét vẽ tay -->
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
-  </svg>
-
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
   <div id="vignette"></div>
   <div id="hurt" aria-hidden="true"></div>
   <div id="joystick" hidden><div></div></div>
 
+  <!-- TẠM: các phần dưới chờ làm lại giao diện từng phần một (xem CLAUDE.md). -->
   <div id="hud">
-    <div class="panel stats">
-      <div class="stat">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#a5332a" d="M16 28C9 22 3 18 3 11c0-4 3-7 7-7 3 0 5 2 6 5 1-3 3-5 7-5s6 3 6 7c-1 8-7 11-13 17z"/></svg>
-        <span>HP</span><div class="bar"><i id="hp-fill" class="hp"></i></div><b id="hp-text"></b>
-      </div>
-      <div class="stat">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#b9762c" d="M19 4c6-1 10 4 9 9s-6 8-11 7l-6 6c2 3-2 5-4 3-3 1-5-3-2-5l6-6c-1-6 2-13 8-14z"/></svg>
-        <span>Đói</span><div class="bar"><i id="hunger-fill" class="hunger"></i></div><b id="hunger-text"></b>
-      </div>
-      <div class="stat" id="oxy" hidden>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#4d93a8" d="M16 3c5 8 10 12 10 18a10 8.5 0 0 1-20 0c0-6 5-10 10-18z"/></svg>
-        <span>Oxy</span><div class="bar"><i id="oxy-fill" class="oxy"></i></div><b id="oxy-text"></b>
-      </div>
+    <div class="box stats">
+      <div class="stat"><span>HP</span><div class="bar"><i id="hp-fill" class="hp"></i></div><b id="hp-text"></b></div>
+      <div class="stat"><span>Đói</span><div class="bar"><i id="hunger-fill" class="hunger"></i></div><b id="hunger-text"></b></div>
+      <div class="stat" id="oxy" hidden><span>Oxy</span><div class="bar"><i id="oxy-fill" class="oxy"></i></div><b id="oxy-text"></b></div>
       <div id="light"></div>
     </div>
-    <div class="panel clock">
-      <div class="face"><div id="dial"></div></div>
-      <div id="phase"></div>
-    </div>
+    <div class="box clock"><div id="dial" hidden></div><div id="phase"></div></div>
     <div class="appbar">
-      <button id="btn-full" type="button" class="panel" hidden>⛶ Toàn màn hình</button>
-      <button id="btn-install" type="button" class="panel" hidden>⬇ Cài app</button>
+      <button id="btn-full" type="button" hidden>Toàn màn hình</button>
+      <button id="btn-install" type="button" hidden>Cài app</button>
     </div>
     <div class="actions">
-      <button id="btn-act" type="button" class="panel main" hidden></button>
-      <button id="btn-helm" type="button" class="panel main" hidden></button>
-      <button id="btn-summon" type="button" class="panel" hidden>⛵ Thuyền</button>
-      <button id="btn-skip" type="button" class="panel">⏩ Đổi giờ <kbd>T</kbd></button>
-      <button id="btn-recall" type="button" class="panel main">✦ Biến về <kbd>B</kbd></button>
+      <button id="btn-act" type="button" hidden></button>
+      <button id="btn-helm" type="button" hidden></button>
+      <button id="btn-summon" type="button" hidden>Thuyền</button>
+      <button id="btn-skip" type="button">Đổi giờ</button>
+      <button id="btn-recall" type="button">Biến về</button>
     </div>
   </div>
 
-  <div id="pick" role="dialog" aria-labelledby="pick-title">
-    <h1 id="pick-title">Chọn nhân vật</h1>
-    <div class="heroes">
-      <button type="button" class="panel hero" data-hero="nam" aria-pressed="true"><canvas width="320" height="400"></canvas>Nam</button>
-      <button type="button" class="panel hero" data-hero="nu" aria-pressed="false"><canvas width="320" height="400"></canvas>Nữ</button>
+  <div id="creator" role="dialog" aria-label="Tạo nhân vật">
+    <canvas id="cr-stage" aria-label="Xem trước nhân vật"></canvas>
+    <div class="cr-sheet">
+      <ol class="cr-steps"><li>Dáng người</li><li>Diện mạo</li><li>Tên gọi</li></ol>
+
+      <section data-step="0">
+        <div class="cr-row" id="cr-hero"></div>
+        <button type="button" class="cr-quiet" id="cr-reuse" hidden></button>
+      </section>
+
+      <section data-step="1" hidden>
+        <p class="cr-label">Kiểu tóc <em id="cr-hair-name"></em></p>
+        <div class="cr-row" id="cr-hair"></div>
+        <p class="cr-label">Khuôn mặt <em id="cr-face-name"></em></p>
+        <div class="cr-row" id="cr-face"></div>
+        <p class="cr-label">Màu tóc <em id="cr-color-name"></em></p>
+        <div class="cr-row cr-colors" id="cr-color"></div>
+      </section>
+
+      <section data-step="2" hidden>
+        <label class="cr-label" for="cr-name">Người trên đảo sẽ gọi ngươi là gì?</label>
+        <div class="cr-namebar">
+          <input id="cr-name" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Tên nhân vật">
+          <button type="button" class="cr-quiet" id="cr-suggest">Gợi ý tên</button>
+        </div>
+        <p id="cr-error" role="status"></p>
+        <p class="cr-rules">Tên dài 3–16 ký tự, gồm chữ, số, dấu cách. Không dùng tên lãnh tụ, danh nhân, tôn giáo; không tục tĩu, kỳ thị; không mạo danh quản trị, cơ quan, báo chí; không ghi số điện thoại hay trang web.</p>
+      </section>
+
+      <div class="cr-nav">
+        <button type="button" class="cr-quiet" id="cr-back">Quay lại</button>
+        <button type="button" class="cr-go" id="cr-next">Tiếp</button>
+      </div>
     </div>
-    <button type="button" class="panel main" id="pick-go">Vào đảo</button>
   </div>
 
   <div id="shop" class="overlay" role="dialog" aria-label="Lái đò" hidden>
     <p>Lái đò: “Ra khơi thì phải có thuyền. Ta tặng ngươi cái bè tre.”</p>
-    <div class="heroes">
-      <div class="panel boat"><b>Bè tre</b><canvas width="520" height="360" data-view="raft" aria-hidden="true"></canvas><p>Nhẹ và chậm, hợp đi quanh bờ.</p><dl data-info="raft"></dl><span>Miễn phí</span><button type="button" class="panel main" data-boat="raft"></button></div>
-      <div class="panel boat"><b>Thuyền gỗ</b><canvas width="520" height="360" data-view="wood" aria-hidden="true"></canvas><p>Nhanh gấp đôi bè, hợp đi xa.</p><dl data-info="wood"></dl><span>Giá: 0</span><button type="button" class="panel main" data-boat="wood"></button></div>
-      <div class="panel boat"><b>Thuyền lớn</b><span>Chưa mở bán</span><button type="button" class="panel" disabled>Sắp có</button></div>
+    <div class="boats">
+      <div class="box boat"><b>Bè tre</b><canvas width="520" height="360" data-view="raft" aria-hidden="true"></canvas><p>Nhẹ và chậm, hợp đi quanh bờ.</p><dl data-info="raft"></dl><span>Miễn phí</span><button type="button" data-boat="raft"></button></div>
+      <div class="box boat"><b>Thuyền gỗ</b><canvas width="520" height="360" data-view="wood" aria-hidden="true"></canvas><p>Nhanh gấp đôi bè, hợp đi xa.</p><dl data-info="wood"></dl><span>Giá: 0</span><button type="button" data-boat="wood"></button></div>
+      <div class="box boat"><b>Thuyền lớn</b><span>Chưa mở bán</span><button type="button" disabled>Sắp có</button></div>
     </div>
-    <button type="button" class="panel" id="shop-close">Đóng</button>
+    <button type="button" id="shop-close">Đóng</button>
   </div>
 
   <div id="death" role="alertdialog" aria-labelledby="death-title" hidden>
-    <svg viewBox="0 0 400 190">
-      <filter id="gore" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.05" numOctaves="3" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13"/></filter>
-      <g filter="url(#gore)">
-        <text id="death-title" x="200" y="118" text-anchor="middle">CHẾT</text>
-        <path d="M92 108v46a5 5 0 0 0 10 0v-46zM151 110v66a4 4 0 0 0 8 0v-66zM214 108v30a6 6 0 0 0 12 0v-30zM262 110v58a4 4 0 0 0 8 0v-58zM308 108v38a5 5 0 0 0 10 0v-38z"/>
-      </g>
-    </svg>
+    <h1 id="death-title">Chết</h1>
     <p></p>
-    <button type="button" class="panel" disabled></button>
+    <button type="button" disabled></button>
   </div>
 
   <div id="rotate">↻<br>Xoay ngang điện thoại để chơi<br><small>Chạm để khóa màn hình ngang (Android)</small></div>
