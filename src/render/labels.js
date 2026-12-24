@@ -4,6 +4,7 @@ import { INK, rng, blob } from './ink.js';
 
 const RES = 2;                                   // vẽ gấp đôi cho nét chữ sắc
 const PAD = 6;                                   // chừa mép cho viền mực
+const TRACK = 0.6;                               // thưa chữ một chút cho viền khỏi dính
 const cache = new Map();
 export const clearLabelCache = () => cache.clear();
 const font = (size) => `${size}px "Patrick Hand", cursive`;
@@ -15,31 +16,54 @@ function stamp(g, x, y, rows) {
   let c = cache.get(key);
   if (!c) {
     ruler ??= document.createElement('canvas').getContext('2d');
-    const w = Math.ceil(Math.max(...rows.map(([text, size]) => { ruler.font = font(size); return ruler.measureText(text).width; })));
+    // Đặt từng chữ, mỗi chữ xê và nghiêng một chút như viết tay bằng bút mực.
+    const lines = rows.map(([text, size, color]) => {
+      ruler.font = font(size);
+      const letters = [...text.normalize('NFC')].map((ch) => [ch, ruler.measureText(ch).width]);
+      return { size, color, letters, width: letters.reduce((sum, [, w]) => sum + w + TRACK, 0) };
+    });
+    const w = Math.ceil(Math.max(...lines.map((l) => l.width)));
     const h = rows.reduce((sum, [, size]) => sum + size + 3, 0) + 2;
     const img = Object.assign(document.createElement('canvas'), { width: (w + PAD * 2) * RES, height: (h + PAD * 2) * RES });
     const t = img.getContext('2d');
     t.scale(RES, RES);
     t.translate(PAD, PAD);
-    t.textAlign = 'center'; t.textBaseline = 'middle'; t.lineJoin = 'round';
+    t.textAlign = 'center'; t.textBaseline = 'middle'; t.lineJoin = t.lineCap = 'round';
+    const r = rng(41);
     let top = 1;
-    for (const [text, size, color] of rows) {
-      const cx = w / 2, cy = top + size / 2 + 1;
+    for (const { size, color, letters, width } of lines) {
+      let x = (w - width) / 2;
+      const placed = letters.map(([ch, cw]) => {
+        const at = [ch, x + cw / 2, top + size / 2 + 1 + (r() - 0.5) * 1.6, (r() - 0.5) * 0.14];
+        x += cw + TRACK;
+        return at;
+      });
       t.font = font(size);
-      t.strokeStyle = INK; t.lineWidth = 3.6;
-      t.strokeText(text, cx + 0.8, cy + 1.4);                  // nét phác lệch làm bóng
-      t.strokeText(text, cx, cy);
-      t.fillStyle = color; t.fillText(text, cx, cy);
+      const each = (paint) => {
+        for (const [ch, cx, cy, turn] of placed) { t.save(); t.translate(cx, cy); t.rotate(turn); paint(ch); t.restore(); }
+      };
+      // viền mực vẽ hết trước rồi mới tô chữ, để viền chữ sau không lấn chữ trước
+      each((ch) => {
+        t.strokeStyle = INK;
+        t.lineWidth = 3.8; t.strokeText(ch, 0, 0);
+        t.lineWidth = 2.2; t.strokeText(ch, 1, 1.8);             // nét phác lệch: viền dày mỏng không đều
+      });
+      each((ch) => { t.fillStyle = color; t.fillText(ch, 0, 0); });
       top += size + 3;
     }
     cache.set(key, (c = { img, w, h }));
   }
-  g.drawImage(c.img, Math.round(x - c.w / 2 - PAD), Math.round(y - c.h - PAD), c.w + PAD * 2, c.h + PAD * 2);
+  // không làm tròn toạ độ: nhân vật trôi mượt, làm tròn thì chữ giật so với người
+  g.drawImage(c.img, x - c.w / 2 - PAD, y - c.h - PAD, c.w + PAD * 2, c.h + PAD * 2);
 }
 
-/** Tên người chơi. */
-export function drawNameTag(g, x, y, name) {
-  stamp(g, x, y, [[name, 15, '#eadfbd']]);
+/** Tên người chơi; tilt: nghiêng nhẹ theo nhịp chạy. */
+export function drawNameTag(g, x, y, name, tilt = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(tilt);
+  stamp(g, 0, 0, [[name, 15, '#e6e0cf']]);
+  g.restore();
 }
 
 /** Mũi tên nhấp nhô, mũi nhọn chỉ xuống quanh điểm (x,y). */

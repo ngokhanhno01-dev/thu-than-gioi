@@ -13,7 +13,7 @@ import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech } fro
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
-import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution } from './sprites.js';
+import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
@@ -23,6 +23,7 @@ export function createRenderer(canvas) {
   const wake = createWake();
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
+  const sideways = new Map();                                // id người chơi → độ lệch ngang của bảng tên (đổi hướng thì lướt qua)
   let ground = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
 
   // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
@@ -79,6 +80,30 @@ export function createRenderer(canvas) {
     g.setTransform(s, 0, 0, s, (view.w / 2 - cam.x * cam.zoom) * view.dpr, (view.h / 2 - cam.y * cam.zoom) * view.dpr);
   }
   const screenTransform = () => g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+  /** Chỗ đứng trong lúc nhảy xuống hay leo lên (bay theo vòng cung). */
+  function leapAt(l) {
+    const k = l.t / LEAP;
+    return { x: l.from.x + (l.to.x - l.from.x) * k, y: l.from.y + (l.to.y - l.from.y) * k - Math.sin(k * Math.PI) * 70 };
+  }
+
+  /** Điểm treo tên trên đầu (toạ độ thế giới): đi theo đầu khi chạy, nhảy, và nhấp nhô cùng thuyền / sóng. */
+  function nameSpot(map, c, tide, dt) {
+    const l = leaps.get(c.id), swim = !l && c.swimming, aboard = !l && c.boat?.aboard;
+    const head = headFollow(l || swim ? { ...c, moving: false } : c);
+    const dx = (sideways.get(c.id) ?? 0);
+    const eased = dx + (head.dx - dx) * (1 - Math.exp(-dt * 12));
+    sideways.set(c.id, eased);
+    const base = l ? leapAt(l) : c;
+    let x = base.x + eased, y = base.y + head.dy - (swim ? 85 : 172) - (aboard ? deckLift(c.boat) : 0);
+    if (swim || aboard) {                                    // cùng phép nghiêng, nhấc với thân người đang nổi
+      const at = aboard ? c.boat : c, s = floatPose(map, at.x, at.y, tide);
+      const ox = (x - at.x) * s.scale, oy = (y - at.y) * s.scale, cos = Math.cos(s.tilt), sin = Math.sin(s.tilt);
+      x = at.x + ox * cos - oy * sin;
+      y = at.y - s.lift + ox * sin + oy * cos;
+    }
+    return { x, y, tilt: head.tilt };
+  }
 
   /** Vòng sóng và giọt nước khi có người nhảy xuống hay leo lên. */
   function drawSplashes(dt) {
@@ -214,8 +239,7 @@ export function createRenderer(canvas) {
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
         const l = leaps.get(c.id);
         if (l) {                                             // đang nhảy: bay theo vòng cung
-          const k = l.t / LEAP, x = l.from.x + (l.to.x - l.from.x) * k, y = l.from.y + (l.to.y - l.from.y) * k;
-          const air = { ...c, x, y: y - Math.sin(k * Math.PI) * 70, swimming: false, moving: true };
+          const air = { ...c, ...leapAt(l), swimming: false, moving: true };
           return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
         }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
@@ -263,10 +287,11 @@ export function createRenderer(canvas) {
     const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;
-      const q = toScreen(c.x, c.y - (c.swimming ? 85 : 172) - (c.boat?.aboard ? deckLift(c.boat) : 0));
+      const spot = nameSpot(world.map, c, tide, dt);
+      const q = toScreen(spot.x, spot.y);
       // đứng sát NPC thì ẩn tên mình, nhường chỗ cho bảng tên NPC
       if (c === me && npcs.some((n) => Math.abs(n.x - q.x) < 80 && q.y + 10 - n.y > -50 && q.y + 10 - n.y < 29)) continue;
-      drawNameTag(g, q.x, q.y + 10, c.name);
+      drawNameTag(g, q.x, q.y + 10, c.name, spot.tilt);
       names.push({ x: q.x, y: q.y + 10 });
     }
     for (const c of world.guards) {

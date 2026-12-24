@@ -8,6 +8,7 @@ import { paintWanderer } from './wanderer.js';
 let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
 export const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
 const WALK_FRAMES = 12;
+const PACE = 1.35, HOP = 11, LEAN = 0.22;    // người chơi chạy: nhịp chân, độ nảy, độ chúi
 const cache = new Map();
 export const clearSpriteCache = () => cache.clear();
 export function setSpriteResolution(pixelsPerUnit) {
@@ -112,12 +113,20 @@ function paintGuard(g, facing, t, lift) {
   line(g, [[-20, -48], [-20, -40]], r, 2);
 }
 
+/** Đầu người chơi đang lệch bao xa so với lúc đứng yên, để bảng tên bám theo (nảy trễ nửa nhịp như tóc). */
+export function headFollow(c) {
+  if (!c.moving) return { dx: 0, dy: 0, tilt: 0 };
+  const beat = c.walk * PACE - 0.6;
+  const dir = c.facing === 'left' ? -1 : c.facing === 'right' ? 1 : 0;
+  return { dx: dir * Math.sin(LEAN) * 110 * SCALE, dy: -Math.abs(Math.sin(beat)) * HOP * 0.8, tilt: Math.sin(beat) * 0.05 };
+}
+
 /** Vẽ người chơi / lính với hoạt ảnh bước, thở và vung giáo. */
 export function drawCharacter(g, c, kind, time) {
   const guard = kind === 'guard';
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
   // người chơi chạy: guồng chân nhanh hơn nhịp bước gốc (chỉ đổi hình, tốc độ di chuyển giữ nguyên)
-  const pace = c.walk * (guard ? 1 : 1.35);
+  const pace = c.walk * (guard ? 1 : PACE);
   const frame = c.moving ? Math.floor((pace / (Math.PI * 2)) * WALK_FRAMES) % WALK_FRAMES : -1;
   const phase = frame < 0 ? 0 : (frame / WALK_FRAMES) * Math.PI * 2;
   const t = Math.sin(phase);
@@ -137,12 +146,12 @@ export function drawCharacter(g, c, kind, time) {
       : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
-  const hop = air * (guard ? 3.5 : 11);
+  const hop = air * (guard ? 3.5 : HOP);
   const breath = c.moving ? 0 : Math.sin(time * 2.2 + c.x) * (guard ? 0.018 : 0.028);
   // người chơi: bẹp khi đạp đất, vươn dài khi bay, chúi người về trước
   const squash = guard || !c.moving ? 0 : (1 - air) ** 2 * 0.1 - air * 0.06;
   const sway = guard || !c.moving || facing === 'side' ? 0 : Math.sin(pace) * 0.06;
-  const lean = !guard && c.moving && facing === 'side' ? 0.22 : 0;
+  const lean = !guard && c.moving && facing === 'side' ? LEAN : 0;
 
   g.save();
   g.translate(c.x, c.y);
