@@ -34,6 +34,8 @@ export function paintBackdrop(g, w, h, foot, cx) {
 /** Bảng ván gỗ treo bằng hai sợi dây, đúng khung của phần lựa chọn. */
 export function paintBoard(g, { x, y, width: w, height: h }) {
   const r = rng(77);
+  blob(g, r, [[x - 7, y - 5], [x + w * 0.5, y - 8], [x + w + 8, y - 4], [x + w + 5, y + h * 0.5], [x + w + 7, y + h + 7], [x + w * 0.5, y + h + 5], [x - 6, y + h + 8], [x - 4, y + h * 0.5]],
+    '#1c130c', { width: 5, amp: 2.4, shade: 0 });                    // khung gỗ đen
   for (const k of [0.12, 0.88]) line(g, [[x + w * k + 4, -10], [x + w * k, y + 16]], r, 4, '#8d7747', 1.5);
   const n = 4, ph = h / n;
   for (let i = 0; i < n; i++) {
@@ -43,6 +45,10 @@ export function paintBoard(g, { x, y, width: w, height: h }) {
       const lx = x + 14 + r() * w * 0.7, ly = top + 6 + r() * (ph - 12);
       line(g, [[lx, ly], [lx + 25 + r() * 50, ly + (r() - 0.5) * 4]], r, 1.2, 'rgba(10,6,2,.6)');
     }
+    g.save();                                                         // gạch bóng đan chéo ở mép phải
+    g.beginPath(); g.rect(x + w * 0.86, top + 3, w * 0.13, ph - 4); g.clip();
+    hatch(g, r, x + w * 0.86, top, w * 0.14, ph, { gap: 7, color: 'rgba(8,4,2,.3)', cross: true });
+    g.restore();
     for (const nx of [x + 14, x + w - 14]) blob(g, r, oval(nx, top + ph / 2, 3, 3, 7), '#8a8270', { width: 2, shade: 0 });
   }
 }

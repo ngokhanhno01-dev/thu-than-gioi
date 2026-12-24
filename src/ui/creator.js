@@ -34,8 +34,20 @@ export function showCreator(done) {
       $(`cr-${key}-name`).textContent = list()[look[key]];
       $(`cr-${key}-count`).textContent = `${look[key] + 1}/${list().length}`;
     }
+    portraits();
     $('cr-color-name').style.setProperty('--hair', HAIR_COLORS[look.color][1]);
     for (const b of root.querySelectorAll('[data-hero]')) b.setAttribute('aria-pressed', String(b.dataset.hero === state.hero));
+  }
+
+  /** Chân dung trên hai tấm thẻ chọn dáng. */
+  function portraits() {
+    for (const b of root.querySelectorAll('[data-hero]')) {
+      const c = b.querySelector('canvas'), g = c.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, c.width, c.height);
+      g.setTransform(1.4, 0, 0, 1.4, c.width / 2, c.height - 4);
+      paintWanderer(g, 'down', { female: b.dataset.hero === 'nu', look });
+    }
   }
 
   for (const b of root.querySelectorAll('[data-hero]')) b.addEventListener('click', () => { state.hero = b.dataset.hero; refresh(); });

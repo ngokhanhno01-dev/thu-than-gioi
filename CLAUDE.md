@@ -53,6 +53,8 @@
 
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
 - Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → lật tóc, mặt, màu tóc bằng mũi tên (20 tóc mỗi giới, 30 mặt, 10 màu; nút Bốc đại) → tên. Cả màn là **một cảnh liền** (rừng đêm, đất, bảng ván treo dây); bảng và nút vẽ bằng `ink.js` cho cùng nét với nhân vật. Chủ dự án chê kiểu chia đôi hai mảng và ô phẳng.
+- Đã làm lại (chờ duyệt): bảng tạo nhân vật có khung gỗ đen (`paintBoard`, bảng lái đò dùng chung), Nam/Nữ là hai thẻ có hình cả người, nút “Cài app” riêng trên màn này.
+- **Thông báo toàn màn hình của Chrome**: web không tắt được, chỉ bản cài ra màn hình chính mới không hiện; vì vậy bản đã cài (`installed()`) không được gọi `requestFullscreen`.
 - Đã làm: **joystick** (`ui/joystick.js`, `ui/joystick.css`): vòng cành gỗ buộc dây, núm con mắt liếc theo hướng kéo; vẫn là joystick nổi.
 - Đã làm: **máu / đói / oxy** (`ui/gauges.js`, `ui/gauges.css`): đồng hồ tròn gỗ, hình tim / dạ dày / phổi vơi dần; số luôn hiện dưới mỗi đồng hồ, dưới 25% thì rung đỏ. Ánh sáng không dùng chữ: con mắt cạnh đồng hồ (ẩn khi sáng, hé khi chạng vạng, mở to khi tối, chớp đỏ khi mất máu).
 - Đã làm (đã duyệt): **mini map + ngày đêm** (`ui/minimap.js`, `ui/minimap.css`): bản đồ tròn cả đảo, chấm người chơi, vòng ngoài chia ngày / hoàng hôn / đêm có kim chỉ giờ, mặt trời / trăng ở dưới; chữ dưới bản đồ là tên buổi (`periodAt`: Bình minh, Sáng, Trưa, Chiều, Hoàng hôn, Tối, Đêm khuya, Rạng sáng), không hiện “Ngày 1”.

@@ -54,13 +54,15 @@
 
   <div id="creator" role="dialog" aria-label="Tạo nhân vật">
     <canvas id="cr-stage" aria-label="Xem trước nhân vật"></canvas>
+    <button type="button" class="cr-wood" id="cr-install" hidden>Cài app<small>hết thông báo Chrome</small></button>
     <div class="cr-sheet">
       <ol class="cr-steps"><li>Dáng người</li><li>Diện mạo</li><li>Tên gọi</li></ol>
 
       <section data-step="0">
+        <p class="cr-label">Ngươi là ai?</p>
         <div class="cr-row">
-          <button type="button" class="cr-wood cr-hero" data-hero="nam">Nam</button>
-          <button type="button" class="cr-wood cr-hero" data-hero="nu">Nữ</button>
+          <button type="button" class="cr-wood cr-hero" data-hero="nam"><canvas width="192" height="176" aria-hidden="true"></canvas>Nam</button>
+          <button type="button" class="cr-wood cr-hero" data-hero="nu"><canvas width="192" height="176" aria-hidden="true"></canvas>Nữ</button>
         </div>
         <button type="button" class="cr-wood" id="cr-reuse" hidden></button>
       </section>
