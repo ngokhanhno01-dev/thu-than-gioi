@@ -1,8 +1,8 @@
 // Toàn bộ số liệu cân bằng nằm ở đây để chỉnh nhanh, không phải lục trong logic.
 export const CONFIG = {
   step: 1 / 60,                       // bước mô phỏng cố định (giây) – cần cho multiplayer sau này
-  viewHeight: 750,                    // chiều cao thế giới nhìn thấy trên màn hình ngang
-  player: { speed: 260, radius: 18, maxHp: 100, maxHunger: 100 },
+  viewHeight: 900,                    // chiều cao thế giới nhìn thấy trên màn hình ngang
+  player: { speed: 320, radius: 18, maxHp: 100, maxHunger: 100 },
   stats: {
     hungerPerSec: 0.12,               // đói dần, ~14 phút từ đầy tới cạn
     starveDamagePerSec: 0.5,
