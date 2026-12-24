@@ -76,8 +76,12 @@ function shape(g, r, pts, color, shade, { w = 2.6, smooth = true, hatchFrom = 0.
 
 let flow = [0, 0];                                       // độ văng của ngọn tóc theo nhịp bước
 
+let thin = 1;                                            // ép mỏng tóc sau gáy khi nhìn ngang
+const slim = ([x, y]) => [x < 0 ? x * thin : x, y];
+
 /** Lọn tóc: gốc trái, gốc phải, ngọn, và độ cong của hai mép. */
-function lock(g, r, [ax, ay], [bx, by], [tx0, ty0], bend) {
+function lock(g, r, a, b, tip, bend, stray = true) {
+  const [ax, ay] = slim(a), [bx, by] = slim(b), [tx0, ty0] = slim(tip);
   const tx = tx0 + flow[0], ty = ty0 + flow[1];
   const mx = (ax + bx) / 2, my = (ay + by) / 2;
   const d = Math.hypot(tx - mx, ty - my) || 1, nx = -(ty - my) / d, ny = (tx - mx) / d;
@@ -89,7 +93,7 @@ function lock(g, r, [ax, ay], [bx, by], [tx0, ty0], bend) {
   nib(g, r, e1, 2.8); nib(g, r, e2, 2.2);
   // nét xước tràn quá ngọn
   const over = [tx + (tx - mx) * 0.1 + nx * bend * -0.12, ty + (ty - my) * 0.1 + ny * bend * -0.12];
-  nib(g, r, [[mx + (ax - mx) * 1.2, my + (ay - my) * 1.2], side(ax, ay, 1.3), over], 1);
+  if (stray) nib(g, r, [[mx + (ax - mx) * 1.2, my + (ay - my) * 1.2], side(ax, ay, 1.3), over], 1);
   nib(g, r, [[mx, my], side(mx, my, 0.85), [tx - (tx - mx) * 0.2, ty - (ty - my) * 0.2]], 0.9, '#6d5b50');
 }
 
@@ -144,11 +148,8 @@ export function paintWanderer(g, facing, { t = 0, lag = 0, blink = false, glance
   flow = facing === 'side' ? [-step * 7, step * 6 - 3] : [lag * 6, step * 7 - 3];
   if (!t && !lag) flow = [0, 0];
   const side = facing === 'side', back = facing === 'up';
+  thin = side ? 0.74 : 1;
 
-  if (!side && !back) {                                  // đuôi tóc sau gáy
-    lock(g, r, [-20, -80], [-24, -62], [-37, -48], -6);
-    lock(g, r, [20, -80], [24, -62], [37, -50], 6);
-  }
 
   if (side) {
     arm(g, r, [-1, -39], [-2 - t * 19, -22 - Math.abs(t) * 9], -1);
@@ -178,11 +179,10 @@ export function paintWanderer(g, facing, { t = 0, lag = 0, blink = false, glance
   g.translate(0, -46); g.rotate(lag * (side ? 0.07 : 0.11)); g.translate(0, 46 + step * 2);
 
   // khối tóc + lọn lớn trên đỉnh: một lọn cuộn như móc câu
-  fill(g, [[-28, -74], [-25, -94], [-8, -104], [14, -102], [28, -89], [29, -72], [18, -64], [-18, -64]], HAIR);
+  fill(g, [[-28, -74], [-25, -94], [-8, -104], [14, -102], [28, -89], [29, -72], [18, -64], [-18, -64]].map(slim), HAIR);
   lock(g, r, [-27, -76], [-18, -95], [-43, -93], 9);
   lock(g, r, [-25, -88], [-6, -102], [-27, -117], 9);
-  lock(g, r, [-14, -99], [11, -101], [13, -121], -15);   // lọn móc câu: vươn lên rồi gập xuống
-  lock(g, r, [6, -118], [15, -122], [32, -108], -10);
+  lock(g, r, [-13, -99], [12, -101], [28, -115], -18, false);   // chỏm cong: một lọn liền, ngọn chúc xuống
   lock(g, r, [8, -102], [25, -89], [39, -102], -7);
   lock(g, r, [23, -93], [28, -74], [42, -73], -9);
 
@@ -210,13 +210,13 @@ export function paintWanderer(g, facing, { t = 0, lag = 0, blink = false, glance
 
     // mái
     if (side) {                                          // tóc ôm kín nửa sau đầu, mặt chỉ lộ phía trước
-      shape(g, r, [[-14, -100], [6, -95], [3, -82], [5, -70], [0, -58], [-9, -49], [-22, -55], [-30, -70], [-28, -90]], HAIR, '#3a2d27', { w: 2.6 });
+      shape(g, r, [[-14, -100], [6, -95], [3, -82], [5, -70], [0, -58], [-9, -49], [-22, -55], [-30, -70], [-28, -90]].map(slim), HAIR, '#3a2d27', { w: 2.6 });
       lock(g, r, [-29, -72], [-14, -55], [-35, -44], -6);
       lock(g, r, [-19, -59], [-3, -61], [-8, -42], -4);
       lock(g, r, [-10, -98], [12, -97], [7, -77], 7);
       lock(g, r, [6, -98], [25, -86], [29, -73], -5);
       for (const [x, y] of [[-19, -88], [-9, -82], [-22, -72]])
-        nib(g, r, [[x + 5, y - 6], [x - 3, y + 5], [x - 2, y + 18]], 1.1, '#7a675a');
+        nib(g, r, [[x + 5, y - 6], [x - 3, y + 5], [x - 2, y + 18]].map(slim), 1.1, '#7a675a');
     } else {
       lock(g, r, [-25, -79], [-7, -96], [-23, -64], 7);
       lock(g, r, [-14, -94], [8, -98], [-6, -77], 8);
