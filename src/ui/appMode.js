@@ -1,8 +1,10 @@
+import { portraitPhone } from '../core/screen.js';
+
 // Chế độ "như app": toàn màn hình, khóa ngang, cài ra màn hình chính.
 export function setupAppMode() {
   const fullBtn = document.getElementById('btn-full');
   const installBtn = document.getElementById('btn-install');
-  const rotate = document.getElementById('rotate');
+  const cover = document.getElementById('lock');
   const root = document.documentElement;
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const installed = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
@@ -12,12 +14,18 @@ export function setupAppMode() {
     try {
       if (enter && !isFull()) await enter.call(root, { navigationUI: 'hide' });
       await screen.orientation?.lock?.('landscape');   // Android hỗ trợ; iPhone thì không
-    } catch { /* trình duyệt từ chối: người chơi vẫn xoay tay được */ }
+    } catch {   // iPhone hoặc trình duyệt từ chối: đành nhờ người chơi xoay tay
+      cover.textContent = 'Máy này không tự xoay được. Hãy xoay ngang điện thoại.';
+    }
   }
 
   const refresh = () => { fullBtn.hidden = !enter || isFull() || installed(); };
   fullBtn.addEventListener('click', () => { fullBtn.blur(); goFull(); });
-  rotate.addEventListener('click', goFull);
+  // Điện thoại: lần chạm nào mà chưa toàn màn hình (hoặc đang dọc) thì khóa ngang lại.
+  document.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' || e.target === fullBtn) return;
+    if (!isFull() || portraitPhone.matches) goFull();
+  }, true);
   document.addEventListener('fullscreenchange', refresh);
   document.addEventListener('webkitfullscreenchange', refresh);
   refresh();

@@ -1,0 +1,5 @@
+/* Khóa ngang: điện thoại cầm dọc thì che kín, chạm một cái là game tự quay ngang (appMode.js). */
+#lock { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  #lock { display: grid; place-content: center; position: fixed; inset: 0; z-index: 10; padding: 24px; background: #140d08; color: #e4d5a8; text-align: center; font-size: 28px; }
+}
