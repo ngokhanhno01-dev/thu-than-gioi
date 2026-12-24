@@ -4,6 +4,7 @@ import { createWorld, addPlayer, updateWorld } from './world/world.js';
 import { createRenderer } from './render/renderer.js';
 import { createInput } from './core/input.js';
 import { createHud } from './ui/hud.js';
+import { setupAppMode } from './ui/appMode.js';
 
 const canvas = document.getElementById('game');
 const world = createWorld();
@@ -31,3 +32,4 @@ requestAnimationFrame(frame);
 
 // Cửa sổ gỡ lỗi: gõ __game trong console để xem/chỉnh trạng thái.
 window.__game = { world, me };
+setupAppMode();

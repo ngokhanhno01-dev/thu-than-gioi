@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#140d08">
   <title>Đảo Khởi Nguyên</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,13 +39,17 @@
       <div class="face"><div id="dial"></div></div>
       <div id="phase"></div>
     </div>
+    <div class="appbar">
+      <button id="btn-full" type="button" class="panel" hidden>⛶ Toàn màn hình</button>
+      <button id="btn-install" type="button" class="panel" hidden>⬇ Cài app</button>
+    </div>
     <div class="actions">
       <button id="btn-skip" type="button" class="panel">⏩ Đổi giờ <kbd>T</kbd></button>
       <button id="btn-recall" type="button" class="panel main">✦ Biến về <kbd>B</kbd></button>
     </div>
   </div>
 
-  <div id="rotate">↻<br>Xoay ngang điện thoại để chơi</div>
+  <div id="rotate">↻<br>Xoay ngang điện thoại để chơi<br><small>Chạm để khóa màn hình ngang (Android)</small></div>
   <noscript>Cần bật JavaScript để chơi.</noscript>
   <script type="module" src="src/main.js"></script>
 </body>

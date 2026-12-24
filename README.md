@@ -13,6 +13,11 @@ Nhánh trống, độc lập với game cũ ở `main`. HTML + Canvas + ES modul
 | Biến về trận pháp | `B` hoặc `R` | Nút **Biến về** |
 | Đổi giờ (thử nghiệm) | `T` | Nút **Đổi giờ** |
 
+## Chơi như app
+- **Android (Chrome):** bấm **Cài app** trong game, hoặc menu ⋮ → "Thêm vào màn hình chính". Mở từ biểu tượng: toàn màn hình, tự xoay ngang.
+- **iPhone (Safari):** nút Chia sẻ → "Thêm vào MH chính". iOS không cho web khóa xoay, cần xoay máy bằng tay.
+- Nút **Toàn màn hình**: dùng khi chơi trong trình duyệt.
+
 ## Cấu trúc
 ```
 src/config.js          số liệu cân bằng
