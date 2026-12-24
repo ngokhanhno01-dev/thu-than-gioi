@@ -60,9 +60,10 @@
 - Đã làm (đã duyệt): **nút hành động** (`ui/actions.js`, `ui/actions.css`): đĩa gỗ nhỏ có hình nét mực và mảnh ván ghi chữ, trước xếp vòng quanh nút đánh, nay dời (xem dưới). Đã bỏ nút “Đổi giờ”. Nút phụ 56px (chủ dự án chê 68px to), nút đánh 92px giữ nguyên; **Nói chuyện nổi trên đầu NPC** khi lại gần (NPC mới cũng làm vậy). Không có nút Gọi thuyền trên màn chơi: gọi thuyền là một nút trong bảng lái đò.
 - Đã làm (chờ duyệt): **bảng lái đò** (`ui/boatShop.js`, `ui/boatShop.css`): bảng ván treo dây dùng lại `paintBoard`, `woodImage` của `creatorScene.js`; mặt ông lái đò cạnh lời nói; mỗi thuyền một tấm gỗ sậm, thanh chỉ số khắc vạch; thuyền đang dùng có nút đỏ; Thuyền lớn là khung đóng dở. Phải vừa màn ngang 640×320 mà không cần cuộn.
 - Đã làm (chờ duyệt): **khóa ngang** (`ui/lock.css`, `ui/appMode.js`), thay cho màn xoay ngang cũ (chủ dự án bảo bỏ, game chỉ chơi màn ngang). Điện thoại chạm lần đầu là toàn màn hình và khóa ngang; cầm dọc thì che kín và tạm dừng.
+- Đã làm (chờ duyệt): **màn chết** (`ui/death.js`, `ui/deathScene.js`, `ui/death.css`), chủ dự án muốn rùng rợn, kinh dị ma mị: gương mặt trắng má hóp hiện dần sau bia gỗ khắc tên, tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối; chết đuối thì tông xanh nước, tay trắng, bọt khí.
 - **Chỗ để dành (đừng đặt nút vào)**: góc phải dưới 240×240px quanh nút đánh cho chiêu thức (skill); hàng dưới đáy cho thanh ô đồ (item), làm sau. Biến về nằm sát bên trái mini map; Lên thuyền / Lên bờ và Lái xếp tiếp bên trái, chỉ hiện khi dùng được. Nút Toàn màn hình / Cài app nằm dưới đồng hồ máu.
 - **Vị trí các phần khác đang đặt tạm**: chỉ sắp xếp lại khi chủ dự án bảo “sắp xếp”.
-- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): màn chết, nhãn trong game, làm theo thứ tự này, duyệt xong mới sang phần sau.
+- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): nhãn trong game; làm xong màn chết và được duyệt rồi mới làm.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên

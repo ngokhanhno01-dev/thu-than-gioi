@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="src/ui/actions.css">
   <link rel="stylesheet" href="src/ui/boatShop.css">
   <link rel="stylesheet" href="src/ui/lock.css">
+  <link rel="stylesheet" href="src/ui/death.css">
 </head>
 <body>
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
@@ -127,7 +128,8 @@
   </div>
 
   <div id="death" role="alertdialog" aria-labelledby="death-title" hidden>
-    <h1 id="death-title">Chết</h1>
+    <canvas aria-hidden="true"></canvas>
+    <h1 id="death-title">NGƯƠI ĐÃ CHẾT</h1>
     <p></p>
     <button type="button" disabled></button>
   </div>

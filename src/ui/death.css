@@ -1,0 +1,22 @@
+/* Màn chết: cảnh vẽ trên canvas (deathScene.js), chữ và nút đè lên trên. */
+#death { position: fixed; inset: 0; z-index: 4; color: #e4d5a8; text-align: center; animation: death-in 1.2s ease-in both; }
+#death canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#death h1, #death p, #death button { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 400; }
+#death h1 {
+  top: max(2vh, env(safe-area-inset-top)); font-size: min(17vh, 11vw); line-height: 1.1; letter-spacing: 4px; color: #b3170f;
+  text-shadow: 3px 0 0 #140d08, -3px 0 0 #140d08, 0 -3px 0 #140d08, 0 3px 0 #140d08, 2px 7px 0 #4a0906;
+  animation: death-shake 3.7s steps(1) infinite;
+}
+#death p { bottom: calc(max(2vh, env(safe-area-inset-bottom)) + 56px); font-size: clamp(17px, 6.5vh, 28px); text-shadow: 0 0 2px #000, 2px 2px 0 #000, -2px 2px 0 #000; }
+#death button {
+  bottom: max(2vh, env(safe-area-inset-bottom)); min-width: 220px; min-height: 48px; font-size: 22px; color: #e4d5a8; padding: 0 18px;
+  background: none; border: 10px solid transparent; border-image: var(--blood) 16 fill stretch;
+}
+#death button:disabled { opacity: .8; color: #a8946a; border-image-source: var(--wood); }
+@keyframes death-in { from { opacity: 0; } }
+@keyframes death-shake {
+  90% { transform: translateX(calc(-50% + 3px)) skewX(-6deg); }
+  93% { transform: translateX(calc(-50% - 3px)) skewX(4deg); }
+  96% { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { #death h1 { animation: none; } }
