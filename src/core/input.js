@@ -1,3 +1,5 @@
+import { portraitPhone } from './screen.js';
+
 // Gom bàn phím, chuột, cảm ứng thành một "intent" duy nhất mỗi bước mô phỏng.
 const JOY_RADIUS = 60;
 const KEYS = {
@@ -20,6 +22,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
   addEventListener('keyup', (e) => down.delete(e.code));
   const release = () => { down.clear(); joy = null; mouseHeld = false; joyEl.hidden = true; };
   addEventListener('blur', release);
+  portraitPhone.addEventListener('change', release);   // xoay máy thì nhả joystick
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   canvas.addEventListener('pointerdown', (e) => {

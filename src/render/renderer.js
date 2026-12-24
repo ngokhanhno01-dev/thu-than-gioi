@@ -5,6 +5,7 @@ import { dayNightAt } from '../world/daynight.js';
 import { coastPoint } from '../world/hubIsland.js';
 import { buildGround, waymarks } from './ground.js';
 import { INK, rng, rough, trace, line } from './ink.js';
+import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
@@ -22,7 +23,8 @@ export function createRenderer(canvas) {
   const pg = probe.getContext('2d', { willReadFrequently: true });
   let nextProbe = 0;
   const rebuild = () => { ground = null; clearSpriteCache(); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) rebuild(); });
+  // Quay lại game: chỉ soi ngay, mất thật mới vẽ lại.
+  document.addEventListener('visibilitychange', () => { nextProbe = 0; });
   canvas.addEventListener('contextrestored', rebuild);
 
   function checkGround(map, time) {
@@ -36,19 +38,26 @@ export function createRenderer(canvas) {
   // Font viết tay tải xong thì vẽ lại những thứ có chữ.
   document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); }).catch(() => {});
 
+  // Cỡ ảnh đệm tính theo cạnh NGẮN của màn hình nên không đổi khi xoay máy → không phải vẽ lại đảo.
+  const shortSide = Math.min(screen.width, screen.height);
+  const basePixels = (shortSide / CONFIG.viewHeight) * Math.min(window.devicePixelRatio || 1, 1.5);
+  groundScale = basePixels < 1.15 ? 0.75 : 1;
+  setSpriteResolution(basePixels);
+
   function resize() {
+    if (portraitPhone.matches) return;                         // cầm dọc: giữ nguyên, không cấp phát lại gì
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // trên 1.5 tốn GPU mà mắt khó thấy khác
-    view = { w: canvas.clientWidth, h: canvas.clientHeight, dpr };
-    canvas.width = Math.round(view.w * dpr);
-    canvas.height = Math.round(view.h * dpr);
-    cam.zoom = Math.max(view.h / CONFIG.viewHeight, view.w / 1500);
-    lighting.resize(view.w, view.h);
-    const pixelsPerUnit = cam.zoom * dpr;
-    setSpriteResolution(pixelsPerUnit);
-    const next = pixelsPerUnit < 1.15 ? 0.75 : 1;
-    if (next !== groundScale) { groundScale = next; ground = null; }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w === view.w && h === view.h && dpr === view.dpr) return;
+    view = { w, h, dpr };
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    cam.zoom = Math.max(h / CONFIG.viewHeight, w / 1500);
+    lighting.resize(w, h);
   }
-  addEventListener('resize', resize);
+  // Lúc đang xoay, trình duyệt bắn 'resize' liên tục: đợi yên rồi mới xử lý một lần.
+  let resizeTimer = 0;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 200); });
   resize();
 
   const toScreen = (x, y) => ({ x: (x - cam.x) * cam.zoom + view.w / 2, y: (y - cam.y) * cam.zoom + view.h / 2 });
