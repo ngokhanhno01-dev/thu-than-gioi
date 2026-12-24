@@ -1,5 +1,5 @@
 // Người chơi: chibi phác bút mực. Gốc (0,0) ở chân; 'side' quay mặt sang phải.
-import { INK, rng } from './ink.js';
+import { blob, INK, rng } from './ink.js';
 
 import { HAIR_COLORS, normalizeLook } from '../entities/look.js';
 
@@ -554,8 +554,21 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
   const pump = (x, s) => hand(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
   // cú đấm: 0 = co tay lấy đà, 1 = vung hết tầm
-  const jab = punch === null ? null : side ? [[[-15, -36], [-12, -24]], [[38, -40], [18, -37]]][punch]
-    : back ? [[[18, -30], [22, -38]], [[16, -74], [21, -56]]][punch] : [[[24, -46], [22, -34]], [[15, -8], [20, -24]]][punch];
+  // punch là tầm vươn: -1 co hết cỡ để lấy đà, 0 tay nghỉ, 1 vung hết tầm. Mỗi mốc: [bàn tay], [khuỷu]
+  const REACH = {
+    side: [[[-22, -46], [-16, -28]], [[9, -24], [5, -32]], [[46, -42], [23, -38]]],
+    up: [[[25, -26], [27, -40]], [[18, -23], [13, -32]], [[15, -82], [23, -60]]],
+    down: [[[29, -56], [27, -36]], [[18, -23], [13, -32]], [[13, 0], [21, -22]]],
+  }[facing];
+  const jab = punch === null ? null : REACH[1].map((rest, i) => {
+    const end = REACH[punch < 0 ? 0 : 2][i], k = Math.abs(punch);
+    return [rest[0] + (end[0] - rest[0]) * k, rest[1] + (end[1] - rest[1]) * k];
+  });
+  const fist = () => {                                     // nắm đấm to dần khi vung ra, kiểu hoạt hình
+    const [x, y] = jab[0], s = 1 + Math.max(0, punch) * 0.75;
+    blob(g, r, [[-5, -5], [2, -6], [7, -2], [6, 4], [0, 6], [-5, 3]].map(([px, py]) => [x + px * s, y + py * s]), SKIN, { width: 2.4, amp: 0.6, shade: 0.35 });
+    for (const d of [-1.5, 2]) nib(g, r, [[x + d * s, y - 5 * s], [x + (d + 0.5) * s, y - 1 * s]], 1.3);
+  };
   if (!headOnly) {
   if (side && moving) {
     pump(-1, -t);
@@ -590,7 +603,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (!back) nib(g, r, side ? [[5, -44], [8, -36]] : [[-4, -41], [0, -34], [4, -41]], 1.8);
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
-  if (jab) hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]);
+  if (jab) { hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]); if (!noArms) fist(); }
   else if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
 

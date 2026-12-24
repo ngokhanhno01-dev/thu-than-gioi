@@ -129,7 +129,8 @@ export function drawCharacter(g, c, kind, time) {
   const glance = !guard && !c.moving && !blink && time % 7 > 5.6 ? 2.6 : 0;
   const female = c.hero === 'nu', noArms = !!c.rowing;
   const swing = !guard && c.attack ? c.attack / CONFIG.attack.seconds : 0;
-  const punch = !swing ? null : swing < 0.25 ? 0 : 1;
+  const punch = !swing ? null : Math.round(reach(swing) * 8) / 8;
+  const k = punch === null ? 0 : reach(swing);        // bản mượt, dùng cho thân người
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
   const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
@@ -147,15 +148,41 @@ export function drawCharacter(g, c, kind, time) {
   g.translate(c.x, c.y);
   shadow(g, guard ? 30 : 24 - air * 4);
   g.translate(0, -hop);
-  const lunge = punch === 1 ? Math.sin(((swing - 0.25) / 0.75) * Math.PI) * 12 : 0;   // chồm người theo cú đấm
-  if (facing === 'side') g.translate(c.facing === 'left' ? -lunge : lunge, 0);
-  else g.translate(0, facing === 'up' ? -lunge : lunge);
+  // thân: co người lấy đà thì lùn bè ra, vung thì chồm tới và dãn dài
+  const dir = c.facing === 'left' || c.facing === 'up' ? -1 : 1;
+  if (facing === 'side') { g.translate(dir * k * 15, 0); g.rotate(dir * k * 0.24); }
+  else { g.translate(0, dir * k * 13); g.rotate(k * -0.1); }
   g.scale(c.facing === 'left' ? -1 : 1, 1);
   g.rotate(sway + lean);
-  g.scale(SCALE * (1 - breath * 0.5 + squash), SCALE * (1 + breath - squash));
+  const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
+  g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
   g.restore();
-  if (punch === 1 && swing < 0.75) swoosh(g, c, facing, (swing - 0.25) / 0.5);
+  if (swing > 0.32 && swing < 0.7) {
+    swoosh(g, c, facing, (swing - 0.32) / 0.38);
+    dust(g, c, (swing - 0.32) / 0.38);
+  }
+}
+
+/** Tầm vươn của tay theo tiến độ cú đấm: lấy đà chậm, vung chớp nhoáng, khựng lại, rồi thu về. */
+function reach(t) {
+  const ease = (v) => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * ease(Math.max(0, Math.min(1, v)));
+  if (t < 0.3) return mix(0, -1, t / 0.3);
+  if (t < 0.4) return mix(-1, 1, (t - 0.3) / 0.1);
+  if (t < 0.65) return mix(1, 0.85, (t - 0.4) / 0.25);
+  return mix(0.85, 0, (t - 0.65) / 0.35);
+}
+
+/** Bụi bật lên dưới chân lúc đạp người tới. */
+function dust(g, c, k) {
+  const r = rng(29);
+  g.save();
+  g.globalAlpha = 1 - k;
+  for (const d of [-1, 1]) {
+    const x = c.x + d * (18 + k * 26), y = c.y - k * 8;
+    blob(g, r, oval(x, y, 6 + k * 5, 4 + k * 3, 8), '#b59a70', { width: 2, amp: 1.2, shade: 0 });
+  }
+  g.restore();
 }
 
 /** Vệt gió của cú đấm: ba nét mực cong loé lên rồi tắt. */
@@ -165,7 +192,7 @@ function swoosh(g, c, facing, k) {
   g.translate(c.x, c.y - 45);
   g.rotate(facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : c.facing === 'left' ? Math.PI : 0);
   g.globalAlpha = 1 - k;
-  for (const [y, far] of [[-20, 58], [0, 70], [20, 58]]) {
+  for (const [y, far] of [[-20, 58], [0, 70], [20, 58]].map(([a, b]) => [a, b + (facing === 'up' ? 75 : 24)])) {
     const pts = [[far - 16 + k * 12, y - 9], [far + k * 14, y], [far - 16 + k * 12, y + 9]];
     line(g, pts, r, 7, INK, 0.6);
     line(g, pts, r, 3, '#efe6c8', 0.6);
