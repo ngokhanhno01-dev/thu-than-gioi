@@ -1,4 +1,5 @@
 // Điểm khởi động: tạo thế giới, nối input → mô phỏng → vẽ.
+import './core/bufferFix.js';   // phải đứng đầu
 import { CONFIG } from './config.js';
 import { portraitPhone } from './core/screen.js';
 import { createWorld, addPlayer, updateWorld } from './world/world.js';
