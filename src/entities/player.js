@@ -60,7 +60,7 @@ export function updatePlayer(world, p, intent, dt) {
     p.recall = intent.recall ? p.recall : 0;      // di chuyển sẽ hủy niệm
     p.facing = facingFrom(mx, my);
     const step = CONFIG.player.speed * dt;
-    if (tryMove(world.map, p, mx * step, my * step)) p.walk += dt * 13 * Math.min(1, len);
+    if (tryMove(world.map, p, mx * step, my * step)) p.walk += dt * 14 * Math.min(1, len);
     else { p.moving = false; p.target = null; }
   }
 
