@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="src/ui/minimap.css">
   <link rel="stylesheet" href="src/ui/attack.css">
   <link rel="stylesheet" href="src/ui/actions.css">
+  <link rel="stylesheet" href="src/ui/boatShop.css">
 </head>
 <body>
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
@@ -98,14 +99,29 @@
     </div>
   </div>
 
-  <div id="shop" class="overlay" role="dialog" aria-label="Lái đò" hidden>
-    <p>Lái đò: “Ra khơi thì phải có thuyền. Ta tặng ngươi cái bè tre.”</p>
-    <div class="boats">
-      <div class="box boat"><b>Bè tre</b><canvas width="520" height="360" data-view="raft" aria-hidden="true"></canvas><p>Nhẹ và chậm, hợp đi quanh bờ.</p><dl data-info="raft"></dl><span>Miễn phí</span><button type="button" data-boat="raft"></button></div>
-      <div class="box boat"><b>Thuyền gỗ</b><canvas width="520" height="360" data-view="wood" aria-hidden="true"></canvas><p>Nhanh gấp đôi bè, hợp đi xa.</p><dl data-info="wood"></dl><span>Giá: 0</span><button type="button" data-boat="wood"></button></div>
-      <div class="box boat"><b>Thuyền lớn</b><span>Chưa mở bán</span><button type="button" disabled>Sắp có</button></div>
+  <div id="shop" role="dialog" aria-label="Lái đò" hidden>
+    <canvas id="shop-board" aria-hidden="true"></canvas>
+    <div class="shop-sheet">
+      <div class="shop-head">
+        <canvas id="shop-ferryman" width="128" height="128" aria-hidden="true"></canvas>
+        <p><b>Lái đò</b>“Ra khơi thì phải có thuyền. Ta tặng ngươi cái bè tre.”</p>
+        <button type="button" id="shop-close">Đóng</button>
+      </div>
+      <div class="boats">
+      <div class="boat">
+        <b>Bè tre</b><canvas width="520" height="300" data-view="raft" aria-hidden="true"></canvas><p>Nhẹ và chậm, hợp đi quanh bờ.</p><dl data-info="raft"></dl>
+        <span>Miễn phí</span><button type="button" data-boat="raft"></button>
+      </div>
+      <div class="boat">
+        <b>Thuyền gỗ</b><canvas width="520" height="300" data-view="wood" aria-hidden="true"></canvas><p>Nhanh gấp đôi bè, hợp đi xa.</p><dl data-info="wood"></dl>
+        <span>Giá: 0</span><button type="button" data-boat="wood"></button>
+      </div>
+      <div class="boat soon">
+        <b>Thuyền lớn</b><canvas width="520" height="300" id="shop-soon" aria-hidden="true"></canvas><p>Còn đóng dở trong xưởng.</p>
+        <span>Chưa mở bán</span><button type="button" disabled>Sắp có</button>
+      </div>
+      </div>
     </div>
-    <button type="button" id="shop-close">Đóng</button>
   </div>
 
   <div id="death" role="alertdialog" aria-labelledby="death-title" hidden>
