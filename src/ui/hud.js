@@ -3,6 +3,7 @@ import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt, periodAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
 import { createAttackButton } from './attack.js';
+import { createActionButton } from './actions.js';
 import { createMinimap } from './minimap.js';
 
 export function createHud(root, input) {
@@ -13,10 +14,14 @@ export function createHud(root, input) {
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
   const minimap = createMinimap($('minimap'));
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   createAttackButton($('btn-attack'), input);
+  const actButton = createActionButton($('btn-act'), 'talk', 'Nói chuyện');
+  const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
+  createActionButton($('btn-summon'), 'boat', 'Thuyền');
+  createActionButton($('btn-recall'), 'recall', 'Biến về');
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
@@ -36,10 +41,10 @@ export function createHud(root, input) {
       els.phase.textContent = periodAt(world.time);
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
-      if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];
+      if (action) actButton(action, { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action]);
       $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard || !nearSea(world.map, me);
       $('btn-helm').hidden = !me.boat?.aboard;
-      if (me.boat?.aboard) $('btn-helm').textContent = me.boat.helm ? 'Bỏ lái' : 'Lái';
+      if (me.boat?.aboard) helmButton('helm', me.boat.helm ? 'Bỏ lái' : 'Lái');
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
       minimap(world, me);

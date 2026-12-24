@@ -3,4 +3,3 @@
 #hud #btn-attack[hidden] { display: none; }
 #btn-attack canvas { width: 92px; height: 92px; pointer-events: none; transition: transform .08s; }
 #btn-attack.down canvas { transform: scale(.88); }
-.actions { right: calc(max(12px, env(safe-area-inset-right)) + 104px) !important; }

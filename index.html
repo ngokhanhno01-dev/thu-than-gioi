@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="src/ui/gauges.css">
   <link rel="stylesheet" href="src/ui/minimap.css">
   <link rel="stylesheet" href="src/ui/attack.css">
+  <link rel="stylesheet" href="src/ui/actions.css">
 </head>
 <body>
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
@@ -40,11 +41,10 @@
       <button id="btn-install" type="button" hidden>Cài app</button>
     </div>
     <div class="actions">
-      <button id="btn-act" type="button" hidden></button>
-      <button id="btn-helm" type="button" hidden></button>
-      <button id="btn-summon" type="button" hidden>Thuyền</button>
-      <button id="btn-skip" type="button">Đổi giờ</button>
-      <button id="btn-recall" type="button">Biến về</button>
+      <button id="btn-act" class="act" type="button" hidden></button>
+      <button id="btn-helm" class="act" type="button" hidden></button>
+      <button id="btn-summon" class="act" type="button" hidden></button>
+      <button id="btn-recall" class="act" type="button"></button>
     </div>
     <button id="btn-attack" type="button" aria-label="Đánh"><canvas width="184" height="184"></canvas></button>
   </div>
