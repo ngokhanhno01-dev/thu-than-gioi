@@ -5,8 +5,10 @@ import { checkName, suggestName } from '../entities/name.js';
 import { drawNight, drawFog } from './creatorScene.js';
 
 const KEY = 'character';
+const REMEMBER = false;   // đang test: mỗi lần mở game tạo nhân vật lại. Bật true để nhớ nhân vật cũ.
 
 function load() {
+  if (!REMEMBER) return { hero: 'nam', look: normalizeLook(), name: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved) return { hero: saved.hero === 'nu' ? 'nu' : 'nam', look: normalizeLook(saved.look), name: String(saved.name ?? '') };
@@ -44,7 +46,7 @@ export function showCreator(done) {
     });
     return () => buttons.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(i === current()));
-      paint?.(b, i);
+      if (paint && !$(id).hidden) paint(b, i);                 // thẻ đang ẩn thì khỏi vẽ
     });
   }
 
@@ -62,12 +64,12 @@ export function showCreator(done) {
   [...$('cr-color').children].forEach((b, i) => b.style.setProperty('--hair', HAIR_COLORS[i][1]));
 
   function refresh() {
-    rows.forEach((draw) => draw());
     $('cr-choice').textContent = { hair: HAIR_STYLES[state.hero][look.hair], face: FACES[look.face], color: HAIR_COLORS[look.color][0] }[tab];
     for (const b of root.querySelectorAll('[data-tab]')) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
       $(`cr-${b.dataset.tab}`).hidden = b.dataset.tab !== tab;
     }
+    rows.forEach((draw) => draw());
   }
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */

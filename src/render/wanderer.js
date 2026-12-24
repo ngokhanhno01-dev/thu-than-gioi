@@ -224,6 +224,71 @@ CROWN.nu.push(
   CROWN.nu[2],                                                                              // lê đất
 );
 
+// Kiểu 10–19.
+const fringe = [[[-27, -76], [-10, -100], [-20, -68], 6], [[-18, -96], [2, -103], [-6, -70], 5], [[-4, -103], [18, -97], [8, -70], -4], [[8, -100], [28, -76], [23, -68], -5]];  // mái ngố
+CROWN.nam.push(
+  spikes(-3.5, 0.4, 17, 1.28),                                                              // chôm chôm
+  fringe,
+  [[[-4, -103], [-24, -90], [-44, -60], 16], [[4, -103], [24, -90], [44, -60], -16]],        // chẻ ngôi
+  CROWN.nu[1],                                                                              // đuôi sam
+  [[[-24, -88], [14, -103], [56, -104], -26], [[-28, -78], [-20, -94], [-36, -74], 5]],       // lưỡi liềm
+  [[[-4, -103], [18, -97], [34, -122], -9], [[14, -99], [28, -82], [48, -90], -7], [[22, -92], [29, -74], [42, -60], -6]],  // nửa trọc
+  [[[-24, -90], [-8, -102], [-12, -146], 15], [[-10, -102], [10, -102], [12, -152], -16], [[8, -102], [26, -86], [30, -136], 12]],  // khói đen
+  [],                                                                                       // úp tô
+  CROWN.nam[0],                                                                             // cắm dao
+  [[[-28, -84], [-14, -98], [-58, -96], -14], [[14, -98], [28, -84], [58, -96], 14]],         // râu quỷ
+);
+CROWN.nu.push(
+  CROWN.nu[1],                                                                              // búi cao
+  CROWN.nu[1],                                                                              // bím đơn
+  [[[-26, -88], [-14, -99], [-36, -124], 7], [[-8, -102], [8, -102], [2, -136], -6], [[14, -99], [26, -88], [38, -124], -7]],  // ba chỏm
+  fringe,
+  CROWN.nu[1],                                                                              // đuôi hai bên
+  CROWN.nu[1],                                                                              // búi sừng
+  CROWN.nam[4],                                                                             // rễ tre
+  CROWN.nu[1],                                                                              // cắm trâm
+  CROWN.nam[15],                                                                            // nửa trọc
+  CROWN.nu[1],                                                                              // rắn cuộn
+);
+
+/** Tóc và đồ cắm thêm của kiểu 10–19, vẽ chồng lên đỉnh đầu. */
+function extras(g, r, female, style, side, back) {
+  const k = `${female ? 'nu' : 'nam'}${style}`;
+  if (k === 'nu10') { bun(g, r, side ? -5 : 0, -104, 0.9); bun(g, r, side ? -7 : 0, -123, 0.65); }
+  if (k === 'nu15') for (const d of side ? [-1] : [-1, 1]) {                                 // búi sừng
+    bun(g, r, d * 20, -100, 0.7);
+    lock(g, r, [d * 16, -110], [d * 28, -100], [d * 40, -134], d * 9, false);
+  }
+  if (k === 'nu17') { bun(g, r, side ? -8 : 0, -103, 1); for (const d of [-1, 1]) { nib(g, r, [[d * 6, -108], [d * 26, -136]], 3, RIBBON); nib(g, r, [[d * 24, -133], [d * 28, -139]], 7, '#c9a24a'); } }
+  if (k === 'nam18') {                                                                       // dao cắm trên đầu
+    fill(g, [[6, -100], [15, -104], [26, -128], [20, -131]], '#aeb4b6', false);
+    nib(g, r, [[8, -101], [24, -130]], 2.2); nib(g, r, [[17, -134], [30, -126]], 4); nib(g, r, [[23, -129], [32, -146]], 6, '#5a3d26');
+    nib(g, r, [[7, -99], [9, -88], [8, -82]], 3, '#8c1d12');
+  }
+  if (back) {
+    if (k === 'nam13') braid(g, r, 0, -56, side ? -1 : 1);
+    if (k === 'nu11') braid(g, r, 0, -56, 1);
+  }
+}
+
+/** Đuôi tóc buông của kiểu 10–19 (vẽ trước mặt khi nhìn xuống / ngang). */
+function tails(g, r, female, style, side) {
+  if (female && style === 11) braid(g, r, side ? -18 : 22, -66, side ? -1 : 1);
+  if (!female && style === 13) braid(g, r, side ? -25 : 27, -70, side ? -1 : 1);
+  if (female && style === 14) for (const d of side ? [-1] : [-1, 1]) {                       // đuôi hai bên
+    lock(g, r, [d * 22, -94], [d * 30, -76], [d * 54, -40], -d * 14);
+    lock(g, r, [d * 24, -86], [d * 30, -72], [d * 40, -28], -d * 8);
+    nib(g, r, [[d * 22, -92], [d * 30, -78]], 4, RIBBON);
+  }
+  if (female && style === 19) for (const d of side ? [-1] : [-1, 1]) {                       // rắn cuộn
+    for (const [x, y, len] of [[24, -88, 50], [29, -70, 34]]) {
+      nib(g, r, [[d * x, y], [d * (x + 16), y + 6], [d * (x + 8), y + len * 0.5], [d * (x + 20), y + len * 0.7], [d * (x + 14), y + len]], 9, HAIR);
+      g.fillStyle = '#e8b23c'; g.beginPath(); g.arc(d * (x + 14), y + len - 3, 1.6, 0, 7); g.fill();
+    }
+  }
+}
+
+
 /** Mảng tóc rủ che một bên mặt. */
 function curtain(g, r, side) {
   if (side) { lock(g, r, [2, -100], [24, -90], [26, -52], -9); lock(g, r, [-4, -98], [14, -97], [15, -46], -6); }
@@ -284,6 +349,7 @@ function features(g, r, face, side, blink, glance) {
     nib(g, r, [[x + 5, -84], [x + 1, -76]], 1.8); nib(g, r, [[x - 2, -61], [x - 4, -55]], 1.6);
     return;
   }
+  if (face >= 10) { weird(g, r, face, side, blink, glance, eyes, mouth); return; }
   if (face >= 4) { horror(g, r, face, side, blink, glance, eyes, mouth); return; }
   const size = face === 3 ? 0.72 : 1;
   for (const [x, y, rx, ry, look] of eyes) {
@@ -349,6 +415,51 @@ function horror(g, r, face, side, blink, glance, eyes, mouth) {
   }
 }
 
+/** Mười khuôn mặt quái (10–19). */
+function weird(g, r, face, side, blink, glance, eyes, mouth) {
+  const mid = side ? 17 : 0, frown = () => mouth([[-5, -51], [0, -53], [5, -51]], [[19, -52], [26, -54]], 2);
+  if (face === 10) {                                      // độc nhãn
+    eye(g, r, mid, -68, side ? 8 : 13, 11, glance, blink); frown(); return;
+  }
+  if (face === 16) {                                      // mặt sọ
+    for (const [x, y] of eyes) fill(g, [[x - 9, y - 3], [x, y - 9], [x + 8, y - 3], [x + 5, y + 8], [x - 6, y + 7]], INK);
+    fill(g, side ? [[27, -62], [31, -57], [25, -57]] : [[0, -62], [3, -56], [-3, -56]], INK, false);
+    mouth([[-11, -51], [0, -50], [11, -51]], [[14, -50], [27, -52]], 1.6);
+    for (const x of side ? [17, 21, 25] : [-8, -4, 0, 4, 8]) nib(g, r, [[x, -55], [x, -46]], 1.4);
+    return;
+  }
+  eyes.forEach(([x, y, rx, ry, look], i) => {
+    if (face === 19) nib(g, r, [[x - rx, y - 1], [x, y + 4], [x + rx, y - 1]], 3.4);          // nhắm nghiền
+    else if (face === 14) {                               // mắt xoáy
+      fill(g, [[x - rx, y], [x, y - ry], [x + rx, y], [x, y + ry]], '#fbf8ec');
+      const s = Array.from({ length: 22 }, (_, n) => [x + Math.cos(n * 0.7) * (n * rx) / 22, y + Math.sin(n * 0.7) * (n * ry) / 22]);
+      nib(g, r, s, 2.2, INK, 0.1);
+    } else if (!(face === 13 && i === 0)) eye(g, r, x, y, rx, ry, look + glance, blink);
+  });
+  if (face === 11) { eye(g, r, side ? 14 : 0, -83, 6, 5.5, glance, blink); frown(); }
+  else if (face === 12) {                                 // máu mũi
+    nib(g, r, [[mid, -60], [mid - 1, -52], [mid + 1, -46]], 3.4, '#9c1c14');
+    mouth([[-6, -50], [-2, -51], [4, -50]], [[20, -50], [26, -51]], 2);
+  } else if (face === 13) {                               // băng bịt một mắt
+    const [x, y] = eyes[0];
+    fill(g, [[x - 10, y - 9], [x + 10, y - 7], [x + 9, y + 9], [x - 11, y + 8]], '#8f8366', false);
+    nib(g, r, [[x - 16, y - 14], [x, y], [x + 16, y + 9]], 3.4, '#2d2418');
+    nib(g, r, [[x - 4, y - 2], [x + 3, y + 5]], 4, '#8c1d12');
+    frown();
+  } else if (face === 15) {                               // mất miệng: chỉ còn da khâu mờ
+    mouth([[-7, -51], [0, -52], [7, -51]], [[18, -52], [27, -53]], 0.8);
+  } else if (face === 17) {                               // lè lưỡi
+    mouth([[-9, -55], [0, -51], [9, -55]], [[15, -53], [27, -56]], 2.6);
+    const x = side ? 22 : 2;
+    fill(g, [[x - 4, -52], [x + 4, -52], [x + 5, -42], [x, -37], [x - 4, -43]], '#8c2a2a');
+    nib(g, r, [[x, -51], [x + 0.5, -42]], 1.2);
+  } else if (face === 18) {                               // ba vết cào
+    for (const d of [0, 6, 12]) nib(g, r, [[mid - 14 + d, -86], [mid - 8 + d, -68], [mid + d, -50]], 2.4, '#8c1d12');
+    frown();
+  } else if (face === 19) mouth([[-9, -54], [0, -49], [9, -54]], [[17, -51], [27, -55]], 2.4);
+  else frown();
+}
+
 // Nhân vật nữ: chung mặt và khung người với nam, khác tóc dài, váy vải thô, lông mi, dây buộc tóc.
 const DRESS = '#7a5560', DRESS_SH = '#573a47', RIBBON = '#8e3a2f';
 let cloth = [CLOTH, CLOTH_SH];
@@ -367,7 +478,8 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   const { hair: style, face: mood, color } = normalizeLook(look);
   [, HAIR, HAIR_SH, HAIR_HI] = HAIR_COLORS[color];
   const long = female && [0, 4, 9].includes(style) || !female && style === 7;
-  const bob = female && style === 3, bald = !female && style === 8, shorn = !female && [1, 2, 5, 8].includes(style);
+  const bowl = !female && style === 17;
+  const bob = female && (style === 3 || style === 13), bald = !female && style === 8, shorn = !female && [1, 2, 5, 8, 11, 13, 15].includes(style);
   const hand = (...a) => { if (!noArms) arm(...a); };
   const r = rng(11), moving = run !== null;
   const t = moving ? Math.sin(run) : 0;
@@ -433,6 +545,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   CROWN[female ? 'nu' : 'nam'][style].forEach(([a, c, tip, bend], i) => lock(g, r, a, c, tip, bend, !(style === 0 && i === 2)));
   if (female && style === 6) bun(g, r, side ? -9 : 0, -104, 1.05);
   if (female && style === 7) twigs(g, r);
+  extras(g, r, female, style, side, false);
   if (!female && style === 2) bun(g, r, side ? -7 : 0, -102, 1.15);
 
   if (back && bald) {
@@ -450,6 +563,9 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
       nib(g, r, [[x, y], [x * 1.25, y + 14], [x * 1.05 + 2, y + 27]], 1.2, HAIR_HI);
     if (female && style === 1) for (const d of [-1, 1]) braid(g, r, d * 17, -57, d);
     if (female && style === 2) ponytail(g, r, false, true);
+    if (bowl) shape(g, r, BOB.back, HAIR, HAIR_SH, { w: 3 });
+    extras(g, r, female, style, side, true);
+    tails(g, r, female, style === 11 ? -1 : style, side);
   } else {
     const face = side
       ? [[-8, -88], [9, -93], [24, -85], [29, -73], [30, -66], [34, -62.5], [29, -60], [25, -52], [14, -46], [0, -48], [-9, -64]]
@@ -488,6 +604,8 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (!back && (female && style === 4 || !female && style === 6)) curtain(g, r, side);
   if (!back && !female && style === 7) wet(g, r, side);
   if (female && style === 9) trailing(g, r, side);
+  if (!back) tails(g, r, female, style, side);
+  if (bowl && !back) shape(g, r, side ? [[-28, -66], [-26, -92], [0, -106], [24, -96], [31, -78], [10, -80], [-8, -74]] : [[-30, -70], [-24, -96], [0, -107], [24, -96], [30, -70], [22, -78], [0, -82], [-22, -78]], HAIR, HAIR_SH, { w: 2.8 });
   if (female && style === 0) {                           // dây buộc tóc
     const x = side ? -14 : 17;
     for (const d of [-1, 1]) shape(g, r, [[x, -98], [x + d * 10, -105], [x + d * 9, -93]], RIBBON, '#5e251e', { w: 1.8, smooth: false });

@@ -44,11 +44,12 @@
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
 
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
-- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc (mỗi loại 10, chọn theo thẻ, lưới 5×2) → tên. Kiểu giấy giữ, phải rùng rợn đúng chất game: trăng bệnh, cây chết, mắt rình, sương, đèn chực tắt, giấy ố vết máu. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
+- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc (20 kiểu tóc mỗi giới, 20 mặt, 10 màu; lưới cuộn dọc, chọn theo thẻ, lưới 5×2) → tên. Kiểu giấy giữ, phải rùng rợn đúng chất game: trăng bệnh, cây chết, mắt rình, sương, đèn chực tắt, giấy ố vết máu. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
 - Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): joystick, nút hành động, thanh HP/Đói/Oxy, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên
+- Đang test nên **không nhớ nhân vật** (`REMEMBER = false` trong `ui/creator.js`). Bật lại trước khi phát hành (hỏi chủ dự án).
 - Diện mạo là 3 số `look {hair, face, color}` (`entities/look.js`). Kiểu vẽ mới phải đủ ba hướng `down`, `up`, `side`, và nhớ đưa vào khóa đệm trong `sprites.js`.
 - Luật tên ở `entities/name.js` (có test). Căn cứ Luật An ninh mạng 2025 (116/2025/QH15, Điều 7) và làm thận trọng theo Nghị định 147/2024/NĐ-CP. Thêm từ cấm thì thêm test tên Việt dễ bị chặn nhầm (Đăng, Đặng, Lon, Các…).
 - Khi có server: kiểm tra tên lại ở server, chống trùng, có báo cáo tên xấu. Phát hành chính thức còn cần giấy phép game và xác thực tài khoản người chơi theo Nghị định 147 (hỏi người làm pháp lý).

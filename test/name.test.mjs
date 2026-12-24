@@ -30,9 +30,10 @@ test('mọi tên gợi ý đều đúng luật', () => {
   }
 });
 
-test('diện mạo: đủ 10 lựa chọn mỗi loại, số vượt quá thì về 0', async () => {
+test('diện mạo: đủ số lựa chọn, số vượt quá thì về 0', async () => {
   const { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } = await import('../src/entities/look.js');
-  for (const list of [HAIR_STYLES.nam, HAIR_STYLES.nu, FACES, HAIR_COLORS]) assert.equal(list.length, 10);
+  for (const list of [HAIR_STYLES.nam, HAIR_STYLES.nu, FACES]) assert.equal(list.length, 20);
+  assert.equal(HAIR_COLORS.length, 10);
   assert.deepEqual(normalizeLook({ hair: 9, face: 9, color: 9 }), { hair: 9, face: 9, color: 9 });
-  assert.deepEqual(normalizeLook({ hair: 10, face: -1, color: 1.5 }), { hair: 0, face: 0, color: 0 });
+  assert.deepEqual(normalizeLook({ hair: 20, face: -1, color: 1.5 }), { hair: 0, face: 0, color: 0 });
 });
