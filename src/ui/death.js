@@ -16,7 +16,7 @@ export function createDeathScreen(input) {
       root.hidden = !me.dead;
       if (!me.dead) return;
       const left = Math.max(0, Math.ceil(CONFIG.respawnSeconds - me.deadTime));
-      const label = left ? `Hồi sinh sau ${left}` : 'Trở về dương gian';
+      const label = left ? `Hồi sinh sau ${left}` : 'Hồi sinh';
       button.disabled = left > 0;
       if (button.textContent !== label) button.textContent = label;
       const words = me.drowned ? 'Biển đã nuốt chửng ngươi…' : 'Bóng tối đã đến đón ngươi…';
