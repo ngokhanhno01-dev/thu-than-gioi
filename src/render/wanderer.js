@@ -349,6 +349,7 @@ function features(g, r, face, side, blink, glance) {
     nib(g, r, [[x + 5, -84], [x + 1, -76]], 1.8); nib(g, r, [[x - 2, -61], [x - 4, -55]], 1.6);
     return;
   }
+  if (face >= 20) { funny(g, r, face, side, blink, glance, eyes, mouth); return; }
   if (face >= 10) { weird(g, r, face, side, blink, glance, eyes, mouth); return; }
   if (face >= 4) { horror(g, r, face, side, blink, glance, eyes, mouth); return; }
   const size = face === 3 ? 0.72 : 1;
@@ -458,6 +459,57 @@ function weird(g, r, face, side, blink, glance, eyes, mouth) {
     frown();
   } else if (face === 19) mouth([[-9, -54], [0, -49], [9, -54]], [[17, -51], [27, -55]], 2.4);
   else frown();
+}
+
+/** Mười khuôn mặt dễ thương, khờ, troll (20–29). */
+function funny(g, r, face, side, blink, glance, eyes, mouth) {
+  const dot = (x, y, rad, color = INK) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); };
+  const happy = (x, y, rx) => nib(g, r, [[x - rx, y + 3], [x, y - 4], [x + rx, y + 3]], 3.6);   // mắt cong ^
+  const tongue = (x, y) => { fill(g, [[x - 4, y], [x + 4, y], [x + 5, y + 8], [x, y + 12], [x - 5, y + 8]], '#d9747a'); nib(g, r, [[x, y + 1], [x, y + 8]], 1.1); };
+  if (face === 22 || face === 20) for (const x of side ? [12] : [-16, 16]) {                  // má hồng
+    g.fillStyle = 'rgba(214,96,100,.55)'; g.beginPath(); g.ellipse(x, -57, 6, 3.5, 0, 0, 7); g.fill();
+  }
+  eyes.forEach(([x, y, rx, ry, look], i) => {
+    const first = i === 0;
+    if (face === 21 || face === 22) happy(x, y, rx);
+    else if ((face === 23 || face === 28) && !first) happy(x, y, rx);                         // nháy một mắt
+    else if (blink) nib(g, r, [[x - rx, y], [x, y + 3], [x + rx, y]], 3);
+    else if (face === 25) dot(x + glance, y, 3.4);                                            // mắt hạt đậu
+    else if (face === 27) {                                                                   // liếc đểu
+      fill(g, [[x - rx, y - 1], [x + rx, y - 2], [x + rx * 0.5, y + 5], [x - rx * 0.5, y + 5]], '#fbf8ec');
+      dot(x + rx * 0.45, y + 1.5, 2.8);
+      nib(g, r, [[x - rx - 2, y - 1], [x, y - 2], [x + rx + 2, y - 3]], 3.6);
+      nib(g, r, [[x - rx, y], [x, y + 6], [x + rx, y - 1]], 1.4);
+    } else {
+      const big = face === 20 || face === 29 ? 1.15 : 1;
+      fill(g, [[x - rx * big, y], [x, y - ry * big], [x + rx * big, y], [x, y + ry * big]], '#fbf8ec');
+      const cross = face === 24 && !side ? (first ? 3.6 : -3.6) : look * 0.5 + glance;        // lác trong
+      dot(x + cross, y + 1, face === 24 ? 3 : rx * 0.68 * big);
+      dot(x + cross - 2, y - 1.8, face === 24 ? 1 : 2.4, '#fbf8ec');
+      if (face === 20 || face === 29) dot(x + cross + 2, y + 3, 1.3, '#fbf8ec');
+      nib(g, r, [[x - rx * big, y], [x, y - ry * big], [x + rx * big, y]], 2);
+      nib(g, r, [[x - rx * big, y], [x, y + ry * big], [x + rx * big, y]], 1.6);
+      if (face === 29) { nib(g, r, [[x - rx, y - 11 + (first ? 3 : -3)], [x + rx, y - 11 + (first ? -3 : 3)]], 2.2); dot(x - (first ? 7 : -7), y + 12, 3, '#8fc3d6'); }
+    }
+  });
+  const smile = () => mouth([[-6, -54], [0, -50], [6, -54]], [[18, -53], [23, -51], [27, -55]], 2.2);
+  if (face === 21) {                                                                          // cười há miệng
+    fill(g, side ? [[16, -55], [28, -57], [21, -47]] : [[-9, -55], [9, -55], [0, -45]], '#5a1a1a'); 
+  } else if (face === 24) {                                                                   // chảy dãi
+    mouth([[-8, -53], [-2, -50], [3, -53], [8, -51]], [[16, -52], [22, -50], [27, -53]], 2);
+    fill(g, side ? [[23, -50], [26, -42], [23, -39], [21, -43]] : [[4, -51], [7, -43], [4, -40], [2, -44]], '#9fd0e0');
+  } else if (face === 25) {
+    g.fillStyle = INK; g.beginPath(); g.ellipse(side ? 23 : 0, -51, 3.4, 4.2, 0, 0, 7); g.fill();
+  } else if (face === 26) {                                                                   // răng thỏ
+    smile();
+    for (const x of side ? [22] : [-2.6, 2.6]) { fill(g, [[x - 2.4, -51.5], [x + 2.4, -51.5], [x + 2.4, -45], [x - 2.4, -45]], '#fbf8ec', false); nib(g, r, [[x - 2.6, -51], [x - 2.4, -45], [x + 2.4, -45], [x + 2.6, -51]], 1.1); }
+  } else if (face === 27) {                                                                   // cười nhếch đến tận má
+    const lips = side ? [[13, -55], [21, -50], [29, -60]] : [[-15, -57], [-6, -50], [7, -49], [19, -63]];
+    nib(g, r, lips, 3);
+    nib(g, r, side ? [[14, -55], [29, -60]] : [[-13, -56], [3, -54], [18, -62]], 1.4);
+  } else if (face === 28) { smile(); tongue(side ? 23 : 2, -51); }
+  else if (face === 29) mouth([[-7, -48], [-3, -52], [0, -49], [3, -52], [7, -48]], [[17, -49], [21, -52], [27, -49]], 2.2);
+  else smile();
 }
 
 // Nhân vật nữ: chung mặt và khung người với nam, khác tóc dài, váy vải thô, lông mi, dây buộc tóc.

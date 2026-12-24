@@ -3,7 +3,7 @@ export const HAIR_STYLES = {
   nam: ['Bù xù', 'Cắt ngắn', 'Búi tó', 'Dựng đứng', 'Rễ tre', 'Mào quạ', 'Che một mắt', 'Rũ rượi', 'Trọc vá', 'Sừng quỷ', 'Chôm chôm', 'Mái ngố', 'Chẻ ngôi', 'Đuôi sam', 'Lưỡi liềm', 'Nửa trọc', 'Khói đen', 'Úp tô', 'Cắm dao', 'Râu quỷ'],
   nu: ['Xoã dài', 'Hai bím', 'Đuôi ngựa', 'Ngang vai', 'Che mặt', 'Hai búi', 'Búi trâm', 'Tổ quạ', 'Cắt lởm', 'Lê đất', 'Búi cao', 'Bím đơn', 'Ba chỏm', 'Mái ngố', 'Đuôi hai bên', 'Búi sừng', 'Rễ tre', 'Cắm trâm', 'Nửa trọc', 'Rắn cuộn'],
 };
-export const FACES = ['Trợn tròn', 'Lờ đờ', 'Sắc lạnh', 'Tàn nhang', 'Mắt khâu', 'Hốc rỗng', 'Miệng khâu', 'Cười toác', 'Lệ mực', 'Mặt sứ nứt', 'Độc nhãn', 'Ba mắt', 'Máu mũi', 'Bịt mắt', 'Mắt xoáy', 'Mất miệng', 'Mặt sọ', 'Lè lưỡi', 'Vết cào', 'Cười ngủ'];
+export const FACES = ['Trợn tròn', 'Lờ đờ', 'Sắc lạnh', 'Tàn nhang', 'Mắt khâu', 'Hốc rỗng', 'Miệng khâu', 'Cười toác', 'Lệ mực', 'Mặt sứ nứt', 'Độc nhãn', 'Ba mắt', 'Máu mũi', 'Bịt mắt', 'Mắt xoáy', 'Mất miệng', 'Mặt sọ', 'Lè lưỡi', 'Vết cào', 'Cười ngủ', 'Ngây thơ', 'Cười tít', 'Má hồng', 'Nháy mắt', 'Khờ khạo', 'Ngơ ngác', 'Răng thỏ', 'Cười đểu', 'Lêu lêu', 'Mếu máo'];
 export const HAIR_COLORS = [                      // tên, màu chính, màu bóng, màu sợi sáng
   ['Đen mực', '#17110f', '#3a2d27', '#7a675a'],
   ['Nâu đất', '#4c2f1c', '#2c1a0f', '#a07a52'],

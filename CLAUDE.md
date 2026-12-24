@@ -44,7 +44,7 @@
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
 
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
-- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc (20 kiểu tóc mỗi giới, 20 mặt, 10 màu; lưới cuộn dọc, chọn theo thẻ, lưới 5×2) → tên. Kiểu giấy giữ, phải rùng rợn đúng chất game: trăng bệnh, cây chết, mắt rình, sương, đèn chực tắt, giấy ố vết máu. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
+- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc (20 kiểu tóc mỗi giới, 30 mặt (20–29 là dễ thương, khờ, troll), 10 màu; lưới cuộn dọc, chọn theo thẻ, lưới 5×2) → tên. Kiểu giấy giữ, phải rùng rợn đúng chất game: trăng bệnh, cây chết, mắt rình, sương, đèn chực tắt, giấy ố vết máu. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
 - Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): joystick, nút hành động, thanh HP/Đói/Oxy, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
