@@ -47,3 +47,21 @@ export function drawFog(g, w, foot, t) {
     g.beginPath(); g.ellipse(x, foot + 8 + (i % 3) * 9, w * 0.24, 11 + (i % 2) * 6, 0, 0, 7); g.fill();
   }
 }
+
+/** Khung chân dung bằng cành gỗ đen cong queo, buộc dây ở góc. */
+export function drawFrame(g, w, h) {
+  const r = rng(77), m = 12;
+  const corners = [[m, m + 4], [w - m - 3, m], [w - m, h - m - 5], [m + 4, h - m]];
+  corners.forEach(([ax, ay], i) => {
+    const [bx, by] = corners[(i + 1) % 4];
+    const dx = (bx - ax) * 0.07, dy = (by - ay) * 0.07;                 // đầu cành thò quá góc
+    const bend = (k) => [ax + (bx - ax) * k + (r() - 0.5) * 7, ay + (by - ay) * k + (r() - 0.5) * 7];
+    const pts = [[ax - dx, ay - dy], bend(0.3), bend(0.62), [bx + dx, by + dy]];
+    line(g, pts, r, 13, INK, 2);
+    line(g, pts, r, 6, '#3d2a1b', 1.6);
+    for (let j = 0; j < 3; j++) line(g, pts, r, 1.2, j ? INK : '#7a5a38', 3);   // thớ gỗ
+  });
+  corners.forEach(([x, y]) => {
+    for (let i = -2; i <= 2; i++) line(g, [[x - 10 + i * 2.5, y - 8], [x + 10 + i * 2.5, y + 8]], r, 2, '#a08a5c', 1.5);
+  });
+}

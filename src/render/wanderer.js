@@ -3,9 +3,9 @@ import { INK, rng } from './ink.js';
 
 import { HAIR_COLORS, normalizeLook } from '../entities/look.js';
 
-const SKIN = '#e6e0cf', SKIN_SH = '#b9ae9d';
+const SKIN = '#d6cbaa', SKIN_SH = '#8f8066';
 let HAIR = '#17110f', HAIR_SH = '#3a2d27', HAIR_HI = '#7a675a';   // đổi theo màu tóc đang vẽ
-const CLOTH = '#8b7a5b', CLOTH_SH = '#64553f', SHORTS = '#4a3b30';
+const CLOTH = '#75633f', CLOTH_SH = '#443620', SHORTS = '#372a1f';
 
 /** Đường cong mượt đi qua các điểm (Catmull-Rom). */
 function curve(p, closed = false, n = 8) {
@@ -24,7 +24,7 @@ function curve(p, closed = false, n = 8) {
 }
 
 /** Một nét bút: phình giữa, nhọn hai đầu, dày mỏng không đều. */
-function nib(g, r, pts, w, color = INK, jit = 0.35) {
+function nib(g, r, pts, w, color = INK, jit = 0.85) {
   const s = curve(pts), L = [], R = [], ph = r() * 6, bias = 0.35 + r() * 0.3;
   s.forEach(([x, y], i) => {
     const u = i / (s.length - 1);
@@ -47,6 +47,7 @@ function sketch(g, r, pts, w) {
   nib(g, r, pts, w);
   const dx = (r() - 0.5) * 2.4, dy = (r() - 0.5) * 2.4;
   nib(g, r, pts.map(([x, y]) => [x + dx, y + dy]), w * 0.32);
+  nib(g, r, pts.map(([x, y]) => [x - dy * 1.4, y + dx * 1.4]), w * 0.22);              // nét cào thứ ba
 }
 
 function fill(g, pts, color, smooth = true) {
@@ -57,15 +58,20 @@ function fill(g, pts, color, smooth = true) {
 }
 
 /** Tô hình + bóng gạch mảnh bên phải + viền nhiều nét rời. */
-function shape(g, r, pts, color, shade, { w = 2.6, smooth = true, hatchFrom = 0.64 } = {}) {
+function shape(g, r, pts, color, shade, { w = 2.6, smooth = true, hatchFrom = 0.46 } = {}) {
   fill(g, pts, color, smooth);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const sx = x0 + (x1 - x0) * hatchFrom;
   g.save(); g.clip();
-  for (let y = y0; y < y1 + 8; y += 3.6) {
+  for (let y = y0; y < y1 + 8; y += 2.9) {
     const x = sx + (r() - 0.3) * 6;
-    nib(g, r, [[x, y], [x1 + 3, y - 6 - r() * 3]], 1.3, shade);
+    nib(g, r, [[x, y], [x1 + 3, y - 6 - r() * 3]], 1.7, shade);
+    if (r() < 0.45) nib(g, r, [[x1 - (x1 - x) * 0.6, y - 6], [x1 + 2, y + 2]], 1, shade);   // gạch đan chéo
+  }
+  for (let i = 0; i < 14; i++) {                                                             // vết bẩn li ti
+    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0);
+    nib(g, r, [[x, y], [x + 1 + r() * 2, y - 1 - r() * 2]], 0.9, 'rgba(45,30,15,.4)');
   }
   g.restore();
   pts.forEach((p, i) => {
@@ -98,7 +104,8 @@ function lock(g, r, a, b, tip, bend, stray = true) {
   // nét xước tràn quá ngọn
   const over = [tx + (tx - mx) * 0.1 + nx * bend * -0.12, ty + (ty - my) * 0.1 + ny * bend * -0.12];
   if (stray) nib(g, r, [[mx + (ax - mx) * 1.2, my + (ay - my) * 1.2], side(ax, ay, 1.3), over], 1);
-  nib(g, r, [[mx, my], side(mx, my, 0.85), [tx - (tx - mx) * 0.2, ty - (ty - my) * 0.2]], 0.9, HAIR_HI);
+  nib(g, r, [[mx, my], side(mx, my, 0.85), [tx - (tx - mx) * 0.2, ty - (ty - my) * 0.2]], 0.6, HAIR_HI);
+  if (stray) nib(g, r, [[tx - (tx - mx) * 0.3, ty - (ty - my) * 0.3], [tx + nx * 4, ty + ny * 4], [tx + (tx - mx) * 0.22 + nx * 6, ty + (ty - my) * 0.22 + ny * 6]], 0.9);   // sợi xổ
 }
 
 /** Que mực thon dần từ w0 đến w1, thêm một nét phác lệch. */
@@ -118,7 +125,7 @@ function stick(g, r, pts, w0, w1) {
 /** Chân que, bàn chân đất nhỏ và nhọn. */
 function leg(g, r, hip, foot, toe, bend = 1.6) {
   const [x, y] = foot, d = toe || 1;
-  stick(g, r, [hip, [(hip[0] + x) / 2 + d * bend, (hip[1] + y) / 2], [x, y]], 5.2, 3);
+  stick(g, r, [hip, [(hip[0] + x) / 2 + d * bend, (hip[1] + y) / 2], [x, y]], 4.3, 2.2);
   fill(g, [[x - 2.5 * d, y - 2], [x + 2 * d, y - 2], [x + 10 * d, y + 2.5], [x + 1 * d, y + 3.2], [x - 3 * d, y + 2]], INK, false);
   nib(g, r, [[x, y + 1], [x + 5 * d, y + 3], [x + 8 * d, y + 4.5]], 1.6);                  // ngón chân
 }
@@ -127,7 +134,7 @@ function leg(g, r, hip, foot, toe, bend = 1.6) {
 function arm(g, r, sh, hand, out, bent) {
   const [x, y] = hand;
   const elbow = bent || [(sh[0] + x) / 2 + out * 2.2, (sh[1] + y) / 2];
-  stick(g, r, [sh, elbow, hand], 4.2, 2.4);
+  stick(g, r, [sh, elbow, hand], 3.5, 1.8);
   for (const [dx, dy] of [[-4.5, 6], [-0.5, 9], [4, 6.5]]) nib(g, r, [[x, y - 1.5], [x + dx * 0.6, y + dy * 0.4], [x + dx, y + dy]], 2.2);
   const k = 0.42;                                                                          // ống tay áo
   const ex = sh[0] + (elbow[0] - sh[0]) * k * 1.6, ey = sh[1] + (elbow[1] - sh[1]) * k * 1.6;
@@ -143,7 +150,8 @@ export function paintReachingArm(g, r, sh, hand, out, female) {
 
 function eye(g, r, x, y, rx, ry, look, shut) {
   if (shut) { nib(g, r, [[x - rx - 1, y], [x, y + 4], [x + rx + 1, y - 0.5]], 3.6); return; }   // chớp mắt
-  fill(g, [[x - rx - 2, y], [x, y - ry - 2], [x + rx + 2, y - 0.5], [x + 1, y + ry + 3]], 'rgba(80,52,70,.28)');
+  fill(g, [[x - rx - 4, y - 1], [x - 1, y - ry - 5], [x + rx + 3, y - 2], [x + rx, y + ry + 3], [x, y + ry + 6], [x - rx - 1, y + ry + 2]], 'rgba(58,38,34,.45)');
+  for (let i = 0; i < 4; i++) nib(g, r, [[x - rx + i * 3.6, y + ry + 7], [x - rx + i * 3.6 + 3, y + ry + 2]], 0.8);
   fill(g, [[x - rx, y], [x, y - ry], [x + rx, y], [x, y + ry]], '#fbf8ec');
   g.fillStyle = INK; g.beginPath(); g.ellipse(x + look, y + 1.2, rx * 0.5, ry * 0.58, 0, 0, 7); g.fill();
   g.fillStyle = '#fbf8ec'; g.beginPath(); g.arc(x + look - 1.3, y - 0.6, 1.2, 0, 7); g.fill();
@@ -467,7 +475,7 @@ function funny(g, r, face, side, blink, glance, eyes, mouth) {
   const happy = (x, y, rx) => nib(g, r, [[x - rx, y + 3], [x, y - 4], [x + rx, y + 3]], 3.6);   // mắt cong ^
   const tongue = (x, y) => { fill(g, [[x - 4, y], [x + 4, y], [x + 5, y + 8], [x, y + 12], [x - 5, y + 8]], '#d9747a'); nib(g, r, [[x, y + 1], [x, y + 8]], 1.1); };
   if (face === 22 || face === 20) for (const x of side ? [12] : [-16, 16]) {                  // má hồng
-    g.fillStyle = 'rgba(214,96,100,.55)'; g.beginPath(); g.ellipse(x, -57, 6, 3.5, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(150,66,54,.45)'; g.beginPath(); g.ellipse(x, -57, 6, 3.5, 0, 0, 7); g.fill();
   }
   eyes.forEach(([x, y, rx, ry, look], i) => {
     const first = i === 0;
@@ -513,7 +521,7 @@ function funny(g, r, face, side, blink, glance, eyes, mouth) {
 }
 
 // Nhân vật nữ: chung mặt và khung người với nam, khác tóc dài, váy vải thô, lông mi, dây buộc tóc.
-const DRESS = '#7a5560', DRESS_SH = '#573a47', RIBBON = '#8e3a2f';
+const DRESS = '#62404a', DRESS_SH = '#3c252d', RIBBON = '#8e3a2f';
 let cloth = [CLOTH, CLOTH_SH];
 
 function longHair(g, r, side) {
@@ -621,10 +629,12 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   } else {
     const face = side
       ? [[-8, -88], [9, -93], [24, -85], [29, -73], [30, -66], [34, -62.5], [29, -60], [25, -52], [14, -46], [0, -48], [-9, -64]]
-      : [[-23, -82], [-8, -93], [11, -92], [23, -81], [24, -67], [17, -55], [5, -46], [-3, -46], [-17, -55], [-25, -68]];
+      : [[-24, -83], [-9, -95], [12, -92], [24, -79], [23, -66], [15, -56], [4, -42], [-3, -45], [-16, -54], [-27, -69]];
     shape(g, r, face, SKIN, SKIN_SH, { w: 2.8, hatchFrom: 0.78 });
 
     features(g, r, mood, side, blink, glance);
+    for (const x of side ? [8] : [-19, 17]) for (let i = 0; i < 3; i++)                    // má hóp
+      nib(g, r, [[x + i * 2.6 - 2, -54 - i], [x + i * 2.6 + 2, -60 - i]], 0.9, 'rgba(40,24,14,.6)');
 
     if (female) {                                        // lông mi
       for (const [x, d] of side ? [[25, 1]] : [[-18, -1], [18, 1]]) {

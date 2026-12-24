@@ -2,7 +2,7 @@
 import { paintWanderer } from '../render/wanderer.js';
 import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look.js';
 import { checkName, suggestName } from '../entities/name.js';
-import { drawNight, drawFog } from './creatorScene.js';
+import { drawNight, drawFog, drawFrame } from './creatorScene.js';
 
 const KEY = 'character';
 const REMEMBER = false;   // đang test: mỗi lần mở game tạo nhân vật lại. Bật true để nhớ nhân vật cũ.
@@ -16,61 +16,38 @@ function load() {
   } catch { return { hero: 'nam', look: normalizeLook(), name: '' }; }   // trình duyệt chặn lưu
 }
 
-/** Ô nhỏ chụp riêng cái đầu (vẫn vẽ cả người để tóc dài hiện đủ). */
-function paintHead(canvas, hero, look) {
-  const g = canvas.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, canvas.width, canvas.height);
-  g.setTransform(1.7, 0, 0, 1.7, 96, 254);          // khung rộng hơn để tóc cao không bị cắt
-  paintWanderer(g, 'down', { female: hero === 'nu', look, noArms: true });
-}
-
 export function showCreator(done) {
   const root = document.getElementById('creator');
   const $ = (id) => root.querySelector(`#${id}`);
   const stage = $('cr-stage'), input = $('cr-name'), error = $('cr-error'), next = $('cr-next'), back = $('cr-back');
-  const state = load();
-  let step = 0, open = true, tab = 'hair';
+  const state = load(), look = state.look;
+  let step = 0, open = true;
 
-  /** Một hàng lựa chọn; trả về hàm vẽ lại trạng thái. */
-  function row(id, labels, current, choose, paint) {
-    const buttons = labels.map((label, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cr-pick';
-      b.setAttribute('aria-label', label);
-      b.addEventListener('click', () => { choose(i); refresh(); });
-      if (paint) b.append(Object.assign(document.createElement('canvas'), { width: 192, height: 208 }));
-      $(id).append(b);
-      return b;
-    });
-    return () => buttons.forEach((b, i) => {
-      b.setAttribute('aria-pressed', String(i === current()));
-      if (paint && !$(id).hidden) paint(b, i);                 // thẻ đang ẩn thì khỏi vẽ
-    });
-  }
-
-  const look = state.look;
-  const rows = [
-    row('cr-hero', ['Nam', 'Nữ'], () => (state.hero === 'nu' ? 1 : 0), (i) => { state.hero = i ? 'nu' : 'nam'; },
-      (b, i) => { paintHead(b.firstElementChild, i ? 'nu' : 'nam', look); b.dataset.label = i ? 'Nữ' : 'Nam'; }),
-    row('cr-hair', HAIR_STYLES.nam, () => look.hair, (i) => { look.hair = i; },
-      (b, i) => { paintHead(b.firstElementChild, state.hero, { ...look, hair: i }); b.setAttribute('aria-label', HAIR_STYLES[state.hero][i]); }),
-    row('cr-face', FACES, () => look.face, (i) => { look.face = i; },
-      (b, i) => paintHead(b.firstElementChild, state.hero, { ...look, face: i })),
-    row('cr-color', HAIR_COLORS.map((c) => c[0]), () => look.color, (i) => { look.color = i; },
-      null),
-  ];
-  [...$('cr-color').children].forEach((b, i) => b.style.setProperty('--hair', HAIR_COLORS[i][1]));
+  const lists = {
+    hair: () => HAIR_STYLES[state.hero],
+    face: () => FACES,
+    color: () => HAIR_COLORS.map((c) => c[0]),
+  };
 
   function refresh() {
-    $('cr-choice').textContent = { hair: HAIR_STYLES[state.hero][look.hair], face: FACES[look.face], color: HAIR_COLORS[look.color][0] }[tab];
-    for (const b of root.querySelectorAll('[data-tab]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
-      $(`cr-${b.dataset.tab}`).hidden = b.dataset.tab !== tab;
+    for (const [key, list] of Object.entries(lists)) {
+      $(`cr-${key}-name`).textContent = list()[look[key]];
+      $(`cr-${key}-count`).textContent = `${look[key] + 1}/${list().length}`;
     }
-    rows.forEach((draw) => draw());
+    $('cr-color-name').style.setProperty('--hair', HAIR_COLORS[look.color][1]);
+    for (const b of root.querySelectorAll('[data-hero]')) b.setAttribute('aria-pressed', String(b.dataset.hero === state.hero));
   }
+
+  for (const b of root.querySelectorAll('[data-hero]')) b.addEventListener('click', () => { state.hero = b.dataset.hero; refresh(); });
+  for (const b of root.querySelectorAll('[data-pick]')) b.addEventListener('click', () => {
+    const key = b.dataset.pick, n = lists[key]().length;
+    look[key] = (look[key] + Number(b.dataset.dir) + n) % n;               // lật vòng tròn
+    refresh();
+  });
+  $('cr-random').addEventListener('click', () => {
+    for (const [key, list] of Object.entries(lists)) look[key] = Math.floor(Math.random() * list().length);
+    refresh();
+  });
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
   function validate(show) {
@@ -103,7 +80,6 @@ export function showCreator(done) {
     if (result.ok) finish({ hero: state.hero, look: { ...look }, name: result.name });
   }
 
-  for (const b of root.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { tab = b.dataset.tab; refresh(); });
   next.addEventListener('click', submit);
   back.addEventListener('click', () => go(step - 1));
   input.addEventListener('input', () => validate(false));
@@ -112,8 +88,9 @@ export function showCreator(done) {
   $('cr-suggest').addEventListener('click', () => { input.value = suggestName(state.hero); validate(false); });
 
   input.value = state.name;
-  const reuse = $('cr-reuse'), saved = checkName(state.name);
+  const saved = checkName(state.name);
   if (saved.ok) {                                            // đã có nhân vật: vào thẳng
+    const reuse = $('cr-reuse');
     reuse.hidden = false;
     reuse.textContent = `Vào đảo luôn với ${saved.name}`;
     reuse.addEventListener('click', () => finish({ hero: state.hero, look: { ...look }, name: saved.name }));
@@ -132,7 +109,7 @@ export function showCreator(done) {
       const g = stage.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      const k = Math.min(h / 165, w / 120), foot = h * 0.5 + 62 * k;
+      const k = Math.min(h / 195, w / 140), foot = h * 0.5 + 66 * k;
       const gasp = !calm && t % 6.3 > 6 ? 0.55 + Math.sin(t * 60) * 0.2 : 1;   // đèn thỉnh thoảng chực tắt
       drawNight(g, w, h, foot, calm ? 0 : t);
       const glow = g.createRadialGradient(w / 2, foot - 45 * k, 0, w / 2, foot - 45 * k, 90 * k);
@@ -148,6 +125,7 @@ export function showCreator(done) {
       paintWanderer(g, 'down', { female: state.hero === 'nu', look, blink: t % 3.1 < 0.14, glance: t % 7 > 5.6 ? 2.6 : 0 });
       g.restore();
       drawFog(g, w, foot, calm ? 0 : t);
+      drawFrame(g, w, h);
     }
     requestAnimationFrame(frame);
   }

@@ -10,6 +10,8 @@
 - Nhân vật khởi đầu: đầu trần, chân đất, áo vải thô rách, không trang bị.
 - Giao diện: font Patrick Hand, chữ tiếng Việt. Bộ bảng gỗ cũ đã bỏ; đang làm lại từng phần (xem mục Giao diện).
 
+- Chủ dự án muốn **đậm chất Don't Starve** hơn (nét cào chồng, gạch bóng đan chéo, màu xỉn giấy cũ, mặt méo má hóp, mắt trũng, khung gỗ đen). Vẽ nhân vật và hình của riêng mình, không chép của game khác.
+
 ## Cách làm
 - Không dùng file ảnh: mọi hình vẽ bằng canvas trong `src/render/`.
 - Nhân vật (`wanderer.js`): gốc (0,0) ở chân; hướng `down`, `up`, `side` (quay phải, trái thì lật). Dùng lại `nib`, `sketch`, `shape`, `lock`, `stick`, `leg`, `arm`, `eye`; `rng(seed)` cố định để hình không rung.
@@ -44,7 +46,7 @@
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
 
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
-- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → tóc, mặt, màu tóc (20 kiểu tóc mỗi giới, 30 mặt (20–29 là dễ thương, khờ, troll), 10 màu; lưới cuộn dọc, chọn theo thẻ, lưới 5×2) → tên. Kiểu giấy giữ, phải rùng rợn đúng chất game: trăng bệnh, cây chết, mắt rình, sương, đèn chực tắt, giấy ố vết máu. Nền đêm + quầng đèn bên trái, tờ giấy xé bên phải, nhấn màu dây đỏ `#8e3a2f`.
+- Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → lật tóc, mặt, màu tóc bằng mũi tên (20 tóc mỗi giới, 30 mặt, 10 màu; nút Bốc đại) → tên. Cảnh rừng đêm, khung cành gỗ đen, bảng gỗ nứt.
 - Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): joystick, nút hành động, thanh HP/Đói/Oxy, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 

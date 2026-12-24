@@ -48,35 +48,45 @@
       <ol class="cr-steps"><li>Dáng người</li><li>Diện mạo</li><li>Tên gọi</li></ol>
 
       <section data-step="0">
-        <div class="cr-row" id="cr-hero"></div>
-        <button type="button" class="cr-quiet" id="cr-reuse" hidden></button>
+        <div class="cr-row">
+          <button type="button" class="cr-wood cr-hero" data-hero="nam">Nam</button>
+          <button type="button" class="cr-wood cr-hero" data-hero="nu">Nữ</button>
+        </div>
+        <button type="button" class="cr-wood" id="cr-reuse" hidden></button>
       </section>
 
       <section data-step="1" hidden>
-        <div class="cr-tabs">
-          <button type="button" data-tab="hair">Tóc</button>
-          <button type="button" data-tab="face">Mặt</button>
-          <button type="button" data-tab="color">Màu tóc</button>
-          <em id="cr-choice"></em>
+        <div class="cr-picker">
+          <button type="button" class="cr-arrow left" data-pick="hair" data-dir="-1" aria-label="Kiểu tóc trước"></button>
+          <p><small>Kiểu tóc <span id="cr-hair-count"></span></small><b id="cr-hair-name"></b></p>
+          <button type="button" class="cr-arrow" data-pick="hair" data-dir="1" aria-label="Kiểu tóc sau"></button>
         </div>
-        <div class="cr-row cr-grid" id="cr-hair"></div>
-        <div class="cr-row cr-grid" id="cr-face" hidden></div>
-        <div class="cr-row cr-grid cr-colors" id="cr-color" hidden></div>
+        <div class="cr-picker">
+          <button type="button" class="cr-arrow left" data-pick="face" data-dir="-1" aria-label="Khuôn mặt trước"></button>
+          <p><small>Khuôn mặt <span id="cr-face-count"></span></small><b id="cr-face-name"></b></p>
+          <button type="button" class="cr-arrow" data-pick="face" data-dir="1" aria-label="Khuôn mặt sau"></button>
+        </div>
+        <div class="cr-picker">
+          <button type="button" class="cr-arrow left" data-pick="color" data-dir="-1" aria-label="Màu tóc trước"></button>
+          <p><small>Màu tóc <span id="cr-color-count"></span></small><b id="cr-color-name"></b></p>
+          <button type="button" class="cr-arrow" data-pick="color" data-dir="1" aria-label="Màu tóc sau"></button>
+        </div>
+        <button type="button" class="cr-wood" id="cr-random">Bốc đại</button>
       </section>
 
       <section data-step="2" hidden>
         <label class="cr-label" for="cr-name">Người trên đảo sẽ gọi ngươi là gì?</label>
         <div class="cr-namebar">
           <input id="cr-name" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Tên nhân vật">
-          <button type="button" class="cr-quiet" id="cr-suggest">Gợi ý tên</button>
+          <button type="button" class="cr-wood" id="cr-suggest">Gợi ý tên</button>
         </div>
         <p id="cr-error" role="status"></p>
         <p class="cr-rules">Tên dài 3–16 ký tự, gồm chữ, số, dấu cách. Không dùng tên lãnh tụ, danh nhân, tôn giáo; không tục tĩu, kỳ thị; không mạo danh quản trị, cơ quan, báo chí; không ghi số điện thoại hay trang web.</p>
       </section>
 
       <div class="cr-nav">
-        <button type="button" class="cr-quiet" id="cr-back">Quay lại</button>
-        <button type="button" class="cr-go" id="cr-next">Tiếp</button>
+        <button type="button" class="cr-wood" id="cr-back">Quay lại</button>
+        <button type="button" class="cr-wood cr-go" id="cr-next">Tiếp</button>
       </div>
     </div>
   </div>
