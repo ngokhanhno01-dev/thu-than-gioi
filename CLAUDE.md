@@ -48,7 +48,9 @@
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
 - Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → lật tóc, mặt, màu tóc bằng mũi tên (20 tóc mỗi giới, 30 mặt, 10 màu; nút Bốc đại) → tên. Cả màn là **một cảnh liền** (rừng đêm, đất, bảng ván treo dây); bảng và nút vẽ bằng `ink.js` cho cùng nét với nhân vật. Chủ dự án chê kiểu chia đôi hai mảng và ô phẳng.
 - Đã làm: **joystick** (`ui/joystick.js`, `ui/joystick.css`): vòng cành gỗ buộc dây, núm con mắt liếc theo hướng kéo; vẫn là joystick nổi.
-- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): nút hành động, thanh HP/Đói/Oxy, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
+- Đã làm: **máu / đói / oxy** (`ui/gauges.js`, `ui/gauges.css`): đồng hồ tròn gỗ, hình tim / dạ dày / phổi vơi dần; chạm để xem số, dưới 25% thì rung đỏ.
+- **Vị trí các phần đang đặt tạm**: chỉ sắp xếp lại khi chủ dự án bảo “sắp xếp”.
+- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): nút hành động, đồng hồ, bảng lái đò, màn chết, màn xoay ngang, nhãn trong game. Thứ tự do chủ dự án chọn từng lần.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên

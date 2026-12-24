@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="src/ui/creator.css">
   <link rel="stylesheet" href="src/ui/joystick.css">
+  <link rel="stylesheet" href="src/ui/gauges.css">
 </head>
 <body>
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
@@ -23,10 +24,12 @@
 
   <!-- TẠM: các phần dưới chờ làm lại giao diện từng phần một (xem CLAUDE.md). -->
   <div id="hud">
-    <div class="box stats">
-      <div class="stat"><span>HP</span><div class="bar"><i id="hp-fill" class="hp"></i></div><b id="hp-text"></b></div>
-      <div class="stat"><span>Đói</span><div class="bar"><i id="hunger-fill" class="hunger"></i></div><b id="hunger-text"></b></div>
-      <div class="stat" id="oxy" hidden><span>Oxy</span><div class="bar"><i id="oxy-fill" class="oxy"></i></div><b id="oxy-text"></b></div>
+    <div class="gauges">
+      <div class="gauge-row">
+        <button type="button" class="gauge" id="hp"><canvas></canvas><b></b></button>
+        <button type="button" class="gauge" id="hunger"><canvas></canvas><b></b></button>
+        <button type="button" class="gauge" id="oxy" hidden><canvas></canvas><b></b></button>
+      </div>
       <div id="light"></div>
     </div>
     <div class="box clock"><div id="dial" hidden></div><div id="phase"></div></div>

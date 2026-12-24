@@ -1,22 +1,19 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
 import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt } from '../world/daynight.js';
+import { createGauge } from './gauges.js';
 
 const LIGHT = { light: '☀ Ánh sáng', dim: '◐ Chạng vạng', dark: '● Bóng tối' };
 
 export function createHud(root, input) {
   const $ = (id) => root.querySelector(`#${id}`);
-  const els = {
-    hp: $('hp-fill'), hpText: $('hp-text'), hunger: $('hunger-fill'), hungerText: $('hunger-text'),
-    light: $('light'), phase: $('phase'), dial: $('dial'),
-  };
+  const els = { light: $('light'), phase: $('phase'), dial: $('dial'), oxy: $('oxy') };
+  const hpGauge = createGauge($('hp'), 'hp', 'Máu');
+  const hungerGauge = createGauge($('hunger'), 'hunger', 'Đói');
+  const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
-  const bar = (fill, text, value, max) => {
-    fill.style.width = `${(value / max) * 100}%`;
-    text.textContent = Math.ceil(value);
-  };
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
@@ -30,8 +27,8 @@ export function createHud(root, input) {
       }
       lastHp = me.hp;
       const sky = dayNightAt(world.time);
-      bar(els.hp, els.hpText, me.hp, me.maxHp);
-      bar(els.hunger, els.hungerText, me.hunger, me.maxHunger);
+      hpGauge(me.hp, me.maxHp);
+      hungerGauge(me.hunger, me.maxHunger);
       const shielded = me.light === 'dark' && world.map.rules.safeZone;
       els.light.textContent = LIGHT[me.light] + (shielded ? ' (được bảo hộ)' : '');
       els.light.dataset.state = me.light;
@@ -42,8 +39,8 @@ export function createHud(root, input) {
       $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard || !nearSea(world.map, me);
       $('btn-helm').hidden = !me.boat?.aboard;
       if (me.boat?.aboard) $('btn-helm').textContent = me.boat.helm ? 'Bỏ lái' : 'Lái';
-      $('oxy').hidden = me.oxygen >= 100;
-      bar($('oxy-fill'), $('oxy-text'), me.oxygen, 100);
+      els.oxy.hidden = me.oxygen >= 100;
+      oxyGauge(me.oxygen, 100);
       els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
     },
   };

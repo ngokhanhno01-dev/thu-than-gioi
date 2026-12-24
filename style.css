@@ -22,14 +22,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffd27a; outline-
 .box { background: #000a; border: 1px solid #fff4; border-radius: 6px; }
 #hud button, #shop button, #death button { pointer-events: auto; color: #fff; background: #000a; border: 1px solid #fff6; border-radius: 6px; padding: 12px 16px; }
 button:disabled { opacity: .5; cursor: default; }
-.stats { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); padding: 8px 10px; width: 200px; font-size: 14px; }
-.stat { display: grid; grid-template-columns: 30px 1fr 28px; gap: 6px; align-items: center; }
-.stat b { font-weight: 400; text-align: right; }
-.bar { height: 8px; background: #fff2; }
-.bar i { display: block; height: 100%; }
-.hp { background: #b83a30; }
-.hunger { background: #c0822c; }
-.oxy { background: #4d93a8; }
 .clock { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); padding: 8px 12px; font-size: 15px; }
 .appbar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; white-space: nowrap; }
 .actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
