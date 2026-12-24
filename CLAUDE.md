@@ -3,6 +3,8 @@
 Đọc file này trước khi thêm nhân vật, quái, đồ vật hay giao diện. Chủ dự án muốn mọi thứ **đồng bộ một kiểu**. Trả lời chủ dự án bằng tiếng Việt.
 
 ## Phong cách
+- **Tên gọi: vẽ tay nét mực phong cách gothic** (*hand-drawn gothic ink style*). Hình mới nào (nhân vật, quái, đồ vật, hiệu ứng, giao diện) cũng tự vẽ theo kiểu này, không đợi chủ dự án nhắc: nét mực run tay (`render/ink.js`), gạch bóng đan chéo, màu trầm xỉn như giấy cũ, hơi quái dị. Không dùng hình trơn hay gradient phát sáng mềm.
+- Chủ dự án không rành lập trình và nói “giống Don't Starve” chỉ để tả phong cách này, không có ý chép game đó.
 - Vẽ tay bút mực kiểu Don't Starve: u ám, mộc, hơi quái; chibi đầu to, mắt to có quầng, tay chân que khẳng khiu.
 - Viền mực `INK` dày mỏng không đều, nhọn hai đầu, có nét phác lệch chồng lên. Không dùng viền đều trơn, gradient bóng bẩy hay emoji làm hình.
 - Đổ bóng bằng gạch chéo mảnh ở bên phải.
