@@ -1,7 +1,8 @@
 // Người chơi: chỉ đọc "intent" (ý định), không đọc bàn phím/chạm trực tiếp.
 // Nhờ vậy sau này server có thể chạy lại đúng logic này với intent gửi từ client.
 import { CONFIG } from '../config.js';
-import { isWalkable } from '../world/hubIsland.js';
+import { isWalkable, isOpenWater } from '../world/hubIsland.js';
+import { tryWade } from './shore.js';
 
 export function createPlayer(id, spawn) {
   const { maxHp, maxHunger, radius } = CONFIG.player;
@@ -64,10 +65,12 @@ export function updatePlayer(world, p, intent, dt) {
   if (p.moving) {
     p.recall = intent.recall ? p.recall : 0;      // di chuyển sẽ hủy niệm
     p.facing = facingFrom(mx, my);
-    const step = CONFIG.player.speed * dt;
+    const step = CONFIG.player.speed * dt, m = Math.hypot(mx, my);
+    const eager = !!p.target && isOpenWater(world.map, p.target.x, p.target.y);
+    if (tryWade(world.map, p, mx / m, my / m, dt, eager)) return;
     if (tryMove(world.map, p, mx * step, my * step)) p.walk += dt * 14 * Math.min(1, len);
-    else { p.moving = false; p.target = null; }
-  }
+    else { p.moving = false; if (!eager) p.target = null; }
+  } else p.wade = 0;
 
   if (p.recall) {
     p.recall += dt;

@@ -16,7 +16,9 @@ export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
-  const flashes = [];
+  const flashes = [], splashes = [];
+  const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
+  const LEAP = 0.3;
   let ground = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
 
   // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
@@ -73,6 +75,25 @@ export function createRenderer(canvas) {
     g.setTransform(s, 0, 0, s, (view.w / 2 - cam.x * cam.zoom) * view.dpr, (view.h / 2 - cam.y * cam.zoom) * view.dpr);
   }
   const screenTransform = () => g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+  /** Vòng sóng và giọt nước khi có người nhảy xuống hay leo lên. */
+  function drawSplashes(dt) {
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i];
+      s.t += dt;
+      if (s.t > 0.7) { splashes.splice(i, 1); continue; }
+      const k = s.t / 0.7, fade = 1 - k;
+      g.strokeStyle = `rgba(214,232,220,${fade})`; g.lineWidth = 2 + fade * 5;
+      g.beginPath(); g.ellipse(s.x, s.y + 6, 30 + k * 90, 16 + k * 46, 0, 0, 7); g.stroke();
+      g.fillStyle = `rgba(214,232,220,${fade})`;
+      for (let j = 0; j < 14; j++) {
+        const a = j * 2.4, far = (20 + (j % 4) * 14) * (0.4 + k);
+        g.beginPath();
+        g.arc(s.x + Math.cos(a) * far, s.y + Math.sin(a) * far * 0.5 - Math.sin(k * Math.PI) * (30 + (j % 5) * 12), 2 + (j % 3) * 2 * fade, 0, 7);
+        g.fill();
+      }
+    }
+  }
 
   /** Những thứ tự phát sáng, vẽ sau bóng tối: rune trên trụ đá, mốc đường, tâm trận pháp. */
   function drawGlows(world, darkness, time) {
@@ -168,10 +189,28 @@ export function createRenderer(canvas) {
       g.restore();
     };
 
+    for (const e of world.events) {
+      if (e.type !== 'leap') continue;
+      leaps.set(e.id, { ...e, t: 0 });
+      if (!e.dive) splashes.push({ ...e.from, t: 0 });
+    }
+    for (const [id, l] of leaps) {
+      l.t += dt;
+      if (l.t < LEAP) continue;
+      if (l.dive) splashes.push({ ...l.to, t: 0 });
+      leaps.delete(id);
+    }
+
     const things = [
       ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
+        const l = leaps.get(c.id);
+        if (l) {                                             // đang nhảy: bay theo vòng cung
+          const k = l.t / LEAP, x = l.from.x + (l.to.x - l.from.x) * k, y = l.from.y + (l.to.y - l.from.y) * k;
+          const air = { ...c, x, y: y - Math.sin(k * Math.PI) * 70, swimming: false, moving: true };
+          return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
+        }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
         if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => drawCharacter(t, c, 'player', time)) };
         const up = { ...c, y: c.y - deckLift(c.boat) };
@@ -180,6 +219,7 @@ export function createRenderer(canvas) {
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
+    drawSplashes(dt);
     for (const c of world.players.values()) {
       if (c.boat) sea.drawSpray(g, world.map, c.boat.x, c.boat.y, tide);
       else if (c.swimming) sea.drawSpray(g, world.map, c.x, c.y, tide);

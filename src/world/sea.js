@@ -1,6 +1,6 @@
 // Sóng lớn ngoài khơi: chỉ logic, không dùng DOM. Lớp vẽ và thuyền đọc chung nên luôn khớp nhau.
 // Mọi con sóng tính thẳng từ world.time (không lưu trạng thái) → sau này server và client giống hệt nhau.
-import { coastFactor } from './hubIsland.js';
+import { coastDistance } from './hubIsland.js';
 
 export const WAVE = {
   period: 13,          // giây giữa hai con sóng lớn (xê dịch thêm cho khỏi đều)
@@ -17,10 +17,7 @@ const hash = (n) => { const x = Math.sin(n * 127.1 + 31.7) * 43758.5453; return 
 
 /** 0 = sát bờ, 1 = hẳn ngoài khơi. */
 export function offshore(map, x, y) {
-  const dx = (x - map.center.x) / map.rx, dy = (y - map.center.y) / map.ry;
-  const r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-  const dist = (r - coastFactor(a)) * Math.hypot(map.rx * Math.cos(a), map.ry * Math.sin(a));
-  const t = Math.max(0, Math.min(1, (dist - WAVE.calm) / (WAVE.rough - WAVE.calm)));
+  const t = Math.max(0, Math.min(1, (coastDistance(map, x, y) - WAVE.calm) / (WAVE.rough - WAVE.calm)));
   return t * t * (3 - 2 * t);
 }
 

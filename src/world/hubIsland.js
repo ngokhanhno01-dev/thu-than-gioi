@@ -126,9 +126,18 @@ export function isSailable(map, x, y) {
   return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 48);
 }
 
-/** Chỗ người bơi được: biển và dải nước nông sát bờ. */
-export function isWater(map, x, y, r) {
-  if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
+/** Khoảng cách (px, xấp xỉ) tới mép bờ: âm = trong đảo, dương = ngoài biển. */
+export function coastDistance(map, x, y) {
   const dx = (x - map.center.x) / map.rx, dy = (y - map.center.y) / map.ry;
-  return Math.hypot(dx, dy) > coastFactor(Math.atan2(dy, dx)) - (r + 15) / Math.min(map.rx, map.ry);
+  const a = Math.atan2(dy, dx);
+  return (Math.hypot(dx, dy) - coastFactor(a)) * Math.hypot(map.rx * Math.cos(a), map.ry * Math.sin(a));
+}
+
+export const CLIFF = 52;                             // vách đá phía nam thò xuống dưới mép bờ bấy nhiêu
+
+/** Chỗ người bơi được: mặt nước thật sự, đã ra khỏi mép bờ, chân vách và sàn bến. */
+export function isOpenWater(map, x, y) {
+  if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
+  return coastDistance(map, x, y) > 6 && coastDistance(map, x, y - CLIFF) > 6
+    && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2);
 }

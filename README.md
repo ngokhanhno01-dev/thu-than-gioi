@@ -10,6 +10,7 @@ Nhánh trống, độc lập với game cũ ở `main`. HTML + Canvas + ES modul
 | Việc | Máy tính | Điện thoại (xoay ngang) |
 |---|---|---|
 | Di chuyển | WASD / mũi tên, bấm hoặc giữ chuột | Chạm và kéo bất kỳ đâu (joystick nổi) |
+| Xuống biển bơi | Đi thẳng ra mép và giữ, hoặc bấm vào biển | Đẩy joystick thẳng ra biển và giữ |
 | Biến về trận pháp | `B` hoặc `R` | Nút **Biến về** |
 | Đổi giờ (thử nghiệm) | `T` | Nút **Đổi giờ** |
 

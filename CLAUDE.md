@@ -36,3 +36,9 @@
 - Sóng xô thuyền và người bơi, làm người đứng trên sàn trượt (`SURGE` trong `entities/boat.js`). Sóng **không trừ máu thuyền**.
 - Vật nổi mới (đồ trôi, quái biển) lấy dáng nhấp nhô từ `floatPose`.
 - Hiệu năng điện thoại: biển là ô vẽ sẵn lát lặp (một lớp đục + tối đa một lớp phủ). Đừng thêm lớp phủ toàn màn hình hay vẽ từng con sóng nhỏ mỗi khung.
+
+## Bờ ↔ nước
+- Đi bộ xuống biển được: phải đẩy thẳng ra mép khoảng 0,3 giây (`SHORE` trong `entities/shore.js`), men bờ thì không rơi. Bấm chuột ra biển thì nhảy ngay khi tới mép.
+- Mặt nước bơi được = `isOpenWater` (ngoài mép bờ, ngoài chân vách `CLIFF` phía nam và ngoài sàn bến). Chạm bờ hay bến là tự leo lên.
+- Cú nhảy xuống / leo lên chỉ là hiệu ứng ở `renderer.js`, nhận sự kiện `leap` từ `world.js`.
+- Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.

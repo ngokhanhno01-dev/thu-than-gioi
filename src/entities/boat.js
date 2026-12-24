@@ -1,5 +1,6 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
-import { isWalkable, isSailable, isWater, coastFactor } from '../world/hubIsland.js';
+import { isWalkable, isSailable, isOpenWater, coastFactor } from '../world/hubIsland.js';
+import { climbSpot } from './shore.js';
 import { waveAt } from '../world/sea.js';
 
 // Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
@@ -137,11 +138,21 @@ export function walkDeck(map, p, intent, dt, time = 0) {
   p.swimming = !isWalkable(map, p.x, p.y, p.radius);
 }
 
-/** Bơi: chậm như bè tre; tới bờ hoặc bến thì leo lên. */
+/** Bơi: chậm như bè tre; chạm bờ, chân vách hoặc bến thì leo lên. */
 export function swim(map, p, intent, dt, time = 0) {
-  const to = steer(p, intent, SWIM.speed, dt);
+  let { mx = 0, my = 0 } = intent;
+  if (Math.hypot(mx, my) > 0.05) p.target = null;           // bấm chuột: bơi tới điểm đó
+  else if (intent.moveTo) p.target = intent.moveTo;
+  if (p.target) {
+    const dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 12) p.target = null;
+    else { mx = dx / d; my = dy / d; }
+  }
+  const to = steer(p, { mx, my }, SWIM.speed, dt);
   const sea = waveAt(map, p.x, p.y, time);
   to.x += sea.dx * SURGE.swim * dt; to.y += sea.dy * SURGE.swim * dt;
-  if (isWalkable(map, to.x, to.y, p.radius)) { Object.assign(p, to, { swimming: false }); return; }
-  if (isWater(map, to.x, to.y, p.radius)) Object.assign(p, to);
+  if (isOpenWater(map, to.x, to.y)) { Object.assign(p, to); return; }
+  const spot = p.moving ? climbSpot(map, to.x, to.y, p.radius) : null;
+  if (spot) Object.assign(p, spot, { swimming: false, target: null });
+  else if (!isOpenWater(map, p.x, p.y)) Object.assign(p, to);   // lỡ kẹt sát mép thì vẫn bơi ra được
 }

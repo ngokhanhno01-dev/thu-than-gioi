@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createWorld, addPlayer, updateWorld } from '../src/world/world.js';
-import { isWalkable } from '../src/world/hubIsland.js';
+import { isWalkable, isOpenWater } from '../src/world/hubIsland.js';
 import { dayNightAt, CYCLE } from '../src/world/daynight.js';
 
 const dt = CONFIG.step;
@@ -19,13 +19,41 @@ test('đi được từ trận pháp ra tới 4 bến mà không kẹt', () => {
   }
 });
 
-test('không đi xuống biển được', () => {
+test('đi từ đảo xuống biển bơi được ở mọi phía, rồi bơi về lên lại đảo', () => {
+  for (const [mx, my] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7]]) {
+    const { world, p } = setup();
+    Object.assign(p, { x: world.map.center.x + mx * 400, y: world.map.center.y + my * 400 });
+    for (let i = 0; i < 6 / dt && !p.swimming; i++) updateWorld(world, new Map([['a', { mx, my }]]), dt);
+    assert.equal(p.swimming, true, `xuống nước hướng ${mx},${my}`);
+    assert.ok(isOpenWater(world.map, p.x, p.y));
+    run(world, 0.5, { mx, my });
+    assert.equal(p.swimming, true);
+    for (let i = 0; i < 4 / dt && p.swimming; i++) updateWorld(world, new Map([['a', { mx: -mx, my: -my }]]), dt);
+    assert.equal(p.swimming, false, `lên bờ từ hướng ${mx},${my}`);
+    assert.ok(isWalkable(world.map, p.x, p.y, p.radius));
+  }
+});
+
+test('đi men bờ, hoặc chạm mép thoáng qua, thì không rơi xuống biển', () => {
   const { world, p } = setup();
-  run(world, 20, { mx: 1 });
-  assert.ok(isWalkable(world.map, p.x, p.y, p.radius));
-  const dock = world.map.docks.find((d) => d.id === 'east');
-  assert.ok(p.x <= dock.to.x + dock.width / 2 - p.radius);   // dừng ở mép bến bo tròn
-  assert.ok(dock.to.x + dock.width / 2 + 8 < world.map.width);   // bến không tràn khỏi bản đồ
+  const east = world.map.center.x + world.map.rx;
+  Object.assign(p, { x: east - 200, y: world.map.center.y + 250 });
+  for (let i = 0; i < 3 / dt && isWalkable(world.map, p.x + 10, p.y, p.radius); i++) updateWorld(world, new Map([['a', { mx: 1 }]]), dt);
+  run(world, 0.15, { mx: 1 });
+  run(world, 0.5);
+  assert.equal(p.swimming, false, 'chạm mép rồi nhả');
+  run(world, 1.5, { mx: 0.35, my: -0.94 });
+  assert.equal(p.swimming, false, 'men theo bờ');
+});
+
+test('bấm chuột ra biển thì đi tới mép, nhảy xuống và bơi tới đó', () => {
+  const { world, p } = setup();
+  const moveTo = { x: world.map.center.x + world.map.rx + 250, y: world.map.center.y + 300 };
+  Object.assign(p, { x: moveTo.x - 700, y: moveTo.y });
+  updateWorld(world, new Map([['a', { moveTo }]]), dt);
+  run(world, 6);
+  assert.equal(p.swimming, true);
+  assert.ok(Math.hypot(p.x - moveTo.x, p.y - moveTo.y) < 20);
 });
 
 test('lính tuần tra luôn ở trên đất và không xuyên vật cản', () => {
