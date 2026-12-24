@@ -2,6 +2,7 @@
 // Khi có sprite sheet do hoạ sĩ vẽ, chỉ cần thay file này.
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
+import { paintWanderer } from './wanderer.js';
 
 let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
 const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
@@ -53,50 +54,6 @@ function legs(g, r, side, t, color) {
     line(g, [[x, -30], [(x + fx) / 2 + (side ? 3 : 0), -16], [fx, fy - 5]], r, 2.5, color, 0.5);
     blob(g, r, oval(fx + (side ? 4 : 0), fy - 3, 8, 5, 10), '#241a12', { width: 2.6, shade: 0.3 });
   });
-}
-
-/** Người mới dạt đảo: đầu trần, tóc bù, cổ gầy, áo vải bao thô, chân đất. Chưa có trang bị nào. */
-function paintWanderer(g, facing, t) {
-  const r = rng(11);
-  const side = facing === 'side', back = facing === 'up';
-  const skin = '#cfc0a0', hair = '#1c1410';
-  const limb = (pts, w) => { line(g, pts, r, w + 4); line(g, pts, r, w, skin, 0.6); };
-  for (const [x, s] of side ? [[-2, -t], [3, t]] : [[-6, t], [6, -t]]) {   // chân gầy đi đất
-    const fx = x + (side ? s * 14 : s * 2), fy = -Math.max(0, side ? s : -s) * 8;
-    limb([[x, -26], [(x + fx) / 2 + (side ? 4 : x / 3), -14], [fx, fy - 3]], 3);
-    blob(g, r, oval(fx + (side ? 4 : x / 4), fy - 2, side ? 8 : 6, 3.5, 9), skin, { width: 2.4, shade: 0.4 });
-  }
-  const arm = (s) => {                                   // tay khẳng khiu, bàn tay xương
-    const sx = side ? 0 : s * 10, hx = side ? t * 13 : s * 18 + s * Math.abs(t) * 2, hy = -29 + (side ? 0 : s * t * 3);
-    limb([[sx, -54], [(sx + hx) / 2 + (side ? -3 : s * 3), -42], [hx, hy]], 3);
-    for (const d of [-4, 0, 4]) line(g, [[hx, hy], [hx + d, hy + 8 - Math.abs(d) / 2]], r, 2.2);
-  };
-  if (!side) { arm(-1); arm(1); }
-  limb([[0, -68], [side ? 2 : 0, -56]], 5);              // cổ gầy
-  blob(g, r, [[-10, -58], [10, -58], [13, -42], [16, -23], [10, -27], [6, -20], [1, -26], [-5, -19], [-9, -26], [-16, -22], [-13, -42]], '#8a7a58', { width: 3.6, amp: 1.8, shade: 0.5 });
-  blob(g, r, [[-11, -28], [11, -28], [10, -21], [1, -24], [-9, -21]], '#3b3027', { width: 2.4 });   // quần cộc
-  if (!back) line(g, side ? [[4, -58], [7, -50]] : [[-5, -58], [0, -49], [5, -58]], r, 2);          // cổ áo rách
-  line(g, [[-11, -38], [0, -36], [12, -39]], r, 2, '#2b1f12');                                       // dây rút
-  if (side) arm(1);
-  // đầu dài, tóc bù xù lởm chởm
-  const cx = side ? 4 : 0;
-  blob(g, r, [[-21, -88], [-30, -92], [-20, -98], [-27, -108], [-14, -106], [-13, -119], [-4, -110], [5, -121], [9, -109], [21, -115], [18, -104], [30, -101], [21, -94], [26, -84], [17, -80], [-18, -78], [-27, -80]], hair, { width: 3, amp: 2, shade: 0 });
-  if (!back) {
-    blob(g, r, [[cx - 16, -94], [cx - 6, -101], [cx + 9, -100], [cx + 17, -91], [cx + 14, -76], [cx + 6, -66], [cx - 4, -65], [cx - 13, -74]], skin, { width: 3.2, shade: 0.22, gap: 6.5 });
-    blob(g, r, [[cx - 18, -90], [cx - 14, -102], [cx + 2, -106], [cx + 18, -97], [cx + 17, -89], [cx + 9, -97], [cx + 5, -90], [cx - 1, -99], [cx - 8, -91], [cx - 11, -97]], hair, { width: 2, shade: 0 });   // mái xé
-    for (const x of side ? [cx + 9] : [-7, 7]) {          // hốc mắt trũng, mí sụp
-      g.fillStyle = 'rgba(40,22,30,.5)'; g.beginPath(); g.ellipse(x, -83, 6, 6.5, 0, 0, 7); g.fill();
-      g.fillStyle = '#ece3c8'; g.beginPath(); g.ellipse(x, -82, 4.2, 3.2, 0, 0, 7); g.fill();
-      g.fillStyle = INK; g.beginPath(); g.arc(x + (side ? 1.5 : 0), -81.5, 1.6, 0, 7); g.fill();
-      line(g, [[x - 6, x < 0 ? -88 : -85], [x + 6, x < 0 ? -85 : -88]], r, 3);
-      line(g, [[x - 3, -76], [x + 3, -77]], r, 1.2);
-    }
-    line(g, [[cx + (side ? 14 : 1), -79], [cx + (side ? 18 : -2), -73], [cx + (side ? 13 : 1), -73]], r, 1.8);   // mũi
-    line(g, side ? [[cx + 7, -69], [cx + 14, -70]] : [[-6, -69], [-1, -70], [3, -68], [7, -71]], r, 2);           // miệng
-  } else {                                              // gáy phủ tóc
-    blob(g, r, [[-20, -90], [20, -90], [17, -74], [10, -68], [6, -74], [0, -64], [-6, -73], [-12, -67], [-18, -76]], hair, { width: 3, shade: 0 });
-    for (const x of [-12, -3, 7, 15]) line(g, [[x, -104], [x - 3, -90], [x + 1, -78]], r, 1.6, '#4a3a2c');
-  }
 }
 
 /** Giáo dài, mũi lá liễu có ngạnh. */
@@ -159,20 +116,32 @@ export function drawCharacter(g, c, kind, time) {
   const guard = kind === 'guard';
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
   const frame = c.moving ? Math.floor((c.walk / (Math.PI * 2)) * WALK_FRAMES) % WALK_FRAMES : -1;
-  const t = frame < 0 ? 0 : Math.sin((frame / WALK_FRAMES) * Math.PI * 2);
+  const phase = frame < 0 ? 0 : (frame / WALK_FRAMES) * Math.PI * 2;
+  const t = Math.sin(phase);
   // lính đứng nghỉ hoặc chào thì nhấc giáo (chỉ là hoạt ảnh, không ảnh hưởng logic)
   const flourish = guard && !c.moving ? Math.max(0, Math.sin(time * 2.4 + c.id.charCodeAt(1))) : 0;
   const lift = Math.round(flourish * 6) / 6;
-  const sprite = cached(`${kind}|${facing}|${frame}|${lift}`, 160, 190, 170,
-    (ctx) => (guard ? paintGuard(ctx, facing, t, lift) : paintWanderer(ctx, facing, t)));
-  const bob = c.moving ? Math.abs(Math.cos(c.walk)) * 3.5 : 0;
-  const breath = c.moving ? 0 : Math.sin(time * 2.2 + c.x) * 0.018;
+  // người chơi đứng yên: thỉnh thoảng chớp mắt, liếc ngang
+  const blink = !guard && !c.moving && time % 3.1 < 0.14;
+  const glance = !guard && !c.moving && !blink && time % 7 > 5.6 ? 2.6 : 0;
+  const sprite = cached(`${kind}|${facing}|${frame}|${lift}|${blink}|${glance}`, 160, 190, 170,
+    (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
+      : paintWanderer(ctx, facing, { t, lag: frame < 0 ? 0 : Math.sin(phase - 0.9), blink, glance })));
+  const air = c.moving ? Math.abs(Math.cos(c.walk)) : 0;          // 0 = chạm đất, 1 = đỉnh bước
+  const hop = air * (guard ? 3.5 : 8);
+  const breath = c.moving ? 0 : Math.sin(time * 2.2 + c.x) * (guard ? 0.018 : 0.028);
+  // người chơi: bẹp khi chạm đất, vươn dài khi nảy lên, lắc người qua lại
+  const squash = guard || !c.moving ? 0 : (1 - air) ** 3 * 0.11 - air * 0.05;
+  const sway = guard || !c.moving ? 0 : Math.sin(c.walk) * (facing === 'side' ? 0.05 : 0.08);
+  const lean = !guard && c.moving && facing === 'side' ? 0.09 : 0;
 
   g.save();
   g.translate(c.x, c.y);
-  shadow(g, guard ? 30 : 24);
-  g.translate(0, -bob);
-  g.scale((c.facing === 'left' ? -1 : 1) * SCALE * (1 - breath * 0.5), SCALE * (1 + breath));
+  shadow(g, guard ? 30 : 24 - air * 4);
+  g.translate(0, -hop);
+  g.scale(c.facing === 'left' ? -1 : 1, 1);
+  g.rotate(sway + lean);
+  g.scale(SCALE * (1 - breath * 0.5 + squash), SCALE * (1 + breath - squash));
   blit(g, sprite);
   g.restore();
 }
