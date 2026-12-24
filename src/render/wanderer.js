@@ -82,7 +82,8 @@ const slim = ([x, y]) => [x < 0 ? x * thin : x, y];
 /** Lọn tóc: gốc trái, gốc phải, ngọn, và độ cong của hai mép. */
 function lock(g, r, a, b, tip, bend, stray = true) {
   const [ax, ay] = slim(a), [bx, by] = slim(b), [tx0, ty0] = slim(tip);
-  const tx = tx0 + flow[0], ty = ty0 + flow[1];
+  const k = thin < 1 && tip[0] > 0 && tip[1] > -100 ? 0.1 : 1;          // tóc mái không hất che mắt
+  const tx = tx0 + flow[0] * k, ty = ty0 + flow[1] * k;
   const mx = (ax + bx) / 2, my = (ay + by) / 2;
   const d = Math.hypot(tx - mx, ty - my) || 1, nx = -(ty - my) / d, ny = (tx - mx) / d;
   const side = (x, y, k) => [(x + tx) / 2 + nx * bend * k, (y + ty) / 2 + ny * bend * k];
@@ -112,17 +113,17 @@ function stick(g, r, pts, w0, w1) {
 }
 
 /** Chân que, bàn chân đất nhỏ và nhọn. */
-function leg(g, r, hip, foot, toe) {
+function leg(g, r, hip, foot, toe, bend = 1.6) {
   const [x, y] = foot, d = toe || 1;
-  stick(g, r, [hip, [(hip[0] + x) / 2 + d * 1.6, (hip[1] + y) / 2], [x, y]], 5.2, 3);
+  stick(g, r, [hip, [(hip[0] + x) / 2 + d * bend, (hip[1] + y) / 2], [x, y]], 5.2, 3);
   fill(g, [[x - 2.5 * d, y - 2], [x + 2 * d, y - 2], [x + 10 * d, y + 2.5], [x + 1 * d, y + 3.2], [x - 3 * d, y + 2]], INK, false);
   nib(g, r, [[x, y + 1], [x + 5 * d, y + 3], [x + 8 * d, y + 4.5]], 1.6);                  // ngón chân
 }
 
 /** Tay que thò ra từ ống áo rách, ngón dài nhọn. */
-function arm(g, r, sh, hand, out) {
+function arm(g, r, sh, hand, out, bent) {
   const [x, y] = hand;
-  const elbow = [(sh[0] + x) / 2 + out * 2.2, (sh[1] + y) / 2];
+  const elbow = bent || [(sh[0] + x) / 2 + out * 2.2, (sh[1] + y) / 2];
   stick(g, r, [sh, elbow, hand], 4.2, 2.4);
   for (const [dx, dy] of [[-4.5, 6], [-0.5, 9], [4, 6.5]]) nib(g, r, [[x, y - 1.5], [x + dx * 0.6, y + dy * 0.4], [x + dx, y + dy]], 2.2);
   const k = 0.42;                                                                          // ống tay áo
@@ -142,24 +143,33 @@ function eye(g, r, x, y, rx, ry, look, shut) {
   nib(g, r, [[x - rx * 0.2, y + ry + 2.5], [x + rx * 0.9, y + ry + 0.5]], 0.9);                                       // quầng mắt
 }
 
-/** t: pha chân (-1..1); lag: pha trễ cho đầu và tóc; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { t = 0, lag = 0, blink = false, glance = 0 } = {}) {
-  const r = rng(11), step = Math.abs(lag);
-  flow = facing === 'side' ? [-step * 7, step * 6 - 3] : [lag * 6, step * 7 - 3];
-  if (!t && !lag) flow = [0, 0];
+/** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0 } = {}) {
+  const r = rng(11), moving = run !== null;
+  const t = moving ? Math.sin(run) : 0;
+  const lag = moving ? Math.sin(run - 0.9) : 0, step = Math.abs(lag);   // đầu và tóc trễ nhịp
   const side = facing === 'side', back = facing === 'up';
   thin = side ? 0.74 : 1;
+  flow = !moving ? [0, 0] : side ? [-10 - step * 4, step * 6 - 1] : [lag * 5, step * 9 - 4];
 
-
-  if (side) {
-    arm(g, r, [-1, -39], [-2 - t * 19, -22 - Math.abs(t) * 9], -1);
-    leg(g, r, [-3, -15], [-3 - t * 15, -3 - Math.max(0, t) * 10], 1);
-    leg(g, r, [3, -15], [3 + t * 15, -3 - Math.max(0, -t) * 10], 1);
+  // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
+  const pump = (x, s) => arm(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
+  if (side && moving) {
+    pump(-1, -t);
+    for (const [hx, p] of [[-3, run + Math.PI], [3, run]]) {       // chân co cao khi đưa ra trước
+      const lift = Math.max(0, Math.cos(p));
+      leg(g, r, [hx, -15], [hx - 2 + Math.sin(p) * 18, -3 - lift * 13], 1, 2 + lift * 8);
+    }
+  } else if (side) {
+    arm(g, r, [-1, -39], [-2, -22], -1);
+    leg(g, r, [-3, -15], [-3, -3], 1);
+    leg(g, r, [3, -15], [3, -3], 1);
   } else {
     for (const s of [-1, 1]) {
-      const up = Math.max(0, s * t) * 11;
-      leg(g, r, [s * 5, -15], [s * (7 + up * 0.35), -3 - up], s);
-      arm(g, r, [s * 8, -40], [s * (18 + Math.abs(t) * 6), -23 - Math.abs(t) * 5 + s * t * 11], s);
+      const up = Math.max(0, s * t) * 14;
+      leg(g, r, [s * 5, -15], [s * (7 + up * 0.25), -3 - up], s, 1.6 + up * 0.4);
+      if (moving) arm(g, r, [s * 8, -40], [s * (22 + Math.abs(t) * 3), -27 + s * t * 9], s);
+      else arm(g, r, [s * 8, -40], [s * 18, -23], s);
     }
   }
 
@@ -171,12 +181,12 @@ export function paintWanderer(g, facing, { t = 0, lag = 0, blink = false, glance
   if (!back) nib(g, r, side ? [[5, -44], [8, -36]] : [[-4, -41], [0, -34], [4, -41]], 1.8);
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
-  if (side) arm(g, r, [1, -39], [7 + t * 17, -23 - Math.abs(t) * 9], 1);
-
+  if (side && moving) pump(1, t);
+  else if (side) arm(g, r, [1, -39], [7, -23], 1);
 
   // đầu (lắc nhẹ theo bước)
   g.save();
-  g.translate(0, -46); g.rotate(lag * (side ? 0.07 : 0.11)); g.translate(0, 46 + step * 2);
+  g.translate(side && moving ? 2 : 0, -46); g.rotate(lag * (side ? 0.06 : 0.08)); g.translate(0, 46 + step * 2);
 
   // khối tóc + lọn lớn trên đỉnh: một lọn cuộn như móc câu
   fill(g, [[-28, -74], [-25, -94], [-8, -104], [14, -102], [28, -89], [29, -72], [18, -64], [-18, -64]].map(slim), HAIR);

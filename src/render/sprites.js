@@ -115,7 +115,9 @@ function paintGuard(g, facing, t, lift) {
 export function drawCharacter(g, c, kind, time) {
   const guard = kind === 'guard';
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
-  const frame = c.moving ? Math.floor((c.walk / (Math.PI * 2)) * WALK_FRAMES) % WALK_FRAMES : -1;
+  // người chơi chạy: guồng chân nhanh hơn nhịp bước gốc (chỉ đổi hình, tốc độ di chuyển giữ nguyên)
+  const pace = c.walk * (guard ? 1 : 1.35);
+  const frame = c.moving ? Math.floor((pace / (Math.PI * 2)) * WALK_FRAMES) % WALK_FRAMES : -1;
   const phase = frame < 0 ? 0 : (frame / WALK_FRAMES) * Math.PI * 2;
   const t = Math.sin(phase);
   // lính đứng nghỉ hoặc chào thì nhấc giáo (chỉ là hoạt ảnh, không ảnh hưởng logic)
@@ -126,14 +128,15 @@ export function drawCharacter(g, c, kind, time) {
   const glance = !guard && !c.moving && !blink && time % 7 > 5.6 ? 2.6 : 0;
   const sprite = cached(`${kind}|${facing}|${frame}|${lift}|${blink}|${glance}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { t, lag: frame < 0 ? 0 : Math.sin(phase - 0.9), blink, glance })));
-  const air = c.moving ? Math.abs(Math.cos(c.walk)) : 0;          // 0 = chạm đất, 1 = đỉnh bước
-  const hop = air * (guard ? 3.5 : 8);
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance })));
+  // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
+  const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
+  const hop = air * (guard ? 3.5 : 11);
   const breath = c.moving ? 0 : Math.sin(time * 2.2 + c.x) * (guard ? 0.018 : 0.028);
-  // người chơi: bẹp khi chạm đất, vươn dài khi nảy lên, lắc người qua lại
-  const squash = guard || !c.moving ? 0 : (1 - air) ** 3 * 0.11 - air * 0.05;
-  const sway = guard || !c.moving ? 0 : Math.sin(c.walk) * (facing === 'side' ? 0.05 : 0.08);
-  const lean = !guard && c.moving && facing === 'side' ? 0.09 : 0;
+  // người chơi: bẹp khi đạp đất, vươn dài khi bay, chúi người về trước
+  const squash = guard || !c.moving ? 0 : (1 - air) ** 2 * 0.1 - air * 0.06;
+  const sway = guard || !c.moving || facing === 'side' ? 0 : Math.sin(pace) * 0.06;
+  const lean = !guard && c.moving && facing === 'side' ? 0.22 : 0;
 
   g.save();
   g.translate(c.x, c.y);
