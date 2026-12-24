@@ -33,8 +33,6 @@ button:disabled { opacity: .5; cursor: default; }
 .clock { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); padding: 8px 12px; font-size: 15px; }
 .appbar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; white-space: nowrap; }
 .actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
-#joystick { position: fixed; width: 132px; height: 132px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #fff6; pointer-events: none; }
-#joystick > div { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff8; }
 .overlay, #death { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 2vh; overflow-y: auto; text-align: center; }
 .overlay { background: #000c; }
 .boats { display: flex; gap: 12px; }

@@ -1,0 +1,4 @@
+/* Joystick nổi: hiện ngay chỗ ngón tay chạm. Hình vẽ trong joystick.js. */
+#joystick { position: fixed; z-index: 1; width: 152px; height: 152px; transform: translate(-50%, -50%); pointer-events: none; background: var(--ring) center / contain no-repeat; }
+#joystick > div { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; transform: translate(-50%, -50%); background: var(--knob) center / contain no-repeat; filter: drop-shadow(0 4px 2px #0008); }
+#joystick i { position: absolute; left: 24px; top: 24px; width: 24px; height: 24px; background: var(--pupil) center / contain no-repeat; }

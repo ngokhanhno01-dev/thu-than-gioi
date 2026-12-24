@@ -5,6 +5,7 @@ import { portraitPhone } from './core/screen.js';
 import { createWorld, addPlayer, updateWorld } from './world/world.js';
 import { createRenderer } from './render/renderer.js';
 import { createInput } from './core/input.js';
+import { paintJoystick } from './ui/joystick.js';
 import { createHud } from './ui/hud.js';
 import { createDeathScreen } from './ui/death.js';
 import { createBoatShop } from './ui/boatShop.js';
@@ -16,6 +17,7 @@ const canvas = document.getElementById('game');
 const world = createWorld();
 const me = addPlayer(world, 'local');
 const renderer = createRenderer(canvas);
+paintJoystick(document.getElementById('joystick'));
 const input = createInput(canvas, document.getElementById('joystick'), renderer.screenToWorld);
 const hud = createHud(document.getElementById('hud'), input);
 

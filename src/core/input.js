@@ -40,6 +40,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
     joyEl.style.left = `${joy.x}px`;
     joyEl.style.top = `${joy.y}px`;
     joyEl.firstElementChild.style.transform = 'translate(-50%, -50%)';
+    joyEl.firstElementChild.firstElementChild.style.transform = '';   // con mắt nhìn thẳng
   });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; return; }
@@ -50,6 +51,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
     joy.dx = d < 8 ? 0 : dx / JOY_RADIUS;
     joy.dy = d < 8 ? 0 : dy / JOY_RADIUS;
     joyEl.firstElementChild.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    joyEl.firstElementChild.firstElementChild.style.transform = `translate(${(dx / JOY_RADIUS) * 10}px, ${(dy / JOY_RADIUS) * 7}px)`;
   });
   const up = (e) => {
     if (e.type === 'pointerup' && press && e.timeStamp - press.t < 300 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 12) tap = press;
