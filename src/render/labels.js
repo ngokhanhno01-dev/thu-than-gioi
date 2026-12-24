@@ -51,13 +51,21 @@ export function drawNameTag(g, x, y, name) {
   });
 }
 
-/** Tên NPC: bảng ván đóng hai đinh. */
-export function drawNpcTag(g, x, y, name) {
-  stamp(g, x, y, `npc|${name}`, [[name, 17, '#f0d9a0']], 15, (t, w, h) => {
+/** Mũi tên nhấp nhô, mũi nhọn chỉ xuống quanh điểm (x,y). */
+function arrow(g, x, y, time) {
+  const b = Math.sin(time * 5) * 4;
+  blob(g, rng(9), [[x - 5, y - 19 + b], [x + 5, y - 19 + b], [x + 4, y - 9 + b], [x + 12, y - 10 + b], [x, y + 5 + b], [x - 11, y - 9 + b], [x - 4, y - 9 + b]],
+    '#c9923f', { width: 2.8, amp: 0.8, shade: 0.4, gap: 3 });
+}
+
+/** Tên NPC: bảng ván đóng hai đinh, có mũi tên chỉ xuống đầu. NPC mới cũng dùng hàm này. */
+export function drawNpcTag(g, x, y, name, time) {
+  stamp(g, x, y - 24, `npc|${name}`, [[name, 17, '#f0d9a0']], 15, (t, w, h) => {
     const r = rng(23);
     plank(t, r, w, h, '#543a22');
     for (const px of [7, w - 7]) blob(t, r, oval(px, h / 2, 2.4, 2.4, 7), '#8a8270', { width: 1.6, shade: 0 });
   });
+  arrow(g, x, y, time);
 }
 
 /** Lời nói: mảnh giấy cũ xé mép, đuôi nhọn chỉ xuống người nói. */
@@ -70,14 +78,14 @@ export function drawSpeech(g, x, y, text) {
   });
 }
 
-/** Thông tin thuyền của mình, có mũi tên nhấp nhô chỉ xuống. */
+/** Bảng tên thuyền (của ai). Có detail thì thêm dòng chỉ số và mũi tên: thuyền mình đang lên được. */
 export function drawBoatTag(g, x, y, title, detail, time) {
-  stamp(g, x, y - 24, `thuyen|${title}|${detail}`, [[title, 17, '#f0d9a0'], [detail, 14, '#c9bd98']], 16, (t, w, h) => {
+  const rows = [[title, detail ? 17 : 14, '#f0d9a0']];
+  if (detail) rows.push([detail, 14, '#c9bd98']);
+  stamp(g, x, detail ? y - 24 : y, `thuyen|${title}|${detail ?? ''}`, rows, detail ? 16 : 12, (t, w, h) => {
     const r = rng(34);
     plank(t, r, w, h, '#34261a');
-    for (const px of [7, w - 7]) blob(t, r, oval(px, 7, 2.2, 2.2, 7), '#8a8270', { width: 1.5, shade: 0 });
+    for (const px of [6, w - 6]) blob(t, r, oval(px, 7, 2.2, 2.2, 7), '#8a8270', { width: 1.5, shade: 0 });
   });
-  const b = Math.sin(time * 5) * 4;
-  blob(g, rng(9), [[x - 5, y - 19 + b], [x + 5, y - 19 + b], [x + 4, y - 9 + b], [x + 12, y - 10 + b], [x, y + 5 + b], [x - 11, y - 9 + b], [x - 4, y - 9 + b]],
-    '#c9923f', { width: 2.8, amp: 0.8, shade: 0.4, gap: 3 });
+  if (detail) arrow(g, x, y, time);
 }

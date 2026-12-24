@@ -253,13 +253,13 @@ export function createRenderer(canvas) {
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
     const npcs = world.map.props.filter((p) => p.type === 'ferryman').map((p) => toScreen(p.x, p.y - 165));
-    for (const q of npcs) drawNpcTag(g, q.x, q.y, 'Lái đò');
+    for (const q of npcs) drawNpcTag(g, q.x, q.y, 'Lái đò', time);
     const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;
       const q = toScreen(c.x, c.y - (c.swimming ? 85 : 172) - (c.boat?.aboard ? deckLift(c.boat) : 0));
       // đứng sát NPC thì ẩn tên mình, nhường chỗ cho bảng tên NPC
-      if (c === me && npcs.some((n) => Math.abs(n.x - q.x) < 70 && Math.abs(n.y - q.y - 10) < 30)) continue;
+      if (c === me && npcs.some((n) => Math.abs(n.x - q.x) < 80 && q.y + 10 - n.y > -50 && q.y + 10 - n.y < 29)) continue;
       drawNameTag(g, q.x, q.y + 10, c.name);
       names.push({ x: q.x, y: q.y + 10 });
     }
@@ -269,10 +269,13 @@ export function createRenderer(canvas) {
       const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && Math.abs(n.y - q.y) < 45 ? Math.min(top, n.y - 30) : top), q.y);
       drawSpeech(g, q.x, y, c.say);
     }
-    if (contextAction(world.map, me) === 'board') {
-      const q = toScreen(me.boat.x, me.boat.y - 60), kind = BOATS[me.boat.type];
+    const boardable = contextAction(world.map, me) === 'board';
+    for (const c of world.players.values()) {             // thuyền đậu: ghi rõ của ai
+      if (!c.boat || c.boat.aboard) continue;             // đang ngồi trên thuyền thì đã có tên trên đầu
+      const q = toScreen(c.boat.x, c.boat.y - 60), kind = BOATS[c.boat.type];
       const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && n.y > q.y - 100 && n.y < q.y + 50 ? Math.min(top, n.y - 32) : top), q.y);
-      drawBoatTag(g, q.x, y, `${kind.name} của bạn`, `Máu ${me.boat.hp}/${kind.hp} · Tốc độ ${kind.speed}`, time);
+      const detail = c === me && boardable ? `Máu ${c.boat.hp}/${kind.hp} · Tốc độ ${kind.speed}` : null;
+      drawBoatTag(g, q.x, y, `${kind.name} của ${c.name || 'bạn'}`, detail, time);
     }
     drawEffects(world, me, dt);
   }
