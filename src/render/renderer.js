@@ -9,7 +9,7 @@ import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawLabel, drawSwimmer } from './boat.js';
-import { drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
+import { flashRed, drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
@@ -187,9 +187,10 @@ export function createRenderer(canvas) {
       ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
-        if (c.swimming) return { y: c.y, draw: () => drawSwimmer(g, c, time) };
-        if (!c.boat?.aboard) return { y: c.y, draw: () => drawCharacter(g, c, 'player', time) };
-        return { y: c.boat.y + 60, draw: () => drawCharacter(g, { ...c, y: c.y - deckLift(c.boat) }, 'player', time) };
+        if (c.swimming) return { y: c.y, draw: () => flashRed(g, c, (t) => drawSwimmer(t, c, time)) };
+        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => drawCharacter(t, c, 'player', time)) };
+        const up = { ...c, y: c.y - deckLift(c.boat) };
+        return { y: c.boat.y + 60, draw: () => flashRed(g, up, (t) => drawCharacter(t, up, 'player', time)) };
       }),
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: () => drawBoat(g, c, time) })),
     ].sort((a, b) => a.y - b.y);

@@ -1,6 +1,6 @@
 // Thuyền gỗ, mái chèo và ông lái đò, cùng kiểu nét mực với phần còn lại.
 import { INK, rng, blob, line, oval } from './ink.js';
-import { drawCharacter, SCALE } from './sprites.js';
+import { drawCharacter, flashRed, SCALE } from './sprites.js';
 import { paintReachingArm, paintWanderer } from './wanderer.js';
 
 const HULL = [[98, 0], [68, -34], [18, -48], [-52, -42], [-82, -24], [-82, 24], [-52, 42], [18, 48], [68, 34]];
@@ -86,7 +86,8 @@ export function drawBoat(g, p, time) {
   const rower = () => {
     g.save();
     if (!raft) { g.beginPath(); g.rect(b.x - 130, y0 - 260, 260, 242); g.clip(); }
-    drawCharacter(g, { ...p, x: b.x, y: origin, moving: false, rowing: true }, 'player', time);
+    const sitting = { ...p, x: b.x, y: origin, moving: false, rowing: true };
+    flashRed(g, sitting, (t) => drawCharacter(t, sitting, 'player', time));
     g.restore();
   };
   oar(oars[0]);

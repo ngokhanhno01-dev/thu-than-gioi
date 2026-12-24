@@ -25,6 +25,7 @@ export function createHud(root, input) {
       const now = performance.now();
       if (lastHp !== null && me.hp < lastHp && now - lastFlash > 700) {
         lastFlash = now;
+        me.hurtUntil = now + 600;             // nhân vật nháy đỏ cùng lúc
         hurt.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], 600);
       }
       lastHp = me.hp;

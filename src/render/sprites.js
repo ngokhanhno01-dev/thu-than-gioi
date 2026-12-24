@@ -203,3 +203,25 @@ export function drawSpeech(g, c, text) {
   g.fillStyle = INK; g.fillText(text, x, y);
   g.restore();
 }
+
+let flashBuffer;
+/** Vẽ nhân vật; vừa mất máu thì phủ đỏ nhấp nháy đúng lên hình người (không nhuộm nền). */
+export function flashRed(g, c, draw) {
+  draw(g);
+  const left = (c.hurtUntil ?? 0) - performance.now();
+  if (left <= 0) return;
+  flashBuffer ??= Object.assign(document.createElement('canvas'), { width: 720, height: 720 });
+  const t = flashBuffer.getContext('2d'), x = c.x - 180, y = c.y - 240;
+  t.setTransform(1, 0, 0, 1, 0, 0);
+  t.clearRect(0, 0, 720, 720);
+  t.setTransform(2, 0, 0, 2, -2 * x, -2 * y);
+  draw(t);
+  t.globalCompositeOperation = 'source-atop';
+  t.fillStyle = '#ff1a10';
+  t.fillRect(x, y, 360, 360);
+  t.globalCompositeOperation = 'source-over';
+  g.save();
+  g.globalAlpha = Math.floor(left / 100) % 2 ? 0.85 : 0.35;
+  g.drawImage(flashBuffer, x, y, 360, 360);
+  g.restore();
+}
