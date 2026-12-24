@@ -69,7 +69,7 @@ function paintBack(root) {
   paintBoard(g, root.querySelector('.shop-sheet').getBoundingClientRect());
 }
 
-export function createBoatShop(me) {
+export function createBoatShop(me, input) {
   const root = document.getElementById('shop');
   const buttons = [...root.querySelectorAll('[data-boat]')];
   let owned = [];
@@ -85,7 +85,10 @@ export function createBoatShop(me) {
   root.style.setProperty('--card', woodImage('#21170d', '#0d0803', 12));
   addEventListener('resize', () => { if (!root.hidden) paintBack(root); });
 
+  const summon = root.querySelector('#shop-summon');
+  summon.addEventListener('click', () => { input.press('summon'); root.hidden = true; });
   const refresh = () => {
+    summon.disabled = !me.hasBoat;                                       // chưa nhận thuyền thì chưa gọi được
     for (const b of buttons) {
       const type = b.dataset.boat, has = owned.includes(type), using = has && me.boatType === type;
       b.disabled = using;

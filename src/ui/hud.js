@@ -1,5 +1,5 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
-import { contextAction, nearSea } from '../entities/boat.js';
+import { contextAction, nearFerryman } from '../entities/boat.js';
 import { dayNightAt, periodAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
 import { createAttackButton } from './attack.js';
@@ -14,18 +14,18 @@ export function createHud(root, input) {
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
   const minimap = createMinimap($('minimap'));
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-talk', 'talk'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   createAttackButton($('btn-attack'), input);
-  const actButton = createActionButton($('btn-act'), 'talk', 'Nói chuyện');
+  const actButton = createActionButton($('btn-act'), 'board', 'Lên thuyền');
   const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
-  createActionButton($('btn-summon'), 'boat', 'Gọi thuyền');
+  createActionButton($('btn-talk'), 'talk', 'Nói chuyện');
   createActionButton($('btn-recall'), 'recall', 'Biến về');
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
-    update(world, me) {
+    update(world, me, toScreen) {
       // mất máu từ từ (đuối nước, đói) thì chớp theo nhịp, không nháy liên tục từng khung
       const now = performance.now();
       if (lastHp !== null && me.hp < lastHp && now - lastFlash > 700) {
@@ -40,9 +40,16 @@ export function createHud(root, input) {
       darkEye(me.light, !!me.stalk?.active);
       els.phase.textContent = periodAt(world.time);
       const action = contextAction(world.map, me);
-      $('btn-act').hidden = !action;
-      if (action) actButton(action, { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action]);
-      $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard || !nearSea(world.map, me);
+      const boarding = action === 'board' || action === 'leave';           // nói chuyện có nút riêng trên đầu NPC
+      $('btn-act').hidden = !boarding;
+      if (boarding) actButton(action, action === 'board' ? 'Lên thuyền' : 'Lên bờ');
+      const npc = !me.dead && !me.boat?.aboard && nearFerryman(world.map, me);
+      $('btn-talk').hidden = !npc;
+      if (npc) {
+        const q = toScreen(npc.x, npc.y - 165);                            // ngay trên bảng tên "Lái đò"
+        $('btn-talk').style.left = `${q.x}px`;
+        $('btn-talk').style.top = `${q.y}px`;
+      }
       $('btn-helm').hidden = !me.boat?.aboard;
       if (me.boat?.aboard) helmButton('helm', me.boat.helm ? 'Bỏ lái' : 'Lái');
       els.oxy.hidden = me.oxygen >= 100;

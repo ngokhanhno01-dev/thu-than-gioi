@@ -28,7 +28,7 @@ export function nearSea(map, p) {
 
 /** Gọi thuyền về cạnh cảng gần nhất. */
 export function summonBoat(map, p) {
-  if (!p.hasBoat || p.swimming || p.boat?.aboard || !nearSea(map, p)) return false;
+  if (!p.hasBoat || p.swimming || p.boat?.aboard || !(nearFerryman(map, p) || nearSea(map, p))) return false;
   const d = map.docks.reduce((a, b) => (dist(a.to, p) <= dist(b.to, p) ? a : b));
   const ux = d.to.x - d.from.x, uy = d.to.y - d.from.y, len = Math.hypot(ux, uy);
   p.boat = { x: d.to.x - (uy / len) * 135 + (ux / len) * 55, y: d.to.y + (ux / len) * 135 + (uy / len) * 55, vx: 0, vy: 0,

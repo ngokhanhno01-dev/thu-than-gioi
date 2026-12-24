@@ -271,5 +271,5 @@ export function createRenderer(canvas) {
     drawEffects(world, me, dt);
   }
 
-  return { draw, screenToWorld };
+  return { draw, screenToWorld, toScreen };
 }

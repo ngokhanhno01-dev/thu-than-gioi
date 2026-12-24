@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, addPlayer, updateWorld } from '../src/world/world.js';
+import { BOAT } from '../src/entities/boat.js';
 
 test('thuyền: mỗi cảng gọi được, lên, chèo ra khơi, quay vào và lên bờ', () => {
   for (const dock of createWorld().map.docks) {
@@ -57,4 +58,16 @@ test('bỏ lái, đi ra khỏi thuyền thì rơi xuống nước, leo lại đ�
   assert.equal(p.dead, false);
   assert.equal(p.swimming, false);
   assert.ok(Math.hypot(p.x - world.map.spawn.x, p.y - world.map.spawn.y) < 1);
+});
+
+test('gọi thuyền được ở mọi chỗ còn nói chuyện được với lái đò', () => {
+  const { map } = createWorld();
+  for (const n of map.props.filter((q) => q.type === 'ferryman')) {
+    for (let i = 0; i < 8; i++) {
+      const world = createWorld(), p = addPlayer(world, 'a');
+      Object.assign(p, { x: n.x + Math.cos((i * Math.PI) / 4) * (BOAT.talk - 5), y: n.y + Math.sin((i * Math.PI) / 4) * (BOAT.talk - 5), hasBoat: true });
+      updateWorld(world, new Map([['a', { summon: true }]]), 1 / 60);
+      assert.ok(p.boat, `lái đò ${n.x},${n.y} hướng ${i}`);
+    }
+  }
 });

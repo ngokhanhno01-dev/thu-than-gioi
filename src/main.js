@@ -21,7 +21,7 @@ paintJoystick(document.getElementById('joystick'));
 const input = createInput(canvas, document.getElementById('joystick'), renderer.screenToWorld);
 const hud = createHud(document.getElementById('hud'), input);
 
-const shop = createBoatShop(me);
+const shop = createBoatShop(me, input);
 const death = createDeathScreen(input);
 
 // Tạo nhân vật xong mới cho thế giới chạy.
@@ -44,7 +44,7 @@ function frame(now) {
     if (playing && !shop.isOpen) {
       const near = nearFerryman(world.map, me), t = intent.tap;
       const tapped = near && t && Math.abs(t.x - near.x) < 60 && t.y > near.y - 180 && t.y < near.y + 30;
-      if (!me.boat?.aboard && (tapped || (intent.act && contextAction(world.map, me) === 'talk'))) {
+      if (!me.boat?.aboard && (tapped || intent.talk || (intent.act && contextAction(world.map, me) === 'talk'))) {
         intent.moveTo = null; me.target = null; shop.open();
       }
     }
@@ -53,7 +53,7 @@ function frame(now) {
   }
   if (playing) {                        // màn tạo nhân vật che kín, khỏi vẽ thế giới cho đỡ nóng máy
     renderer.draw(world, me.id, now / 1000, dt);
-    hud.update(world, me);
+    hud.update(world, me, renderer.toScreen);
   }
   death.update(me);
   world.events.length = 0;

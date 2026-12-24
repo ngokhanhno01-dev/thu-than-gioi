@@ -1,15 +1,9 @@
 // Nút hành động: đĩa gỗ nhỏ cùng kiểu nút đánh, hình vẽ bằng nét mực, chữ trên mảnh ván bên dưới.
 import { rng, line, blob, oval } from '../render/ink.js';
 
-const BONE = '#e6e0cf', WOOD = '#6a4d2c', CLOTH = '#8b7a5b', RED = '#8e3a2f';
+const BONE = '#e6e0cf', WOOD = '#6a4d2c', RED = '#8e3a2f';
 
 const ICONS = {
-  boat(g, r) {                                                    // thuyền buồm trên sóng
-    line(g, [[0, 8], [0, -23]], r, 3);
-    blob(g, r, [[2, -22], [19, -4], [2, 2]], BONE, { width: 2.6, amp: 0.8 });
-    blob(g, r, [[-22, 4], [22, 4], [13, 16], [-13, 16]], CLOTH, { width: 3, amp: 0.9 });
-    for (const x of [-16, 6]) line(g, [[x - 5, 22], [x, 18], [x + 6, 22]], r, 2.2, BONE, 0.7);
-  },
   recall(g, r) {                                                  // vòng xoáy về trận pháp
     const spiral = [];
     for (let i = 0; i <= 28; i++) {
