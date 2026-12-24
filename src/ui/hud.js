@@ -20,7 +20,7 @@ export function createHud(root, input) {
   createAttackButton($('btn-attack'), input);
   const actButton = createActionButton($('btn-act'), 'talk', 'Nói chuyện');
   const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
-  createActionButton($('btn-summon'), 'boat', 'Thuyền');
+  createActionButton($('btn-summon'), 'boat', 'Gọi thuyền');
   createActionButton($('btn-recall'), 'recall', 'Biến về');
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
