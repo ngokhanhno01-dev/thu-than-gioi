@@ -6,7 +6,7 @@ test('thuyền: mỗi cảng gọi được, lên, chèo ra khơi, quay vào và
   for (const dock of createWorld().map.docks) {
     const world = createWorld(), p = addPlayer(world, 'a');
     const step = (intent, n = 1) => { for (let i = 0; i < n; i++) updateWorld(world, new Map([['a', intent]]), 1 / 60); };
-    Object.assign(p, dock.to, { hasBoat: true });
+    Object.assign(p, dock.to, { hasBoat: true, boatType: 'wood' });
     const out = { mx: Math.sign(Math.round((dock.to.x - dock.from.x) / 10)), my: Math.sign(Math.round((dock.to.y - dock.from.y) / 10)) };
     step({ summon: true });
     step({ act: true });
