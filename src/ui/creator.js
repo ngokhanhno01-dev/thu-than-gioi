@@ -2,7 +2,7 @@
 import { paintWanderer } from '../render/wanderer.js';
 import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look.js';
 import { checkName, suggestName } from '../entities/name.js';
-import { drawNight, drawFog, drawFrame } from './creatorScene.js';
+import { paintBackdrop, paintBoard, woodImage, drawEyes, drawFog } from './creatorScene.js';
 
 const KEY = 'character';
 const REMEMBER = false;   // đang test: mỗi lần mở game tạo nhân vật lại. Bật true để nhớ nhân vật cũ.
@@ -98,34 +98,49 @@ export function showCreator(done) {
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /** Sân khấu: trăng bệnh, rừng chết, mắt rình trong tối, sương và ngọn đèn sắp tắt. */
+  root.style.setProperty('--wood', woodImage('#6a4d2c', '#2a1c0e'));
+  root.style.setProperty('--blood', woodImage('#7c2a1c', '#35100a', 9));
+  const backdrop = document.createElement('canvas'), sheet = root.querySelector('.cr-sheet');
+  let drawn = '';
+
+  /** Cả màn là một cảnh: nhân vật đứng bên trái, bảng gỗ treo bên phải. Nền chỉ vẽ lại khi đổi cỡ. */
   function frame(now) {
     if (!open) return;
     const t = now / 1000, w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
     if (w && h) {
-      if (stage.width !== Math.round(w * dpr) || stage.height !== Math.round(h * dpr)) {
-        stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
+      const box = sheet.getBoundingClientRect(), beside = box.left > w * 0.2;
+      const cx = beside ? box.left / 2 : w / 2, foot = h * 0.82;
+      const size = `${w}x${h}x${Math.round(box.left)}x${dpr}`;
+      if (size !== drawn) {
+        drawn = size;
+        stage.width = backdrop.width = Math.round(w * dpr); stage.height = backdrop.height = Math.round(h * dpr);
+        const bg = backdrop.getContext('2d');
+        bg.setTransform(dpr, 0, 0, dpr, 0, 0);
+        paintBackdrop(bg, w, h, foot, cx);
+        paintBoard(bg, box);
       }
       const g = stage.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(backdrop, 0, 0);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      const k = Math.min(h / 195, w / 140), foot = h * 0.5 + 66 * k;
-      const gasp = !calm && t % 6.3 > 6 ? 0.55 + Math.sin(t * 60) * 0.2 : 1;   // đèn thỉnh thoảng chực tắt
-      drawNight(g, w, h, foot, calm ? 0 : t);
-      const glow = g.createRadialGradient(w / 2, foot - 45 * k, 0, w / 2, foot - 45 * k, 90 * k);
-      glow.addColorStop(0, `rgba(255,170,80,${0.34 * gasp})`);
-      glow.addColorStop(1, 'rgba(120,40,20,0)');
-      g.fillStyle = glow; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(0,0,0,.6)';
-      g.beginPath(); g.ellipse(w / 2, foot + 3 * k, 30 * k, 8 * k, 0, 0, 7); g.fill();
-      const breath = Math.sin(t * 2.2) * 0.02;
-      g.save();
-      g.translate(w / 2, foot);
-      g.scale(k * (1 - breath * 0.5), k * (1 + breath));
-      paintWanderer(g, 'down', { female: state.hero === 'nu', look, blink: t % 3.1 < 0.14, glance: t % 7 > 5.6 ? 2.6 : 0 });
-      g.restore();
-      drawFog(g, w, foot, calm ? 0 : t);
-      drawFrame(g, w, h);
+      drawEyes(g, w, h, calm ? 0 : t);
+      if (beside) {
+        const k = Math.min(h / 175, box.left / 130);
+        const gasp = !calm && t % 6.3 > 6 ? 0.55 + Math.sin(t * 60) * 0.2 : 1;   // đèn thỉnh thoảng chực tắt
+        const glow = g.createRadialGradient(cx, foot - 45 * k, 0, cx, foot - 45 * k, 95 * k);
+        glow.addColorStop(0, `rgba(255,170,80,${0.3 * gasp})`);
+        glow.addColorStop(1, 'rgba(120,60,20,0)');
+        g.fillStyle = glow; g.fillRect(0, 0, box.left, h);
+        g.fillStyle = 'rgba(0,0,0,.55)';
+        g.beginPath(); g.ellipse(cx, foot + 3 * k, 30 * k, 7 * k, 0, 0, 7); g.fill();
+        const breath = Math.sin(t * 2.2) * 0.02;
+        g.save();
+        g.translate(cx, foot);
+        g.scale(k * (1 - breath * 0.5), k * (1 + breath));
+        paintWanderer(g, 'down', { female: state.hero === 'nu', look, blink: t % 3.1 < 0.14, glance: t % 7 > 5.6 ? 2.6 : 0 });
+        g.restore();
+        drawFog(g, box.left, foot, calm ? 0 : t);
+      }
     }
     requestAnimationFrame(frame);
   }
