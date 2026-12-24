@@ -95,46 +95,86 @@ export function drawBoat(g, p, time) {
   else { rower(); arm(oars[0]); oar(oars[1]); arm(oars[1]); }
 }
 
-/** Bơi ếch: thân nằm sấp theo hướng bơi, tay quạt, chân đạp; đầu ngóc khỏi mặt nước. */
+/** Bơi sải: thân chìm mờ dưới nước, hai tay thay nhau vung lên khỏi mặt nước, chân đạp tung bọt.
+    Đứng yên thì đạp nước: người thẳng, tay khoả ngang, đầu nhấp nhô. */
 export function drawSwimmer(g, p, time) {
   const r = rng(63), a = p.swimAngle ?? Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
-  const beat = time * (p.moving ? 6 : 2.5);
-  const out = (1 - Math.cos(beat)) / 2;                       // 0 = duỗi thẳng, 1 = quạt/co hết cỡ
-  const y0 = p.y + Math.sin(beat) * 2;
+  const go = p.moving, beat = time * (go ? 6.5 : 3);
+  const y0 = p.y + Math.sin(go ? beat * 2 : beat) * (go ? 1.5 : 3);
   const at = (l, o) => [p.x + l * c - o * s, y0 + (l * s + o * c) * 0.65];
-  const female = p.hero === 'nu';
-
-  g.strokeStyle = 'rgba(170,204,192,.6)'; g.lineWidth = 3;    // gợn nước
-  for (const k of [0, 0.5]) {
-    const t = (time * 0.8 + k) % 1;
-    g.beginPath(); g.ellipse(p.x, y0, 56 + t * 34, 32 + t * 18, 0, 0, 7); g.stroke();
-  }
-  g.save();                                                   // phần chìm mờ hơn
-  g.globalAlpha = 0.72;
-  for (const k of [-1, 1]) {
-    const leg = [at(-44, k * 8), at(-62 + out * 18, k * (10 + out * 34)), at(-92 + out * 40, k * (6 + out * 14))];
-    line(g, leg, r, 7);
-    const [fx, fy] = leg[2];
-    blob(g, r, oval(fx - c * 5, fy - s * 3, 7, 5, 8), INK, { width: 2, shade: 0 });
-  }
-  blob(g, r, [at(-30, -13), at(-52, -11), at(-52, 11), at(-30, 13)], female ? '#7a5560' : '#4a3b30', { width: 3, shade: 0.3 });
-  g.restore();
-  blob(g, r, [at(22, -12), at(8, -17), at(-34, -13), at(-36, 13), at(8, 17), at(22, 12)], female ? '#7a5560' : '#8b7a5b', { width: 3.5, shade: 0.3 });
-
-  for (const k of [-1, 1]) {
-    const sh = at(14, k * 13), hand = at(62 - out * 56, k * (8 + out * 46));
+  const female = p.hero === 'nu', cloth = female ? '#7a5560' : '#8b7a5b';
+  const facing = Math.abs(c) > Math.abs(s) ? 'side' : s > 0 ? 'down' : 'up';
+  const arm = (from, to) => {
     const local = ([x, y]) => [(x - p.x) / SCALE, (y - y0) / SCALE];
     g.save(); g.translate(p.x, y0); g.scale(SCALE, SCALE);
-    paintReachingArm(g, r, local(sh), local(hand), hand[0] >= sh[0] ? 1 : -1, female);
+    paintReachingArm(g, r, local(from), local(to), to[0] >= from[0] ? 1 : -1, female);
     g.restore();
+  };
+  const foam = (x, y, size, alpha) => {
+    g.fillStyle = `rgba(214,232,220,${alpha})`;
+    g.beginPath(); g.arc(x, y, size, 0, 7); g.fill();
+  };
+  // mỗi tay: k < 0.5 vung trên không từ sau ra trước, còn lại quạt dưới nước từ trước ra sau
+  const strokes = [-1, 1].map((side) => {
+    const k = (beat / (Math.PI * 2) + (side > 0 ? 0.5 : 0)) % 1, over = k < 0.5, t = (k % 0.5) * 2;
+    const reach = over ? -30 + t * 88 : 58 - t * 88, lift = over ? Math.sin(t * Math.PI) * 38 : 0;
+    const [hx, hy] = at(reach, side * (32 + (over ? Math.sin(t * Math.PI) * 24 : 0)));
+    return { side, over, t, sh: at(10, side * 14), hand: [hx, hy - lift] };
+  });
+
+  g.strokeStyle = 'rgba(170,204,192,.55)'; g.lineWidth = 2.5;   // gợn nước lan ra
+  for (const k of [0, 0.5]) {
+    const t = (time * 0.8 + k) % 1;
+    g.globalAlpha = 1 - t;
+    g.beginPath(); g.ellipse(p.x, y0, 30 + t * 50, 16 + t * 26, 0, 0, 7); g.stroke();
   }
-  const facing = Math.abs(c) > Math.abs(s) ? 'side' : s > 0 ? 'down' : 'up';
-  const [nx, ny] = at(32, 0);
+
+  g.globalAlpha = 0.38;                                        // phần chìm dưới nước
+  if (go) {
+    for (const k of [-1, 1]) {
+      const kick = Math.sin(beat * 2 + (k > 0 ? Math.PI : 0)) * 8;
+      line(g, [at(-34, k * 9), at(-58, k * 11 + kick * 0.5), at(-84, k * 10 + kick)], r, 8);
+    }
+    blob(g, r, [at(18, -15), at(-12, -14), at(-38, -10), at(-38, 10), at(-12, 14), at(18, 15)], cloth, { width: 3, shade: 0.3 });
+    for (const q of strokes) if (!q.over) arm(q.sh, q.hand);
+  } else {
+    for (const k of [-1, 1]) {
+      const kick = Math.sin(beat + k * 1.6) * 9;
+      line(g, [[p.x + k * 8, y0 + 24], [p.x + k * (18 + kick), y0 + 38], [p.x + k * 10 + kick, y0 + 56]], r, 7);
+    }
+    blob(g, r, [[p.x - 17, y0 - 2], [p.x + 17, y0 - 2], [p.x + 12, y0 + 30], [p.x - 12, y0 + 30]], cloth, { width: 3, shade: 0.3 });
+    for (const k of [-1, 1]) arm([p.x + k * 14, y0 + 2], [p.x + k * (42 + Math.sin(beat) * 12), y0 + 10 + Math.cos(beat) * 5]);
+  }
+  g.globalAlpha = 1;
+
+  if (go) {                                                    // bọt chân đạp và vệt sau lưng
+    for (let i = 0; i < 16; i++) {
+      const t = (time * 1.8 + i / 16) % 1, [x, y] = at(-78 - t * 52, Math.sin(i * 2.4) * (8 + t * 22));
+      foam(x, y - Math.sin(t * Math.PI) * (i % 3) * 7, 1.5 + (1 - t) * 3.5, (1 - t) * 0.8);
+    }
+    for (const q of strokes) if (q.over && facing !== 'down') arm(q.sh, q.hand);
+  }
+
+  const [nx, ny] = go ? at(24, 0) : [p.x, y0];
   g.save();
-  g.translate(nx, ny - 4); g.scale((c < 0 && facing === 'side' ? -1 : 1) * 0.95, 0.95);
-  g.translate(0, 46);                                         // cổ nhân vật ở y = -46
+  g.beginPath(); g.rect(nx - 90, ny - 190, 180, 192); g.clip();   // cằm ngập tới mặt nước
+  g.translate(nx, ny + 3); g.scale((c < 0 && facing === 'side' ? -1 : 1) * 0.95, 0.95);
+  g.rotate(go ? Math.sin(beat) * 0.09 + (facing === 'side' ? 0.16 : 0) : Math.sin(beat * 0.5) * 0.04);
+  g.translate(0, 46);                                          // cổ nhân vật ở y = -46
   paintWanderer(g, facing, { female, headOnly: true, look: p.look });
   g.restore();
+
+  line(g, [[nx - 27, ny], [nx - 9, ny + 6], [nx + 10, ny + 4], [nx + 28, ny - 1]], rng(8), 3, 'rgba(214,232,220,.85)');   // bọt quanh cổ
+  if (go) {
+    for (const q of strokes) {
+      if (!q.over) continue;
+      if (facing === 'down') arm(q.sh, q.hand);
+      if (q.t < 0.2 || q.t > 0.8) {                            // tay rời nước / cắm xuống: toé nước
+        const [x, y] = at(q.t < 0.5 ? -30 : 58, q.side * 32);
+        for (let i = 0; i < 7; i++) foam(x + Math.cos(i * 2.4) * (5 + i * 2), y - Math.abs(Math.sin(i * 1.7)) * 18, 1.5 + (i % 3), 0.85);
+      }
+    }
+  }
 }
 
 export function drawFerryman(g, n, time) {

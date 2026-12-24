@@ -64,6 +64,7 @@
 - **Chỗ để dành (đừng đặt nút vào)**: góc phải dưới 240×240px quanh nút đánh cho chiêu thức (skill); hàng dưới đáy cho thanh ô đồ (item), làm sau. Biến về nằm sát bên trái mini map; Lên thuyền / Lên bờ và Lái xếp tiếp bên trái, chỉ hiện khi dùng được. Nút Toàn màn hình / Cài app nằm dưới đồng hồ máu.
 - **Vị trí các phần khác đang đặt tạm**: chỉ sắp xếp lại khi chủ dự án bảo “sắp xếp”.
 - Đã làm (chờ duyệt): **nhãn trong game** (`render/labels.js`): **chỉ chữ nổi viền mực, không nền, không khung** (chủ dự án chê bảng gỗ bất tiện). NPC và thuyền mình đang lên được có mũi tên chỉ xuống. Lời nói và tên thuyền tự né tên; sát NPC thì ẩn tên mình.
+- **Dáng bơi** (`drawSwimmer`, chờ duyệt): bơi sải, thân chìm mờ, tay luân phiên; đứng yên thì đạp nước.
 - **Nước quanh thuyền** (`render/wake.js`, chờ duyệt): vệt rẽ chữ V sau đuôi, nước hắt ở mũi, chèo khuấy, sóng lớn đập mạn tóe nước. Chỉ là hiệu ứng nhìn, giới hạn số hạt.
 - Còn bản trơn (phần "TẠM" trong `style.css`): nút Toàn màn hình / Cài app.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
