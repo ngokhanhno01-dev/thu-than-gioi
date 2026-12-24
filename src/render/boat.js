@@ -82,7 +82,7 @@ export function drawBoat(g, p, time) {
     g.restore();
   };
 
-  if (!b.aboard) return oars.forEach(oar);
+  if (!b.aboard || !b.helm) return oars.forEach(oar);
   const rower = () => {
     g.save();
     if (!raft) { g.beginPath(); g.rect(b.x - 130, y0 - 260, 260, 242); g.clip(); }
@@ -92,6 +92,19 @@ export function drawBoat(g, p, time) {
   oar(oars[0]);
   if (p.facing === 'up') { arm(oars[0]); arm(oars[1]); rower(); oar(oars[1]); }
   else { rower(); arm(oars[0]); oar(oars[1]); arm(oars[1]); }
+}
+
+/** Đang bơi: chỉ thấy đầu vai, quanh là gợn nước. */
+export function drawSwimmer(g, p, time) {
+  g.save();
+  g.beginPath(); g.rect(p.x - 90, p.y - 220, 180, 222); g.clip();
+  drawCharacter(g, { ...p, y: p.y + 44 + Math.sin(time * 3) * 3 }, 'player', time);
+  g.restore();
+  g.strokeStyle = 'rgba(170,204,192,.65)'; g.lineWidth = 3;
+  for (const k of [0, 0.5]) {
+    const t = (time * 0.8 + k) % 1;
+    g.beginPath(); g.ellipse(p.x, p.y + 2, 30 + t * 22, 9 + t * 8, 0, 0, 7); g.stroke();
+  }
 }
 
 /** Nhãn trên đầu, vẽ theo pixel màn hình để luôn đọc được dù camera xa. */

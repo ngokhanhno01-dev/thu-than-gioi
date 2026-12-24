@@ -10,7 +10,7 @@ export function createHud(root, input) {
     hp: $('hp-fill'), hpText: $('hp-text'), hunger: $('hunger-fill'), hungerText: $('hunger-text'),
     light: $('light'), phase: $('phase'), dial: $('dial'),
   };
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   const bar = (fill, text, value, max) => {
@@ -30,6 +30,10 @@ export function createHud(root, input) {
       $('btn-act').hidden = !action;
       if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];
       $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard || !nearSea(world.map, me);
+      $('btn-helm').hidden = !me.boat?.aboard;
+      if (me.boat?.aboard) $('btn-helm').textContent = me.boat.helm ? 'Bỏ lái' : 'Lái';
+      $('oxy').hidden = me.oxygen >= 100;
+      bar($('oxy-fill'), $('oxy-text'), me.oxygen, 100);
       els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
     },
   };

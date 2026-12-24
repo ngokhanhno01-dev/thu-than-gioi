@@ -1,11 +1,15 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
-import { isWalkable, isSailable, coastFactor } from '../world/hubIsland.js';
+import { isWalkable, isSailable, isWater, coastFactor } from '../world/hubIsland.js';
 
 // Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
 export const BOATS = {
   raft: { name: 'Bè tre', hp: 1, speed: 160, price: null },   // null = được tặng
   wood: { name: 'Thuyền gỗ', hp: 1, speed: 320, price: 0 },
 };
+export const SWIM = { speed: BOATS.raft.speed, oxygen: 100, drain: 100 / 15, refill: 40, deckSpeed: 150 };
+const DECK = { raft: { l: 80, o: 46, lift: 10 }, wood: { l: 88, o: 42, lift: 26 } };
+export const deckLift = (boat) => DECK[boat.type].lift;
+
 export const BOAT = { accel: 2.2, drag: 1.1, reach: 210, talk: 170 };
 const facingFrom = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -20,11 +24,11 @@ export function nearSea(map, p) {
 
 /** Gọi thuyền về cạnh cảng gần nhất. */
 export function summonBoat(map, p) {
-  if (!p.hasBoat || p.boat?.aboard || !nearSea(map, p)) return false;
+  if (!p.hasBoat || p.swimming || p.boat?.aboard || !nearSea(map, p)) return false;
   const d = map.docks.reduce((a, b) => (dist(a.to, p) <= dist(b.to, p) ? a : b));
   const ux = d.to.x - d.from.x, uy = d.to.y - d.from.y, len = Math.hypot(ux, uy);
   p.boat = { x: d.to.x - (uy / len) * 135 + (ux / len) * 55, y: d.to.y + (ux / len) * 135 + (uy / len) * 55, vx: 0, vy: 0,
-    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, type: p.boatType, hp: BOATS[p.boatType].hp };
+    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, helm: true, type: p.boatType, hp: BOATS[p.boatType].hp };
   return true;
 }
 
@@ -40,7 +44,7 @@ function landingSpot(map, p) {
 
 /** Việc nút hành động sẽ làm lúc này. */
 export function contextAction(map, p) {
-  if (p.boat?.aboard) return landingSpot(map, p) ? 'leave' : null;
+  if (p.boat?.aboard) return p.boat.helm && landingSpot(map, p) ? 'leave' : null;
   if (p.boat && dist(p.boat, p) < BOAT.reach) return 'board';
   return nearFerryman(map, p) ? 'talk' : null;
 }
@@ -50,6 +54,8 @@ export function useAction(map, p) {
   if (action === 'board') {
     p.boat.aboard = true;
     Object.assign(p, { x: p.boat.x, y: p.boat.y, target: null, recall: 0, moving: false });
+    p.boat.helm = !p.swimming;                       // trèo từ dưới nước lên thì đứng trên sàn trước
+    p.swimming = false;
   } else if (action === 'leave') {
     Object.assign(p, landingSpot(map, p), { target: null });
     Object.assign(p.boat, { aboard: false, vx: 0, vy: 0, rowing: false });
@@ -82,4 +88,48 @@ export function rowBoat(map, p, intent, dt) {
   if (isSailable(map, b.x + b.vx * dt, b.y)) b.x += b.vx * dt; else b.vx = 0;
   if (isSailable(map, b.x, b.y + b.vy * dt)) b.y += b.vy * dt; else b.vy = 0;
   p.x = b.x; p.y = b.y; p.moving = false;
+}
+
+/** Bỏ lái ↔ cầm lái. */
+export function toggleHelm(p) {
+  const b = p.boat;
+  if (!b?.aboard) return;
+  b.helm = !b.helm;
+  b.rowing = false;
+  Object.assign(p, { x: b.x, y: b.y, target: null, moving: false });
+}
+
+function onDeck(boat, x, y) {
+  const dx = x - boat.x, dy = (y - boat.y) / 0.65, c = Math.cos(boat.angle), s = Math.sin(boat.angle);
+  const { l, o } = DECK[boat.type];
+  return Math.abs(dx * c + dy * s) <= l && Math.abs(dy * c - dx * s) <= o;
+}
+
+function steer(p, intent, speed, dt) {
+  let { mx = 0, my = 0 } = intent;
+  const len = Math.hypot(mx, my);
+  if (len > 1) { mx /= len; my /= len; }
+  p.moving = len > 0.05;
+  if (!p.moving) return { x: p.x, y: p.y };
+  p.facing = facingFrom(mx, my);
+  p.walk += dt * 9;
+  return { x: p.x + mx * speed * dt, y: p.y + my * speed * dt };
+}
+
+/** Đi lại trên thuyền đã bỏ lái; thuyền trôi chậm dần. Bước hụt thì rơi xuống nước hoặc sang bờ. */
+export function walkDeck(map, p, intent, dt) {
+  const b = p.boat, before = { x: b.x, y: b.y };
+  rowBoat(map, { boat: b }, {}, dt);
+  p.x += b.x - before.x; p.y += b.y - before.y;
+  Object.assign(p, steer(p, intent, SWIM.deckSpeed, dt));
+  if (onDeck(b, p.x, p.y)) return;
+  b.aboard = false;
+  p.swimming = !isWalkable(map, p.x, p.y, p.radius);
+}
+
+/** Bơi: chậm như bè tre; tới bờ hoặc bến thì leo lên. */
+export function swim(map, p, intent, dt) {
+  const to = steer(p, intent, SWIM.speed, dt);
+  if (isWalkable(map, to.x, to.y, p.radius)) { Object.assign(p, to, { swimming: false }); return; }
+  if (isWater(map, to.x, to.y, p.radius)) Object.assign(p, to);
 }

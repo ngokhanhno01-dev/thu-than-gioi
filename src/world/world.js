@@ -4,7 +4,7 @@ import { HUB_ISLAND } from './hubIsland.js';
 import { dayNightAt, nextPhaseTime } from './daynight.js';
 import { createPlayer, updatePlayer, respawn } from '../entities/player.js';
 import { createGuard, updateGuard } from '../entities/guard.js';
-import { summonBoat, useAction, rowBoat } from '../entities/boat.js';
+import { summonBoat, useAction, rowBoat, toggleHelm, walkDeck, swim, SWIM } from '../entities/boat.js';
 import { updateStats } from '../systems.js';
 
 export function createWorld(map = HUB_ISLAND) {
@@ -36,12 +36,17 @@ export function updateWorld(world, intents, dt) {
     const intent = intents.get(p.id) ?? {};
     if (intent.summon) summonBoat(world.map, p);
     if (intent.act) useAction(world.map, p);
-    if (p.boat?.aboard) rowBoat(world.map, p, intent, dt);
+    if (intent.helm) toggleHelm(p);
+    if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt);
+    else if (p.swimming) swim(world.map, p, intent, dt);
     else updatePlayer(world, p, intent, dt);
+    p.oxygen = p.swimming ? Math.max(0, p.oxygen - SWIM.drain * dt) : Math.min(SWIM.oxygen, p.oxygen + SWIM.refill * dt);
+    if (p.oxygen <= 0) p.hp = 0;            // hết oxy thì chết đuối
     updateStats(world, p, sky, dt, CONFIG);
     if (p.hp <= 0) {                        // chết → hồi sinh tại trận pháp
       p.hp = p.maxHp;
       p.hunger = p.maxHunger;
+      p.oxygen = SWIM.oxygen;
       respawn(world, p);
     }
   }

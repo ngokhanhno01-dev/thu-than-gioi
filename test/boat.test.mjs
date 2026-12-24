@@ -33,3 +33,21 @@ test('bè tre chạy bằng nửa tốc độ thuyền gỗ', () => {
   };
   assert.ok(Math.abs(travel('raft') / travel('wood') - 0.5) < 0.01);
 });
+
+test('bỏ lái, đi ra khỏi thuyền thì rơi xuống nước, leo lại được, hết oxy thì chết', () => {
+  const world = createWorld(), p = addPlayer(world, 'a');
+  Object.assign(p, world.map.docks[0].to, { hasBoat: true });
+  const step = (intent, n = 1) => { for (let i = 0; i < n; i++) updateWorld(world, new Map([['a', intent]]), 1 / 60); };
+  step({ summon: true }); step({ act: true }); step({ mx: 1 }, 120); step({}, 180);
+  step({ helm: true });
+  assert.equal(p.boat.helm, false);
+  step({ my: 1 }, 30);
+  assert.equal(p.swimming, true);
+  step({ act: true });
+  assert.equal(p.boat.aboard, true);
+  step({ my: 1 }, 30); step({ mx: 1 }, 60);
+  assert.ok(p.oxygen < 100);
+  step({}, 900);
+  assert.equal(p.swimming, false);
+  assert.ok(Math.hypot(p.x - world.map.spawn.x, p.y - world.map.spawn.y) < 1);
+});

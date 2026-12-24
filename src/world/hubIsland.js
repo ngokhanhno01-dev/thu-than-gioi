@@ -125,3 +125,10 @@ export function isSailable(map, x, y) {
   };
   return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 48);
 }
+
+/** Chỗ người bơi được: biển và dải nước nông sát bờ. */
+export function isWater(map, x, y, r) {
+  if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
+  const dx = (x - map.center.x) / map.rx, dy = (y - map.center.y) / map.ry;
+  return Math.hypot(dx, dy) > coastFactor(Math.atan2(dy, dx)) - (r + 15) / Math.min(map.rx, map.ry);
+}
