@@ -5,7 +5,7 @@ import { rune } from './ground.js';
 import { paintWanderer } from './wanderer.js';
 
 let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
-const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
+export const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
 const WALK_FRAMES = 12;
 const cache = new Map();
 export const clearSpriteCache = () => cache.clear();

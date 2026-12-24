@@ -1,6 +1,7 @@
 // Thuyền gỗ, mái chèo và ông lái đò, cùng kiểu nét mực với phần còn lại.
 import { INK, rng, blob, line, oval } from './ink.js';
-import { drawCharacter } from './sprites.js';
+import { drawCharacter, SCALE } from './sprites.js';
+import { paintReachingArm } from './wanderer.js';
 
 const HULL = [[98, 0], [68, -34], [18, -48], [-52, -42], [-82, -24], [-82, 24], [-52, 42], [18, 48], [68, 34]];
 const WOOD = '#8d6238', WOOD_DK = '#5a3b22', WOOD_LT = '#b98a52', INSIDE = '#3b2616';
@@ -52,11 +53,11 @@ export function drawBoat(g, p, time) {
   // tay: từ vai tới chuôi chèo, nắm tay ôm quanh cán
   const origin = y0 + 2, side = p.facing === 'left' || p.facing === 'right';
   const arm = ({ side: k, hand }) => {
-    const sh = [b.x + (side ? k * 4 : -s * k * 12 || k * 12), origin - 49];
-    const elbow = [(sh[0] + hand[0]) / 2 + (hand[0] > sh[0] ? 6 : -6), (sh[1] + hand[1]) / 2 + 9];
-    line(g, [sh, elbow, hand], r, 7);
-    line(g, [sh, elbow], r, 9, INK); line(g, [sh, elbow], r, 5, p.hero === 'nu' ? '#7a5560' : '#8b7a5b');
-    blob(g, r, oval(hand[0], hand[1], 6, 5.5, 8), '#e6e0cf', { width: 2.6, shade: 0 });
+    const sh = [side ? k * 2 : (-s * k >= 0 ? 8 : -8), -40];
+    const to = [(hand[0] - b.x) / SCALE, (hand[1] - origin) / SCALE];
+    g.save(); g.translate(b.x, origin); g.scale(SCALE, SCALE);
+    paintReachingArm(g, r, sh, to, to[0] >= sh[0] ? 1 : -1, p.hero === 'nu');
+    g.restore();
   };
 
   if (!b.aboard) return oars.forEach(oar);

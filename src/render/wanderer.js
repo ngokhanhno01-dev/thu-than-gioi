@@ -132,6 +132,12 @@ function arm(g, r, sh, hand, out, bent) {
     cloth[0], cloth[1], { w: 1.6, smooth: false });
 }
 
+/** Tay với tới một điểm (cầm chèo…): đúng kiểu tay que, ống áo rách như khi đứng trên bờ. */
+export function paintReachingArm(g, r, sh, hand, out, female) {
+  cloth = female ? [DRESS, DRESS_SH] : [CLOTH, CLOTH_SH];
+  arm(g, r, sh, hand, out, [(sh[0] + hand[0]) / 2 + out * 4, (sh[1] + hand[1]) / 2 + 6]);
+}
+
 function eye(g, r, x, y, rx, ry, look, shut) {
   if (shut) { nib(g, r, [[x - rx - 1, y], [x, y + 4], [x + rx + 1, y - 0.5]], 3.6); return; }   // chớp mắt
   fill(g, [[x - rx - 2, y], [x, y - ry - 2], [x + rx + 2, y - 0.5], [x + 1, y + ry + 3]], 'rgba(80,52,70,.28)');

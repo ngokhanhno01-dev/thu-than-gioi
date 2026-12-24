@@ -15,6 +15,7 @@
 - Nhân vật (`wanderer.js`): gốc (0,0) ở chân; hướng `down`, `up`, `side` (quay phải, trái thì lật). Dùng lại `nib`, `sketch`, `shape`, `lock`, `stick`, `leg`, `arm`, `eye`; `rng(seed)` cố định để hình không rung.
 - Hoạt ảnh chạy: chân co cao, tay vung rộng, người chúi, nảy bẹp-dãn, đầu và tóc trễ nhịp.
 - Ảnh được lưu đệm trong `sprites.js`: thêm biến thể mới thì phải đưa vào khóa đệm.
+- Mọi tư thế (kể cả cầm chèo, cầm đồ sau này) dùng lại `arm` của `wanderer.js`, không vẽ kiểu tay khác.
 - Nữ và nam chung mặt, khung người (`c.hero`: `'nam'` | `'nu'`).
 
 ## Số liệu chủ dự án đã chọn (`src/config.js`)
