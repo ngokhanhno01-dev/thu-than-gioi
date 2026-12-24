@@ -1,11 +1,11 @@
-/* Nút hành động: một hàng dưới đáy, chừa trống góc quanh nút đánh cho chiêu thức sau này (hình vẽ trong actions.js). */
-.actions { --r: max(12px, env(safe-area-inset-right)); --b: max(12px, env(safe-area-inset-bottom)); }
+/* Nút hành động: một hàng trên cùng, bên trái bản đồ. Đáy màn dành cho thanh ô đồ, góc quanh nút đánh dành cho chiêu thức (hình vẽ trong actions.js). */
+.actions { --r: max(12px, env(safe-area-inset-right)); --t: max(10px, env(safe-area-inset-top)); }
 #hud .act { position: absolute; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; }
 .act canvas { display: block; width: 56px; height: 56px; pointer-events: none; transition: transform .08s; }
 .act:active canvas { transform: scale(.88); }
 .act span { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(-2deg); padding: 0 7px; white-space: nowrap; pointer-events: none;
   font-size: 13px; line-height: 16px; color: #e6e0cf; background: #17110f; border: 2px solid #6a4d2c; border-radius: 3px 7px 4px 6px; }
-/* Cách mép phải từ 240px trở ra: vùng gần hơn dành cho chiêu thức. Biến về xa nút đánh nhất để khỏi bấm nhầm. */
-#btn-act { right: calc(var(--r) + 240px); bottom: var(--b); }
-#btn-summon, #btn-helm { right: calc(var(--r) + 320px); bottom: var(--b); }      /* hai nút không hiện cùng lúc */
-#btn-recall { right: calc(var(--r) + 400px); bottom: var(--b); }
+/* Nằm trái bản đồ (rộng 124px). Biến về xa nhất để khỏi bấm nhầm. */
+#btn-act { right: calc(var(--r) + 136px); top: var(--t); }
+#btn-summon, #btn-helm { right: calc(var(--r) + 212px); top: var(--t); }      /* hai nút không hiện cùng lúc */
+#btn-recall { right: calc(var(--r) + 288px); top: var(--t); }
