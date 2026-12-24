@@ -52,7 +52,7 @@ export function createRenderer(canvas) {
     view = { w, h, dpr };
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    cam.zoom = Math.max(h / CONFIG.viewHeight, w / 1500);
+    cam.zoom = Math.max(h / CONFIG.viewHeight, w / (CONFIG.viewHeight * 2.5));
     lighting.resize(w, h);
   }
   // Lúc đang xoay, trình duyệt bắn 'resize' liên tục: đợi yên rồi mới xử lý một lần.
