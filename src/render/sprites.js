@@ -55,34 +55,48 @@ function legs(g, r, side, t, color) {
   });
 }
 
-/** Lữ khách: mũ trùm rách, khăn quàng đỏ sẫm, áo choàng vá. */
+/** Người mới dạt đảo: đầu trần, tóc bù, cổ gầy, áo vải bao thô, chân đất. Chưa có trang bị nào. */
 function paintWanderer(g, facing, t) {
   const r = rng(11);
   const side = facing === 'side', back = facing === 'up';
-  legs(g, r, side, t, '#4a3b2c');
-  const hem = t * 3;
-  blob(g, r, [[-13, -62], [13, -62], [21 + hem, -24], [14, -29], [9, -20], [2, -28], [-6, -21], [-11, -29], [-21 + hem, -23]], '#3f5550', { width: 3.6 });
-  if (!back) {
-    line(g, [[0, -55], [1, -30]], r, 2);
-    blob(g, r, [[-12, -40], [-3, -41], [-4, -32], [-12, -33]], '#7b6a43', { width: 2, shade: 0 });   // miếng vá
+  const skin = '#cfc0a0', hair = '#1c1410';
+  const limb = (pts, w) => { line(g, pts, r, w + 4); line(g, pts, r, w, skin, 0.6); };
+  for (const [x, s] of side ? [[-2, -t], [3, t]] : [[-6, t], [6, -t]]) {   // chân gầy đi đất
+    const fx = x + (side ? s * 14 : s * 2), fy = -Math.max(0, side ? s : -s) * 8;
+    limb([[x, -26], [(x + fx) / 2 + (side ? 4 : x / 3), -14], [fx, fy - 3]], 3);
+    blob(g, r, oval(fx + (side ? 4 : x / 4), fy - 2, side ? 8 : 6, 3.5, 9), skin, { width: 2.4, shade: 0.4 });
   }
-  blob(g, r, [[-15, -43], [15, -43], [16, -37], [-16, -37]], '#4b321d', { width: 2.6 });
-  for (const s of side ? [1] : [-1, 1]) {               // tay
-    const swing = (side ? t * 12 : 0) + s * (side ? 2 : 19);
-    line(g, [[s * (side ? 2 : 11), -58], [swing, -46], [swing + s * 2, -35 + s * t * 3]], r, 7);
-    blob(g, r, oval(swing + s * 2, -33 + s * t * 3, 5, 5.5, 9), '#c89c74', { width: 2.4, shade: 0.3 });
-  }
-  // mũ trùm + mặt
-  blob(g, r, [[-25, -66], [-27, -88], [-16, -104], [1, -110], [12, -113], [22, -124], [19, -106], [26, -90], [24, -66], [0, -60]], '#4a3a30', { width: 4 });
+  const arm = (s) => {                                   // tay khẳng khiu, bàn tay xương
+    const sx = side ? 0 : s * 10, hx = side ? t * 13 : s * 18 + s * Math.abs(t) * 2, hy = -29 + (side ? 0 : s * t * 3);
+    limb([[sx, -54], [(sx + hx) / 2 + (side ? -3 : s * 3), -42], [hx, hy]], 3);
+    for (const d of [-4, 0, 4]) line(g, [[hx, hy], [hx + d, hy + 8 - Math.abs(d) / 2]], r, 2.2);
+  };
+  if (!side) { arm(-1); arm(1); }
+  limb([[0, -68], [side ? 2 : 0, -56]], 5);              // cổ gầy
+  blob(g, r, [[-10, -58], [10, -58], [13, -42], [16, -23], [10, -27], [6, -20], [1, -26], [-5, -19], [-9, -26], [-16, -22], [-13, -42]], '#8a7a58', { width: 3.6, amp: 1.8, shade: 0.5 });
+  blob(g, r, [[-11, -28], [11, -28], [10, -21], [1, -24], [-9, -21]], '#3b3027', { width: 2.4 });   // quần cộc
+  if (!back) line(g, side ? [[4, -58], [7, -50]] : [[-5, -58], [0, -49], [5, -58]], r, 2);          // cổ áo rách
+  line(g, [[-11, -38], [0, -36], [12, -39]], r, 2, '#2b1f12');                                       // dây rút
+  if (side) arm(1);
+  // đầu dài, tóc bù xù lởm chởm
+  const cx = side ? 4 : 0;
+  blob(g, r, [[-21, -88], [-30, -92], [-20, -98], [-27, -108], [-14, -106], [-13, -119], [-4, -110], [5, -121], [9, -109], [21, -115], [18, -104], [30, -101], [21, -94], [26, -84], [17, -80], [-18, -78], [-27, -80]], hair, { width: 3, amp: 2, shade: 0 });
   if (!back) {
-    const cx = side ? 7 : 0;
-    blob(g, r, oval(cx, -82, side ? 17 : 19, 21, 18), '#d6ab80', { width: 3.2, shade: 0.34 });
-    line(g, [[cx - 15, -95], [cx - 5, -101], [cx - 3, -92], [cx + 7, -101], [cx + 9, -93], [cx + 17, -96]], r, 4.5);
-    eyes(g, r, side ? [15] : [-8, 8], -83, side ? 5.5 : 6.5, 8, side ? 2 : 0);
-    line(g, side ? [[12, -69], [21, -70]] : [[-6, -69], [0, -71], [6, -68]], r, 2.4);
-  } else line(g, [[2, -106], [-1, -66]], r, 2);
-  blob(g, r, [[-19, -67], [18, -68], [20, -58], [-18, -56]], '#7e2e26', { width: 3 });             // khăn
-  blob(g, r, [[-17, -59], [-8, -58], [-15 - Math.abs(t) * 7, -38], [-23 - Math.abs(t) * 8, -42]], '#6b261f', { width: 2.6 });
+    blob(g, r, [[cx - 16, -94], [cx - 6, -101], [cx + 9, -100], [cx + 17, -91], [cx + 14, -76], [cx + 6, -66], [cx - 4, -65], [cx - 13, -74]], skin, { width: 3.2, shade: 0.22, gap: 6.5 });
+    blob(g, r, [[cx - 18, -90], [cx - 14, -102], [cx + 2, -106], [cx + 18, -97], [cx + 17, -89], [cx + 9, -97], [cx + 5, -90], [cx - 1, -99], [cx - 8, -91], [cx - 11, -97]], hair, { width: 2, shade: 0 });   // mái xé
+    for (const x of side ? [cx + 9] : [-7, 7]) {          // hốc mắt trũng, mí sụp
+      g.fillStyle = 'rgba(40,22,30,.5)'; g.beginPath(); g.ellipse(x, -83, 6, 6.5, 0, 0, 7); g.fill();
+      g.fillStyle = '#ece3c8'; g.beginPath(); g.ellipse(x, -82, 4.2, 3.2, 0, 0, 7); g.fill();
+      g.fillStyle = INK; g.beginPath(); g.arc(x + (side ? 1.5 : 0), -81.5, 1.6, 0, 7); g.fill();
+      line(g, [[x - 6, x < 0 ? -88 : -85], [x + 6, x < 0 ? -85 : -88]], r, 3);
+      line(g, [[x - 3, -76], [x + 3, -77]], r, 1.2);
+    }
+    line(g, [[cx + (side ? 14 : 1), -79], [cx + (side ? 18 : -2), -73], [cx + (side ? 13 : 1), -73]], r, 1.8);   // mũi
+    line(g, side ? [[cx + 7, -69], [cx + 14, -70]] : [[-6, -69], [-1, -70], [3, -68], [7, -71]], r, 2);           // miệng
+  } else {                                              // gáy phủ tóc
+    blob(g, r, [[-20, -90], [20, -90], [17, -74], [10, -68], [6, -74], [0, -64], [-6, -73], [-12, -67], [-18, -76]], hair, { width: 3, shade: 0 });
+    for (const x of [-12, -3, 7, 15]) line(g, [[x, -104], [x - 3, -90], [x + 1, -78]], r, 1.6, '#4a3a2c');
+  }
 }
 
 /** Giáo dài, mũi lá liễu có ngạnh. */
