@@ -1,6 +1,7 @@
 // Camera + thứ tự vẽ: biển → sóng bờ → nền đảo → vật thể (xếp theo y) → ánh sáng → phần phát sáng.
 import { CONFIG } from '../config.js';
 import { lightSources } from '../systems.js';
+import { drawStalkers } from './stalker.js';
 import { dayNightAt } from '../world/daynight.js';
 import { offshore, floatPose } from '../world/sea.js';
 import { createSea, waveShake } from './sea.js';
@@ -246,6 +247,11 @@ export function createRenderer(canvas) {
     drawGlows(world, sky.darkness, time);
     for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
     screenTransform();
+    for (const c of world.players.values()) {
+      if (c.dead || !c.stalk?.active) continue;
+      const q = toScreen(c.x, c.y);
+      drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
+    }
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;
       const q = toScreen(c.x, c.y - (c.swimming ? 85 : 172) - (c.boat?.aboard ? deckLift(c.boat) : 0));

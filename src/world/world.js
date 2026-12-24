@@ -59,6 +59,7 @@ export function updateWorld(world, intents, dt) {
     if (p.hp <= 0) {
       Object.assign(p, { dead: true, deadTime: 0, drowned: p.swimming, swimming: false, moving: false, recall: 0, target: null });
       if (p.boat) Object.assign(p.boat, { aboard: false, rowing: false, vx: 0, vy: 0 });
+      p.stalk = null;
     }
   }
 }

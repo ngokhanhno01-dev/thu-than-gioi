@@ -71,17 +71,23 @@ export function createDarkEye(canvas) {
     shown = light;
     canvas.hidden = light === 'light';
     if (canvas.hidden) return;
-    const open = light === 'dark' ? 15 : 6, g = canvas.getContext('2d'), r = rng(53);
+    const open = light === 'dark' ? 17 : 7, g = canvas.getContext('2d'), r = rng(53);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, 112, 112);
     g.setTransform(2, 0, 0, 2, 56, 56);
-    const lids = [[-25, 0], [-13, -open], [2, -open - 1], [25, 0], [12, open], [-5, open + 1]];
-    blob(g, r, lids, '#e4dbbd', { width: 4.5, amp: 1, shade: 0.25 });
+    // hốc thịt đen rách tua tủa quanh mắt
+    const socket = [[-28, 1], [-19, -9], [-22, -21], [-9, -17], [-3, -27], [5, -18], [18, -23], [17, -11], [28, -3], [18, 7], [23, 19], [9, 16], [2, 27], [-6, 17], [-20, 21], [-17, 9]];
+    blob(g, r, socket, '#120a08', { width: 3, amp: 1.8, shade: 0 });
+    const lids = [[-23, 1], [-13, -open * 0.7], [-2, -open], [10, -open * 0.6], [23, -2], [11, open * 0.8], [-3, open], [-14, open * 0.6]];
+    blob(g, r, lids, '#cfc39a', { width: 3, amp: 1.4, shade: 0.35 });
     g.save(); trace(g, lids); g.clip();
-    blob(g, r, oval(0, 0, 9, 10, 12), '#140d08', { width: 2, amp: 0.6, shade: 0 });
-    g.fillStyle = '#e8b23c'; g.beginPath(); g.ellipse(0, 0, 2, 6, 0, 0, 7); g.fill();
+    for (const v of [[[-24, -3], [-16, 1], [-12, -3], [-7, -1]], [[-20, 9], [-13, 5], [-8, 7]], [[24, -6], [16, -1], [12, -5], [7, -2]], [[20, 10], [13, 5], [8, 8]], [[-4, -18], [-1, -10]], [[2, 18], [0, 10]]]) line(g, v, r, 1.4, '#9c1c12', 0.7);
+    blob(g, r, oval(0, 0, 10, 11, 12), '#a3160c', { width: 3, amp: 0.8, shade: 0 });
+    g.fillStyle = '#0c0302'; g.beginPath(); g.ellipse(0, 0, 2.2, 9.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffd9c0'; g.beginPath(); g.arc(-4, -4, 1.3, 0, 7); g.fill();
     g.restore();
-    for (const x of [-16, -5, 7, 18]) line(g, [[x, -open + 1], [x * 1.3, -open - 8]], r, 2.4, INK, 0.6);   // lông mi
+    line(g, [[-24, 1], [-13, -open * 0.7], [-2, -open], [10, -open * 0.6], [24, -2]], r, 4.5, INK, 0.9);
+    for (const x of [-13, 3, 14]) line(g, [[x, open * 0.5], [x + 1, open + 7]], r, 2.2, '#6e0f0a', 0.5);   // máu rỉ
     canvas.setAttribute('aria-label', light === 'dark' ? 'Bóng tối' : 'Chạng vạng');
   };
 }

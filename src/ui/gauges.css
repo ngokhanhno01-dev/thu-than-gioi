@@ -5,7 +5,7 @@
 .gauge canvas { width: 68px; height: 68px; margin: -3px; }
 .gauge b { font-weight: 400; font-size: 19px; line-height: 1; margin-top: 3px; color: #f0e2b8; text-shadow: 0 0 3px #000, 1px 2px 0 #000; }
 .gauge.low b { color: #ff7a60; }
-#dark-eye { width: 56px; height: 56px; align-self: flex-start; margin-top: 3px; }
+#dark-eye { width: 66px; height: 66px; align-self: flex-start; margin-top: 3px; }
 #dark-eye.hurting { animation: gauge-low .7s infinite; }
 .gauge.low canvas { animation: gauge-low .7s infinite; }
 @keyframes gauge-low {

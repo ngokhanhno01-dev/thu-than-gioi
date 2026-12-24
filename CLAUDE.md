@@ -45,6 +45,10 @@
 - Cú nhảy xuống / leo lên chỉ là hiệu ứng ở `renderer.js`, nhận sự kiện `leap` từ `world.js`.
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
 
+## Mắt đỏ trong tối
+- `updateStalker` (`systems.js`), số liệu `CONFIG.stalker`, vẽ ở `render/stalker.js`. Đứng trong tối 5 giây (sau đó 9–16 giây một đợt) thì mắt đỏ hiện quanh người, 2 giây sau cắn mất 20% máu tối đa; chạy vào sáng là thoát.
+- Chủ dự án muốn có cả trên đảo chính an toàn, và có thể chết vì bị cắn.
+
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)
 - Đã làm: **tạo nhân vật** (`ui/creator.js`, `ui/creatorScene.js`, `ui/creator.css`): dáng người → lật tóc, mặt, màu tóc bằng mũi tên (20 tóc mỗi giới, 30 mặt, 10 màu; nút Bốc đại) → tên. Cả màn là **một cảnh liền** (rừng đêm, đất, bảng ván treo dây); bảng và nút vẽ bằng `ink.js` cho cùng nét với nhân vật. Chủ dự án chê kiểu chia đôi hai mảng và ô phẳng.
 - Đã làm: **joystick** (`ui/joystick.js`, `ui/joystick.css`): vòng cành gỗ buộc dây, núm con mắt liếc theo hướng kéo; vẫn là joystick nổi.

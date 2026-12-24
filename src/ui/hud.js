@@ -28,7 +28,7 @@ export function createHud(root, input) {
       const sky = dayNightAt(world.time);
       hpGauge(me.hp, me.maxHp);
       hungerGauge(me.hunger, me.maxHunger);
-      darkEye(me.light, me.light === 'dark' && !world.map.rules.safeZone);
+      darkEye(me.light, !!me.stalk?.active);
       els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.name}`;
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
