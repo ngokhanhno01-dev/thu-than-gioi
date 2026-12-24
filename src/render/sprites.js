@@ -225,8 +225,10 @@ function paintProp(g, p, seed) {
     for (const x of [-52, 52]) blob(g, r, [[x - 6, 3], [x - 5, -62], [x + 4, -68], [x + 7, 3]], '#4c321f', { width: 3.5 });
     blob(g, r, [[-84, -66], [-40, -70], [30, -67], [86, -71], [80, -52], [87, -32], [20, -28], [-45, -31], [-86, -27], [-81, -48]], '#8d6a43', { width: 4.5, amp: 2, shade: 0.2 });
     for (let i = 0; i < 6; i++) line(g, [[-72 + r() * 120, -62 + r() * 30], [-40 + r() * 110, -62 + r() * 30]], r, 1.1, 'rgba(30,18,8,.55)');
-    g.fillStyle = INK; g.font = '21px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(p.label, 0, -49, 150);
+    for (const x of [-74, 74]) blob(g, r, oval(x, -50, 3.5, 3.5, 7), '#8a8270', { width: 2, shade: 0 });
+    g.font = '28px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = INK; g.lineWidth = 5; g.strokeText(p.label, 0, -49, 132);     // chữ khắc sáng viền mực, nhìn xa vẫn rõ
+    g.fillStyle = '#e9d9ab'; g.fillText(p.label, 0, -49, 132);
   }
 }
 
@@ -241,16 +243,6 @@ export function drawProp(g, p, time) {
     g.fillStyle = '#fff0b8';
     g.beginPath(); g.ellipse(f * 0.4, -49, 3.5, 7 + f, 0, 0, 7); g.fill();
   }
-  g.restore();
-}
-
-export function drawSpeech(g, c, text) {
-  const r = rng(5);
-  g.save();
-  g.font = '21px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = g.measureText(text).width / 2 + 16, x = c.x, y = c.y - 192;
-  blob(g, r, [[x - w, y - 18], [x + w, y - 18], [x + w, y + 17], [x + 9, y + 17], [x, y + 30], [x - 7, y + 17], [x - w, y + 17]], '#e6d3a4', { width: 3, shade: 0 });
-  g.fillStyle = INK; g.fillText(text, x, y);
   g.restore();
 }
 

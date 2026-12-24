@@ -137,22 +137,6 @@ export function drawSwimmer(g, p, time) {
   g.restore();
 }
 
-/** Nhãn trên đầu, vẽ theo pixel màn hình để luôn đọc được dù camera xa. */
-export function drawLabel(g, x, y, lines, time = null) {
-  g.save();
-  g.font = '16px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = Math.max(...lines.map((t) => g.measureText(t).width)) / 2 + 12, h = lines.length * 18 + 8;
-  const bob = time === null ? 0 : Math.sin(time * 5) * 4, bottom = y - (time === null ? 0 : 24);
-  blob(g, rng(8), [[x - w, bottom - h], [x + w, bottom - h], [x + w, bottom], [x - w, bottom]], '#e6d3a4', { width: 3, shade: 0 });
-  g.fillStyle = INK;
-  lines.forEach((t, i) => g.fillText(t, x, bottom - h + 13 + i * 18));
-  if (time !== null) {                                                     // mũi tên chỉ xuống
-    blob(g, rng(9), [[x - 5, y - 20 + bob], [x + 5, y - 20 + bob], [x + 5, y - 9 + bob], [x + 12, y - 9 + bob], [x, y + 5 + bob],
-      [x - 12, y - 9 + bob], [x - 5, y - 9 + bob]], '#ffcf6e', { width: 3, shade: 0 });
-  }
-  g.restore();
-}
-
 export function drawFerryman(g, n, time) {
   const r = rng(52);
   drawCharacter(g, { x: n.x, y: n.y, facing: 'down', moving: false, walk: 0, hero: 'nam', id: 'f1' }, 'player', time);

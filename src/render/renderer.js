@@ -9,9 +9,10 @@ import { buildGround, waymarks } from './ground.js';
 import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
+import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech } from './labels.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
-import { drawBoat, drawFerryman, drawLabel, drawSwimmer } from './boat.js';
-import { flashRed, drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
+import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
+import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
@@ -28,7 +29,7 @@ export function createRenderer(canvas) {
   probe.width = probe.height = 1;
   const pg = probe.getContext('2d', { willReadFrequently: true });
   let nextProbe = 0;
-  const rebuild = () => { ground = null; sea.reset(); clearSpriteCache(); };
+  const rebuild = () => { ground = null; sea.reset(); clearSpriteCache(); clearLabelCache(); };
   // Quay lại game: chỉ soi ngay, mất thật mới vẽ lại.
   document.addEventListener('visibilitychange', () => { nextProbe = 0; });
   canvas.addEventListener('contextrestored', rebuild);
@@ -42,7 +43,7 @@ export function createRenderer(canvas) {
   }
 
   // Font viết tay tải xong thì vẽ lại những thứ có chữ.
-  document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); }).catch(() => {});
+  document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); clearLabelCache(); }).catch(() => {});
 
   // Cỡ ảnh đệm tính theo cạnh NGẮN của màn hình nên không đổi khi xoay máy → không phải vẽ lại đảo.
   const shortSide = Math.min(screen.width, screen.height);
@@ -245,28 +246,33 @@ export function createRenderer(canvas) {
     lighting.draw(g, lights, sky.darkness, duskness);
 
     drawGlows(world, sky.darkness, time);
-    for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
     screenTransform();
     for (const c of world.players.values()) {
       if (c.dead || !c.stalk) continue;
       const q = toScreen(c.x, c.y);
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
+    const npcs = world.map.props.filter((p) => p.type === 'ferryman').map((p) => toScreen(p.x, p.y - 165));
+    for (const q of npcs) drawNpcTag(g, q.x, q.y, 'Lái đò');
+    const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;
       const q = toScreen(c.x, c.y - (c.swimming ? 85 : 172) - (c.boat?.aboard ? deckLift(c.boat) : 0));
-      g.font = '15px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      g.strokeStyle = INK; g.lineWidth = 4; g.strokeText(c.name, q.x, q.y);
-      g.fillStyle = '#f1e6c4'; g.fillText(c.name, q.x, q.y);
+      // đứng sát NPC thì ẩn tên mình, nhường chỗ cho bảng tên NPC
+      if (c === me && npcs.some((n) => Math.abs(n.x - q.x) < 70 && Math.abs(n.y - q.y - 10) < 30)) continue;
+      drawNameTag(g, q.x, q.y + 10, c.name);
+      names.push({ x: q.x, y: q.y + 10 });
     }
-    for (const n of world.map.props) {
-      if (n.type !== 'ferryman') continue;
-      const q = toScreen(n.x, n.y - 165);
-      drawLabel(g, q.x, q.y, ['Lái đò']);
+    for (const c of world.guards) {
+      if (!c.say) continue;
+      const q = toScreen(c.x, c.y - 165);
+      const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && Math.abs(n.y - q.y) < 45 ? Math.min(top, n.y - 30) : top), q.y);
+      drawSpeech(g, q.x, y, c.say);
     }
     if (contextAction(world.map, me) === 'board') {
-      const q = toScreen(me.boat.x, me.boat.y - 60);
-      drawLabel(g, q.x, q.y, [`${BOATS[me.boat.type].name} của bạn`, `Máu ${me.boat.hp}/${BOATS[me.boat.type].hp} · Tốc độ ${BOATS[me.boat.type].speed}`], time);
+      const q = toScreen(me.boat.x, me.boat.y - 60), kind = BOATS[me.boat.type];
+      const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && n.y > q.y - 100 && n.y < q.y + 50 ? Math.min(top, n.y - 32) : top), q.y);
+      drawBoatTag(g, q.x, y, `${kind.name} của bạn`, `Máu ${me.boat.hp}/${kind.hp} · Tốc độ ${kind.speed}`, time);
     }
     drawEffects(world, me, dt);
   }

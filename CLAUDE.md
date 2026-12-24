@@ -63,7 +63,8 @@
 - Đã làm (chờ duyệt): **màn chết** (`ui/death.js`, `ui/deathScene.js`, `ui/death.css`), chủ dự án muốn rùng rợn, kinh dị ma mị: Tử Thần bí ẩn (mặt chìm trong bóng mũ, chỉ có hai khe mắt hẹp xếch màu đỏ neon kéo vệt sáng máu (chủ dự án chọn, được phép phát sáng ở đây), chớp chậm dưới vành mũ rách; chủ dự án chê mắt tròn có con ngươi là hài, không vẽ đầu lâu vì chủ dự án chê xấu), áo rách tua mực, lưỡi hái lớn, trăng úa sau lưng; bia gỗ khắc tên; nút ghi “Hồi sinh”, tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối; chết đuối thì tông xanh nước, tay trắng, bọt khí.
 - **Chỗ để dành (đừng đặt nút vào)**: góc phải dưới 240×240px quanh nút đánh cho chiêu thức (skill); hàng dưới đáy cho thanh ô đồ (item), làm sau. Biến về nằm sát bên trái mini map; Lên thuyền / Lên bờ và Lái xếp tiếp bên trái, chỉ hiện khi dùng được. Nút Toàn màn hình / Cài app nằm dưới đồng hồ máu.
 - **Vị trí các phần khác đang đặt tạm**: chỉ sắp xếp lại khi chủ dự án bảo “sắp xếp”.
-- Còn lại (đang là bản trơn, phần "TẠM" trong `style.css`): nhãn trong game; làm xong màn chết và được duyệt rồi mới làm.
+- Đã làm (chờ duyệt): **nhãn trong game** (`render/labels.js`, vẽ trên canvas, có lưu đệm, cỡ theo pixel màn hình): tên người chơi là thẻ gỗ sậm buộc dây đỏ; tên NPC là ván đóng đinh; lời nói là giấy cũ xé mép (NPC, lính mới dùng `drawSpeech`); thông tin thuyền có mũi tên; chữ bảng đất khắc sáng viền mực. Lời nói và bảng thuyền tự né lên trên tên; sát NPC thì ẩn tên mình.
+- Còn bản trơn (phần "TẠM" trong `style.css`): nút Toàn màn hình / Cài app.
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên
