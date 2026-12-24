@@ -32,7 +32,7 @@
 
 ## Biển và sóng lớn
 - Logic sóng ở `world/sea.js` (tính thẳng từ `world.time`, không lưu trạng thái); vẽ ở `render/sea.js`. Hai bên phải dùng chung `world.time`, đừng dùng giờ của trình duyệt, kẻo thuyền lắc lệch sóng.
-- Cách bờ < 250 px biển lặng, > 1100 px sóng đủ sức (`WAVE.calm`, `WAVE.rough`). Khoảng 13–19 giây một con sóng lớn.
+- Cách bờ < 250 px biển lặng, > 1100 px sóng đủ sức (`WAVE.calm`, `WAVE.rough`). Trung bình 13 giây một con sóng lớn (dao động 7–19 giây).
 - Sóng xô thuyền và người bơi, làm người đứng trên sàn trượt (`SURGE` trong `entities/boat.js`). Sóng **không trừ máu thuyền**.
 - Vật nổi mới (đồ trôi, quái biển) lấy dáng nhấp nhô từ `floatPose`.
 - Hiệu năng điện thoại: biển là ô vẽ sẵn lát lặp (một lớp đục + tối đa một lớp phủ). Đừng thêm lớp phủ toàn màn hình hay vẽ từng con sóng nhỏ mỗi khung.
