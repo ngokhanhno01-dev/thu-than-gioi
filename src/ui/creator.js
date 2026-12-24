@@ -2,6 +2,7 @@
 import { paintWanderer } from '../render/wanderer.js';
 import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look.js';
 import { checkName, suggestName } from '../entities/name.js';
+import { drawNight, drawFog } from './creatorScene.js';
 
 const KEY = 'character';
 
@@ -18,7 +19,7 @@ function paintHead(canvas, hero, look) {
   const g = canvas.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
-  g.setTransform(2, 0, 0, 2, 96, 264);              // khung 96×104 đơn vị: x −48..48, y −132..−28
+  g.setTransform(1.7, 0, 0, 1.7, 96, 254);          // khung rộng hơn để tóc cao không bị cắt
   paintWanderer(g, 'down', { female: hero === 'nu', look, noArms: true });
 }
 
@@ -27,7 +28,7 @@ export function showCreator(done) {
   const $ = (id) => root.querySelector(`#${id}`);
   const stage = $('cr-stage'), input = $('cr-name'), error = $('cr-error'), next = $('cr-next'), back = $('cr-back');
   const state = load();
-  let step = 0, open = true;
+  let step = 0, open = true, tab = 'hair';
 
   /** Một hàng lựa chọn; trả về hàm vẽ lại trạng thái. */
   function row(id, labels, current, choose, paint) {
@@ -62,9 +63,11 @@ export function showCreator(done) {
 
   function refresh() {
     rows.forEach((draw) => draw());
-    $('cr-hair-name').textContent = HAIR_STYLES[state.hero][look.hair];
-    $('cr-face-name').textContent = FACES[look.face];
-    $('cr-color-name').textContent = HAIR_COLORS[look.color][0];
+    $('cr-choice').textContent = { hair: HAIR_STYLES[state.hero][look.hair], face: FACES[look.face], color: HAIR_COLORS[look.color][0] }[tab];
+    for (const b of root.querySelectorAll('[data-tab]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+      $(`cr-${b.dataset.tab}`).hidden = b.dataset.tab !== tab;
+    }
   }
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
@@ -98,6 +101,7 @@ export function showCreator(done) {
     if (result.ok) finish({ hero: state.hero, look: { ...look }, name: result.name });
   }
 
+  for (const b of root.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { tab = b.dataset.tab; refresh(); });
   next.addEventListener('click', submit);
   back.addEventListener('click', () => go(step - 1));
   input.addEventListener('input', () => validate(false));
@@ -113,7 +117,9 @@ export function showCreator(done) {
     reuse.addEventListener('click', () => finish({ hero: state.hero, look: { ...look }, name: saved.name }));
   }
 
-  /** Sân khấu: nhân vật đứng dưới quầng đèn, thở và chớp mắt. */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Sân khấu: trăng bệnh, rừng chết, mắt rình trong tối, sương và ngọn đèn sắp tắt. */
   function frame(now) {
     if (!open) return;
     const t = now / 1000, w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
@@ -124,13 +130,14 @@ export function showCreator(done) {
       const g = stage.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      const k = Math.min(h / 165, w / 120), foot = h * 0.5 + 62 * k, flick = 1 + Math.sin(t * 9) * 0.015 + Math.sin(t * 23) * 0.01;
-      const glow = g.createRadialGradient(w / 2, foot - 45 * k, 0, w / 2, foot - 45 * k, 105 * k * flick);
-      glow.addColorStop(0, 'rgba(255,186,90,.42)');
-      glow.addColorStop(0.55, 'rgba(190,110,50,.16)');
-      glow.addColorStop(1, 'rgba(120,60,30,0)');
+      const k = Math.min(h / 165, w / 120), foot = h * 0.5 + 62 * k;
+      const gasp = !calm && t % 6.3 > 6 ? 0.55 + Math.sin(t * 60) * 0.2 : 1;   // đèn thỉnh thoảng chực tắt
+      drawNight(g, w, h, foot, calm ? 0 : t);
+      const glow = g.createRadialGradient(w / 2, foot - 45 * k, 0, w / 2, foot - 45 * k, 90 * k);
+      glow.addColorStop(0, `rgba(255,170,80,${0.34 * gasp})`);
+      glow.addColorStop(1, 'rgba(120,40,20,0)');
       g.fillStyle = glow; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(0,0,0,.55)';
+      g.fillStyle = 'rgba(0,0,0,.6)';
       g.beginPath(); g.ellipse(w / 2, foot + 3 * k, 30 * k, 8 * k, 0, 0, 7); g.fill();
       const breath = Math.sin(t * 2.2) * 0.02;
       g.save();
@@ -138,6 +145,7 @@ export function showCreator(done) {
       g.scale(k * (1 - breath * 0.5), k * (1 + breath));
       paintWanderer(g, 'down', { female: state.hero === 'nu', look, blink: t % 3.1 < 0.14, glance: t % 7 > 5.6 ? 2.6 : 0 });
       g.restore();
+      drawFog(g, w, foot, calm ? 0 : t);
     }
     requestAnimationFrame(frame);
   }

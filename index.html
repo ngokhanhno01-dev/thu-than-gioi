@@ -53,12 +53,15 @@
       </section>
 
       <section data-step="1" hidden>
-        <p class="cr-label">Kiểu tóc <em id="cr-hair-name"></em></p>
-        <div class="cr-row" id="cr-hair"></div>
-        <p class="cr-label">Khuôn mặt <em id="cr-face-name"></em></p>
-        <div class="cr-row" id="cr-face"></div>
-        <p class="cr-label">Màu tóc <em id="cr-color-name"></em></p>
-        <div class="cr-row cr-colors" id="cr-color"></div>
+        <div class="cr-tabs">
+          <button type="button" data-tab="hair">Tóc</button>
+          <button type="button" data-tab="face">Mặt</button>
+          <button type="button" data-tab="color">Màu tóc</button>
+          <em id="cr-choice"></em>
+        </div>
+        <div class="cr-row cr-grid" id="cr-hair"></div>
+        <div class="cr-row cr-grid" id="cr-face" hidden></div>
+        <div class="cr-row cr-grid cr-colors" id="cr-color" hidden></div>
       </section>
 
       <section data-step="2" hidden>
