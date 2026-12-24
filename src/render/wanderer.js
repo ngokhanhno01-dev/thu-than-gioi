@@ -148,10 +148,24 @@ export function paintReachingArm(g, r, sh, hand, out, female) {
   arm(g, r, sh, hand, out, [(sh[0] + hand[0]) / 2 + out * 4, (sh[1] + hand[1]) / 2 + 6]);
 }
 
-function eye(g, r, x, y, rx, ry, look, shut) {
-  if (shut) { nib(g, r, [[x - rx - 1, y], [x, y + 4], [x + rx + 1, y - 0.5]], 3.6); return; }   // chớp mắt
+/** Hốc mắt trũng và nếp nhăn dưới mắt: mặt nào cũng có, kể cả mặt hiền. */
+function socket(g, r, x, y, rx, ry) {
   fill(g, [[x - rx - 4, y - 1], [x - 1, y - ry - 5], [x + rx + 3, y - 2], [x + rx, y + ry + 3], [x, y + ry + 6], [x - rx - 1, y + ry + 2]], 'rgba(58,38,34,.45)');
   for (let i = 0; i < 4; i++) nib(g, r, [[x - rx + i * 3.6, y + ry + 7], [x - rx + i * 3.6 + 3, y + ry + 2]], 0.8);
+}
+
+/** Mảng màu nhỏ (lưỡi, miệng há, giọt nước…): luôn có viền mực run và vài nét gạch, không để phẳng. */
+function inked(g, r, pts, color) {
+  fill(g, pts, color);
+  nib(g, r, [...pts, pts[0]], 2.2);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, w = Math.max(...xs) - cx;
+  for (const d of [-2.5, 1.5]) nib(g, r, [[cx + w * 0.15, cy + d + 2], [cx + w * 0.7, cy + d - 1]], 0.8);
+}
+
+function eye(g, r, x, y, rx, ry, look, shut) {
+  if (shut) { nib(g, r, [[x - rx - 1, y], [x, y + 4], [x + rx + 1, y - 0.5]], 3.6); return; }   // chớp mắt
+  socket(g, r, x, y, rx, ry);
   fill(g, [[x - rx, y], [x, y - ry], [x + rx, y], [x, y + ry]], '#fbf8ec');
   g.fillStyle = INK; g.beginPath(); g.ellipse(x + look, y + 1.2, rx * 0.5, ry * 0.58, 0, 0, 7); g.fill();
   g.fillStyle = '#fbf8ec'; g.beginPath(); g.arc(x + look - 1.3, y - 0.6, 1.2, 0, 7); g.fill();
@@ -438,11 +452,13 @@ function weird(g, r, face, side, blink, glance, eyes, mouth) {
     return;
   }
   eyes.forEach(([x, y, rx, ry, look], i) => {
+    if (face === 19 || face === 14 || face === 13 && i === 0) socket(g, r, x, y, rx, ry);
     if (face === 19) nib(g, r, [[x - rx, y - 1], [x, y + 4], [x + rx, y - 1]], 3.4);          // nhắm nghiền
     else if (face === 14) {                               // mắt xoáy
       fill(g, [[x - rx, y], [x, y - ry], [x + rx, y], [x, y + ry]], '#fbf8ec');
       const s = Array.from({ length: 22 }, (_, n) => [x + Math.cos(n * 0.7) * (n * rx) / 22, y + Math.sin(n * 0.7) * (n * ry) / 22]);
-      nib(g, r, s, 2.2, INK, 0.1);
+      nib(g, r, s, 2.4, INK, 0.5);
+      nib(g, r, [[x - rx - 2, y], [x, y - ry - 1], [x + rx + 2, y - 1]], 3.6);
     } else if (!(face === 13 && i === 0)) eye(g, r, x, y, rx, ry, look + glance, blink);
   });
   if (face === 11) { eye(g, r, side ? 14 : 0, -83, 6, 5.5, glance, blink); frown(); }
@@ -451,7 +467,8 @@ function weird(g, r, face, side, blink, glance, eyes, mouth) {
     mouth([[-6, -50], [-2, -51], [4, -50]], [[20, -50], [26, -51]], 2);
   } else if (face === 13) {                               // băng bịt một mắt
     const [x, y] = eyes[0];
-    fill(g, [[x - 10, y - 9], [x + 10, y - 7], [x + 9, y + 9], [x - 11, y + 8]], '#8f8366', false);
+    inked(g, r, [[x - 10, y - 9], [x + 1, y - 11], [x + 10, y - 7], [x + 9, y + 9], [x - 2, y + 7], [x - 11, y + 8]], '#8f8366');
+    for (const [dx, dy] of [[-10, -9], [10, -7], [9, 9], [-11, 8]]) nib(g, r, [[x + dx - 3, y + dy - 2], [x + dx + 3, y + dy + 2]], 1.3);   // mũi khâu
     nib(g, r, [[x - 16, y - 14], [x, y], [x + 16, y + 9]], 3.4, '#2d2418');
     nib(g, r, [[x - 4, y - 2], [x + 3, y + 5]], 4, '#8c1d12');
     frown();
@@ -460,7 +477,7 @@ function weird(g, r, face, side, blink, glance, eyes, mouth) {
   } else if (face === 17) {                               // lè lưỡi
     mouth([[-9, -55], [0, -51], [9, -55]], [[15, -53], [27, -56]], 2.6);
     const x = side ? 22 : 2;
-    fill(g, [[x - 4, -52], [x + 4, -52], [x + 5, -42], [x, -37], [x - 4, -43]], '#8c2a2a');
+    inked(g, r, [[x - 4, -52], [x + 4, -52], [x + 5, -42], [x, -37], [x - 4, -43]], '#75251f');
     nib(g, r, [[x, -51], [x + 0.5, -42]], 1.2);
   } else if (face === 18) {                               // ba vết cào
     for (const d of [0, 6, 12]) nib(g, r, [[mid - 14 + d, -86], [mid - 8 + d, -68], [mid + d, -50]], 2.4, '#8c1d12');
@@ -469,54 +486,65 @@ function weird(g, r, face, side, blink, glance, eyes, mouth) {
   else frown();
 }
 
-/** Mười khuôn mặt dễ thương, khờ, troll (20–29). */
+/** Mười khuôn mặt dễ thương, khờ, troll (20–29): biểu cảm hiền nhưng vẫn mắt trũng, nét mực run như các mặt khác. */
 function funny(g, r, face, side, blink, glance, eyes, mouth) {
-  const dot = (x, y, rad, color = INK) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); };
-  const happy = (x, y, rx) => nib(g, r, [[x - rx, y + 3], [x, y - 4], [x + rx, y + 3]], 3.6);   // mắt cong ^
-  const tongue = (x, y) => { fill(g, [[x - 4, y], [x + 4, y], [x + 5, y + 8], [x, y + 12], [x - 5, y + 8]], '#d9747a'); nib(g, r, [[x, y + 1], [x, y + 8]], 1.1); };
-  if (face === 22 || face === 20) for (const x of side ? [12] : [-16, 16]) {                  // má hồng
-    g.fillStyle = 'rgba(150,66,54,.45)'; g.beginPath(); g.ellipse(x, -57, 6, 3.5, 0, 0, 7); g.fill();
-  }
+  const happy = (x, y, rx) => {                                                             // mắt cười ^ nặng mực
+    nib(g, r, [[x - rx - 2, y + 3], [x - rx * 0.4, y - 3], [x + 1, y - 4], [x + rx + 2, y + 2]], 4.2);
+    nib(g, r, [[x - rx, y + 6], [x, y + 3.5], [x + rx, y + 5]], 1);
+    for (const d of [-1, 1]) nib(g, r, [[x + d * (rx + 1), y + 2], [x + d * (rx + 6), y + 4]], 1.2);
+  };
+  const tongue = (x, y) => {
+    inked(g, r, [[x - 4, y], [x + 4, y], [x + 5, y + 8], [x + 1, y + 12], [x - 4, y + 9]], '#8a3a34');
+    nib(g, r, [[x, y + 1], [x + 0.5, y + 8]], 1.3);
+  };
   eyes.forEach(([x, y, rx, ry, look], i) => {
-    const first = i === 0;
-    if (face === 21 || face === 22) happy(x, y, rx);
-    else if ((face === 23 || face === 28) && !first) happy(x, y, rx);                         // nháy một mắt
-    else if (blink) nib(g, r, [[x - rx, y], [x, y + 3], [x + rx, y]], 3);
-    else if (face === 25) dot(x + glance, y, 3.4);                                            // mắt hạt đậu
-    else if (face === 27) {                                                                   // liếc đểu
-      fill(g, [[x - rx, y - 1], [x + rx, y - 2], [x + rx * 0.5, y + 5], [x - rx * 0.5, y + 5]], '#fbf8ec');
-      dot(x + rx * 0.45, y + 1.5, 2.8);
-      nib(g, r, [[x - rx - 2, y - 1], [x, y - 2], [x + rx + 2, y - 3]], 3.6);
-      nib(g, r, [[x - rx, y], [x, y + 6], [x + rx, y - 1]], 1.4);
+    const first = i === 0, shut = face === 21 || face === 22 || (face === 23 || face === 28) && !first;
+    if (shut) { socket(g, r, x, y, rx, ry); happy(x, y, rx); }
+    else if (face === 25) {                                                                 // trợn trắng, con ngươi bằng đầu kim
+      eye(g, r, x, y, rx, ry * 1.1, 0, blink);
+      if (!blink) { g.fillStyle = '#fbf8ec'; g.beginPath(); g.ellipse(x, y + 1, rx * 0.6, ry * 0.7, 0, 0, 7); g.fill(); g.fillStyle = INK; g.beginPath(); g.arc(x + glance, y + 1, 1.9, 0, 7); g.fill(); }
+    } else if (face === 27) {                                                               // liếc đểu dưới mí sụp
+      socket(g, r, x, y, rx, ry);
+      inked(g, r, [[x - rx, y - 1], [x + rx, y - 2], [x + rx * 0.5, y + 5], [x - rx * 0.5, y + 5]], '#fbf8ec');
+      g.fillStyle = INK; g.beginPath(); g.arc(x + rx * 0.45, y + 1.5, 2.6, 0, 7); g.fill();
+      nib(g, r, [[x - rx - 3, y - 1], [x, y - 2], [x + rx + 3, y - 4]], 4.4);
     } else {
       const big = face === 20 || face === 29 ? 1.15 : 1;
-      fill(g, [[x - rx * big, y], [x, y - ry * big], [x + rx * big, y], [x, y + ry * big]], '#fbf8ec');
-      const cross = face === 24 && !side ? (first ? 3.6 : -3.6) : look * 0.5 + glance;        // lác trong
-      dot(x + cross, y + 1, face === 24 ? 3 : rx * 0.68 * big);
-      dot(x + cross - 2, y - 1.8, face === 24 ? 1 : 2.4, '#fbf8ec');
-      if (face === 20 || face === 29) dot(x + cross + 2, y + 3, 1.3, '#fbf8ec');
-      nib(g, r, [[x - rx * big, y], [x, y - ry * big], [x + rx * big, y]], 2);
-      nib(g, r, [[x - rx * big, y], [x, y + ry * big], [x + rx * big, y]], 1.6);
-      if (face === 29) { nib(g, r, [[x - rx, y - 11 + (first ? 3 : -3)], [x + rx, y - 11 + (first ? -3 : 3)]], 2.2); dot(x - (first ? 7 : -7), y + 12, 3, '#8fc3d6'); }
+      const cross = face === 24 && !side ? (first ? 3.6 : -3.6) : look + glance;            // lác trong
+      eye(g, r, x, y, rx * big, ry * big * (face === 24 && first ? 1.25 : 1), cross, blink);
+      if (face === 29) {                                                                    // mày nhíu, lệ mực
+        nib(g, r, [[x - rx, y - 13 + (first ? 3 : -3)], [x + rx, y - 13 + (first ? -3 : 3)]], 3);
+        nib(g, r, [[x - (first ? 5 : -5), y + 8], [x - (first ? 7 : -7), y + 16], [x - (first ? 5 : -5), y + 23]], 3.2);
+      }
+    }
+    if (face === 20 || face === 22) {                                                       // má “hồng”: vệt gạch đỏ xỉn
+      const bx = side ? 9 : x < 0 ? -18 : 18;
+      if (!side || i === 0) for (let j = 0; j < 4; j++) nib(g, r, [[bx - 7 + j * 3.6, -53], [bx - 3 + j * 3.6, -60]], 1.5, '#8c3a2c');
     }
   });
-  const smile = () => mouth([[-6, -54], [0, -50], [6, -54]], [[18, -53], [23, -51], [27, -55]], 2.2);
-  if (face === 21) {                                                                          // cười há miệng
-    fill(g, side ? [[16, -55], [28, -57], [21, -47]] : [[-9, -55], [9, -55], [0, -45]], '#5a1a1a'); 
-  } else if (face === 24) {                                                                   // chảy dãi
-    mouth([[-8, -53], [-2, -50], [3, -53], [8, -51]], [[16, -52], [22, -50], [27, -53]], 2);
-    fill(g, side ? [[23, -50], [26, -42], [23, -39], [21, -43]] : [[4, -51], [7, -43], [4, -40], [2, -44]], '#9fd0e0');
+  const smile = () => {                                                                     // cười mỉm méo, có ngấn khoé miệng
+    mouth([[-9, -55], [-3, -50], [2, -51], [9, -56]], [[17, -53], [23, -50], [28, -55]], 2.6);
+    for (const x of side ? [28] : [-9, 9]) nib(g, r, [[x - 1.5, -58], [x + 1.5, -53]], 1.2);
+  };
+  const teeth = (xs, y, len) => { for (const x of xs) inked(g, r, [[x - 2.3, y], [x + 2.3, y], [x + 1.8, y + len], [x - 1.8, y + len - 1]], '#e4dbbd'); };
+  if (face === 21) {                                                                        // cười há miệng, răng thưa
+    inked(g, r, side ? [[15, -55], [22, -56], [29, -58], [23, -46], [18, -49]] : [[-11, -56], [-2, -54], [11, -57], [6, -46], [-1, -43], [-7, -48]], '#3a0c0c');
+    teeth(side ? [21] : [-5, 4], -55, 4);
+  } else if (face === 24) {                                                                 // chảy dãi
+    mouth([[-8, -53], [-2, -50], [3, -53], [8, -51]], [[16, -52], [22, -50], [27, -53]], 2.4);
+    teeth([side ? 21 : -3], -52, 4);
+    inked(g, r, side ? [[23, -49], [26, -41], [23, -37], [21, -42]] : [[4, -50], [7, -42], [4, -38], [2, -43]], '#8fa3a0');
   } else if (face === 25) {
-    g.fillStyle = INK; g.beginPath(); g.ellipse(side ? 23 : 0, -51, 3.4, 4.2, 0, 0, 7); g.fill();
-  } else if (face === 26) {                                                                   // răng thỏ
+    inked(g, r, side ? [[21, -54], [26, -53], [26, -47], [22, -45], [20, -49]] : [[-4, -54], [3, -55], [5, -49], [0, -45], [-5, -48]], '#2a0d0a');
+  } else if (face === 26) {                                                                 // răng thỏ to, lệch
     smile();
-    for (const x of side ? [22] : [-2.6, 2.6]) { fill(g, [[x - 2.4, -51.5], [x + 2.4, -51.5], [x + 2.4, -45], [x - 2.4, -45]], '#fbf8ec', false); nib(g, r, [[x - 2.6, -51], [x - 2.4, -45], [x + 2.4, -45], [x + 2.6, -51]], 1.1); }
-  } else if (face === 27) {                                                                   // cười nhếch đến tận má
-    const lips = side ? [[13, -55], [21, -50], [29, -60]] : [[-15, -57], [-6, -50], [7, -49], [19, -63]];
-    nib(g, r, lips, 3);
-    nib(g, r, side ? [[14, -55], [29, -60]] : [[-13, -56], [3, -54], [18, -62]], 1.4);
+    teeth(side ? [22] : [-2.6, 2.6], -51, 7);
+  } else if (face === 27) {                                                                 // cười nhếch, nghiến răng
+    const lips = side ? [[13, -55], [21, -54], [30, -61], [22, -47]] : [[-16, -57], [-4, -53], [8, -54], [20, -64], [9, -46], [-5, -47]];
+    inked(g, r, lips, '#d8cba4');
+    for (const x of side ? [19, 23] : [-9, -3, 3, 9]) nib(g, r, [[x, -55], [x + 1, -47]], 1.2);
   } else if (face === 28) { smile(); tongue(side ? 23 : 2, -51); }
-  else if (face === 29) mouth([[-7, -48], [-3, -52], [0, -49], [3, -52], [7, -48]], [[17, -49], [21, -52], [27, -49]], 2.2);
+  else if (face === 29) mouth([[-8, -47], [-4, -52], [0, -48], [4, -52], [8, -47]], [[17, -49], [21, -53], [27, -48]], 2.6);
   else smile();
 }
 
