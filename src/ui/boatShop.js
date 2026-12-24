@@ -1,5 +1,24 @@
 // Bảng nói chuyện với lái đò: nhận / mua / chọn thuyền.
 import { BOATS } from '../entities/boat.js';
+import { drawBoat } from '../render/boat.js';
+
+const TOP_SPEED = Math.max(...Object.values(BOATS).map((b) => b.speed));
+const TOP_HP = Math.max(...Object.values(BOATS).map((b) => b.hp));
+
+/** Hình thuyền và thanh chỉ số, lấy đúng số liệu trong BOATS. */
+function showInfo(root) {
+  for (const canvas of root.querySelectorAll('[data-view]')) {
+    const g = canvas.getContext('2d');
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    g.clearRect(0, 0, 260, 180);
+    drawBoat(g, { boat: { x: 122, y: 96, angle: 0, type: canvas.dataset.view, aboard: false, rowing: false } }, 0);
+  }
+  for (const list of root.querySelectorAll('[data-info]')) {
+    const { hp, speed } = BOATS[list.dataset.info];
+    list.innerHTML = [['Máu', hp, TOP_HP, 'hp'], ['Tốc độ', speed, TOP_SPEED, 'hunger']]
+      .map(([label, v, max, kind]) => `<dt>${label}</dt><dd class="bar"><i class="${kind}" style="width:${(v / max) * 100}%"></i></dd><dd>${v}</dd>`).join('');
+  }
+}
 
 export function createBoatShop(me) {
   const root = document.getElementById('shop');
@@ -32,6 +51,6 @@ export function createBoatShop(me) {
   root.querySelector('#shop-close').addEventListener('click', () => { root.hidden = true; });
   return {
     get isOpen() { return !root.hidden; },
-    open() { refresh(); root.hidden = false; },
+    open() { showInfo(root); refresh(); root.hidden = false; },
   };
 }
