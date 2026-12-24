@@ -1,0 +1,6 @@
+/* Nút đánh tròn gỗ (hình vẽ trong attack.js). */
+#hud #btn-attack { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#hud #btn-attack[hidden] { display: none; }
+#btn-attack canvas { width: 92px; height: 92px; pointer-events: none; transition: transform .08s; }
+#btn-attack.down canvas { transform: scale(.88); }
+.actions { right: calc(max(12px, env(safe-area-inset-right)) + 104px) !important; }

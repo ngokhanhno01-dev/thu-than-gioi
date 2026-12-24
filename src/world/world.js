@@ -43,6 +43,9 @@ export function updateWorld(world, intents, dt) {
       continue;
     }
     const was = { x: p.x, y: p.y, swimming: p.swimming };
+    if (p.swimming || p.boat?.aboard) p.attack = 0;               // đang bơi hay ngồi thuyền thì không đấm
+    else if (p.attack) { p.attack += dt; if (p.attack >= CONFIG.attack.seconds) p.attack = 0; }
+    else if (intent.attack) { p.attack = dt; p.recall = 0; }
     if (intent.summon) summonBoat(world.map, p);
     if (intent.act) useAction(world.map, p);
     if (intent.helm) toggleHelm(p);

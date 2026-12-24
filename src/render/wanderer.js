@@ -534,7 +534,7 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, look } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, look } = {}) {
   const { hair: style, face: mood, color } = normalizeLook(look);
   [, HAIR, HAIR_SH, HAIR_HI] = HAIR_COLORS[color];
   const long = female && [0, 4, 9].includes(style) || !female && style === 7;
@@ -553,6 +553,9 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
 
   // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
   const pump = (x, s) => hand(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
+  // cú đấm: 0 = co tay lấy đà, 1 = vung hết tầm
+  const jab = punch === null ? null : side ? [[[-15, -36], [-12, -24]], [[38, -40], [18, -37]]][punch]
+    : back ? [[[18, -30], [22, -38]], [[16, -74], [21, -56]]][punch] : [[[24, -46], [22, -34]], [[15, -8], [20, -24]]][punch];
   if (!headOnly) {
   if (side && moving) {
     pump(-1, -t);
@@ -568,8 +571,9 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
     for (const s of [-1, 1]) {
       const up = Math.max(0, s * t) * 14;
       leg(g, r, [s * 5, -15], [s * (7 + up * 0.25), -3 - up], s, 1.6 + up * 0.4);
+      if (jab && s === 1) continue;
       if (moving) hand(g, r, [s * 8, -40], [s * (22 + Math.abs(t) * 3), -27 + s * t * 9], s);
-      else hand(g, r, [s * 8, -40], [s * 18, -23], s);
+      else if (!(jab && s === 1)) hand(g, r, [s * 8, -40], [s * 18, -23], s);
     }
   }
 
@@ -586,7 +590,8 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (!back) nib(g, r, side ? [[5, -44], [8, -36]] : [[-4, -41], [0, -34], [4, -41]], 1.8);
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
-  if (side && moving) pump(1, t);
+  if (jab) hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]);
+  else if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
 
   }

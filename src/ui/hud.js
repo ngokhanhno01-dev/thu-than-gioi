@@ -2,6 +2,7 @@
 import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt, periodAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
+import { createAttackButton } from './attack.js';
 import { createMinimap } from './minimap.js';
 
 export function createHud(root, input) {
@@ -15,6 +16,7 @@ export function createHud(root, input) {
   for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
+  createAttackButton($('btn-attack'), input);
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
@@ -41,6 +43,7 @@ export function createHud(root, input) {
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
       minimap(world, me);
+      $('btn-attack').hidden = me.dead || me.swimming || !!me.boat?.aboard;
     },
   };
 }

@@ -11,6 +11,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
   const down = new Set();
   const once = { recall: false, skipPhase: false };
   let joy = null;        // { id, x, y, dx, dy }
+  let attackHeld = false;
   let mouseHeld = false, mouse = null, click = null;
 
   addEventListener('keydown', (e) => {
@@ -22,9 +23,10 @@ export function createInput(canvas, joyEl, screenToWorld) {
     if (e.code === 'KeyE') once.act = true;
     if (e.code === 'KeyQ') once.summon = true;
     if (e.code === 'KeyF') once.helm = true;
+    if (e.code === 'Space') { once.attack = true; e.preventDefault(); }
   });
   addEventListener('keyup', (e) => down.delete(e.code));
-  const release = () => { down.clear(); joy = null; mouseHeld = false; joyEl.hidden = true; };
+  const release = () => { down.clear(); attackHeld = false; joy = null; mouseHeld = false; joyEl.hidden = true; };
   addEventListener('blur', release);
   portraitPhone.addEventListener('change', release);   // xoay máy thì nhả joystick
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -63,15 +65,16 @@ export function createInput(canvas, joyEl, screenToWorld) {
 
   return {
     press(action) { once[action] = true; },
+    holdAttack(on) { attackHeld = on; if (on) once.attack = true; },
     read() {
       let mx = 0, my = 0;
       for (const code of down) { mx += KEYS[code][0]; my += KEYS[code][1]; }
       if (joy) { mx += joy.dx; my += joy.dy; }
       // Bấm 1 lần = đi tới điểm đó; giữ chuột = đi theo con trỏ.
       const point = mouseHeld ? mouse : click;
-      const intent = { mx, my, moveTo: point ? screenToWorld(point.x, point.y) : null, ...once, tap: tap ? screenToWorld(tap.x, tap.y) : null };
+      const intent = { mx, my, moveTo: point ? screenToWorld(point.x, point.y) : null, ...once, attack: attackHeld || !!once.attack, tap: tap ? screenToWorld(tap.x, tap.y) : null };
       click = tap = null;
-      once.recall = once.skipPhase = once.act = once.summon = once.helm = once.respawn = false;
+      once.recall = once.skipPhase = once.act = once.summon = once.helm = once.respawn = once.attack = false;
       return intent;
     },
   };

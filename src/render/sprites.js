@@ -1,5 +1,6 @@
 // Nhân vật, lính canh, vật trang trí kiểu vẽ mực. Mỗi tư thế được vẽ một lần rồi lưu đệm.
 // Khi có sprite sheet do hoạ sĩ vẽ, chỉ cần thay file này.
+import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
 import { paintWanderer } from './wanderer.js';
@@ -127,10 +128,12 @@ export function drawCharacter(g, c, kind, time) {
   const blink = !guard && !c.moving && time % 3.1 < 0.14;
   const glance = !guard && !c.moving && !blink && time % 7 > 5.6 ? 2.6 : 0;
   const female = c.hero === 'nu', noArms = !!c.rowing;
+  const swing = !guard && c.attack ? c.attack / CONFIG.attack.seconds : 0;
+  const punch = !swing ? null : swing < 0.25 ? 0 : 1;
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
-  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}`, 160, 190, 170,
+  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, look: c.look })));
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
   const hop = air * (guard ? 3.5 : 11);
@@ -144,10 +147,29 @@ export function drawCharacter(g, c, kind, time) {
   g.translate(c.x, c.y);
   shadow(g, guard ? 30 : 24 - air * 4);
   g.translate(0, -hop);
+  const lunge = punch === 1 ? Math.sin(((swing - 0.25) / 0.75) * Math.PI) * 12 : 0;   // chồm người theo cú đấm
+  if (facing === 'side') g.translate(c.facing === 'left' ? -lunge : lunge, 0);
+  else g.translate(0, facing === 'up' ? -lunge : lunge);
   g.scale(c.facing === 'left' ? -1 : 1, 1);
   g.rotate(sway + lean);
   g.scale(SCALE * (1 - breath * 0.5 + squash), SCALE * (1 + breath - squash));
   blit(g, sprite);
+  g.restore();
+  if (punch === 1 && swing < 0.75) swoosh(g, c, facing, (swing - 0.25) / 0.5);
+}
+
+/** Vệt gió của cú đấm: ba nét mực cong loé lên rồi tắt. */
+function swoosh(g, c, facing, k) {
+  const r = rng(17);
+  g.save();
+  g.translate(c.x, c.y - 45);
+  g.rotate(facing === 'up' ? -Math.PI / 2 : facing === 'down' ? Math.PI / 2 : c.facing === 'left' ? Math.PI : 0);
+  g.globalAlpha = 1 - k;
+  for (const [y, far] of [[-20, 58], [0, 70], [20, 58]]) {
+    const pts = [[far - 16 + k * 12, y - 9], [far + k * 14, y], [far - 16 + k * 12, y + 9]];
+    line(g, pts, r, 7, INK, 0.6);
+    line(g, pts, r, 3, '#efe6c8', 0.6);
+  }
   g.restore();
 }
 

@@ -15,6 +15,7 @@ export const CONFIG = {
     warn: 2,                          // mắt hiện bấy lâu rồi mới cắn, kịp chạy về đèn
     bite: 0.2,                        // mất 20% máu tối đa
   },
+  attack: { seconds: 0.36 },          // một cú đấm tay không; chưa có quái nên chưa tính sát thương
   respawnSeconds: 10,                 // chết xong phải đợi mới hồi sinh được
   drownPerSec: 0.1,                   // hết oxy: mất 10% máu tối đa mỗi giây
   recallSeconds: 1.5,                 // thời gian niệm "Biến về"
