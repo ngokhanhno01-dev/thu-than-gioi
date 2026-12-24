@@ -48,7 +48,7 @@
 - Đảo mới phải giữ luật này: không được có đoạn bờ xuống được mà không lên lại được.
 
 ## Mắt đỏ trong tối
-- `updateStalker` (`systems.js`), số liệu `CONFIG.stalker`, vẽ ở `render/stalker.js` bằng `ink.js` (bóng quái lông xù, không dùng gradient phát sáng, phải cùng nét với game). Đứng trong tối 5 giây (sau đó 9–16 giây một đợt) thì mắt đỏ hiện quanh người, 2 giây sau cắn mất 20% máu tối đa; chạy vào sáng là thoát.
+- `updateStalker` (`systems.js`), số liệu `CONFIG.stalker`, vẽ ở `render/stalker.js` bằng `ink.js`: **chỉ có cặp mắt chớp chớp**, không thân không răng (chủ dự án chọn, thấy rợn và bí ẩn hơn); chuyển động phải mượt, không rung giật. Đứng trong tối 5 giây (sau đó 9–16 giây một đợt) thì mắt đỏ hiện quanh người, 2 giây sau cắn mất 20% máu tối đa; chạy vào sáng là thoát.
 - Chủ dự án muốn có cả trên đảo chính an toàn, và có thể chết vì bị cắn.
 
 ## Giao diện (đang làm lại từng phần, chủ dự án duyệt xong mới sang phần sau)

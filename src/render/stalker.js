@@ -1,46 +1,49 @@
-// Mắt đỏ rình trong tối: vẽ sau lớp bóng tối, cùng nét bút mực với cả game. Càng gần lúc cắn càng áp sát.
-import { INK, rng, line, blob } from './ink.js';
+// Mắt đỏ rình trong tối: chỉ có từng cặp mắt nét mực, mở từ từ, chớp lệch nhau rồi lặng lẽ áp sát.
+import { INK, rng, line, blob, trace } from './ink.js';
 
 const SPOTS = [[-190, -60], [180, -120], [200, 55], [-170, 100], [10, -260]];   // quanh nhân vật, đơn vị thế giới
+const FADE = 0.35;                       // giây để mắt nhắm lại khi cắn xong hoặc khi người chạy vào sáng
 const sprites = [];
+const seen = new WeakMap();              // stalk -> lúc còn hoạt động gần nhất
 
-/** Bóng quái lông xù, mắt lệch viền mực, hàm răng nhọn. Vẽ sẵn một lần cho nhẹ máy. */
-function creature(seed) {
+const ease = (v) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
+
+/** Một cặp mắt xếch, hai bên hơi lệch nhau. Vẽ sẵn một lần cho nhẹ máy. */
+function pair(seed) {
   const c = document.createElement('canvas');
-  c.width = 192; c.height = 168;
+  c.width = 192; c.height = 96;
   const g = c.getContext('2d'), r = rng(71 + seed * 13);
-  g.setTransform(3, 0, 0, 3, 96, 78);
-  const fur = Array.from({ length: 26 }, (_, i) => {
-    const a = (i / 26) * Math.PI * 2, k = i % 2 ? 0.72 : 1 + r() * 0.22;
-    return [Math.cos(a) * 27 * k, Math.sin(a) * 21 * k];
-  });
-  blob(g, r, fur, '#0d0807', { width: 2.2, amp: 1.4, shade: 0 });
-  for (const [x, y] of fur.filter((_, i) => !(i % 2))) line(g, [[x * 0.8, y * 0.8], [x * 1.15, y * 1.15]], r, 1.3, '#4a1712', 1);   // nét cào
+  g.setTransform(3, 0, 0, 3, 96, 48);
   for (const d of [-1, 1]) {
-    const h = d < 0 ? 1 : 0.8;                        // hai mắt không đều
-    const eye = [[d * 2, 0], [d * 8, -7 * h], [d * 19, -10 * h], [d * 16, 0], [d * 9, 4 * h]];
-    blob(g, r, eye, '#c9261a', { width: 2.4, amp: 0.7, shade: 0.3, gap: 3 });
-    line(g, [[d * 10, -5 * h], [d * 10, 2 * h]], r, 2, INK, 0.4);
-    line(g, [[d * 1, -5], [d * 20, -15 * h]], r, 2.6, '#6e1a12', 0.6);   // chân mày quặp
+    const h = 0.8 + r() * 0.3;
+    const eye = [[d * 4, 2], [d * 10, -4 * h], [d * 24, -8 * h], [d * 20, 1], [d * 12, 5 * h]];
+    blob(g, r, eye, '#d92c1b', { width: 2.2, amp: 0.6, shade: 0 });
+    g.save(); trace(g, eye); g.clip();
+    line(g, [[d * 13, -6], [d * 13, 6]], r, 2.4, INK, 0.3);              // đồng tử dọc
+    g.restore();
+    line(g, [[d * 3, -1], [d * 26, -11 * h]], r, 1.6, '#6e1a12', 0.5);     // mí trên
   }
-  const teeth = [[-13, 10], [-9, 15], [-6, 10], [-2, 16], [2, 10], [6, 15], [9, 10], [13, 13]];
-  line(g, teeth, r, 1.6, '#cfc39a', 0.5);
   return c;
 }
 
 export function drawStalkers(g, x, y, zoom, st, warn, time) {
-  const k = Math.min(1, st.t / warn);
+  if (st.active) seen.set(st, time);
+  const gone = time - (seen.get(st) ?? -Infinity);
+  if (gone >= FADE) return;
+  const left = 1 - ease(gone / FADE);
+  const k = Math.min(1, st.t / warn), near = 1 - 0.25 * ease(k);
+  const s = Math.max(0.8, zoom * 1.6) * (1 + 0.35 * ease(k));
   g.save();
   SPOTS.forEach(([dx, dy], i) => {
-    const show = Math.min(1, (k * 8 - i) / 1.5);      // hiện từng đôi một
-    if (show <= 0) return;
-    const near = 1 - 0.25 * k * k;
-    const ex = x + dx * near * zoom + Math.sin(time * 31 + i) * k * 2;
-    const ey = y - 50 * zoom + (dy + 50) * near * zoom;
-    const s = Math.max(0.8, zoom * 1.6) * (1 + 0.5 * k);
-    g.globalAlpha = show;
-    sprites[i] ??= creature(i);
-    g.drawImage(sprites[i], ex - 26 * s, ey - 21 * s, 52 * s, 45.5 * s);
+    const open = ease((st.t - i * 0.22) / 0.4) * left;        // mở lần lượt
+    if (open <= 0) return;
+    const beat = (time + i * 0.57) % (1.1 + i * 0.23);        // mỗi cặp chớp một nhịp
+    const lid = open * (beat < 0.18 ? 1 - Math.sin((beat / 0.18) * Math.PI) * 0.95 : 1);
+    const ex = x + dx * near * zoom;
+    const ey = y - 50 * zoom + (dy + 50) * near * zoom + Math.sin(time * 1.6 + i * 2) * 3 * zoom;   // trôi nhẹ
+    sprites[i] ??= pair(i);
+    g.globalAlpha = open;
+    g.drawImage(sprites[i], ex - 26 * s, ey - 13 * s * lid, 52 * s, 26 * s * lid);
   });
   g.restore();
 }

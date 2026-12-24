@@ -248,7 +248,7 @@ export function createRenderer(canvas) {
     for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
     screenTransform();
     for (const c of world.players.values()) {
-      if (c.dead || !c.stalk?.active) continue;
+      if (c.dead || !c.stalk) continue;
       const q = toScreen(c.x, c.y);
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
