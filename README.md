@@ -20,7 +20,8 @@ src/world/             dữ liệu đảo, ngày-đêm, trạng thái thế gi�
 src/entities/          người chơi, lính canh                        (không dùng DOM)
 src/systems.js         HP, đói, ánh sáng                            (không dùng DOM)
 src/core/input.js      bàn phím / chuột / cảm ứng → "intent"
-src/render/            camera, nền đảo, hình vẽ, bóng tối
+src/render/            camera, nét mực (ink.js), nền đảo, hình vẽ, ánh sáng
+fonts/                 font viết tay Patrick Hand (giấy phép OFL)
 src/ui/hud.js          thanh chỉ số, đồng hồ, nút
 ```
 

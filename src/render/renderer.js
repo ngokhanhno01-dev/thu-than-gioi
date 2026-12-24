@@ -1,28 +1,30 @@
-// Camera + thứ tự vẽ: biển → nền đảo → vật thể (xếp theo y) → bóng tối → lời thoại.
+// Camera + thứ tự vẽ: biển → sóng bờ → nền đảo → vật thể (xếp theo y) → ánh sáng → phần phát sáng.
 import { CONFIG } from '../config.js';
 import { lightSources } from '../systems.js';
 import { dayNightAt } from '../world/daynight.js';
-import { buildGround, INK } from './ground.js';
-import { drawCharacter, drawProp, drawSpeech } from './sprites.js';
-
-const DARK_SCALE = 0.5;   // lớp bóng tối vẽ ở nửa độ phân giải để nhẹ GPU
+import { coastPoint } from '../world/hubIsland.js';
+import { buildGround, waymarks } from './ground.js';
+import { INK, rng, rough, trace, line } from './ink.js';
+import { createLighting } from './lighting.js';
+import { drawCharacter, drawProp, drawSpeech, clearSpriteCache } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
-  const darkCanvas = document.createElement('canvas');
-  const dg = darkCanvas.getContext('2d');
+  const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
   const flashes = [];
-  let ground = null, view = { w: 0, h: 0, dpr: 1 };
+  let ground = null, surf = null, marks = null, view = { w: 0, h: 0, dpr: 1 };
+
+  // Font viết tay tải xong thì vẽ lại những thứ có chữ.
+  document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); }).catch(() => {});
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // trên 1.5 tốn GPU mà mắt khó thấy khác
     view = { w: canvas.clientWidth, h: canvas.clientHeight, dpr };
     canvas.width = Math.round(view.w * dpr);
     canvas.height = Math.round(view.h * dpr);
-    darkCanvas.width = Math.max(1, Math.round(view.w * DARK_SCALE));
-    darkCanvas.height = Math.max(1, Math.round(view.h * DARK_SCALE));
-    cam.zoom = Math.max(view.h / CONFIG.viewHeight, view.w / 1600);
+    cam.zoom = Math.max(view.h / CONFIG.viewHeight, view.w / 1500);
+    lighting.resize(view.w, view.h);
   }
   addEventListener('resize', resize);
   resize();
@@ -30,57 +32,81 @@ export function createRenderer(canvas) {
   const toScreen = (x, y) => ({ x: (x - cam.x) * cam.zoom + view.w / 2, y: (y - cam.y) * cam.zoom + view.h / 2 });
   const screenToWorld = (sx, sy) => ({ x: (sx - view.w / 2) / cam.zoom + cam.x, y: (sy - view.h / 2) / cam.zoom + cam.y });
 
+  function worldTransform() {
+    const s = cam.zoom * view.dpr;
+    g.setTransform(s, 0, 0, s, (view.w / 2 - cam.x * cam.zoom) * view.dpr, (view.h / 2 - cam.y * cam.zoom) * view.dpr);
+  }
+  const screenTransform = () => g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+  /** Biển sâu + nét sóng mực (vẽ trong toạ độ thế giới). */
   function drawSea(time) {
-    g.fillStyle = '#173a45';
+    screenTransform();
+    g.fillStyle = '#122a33';
     g.fillRect(0, 0, view.w, view.h);
-    g.save();
-    g.strokeStyle = 'rgba(160,215,220,.22)'; g.lineWidth = 3 * cam.zoom; g.lineCap = 'round';
-    const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h), gap = 110;
-    for (let row = Math.floor(tl.y / gap); row <= br.y / gap; row++) {
-      for (let col = Math.floor(tl.x / gap) - 1; col <= br.x / gap; col++) {
-        const s = toScreen(col * gap + (row % 2) * 55 + Math.sin(time * 0.8 + row) * 16, row * gap);
-        g.beginPath();
-        g.arc(s.x, s.y, 14 * cam.zoom, Math.PI * 0.2, Math.PI * 0.8);
-        g.stroke();
+    worldTransform();
+    const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h), gap = 92;
+    g.lineCap = 'round';
+    for (let row = Math.floor(tl.y / gap); row <= br.y / gap + 1; row++) {
+      for (let col = Math.floor(tl.x / 150) - 1; col <= br.x / 150 + 1; col++) {
+        const k = Math.abs((row * 73 + col * 151) % 97) / 97;
+        const x = col * 150 + k * 90 + Math.sin(time * 0.7 + row) * 18, y = row * gap + k * 40;
+        for (const [dy, color, width] of [[4, 'rgba(2,8,12,.65)', 4], [0, 'rgba(146,188,180,.3)', 2.4]]) {
+          g.strokeStyle = color; g.lineWidth = width;
+          g.beginPath();
+          g.moveTo(x, y + dy);
+          g.quadraticCurveTo(x + 14, y - 11 + dy, x + 28, y + dy);
+          g.quadraticCurveTo(x + 40, y + 8 + dy, x + 52 + k * 20, y - 2 + dy);
+          g.stroke();
+        }
       }
     }
-    g.restore();
   }
 
-  function glow(ctx, x, y, r, stops) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    for (const [at, color] of stops) grad.addColorStop(at, color);
-    ctx.fillStyle = grad;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  /** Vành bọt sóng vỗ quanh bờ. */
+  function drawSurf(time) {
+    surf ??= [1.075, 1.13].map((scale, i) => rough(Array.from({ length: 150 }, (_, j) => {
+      const p = coastPoint((j / 150) * Math.PI * 2, scale);
+      return [p.x, p.y + 26];
+    }), rng(7 + i), 5));
+    surf.forEach((pts, i) => {
+      g.setLineDash(i ? [22, 46] : [70, 26, 14, 26]);
+      g.lineDashOffset = time * (i ? -14 : 20);
+      g.strokeStyle = `rgba(170,204,192,${0.42 - i * 0.18 + 0.1 * Math.sin(time * 1.6 + i * 2)})`;
+      g.lineWidth = 5 - i * 2;
+      trace(g, pts); g.stroke();
+    });
+    g.setLineDash([]);
   }
 
-  function drawDarkness(world, darkness, time) {
-    const lights = lightSources(world).map((l, i) => {
-      const s = toScreen(l.x, l.y);
-      return { ...s, r: l.r * cam.zoom * (1 + 0.025 * Math.sin(time * 7 + i * 2)) };
-    }).filter((l) => l.x > -l.r && l.y > -l.r && l.x < view.w + l.r && l.y < view.h + l.r);
-
-    if (darkness > 0.01) {
-      dg.globalCompositeOperation = 'source-over';
-      dg.clearRect(0, 0, darkCanvas.width, darkCanvas.height);
-      dg.fillStyle = `rgba(8,6,22,${darkness})`;
-      dg.fillRect(0, 0, darkCanvas.width, darkCanvas.height);
-      dg.globalCompositeOperation = 'destination-out';     // "khoét" lỗ sáng
-      for (const l of lights) {
-        glow(dg, l.x * DARK_SCALE, l.y * DARK_SCALE, l.r * DARK_SCALE,
-          [[0, 'rgba(0,0,0,1)'], [0.6, 'rgba(0,0,0,.92)'], [1, 'rgba(0,0,0,0)']]);
-      }
-      g.drawImage(darkCanvas, 0, 0, view.w, view.h);
-    }
-    // quầng ấm: luôn có nhẹ quanh trận pháp, đậm hơn về đêm
+  /** Những thứ tự phát sáng, vẽ sau bóng tối: rune trên trụ đá, mốc đường, tâm trận pháp. */
+  function drawGlows(world, darkness, time) {
+    const { spawn, props } = world.map;
+    worldTransform();
     g.save();
     g.globalCompositeOperation = 'lighter';
-    const warm = 0.05 + darkness * 0.14;
-    for (const l of lights) glow(g, l.x, l.y, l.r * 0.8, [[0, `rgba(255,150,50,${warm})`], [1, 'rgba(255,120,30,0)']]);
+    const halo = (x, y, r, rgb, a) => {
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, `rgba(${rgb},${a})`);
+      grad.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = grad;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    const pulse = 0.75 + 0.25 * Math.sin(time * 1.8);
+    halo(spawn.x, spawn.y, 90, '150,210,190', (0.14 + darkness * 0.16) * pulse);
+    for (let i = 0; i < 14; i++) {                      // đốm linh khí bay lên
+      const k = (time * 0.18 + i / 14) % 1, a = i * 2.4;
+      halo(spawn.x + Math.cos(a) * (18 + (i % 5) * 17) + Math.sin(time + i) * 6,
+        spawn.y + Math.sin(a) * (14 + (i % 4) * 13) - k * 90, 7, '255,214,140', Math.sin(k * Math.PI) * 0.75);
+    }
+    for (const p of props) {
+      if (p.type === 'stone') halo(p.x - 3, p.y - 48, 26, '255,168,70', (0.1 + darkness * 0.3) * (0.7 + 0.3 * Math.sin(time * 2 + p.x)));
+    }
+    if (darkness > 0.2) for (const m of marks) halo(m.x, m.y, 30, '120,220,200', darkness * 0.34 * pulse);
     g.restore();
   }
 
   function drawEffects(world, me, dt) {
+    screenTransform();
     for (const e of world.events) if (e.type === 'teleport') flashes.push({ x: e.x, y: e.y, t: 0 });
     for (let i = flashes.length - 1; i >= 0; i--) {
       const f = flashes[i];
@@ -89,54 +115,66 @@ export function createRenderer(canvas) {
       const s = toScreen(f.x, f.y);
       g.strokeStyle = `rgba(255,225,150,${1 - f.t / 0.6})`;
       g.lineWidth = 8 * cam.zoom;
-      g.beginPath(); g.arc(s.x, s.y, (30 + f.t * 260) * cam.zoom, 0, 7); g.stroke();
+      g.beginPath(); g.ellipse(s.x, s.y, (30 + f.t * 260) * cam.zoom, (20 + f.t * 180) * cam.zoom, 0, 0, 7); g.stroke();
     }
-    if (me.recall) {                                  // vòng tiến độ niệm "Biến về"
-      const s = toScreen(me.x, me.y - 40), r = 52 * cam.zoom;
+    if (me.recall) {                                    // vòng tiến độ niệm "Biến về"
+      const s = toScreen(me.x, me.y - 70), r = 74 * cam.zoom;
       g.lineCap = 'round';
-      for (const [color, width, portion] of [[INK, 10, 1], ['#ffd27a', 5, me.recall / CONFIG.recallSeconds]]) {
+      for (const [color, width, portion] of [[INK, 11, 1], ['#ffcf6e', 5, me.recall / CONFIG.recallSeconds]]) {
         g.strokeStyle = color; g.lineWidth = width;
         g.beginPath(); g.arc(s.x, s.y, r, -Math.PI / 2, -Math.PI / 2 + portion * Math.PI * 2); g.stroke();
       }
     }
   }
 
-  function worldTransform() {
-    const s = cam.zoom * view.dpr;
-    g.setTransform(s, 0, 0, s, (view.w / 2 - cam.x * cam.zoom) * view.dpr, (view.h / 2 - cam.y * cam.zoom) * view.dpr);
+  /** Chỉ chép phần đảo đang nhìn thấy, không chép cả ảnh nền 3200×2200 mỗi khung. */
+  function drawGround() {
+    const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h);
+    const x = Math.max(0, Math.floor(tl.x)), y = Math.max(0, Math.floor(tl.y));
+    const w = Math.min(ground.width, Math.ceil(br.x)) - x, h = Math.min(ground.height, Math.ceil(br.y)) - y;
+    if (w > 0 && h > 0) g.drawImage(ground, x, y, w, h, x, y, w, h);
   }
-  const screenTransform = () => g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
 
   function draw(world, meId, time, dt) {
     ground ??= buildGround(world.map);
+    marks ??= waymarks(world.map);
     const me = world.players.get(meId);
-    const k = cam.ready ? 1 - Math.exp(-dt * 8) : 1;      // camera bám mượt
+    const k = cam.ready ? 1 - Math.exp(-dt * 8) : 1;    // camera bám mượt
     cam.x += (me.x - cam.x) * k;
-    cam.y += (me.y - 30 - cam.y) * k;
+    cam.y += (me.y - 55 - cam.y) * k;
     cam.ready = true;
 
-    screenTransform();
     drawSea(time);
-    worldTransform();
-    g.drawImage(ground, 0, 0);
+    drawSurf(time);
+    drawGround();
 
     const things = [
       ...world.map.props.map((p) => ({ y: p.y, draw: () => drawProp(g, p, time) })),
-      ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard') })),
-      ...[...world.players.values()].map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'player') })),
+      ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
+      ...[...world.players.values()].map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'player', time) })),
     ].sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
 
-    if (me.target) {
-      g.strokeStyle = 'rgba(255,240,200,.8)'; g.lineWidth = 3;
-      g.beginPath(); g.ellipse(me.target.x, me.target.y, 16, 8, 0, 0, 7); g.stroke();
+    if (me.target) {                                    // dấu X mực nơi sẽ đi tới
+      const { x, y } = me.target, r = rng(3);
+      for (const [color, width] of [[INK, 7], ['#e9d3a0', 3]]) {
+        line(g, [[x - 11, y - 7], [x + 11, y + 7]], r, width, color, 0);
+        line(g, [[x + 11, y - 7], [x - 11, y + 7]], r, width, color, 0);
+      }
     }
 
+    const sky = dayNightAt(world.time);
+    const lights = lightSources(world).map((l, i) => {
+      const s = toScreen(l.x, l.y);
+      return { ...s, r: l.r * cam.zoom * (1 + 0.02 * Math.sin(time * 9 + i * 2) + 0.012 * Math.sin(time * 23 + i)) };
+    }).filter((l) => l.x > -l.r * 1.2 && l.y > -l.r * 1.2 && l.x < view.w + l.r * 1.2 && l.y < view.h + l.r * 1.2);
     screenTransform();
-    drawDarkness(world, dayNightAt(world.time).darkness, time);
-    drawEffects(world, me, dt);
-    worldTransform();
+    const duskness = Math.max(0, 1 - Math.abs(sky.darkness - 0.45) / 0.45);
+    lighting.draw(g, lights, sky.darkness, duskness);
+
+    drawGlows(world, sky.darkness, time);
     for (const c of world.guards) if (c.say) drawSpeech(g, c, c.say);
+    drawEffects(world, me, dt);
   }
 
   return { draw, screenToWorld };
