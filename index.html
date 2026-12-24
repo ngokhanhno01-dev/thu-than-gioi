@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="src/ui/creator.css">
   <link rel="stylesheet" href="src/ui/joystick.css">
   <link rel="stylesheet" href="src/ui/gauges.css">
+  <link rel="stylesheet" href="src/ui/minimap.css">
 </head>
 <body>
   <canvas id="game" aria-label="Màn chơi Đảo Khởi Nguyên"></canvas>
@@ -32,7 +33,7 @@
         <canvas id="dark-eye" width="112" height="112" role="img" hidden></canvas>
       </div>
     </div>
-    <div class="box clock"><div id="dial" hidden></div><div id="phase"></div></div>
+    <div class="minimap"><canvas id="minimap" role="img"></canvas><div id="phase"></div></div>
     <div class="appbar">
       <button id="btn-full" type="button" hidden>Toàn màn hình</button>
       <button id="btn-install" type="button" hidden>Cài app</button>

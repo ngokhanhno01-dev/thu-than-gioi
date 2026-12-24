@@ -1,0 +1,4 @@
+/* Mini map + giờ trong ngày (hình vẽ trong minimap.js). */
+.minimap { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+.minimap canvas { width: 124px; height: 124px; }
+.minimap div { font-size: 17px; line-height: 1; color: #f0e2b8; text-shadow: 0 0 3px #000, 1px 2px 0 #000; }

@@ -22,7 +22,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid #ffd27a; outline-
 .box { background: #000a; border: 1px solid #fff4; border-radius: 6px; }
 #hud button, #shop button, #death button { pointer-events: auto; color: #fff; background: #000a; border: 1px solid #fff6; border-radius: 6px; padding: 12px 16px; }
 button:disabled { opacity: .5; cursor: default; }
-.clock { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); padding: 8px 12px; font-size: 15px; }
 .appbar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; white-space: nowrap; }
 .actions { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 10px; }
 .overlay, #death { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 2vh; overflow-y: auto; text-align: center; }

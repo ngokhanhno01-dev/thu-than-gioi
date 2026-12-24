@@ -2,14 +2,16 @@
 import { contextAction, nearSea } from '../entities/boat.js';
 import { dayNightAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
+import { createMinimap } from './minimap.js';
 
 export function createHud(root, input) {
   const $ = (id) => root.querySelector(`#${id}`);
-  const els = { phase: $('phase'), dial: $('dial'), oxy: $('oxy') };
+  const els = { phase: $('phase'), oxy: $('oxy') };
   const hpGauge = createGauge($('hp'), 'hp', 'Máu');
   const hungerGauge = createGauge($('hunger'), 'hunger', 'Đói');
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
+  const minimap = createMinimap($('minimap'));
   for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
@@ -29,7 +31,7 @@ export function createHud(root, input) {
       hpGauge(me.hp, me.maxHp);
       hungerGauge(me.hunger, me.maxHunger);
       darkEye(me.light, !!me.stalk?.active);
-      els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.name}`;
+      els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.id === 'day' ? 'Ban ngày' : sky.phase.name}`;
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
       if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];
@@ -38,7 +40,7 @@ export function createHud(root, input) {
       if (me.boat?.aboard) $('btn-helm').textContent = me.boat.helm ? 'Bỏ lái' : 'Lái';
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
-      els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
+      minimap(world, me);
     },
   };
 }
