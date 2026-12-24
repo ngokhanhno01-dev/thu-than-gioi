@@ -93,18 +93,33 @@ const reaper = (drowned) => sprite(420, 400, 210, 180, (g) => {
   for (const f of [[[-98, 72], [-122, 62], [-142, 66], [-154, 82]], [[-98, 76], [-124, 78], [-142, 92], [-146, 110]], [[-96, 80], [-116, 94], [-126, 112], [-122, 128]], [[-94, 82], [-100, 102], [-100, 116], [-92, 126]]]) finger(f);
 });
 
-/** Hai khe mắt hẹp xếch, lạnh, không con ngươi. open: 1 mở, 0 nhắm. */
-function eyes(g, drowned, open) {
+/** Hai khe mắt đỏ neon, kéo theo vệt sáng máu bay lên. open: 1 mở, 0 nhắm; t để vệt uốn lượn. */
+function eyes(g, open, t) {
   if (open <= 0.04) return;
   for (const d of [-1, 1]) {
     g.save();
     g.translate(d * 14, -14);
     g.rotate(-d * 0.3);
-    g.scale(d, open);
-    g.fillStyle = drowned ? '#b7d6c8' : '#cfc9b0';
+    g.scale(d, 1);
+    // vệt sáng máu: thuôn nhọn từ đuôi mắt, hai lớp đậm nhạt
+    const sway = Math.sin(t * 2.2 + d) * 3;
+    g.globalAlpha *= open;
+    g.shadowColor = '#ff1408'; g.shadowBlur = 14;
+    for (const [len, wide, color] of [[46, 4, 'rgba(190,12,8,.65)'], [30, 2, '#ff3a24']]) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(6, -wide / 2 - 1);
+      g.quadraticCurveTo(6 + len * 0.55, -7 + sway, 6 + len, -15 - sway);
+      g.quadraticCurveTo(6 + len * 0.5, -1 + sway, 6, wide / 2);
+      g.fill();
+    }
+    g.scale(1, open);
+    g.shadowBlur = 24; g.fillStyle = '#ff2012';
     g.beginPath();
-    g.moveTo(-9, 1); g.quadraticCurveTo(1, -3.5, 12, -1.5); g.quadraticCurveTo(2, 3, -9, 1);
-    g.fill();
+    g.moveTo(-9, 1); g.quadraticCurveTo(1, -5, 13, -2); g.quadraticCurveTo(2, 4.5, -9, 1);
+    g.fill(); g.fill();                                        // tô chồng cho quầng đỏ đậm
+    g.shadowBlur = 4; g.strokeStyle = '#ffb09a'; g.lineWidth = 1.2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-4, 0.5); g.quadraticCurveTo(2, -1.5, 9, -1.5); g.stroke();   // lõi sáng
     g.restore();
   }
 }
@@ -185,8 +200,9 @@ export function createDeathScene(canvas) {
     put(g, art.reaper);
     smoke(g, move, drowned);
     const beat = t % 4.6;                                      // lâu lâu mới nhắm chậm một lần
-    eyes(g, drowned, ease((t - 2.2) / 1.6) * (!calm && beat < 0.7 ? Math.abs(beat - 0.35) / 0.35 : 1));
+    const open = ease((t - 2.2) / 1.6) * (!calm && beat < 0.7 ? Math.abs(beat - 0.35) / 0.35 : 1);
     brim(g);
+    eyes(g, open, move);
     g.restore();
 
     for (const e of art.eyes) {
