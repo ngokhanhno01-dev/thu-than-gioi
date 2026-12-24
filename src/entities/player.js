@@ -1,0 +1,71 @@
+// Người chơi: chỉ đọc "intent" (ý định), không đọc bàn phím/chạm trực tiếp.
+// Nhờ vậy sau này server có thể chạy lại đúng logic này với intent gửi từ client.
+import { CONFIG } from '../config.js';
+import { isWalkable } from '../world/hubIsland.js';
+
+export function createPlayer(id, spawn) {
+  const { maxHp, maxHunger, radius } = CONFIG.player;
+  return {
+    id, x: spawn.x, y: spawn.y, radius,
+    facing: 'down', moving: false, walk: 0,
+    hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
+    target: null,     // điểm đến khi bấm chuột
+    recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm
+    light: 'light',   // 'light' | 'dim' | 'dark'
+  };
+}
+
+export const facingFrom = (dx, dy) =>
+  Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+
+/** Đi từng trục để trượt dọc theo vật cản thay vì dính cứng. */
+function tryMove(map, p, dx, dy) {
+  let moved = false;
+  if (dx && isWalkable(map, p.x + dx, p.y, p.radius)) { p.x += dx; moved = true; }
+  if (dy && isWalkable(map, p.x, p.y + dy, p.radius)) { p.y += dy; moved = true; }
+  return moved;
+}
+
+export function respawn(world, p) {
+  p.x = world.map.spawn.x;
+  p.y = world.map.spawn.y;
+  p.target = null;
+  p.recall = 0;
+  p.facing = 'down';
+  world.events.push({ type: 'teleport', x: p.x, y: p.y });
+}
+
+export function updatePlayer(world, p, intent, dt) {
+  let { mx = 0, my = 0 } = intent;
+  const manual = Math.hypot(mx, my) > 0.05;
+
+  if (intent.recall && !p.recall) { p.recall = dt; p.target = null; }
+  if (manual) p.target = null;
+  else if (intent.moveTo) p.target = intent.moveTo;
+
+  if (p.target) {
+    const dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 6) p.target = null;
+    else {
+      const k = Math.min(1, d / (CONFIG.player.speed * dt)) / d;
+      mx = dx * k; my = dy * k;
+    }
+  }
+
+  const len = Math.hypot(mx, my);
+  if (len > 1) { mx /= len; my /= len; }
+  p.moving = len > 0.05;
+
+  if (p.moving) {
+    p.recall = intent.recall ? p.recall : 0;      // di chuyển sẽ hủy niệm
+    p.facing = facingFrom(mx, my);
+    const step = CONFIG.player.speed * dt;
+    if (tryMove(world.map, p, mx * step, my * step)) p.walk += dt * 9 * Math.min(1, len);
+    else { p.moving = false; p.target = null; }
+  }
+
+  if (p.recall) {
+    p.recall += dt;
+    if (p.recall >= CONFIG.recallSeconds) respawn(world, p);
+  }
+}

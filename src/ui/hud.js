@@ -1,0 +1,31 @@
+// HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
+import { dayNightAt } from '../world/daynight.js';
+
+const LIGHT = { light: '☀ Ánh sáng', dim: '◐ Chạng vạng', dark: '● Bóng tối' };
+
+export function createHud(root, input) {
+  const $ = (id) => root.querySelector(`#${id}`);
+  const els = {
+    hp: $('hp-fill'), hpText: $('hp-text'), hunger: $('hunger-fill'), hungerText: $('hunger-text'),
+    light: $('light'), phase: $('phase'), dial: $('dial'),
+  };
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase']]) {
+    $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
+  }
+  const bar = (fill, text, value, max) => {
+    fill.style.width = `${(value / max) * 100}%`;
+    text.textContent = Math.ceil(value);
+  };
+  return {
+    update(world, me) {
+      const sky = dayNightAt(world.time);
+      bar(els.hp, els.hpText, me.hp, me.maxHp);
+      bar(els.hunger, els.hungerText, me.hunger, me.maxHunger);
+      const shielded = me.light === 'dark' && world.map.rules.safeZone;
+      els.light.textContent = LIGHT[me.light] + (shielded ? ' (được bảo hộ)' : '');
+      els.light.dataset.state = me.light;
+      els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.name}`;
+      els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
+    },
+  };
+}

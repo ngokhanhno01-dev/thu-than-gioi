@@ -1,0 +1,19 @@
+// Toàn bộ số liệu cân bằng nằm ở đây để chỉnh nhanh, không phải lục trong logic.
+export const CONFIG = {
+  step: 1 / 60,                       // bước mô phỏng cố định (giây) – cần cho multiplayer sau này
+  viewHeight: 640,                    // chiều cao thế giới nhìn thấy trên màn hình ngang
+  player: { speed: 210, radius: 18, maxHp: 100, maxHunger: 100 },
+  stats: {
+    hungerPerSec: 0.12,               // đói dần, ~14 phút từ đầy tới cạn
+    starveDamagePerSec: 0.5,
+    safeHpFloor: 25,                  // trong khu an toàn, đói không làm HP xuống dưới mức này
+    spawnRegenPerSec: 4,              // đứng trong trận pháp được hồi máu
+    darkDamagePerSec: 3,              // chỉ áp dụng ở vùng KHÔNG an toàn
+  },
+  recallSeconds: 1.5,                 // thời gian niệm "Biến về"
+  dayNight: {
+    day: 90, dusk: 30, night: 60,     // giây cho mỗi pha
+    fade: 10,                         // chuyển mượt: cuối ngày tối dần, cuối đêm sáng dần
+    duskDark: 0.45, nightDark: 0.9,   // độ tối tối đa (0..1)
+  },
+};
