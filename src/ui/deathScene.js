@@ -1,4 +1,4 @@
-// Cảnh màn chết: một gương mặt trắng ló ra sau bia gỗ, bàn tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối.
+// Cảnh màn chết: Tử Thần cầm lưỡi hái đứng giữa, mắt chớp chớp, bàn tay khẳng khiu bò vào từ rìa, mắt mở dần trong tối.
 // Chết đuối thì tay trắng trồi từ dưới nước; chết vì bóng tối thì tay đen và mắt đỏ. Tất cả vẽ bằng nét mực.
 import { INK, rng, line, blob, oval, hatch, trace } from '../render/ink.js';
 
@@ -31,24 +31,39 @@ const hand = (skin, edge, seed) => sprite(280, 160, 10, 80, (g) => {
   });
 });
 
-/** Gương mặt trắng má hóp, hốc mắt sâu, miệng há dài. */
-const face = () => sprite(220, 300, 110, 140, (g) => {
+/** Tử Thần trùm mũ, mặt đầu lâu, tay xương nắm lưỡi hái. Gốc (0,0) ở giữa mặt; mắt vẽ riêng để chớp được. */
+const reaper = (drowned) => sprite(360, 340, 180, 140, (g) => {
   const r = rng(13);
-  const skull = [[-62, -108], [-10, -128], [52, -112], [80, -58], [66, 4], [40, 42], [34, 104], [2, 138], [-30, 110], [-40, 48], [-70, 6], [-82, -54]];
-  blob(g, r, skull, '#b9b49c', { width: 5, amp: 2.4, shade: 0.5, gap: 5 });
-  for (const d of [-1, 1]) {
-    blob(g, r, [[d * 10, -40], [d * 30, -62], [d * 58, -46], [d * 52, -14], [d * 26, -8]], '#0a0605', { width: 4, amp: 2.2, shade: 0 });
-    for (let i = 0; i < 6; i++) line(g, [[d * (20 + i * 7), 2 + i * 2], [d * (30 + i * 6), 30 + i * 3]], r, 1.4, 'rgba(20,10,6,.7)');   // má hóp
-    line(g, [[d * 34, -10], [d * 38, 16], [d * 32, 44]], r, 2.2, '#3a1410', 1.2);                  // vệt chảy
-  }
-  blob(g, r, [[-7, -2], [0, -18], [7, -2], [0, 4]], '#1a0f0b', { width: 2, shade: 0 });
-  blob(g, r, [[-22, 30], [-4, 22], [20, 32], [14, 82], [2, 112], [-14, 86]], '#0a0605', { width: 4, amp: 2.6, shade: 0 });
-  for (const x of [-13, -2, 10]) line(g, [[x, 27], [x + 2, 39]], r, 3, '#8d8670', 0.6);
-  line(g, [[-14, -124], [-2, -96], [-16, -80], [-6, -66]], r, 1.8, INK, 1.5);                      // vết nứt
-  for (let i = 0; i < 34; i++) {                                                                  // tóc bết
-    const x = -80 + r() * 160, side = x < 0 ? -1 : 1;
-    if (Math.abs(x) < 34) continue;
-    line(g, [[x * 0.75, -108 + r() * 20], [x + side * 8, -30 + r() * 30], [x + side * (4 + r() * 22), 40 + r() * 100]], r, 1.5 + r() * 2.5, '#0d0807', 2);
+  const robe = drowned ? '#173330' : '#2a1c21', fold = drowned ? 'rgba(150,200,185,.45)' : 'rgba(170,90,80,.45)';
+  const bone = '#c9c3a6';
+  // áo choàng rách và mũ trùm
+  blob(g, r, [[-52, 40], [52, 40], [92, 96], [120, 200], [86, 176], [62, 204], [34, 172], [4, 208], [-26, 174], [-58, 202], [-84, 172], [-120, 198], [-92, 92]], robe, { width: 5, amp: 3, shade: 0.5, gap: 5 });
+  const hood = [[-6, -112], [34, -96], [62, -52], [66, 8], [52, 52], [0, 72], [-52, 52], [-68, 6], [-58, -54], [-32, -94]];
+  blob(g, r, hood, robe, { width: 5, amp: 2.4, shade: 0.45, gap: 5 });
+  line(g, [[-60, 2], [-52, -52], [-28, -88], [-5, -103], [30, -90], [54, -52], [58, 6]], r, 2.5, fold, 2);
+  for (const d of [-1, 1]) line(g, [[d * 30, 70], [d * 46, 120], [d * 40, 170]], r, 2.5, fold, 2.5);
+  blob(g, r, [[0, -74], [34, -56], [44, -12], [36, 36], [0, 56], [-36, 36], [-44, -12], [-34, -56]], '#060303', { width: 4, shade: 0 });
+  // đầu lâu
+  blob(g, r, [[0, -52], [24, -42], [32, -14], [24, 8], [14, 14], [12, 38], [0, 43], [-12, 38], [-14, 14], [-24, 8], [-32, -14], [-24, -42]], bone, { width: 3.5, shade: 0.45, gap: 4 });
+  for (const d of [-1, 1]) blob(g, r, oval(d * 14, -16, 11, 10, 10), '#070303', { width: 3, shade: 0 });
+  blob(g, r, [[-5, 8], [0, -3], [5, 8], [0, 6]], '#140a08', { width: 1.5, shade: 0 });
+  line(g, [[-12, 23], [0, 26], [12, 23]], r, 2);
+  for (const x of [-8, -3, 3, 8]) line(g, [[x, 17], [x, 32]], r, 1.6);
+  line(g, [[6, -50], [2, -36], [10, -28]], r, 1.4);
+  // lưỡi hái
+  const shaft = [[112, 196], [98, 100], [101, 30], [90, -40], [94, -108]];
+  line(g, shaft, r, 13, INK, 1.2); line(g, shaft, r, 7, '#6a4c2c', 1.2);
+  blob(g, r, [[102, -112], [64, -130], [10, -134], [-44, -120], [-84, -90], [-108, -48], [-72, -82], [-34, -100], [12, -108], [56, -102], [92, -88]], drowned ? '#8fa8a0' : '#a9aaa4', { width: 4, amp: 1.2, shade: 0.35 });
+  line(g, [[-104, -52], [-72, -84], [-34, -102], [12, -110], [58, -104], [90, -90]], r, 2, '#eeeade', 0.6);   // mép sắc
+  for (const y of [-104, -96]) line(g, [[86, y], [104, y - 4]], r, 3, '#8e3a2f');
+  // tay áo và bàn tay xương nắm cán
+  blob(g, r, [[34, 56], [66, 60], [100, 56], [108, 92], [92, 122], [76, 100], [60, 112], [42, 88]], robe, { width: 4, amp: 2.5, shade: 0.4 });
+  blob(g, r, [[72, 52], [94, 46], [100, 66], [96, 88], [78, 84]], bone, { width: 3, shade: 0.35, gap: 3 });   // lòng bàn tay
+  for (let i = 0; i < 4; i++) {                                 // bốn ngón quặp qua cán
+    const y = 52 + i * 10, f = [[88, y + 2], [103, y - 3], [113, y + 4], [108, y + 10]];
+    line(g, f, r, 8, INK, 0.5);
+    line(g, f, r, 4.5, bone, 0.5);
+    blob(g, r, oval(103, y - 3, 3.6, 3.4, 7), bone, { width: 1.4, shade: 0 });
   }
 });
 
@@ -78,14 +93,14 @@ export function createDeathScene(canvas) {
 
   function build(name, drowned) {
     const r = rng(drowned ? 8 : 5);
-    const eyes = Array.from({ length: 11 }, (_, i) => {          // rải hai bên, chừa giữa cho gương mặt
+    const eyes = Array.from({ length: 11 }, (_, i) => {          // rải hai bên, chừa giữa cho Tử Thần
       const x = i % 2 ? 0.04 + r() * 0.27 : 0.69 + r() * 0.27;
       return { x, y: 0.08 + r() * 0.7, s: 0.6 + r() * 0.8, at: 0.6 + i * 0.55, beat: 2.3 + r() * 3 };
     });
     const hands = [[0, 0.3, 0.25], [1, 0.24, -0.2], [0, 0.78, -0.35], [1, 0.72, 0.3], [2, 0.2, -1.35], [2, 0.82, -1.8]]
       .map(([side, at, angle], i) => ({ side, at, angle, delay: i * 0.45 }));
     return {
-      eyes, hands, face: face(), grave: grave(name),
+      eyes, hands, reaper: reaper(drowned), grave: grave(name),
       hand: drowned ? hand('#9aa89c', INK, 3) : hand('#0b0706', '#3d2a22', 3),
     };
   }
@@ -104,17 +119,23 @@ export function createDeathScene(canvas) {
     const r = rng(17);
     hatch(g, r, 0, 0, w, h, { gap: 9, color: drowned ? 'rgba(80,120,108,.13)' : 'rgba(120,40,28,.13)', cross: true });
 
-    // Gương mặt hiện từ từ, thỉnh thoảng giật một cái.
-    const near = ease((t - 0.8) / 7), twitch = !calm && t % 4.7 > 4.55 ? Math.sin(t * 90) * 3 : 0;
+    // Tử Thần hiện từ từ, lơ lửng và tiến lại gần.
+    const near = ease((t - 0.8) / 7);
     g.save();
-    g.globalAlpha = ease((t - 0.8) / 3) * 0.92;
-    g.translate(w / 2 + twitch, h * 0.46 + Math.sin(move * 0.9) * 4);
-    g.rotate(Math.sin(move * 0.5) * 0.05 + 0.04);
-    g.scale(k * (0.72 + near * 0.14), k * (0.72 + near * 0.14));
-    put(g, art.face);
-    if (t > 3.5) {                                             // đốm sáng trong hốc mắt
-      g.fillStyle = drowned ? '#cfe8dc' : '#ff3b22';
-      for (const d of [-33, 33]) { g.beginPath(); g.arc(d + Math.sin(move * 0.7) * 5, -34, 3.2 * ease(t - 3.5), 0, 7); g.fill(); }
+    g.globalAlpha = ease((t - 0.8) / 3);
+    g.translate(w / 2, h * 0.52 + Math.sin(move * 0.9) * 4);
+    g.rotate(Math.sin(move * 0.5) * 0.025);
+    g.scale(k * (0.74 + near * 0.1), k * (0.74 + near * 0.1));
+    put(g, art.reaper);
+    if (t > 1.8) {                                             // mắt chớp chớp: cứ 2,4 giây chớp đôi
+      const c = t % 2.4, shut = !calm && (c < 0.13 || (c > 0.27 && c < 0.4));
+      for (const x of [-14, 14]) {
+        if (shut) { line(g, [[x - 9, -16], [x, -14], [x + 9, -16]], rng(4), 2.5, '#6d6654', 0.3); continue; }
+        g.fillStyle = drowned ? 'rgba(207,232,220,.28)' : 'rgba(255,59,34,.3)';
+        g.beginPath(); g.arc(x, -16, 9, 0, 7); g.fill();
+        g.fillStyle = drowned ? '#dff5ea' : '#ff3b22';
+        g.beginPath(); g.arc(x, -16, 4.5, 0, 7); g.fill();
+      }
     }
     g.restore();
 
