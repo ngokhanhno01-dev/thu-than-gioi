@@ -35,3 +35,14 @@ export function nextPhaseTime(time) {
   const next = PHASES.find((p) => base + p.start > time + 0.001);
   return next ? base + next.start : base + CYCLE;
 }
+
+// Tên buổi hiện dưới mini map: [giây bắt đầu trong chu kỳ, tên].
+const PERIODS = [
+  [0, 'Bình minh'], [15, 'Sáng'], [35, 'Trưa'], [55, 'Chiều'], [day, 'Hoàng hôn'],
+  [day + dusk, 'Tối'], [day + dusk + 20, 'Đêm khuya'], [CYCLE - fade, 'Rạng sáng'],
+];
+
+export function periodAt(time) {
+  const t = ((time % CYCLE) + CYCLE) % CYCLE;
+  return PERIODS.findLast(([start]) => t >= start)[1];
+}

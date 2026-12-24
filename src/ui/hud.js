@@ -1,6 +1,6 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
 import { contextAction, nearSea } from '../entities/boat.js';
-import { dayNightAt } from '../world/daynight.js';
+import { dayNightAt, periodAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
 import { createMinimap } from './minimap.js';
 
@@ -31,7 +31,7 @@ export function createHud(root, input) {
       hpGauge(me.hp, me.maxHp);
       hungerGauge(me.hunger, me.maxHunger);
       darkEye(me.light, !!me.stalk?.active);
-      els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.id === 'day' ? 'Ban ngày' : sky.phase.name}`;
+      els.phase.textContent = periodAt(world.time);
       const action = contextAction(world.map, me);
       $('btn-act').hidden = !action;
       if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];

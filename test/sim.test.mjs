@@ -93,3 +93,10 @@ test('khu an toàn: đói cạn không làm chết, bóng tối không gây sát
   run(world, 400);
   assert.equal(p.hp, CONFIG.stats.safeHpFloor);
 });
+
+test('tên buổi đổi đúng theo giờ', async () => {
+  const { periodAt } = await import('../src/world/daynight.js');
+  assert.deepEqual([0, 20, 40, 60, 100, 130, 150, 175].map(periodAt),
+    ['Bình minh', 'Sáng', 'Trưa', 'Chiều', 'Hoàng hôn', 'Tối', 'Đêm khuya', 'Rạng sáng']);
+  assert.equal(periodAt(CYCLE), 'Bình minh');
+});
