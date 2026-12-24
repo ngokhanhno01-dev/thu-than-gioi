@@ -49,6 +49,15 @@
     </div>
   </div>
 
+  <div id="pick" role="dialog" aria-labelledby="pick-title">
+    <h1 id="pick-title">Chọn nhân vật</h1>
+    <div class="heroes">
+      <button type="button" class="panel hero" data-hero="nam" aria-pressed="true"><canvas width="320" height="400"></canvas>Nam</button>
+      <button type="button" class="panel hero" data-hero="nu" aria-pressed="false"><canvas width="320" height="400"></canvas>Nữ</button>
+    </div>
+    <button type="button" class="panel main" id="pick-go">Vào đảo</button>
+  </div>
+
   <div id="rotate">↻<br>Xoay ngang điện thoại để chơi<br><small>Chạm để khóa màn hình ngang (Android)</small></div>
   <noscript>Cần bật JavaScript để chơi.</noscript>
   <script type="module" src="src/main.js"></script>

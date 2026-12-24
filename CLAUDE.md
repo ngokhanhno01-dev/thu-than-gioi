@@ -1,0 +1,25 @@
+# Đảo Khởi Nguyên – ghi chú cho Claude làm sau
+
+Đọc file này trước khi thêm nhân vật, quái, đồ vật hay giao diện. Chủ dự án muốn mọi thứ **đồng bộ một kiểu**. Trả lời chủ dự án bằng tiếng Việt.
+
+## Phong cách
+- Vẽ tay bút mực kiểu Don't Starve: u ám, mộc, hơi quái; chibi đầu to, mắt to có quầng, tay chân que khẳng khiu.
+- Viền mực `INK` dày mỏng không đều, nhọn hai đầu, có nét phác lệch chồng lên. Không dùng viền đều trơn, gradient bóng bẩy hay emoji làm hình.
+- Đổ bóng bằng gạch chéo mảnh ở bên phải.
+- Màu trầm, ngả đất: da `#e6e0cf`, tóc `#17110f`, áo nam `#8b7a5b`, váy nữ `#7a5560`, dây đỏ sẫm `#8e3a2f`, đèn `#ffc25a`.
+- Nhân vật khởi đầu: đầu trần, chân đất, áo vải thô rách, không trang bị.
+- Giao diện: bảng gỗ + giấy da viền mực (class `.panel`), font Patrick Hand, chữ tiếng Việt.
+
+## Cách làm
+- Không dùng file ảnh: mọi hình vẽ bằng canvas trong `src/render/`.
+- Nhân vật (`wanderer.js`): gốc (0,0) ở chân; hướng `down`, `up`, `side` (quay phải, trái thì lật). Dùng lại `nib`, `sketch`, `shape`, `lock`, `stick`, `leg`, `arm`, `eye`; `rng(seed)` cố định để hình không rung.
+- Hoạt ảnh chạy: chân co cao, tay vung rộng, người chúi, nảy bẹp-dãn, đầu và tóc trễ nhịp.
+- Ảnh được lưu đệm trong `sprites.js`: thêm biến thể mới thì phải đưa vào khóa đệm.
+- Nữ và nam chung mặt, khung người (`c.hero`: `'nam'` | `'nu'`).
+
+## Số liệu chủ dự án đã chọn (`src/config.js`)
+- `viewHeight: 1150` (nhìn xa để dễ đánh quái), `player.speed: 350`. Đừng phóng to lại nếu không được yêu cầu.
+
+## Kiến trúc
+- `world/`, `entities/`, `systems.js` không dùng DOM; người chơi chỉ nhận "intent".
+- HTML + Canvas + ES module thuần, không build. Kiểm tra: `node --test`.

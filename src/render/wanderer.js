@@ -129,7 +129,7 @@ function arm(g, r, sh, hand, out, bent) {
   const k = 0.42;                                                                          // ống tay áo
   const ex = sh[0] + (elbow[0] - sh[0]) * k * 1.6, ey = sh[1] + (elbow[1] - sh[1]) * k * 1.6;
   shape(g, r, [[sh[0] - 3.5, sh[1] - 2], [sh[0] + 3.5, sh[1] - 2], [ex + 4.5, ey + 1], [ex, ey - 1.5], [ex - 4.5, ey + 1.5]],
-    CLOTH, CLOTH_SH, { w: 1.6, smooth: false });
+    cloth[0], cloth[1], { w: 1.6, smooth: false });
 }
 
 function eye(g, r, x, y, rx, ry, look, shut) {
@@ -143,14 +143,29 @@ function eye(g, r, x, y, rx, ry, look, shut) {
   nib(g, r, [[x - rx * 0.2, y + ry + 2.5], [x + rx * 0.9, y + ry + 0.5]], 0.9);                                       // quầng mắt
 }
 
+// Nhân vật nữ: chung mặt và khung người với nam, khác tóc dài, váy vải thô, lông mi, dây buộc tóc.
+const DRESS = '#7a5560', DRESS_SH = '#573a47', RIBBON = '#8e3a2f';
+let cloth = [CLOTH, CLOTH_SH];
+
+function longHair(g, r, side) {
+  const pts = side ? [[-6, -100], [-26, -88], [-31, -62], [-28, -38], [-10, -34], [2, -54]]
+    : [[-23, -92], [0, -101], [23, -92], [31, -64], [29, -36], [0, -31], [-29, -36], [-31, -64]];
+  shape(g, r, pts, HAIR, '#3a2d27', { w: 2.8 });
+  const tips = side ? [[[-30, -52], [-17, -40], [-36, -20]], [[-21, -44], [-5, -37], [-20, -18]]]
+    : [[[-30, -52], [-17, -38], [-35, -22]], [[17, -38], [30, -52], [35, -22]], [[-12, -36], [2, -34], [-9, -20]]];
+  for (const [a, b, tip] of tips) lock(g, r, a, b, tip, tip[0] < 0 ? -5 : 5);
+}
+
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0 } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false } = {}) {
   const r = rng(11), moving = run !== null;
   const t = moving ? Math.sin(run) : 0;
   const lag = moving ? Math.sin(run - 0.9) : 0, step = Math.abs(lag);   // đầu và tóc trễ nhịp
   const side = facing === 'side', back = facing === 'up';
   thin = side ? 0.74 : 1;
   flow = !moving ? [0, 0] : side ? [-10 - step * 4, step * 6 - 1] : [lag * 5, step * 9 - 4];
+  cloth = female ? [DRESS, DRESS_SH] : [CLOTH, CLOTH_SH];
+  if (female && !back) longHair(g, r, side);
 
   // nhìn ngang: tay gần thẳng, vung rộng trước sau, ngược chân
   const pump = (x, s) => arm(g, r, [x, -40], [x + s * 21, -23 - Math.abs(s) * 9], 1, [x + s * 10, -30 - Math.abs(s) * 2]);
@@ -175,9 +190,14 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
 
   // quần cộc ống lệch, áo bao thô gấu rách
   const w = side ? 0.78 : 1;
+  if (female) {
+    shape(g, r, [[-9 * w, -45], [9 * w, -45], [11 * w, -31], [18 * w, -12], [9 * w, -15], [4, -9], [-3, -14], [-10 * w, -10], [-18 * w, -13], [-11 * w, -31]],
+      DRESS, DRESS_SH, { w: 2.4, smooth: false });
+  } else {
   shape(g, r, [[-10 * w, -22], [10 * w, -22], [11 * w, -11], [2, -13], [0, -17], [-2, -12], [-11 * w, -12]], SHORTS, '#251b16', { w: 2, smooth: false });
   shape(g, r, [[-9 * w, -45], [9 * w, -45], [12 * w, -31], [15 * w, -18], [8 * w, -21], [4, -15], [-2, -20], [-8 * w, -16], [-15 * w, -20], [-12 * w, -32]],
     CLOTH, CLOTH_SH, { w: 2.4, smooth: false });
+  }
   if (!back) nib(g, r, side ? [[5, -44], [8, -36]] : [[-4, -41], [0, -34], [4, -41]], 1.8);
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
@@ -187,6 +207,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   // đầu (lắc nhẹ theo bước)
   g.save();
   g.translate(side && moving ? 2 : 0, -46); g.rotate(lag * (side ? 0.06 : 0.08)); g.translate(0, 46 + step * 2);
+  if (female && back) longHair(g, r, false);
 
   // khối tóc + lọn lớn trên đỉnh: một lọn cuộn như móc câu
   fill(g, [[-28, -74], [-25, -94], [-8, -104], [14, -102], [28, -89], [29, -72], [18, -64], [-18, -64]].map(slim), HAIR);
@@ -218,6 +239,12 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
     nib(g, r, [[sx - 4, -58], [sx + 3, -55]], 1.2);
     for (const d of [-2, 1]) nib(g, r, [[sx + d + 1, -59], [sx + d - 1, -54]], 0.9);
 
+    if (female) {                                        // lông mi
+      for (const [x, d] of side ? [[25, 1]] : [[-18, -1], [18, 1]]) {
+        nib(g, r, [[x, -72], [x + d * 5, -76]], 1.8); nib(g, r, [[x - d, -69], [x + d * 6, -71]], 1.4);
+      }
+    }
+
     // mái
     if (side) {                                          // tóc ôm kín nửa sau đầu, mặt chỉ lộ phía trước
       shape(g, r, [[-14, -100], [6, -95], [3, -82], [5, -70], [0, -58], [-9, -49], [-22, -55], [-30, -70], [-28, -90]].map(slim), HAIR, '#3a2d27', { w: 2.6 });
@@ -234,6 +261,10 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
       lock(g, r, [9, -96], [25, -82], [24, -71], -5);
     }
     for (const x of [-15, -4, 9]) nib(g, r, [[x + 6, -101], [x - 4, -96], [x - 9, -87]], 1.1, '#7a675a');
+  }
+  if (female) {                                          // dây buộc tóc
+    const x = side ? -14 : 17;
+    for (const d of [-1, 1]) shape(g, r, [[x, -98], [x + d * 10, -105], [x + d * 9, -93]], RIBBON, '#5e251e', { w: 1.8, smooth: false });
   }
   g.restore();
 }

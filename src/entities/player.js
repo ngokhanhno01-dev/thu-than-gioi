@@ -7,6 +7,7 @@ export function createPlayer(id, spawn) {
   const { maxHp, maxHunger, radius } = CONFIG.player;
   return {
     id, x: spawn.x, y: spawn.y, radius,
+    hero: 'nam',      // 'nam' | 'nu'
     facing: 'down', moving: false, walk: 0,
     hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
     target: null,     // điểm đến khi bấm chuột
