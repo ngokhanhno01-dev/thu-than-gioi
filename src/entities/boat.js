@@ -1,7 +1,12 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
 import { isWalkable, isSailable, coastFactor } from '../world/hubIsland.js';
 
-export const BOAT = { hp: 1, speed: 320, accel: 2.2, drag: 1.1, reach: 210, talk: 170 };
+// Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
+export const BOATS = {
+  raft: { name: 'Bè tre', hp: 1, speed: 160, price: null },   // null = được tặng
+  wood: { name: 'Thuyền gỗ', hp: 1, speed: 320, price: 0 },
+};
+export const BOAT = { accel: 2.2, drag: 1.1, reach: 210, talk: 170 };
 const facingFrom = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -19,7 +24,7 @@ export function summonBoat(map, p) {
   const d = map.docks.reduce((a, b) => (dist(a.to, p) <= dist(b.to, p) ? a : b));
   const ux = d.to.x - d.from.x, uy = d.to.y - d.from.y, len = Math.hypot(ux, uy);
   p.boat = { x: d.to.x - (uy / len) * 135 + (ux / len) * 55, y: d.to.y + (ux / len) * 135 + (uy / len) * 55, vx: 0, vy: 0,
-    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, hp: BOAT.hp };
+    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, type: p.boatType, hp: BOATS[p.boatType].hp };
   return true;
 }
 
@@ -66,8 +71,8 @@ export function rowBoat(map, p, intent, dt) {
   if (len > 1) { mx /= len; my /= len; }
   b.rowing = len > 0.05;
   const k = 1 - Math.exp(-dt * (b.rowing ? BOAT.accel : BOAT.drag));
-  b.vx += (mx * BOAT.speed - b.vx) * k;
-  b.vy += (my * BOAT.speed - b.vy) * k;
+  b.vx += (mx * BOATS[b.type].speed - b.vx) * k;
+  b.vy += (my * BOATS[b.type].speed - b.vy) * k;
   if (b.rowing) {
     b.row += dt * 5.5;
     p.facing = facingFrom(mx, my);

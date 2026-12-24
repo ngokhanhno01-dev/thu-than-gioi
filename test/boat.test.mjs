@@ -20,3 +20,16 @@ test('thuyền: mỗi cảng gọi được, lên, chèo ra khơi, quay vào và
     assert.equal(p.boat.aboard, false, dock.id);
   }
 });
+
+test('bè tre chạy bằng nửa tốc độ thuyền gỗ', () => {
+  const travel = (boatType) => {
+    const world = createWorld(), p = addPlayer(world, 'a');
+    Object.assign(p, world.map.docks[0].to, { hasBoat: true, boatType });
+    const step = (intent) => updateWorld(world, new Map([['a', intent]]), 1 / 60);
+    step({ summon: true }); step({ act: true });
+    const x = p.x;
+    for (let i = 0; i < 180; i++) step({ mx: 1 });
+    return p.x - x;
+  };
+  assert.ok(Math.abs(travel('raft') / travel('wood') - 0.5) < 0.01);
+});
