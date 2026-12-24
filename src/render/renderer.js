@@ -6,14 +6,32 @@ import { coastPoint } from '../world/hubIsland.js';
 import { buildGround, waymarks } from './ground.js';
 import { INK, rng, rough, trace, line } from './ink.js';
 import { createLighting } from './lighting.js';
-import { drawCharacter, drawProp, drawSpeech, clearSpriteCache } from './sprites.js';
+import { drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
   const flashes = [];
-  let ground = null, surf = null, marks = null, view = { w: 0, h: 0, dpr: 1 };
+  let ground = null, groundScale = 1, surf = null, marks = null, view = { w: 0, h: 0, dpr: 1 };
+
+  // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
+  // Cách chữa: vẽ lại khi quay lại game, khi trình duyệt báo mất canvas, và định kỳ soi thử 1 điểm ảnh.
+  const probe = document.createElement('canvas');
+  probe.width = probe.height = 1;
+  const pg = probe.getContext('2d', { willReadFrequently: true });
+  let nextProbe = 0;
+  const rebuild = () => { ground = null; clearSpriteCache(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rebuild(); });
+  canvas.addEventListener('contextrestored', rebuild);
+
+  function checkGround(map, time) {
+    if (!ground || time < nextProbe) return;
+    nextProbe = time + 2;
+    pg.clearRect(0, 0, 1, 1);
+    pg.drawImage(ground, map.spawn.x * groundScale, map.spawn.y * groundScale, 1, 1, 0, 0, 1, 1);
+    if (pg.getImageData(0, 0, 1, 1).data[3] === 0) rebuild();   // tâm trận pháp luôn phải có màu
+  }
 
   // Font viết tay tải xong thì vẽ lại những thứ có chữ.
   document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); }).catch(() => {});
@@ -25,6 +43,10 @@ export function createRenderer(canvas) {
     canvas.height = Math.round(view.h * dpr);
     cam.zoom = Math.max(view.h / CONFIG.viewHeight, view.w / 1500);
     lighting.resize(view.w, view.h);
+    const pixelsPerUnit = cam.zoom * dpr;
+    setSpriteResolution(pixelsPerUnit);
+    const next = pixelsPerUnit < 1.15 ? 0.75 : 1;
+    if (next !== groundScale) { groundScale = next; ground = null; }
   }
   addEventListener('resize', resize);
   resize();
@@ -131,12 +153,14 @@ export function createRenderer(canvas) {
   function drawGround() {
     const tl = screenToWorld(0, 0), br = screenToWorld(view.w, view.h);
     const x = Math.max(0, Math.floor(tl.x)), y = Math.max(0, Math.floor(tl.y));
-    const w = Math.min(ground.width, Math.ceil(br.x)) - x, h = Math.min(ground.height, Math.ceil(br.y)) - y;
-    if (w > 0 && h > 0) g.drawImage(ground, x, y, w, h, x, y, w, h);
+    const k = groundScale;
+    const w = Math.min(ground.width / k, Math.ceil(br.x)) - x, h = Math.min(ground.height / k, Math.ceil(br.y)) - y;
+    if (w > 0 && h > 0) g.drawImage(ground, x * k, y * k, w * k, h * k, x, y, w, h);
   }
 
   function draw(world, meId, time, dt) {
-    ground ??= buildGround(world.map);
+    checkGround(world.map, time);
+    ground ??= buildGround(world.map, groundScale);
     marks ??= waymarks(world.map);
     const me = world.players.get(meId);
     const k = cam.ready ? 1 - Math.exp(-dt * 8) : 1;    // camera bám mượt

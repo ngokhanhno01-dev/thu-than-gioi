@@ -3,20 +3,24 @@
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
 
-const RES = 2.5;                 // độ phân giải ảnh đệm (nét vẫn rõ trên màn hình retina)
+let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
 const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
 const WALK_FRAMES = 12;
 const cache = new Map();
 export const clearSpriteCache = () => cache.clear();
+export function setSpriteResolution(pixelsPerUnit) {
+  const next = Math.min(2.5, Math.max(1.25, Math.ceil(pixelsPerUnit * SCALE * 4) / 4));
+  if (next !== res) { res = next; cache.clear(); }
+}
 
 /** Vẽ vào ảnh đệm có gốc (0,0) ở chân vật thể. */
 function cached(key, w, h, foot, paint) {
   let c = cache.get(key);
   if (!c) {
     c = document.createElement('canvas');
-    c.width = w * RES; c.height = h * RES;
+    c.width = w * res; c.height = h * res;
     const g = c.getContext('2d');
-    g.scale(RES, RES);
+    g.scale(res, res);
     g.translate(w / 2, foot);
     paint(g);
     cache.set(key, c);

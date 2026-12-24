@@ -187,10 +187,12 @@ function grain(g, r, w, h) {
   g.restore();
 }
 
-export function buildGround(map) {
+/** scale < 1: ảnh nền nhỏ hơn cho máy có màn hình nhỏ, đỡ tốn bộ nhớ. */
+export function buildGround(map, scale = 1) {
   const canvas = document.createElement('canvas');
-  canvas.width = map.width; canvas.height = map.height;
+  canvas.width = Math.round(map.width * scale); canvas.height = Math.round(map.height * scale);
   const g = canvas.getContext('2d');
+  g.scale(scale, scale);
   const r = rng(2026);
   drawCliff(g, r, map);
   drawLand(g, r, map);
