@@ -6,6 +6,8 @@ import { createWorld, addPlayer, updateWorld } from './world/world.js';
 import { createRenderer } from './render/renderer.js';
 import { createInput } from './core/input.js';
 import { createHud } from './ui/hud.js';
+import { createBoatShop } from './ui/boatShop.js';
+import { contextAction, nearFerryman } from './entities/boat.js';
 import { showHeroSelect } from './ui/heroSelect.js';
 import { setupAppMode } from './ui/appMode.js';
 
@@ -15,6 +17,8 @@ const me = addPlayer(world, 'local');
 const renderer = createRenderer(canvas);
 const input = createInput(canvas, document.getElementById('joystick'), renderer.screenToWorld);
 const hud = createHud(document.getElementById('hud'), input);
+
+const shop = createBoatShop(me);
 
 // Chọn nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -33,7 +37,14 @@ function frame(now) {
   acc += dt;
   while (acc >= CONFIG.step) {
     const intent = input.read();            // vẫn đọc để không dồn lệnh bấm lúc đang chọn
-    if (playing) updateWorld(world, new Map([[me.id, intent]]), CONFIG.step);
+    if (playing && !shop.isOpen) {
+      const near = nearFerryman(world.map, me), t = intent.tap;
+      const tapped = near && t && Math.abs(t.x - near.x) < 60 && t.y > near.y - 180 && t.y < near.y + 30;
+      if (!me.boat?.aboard && (tapped || (intent.act && contextAction(world.map, me) === 'talk'))) {
+        intent.moveTo = null; me.target = null; shop.open();
+      }
+    }
+    if (playing && !shop.isOpen) updateWorld(world, new Map([[me.id, intent]]), CONFIG.step);
     acc -= CONFIG.step;
   }
   renderer.draw(world, me.id, now / 1000, dt);

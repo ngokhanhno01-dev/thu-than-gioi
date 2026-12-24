@@ -23,3 +23,8 @@
 ## Kiến trúc
 - `world/`, `entities/`, `systems.js` không dùng DOM; người chơi chỉ nhận "intent".
 - HTML + Canvas + ES module thuần, không build. Kiểm tra: `node --test`.
+
+## Kế hoạch bản đồ (đã thống nhất)
+- Đảo chính an toàn ở giữa; càng xa càng nguy hiểm: vòng 1 đảo nhỏ dễ, vòng 2 đảo trung bình, vòng 3 đảo lớn có trùm.
+- Đông: rừng. Tây: bãi đá. Nam: đồng cỏ, bãi biển. Bắc: đầm lầy. Làm trọn một đảo rồi mới sang đảo khác.
+- Đi lại bằng thuyền chèo (`entities/boat.js`, `render/boat.js`). Tên người chơi trên thuyền: làm sau.

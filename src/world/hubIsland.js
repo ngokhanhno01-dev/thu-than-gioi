@@ -68,6 +68,11 @@ for (const plot of plots) {
   props.push({ type: 'sign', x: plot.x + plot.w / 2, y: plot.y + plot.h / 2, solid: 14, light: 0, label: plot.label });
 }
 
+for (const p of paths) {                            // lái đò đứng đầu mỗi cảng
+  const q = coastPoint(p.angle, 0.9);
+  props.push({ type: 'ferryman', x: q.x - Math.sin(p.angle) * 80, y: q.y + Math.cos(p.angle) * 80, solid: 18, light: 0 });
+}
+
 const ring = (r, a) => ({ x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r });
 const along = (i, from, to) => [paths[i].points[from], paths[i].points[to]];
 
@@ -107,4 +112,16 @@ export function isWalkable(map, x, y, r) {
   const onDock = !onLand && map.docks.some((d) => distToSegment(x, y, d.from, d.to) <= d.width / 2 - r);
   if (!onLand && !onDock) return false;
   return !map.props.some((p) => p.solid && Math.hypot(x - p.x, y - p.y) < p.solid + r);
+}
+
+export const SEA = 3000;                             // biển rộng thêm bấy nhiêu mỗi phía ngoài đảo
+
+/** Thuyền có nổi được ở (x,y) không: ngoài bờ, né vách đá, bến và trong giới hạn biển. */
+export function isSailable(map, x, y) {
+  if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
+  const land = (px, py) => {
+    const dx = (px - map.center.x) / map.rx, dy = (py - map.center.y) / map.ry;
+    return Math.hypot(dx, dy) <= coastFactor(Math.atan2(dy, dx)) + 40 / Math.min(map.rx, map.ry);
+  };
+  return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 24);
 }

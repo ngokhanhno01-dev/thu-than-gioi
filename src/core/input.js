@@ -18,6 +18,8 @@ export function createInput(canvas, joyEl, screenToWorld) {
     if (e.repeat) return;
     if (e.code === 'KeyB' || e.code === 'KeyR') once.recall = true;
     if (e.code === 'KeyT') once.skipPhase = true;
+    if (e.code === 'KeyE') once.act = true;
+    if (e.code === 'KeyQ') once.summon = true;
   });
   addEventListener('keyup', (e) => down.delete(e.code));
   const release = () => { down.clear(); joy = null; mouseHeld = false; joyEl.hidden = true; };
@@ -25,7 +27,9 @@ export function createInput(canvas, joyEl, screenToWorld) {
   portraitPhone.addEventListener('change', release);   // xoay máy thì nhả joystick
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  let press = null, tap = null;                       // chạm nhanh tại chỗ = bấm vào vật
   canvas.addEventListener('pointerdown', (e) => {
+    press = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     canvas.setPointerCapture(e.pointerId);
     if (e.pointerType === 'mouse') { mouseHeld = true; mouse = click = { x: e.clientX, y: e.clientY }; return; }
     if (joy) return;     // joystick "nổi": hiện ngay chỗ ngón tay chạm
@@ -46,6 +50,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
     joyEl.firstElementChild.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
   });
   const up = (e) => {
+    if (e.type === 'pointerup' && press && e.timeStamp - press.t < 300 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 12) tap = press;
     if (e.pointerType === 'mouse') mouseHeld = false;
     else if (joy && e.pointerId === joy.id) { joy = null; joyEl.hidden = true; }
   };
@@ -60,9 +65,9 @@ export function createInput(canvas, joyEl, screenToWorld) {
       if (joy) { mx += joy.dx; my += joy.dy; }
       // Bấm 1 lần = đi tới điểm đó; giữ chuột = đi theo con trỏ.
       const point = mouseHeld ? mouse : click;
-      const intent = { mx, my, moveTo: point ? screenToWorld(point.x, point.y) : null, ...once };
-      click = null;
-      once.recall = once.skipPhase = false;
+      const intent = { mx, my, moveTo: point ? screenToWorld(point.x, point.y) : null, ...once, tap: tap ? screenToWorld(tap.x, tap.y) : null };
+      click = tap = null;
+      once.recall = once.skipPhase = once.act = once.summon = false;
       return intent;
     },
   };

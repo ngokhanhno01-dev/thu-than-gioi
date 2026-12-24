@@ -32,6 +32,7 @@ export function respawn(world, p) {
   p.y = world.map.spawn.y;
   p.target = null;
   p.recall = 0;
+  if (p.boat) p.boat.aboard = false;
   p.facing = 'down';
   world.events.push({ type: 'teleport', x: p.x, y: p.y });
 }

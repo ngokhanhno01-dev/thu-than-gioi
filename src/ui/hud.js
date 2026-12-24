@@ -1,4 +1,5 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
+import { contextAction } from '../entities/boat.js';
 import { dayNightAt } from '../world/daynight.js';
 
 const LIGHT = { light: '☀ Ánh sáng', dim: '◐ Chạng vạng', dark: '● Bóng tối' };
@@ -9,7 +10,7 @@ export function createHud(root, input) {
     hp: $('hp-fill'), hpText: $('hp-text'), hunger: $('hunger-fill'), hungerText: $('hunger-text'),
     light: $('light'), phase: $('phase'), dial: $('dial'),
   };
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-skip', 'skipPhase'], ['btn-act', 'act'], ['btn-summon', 'summon']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   const bar = (fill, text, value, max) => {
@@ -25,6 +26,10 @@ export function createHud(root, input) {
       els.light.textContent = LIGHT[me.light] + (shielded ? ' (được bảo hộ)' : '');
       els.light.dataset.state = me.light;
       els.phase.textContent = `Ngày ${sky.dayNumber} · ${sky.phase.name}`;
+      const action = contextAction(world.map, me);
+      $('btn-act').hidden = !action;
+      if (action) $('btn-act').textContent = { talk: 'Nói chuyện', board: 'Lên thuyền', leave: 'Lên bờ' }[action];
+      $('btn-summon').hidden = !me.hasBoat || !!me.boat?.aboard;
       els.dial.style.transform = `rotate(${sky.progress * 360}deg)`;
     },
   };

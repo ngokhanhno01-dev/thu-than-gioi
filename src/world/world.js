@@ -4,6 +4,7 @@ import { HUB_ISLAND } from './hubIsland.js';
 import { dayNightAt, nextPhaseTime } from './daynight.js';
 import { createPlayer, updatePlayer, respawn } from '../entities/player.js';
 import { createGuard, updateGuard } from '../entities/guard.js';
+import { summonBoat, useAction, rowBoat } from '../entities/boat.js';
 import { updateStats } from '../systems.js';
 
 export function createWorld(map = HUB_ISLAND) {
@@ -32,7 +33,11 @@ export function updateWorld(world, intents, dt) {
   const players = [...world.players.values()];
   for (const g of world.guards) updateGuard(g, players, dt);
   for (const p of players) {
-    updatePlayer(world, p, intents.get(p.id) ?? {}, dt);
+    const intent = intents.get(p.id) ?? {};
+    if (intent.summon) summonBoat(world.map, p);
+    if (intent.act) useAction(world.map, p);
+    if (p.boat?.aboard) rowBoat(world.map, p, intent, dt);
+    else updatePlayer(world, p, intent, dt);
     updateStats(world, p, sky, dt, CONFIG);
     if (p.hp <= 0) {                        // chết → hồi sinh tại trận pháp
       p.hp = p.maxHp;

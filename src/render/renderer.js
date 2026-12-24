@@ -7,6 +7,7 @@ import { buildGround, waymarks } from './ground.js';
 import { INK, rng, rough, trace, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
+import { drawBoat, drawFerryman } from './boat.js';
 import { drawCharacter, drawProp, drawSpeech, clearSpriteCache, setSpriteResolution } from './sprites.js';
 
 export function createRenderer(canvas) {
@@ -182,9 +183,10 @@ export function createRenderer(canvas) {
     drawGround();
 
     const things = [
-      ...world.map.props.map((p) => ({ y: p.y, draw: () => drawProp(g, p, time) })),
+      ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
-      ...[...world.players.values()].map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'player', time) })),
+      ...[...world.players.values()].filter((c) => !c.boat?.aboard).map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'player', time) })),
+      ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: () => drawBoat(g, c, time) })),
     ].sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
 

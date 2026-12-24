@@ -44,6 +44,8 @@
       <button id="btn-install" type="button" class="panel" hidden>⬇ Cài app</button>
     </div>
     <div class="actions">
+      <button id="btn-act" type="button" class="panel main" hidden></button>
+      <button id="btn-summon" type="button" class="panel" hidden>Triệu hồi thuyền</button>
       <button id="btn-skip" type="button" class="panel">⏩ Đổi giờ <kbd>T</kbd></button>
       <button id="btn-recall" type="button" class="panel main">✦ Biến về <kbd>B</kbd></button>
     </div>
@@ -56,6 +58,15 @@
       <button type="button" class="panel hero" data-hero="nu" aria-pressed="false"><canvas width="320" height="400"></canvas>Nữ</button>
     </div>
     <button type="button" class="panel main" id="pick-go">Vào đảo</button>
+  </div>
+
+  <div id="shop" class="overlay" role="dialog" aria-label="Lái đò" hidden>
+    <p>Lái đò: “Ra khơi thì phải có thuyền. Chiếc đầu tiên ta tặng.”</p>
+    <div class="heroes">
+      <div class="panel boat"><b>Thuyền gỗ</b><span>Miễn phí</span><button type="button" class="panel main" id="shop-take">Nhận thuyền</button></div>
+      <div class="panel boat"><b>Thuyền lớn</b><span>Chưa mở bán</span><button type="button" class="panel" disabled>Sắp có</button></div>
+    </div>
+    <button type="button" class="panel" id="shop-close">Đóng</button>
   </div>
 
   <div id="rotate">↻<br>Xoay ngang điện thoại để chơi<br><small>Chạm để khóa màn hình ngang (Android)</small></div>
