@@ -1,0 +1,5 @@
+/* TẠM: nút thử rung, dưới đồng hồ máu. Chữ nổi viền mực, không nền. */
+#btn-shake { left: max(12px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 148px); }
+#shake-note { position: absolute; left: calc(max(12px, env(safe-area-inset-left)) + 68px); top: calc(max(8px, env(safe-area-inset-top)) + 154px); max-width: 260px;
+  font-size: 18px; line-height: 21px; color: #e6e0cf; pointer-events: none; transform: rotate(-1deg);
+  text-shadow: -2px 0 #140d08, 2px 0 #140d08, 0 -2px #140d08, 0 2px #140d08, 1px 1px 0 #140d08, -1px -1px 0 #140d08; }
