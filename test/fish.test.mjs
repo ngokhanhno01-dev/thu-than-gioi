@@ -52,3 +52,9 @@ test('hình cá mang theo: 10 kg bằng nửa người, nặng mấy cũng khôn
     last = size;
   }
 });
+
+test('loài nào cũng có ảnh', async () => {
+  const { existsSync } = await import('node:fs');
+  const { fishUrl } = await import('../src/render/fish.js');
+  for (const f of FISH) assert.ok(existsSync(fishUrl(f.id)), f.id);
+});

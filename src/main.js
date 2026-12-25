@@ -18,6 +18,9 @@ import { showCreator } from './ui/creator.js';
 import { createRumble } from './ui/rumble.js';
 import { createBiteSound } from './ui/biteSound.js';
 import { setupAppMode } from './ui/appMode.js';
+import { fishReady } from './render/fish.js';
+
+await fishReady;                  // icon cá trong balo vẽ một lần nên phải có ảnh trước
 
 const canvas = document.getElementById('game');
 const world = createWorld();

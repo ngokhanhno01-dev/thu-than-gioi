@@ -2,13 +2,14 @@
 // cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (trên 2 kg) thì cột dây vào đuôi, kéo lê dưới đất.
 // Toạ độ theo nhân vật: gốc ở chân, chưa lật trái phải (nhìn ngang là đang quay phải).
 import { INK, rng, blob } from './ink.js';
-import { paintFish } from './fish.js';
+import { paintFish, LONG } from './fish.js';
 import { sizeTier } from '../world/fishing.js';
 
-// chỗ nắm / buộc ở đuôi từng loài, đo trên hình vẽ. Thêm loài cá mới thì thêm vào đây.
-export const TAIL = { trich: [83, -1], mu: [80, 0], ngat: [84, 5], kim: [84, -1], noc: [68, 2], chuon: [80, 5], duoi: [99, 23], den: [74, 3] };
+// chỗ nắm / buộc ở đuôi từng loài, đo trên ảnh. Thêm loài cá mới thì thêm vào đây và vào BELLY.
+export const TAIL = { trich: [62, -1], mu: [51, 2], ngat: [61, 0], kim: [66, 1], noc: [52, -3], chuon: [49, 9], duoi: [59, -1], den: [56, 4] };
+const BELLY = { trich: 28, mu: 34, ngat: 28, kim: 17, noc: 60, chuon: 34, duoi: 27, den: 34 };     // tâm ảnh tới đáy bụng
 
-const PERSON = 124, FISH_LONG = 186;   // chiều cao nhân vật và chiều dài hình cá khi size = 1
+const PERSON = 124;                  // chiều cao nhân vật
 export const MAX_LONG = 5;             // cá kéo lê dài tối đa mấy lần người
 
 /** Cá kéo lê dài mấy lần người: như ngoài đời (10 kg bằng nửa người, ký gấp 8 thì dài gấp đôi), rất nặng thì lớn chậm dần, không quá MAX_LONG. */
@@ -18,7 +19,7 @@ export const dragLength = (kg) => { const real = 0.5 * Math.cbrt(kg / 10); retur
 export function carryPose(kg, facing, punching = false) {
   const side = facing === 'side';
   if (sizeTier(kg) === 2) {
-    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: dragLength(kg) * PERSON / FISH_LONG };
+    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: dragLength(kg) * PERSON / LONG };
   }
   const s = punching ? -1 : 1;               // đang đấm thì chuyển cá sang tay kia
   const [x, y] = side ? [25, -48] : [26, -50];
@@ -28,7 +29,7 @@ export function carryPose(kg, facing, punching = false) {
 /** Cá xách ở đuôi: ngắn thì thòng thẳng xuống, dài quá tầm tay thì đầu tì về phía ngoài. */
 export function paintHeldFish(g, id, pose, wiggle) {
   const { hand: [x, y], size, s } = pose;
-  const long = 186 * size, headY = -Math.max(3, 46 * size);
+  const long = LONG * size, headY = -Math.max(3, 46 * size);
   const tilt = Math.asin(Math.max(-0.95, Math.min(1, (headY - y) / long)));
   g.save();
   g.translate(x, y);
@@ -43,7 +44,7 @@ export function paintHeldFish(g, id, pose, wiggle) {
 /** Cá kéo lê: bóng, thân cá nằm đất, dây thừng nối từ bàn tay tới đuôi, nút buộc. bob: độ nảy khi chạy. */
 export function paintDraggedFish(g, id, pose, lift, bob, wiggle) {
   const { size } = pose, hand = [pose.hand[0], pose.hand[1] - lift];
-  const [tx, ty] = TAIL[id], cy = -Math.max(7, 44 * size) - bob, cx = -48 - tx * size;
+  const [tx, ty] = TAIL[id], cy = -Math.max(7, BELLY[id] * size) - bob, cx = -48 - tx * size;
   const tail = [-48, cy + ty * size];                 // điểm buộc dây trên đuôi
   g.save();
   g.fillStyle = 'rgba(23,17,15,.28)';
