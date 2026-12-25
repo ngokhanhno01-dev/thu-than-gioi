@@ -23,6 +23,12 @@ export const stackOf = (type) => ITEMS[type]?.stack ?? BAG.stack;
 
 export const countOf = (bag, type) => bag.reduce((n, s) => n + (s?.type === type ? s.count : 0), 0);
 
+/** Bớt 1 món (lấy ở ô đầu tiên có nó), hết thì bỏ trống ô. */
+export function useOne(bag, type) {
+  const i = bag.findIndex((s) => s?.type === type);
+  if (i >= 0 && --bag[i].count <= 0) bag[i] = null;
+}
+
 /** Ô này có được chứa món đó không: mồi không được lên thanh ô. */
 export const fits = (i, type) => !(ITEMS[type]?.bait && i < BAG.hot);
 

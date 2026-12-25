@@ -2,7 +2,7 @@
 import { INK, rng, line, blob, oval, trace } from './ink.js';
 import { paintFish } from './fish.js';
 
-export function paintItem(g, type, seed = 3, bare = false) {
+export function paintItem(g, type, seed = 3, bare = false, bend = 0) {
   if (type.startsWith('fish_')) {                             // hình cá thu nhỏ cho vừa ô balo, tay cầm
     g.save(); g.scale(0.31, 0.31); paintFish(g, type.slice(5)); g.restore();
     return;
@@ -27,7 +27,7 @@ export function paintItem(g, type, seed = 3, bare = false) {
     for (const [x, y] of [[-21, 5], [-8, 0], [12, -3]]) line(g, [[x, y], [x + 6, y - 2], [x + 11, y - 1]], r, 1.3, INK, 1.2);   // thớ nứt
     blob(g, r, [[-3, -1], [1, -3], [3, 0], [0, 2]], '#140d08', { width: 1.5, amp: 0.6, shade: 0 });                               // mắt gỗ
     } else if (type === 'rod') {                                     // cần cơ bản: một cành cây cong queo, buộc dây
-    paintRod(g, r, bare);
+    paintRod(g, r, bare, bend);
   } else if (type === 'bait') {                                    // đống đất ẩm và hai con giun béo
     blob(g, r, [[-27, 17], [-20, 7], [-9, 8], [-3, 2], [9, 7], [18, 6], [27, 16], [13, 22], [-13, 23]], '#4a3826', { width: 3.2, amp: 2.2, shade: 0.45, gap: 3.5 });
     for (let i = 0; i < 9; i++) { const x = -19 + r() * 36, y = 11 + r() * 8; line(g, [[x, y], [x + 3, y + 1]], r, 1.6); }
@@ -41,32 +41,36 @@ export function paintItem(g, type, seed = 3, bare = false) {
 }
 
 /** Cần Câu Cơ Bản. Chỗ nắm (-19,18) và ngọn (23,-23) phải khớp GRIP, TIP trong sprites.js. */
-function paintRod(g, r, bare) {
+function paintRod(g, r, bare, bend) {
+  // cá kéo thì ngọn cong oằn xuống: càng gần ngọn càng lệch nhiều
+  const bent = ([x, y]) => { const t = Math.max(0, Math.min(1, ((x + 19) * 42 - (y - 18) * 41) / 3445)); return [x + bend * t * t * 0.7, y + bend * t * t * 0.7]; };
+  const pen = (pts, ...a) => line(g, bend ? pts.map(bent) : pts, r, ...a);
+  const ink = (pts, ...a) => blob(g, r, bend ? pts.map(bent) : pts, ...a);
   if (!bare) {                                                     // trong balo: dây thừng buông và lưỡi câu rỉ có ngạnh
-    line(g, [[23, -23], [26, -11], [23, 1], [25, 12]], r, 1.5, INK, 1.2);
+    pen([[23, -23], [26, -11], [23, 1], [25, 12]], 1.5, INK, 1.2);
     const hook = [[25, 12], [25, 21], [21, 25], [16, 23], [16, 17], [19, 19]];
-    line(g, hook, r, 4.2, INK, 0.5);
-    line(g, hook, r, 1.6, '#8a5a3c', 0.3);
+    pen(hook, 4.2, INK, 0.5);
+    pen(hook, 1.6, '#8a5a3c', 0.3);
   }
-  const stub = (pts) => { line(g, pts, r, 4.6, INK, 0.8); line(g, pts, r, 1.8, '#8d7453', 0.5); };   // mẩu nhánh bẻ cụt
+  const stub = (pts) => { pen(pts, 4.6, INK, 0.8); pen(pts, 1.8, '#8d7453', 0.5); };   // mẩu nhánh bẻ cụt
   stub([[-4, 2], [-5, -6], [-8, -9]]);
   stub([[9, -12], [16, -11], [18, -9]]);
   // thân: một mảnh liền, thót dần và gãy khúc nhẹ như cành thật
-  blob(g, r, [[-28, 23], [-18, 13], [-11, 9], [-6, 0], [2, -7], [9, -10], [14, -18], [23, -24],
+  ink([[-28, 23], [-18, 13], [-11, 9], [-6, 0], [2, -7], [9, -10], [14, -18], [23, -24],
     [24, -22], [16, -15], [12, -7], [4, -3], [-2, 4], [-6, 12], [-14, 18], [-22, 29]], '#8d7453', { width: 2.6, amp: 0.7, shade: 0 });
   for (let i = 0; i < 13; i++) {                                   // gạch bóng dọc sườn dưới
     const t = i / 13, x = -21 + t * 40 + (r() - 0.5) * 2, y = 23 - t * 41;
-    line(g, [[x + 0.5, y - 0.5], [x + 4.5 - t * 2.5, y + 2 - t]], r, 1.1, INK, 0.4);
+    pen([[x + 0.5, y - 0.5], [x + 4.5 - t * 2.5, y + 2 - t]], 1.1, INK, 0.4);
   }
-  line(g, [[-7, 6], [-3, -1], [3, -5]], r, 0.9, INK, 0.6);        // thớ nứt
-  line(g, [[8, -8], [12, -12], [14, -16]], r, 0.9, INK, 0.6);
-  blob(g, r, oval(1, -3, 2, 1.5, 7), '#2a1c10', { width: 1.2, amp: 0.3, shade: 0 });                   // mắt gỗ
+  pen([[-7, 6], [-3, -1], [3, -5]], 0.9, INK, 0.6);        // thớ nứt
+  pen([[8, -8], [12, -12], [14, -16]], 0.9, INK, 0.6);
+  ink(oval(1, -3, 2, 1.5, 7), '#2a1c10', { width: 1.2, amp: 0.3, shade: 0 });                   // mắt gỗ
   // tay cầm quấn vải rách, có đuôi vải thõng
-  blob(g, r, [[-25, 20], [-16, 11], [-11, 16], [-20, 26]], '#8e3a2f', { width: 2.4, amp: 0.6, shade: 0.4, gap: 2.6 });
-  for (const d of [0, 3.5]) line(g, [[-22 + d, 17 - d], [-17 + d, 23 - d]], r, 1.1, INK, 0.4);
-  line(g, [[-20, 25], [-19, 30], [-21, 33]], r, 2.4, INK, 0.8);
+  ink([[-25, 20], [-16, 11], [-11, 16], [-20, 26]], '#8e3a2f', { width: 2.4, amp: 0.6, shade: 0.4, gap: 2.6 });
+  for (const d of [0, 3.5]) pen([[-22 + d, 17 - d], [-17 + d, 23 - d]], 1.1, INK, 0.4);
+  pen([[-20, 25], [-19, 30], [-21, 33]], 2.4, INK, 0.8);
   // dây thừng quấn buộc ở ngọn
-  for (const [x, y] of [[18, -20], [20.5, -22]]) line(g, [[x - 2, y - 2.5], [x + 2.5, y + 2]], r, 1.8, INK, 0.3);
+  for (const [x, y] of [[18, -20], [20.5, -22]]) pen([[x - 2, y - 2.5], [x + 2.5, y + 2]], 1.8, INK, 0.3);
 }
 
 /** Đường cong mượt đi qua các điểm. */

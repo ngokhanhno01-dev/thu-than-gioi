@@ -190,10 +190,10 @@ export function drawCharacter(g, c, kind, time) {
   if (holding === 'rod') {                                               // nắm ở cán, ngọn chĩa lên trước
     g.save();
     g.translate(rodAt[0], rodAt[1]);
-    g.rotate(rodAngle(c));
+    g.rotate(rodAngle(c) + rodShake(c));
     g.scale(ROD, ROD);
     g.translate(-GRIP[0], -GRIP[1]);
-    paintItem(g, 'rod', 3, true);
+    paintItem(g, 'rod', 3, true, rodBend(c));
     g.restore();
   } else if (holding && ITEMS[holding]) {
     const eaten = chewing ? 2 : 0;                                       // cắn rồi thì món nhỏ đi
@@ -227,6 +227,10 @@ export function castSwing(t) {
   return mix(1, 0, (t - 0.64) / 0.26);
 }
 const step = (c) => Math.round((c.fishing ? castSwing(c.fishing.t) ?? 0 : 0) * 8) / 8;    // chia nấc để lưu đệm ảnh
+// cá cắn thì cần oằn xuống và run lên; giật trúng thì quẫy mạnh hơn
+const PULL = { nibble: 0, bite: 13, hooked: 17 };
+const rodBend = (c) => PULL[c.fishing?.phase] ?? 0;
+const rodShake = (c) => (rodBend(c) ? Math.sin(c.fishing.t * 38) * (c.fishing.phase === 'hooked' ? 0.09 : 0.045) : 0);
 const rodAngle = (c) => { const k = step(c); return k < 0 ? k * 1.35 : k * 0.6; };
 function rodHand(c, facing) {
   const k = step(c), [x, y] = facing === 'side' ? [9, -24] : [18, -23];
@@ -238,8 +242,8 @@ function rodHand(c, facing) {
 /** Toạ độ ngọn cần của người chơi (theo cả dáng ngả / nhào), để vẽ dây câu từ đó. */
 export function rodTip(c) {
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
-  const [hx, hy] = rodHand(c, facing), a = rodAngle(c);
-  const dx = (TIP[0] - GRIP[0]) * ROD, dy = (TIP[1] - GRIP[1]) * ROD;
+  const [hx, hy] = rodHand(c, facing), a = rodAngle(c) + rodShake(c), bent = rodBend(c) * 0.7;
+  const dx = (TIP[0] + bent - GRIP[0]) * ROD, dy = (TIP[1] + bent - GRIP[1]) * ROD;
   let x = (hx + dx * Math.cos(a) - dy * Math.sin(a)) * SCALE, y = (hy + dx * Math.sin(a) + dy * Math.cos(a)) * SCALE;
   if (c.facing === 'left') x = -x;
   const k = (c.fishing && castSwing(c.fishing.t)) || 0, dir = c.facing === 'left' || c.facing === 'up' ? -1 : 1;

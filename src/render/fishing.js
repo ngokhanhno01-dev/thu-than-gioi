@@ -1,6 +1,7 @@
 // Dây câu và phao, vẽ bằng nét mực.
 import { INK, rng, line, blob, oval } from './ink.js';
 import { rodTip } from './sprites.js';
+import { BITE } from '../world/fishing.js';
 
 const SWING = 0.42, FLY = 0.45, SPLASH = 0.7;       // giây: vung cần xong mới buông phao, phao bay, nước tóe
 
@@ -23,19 +24,74 @@ function splash(g, f, t) {
   g.restore();
 }
 
+/** Bóng cá đen dưới nước, đầu quay theo hướng a. */
+function shadow(g, x, y, a, size, wag, alpha) {
+  const r = rng(63), s = Math.sin(wag) * 7;
+  g.save();
+  g.globalAlpha = alpha;
+  g.translate(x, y);
+  g.scale(1, 0.6);                                   // nhìn xiên xuống mặt nước
+  g.rotate(a);
+  g.scale(size, size);
+  line(g, [[34, 0], [20, -15], [-2, -18], [-30, -9]], r, 2, '#7fa6a0', 1.4);
+  line(g, [[34, 0], [20, 15], [-2, 18], [-30, 9]], r, 2, '#7fa6a0', 1.4);
+  blob(g, r, [[30, 0], [20, -10], [2, -13], [-18, -6], [-30, s * 0.4 - 2], [-46, s - 13], [-40, s], [-46, s + 13], [-30, s * 0.4 + 2], [-18, 6], [2, 13], [20, 10]], '#0d1512', { width: 2.6, amp: 1.1, shade: 0.5, gap: 4 });
+  for (const d of [-1, 1]) blob(g, r, [[6, d * 11], [-8, d * 23], [-6, d * 11]], '#0d1512', { width: 2, amp: 1, shade: 0 });
+  for (const d of [-1, 1]) blob(g, r, oval(20, d * 4.5, 2.4, 2.4, 7), '#b9a77c', { width: 1.2, amp: 0.3, shade: 0 });   // hai mắt đục
+  g.restore();
+}
+
+/** Cỡ bóng theo chiều dài cá thật. */
+const bulk = (f) => 1.5 + Math.min(1, ((f.cm ?? 25) - 10) / 45) * 1.5;
+
+/** Vòng gợn mực: nét đứt, run. */
+function ring(g, r, x, y, rx, alpha) {
+  g.save();
+  g.globalAlpha = Math.max(0, alpha);
+  const pts = oval(x, y, rx, rx * 0.36, 16);
+  line(g, pts.concat([pts[0]]), r, 2.4, '#d6e8dc', 1.4);
+  g.restore();
+}
+
+/** Dấu than mực đỏ trên phao khi cá đớp. */
+function alarm(g, x, y, t) {
+  const r = rng(17), k = 1.7 + Math.max(0, 0.18 - t) * 4, j = Math.sin(t * 45) * 2.5;
+  g.save();
+  g.translate(x + j, y);
+  g.scale(k, k);
+  blob(g, r, [[-13, -62], [14, -66], [6, -20], [-4, -19]], '#a8352a', { width: 4.5, amp: 1.4, shade: 0.45 });
+  blob(g, r, oval(1, -3, 9, 9, 11), '#a8352a', { width: 4.5, amp: 1, shade: 0.45 });
+  for (const d of [-1, 1]) for (const h of [-52, -34]) line(g, [[d * 24, h], [d * 36, h - 6]], r, 4, INK, 1);
+  g.restore();
+}
+
 export function drawFishing(g, c) {
   const f = c.fishing;
   if (!f) return;
   const tip = rodTip(c), k = Math.max(0, Math.min(1, (f.t - SWING) / FLY)), down = f.t - SWING - FLY;
   const from = k ? tip : { x: tip.x, y: tip.y + 30 };          // chưa buông: phao còn lủng lẳng ở ngọn cần
-  const x = from.x + (f.x - from.x) * k;
-  const y = from.y + (f.y - from.y) * k - Math.sin(k * Math.PI) * 90 + (k === 1 ? Math.sin(down * 3) * 2.5 : 0);
-  const sag = k === 1 ? 18 : k ? -14 : 0;
+  const { phase, pt } = f, under = phase === 'bite' || phase === 'hooked';
+  // rỉa mồi: mỗi nhịp phao giật xuống một cái rồi nổi lại; cắn thật: chìm hẳn và bị lôi qua lại
+  const dip = phase === 'nibble' ? Math.max(0, Math.sin(((pt % BITE.nibble) / 0.35) * Math.PI)) * ((pt % BITE.nibble) < 0.35 ? 9 : 0) : 0;
+  const drag = under ? Math.sin(f.t * (phase === 'hooked' ? 13 : 8)) * (phase === 'hooked' ? 34 : 7) : 0;
+  const x = from.x + (f.x - from.x) * k + drag;
+  const y = from.y + (f.y - from.y) * k - Math.sin(k * Math.PI) * 90 + (k === 1 ? Math.sin(down * 3) * 2.5 + dip : 0);
+  const taut = under || dip > 0, sag = taut ? 0 : k === 1 ? 18 : k ? -14 : 0;
+  const shake = under ? Math.sin(f.t * 52) * 3 : 0;
+  // bóng cá: lượn lại gần → chúi vào rỉa → giằng co / chạy mất
+  if (phase === 'wait' && down > 0 && f.wait - pt < 2.6) {
+    const near = 1 - Math.max(0, f.wait - pt) / 2.6, a = f.t * 1.5, d = 170 - near * 75;
+    shadow(g, f.x + Math.cos(a) * d, f.y + 14 + Math.sin(a) * d * 0.45, a + Math.PI / 2, 1.7, f.t * 8, 0.35 + near * 0.5);
+  } else if (phase === 'nibble') {
+    const lunge = Math.sin((Math.min(0.5, pt % BITE.nibble) / 0.5) * Math.PI);
+    shadow(g, f.x + 40 * bulk(f) - lunge * 34, f.y + 16, Math.PI, bulk(f), f.t * 9, 0.85);
+  } else if (phase === 'bite') shadow(g, x + 6, f.y + 12, Math.PI + Math.sin(f.t * 14) * 0.5, bulk(f), f.t * 24, 0.95);
+  else if (phase === 'gone') shadow(g, f.x + pt * 260, f.y + 16 + pt * 40, 0.15, bulk(f), f.t * 26, 0.7 * (1 - pt / BITE.gone));
   g.save();
   g.lineCap = 'round';
   for (const [color, width] of [[INK, 3.5], ['#d8cfae', 1.3]]) {
     g.strokeStyle = color; g.lineWidth = width;
-    g.beginPath(); g.moveTo(tip.x, tip.y); g.quadraticCurveTo((tip.x + x) / 2, (tip.y + y) / 2 + sag, x, y - 9); g.stroke();
+    g.beginPath(); g.moveTo(tip.x, tip.y); g.quadraticCurveTo((tip.x + x) / 2 + shake, (tip.y + y) / 2 + sag + shake, x, under ? y + 4 : y - 9); g.stroke();
   }
   const r = rng(91);
   if (k === 1) {                                     // vòng gợn lan ra
@@ -46,9 +102,38 @@ export function drawFishing(g, c) {
     }
     g.globalAlpha = 1;
   }
-  blob(g, r, [[x - 8, y], [x - 6, y - 8], [x, y - 11], [x + 6, y - 8], [x + 8, y]], '#8e3a2f', { width: 2.6, amp: 0.7, shade: 0.4 });
-  blob(g, r, [[x - 8, y], [x + 8, y], [x + 4, y + 6], [x - 4, y + 6]], '#e6e0cf', { width: 2.4, amp: 0.6, shade: 0.3 });
-  line(g, [[x, y - 11], [x + 1, y - 18]], r, 2.4, INK, 0.5);
+  if (!under) {
+    blob(g, r, [[x - 8, y], [x - 6, y - 8], [x, y - 11], [x + 6, y - 8], [x + 8, y]], '#8e3a2f', { width: 2.6, amp: 0.7, shade: 0.4 });
+    blob(g, r, [[x - 8, y], [x + 8, y], [x + 4, y + 6], [x - 4, y + 6]], '#e6e0cf', { width: 2.4, amp: 0.6, shade: 0.3 });
+    line(g, [[x, y - 11], [x + 1, y - 18]], r, 2.4, INK, 0.5);
+  }
+  if (dip > 0) ring(g, r, f.x, y + 4, 20 + (pt % BITE.nibble) * 80, 1 - (pt % BITE.nibble) / 0.4);
+  if (under) {
+    for (let i = 0; i < 2; i++) { const t = (pt * 1.8 + i / 2) % 1; ring(g, r, x, f.y + 6, 16 + t * 55, 1 - t); }
+    splash(g, { x, y: f.y }, phase === 'bite' ? Math.min(SPLASH * 0.9, pt % 0.75) : pt % 0.45);
+  }
+  if (phase === 'bite') alarm(g, f.x, f.y - 80, pt);
+  if (phase === 'hooked') {                                   // cá quẫy: lộ cả bóng to nhỏ trên mặt nước
+    const jump = Math.abs(Math.sin(pt * 6)) * 26;
+    shadow(g, x, f.y + 6 - jump, Math.sin(pt * 11) * 1.2, bulk(f) * 1.25, f.t * 30, 0.95);
+  }
   if (k === 1 && down < SPLASH) splash(g, f, down);
+  g.restore();
+}
+
+/** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */
+export function drawTension(g, w, h, t) {
+  const r = rng(5), beat = 1 + Math.max(0, Math.sin(t * 16)) * 0.3, rim = 2 * (w + h);
+  g.save();
+  g.fillStyle = 'rgba(12,5,3,.8)';
+  for (let d = 0; d < rim; d += 9) {                 // nét cào nhọn đầu, dài ngắn lệch nhau
+    const [x, y, nx, ny] = d < w ? [d, 0, 0, 1] : d < w + h ? [w, d - w, -1, 0] : d < 2 * w + h ? [d - w - h, h, 0, -1] : [0, d - 2 * w - h, 1, 0];
+    const len = (10 + r() ** 2 * 40) * beat, lean = (r() - 0.5) * 30, half = 3 + r() * 5;
+    g.beginPath();
+    g.moveTo(x - ny * half, y - nx * half);
+    g.lineTo(x + nx * len + ny * lean, y + ny * len + nx * lean);
+    g.lineTo(x + ny * half, y + nx * half);
+    g.fill();
+  }
   g.restore();
 }

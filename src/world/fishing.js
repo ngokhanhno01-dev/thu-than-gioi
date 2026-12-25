@@ -1,12 +1,17 @@
-// Quăng cần: chỉ logic, không dùng DOM. Cá cắn và kéo cá làm ở bước sau (chưa trừ mồi).
+// Quăng cần: chỉ logic, không dùng DOM. Kéo cá làm ở bước sau (giật trúng xong cá vẫn tuột).
 import { isOpenWater } from './hubIsland.js';
-import { heldStack, countOf } from './items.js';
+import { heldStack, countOf, useOne } from './items.js';
+import { FISH, rollSize } from './fish.js';
 
 export const CAST = { near: 170, far: 100, maxLine: 450 };   // nước cách bao xa thì quăng được, phao văng thêm, dây dài nhất
 
+// giây: chờ cá tới [ít nhất, nhiều nhất]; mỗi lần rỉa; khoảng giật kịp; hoạt ảnh sau khi giật trúng / hụt
+export const BITE = { wait: [3, 10], nibble: 1.1, window: 1, hooked: 1.8, gone: 1.2 };
+
 export const atHelm = (p) => !!(p.boat?.aboard && p.boat.helm);      // đang lái thì không cầm cần
 
-export const hasTackle = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type === 'rod' && !!p.bait && countOf(p.bag, p.bait) > 0;
+const hasRod = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type === 'rod';
+export const hasTackle = (p) => hasRod(p) && !!p.bait && countOf(p.bag, p.bait) > 0;
 
 const FACE = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
@@ -29,19 +34,55 @@ export function castSpot(map, p) {
   return at(angle, d);
 }
 
-export function startFishing(map, p) {
+export function startFishing(map, p, rand = Math.random) {
   const spot = hasTackle(p) && castSpot(map, p);
   if (!spot) return false;
   const dx = spot.x - p.x, dy = spot.y - p.y;
   p.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-  Object.assign(p, { fishing: { ...spot, t: 0, aboard: !!p.boat?.aboard }, target: null, moving: false, recall: 0 });
+  const [lo, hi] = BITE.wait;
+  const fishing = { ...spot, t: 0, aboard: !!p.boat?.aboard, phase: 'wait', pt: 0, wait: lo + (hi - lo) * rand(), nibbles: 1 + Math.floor(rand() * 3) };
+  Object.assign(p, { fishing, target: null, moving: false, recall: 0 });
   return true;
 }
 
-/** Đi chỗ khác, cất cần, hết mồi, xuống nước, biến về… thì thu dây. */
-export function updateFishing(p, dt) {
+const turn = (f, phase) => Object.assign(f, { phase, pt: 0 });
+
+/** Bấm nút khi đang thả câu. Trả về: 'reel' thu dây, 'early' giật sớm, 'hit' giật trúng, null nếu đang diễn hoạt ảnh. */
+export function strike(p) {
   const f = p.fishing;
-  if (!f) return;
+  if (!f) return null;
+  if (f.phase === 'wait') { p.fishing = null; return 'reel'; }      // cá chưa đụng mồi: thu dây, còn mồi
+  if (f.phase === 'nibble') { turn(f, 'gone'); return 'early'; }
+  if (f.phase === 'bite') { turn(f, 'hooked'); return 'hit'; }
+  return null;
+}
+
+/**
+ * Chờ → rỉa mồi 1–3 lần → cắn thật (trừ 1 mồi) → giật kịp hay hụt. Trả về 'bite' hoặc 'late' đúng lúc xảy ra.
+ * Đi chỗ khác, cất cần, hết mồi, xuống nước, biến về… thì thu dây.
+ */
+export function updateFishing(p, dt, rand = Math.random) {
+  const f = p.fishing;
+  if (!f) return null;
   f.t += dt;
-  if (!hasTackle(p) || p.moving || p.recall || f.aboard !== !!p.boat?.aboard || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine) p.fishing = null;
+  f.pt += dt;
+  const baited = f.phase === 'wait' || f.phase === 'nibble';       // cá đã đớp thì mồi cuối cùng mất cũng không thu dây
+  if (!(baited ? hasTackle(p) : hasRod(p)) || p.moving || p.recall || f.aboard !== !!p.boat?.aboard || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine) {
+    p.fishing = null;
+    return null;
+  }
+  if (f.phase === 'wait' && f.pt >= f.wait) {
+    // TẠM: 8 loài ra đều nhau, % may mắn chưa tính (chủ dự án chưa chốt tỉ lệ)
+    const fish = FISH[Math.floor(rand() * FISH.length)];
+    Object.assign(f, { fish: fish.id, ...rollSize(fish, rand) });
+    turn(f, 'nibble');
+  } else if (f.phase === 'nibble' && f.pt >= f.nibbles * BITE.nibble) {
+    useOne(p.bag, p.bait);
+    turn(f, 'bite');
+    return 'bite';
+  } else if (f.phase === 'bite' && f.pt >= BITE.window) {
+    turn(f, 'gone');
+    return 'late';
+  } else if ((f.phase === 'hooked' || f.phase === 'gone') && f.pt >= BITE[f.phase]) p.fishing = null;
+  return null;
 }

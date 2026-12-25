@@ -14,6 +14,7 @@ function paint(canvas, mode) {
   if (mode === 'eat') { paintMouth(g, r); return; }
   if (mode === 'cast') { paintHook(g, r); return; }
   if (mode === 'reel') { paintReel(g, r); return; }
+  if (mode === 'strike') { paintStrike(g, r); return; }
   blob(g, r, [[-12, 14], [8, 16], [13, 30], [-10, 31]], '#8b7a5b', { width: 3, amp: 0.8 });       // cổ tay áo
   blob(g, r, [[-21, -10], [-14, -19], [13, -20], [22, -11], [20, 9], [9, 18], [-13, 17], [-22, 6]], '#e6e0cf', { width: 3.5, amp: 1 });
   for (const x of [-10, 1, 12]) line(g, [[x, -19], [x + 1, -5]], r, 2.4);                          // kẽ ngón
@@ -65,6 +66,14 @@ function paintReel(g, r) {
   blob(g, r, oval(24, -13, 5, 6, 8), '#8e3a2f', { width: 2.6, amp: 0.4, shade: 0.3 });
 }
 
+/** Cá đớp: chòm gai đỏ sẫm và dấu than, giật ngay. */
+function paintStrike(g, r) {
+  const star = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2, d = i % 2 ? 26 : 40 + (i % 4); return [Math.cos(a) * d, Math.sin(a) * d]; });
+  blob(g, r, star, '#8e3a2f', { width: 4, amp: 1.2, shade: 0.4 });
+  blob(g, r, [[-8, -25], [8, -26], [4, 7], [-3, 8]], '#e6e0cf', { width: 3.2, amp: 0.8 });
+  blob(g, r, oval(0, 19, 6.5, 6, 10), '#e6e0cf', { width: 3.2, amp: 0.6 });
+}
+
 export function createAttackButton(button, input) {
   const canvas = button.querySelector('canvas');
   let shown = 'fist';
@@ -78,6 +87,6 @@ export function createAttackButton(button, input) {
     if (mode === shown) return;
     shown = mode;
     paint(canvas, mode);
-    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', cast: 'Quăng cần', reel: 'Thu cần', fist: 'Đánh' }[mode]);
+    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', cast: 'Quăng cần', reel: 'Thu cần', strike: 'Giật cần', fist: 'Đánh' }[mode]);
   };
 }

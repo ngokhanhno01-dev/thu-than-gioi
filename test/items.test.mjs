@@ -140,3 +140,39 @@ test('đang lái thuyền thì không quăng cần, bỏ lái mới được', a
   p.boat.helm = false;
   assert.equal(hasTackle(p), true);
 });
+
+test('cá cắn: rỉa mồi rồi đớp thì trừ 1 mồi; giật đúng lúc mới trúng', async () => {
+  const { addItem, countOf } = await import('../src/world/items.js');
+  const { startFishing, updateFishing, strike, BITE } = await import('../src/world/fishing.js');
+  const world = createWorld(), p = addPlayer(world, 'f');
+  const dock = world.map.docks[0];
+  Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
+  addItem(p.bag, 'rod'); addItem(p.bag, 'bait'); addItem(p.bag, 'bait'); addItem(p.bag, 'bait');
+  const cast = () => { p.fishing = null; assert.ok(startFishing(world.map, p, () => 0)); };
+  const run = (s) => updateFishing(p, s, () => 0);
+
+  cast();
+  assert.equal(strike(p), 'reel');                 // cá chưa tới: thu dây, còn mồi
+  assert.equal(countOf(p.bag, 'bait'), 3);
+
+  cast(); run(BITE.wait[0]);
+  assert.equal(p.fishing.phase, 'nibble');
+  assert.equal(strike(p), 'early');
+  assert.equal(countOf(p.bag, 'bait'), 3);
+
+  cast(); run(BITE.wait[0]);
+  assert.equal(run(BITE.nibble), 'bite');
+  assert.equal(countOf(p.bag, 'bait'), 2);
+  assert.equal(strike(p), 'hit');
+  run(BITE.hooked);
+  assert.equal(p.fishing, null);
+
+  cast(); run(BITE.wait[0]); run(BITE.nibble);
+  assert.equal(run(BITE.window), 'late');
+  assert.equal(countOf(p.bag, 'bait'), 1);
+
+  cast(); run(BITE.wait[0]); run(BITE.nibble);      // mồi cuối cùng: vẫn giật được
+  assert.equal(countOf(p.bag, 'bait'), 0);
+  run(0.1);
+  assert.equal(strike(p), 'hit');
+});

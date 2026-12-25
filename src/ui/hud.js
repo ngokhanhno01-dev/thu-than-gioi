@@ -53,7 +53,7 @@ export function createHud(root, input) {
       attackMode(mainAction(world, me));
       $('btn-bag').hidden = me.dead;
       // trên thuyền nút lớn để dành cho cần câu, chỉ hiện khi đang cầm đồ ăn
-      $('btn-attack').hidden = me.dead || me.swimming || (!!me.boat?.aboard && !['eat', 'cast', 'reel'].includes(mainAction(world, me)));
+      $('btn-attack').hidden = me.dead || me.swimming || (!!me.boat?.aboard && !['eat', 'cast', 'reel', 'strike'].includes(mainAction(world, me)));
     },
   };
 }

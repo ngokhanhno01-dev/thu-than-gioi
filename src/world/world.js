@@ -8,7 +8,7 @@ import { summonBoat, useAction, rowBoat, toggleHelm, walkDeck, swim, SWIM } from
 import { updateStats } from '../systems.js';
 import { createItems, nearItem, pickUp, startEating, updateEating } from './items.js';
 import { mainAction } from './use.js';
-import { startFishing, updateFishing } from './fishing.js';
+import { startFishing, updateFishing, strike } from './fishing.js';
 
 export function createWorld(map = HUB_ISLAND) {
   return {
@@ -51,9 +51,10 @@ export function updateWorld(world, intents, dt) {
     const item = nearItem(world, p);
     if (intent.attack && item && !p.grabbing && !p.attack) { pickUp(world, p, item); p.grabbing = true; }
     const act = mainAction(world, p);
-    const eats = act === 'eat', fishes = act === 'cast' || act === 'reel';
+    const eats = act === 'eat', fishes = act === 'cast' || act === 'reel' || act === 'strike';
+    const tell = (what) => what && what !== 'reel' && world.events.push({ type: 'fishing', id: p.id, what, x: p.x, y: p.y });
     if (intent.attack && fishes && !p.grabbing && !p.attack) {
-      if (act === 'reel') p.fishing = null; else startFishing(world.map, p);
+      if (p.fishing) tell(strike(p)); else startFishing(world.map, p);
       p.grabbing = true;
     }
     if (intent.attack && eats && !p.grabbing && !p.eating && !p.attack) { startEating(p); p.grabbing = true; p.recall = 0; }
@@ -68,7 +69,7 @@ export function updateWorld(world, intents, dt) {
     if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt, world.time);
     else if (p.swimming) swim(world.map, p, intent, dt, world.time);
     else updatePlayer(world, p, intent, dt);
-    updateFishing(p, dt);
+    tell(updateFishing(p, dt));
     // vừa xuống nước hoặc vừa leo lên: báo cho lớp vẽ làm cú nhảy + bắn nước
     if (p.swimming !== was.swimming && !p.boat?.aboard && Math.hypot(p.x - was.x, p.y - was.y) < 250) {
       world.events.push({ type: 'leap', id: p.id, from: { x: was.x, y: was.y }, to: { x: p.x, y: p.y }, dive: p.swimming });

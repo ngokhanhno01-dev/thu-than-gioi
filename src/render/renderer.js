@@ -14,10 +14,13 @@ import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
-import { drawFishing } from './fishing.js';
+import { drawFishing, drawTension } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
+
+// chữ hiện trên đầu khi câu; kéo cá chưa làm nên giật trúng xong cá vẫn tuột
+const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi! … cá tuột mất' };
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
@@ -343,9 +346,14 @@ export function createRenderer(canvas) {
       if (e.t > 1.1) { gains.splice(i, 1); continue; }
       const q = toScreen(e.x, e.y - 40);
       g.globalAlpha = Math.min(1, (1.1 - e.t) * 2.5);
-      drawGain(g, q.x, q.y - e.t * 36, e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
+      drawGain(g, q.x, q.y - e.t * 36, e.type === 'fishing' ? FISH_SAYS[e.what] : e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
       g.globalAlpha = 1;
     }
+    for (const e of world.events) if (e.type === 'fishing' && e.id === meId && FISH_SAYS[e.what]) {
+      for (let i = gains.length - 1; i >= 0; i--) if (gains[i].type === 'fishing') gains.splice(i, 1);   // chữ sau thay chữ trước
+      gains.push({ ...e, y: e.y - 150, t: 0 });
+    }
+    if (me.fishing?.phase === 'bite') { screenTransform(); drawTension(g, view.w, view.h, me.fishing.pt); }
     drawEffects(world, me, dt);
   }
 
