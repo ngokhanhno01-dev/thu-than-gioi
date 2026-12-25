@@ -21,7 +21,15 @@ export function paintItem(g, type, seed = 3) {
       '#a58d66', { width: 3.6, amp: 2.2, shade: 0.35, gap: 3.5 });
     for (const [x, y] of [[-21, 5], [-8, 0], [12, -3]]) line(g, [[x, y], [x + 6, y - 2], [x + 11, y - 1]], r, 1.3, INK, 1.2);   // thớ nứt
     blob(g, r, [[-3, -1], [1, -3], [3, 0], [0, 2]], '#140d08', { width: 1.5, amp: 0.6, shade: 0 });                               // mắt gỗ
-    } else {
+    } else if (type === 'rod') {                                     // cần gỗ uốn cong, quấn dây, lưỡi câu rỉ
+    const pole = [[-24, 24], [-12, 10], [0, -5], [11, -17], [23, -23]];
+    line(g, pole, r, 6.5, INK, 2);
+    line(g, pole, r, 3, '#a8926c', 1.2);
+    line(g, [[23, -23], [24, -6], [22, 8], [23, 14]], r, 1.6, INK, 1);                              // dây
+    line(g, [[23, 14], [22, 21], [17, 22], [15, 17], [18, 16]], r, 3, INK, 1);                       // lưỡi câu
+    blob(g, r, oval(-9, 13, 6, 6, 9), '#77726a', { width: 2.6, amp: 0.8, shade: 0.45 });             // cuộn dây
+    for (const [x, y] of [[-21, 20], [-17, 16]]) line(g, [[x - 4, y - 3], [x + 3, y + 3]], r, 3.5, '#8e3a2f', 1);  // dây buộc tay cầm
+  } else {
     blob(g, r, [[-24, 9], [-19, -6], [-7, -10], [2, 2], [-3, 12]], '#77726a', { width: 3.5, amp: 1.5, shade: 0.45 });
     blob(g, r, [[-2, 10], [2, -12], [15, -17], [25, -3], [21, 11]], '#98928a', { width: 3.5, amp: 1.5, shade: 0.45 });
     blob(g, r, [[-9, 15], [-4, 5], [8, 6], [11, 15]], '#6c675f', { width: 3, amp: 1, shade: 0.3 });

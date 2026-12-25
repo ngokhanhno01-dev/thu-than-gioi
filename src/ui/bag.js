@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, moveSlot } from '../world/items.js';
+import { ITEMS, BAG, moveSlot, stackOf } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -15,7 +15,7 @@ function paintBag(canvas) {
 }
 
 /** Ảnh nhỏ (data URL) để dùng lại cho hàng trăm ô. */
-function picture(paint) {
+export function picture(paint) {
   const c = Object.assign(document.createElement('canvas'), { width: 144, height: 144 });
   const g = c.getContext('2d');
   g.setTransform(2, 0, 0, 2, 72, 72);
@@ -62,7 +62,7 @@ export function createBag(me) {
 
   const show = (el, stack) => {
     el.firstChild.style.backgroundImage = stack ? icons[stack.type] : '';
-    el.lastChild.textContent = stack ? stack.count : '';
+    el.lastChild.textContent = stack && stackOf(stack.type) > 1 ? stack.count : '';
     el.title = stack ? ITEMS[stack.type].name : '';
     el.classList.toggle('full', !!stack);                  // ô có đồ: vuốt là kéo, không cuộn
   };
@@ -77,7 +77,7 @@ export function createBag(me) {
     if (pop.hidden) return;
     const item = stack && ITEMS[stack.type];
     icon.style.backgroundImage = locked ? 'var(--lock)' : icons[stack.type];
-    title.textContent = locked ? 'Ô bị khoá' : `${item.name} ×${stack.count}`;
+    title.textContent = locked ? 'Ô bị khoá' : stackOf(stack.type) > 1 ? `${item.name} ×${stack.count}` : item.name;
     kind.textContent = locked ? 'Chưa mở được' : item.kind;
     const rows = [...(item?.stats ?? []), ...(item?.food ? [['No', `+${item.food.hunger}`], ['Khát', `+${item.food.thirst}`]] : [])];
     stats.replaceChildren(...rows.flatMap(([label, value]) =>

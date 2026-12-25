@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="src/ui/minimap.css">
   <link rel="stylesheet" href="src/ui/attack.css">
   <link rel="stylesheet" href="src/ui/bag.css">
+  <link rel="stylesheet" href="src/ui/craft.css">
   <link rel="stylesheet" href="src/ui/actions.css">
   <link rel="stylesheet" href="src/ui/boatShop.css">
   <link rel="stylesheet" href="src/ui/lock.css">
@@ -38,6 +39,15 @@
         <button type="button" class="bag-close">Đóng</button>
       </div>
       <div class="bag-list"></div>
+    </div>
+  </div>
+  <div id="craft" hidden>
+    <div class="craft-board">
+      <div class="craft-head">
+        <h2>Chế tạo</h2>
+        <button type="button" class="craft-close">Đóng</button>
+      </div>
+      <div class="craft-list"></div>
     </div>
   </div>
   <div class="item-pop" hidden>
@@ -69,6 +79,7 @@
       <button id="btn-recall" class="act" type="button"></button>
     </div>
     <div class="dock">
+      <button id="btn-craft" type="button" aria-label="Chế tạo"><canvas width="128" height="128"></canvas></button>
       <div id="hotbar"></div>
       <button id="btn-bag" type="button" aria-label="Balo"><canvas width="128" height="128"></canvas></button>
     </div>

@@ -10,6 +10,7 @@ import { createHud } from './ui/hud.js';
 import { createDeathScreen } from './ui/death.js';
 import { createBoatShop } from './ui/boatShop.js';
 import { createBag } from './ui/bag.js';
+import { createCraft } from './ui/craft.js';
 import { mainAction } from './world/use.js';
 import { contextAction, nearFerryman } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
@@ -26,6 +27,7 @@ const hud = createHud(document.getElementById('hud'), input);
 const shop = createBoatShop(me, input);
 const death = createDeathScreen(input);
 const bag = createBag(me);
+const craft = createCraft(me);
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -62,6 +64,7 @@ function frame(now) {
   }
   death.update(me);
   bag();
+  craft();
   world.events.length = 0;
   requestAnimationFrame(frame);
 }

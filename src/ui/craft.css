@@ -1,0 +1,26 @@
+/* Nút chế tạo bên trái thanh ô và bảng công thức (craft.js). */
+#hud #btn-craft { width: 56px; height: 56px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+#hud #btn-craft[hidden] { display: none; }
+#btn-craft canvas { width: 56px; height: 56px; }
+#btn-craft:active canvas { transform: scale(.9); }
+#craft { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: #0705048c; color: #e4d5a8; text-shadow: 1px 2px 0 #070402; }
+#craft[hidden] { display: none; }
+.craft-board { display: flex; flex-direction: column; gap: 6px; width: min(480px, 94vw); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); box-sizing: border-box; padding: 2px 10px 8px; background: #3b2c1d padding-box; border: 8px solid #140d08; border-radius: 16px 9px 19px 8px; box-shadow: inset 0 0 0 2px #6a4d2c, 0 6px 18px #000a; }
+.craft-head { display: flex; align-items: center; justify-content: space-between; }
+.craft-head h2 { font-weight: 400; font-size: 24px; }
+#craft .craft-close { font-size: 18px; color: #e4d5a8; background: none; border: 0; padding: 4px 8px; min-height: 40px; }
+.craft-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+.recipe { display: flex; align-items: center; gap: 10px; padding: 2px 4px; border: 10px solid transparent; border-image: var(--plank) 16 fill stretch; }
+.recipe > i { flex: none; width: 72px; height: 72px; background: center / contain no-repeat; }
+.recipe-info { flex: 1; display: flex; flex-direction: column; }
+.recipe-info > b { font-weight: 400; font-size: 22px; color: #f0c76e; }
+.recipe-info > small { font-size: 15px; color: #c4b184; }
+.needs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.needs span { display: flex; align-items: center; gap: 4px; font-size: 15px; }
+.needs i { width: 30px; height: 30px; background: center / contain no-repeat; }
+.needs em { font-style: normal; }
+.needs b { font-weight: 400; font-size: 18px; }
+.needs .short b { color: #e0705c; }
+#craft .recipe button { flex: none; min-width: 86px; min-height: 48px; padding: 0 6px; font: inherit; font-size: 20px; color: #f0e2b8; text-shadow: 1px 2px 0 #070402; background: none; border: 9px solid transparent; border-image: var(--plank-go) 16 fill stretch; cursor: pointer; }
+#craft .recipe button:disabled { color: #9a9080; border-image-source: var(--plank-off); cursor: default; }
+#craft .recipe button:active:enabled { transform: scale(.94); }

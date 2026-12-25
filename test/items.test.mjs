@@ -82,3 +82,19 @@ test('cầm quả trên tay, bấm nút lớn một lần thì nhai rồi mới 
   assert.equal(p.bag[0].count, 2);
   assert.equal(p.eating, 0);
 });
+
+test('chế cần câu: đủ 8 cành + 3 đá mới được, cần không chồng, thiếu thì balo giữ nguyên', async () => {
+  const { RECIPES, craft, addItem, countOf, emptyBag } = await import('../src/world/items.js');
+  const [rod] = RECIPES, p = { bag: emptyBag(), dead: false };
+  const give = (type, n) => { for (let i = 0; i < n; i++) addItem(p.bag, type); };
+  give('branch', 16); give('stone', 2);
+  const before = JSON.stringify(p.bag);
+  assert.equal(craft(p, rod), false);
+  assert.equal(JSON.stringify(p.bag), before);
+  give('stone', 4);
+  assert.equal(craft(p, rod), true);
+  assert.equal(craft(p, rod), true);
+  assert.equal(countOf(p.bag, 'branch'), 0);
+  assert.equal(countOf(p.bag, 'stone'), 0);
+  assert.deepEqual(p.bag.filter(Boolean), [{ type: 'rod', count: 1 }, { type: 'rod', count: 1 }]);
+});

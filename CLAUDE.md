@@ -43,7 +43,10 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Đã làm (chờ duyệt): **nhặt cành, đá + balo** (`world/items.js`, `render/items.js`, `ui/bag.js`): lại gần thì nút đánh thành bàn tay, mũi tên chỉ xuống món đồ; thanh 6 ô + balo ở cuối, giữa đáy; balo 200 ô, mở 50, khoá 150 (chưa có cách mở khoá), mỗi ô chồng 99; kéo thả đổi chỗ / dồn chồng (`moveSlot`); balo là mảng 50 ô, đếm đồ bằng `countOf`; chạm món trong balo hiện **khung nổi** (chỉ trong balo) (tên × số lượng, `kind`, thêm `stats` cho cần/mồi/cá); chủ dự án muốn chữ ngắn gọn, không viết đoạn mô tả; đồ mọc lại sau 120 giây.
 - Đã làm (chờ duyệt): **quả dại + khát**: bụi quả trên đảo rừng (hái xong còn bụi trơ), đồng hồ giọt nước, khát ~9 phút thì cạn và mất máu như đói (đảo an toàn giữ sàn 25 máu); quả hồi no +8, khát +12.
 - **Cầm đồ và ăn** (chủ dự án muốn vậy, không dùng nút Ăn trong khung): chạm ô trên thanh để cầm lên tay (`p.held`), nút lớn thành hình miệng, bấm thì cắn một miếng rồi nhai nhồm nhoàm phồng hai má, 1,7 giây (`updateEating`). Đứng cạnh người / đồ thì nói chuyện / nhặt được ưu tiên. Trên thuyền vẫn ăn được.
-- Còn lại: thanh khát; bàn chế tạo (dụng cụ, cần, mồi); ba đảo tây, nam, bắc.
+- Quả dại + ăn: chủ dự án xác nhận đã xong (25/12).
+- Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần câu gỗ** = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cầm trên tay được nhưng hình còn nhỏ, chỉnh khi làm quăng cần.
+- **Mồi** (chủ dự án chốt 25/12): NPC ở các đảo bán. Chế mồi để sau, cho sự kiện / câu boss khủng.
+- Còn lại: dụng cụ khác (chưa chốt món nào); ba đảo tây, nam, bắc.
 
 ## Phong cách
 - **Tên gọi: vẽ tay nét mực phong cách gothic** (*hand-drawn gothic ink style*). Hình mới nào (nhân vật, quái, đồ vật, hiệu ứng, giao diện) cũng tự vẽ theo kiểu này, không đợi chủ dự án nhắc: nét mực run tay (`render/ink.js`), gạch bóng đan chéo, màu trầm xỉn như giấy cũ, hơi quái dị. Không dùng hình trơn hay gradient phát sáng mềm.
@@ -127,4 +130,4 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Sửa hình xong phải **tự chụp bằng Playwright ở cỡ khoảng 780×360 và xem lại** trước khi đẩy. Lỗi hay bị bắt nhất là hình **lệch phong cách**: mảng màu phẳng, elip hồng, hình dán chồng lên mặt, ô phẳng kiểu app.
 - `node --test` qua hết mới commit và đẩy; ghi điều mới vào file này. `git pull` trước khi sửa vì có thể phiên khác đã làm tiếp.
 - Token GitHub do chủ dự án cấp trong chat: **không ghi vào repo**, không in lại ra câu trả lời.
-- Việc đang chờ: **bàn chế tạo** (cành + đá → dụng cụ, cần câu, mồi; chưa chốt đặt ở đảo chính hay chế trong balo, hỏi trước), ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.
+- Việc đang chờ: chủ dự án test **chế tạo**; sau đó ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.

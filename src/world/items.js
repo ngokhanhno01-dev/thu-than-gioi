@@ -6,6 +6,7 @@ export const ITEMS = {
   branch: { name: 'Cành khô', kind: 'Nguyên liệu chế tạo' },
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
+  rod: { name: 'Cần câu gỗ', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
@@ -13,10 +14,13 @@ export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
 /** Balo rỗng: mỗi phần tử là một ô đã mở, null hoặc {type, count}. Vị trí ô do người chơi sắp. */
 export const emptyBag = () => Array(BAG.open).fill(null);
 
+/** Số món tối đa trong một ô (cần câu không chồng). */
+export const stackOf = (type) => ITEMS[type]?.stack ?? BAG.stack;
+
 export const countOf = (bag, type) => bag.reduce((n, s) => n + (s?.type === type ? s.count : 0), 0);
 
 const room = (bag, type) => {
-  const stacked = bag.findIndex((s) => s?.type === type && s.count < BAG.stack);
+  const stacked = bag.findIndex((s) => s?.type === type && s.count < stackOf(type));
   return stacked >= 0 ? stacked : bag.indexOf(null);
 };
 export const canTake = (bag, type) => room(bag, type) >= 0;
@@ -35,8 +39,8 @@ export function moveSlot(bag, from, to) {
   const ok = (i) => Number.isInteger(i) && i >= 0 && i < bag.length;
   if (!ok(from) || !ok(to) || from === to || !bag[from]) return;
   const a = bag[from], b = bag[to];
-  if (b?.type === a.type && b.count < BAG.stack) {
-    const n = Math.min(a.count, BAG.stack - b.count);
+  if (b?.type === a.type && b.count < stackOf(a.type)) {
+    const n = Math.min(a.count, stackOf(a.type) - b.count);
     b.count += n;
     a.count -= n;
     if (!a.count) bag[from] = null;
@@ -44,6 +48,32 @@ export function moveSlot(bag, from, to) {
     bag[to] = a;
     bag[from] = b;
   }
+}
+
+/** Công thức chế tạo: cần gì, ra món gì. Mồi do NPC đảo bán, chế mồi để sau (sự kiện, boss). */
+export const RECIPES = [{ out: 'rod', count: 1, need: { branch: 8, stone: 3 } }];
+
+/** Balo sau khi chế, hoặc null nếu thiếu nguyên liệu / hết chỗ. Không đụng balo gốc. */
+export function crafted(bag, recipe) {
+  if (Object.entries(recipe.need).some(([type, n]) => countOf(bag, type) < n)) return null;
+  const next = bag.map((s) => s && { ...s });
+  for (const [type, n] of Object.entries(recipe.need)) {
+    for (let i = next.length - 1, left = n; left > 0; i--) {   // lấy từ cuối balo trước, chừa thanh ô
+      if (next[i]?.type !== type) continue;
+      const take = Math.min(left, next[i].count);
+      left -= take;
+      if (!(next[i].count -= take)) next[i] = null;
+    }
+  }
+  for (let n = 0; n < recipe.count; n++) if (!addItem(next, recipe.out)) return null;
+  return next;
+}
+
+export function craft(p, recipe) {
+  const next = !p.dead && crafted(p.bag, recipe);
+  if (!next) return false;
+  p.bag.splice(0, p.bag.length, ...next);
+  return true;
 }
 
 /** Ăn một món ở ô `i`. Trả về true nếu ăn được. */
