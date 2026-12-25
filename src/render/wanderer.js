@@ -574,13 +574,15 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, chew = null, look } = {}) {
+export const CHEER = [42, -106];                 // chỗ hai bàn tay khi giơ cá
+
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, cheer = false, chew = null, look } = {}) {
   const { hair: style, face: mood, color } = normalizeLook(look);
   [, HAIR, HAIR_SH, HAIR_HI] = HAIR_COLORS[color];
   const long = female && [0, 4, 9].includes(style) || !female && style === 7;
   const bowl = !female && style === 17;
   const bob = female && (style === 3 || style === 13), bald = !female && style === 8, shorn = !female && [1, 2, 5, 8, 11, 13, 15].includes(style);
-  const hand = (...a) => { if (!noArms) arm(...a); };
+  const hand = (...a) => { if (!noArms && !cheer) arm(...a); };
   const r = rng(11), moving = run !== null;
   const t = moving ? Math.sin(run) : 0;
   const lag = moving ? Math.sin(run - 0.9) : 0, step = Math.abs(lag);   // đầu và tóc trễ nhịp
@@ -647,6 +649,8 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (jab) { hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]); if (!noArms && !reachTo) fist(); }
   else if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
+  // giơ cả hai tay lên quá đầu (khoe cá): khuỷu chìa ra ngoài cho đầu khỏi che
+  if (cheer && !noArms) for (const s of [-1, 1]) arm(g, r, [s * (side ? 3 : 8), -40], [s * CHEER[0], CHEER[1]], s, [s * 43, -62]);
 
   }
   // đầu (lắc nhẹ theo bước)

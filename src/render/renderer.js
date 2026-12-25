@@ -17,7 +17,7 @@ import { paintItem, paintBush } from './items.js';
 import { drawFishing, drawTension, drawDread, biteShake, drawFightBars } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
-import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
+import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow, showLift } from './sprites.js';
 
 // chữ hiện trên đầu khi câu; kéo cá chưa làm nên giật trúng xong cá vẫn tuột
 const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi!', spent: 'Kiệt sức, cá thoát mất!', snap: 'Đứt dây, cá chạy mất!', cut: 'Buông cần, cá chạy mất', full: 'Balo đầy, đành thả cá!' };
@@ -102,7 +102,7 @@ export function createRenderer(canvas) {
     const eased = dx + (head.dx - dx) * (1 - Math.exp(-dt * 12));
     sideways.set(c.id, eased);
     const base = l ? leapAt(l) : c;
-    let x = base.x + eased, y = base.y + head.dy - (swim ? 85 : 172) - (aboard ? deckLift(c.boat) : 0);
+    let x = base.x + eased, y = base.y + head.dy - (swim ? 85 : 172) - (aboard ? deckLift(c.boat) : 0) - showLift(c);
     if (swim || aboard) {                                    // cùng phép nghiêng, nhấc với thân người đang nổi
       const at = aboard ? c.boat : c, s = floatPose(map, at.x, at.y, tide);
       const ox = (x - at.x) * s.scale, oy = (y - at.y) * s.scale, cos = Math.cos(s.tilt), sin = Math.sin(s.tilt);

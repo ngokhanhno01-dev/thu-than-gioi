@@ -3,7 +3,8 @@
 import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
-import { paintWanderer } from './wanderer.js';
+import { paintWanderer, CHEER } from './wanderer.js';
+import { paintFish } from './fish.js';
 import { paintItem, paintWorm } from './items.js';
 import { EAT_SECONDS, ITEMS, heldStack } from '../world/items.js';
 import { atHelm } from '../world/fishing.js';
@@ -148,6 +149,7 @@ export function drawCharacter(g, c, kind, time) {
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
   const got = !guard && !noArms ? heldStack(c)?.type : null;
   const inHand = got === 'rod' && atHelm(c) ? null : got;            // đang lái: cần cất, bỏ lái mới cầm
+  const trophy = inHand?.startsWith('fish_') ? fishShow(heldStack(c)) : null;   // cầm cá: giơ cao khoe
   const holding = facing !== 'up' || inHand === 'rod' ? inHand : null;   // cần dài, quay lưng vẫn thấy
   const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;
   // đưa lên miệng cắn một miếng, rồi hạ tay xuống ngang ngực mà nhai nhồm nhoàm
@@ -162,9 +164,9 @@ export function drawCharacter(g, c, kind, time) {
     : rodAt && cast ? [rodAt, [facing === 'side' ? 6 : -rodAt[0], rodAt[1] + 8]] : null;
   // 3 khung nhai: phồng trái, đều, phồng phải
   const bulge = bite > 0.3 ? [[1.15, 0.45], [0.8, 0.8], [0.45, 1.15], [0.8, 0.8]][Math.floor(c.eating * 9) % 4] : null;
-  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? (bite ? raise : reachTo.join()) : ''}|${bulge ?? ''}`, 160, 190, 170,
+  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? (bite ? raise : reachTo.join()) : ''}|${!!trophy}|${bulge ?? ''}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, chew: bulge, look: c.look })));
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, cheer: !!trophy, chew: bulge, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
   const hop = air * (guard ? 3.5 : HOP);
@@ -187,7 +189,14 @@ export function drawCharacter(g, c, kind, time) {
   const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
   g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
-  if (holding === 'rod') {                                               // nắm ở cán, ngọn chĩa lên trước
+  if (trophy) {                                                          // cá nằm ngang trên hai tay, quẫy nhè nhẹ
+    g.save();
+    g.translate(0, CHEER[1] - trophy.size * 40);
+    g.rotate(Math.sin(time * 3 + c.x * 0.1) * 0.05);
+    g.scale(trophy.size, trophy.size);
+    paintFish(g, inHand.slice(5));
+    g.restore();
+  } else if (holding === 'rod') {                                        // nắm ở cán, ngọn chĩa lên trước
     g.save();
     g.translate(rodAt[0], rodAt[1]);
     g.rotate(rodAngle(c) + rodShake(c));
@@ -213,6 +222,18 @@ export function drawCharacter(g, c, kind, time) {
     swoosh(g, c, facing, (swing - 0.32) / 0.38);
     dust(g, c, (swing - 0.32) / 0.38);
   }
+}
+
+/** Cỡ hình cá giơ trên đầu: cá càng dài hình càng to. */
+function fishShow(stack) {
+  return { size: 0.58 + 0.36 * Math.min(1, Math.max(0, ((stack.cm ?? 20) - 10) / 45)) };
+}
+
+/** Tên phải nhích lên bao nhiêu để khỏi đè con cá đang giơ. */
+export function showLift(c) {
+  const stack = heldStack(c);
+  if (!stack?.type.startsWith('fish_') || c.rowing || c.swimming) return 0;
+  return Math.max(0, (-CHEER[1] + fishShow(stack).size * 100) * SCALE - 148);
 }
 
 const ROD = 1.5, GRIP = [-19, 18], TIP = [23, -23];    // cỡ cần trên tay, chỗ nắm và ngọn cần trong hình vẽ
