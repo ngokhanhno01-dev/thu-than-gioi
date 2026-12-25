@@ -24,3 +24,8 @@
 .slot.lifted i { opacity: .25; }
 .bag-list .slot.hot { filter: brightness(1.45); }
 #drag-ghost { position: fixed; z-index: 5; width: 54px; height: 54px; transform: translate(-50%, -75%); background: center / contain no-repeat; pointer-events: none; filter: drop-shadow(0 5px 3px #000a); }
+.bag-list .slot.picked { outline: 2px solid #f0c76e; outline-offset: -2px; filter: brightness(1.8); }
+.bag-info { display: flex; align-items: center; gap: 10px; flex: none; height: 62px; width: 487px; max-width: 100%; padding: 0 6px; border-top: 2px solid #140d08; }
+.bag-info i { flex: none; width: 50px; height: 50px; background: center / contain no-repeat; }
+.bag-info b { display: block; font-weight: 400; font-size: 19px; line-height: 1.1; color: #f0c76e; }
+.bag-info p { font-size: 15px; line-height: 1.15; }

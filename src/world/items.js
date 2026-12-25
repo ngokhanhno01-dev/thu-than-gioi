@@ -1,7 +1,10 @@
 // Đồ nhặt được trên đảo (cành khô, đá vụn). Chỉ logic, không dùng DOM.
 import { isWalkable } from './hubIsland.js';
 
-export const ITEMS = { branch: { name: 'Cành khô' }, stone: { name: 'Đá vụn' } };
+export const ITEMS = {
+  branch: { name: 'Cành khô', kind: 'Nguyên liệu', info: 'Gỗ chết nhặt ở đảo Rừng Chết. Sau này dùng để chế cần câu và dụng cụ.' },
+  stone: { name: 'Đá vụn', kind: 'Nguyên liệu', info: 'Mảnh đá sắc cạnh nhặt ở đảo Rừng Chết. Sau này dùng để chế dụng cụ.' },
+};
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
 

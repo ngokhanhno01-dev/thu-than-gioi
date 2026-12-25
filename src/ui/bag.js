@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, moveSlot } from '../world/items.js';
+import { ITEMS, BAG, moveSlot, countOf } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -66,7 +66,19 @@ export function createBag(me) {
     el.title = stack ? ITEMS[stack.type].name : '';
     el.classList.toggle('full', !!stack);                  // ô có đồ: vuốt là kéo, không cuộn
   };
-  let drawn = null;
+  let drawn = null, picked = null;                    // picked: số ô đang xem thông tin
+  const info = panel.querySelector('.bag-info');
+  const [icon, title, text] = [info.querySelector('i'), info.querySelector('b'), info.querySelector('p')];
+  const describe = () => {
+    cells.forEach((el, i) => el.classList.toggle('picked', i === picked));
+    const stack = picked === null ? null : me.bag[picked], locked = picked !== null && picked >= BAG.open;
+    const item = stack && ITEMS[stack.type];
+    icon.style.backgroundImage = locked ? 'var(--lock)' : stack ? icons[stack.type] : '';
+    title.textContent = locked ? 'Ô bị khoá' : item ? `${item.name} · ${item.kind}` : '';
+    text.textContent = locked ? 'Chưa mở được ô này.' : item ? `${item.info} Đang có tất cả ${countOf(me.bag, stack.type)}.`
+      : 'Chạm vào món đồ để xem thông tin, giữ và kéo để đổi chỗ.';
+  };
+  cells.forEach((el, i) => el.addEventListener('click', () => { if (!dragged) { picked = i; describe(); } }));
   const refresh = () => {
     const key = JSON.stringify(me.bag);
     if (key === drawn) return;                        // chỉ vẽ lại khi đồ thay đổi
@@ -74,6 +86,7 @@ export function createBag(me) {
     quick.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => show(el, me.bag[i]));
     count.textContent = `${me.bag.filter(Boolean).length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
+    describe();
   };
   // Kéo thả: giữ món đồ, kéo sang ô khác. Chạm không kéo thì vẫn là bấm.
   let drag = null, dragged = false;
@@ -86,7 +99,10 @@ export function createBag(me) {
     ghost.remove();
     dragged = true;
     setTimeout(() => { dragged = false; }, 0);                // nuốt cú click theo sau lần kéo
-    if (drop) moveSlot(me.bag, from, Number(document.elementFromPoint(drop.clientX, drop.clientY)?.closest('.slot[data-i]')?.dataset.i ?? NaN));
+    if (!drop) return;
+    const to = Number(document.elementFromPoint(drop.clientX, drop.clientY)?.closest('.slot[data-i]')?.dataset.i ?? NaN);
+    moveSlot(me.bag, from, to);
+    if (picked === from && !Number.isNaN(to)) { picked = to; describe(); }   // đang xem món nào thì đi theo món đó
   };
   for (const el of [...quick, ...cells]) {
     el.addEventListener('pointerdown', (e) => {
@@ -111,7 +127,7 @@ export function createBag(me) {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  const toggle = (e) => { if (dragged) return; end(null); panel.hidden = !panel.hidden; e.currentTarget.blur(); };
+  const toggle = (e) => { if (dragged) return; end(null); panel.hidden = !panel.hidden; picked = null; describe(); e.currentTarget.blur(); };
   button.addEventListener('click', toggle);
   for (const el of quick) { el.type = 'button'; el.addEventListener('click', toggle); }
   panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('.bag-close')) panel.hidden = true; });
