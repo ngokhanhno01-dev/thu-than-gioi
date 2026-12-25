@@ -44,12 +44,13 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Đã làm (chờ duyệt): **quả dại + khát**: bụi quả trên đảo rừng (hái xong còn bụi trơ), đồng hồ giọt nước, khát ~9 phút thì cạn và mất máu như đói (đảo an toàn giữ sàn 25 máu); quả hồi no +8, khát +12.
 - **Cầm đồ và ăn** (chủ dự án muốn vậy, không dùng nút Ăn trong khung): chạm ô trên thanh để cầm lên tay (`p.held`), nút lớn thành hình miệng, bấm thì cắn một miếng rồi nhai nhồm nhoàm phồng hai má, 1,7 giây (`updateEating`). Đứng cạnh người / đồ thì nói chuyện / nhặt được ưu tiên. Trên thuyền vẫn ăn được.
 - Quả dại + ăn: chủ dự án xác nhận đã xong (25/12).
-- Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần câu gỗ** = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cần cầm trên tay vẽ to riêng (`ROD` trong `render/sprites.js`).
+- Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần Câu Cơ Bản** (id `rod`; sau này còn một cần gỗ riêng) = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cần cầm trên tay vẽ to riêng (`ROD` trong `render/sprites.js`).
 - **Mồi** (chủ dự án chốt 25/12): NPC ở các đảo bán. Chế mồi để sau, cho sự kiện / câu boss khủng.
 - Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, Mồi giun giá 0 (chưa có tiền), mỗi lần mua 5. Đảo mới cũng cần người bán mồi. **NPC bán hàng phải có sạp sau lưng kèm biển ghi nghề, và khoảng đất trống quanh chỗ đứng** (chủ dự án chốt; `inMarket`), đảo chật thì được nới rộng đảo.
 - **Mồi nào cũng có % may mắn** (chủ dự án chốt, như game Vạn Cân): ghi trong `stats` của mồi và ở bảng bán. Mồi giun +5% là số tạm, chưa duyệt. Chưa tác dụng gì vì chưa có cá; làm cá cắn thì dùng số này (và chuyển thành số trong dữ liệu).
 - **Luật mồi** (chủ dự án chốt): mồi không lên thanh ô (`fits` trong `world/items.js`); vào balo, chạm mồi → **Trang bị** (`p.bait`), ô có dấu lưỡi câu. Cần thì kéo vào thanh ô, chạm để cầm.
 - Đã làm (chờ duyệt): **quăng cần** (`world/fishing.js`, `render/fishing.js`): cầm cần + có mồi + gần nước (bờ, bến, thuyền) → nút lớn thành lưỡi câu móc giun; bấm quăng, bấm lại thu; đi chỗ khác tự thu. **Đang lái thì không cầm cần, không quăng được; bỏ lái mới cầm** (chủ dự án chốt, `atHelm`). Hoạt ảnh quăng (chủ dự án muốn sinh động): ngả ra sau rồi nhào tới (`castSwing`), phao bay, **nước tóe lên khi lưỡi câu chạm mặt nước**. **Chưa có cá cắn, chưa trừ mồi** (bước sau).
+- Đã làm lại (chờ duyệt): **hình cần và mồi giun**. Cần cơ bản là cành cây đơn sơ (`paintRod`), ngọn và chỗ nắm khớp `TIP`, `GRIP` trong `sprites.js`. Giun vẽ bằng `paintWorm` (`render/items.js`, thân thuôn, chia đốt), dùng chung cho balo, nút quăng và sạp mồi: đừng vẽ giun bằng nét dày đều nữa.
 - Còn lại: dụng cụ khác (chưa chốt món nào); ba đảo tây, nam, bắc.
 
 ## Phong cách
@@ -134,4 +135,4 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Sửa hình xong phải **tự chụp bằng Playwright ở cỡ khoảng 780×360 và xem lại** trước khi đẩy. Lỗi hay bị bắt nhất là hình **lệch phong cách**: mảng màu phẳng, elip hồng, hình dán chồng lên mặt, ô phẳng kiểu app.
 - `node --test` qua hết mới commit và đẩy; ghi điều mới vào file này. `git pull` trước khi sửa vì có thể phiên khác đã làm tiếp.
 - Token GitHub do chủ dự án cấp trong chat: **không ghi vào repo**, không in lại ra câu trả lời.
-- Việc đang chờ: chủ dự án test **sạp bán mồi, bảng mồi, mũi tên, hoạt ảnh quăng cần, % may mắn**; tiếp theo có thể là cá cắn và kéo cá (bước 2), và ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.
+- Việc đang chờ: chủ dự án test **hình cần và mồi mới, sạp bán mồi, bảng mồi, mũi tên, hoạt ảnh quăng cần, % may mắn**; tiếp theo có thể là cá cắn và kéo cá (bước 2), và ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.

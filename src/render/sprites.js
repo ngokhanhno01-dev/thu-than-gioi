@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
 import { paintWanderer } from './wanderer.js';
-import { paintItem } from './items.js';
+import { paintItem, paintWorm } from './items.js';
 import { EAT_SECONDS, ITEMS, heldStack } from '../world/items.js';
 import { atHelm } from '../world/fishing.js';
 
@@ -337,8 +337,7 @@ function paintProp(g, p, seed) {
     blob(g, r, [[-62, -112], [62, -115], [61, -34], [-61, -32]], '#2a1d12', { width: 3.5, amp: 1.5, shade: 0.5 });   // vách sau tối
     for (const x of [-42, -20, 40]) {                                        // dây treo mồi khô
       line(g, [[x, -112], [x + 2, -92]], r, 2);
-      line(g, [[x + 2, -92], [x - 4, -84], [x + 4, -76], [x, -68]], r, 6, INK, 0.8);
-      line(g, [[x + 2, -92], [x - 4, -84], [x + 4, -76], [x, -68]], r, 2.6, '#a0665a', 0.6);
+      paintWorm(g, r, [[x + 2, -92], [x - 4, -84], [x + 4, -76], [x, -68]], 6.5, '#7d5348');
     }
     blob(g, r, [[-88, -138], [-66, -174], [0, -182], [68, -176], [90, -140], [70, -130], [54, -142], [36, -126], [18, -140], [0, -124], [-20, -139], [-38, -127], [-55, -141], [-72, -128]], '#6d3a2e', { width: 4.5, amp: 2.2, shade: 0.45 });
     for (const x of [-52, -18, 18, 52]) line(g, [[x * 0.8, -176], [x, -144]], r, 2);
@@ -353,8 +352,7 @@ function paintProp(g, p, seed) {
     for (const x of [-36, 0, 36]) line(g, [[x, -30], [x + 2, 2]], r, 2.4);
     for (const [x, h] of [[-52, 20], [50, 16]]) {                            // hũ giun
       blob(g, r, [[x - 12, -46], [x - 14, -46 - h], [x + 14, -46 - h], [x + 11, -46]], '#6a5a42', { width: 3, amp: 1, shade: 0.45 });
-      line(g, [[x - 5, -46 - h], [x - 9, -55 - h], [x - 1, -53 - h]], r, 5, INK, 0.6);
-      line(g, [[x - 5, -46 - h], [x - 9, -55 - h], [x - 1, -53 - h]], r, 2.4, '#a0665a', 0.5);
+      paintWorm(g, r, [[x - 4, -46 - h], [x - 10, -55 - h], [x - 3, -58 - h], [x + 4, -52 - h]], 6);
     }
   } else if (p.type === 'sign') {                       // bảng gỗ
     for (const x of [-52, 52]) blob(g, r, [[x - 6, 3], [x - 5, -62], [x + 4, -68], [x + 7, 3]], '#4c321f', { width: 3.5 });

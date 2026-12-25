@@ -1,5 +1,6 @@
 // Nút đánh: đĩa gỗ buộc dây, nắm đấm quấn vải. Giữ nút thì đấm liên tục.
 import { rng, line, blob, oval } from '../render/ink.js';
+import { paintWorm } from '../render/items.js';
 
 function paint(canvas, mode) {
   const g = canvas.getContext('2d'), r = rng(41);
@@ -52,10 +53,7 @@ function paintHook(g, r) {
   line(g, hook, r, 9, '#140d08', 1.2);
   line(g, hook, r, 4.5, '#b9b3a4', 0.8);
   blob(g, r, oval(2, -29, 4.5, 4.5, 8), '#b9b3a4', { width: 2.6, amp: 0.4, shade: 0.3 });
-  const worm = [[-9, -14], [3, -10], [13, -4], [4, 3], [-9, 6], [-3, 13], [10, 12], [20, 18]];   // giun quấn quanh lưỡi
-  line(g, worm, r, 9, '#140d08', 1.2);
-  line(g, worm, r, 5, '#b0705f', 0.8);
-  g.fillStyle = '#140d08'; g.beginPath(); g.arc(19, 17, 1.8, 0, 7); g.fill();
+  paintWorm(g, r, [[-10, -15], [3, -10], [12, -3], [4, 4], [-8, 6], [-4, 14], [9, 13], [21, 19]], 9.5);   // giun quấn quanh lưỡi
 }
 
 /** Ống cuốn dây có tay quay: thu cần. */

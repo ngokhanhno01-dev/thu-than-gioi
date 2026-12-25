@@ -7,7 +7,7 @@ export const ITEMS = {
   branch: { name: 'Cành khô', kind: 'Nguyên liệu chế tạo' },
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
-  rod: { name: 'Cần câu gỗ', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
+  rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
