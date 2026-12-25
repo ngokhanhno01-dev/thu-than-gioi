@@ -8,7 +8,7 @@ export const ITEMS = {
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
   rod: { name: 'Cần câu gỗ', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
-  bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true },     // chỉ nằm trong balo, không lên thanh ô
+  bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
