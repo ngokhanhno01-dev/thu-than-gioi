@@ -4,6 +4,8 @@ import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
 import { paintWanderer } from './wanderer.js';
+import { paintItem } from './items.js';
+import { EAT_SECONDS, ITEMS, heldStack } from '../world/items.js';
 
 let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
 export const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
@@ -141,9 +143,17 @@ export function drawCharacter(g, c, kind, time) {
   const punch = !swing ? null : Math.round(reach(swing) * 8) / 8;
   const k = punch === null ? 0 : reach(swing);        // bản mượt, dùng cho thân người
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
-  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}`, 160, 190, 170,
+  // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
+  const holding = !guard && !noArms && facing !== 'up' ? heldStack(c)?.type : null;
+  const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;
+  const raise = bite ? Math.round(Math.max(0, Math.min(1, bite * 4, (1 - bite) * 7)) * 4) / 4 : 0;
+  const [rest, mouth] = facing === 'side' ? [[9, -24], [22, -47]] : [[18, -23], [7, -45]];
+  const chew = raise === 1 ? Math.sin(c.eating * 26) * 2 : 0;
+  const hand = [rest[0] + (mouth[0] - rest[0]) * raise, rest[1] + (mouth[1] - rest[1]) * raise];
+  const reachTo = bite && facing !== 'up' ? [hand, [facing === 'side' ? 10 : 24, -30 - raise * 4]] : null;
+  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? raise : ''}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, look: c.look })));
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
   const hop = air * (guard ? 3.5 : HOP);
@@ -166,6 +176,19 @@ export function drawCharacter(g, c, kind, time) {
   const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
   g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
+  if (holding && ITEMS[holding]) {
+    const eaten = Math.floor(Math.max(0, bite - 0.25) * 4);              // mỗi miếng cắn món nhỏ đi
+    g.save();
+    g.translate(hand[0], hand[1] + 2 + chew);
+    g.scale(0.55 - eaten * 0.1, 0.55 - eaten * 0.1);
+    paintItem(g, holding);
+    g.restore();
+    if (raise === 1) for (let i = 0; i < 4; i++) {                        // vụn rơi
+      const t = (c.eating * 2.3 + i / 4) % 1;
+      g.fillStyle = i % 2 ? '#8e1f1a' : '#3c130f';
+      g.beginPath(); g.arc(mouth[0] + (i - 1.5) * 5 * (0.5 + t), mouth[1] + 6 + t * t * 34, 2.6 * (1 - t * 0.6), 0, 7); g.fill();
+    }
+  }
   g.restore();
   if (swing > 0.32 && swing < 0.7) {
     swoosh(g, c, facing, (swing - 0.32) / 0.38);

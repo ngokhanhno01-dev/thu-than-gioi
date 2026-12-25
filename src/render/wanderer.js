@@ -562,7 +562,7 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, look } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, look } = {}) {
   const { hair: style, face: mood, color } = normalizeLook(look);
   [, HAIR, HAIR_SH, HAIR_HI] = HAIR_COLORS[color];
   const long = female && [0, 4, 9].includes(style) || !female && style === 7;
@@ -588,10 +588,11 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
     up: [[[25, -26], [27, -40]], [[18, -23], [13, -32]], [[15, -82], [23, -60]]],
     down: [[[29, -56], [27, -36]], [[18, -23], [13, -32]], [[13, 0], [21, -22]]],
   }[facing];
-  const jab = punch === null ? null : REACH[1].map((rest, i) => {
+  // reachTo: [[bàn tay], [khuỷu]] — tay đưa món đồ lên miệng
+  const jab = reachTo ?? (punch === null ? null : REACH[1].map((rest, i) => {
     const end = REACH[punch < 0 ? 0 : 2][i], k = Math.abs(punch);
     return [rest[0] + (end[0] - rest[0]) * k, rest[1] + (end[1] - rest[1]) * k];
-  });
+  }));
   const fist = () => {                                     // nắm đấm to dần khi vung ra, kiểu hoạt hình
     const [x, y] = jab[0], s = 1 + Math.max(0, punch) * 0.75;
     blob(g, r, [[-5, -5], [2, -6], [7, -2], [6, 4], [0, 6], [-5, 3]].map(([px, py]) => [x + px * s, y + py * s]), SKIN, { width: 2.4, amp: 0.6, shade: 0.35 });
@@ -631,7 +632,7 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (!back) nib(g, r, side ? [[5, -44], [8, -36]] : [[-4, -41], [0, -34], [4, -41]], 1.8);
   for (const y of [-27, -23]) nib(g, r, [[-7 * w, y], [-3 * w, y + 0.6]], 1.1);             // vết khâu
   nib(g, r, [[-11 * w, -29], [0, -27], [11 * w, -30]], 2.2, '#2d2016');                     // dây buộc
-  if (jab) { hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]); if (!noArms) fist(); }
+  if (jab) { hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]); if (!noArms && !reachTo) fist(); }
   else if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
 

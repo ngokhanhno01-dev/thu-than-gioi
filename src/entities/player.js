@@ -17,6 +17,8 @@ export function createPlayer(id, spawn) {
     facing: 'down', moving: false, walk: 0,
     hp: maxHp, maxHp, hunger: maxHunger, maxHunger, thirst: 100, maxThirst: 100,
     target: null,     // điểm đến khi bấm chuột
+    held: null,       // số ô trên thanh đang cầm trên tay
+    eating: 0,        // giây đã nhai; 0 = không ăn
     bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm

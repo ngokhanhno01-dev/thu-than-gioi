@@ -63,3 +63,22 @@ test('quả dại và khát: khát giảm dần, ăn quả hồi no và khát, h
   assert.equal(eat(p, 0), true);
   assert.deepEqual([p.hunger, p.thirst, p.bag[0]], [50 + ITEMS.berry.food.hunger, 100, null]);
 });
+
+test('cầm quả trên tay, bấm nút lớn một lần thì nhai rồi mới hồi; cất giữa chừng thì thôi', async () => {
+  const { emptyBag, EAT_SECONDS } = await import('../src/world/items.js');
+  const world = createWorld(), p = addPlayer(world, 'd');
+  p.bag = emptyBag(); p.bag[0] = { type: 'berry', count: 3 };
+  Object.assign(p, { held: 0, hunger: 50, thirst: 50 });
+  const run = (seconds, attack) => { for (let i = 0; i < seconds * 60; i++) updateWorld(world, new Map([['d', { attack }]]), 1 / 60); };
+  run(0.1, true);
+  assert.ok(p.eating > 0);
+  assert.equal(p.bag[0].count, 3);
+  assert.equal(p.attack, 0);
+  run(EAT_SECONDS + 1, true);                              // giữ nút vẫn chỉ ăn một quả
+  assert.equal(p.bag[0].count, 2);
+  assert.ok(p.hunger > 55 && p.thirst > 55);
+  run(0.1, false); run(0.3, true);
+  p.held = null; run(EAT_SECONDS, false);
+  assert.equal(p.bag[0].count, 2);
+  assert.equal(p.eating, 0);
+});

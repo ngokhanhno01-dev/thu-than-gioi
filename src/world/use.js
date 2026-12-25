@@ -1,6 +1,6 @@
-// Nút tròn lớn làm gì lúc này: nói chuyện, nhặt, hay đánh. HUD và vòng lặp chính dùng chung một luật.
+// Nút tròn lớn làm gì lúc này: nói chuyện, nhặt, ăn món đang cầm, hay đánh. HUD và vòng lặp chính dùng chung một luật.
 import { nearFerryman } from '../entities/boat.js';
-import { nearItem } from './items.js';
+import { nearItem, heldStack, ITEMS } from './items.js';
 
 export function mainAction(world, p) {
   if (p.dead) return 'fist';
@@ -8,5 +8,6 @@ export function mainAction(world, p) {
   const item = nearItem(world, p);
   const far = (o) => Math.hypot(o.x - p.x, o.y - p.y);
   if (npc && (!item || far(npc) <= far(item))) return 'talk';   // cái nào gần hơn thì ưu tiên
-  return item ? 'hand' : 'fist';
+  if (item) return 'hand';
+  return !p.swimming && ITEMS[heldStack(p)?.type]?.food ? 'eat' : 'fist';
 }

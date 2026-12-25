@@ -56,6 +56,27 @@ export function eat(p, i) {
   return true;
 }
 
+export const EAT_SECONDS = 1.1;
+
+/** Món đang cầm trên tay (ô p.held của thanh ô), hoặc null. */
+export const heldStack = (p) => (p.held == null ? null : p.bag[p.held]);       // == null: ông lái đò cũng vẽ bằng hàm người chơi
+
+export function startEating(p) {
+  if (ITEMS[heldStack(p)?.type]?.food) p.eating = 1e-6;
+}
+
+/** Nhai xong mới được tính; cất đồ, đổi món, xuống nước hay chết giữa chừng thì thôi. */
+export function updateEating(world, p, dt) {
+  if (!p.eating) return;
+  const type = heldStack(p)?.type, food = ITEMS[type]?.food;
+  if (!food || p.dead || p.swimming) { p.eating = 0; return; }
+  p.eating += dt;
+  if (p.eating < EAT_SECONDS) return;
+  p.eating = 0;
+  eat(p, p.held);
+  world.events.push({ type: 'ate', id: p.id, x: p.x, y: p.y, item: type });
+}
+
 export const PICK = { reach: 100, respawn: 120 };          // tầm với (px), giây mọc lại
 
 /** Rải đồ cố định trên các đảo ngoài khơi; vài món nằm gần bến cho dễ thấy. */

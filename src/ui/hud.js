@@ -52,7 +52,8 @@ export function createHud(root, input) {
       minimap(world, me);
       attackMode(mainAction(world, me));
       $('btn-bag').hidden = me.dead;
-      $('btn-attack').hidden = me.dead || me.swimming || !!me.boat?.aboard;
+      // trên thuyền nút lớn để dành cho cần câu, chỉ hiện khi đang cầm đồ ăn
+      $('btn-attack').hidden = me.dead || me.swimming || (!!me.boat?.aboard && mainAction(world, me) !== 'eat');
     },
   };
 }

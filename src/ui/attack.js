@@ -10,6 +10,7 @@ function paint(canvas, mode) {
   blob(g, r, oval(0, 0, 35, 35, 20), '#3a1d16', { width: 3, amp: 1, shade: 0.3 });
   if (mode === 'hand') { paintHand(g, r); return; }
   if (mode === 'talk') { paintTalk(g, r); return; }
+  if (mode === 'eat') { paintMouth(g, r); return; }
   blob(g, r, [[-12, 14], [8, 16], [13, 30], [-10, 31]], '#8b7a5b', { width: 3, amp: 0.8 });       // cổ tay áo
   blob(g, r, [[-21, -10], [-14, -19], [13, -20], [22, -11], [20, 9], [9, 18], [-13, 17], [-22, 6]], '#e6e0cf', { width: 3.5, amp: 1 });
   for (const x of [-10, 1, 12]) line(g, [[x, -19], [x + 1, -5]], r, 2.4);                          // kẽ ngón
@@ -34,6 +35,14 @@ function paintTalk(g, r) {
   for (let i = -1; i <= 1; i++) line(g, [[i * 4 - 4, -45], [i * 4 + 4, -34]], r, 2.2, '#bfa66e', 0.6);
 }
 
+/** Miệng há to chực cắn. */
+function paintMouth(g, r) {
+  blob(g, r, [[-27, -8], [-10, -20], [0, -15], [11, -21], [27, -9], [18, 14], [0, 24], [-18, 14]], '#3a0c0c', { width: 4.5, amp: 1.2, shade: 0 });
+  for (const [x, y] of [[-17, -10], [-6, -14], [6, -14], [17, -10]]) blob(g, r, [[x - 5, y - 1], [x + 5, y - 1], [x, y + 11]], '#e6e0cf', { width: 2, amp: 0.4, shade: 0 });
+  for (const [x, y] of [[-12, 14], [0, 18], [12, 14]]) blob(g, r, [[x - 4.5, y + 2], [x + 4.5, y + 2], [x, y - 8]], '#e6e0cf', { width: 2, amp: 0.4, shade: 0 });
+  for (let i = -1; i <= 1; i++) line(g, [[i * 4 - 4, -45], [i * 4 + 4, -34]], r, 2.2, '#bfa66e', 0.6);
+}
+
 export function createAttackButton(button, input) {
   const canvas = button.querySelector('canvas');
   let shown = 'fist';
@@ -43,10 +52,10 @@ export function createAttackButton(button, input) {
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, () => hold(false));
   button.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => hold(false));
-  return (mode) => {                                  // 'fist' = đánh, 'hand' = nhặt, 'talk' = nói chuyện
+  return (mode) => {                                  // 'fist' = đánh, 'hand' = nhặt, 'talk' = nói chuyện, 'eat' = ăn
     if (mode === shown) return;
     shown = mode;
     paint(canvas, mode);
-    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', fist: 'Đánh' }[mode]);
+    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', fist: 'Đánh' }[mode]);
   };
 }
