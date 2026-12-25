@@ -136,3 +136,4 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - `node --test` qua hết mới commit và đẩy; ghi điều mới vào file này. `git pull` trước khi sửa vì có thể phiên khác đã làm tiếp.
 - Token GitHub do chủ dự án cấp trong chat: **không ghi vào repo**, không in lại ra câu trả lời.
 - Việc đang chờ: chủ dự án test **hình cần và mồi mới, sạp bán mồi, bảng mồi, mũi tên, hoạt ảnh quăng cần, % may mắn**; tiếp theo có thể là cá cắn và kéo cá (bước 2), và ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.
+- **Cá (25/12/2026):** chủ dự án đồng ý **làm cá trước** ba đảo còn lại. Trình tự: danh sách tên + hình → chủ dự án duyệt → mới đưa vào game, rồi cá cắn, kéo cá, cá vào balo. `render/fish.js` là **bản nháp 8 loài, chờ duyệt, chưa nối vào game** (tên và độ hiếm cũng là đề xuất).
