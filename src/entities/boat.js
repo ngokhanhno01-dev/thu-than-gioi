@@ -20,6 +20,10 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export const nearFerryman = (map, p) => map.props.find((n) => n.type === 'ferryman' && dist(n, p) < BOAT.talk) ?? null;
 
+/** NPC gần nhất trong tầm nói chuyện (lái đò, người bán mồi), hoặc null. */
+export const nearNpc = (map, p) => map.props.filter((n) => (n.type === 'ferryman' || n.type === 'baitman') && dist(n, p) < BOAT.talk)
+  .sort((a, b) => dist(a, p) - dist(b, p))[0] ?? null;
+
 /** Đang ở gần mép biển hoặc trên bến. */
 export function nearSea(map, p) {
   return coastDistance(map, p.x, p.y) > -230;

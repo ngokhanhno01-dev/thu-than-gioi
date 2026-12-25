@@ -36,7 +36,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 
 ## Nút tròn lớn
 - Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
-- **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện đang ẩn khi ở trên thuyền, làm ở bước câu cá).
+- **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện khi cầm cần có mồi hoặc cầm đồ ăn).
 
 ## Tiến độ bước 1
 - Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
@@ -44,8 +44,11 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Đã làm (chờ duyệt): **quả dại + khát**: bụi quả trên đảo rừng (hái xong còn bụi trơ), đồng hồ giọt nước, khát ~9 phút thì cạn và mất máu như đói (đảo an toàn giữ sàn 25 máu); quả hồi no +8, khát +12.
 - **Cầm đồ và ăn** (chủ dự án muốn vậy, không dùng nút Ăn trong khung): chạm ô trên thanh để cầm lên tay (`p.held`), nút lớn thành hình miệng, bấm thì cắn một miếng rồi nhai nhồm nhoàm phồng hai má, 1,7 giây (`updateEating`). Đứng cạnh người / đồ thì nói chuyện / nhặt được ưu tiên. Trên thuyền vẫn ăn được.
 - Quả dại + ăn: chủ dự án xác nhận đã xong (25/12).
-- Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần câu gỗ** = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cầm trên tay được nhưng hình còn nhỏ, chỉnh khi làm quăng cần.
+- Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần câu gỗ** = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cần cầm trên tay vẽ to riêng (`ROD` trong `render/sprites.js`).
 - **Mồi** (chủ dự án chốt 25/12): NPC ở các đảo bán. Chế mồi để sau, cho sự kiện / câu boss khủng.
+- Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, Mồi giun giá 0 (chưa có tiền), mỗi lần mua 5. Đảo mới cũng cần người bán mồi.
+- **Luật mồi** (chủ dự án chốt): mồi không lên thanh ô (`fits` trong `world/items.js`); vào balo, chạm mồi → **Trang bị** (`p.bait`), ô có dấu lưỡi câu. Cần thì kéo vào thanh ô, chạm để cầm.
+- Đã làm (chờ duyệt): **quăng cần** (`world/fishing.js`, `render/fishing.js`): cầm cần + có mồi + gần nước (bờ, bến, thuyền) → nút lớn thành lưỡi câu móc giun; bấm quăng, bấm lại thu; đi chỗ khác tự thu. Đang cầm chèo thì tự bỏ lái. **Chưa có cá cắn, chưa trừ mồi** (bước sau).
 - Còn lại: dụng cụ khác (chưa chốt món nào); ba đảo tây, nam, bắc.
 
 ## Phong cách
@@ -130,4 +133,4 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Sửa hình xong phải **tự chụp bằng Playwright ở cỡ khoảng 780×360 và xem lại** trước khi đẩy. Lỗi hay bị bắt nhất là hình **lệch phong cách**: mảng màu phẳng, elip hồng, hình dán chồng lên mặt, ô phẳng kiểu app.
 - `node --test` qua hết mới commit và đẩy; ghi điều mới vào file này. `git pull` trước khi sửa vì có thể phiên khác đã làm tiếp.
 - Token GitHub do chủ dự án cấp trong chat: **không ghi vào repo**, không in lại ra câu trả lời.
-- Việc đang chờ: chủ dự án test **chế tạo**; sau đó ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.
+- Việc đang chờ: chủ dự án test **chế tạo, mua mồi, quăng cần**; tiếp theo có thể là cá cắn và kéo cá (bước 2), và ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.

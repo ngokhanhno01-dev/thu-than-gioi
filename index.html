@@ -41,7 +41,7 @@
       <div class="bag-list"></div>
     </div>
   </div>
-  <div id="craft" hidden>
+  <div id="craft" class="panel" hidden>
     <div class="craft-board">
       <div class="craft-head">
         <h2>Chế tạo</h2>
@@ -50,10 +50,26 @@
       <div class="craft-list"></div>
     </div>
   </div>
+  <div id="baitshop" class="panel" role="dialog" aria-label="Bán mồi" hidden>
+    <div class="craft-board">
+      <div class="craft-head">
+        <h2>Bán mồi</h2>
+        <button type="button" class="craft-close">Đóng</button>
+      </div>
+      <div class="craft-list">
+        <div class="recipe">
+          <i></i>
+          <div class="recipe-info"><b>Mồi giun</b><small>“Giun đào đêm qua, còn ngọ nguậy.”</small><div class="needs"><span class="price">Giá: 0</span><span class="have"></span></div></div>
+          <button type="button">Mua 5</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="item-pop" hidden>
     <div class="pop-card" role="dialog" aria-label="Thông tin vật phẩm">
       <i></i><b></b><p></p><dl></dl>
       <div class="pop-actions">
+        <button type="button" class="pop-equip" hidden>Trang bị</button>
         <button type="button" class="pop-close">Đóng</button>
       </div>
     </div>

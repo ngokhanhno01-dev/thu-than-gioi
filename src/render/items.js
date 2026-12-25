@@ -1,7 +1,7 @@
 // Hình đồ nhặt được, vẽ bằng nét mực. Dùng chung cho mặt đất và balo.
 import { INK, rng, line, blob, oval } from './ink.js';
 
-export function paintItem(g, type, seed = 3) {
+export function paintItem(g, type, seed = 3, bare = false) {
   const r = rng(seed);
   if (type === 'berry') {                                   // chùm quả đỏ sẫm với hai lá
     line(g, [[0, -18], [-2, -8], [-10, 1]], r, 3.5); line(g, [[-2, -8], [9, -1]], r, 3); line(g, [[-2, -8], [1, 7]], r, 3);
@@ -25,10 +25,19 @@ export function paintItem(g, type, seed = 3) {
     const pole = [[-24, 24], [-12, 10], [0, -5], [11, -17], [23, -23]];
     line(g, pole, r, 6.5, INK, 2);
     line(g, pole, r, 3, '#a8926c', 1.2);
-    line(g, [[23, -23], [24, -6], [22, 8], [23, 14]], r, 1.6, INK, 1);                              // dây
-    line(g, [[23, 14], [22, 21], [17, 22], [15, 17], [18, 16]], r, 3, INK, 1);                       // lưỡi câu
+    if (!bare) {                                                                                     // trong balo: dây buông và lưỡi câu
+      line(g, [[23, -23], [24, -6], [22, 8], [23, 14]], r, 1.6, INK, 1);
+      line(g, [[23, 14], [22, 21], [17, 22], [15, 17], [18, 16]], r, 3, INK, 1);
+    }
     blob(g, r, oval(-9, 13, 6, 6, 9), '#77726a', { width: 2.6, amp: 0.8, shade: 0.45 });             // cuộn dây
     for (const [x, y] of [[-21, 20], [-17, 16]]) line(g, [[x - 4, y - 3], [x + 3, y + 3]], r, 3.5, '#8e3a2f', 1);  // dây buộc tay cầm
+  } else if (type === 'bait') {                                    // nhúm đất và hai con giun
+    blob(g, r, [[-25, 14], [-17, 2], [-4, -2], [13, 1], [25, 13], [12, 19], [-12, 20]], '#4a3826', { width: 3.5, amp: 2.5, shade: 0.45 });
+    for (const pts of [[[-17, 7], [-12, -9], [-3, -13], [1, -3], [8, 2], [13, -7]], [[-6, 13], [4, 8], [12, 14], [20, 7]]]) {
+      line(g, pts, r, 8, INK, 1);
+      line(g, pts, r, 4, '#a0665a', 0.8);
+    }
+    g.fillStyle = INK; g.beginPath(); g.arc(13, -8, 1.8, 0, 7); g.fill();
   } else {
     blob(g, r, [[-24, 9], [-19, -6], [-7, -10], [2, 2], [-3, 12]], '#77726a', { width: 3.5, amp: 1.5, shade: 0.45 });
     blob(g, r, [[-2, 10], [2, -12], [15, -17], [25, -3], [21, 11]], '#98928a', { width: 3.5, amp: 1.5, shade: 0.45 });

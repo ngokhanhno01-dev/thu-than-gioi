@@ -11,8 +11,9 @@ import { createDeathScreen } from './ui/death.js';
 import { createBoatShop } from './ui/boatShop.js';
 import { createBag } from './ui/bag.js';
 import { createCraft } from './ui/craft.js';
+import { createBaitShop } from './ui/baitShop.js';
 import { mainAction } from './world/use.js';
-import { contextAction, nearFerryman } from './entities/boat.js';
+import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
 import { setupAppMode } from './ui/appMode.js';
 
@@ -28,6 +29,7 @@ const shop = createBoatShop(me, input);
 const death = createDeathScreen(input);
 const bag = createBag(me);
 const craft = createCraft(me);
+const baits = createBaitShop(me);
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -46,16 +48,16 @@ function frame(now) {
   acc += dt;
   while (acc >= CONFIG.step) {
     const intent = input.read();            // vẫn đọc để không dồn lệnh bấm lúc đang chọn
-    if (playing && !shop.isOpen) {
-      const near = nearFerryman(world.map, me), t = intent.tap;
+    if (playing && !shop.isOpen && !baits.isOpen) {
+      const near = nearNpc(world.map, me), t = intent.tap;
       const tapped = near && t && Math.abs(t.x - near.x) < 60 && t.y > near.y - 180 && t.y < near.y + 30;
       const talkPress = intent.attack && !attackWas && mainAction(world, me) === 'talk';
       if (!me.boat?.aboard && (tapped || talkPress || intent.talk || (intent.act && contextAction(world.map, me) === 'talk'))) {
-        intent.moveTo = null; intent.attack = false; me.target = null; shop.open();
+        intent.moveTo = null; intent.attack = false; me.target = null; (near?.type === 'baitman' ? baits : shop).open();
       }
     }
     attackWas = intent.attack || (shop.isOpen && attackWas);
-    if (playing && !shop.isOpen) updateWorld(world, new Map([[me.id, intent]]), CONFIG.step);
+    if (playing && !shop.isOpen && !baits.isOpen) updateWorld(world, new Map([[me.id, intent]]), CONFIG.step);
     acc -= CONFIG.step;
   }
   if (playing) {                        // màn tạo nhân vật che kín, khỏi vẽ thế giới cho đỡ nóng máy

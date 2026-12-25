@@ -7,6 +7,7 @@ export const ITEMS = {
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
   rod: { name: 'Cần câu gỗ', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
+  bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true },     // chỉ nằm trong balo, không lên thanh ô
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
@@ -19,9 +20,12 @@ export const stackOf = (type) => ITEMS[type]?.stack ?? BAG.stack;
 
 export const countOf = (bag, type) => bag.reduce((n, s) => n + (s?.type === type ? s.count : 0), 0);
 
+/** Ô này có được chứa món đó không: mồi không được lên thanh ô. */
+export const fits = (i, type) => !(ITEMS[type]?.bait && i < BAG.hot);
+
 const room = (bag, type) => {
   const stacked = bag.findIndex((s) => s?.type === type && s.count < stackOf(type));
-  return stacked >= 0 ? stacked : bag.indexOf(null);
+  return stacked >= 0 ? stacked : bag.findIndex((s, i) => !s && fits(i, type));
 };
 export const canTake = (bag, type) => room(bag, type) >= 0;
 
@@ -39,6 +43,7 @@ export function moveSlot(bag, from, to) {
   const ok = (i) => Number.isInteger(i) && i >= 0 && i < bag.length;
   if (!ok(from) || !ok(to) || from === to || !bag[from]) return;
   const a = bag[from], b = bag[to];
+  if (!fits(to, a.type) || (b && !fits(from, b.type))) return;
   if (b?.type === a.type && b.count < stackOf(a.type)) {
     const n = Math.min(a.count, stackOf(a.type) - b.count);
     b.count += n;

@@ -184,3 +184,17 @@ export function drawFerryman(g, n, time) {
   blob(g, r, [[x - 44, y - 108], [x - 4, y - 158], [x + 4, y - 158], [x + 44, y - 108], [x, y - 98]], '#c8ab6c', { width: 4, shade: 0.35 });
   for (const dx of [-24, 0, 24]) line(g, [[x, y - 154], [x + dx, y - 104]], r, 1.4);
 }
+
+/** Người bán mồi: trùm khăn rách, cạnh chân là xô gỗ đầy giun. */
+export function drawBaitman(g, n, time) {
+  const r = rng(58), { x, y } = n;
+  drawCharacter(g, { x, y, facing: 'down', moving: false, walk: 0, hero: 'nu', id: 'b1', look: { hair: 5, face: 9, color: 4 } }, 'player', time);
+  blob(g, r, [[x - 38, y - 103], [x - 26, y - 134], [x, y - 145], [x + 27, y - 133], [x + 39, y - 102], [x + 24, y - 112], [x, y - 117], [x - 25, y - 111]], '#59643a', { width: 4, amp: 2, shade: 0.4 });
+  blob(g, r, [[x + 24, y - 24], [x + 58, y - 24], [x + 53, y + 8], [x + 29, y + 8]], '#6a4d2c', { width: 4, amp: 1.2, shade: 0.45 });
+  line(g, [[x + 26, y - 8], [x + 55, y - 8]], r, 3);
+  blob(g, r, oval(x + 41, y - 24, 17, 6, 12), '#3a2a1b', { width: 3, amp: 0.8, shade: 0 });
+  for (const pts of [[[x + 32, y - 24], [x + 36, y - 33], [x + 42, y - 27]], [[x + 42, y - 23], [x + 49, y - 31], [x + 52, y - 25]]]) {
+    line(g, pts, r, 6, INK, 0.8);
+    line(g, pts, r, 3, '#a0665a', 0.6);
+  }
+}

@@ -11,6 +11,8 @@ function paint(canvas, mode) {
   if (mode === 'hand') { paintHand(g, r); return; }
   if (mode === 'talk') { paintTalk(g, r); return; }
   if (mode === 'eat') { paintMouth(g, r); return; }
+  if (mode === 'cast') { paintHook(g, r); return; }
+  if (mode === 'reel') { paintReel(g, r); return; }
   blob(g, r, [[-12, 14], [8, 16], [13, 30], [-10, 31]], '#8b7a5b', { width: 3, amp: 0.8 });       // cổ tay áo
   blob(g, r, [[-21, -10], [-14, -19], [13, -20], [22, -11], [20, 9], [9, 18], [-13, 17], [-22, 6]], '#e6e0cf', { width: 3.5, amp: 1 });
   for (const x of [-10, 1, 12]) line(g, [[x, -19], [x + 1, -5]], r, 2.4);                          // kẽ ngón
@@ -43,6 +45,28 @@ function paintMouth(g, r) {
   for (let i = -1; i <= 1; i++) line(g, [[i * 4 - 4, -45], [i * 4 + 4, -34]], r, 2.2, '#bfa66e', 0.6);
 }
 
+/** Lưỡi câu móc con giun. */
+function paintHook(g, r) {
+  const hook = [[2, -30], [2, 6], [0, 18], [-8, 23], [-17, 18], [-19, 7], [-12, 11]];
+  line(g, [[2, -40], [2, -27]], r, 2, '#d8cfae', 0.6);
+  line(g, hook, r, 9, '#140d08', 1.2);
+  line(g, hook, r, 4.5, '#b9b3a4', 0.8);
+  blob(g, r, oval(2, -29, 4.5, 4.5, 8), '#b9b3a4', { width: 2.6, amp: 0.4, shade: 0.3 });
+  const worm = [[-9, -14], [3, -10], [13, -4], [4, 3], [-9, 6], [-3, 13], [10, 12], [20, 18]];   // giun quấn quanh lưỡi
+  line(g, worm, r, 9, '#140d08', 1.2);
+  line(g, worm, r, 5, '#b0705f', 0.8);
+  g.fillStyle = '#140d08'; g.beginPath(); g.arc(19, 17, 1.8, 0, 7); g.fill();
+}
+
+/** Ống cuốn dây có tay quay: thu cần. */
+function paintReel(g, r) {
+  blob(g, r, oval(-3, 2, 22, 22, 16), '#8b6a42', { width: 4, amp: 1.2, shade: 0.4 });
+  blob(g, r, oval(-3, 2, 13, 13, 12), '#d8cfae', { width: 3, amp: 0.8, shade: 0.35 });
+  for (const d of [4, 9]) line(g, oval(-3, 2, d, d, 10), r, 1.6, '#140d08', 0.8);
+  line(g, [[-3, 2], [14, -13], [23, -13]], r, 6, '#140d08', 0.8);
+  blob(g, r, oval(24, -13, 5, 6, 8), '#8e3a2f', { width: 2.6, amp: 0.4, shade: 0.3 });
+}
+
 export function createAttackButton(button, input) {
   const canvas = button.querySelector('canvas');
   let shown = 'fist';
@@ -56,6 +80,6 @@ export function createAttackButton(button, input) {
     if (mode === shown) return;
     shown = mode;
     paint(canvas, mode);
-    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', fist: 'Đánh' }[mode]);
+    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', cast: 'Quăng cần', reel: 'Thu cần', fist: 'Đánh' }[mode]);
   };
 }

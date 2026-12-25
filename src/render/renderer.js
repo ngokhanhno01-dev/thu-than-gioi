@@ -11,9 +11,10 @@ import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain } from './labels.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
-import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
+import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
+import { drawFishing } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
@@ -254,7 +255,7 @@ export function createRenderer(canvas) {
 
     const things = [
       // vật thể ngoài khung nhìn thì khỏi vẽ
-      ...world.map.props.filter((p) => p.x > area.x0 - 200 && p.x < area.x1 + 200 && p.y > area.y0 - 60 && p.y < area.y1 + 340).map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
+      ...world.map.props.filter((p) => p.x > area.x0 - 200 && p.x < area.x1 + 200 && p.y > area.y0 - 60 && p.y < area.y1 + 340).map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : p.type === 'baitman' ? drawBaitman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
         const l = leaps.get(c.id);
@@ -263,9 +264,9 @@ export function createRenderer(canvas) {
           return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
         }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
-        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => drawCharacter(t, c, 'player', time)) };
+        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time); drawFishing(t, c); }) };
         const up = { ...c, y: c.y - deckLift(c.boat) };
-        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => drawCharacter(t, up, 'player', time))) };
+        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time); drawFishing(t, up); })) };
       }),
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);
@@ -302,8 +303,9 @@ export function createRenderer(canvas) {
       const q = toScreen(c.x, c.y);
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
-    const npcs = world.map.props.filter((p) => p.type === 'ferryman').map((p) => toScreen(p.x, p.y - 165));
-    for (const q of npcs) drawNpcTag(g, q.x, q.y, 'Lái đò', time);
+    const tags = { ferryman: 'Lái đò', baitman: 'Bán mồi' };
+    const npcs = world.map.props.filter((p) => tags[p.type]).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type] }));
+    for (const q of npcs) drawNpcTag(g, q.x, q.y, q.tag, time);
     const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;

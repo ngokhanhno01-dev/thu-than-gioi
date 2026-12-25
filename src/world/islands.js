@@ -24,5 +24,6 @@ export function forestProps(isl) {
   const west = isl.center.x - isl.rx * 0.78;
   out.push({ type: 'lantern', x: west, y: isl.center.y - 90, solid: 10, light: 210 });
   out.push({ type: 'ferryman', x: west + 10, y: isl.center.y + 95, solid: 18, light: 0 });
+  out.push({ type: 'baitman', x: west + 200, y: isl.center.y - 110, solid: 18, light: 0 });
   return out;
 }

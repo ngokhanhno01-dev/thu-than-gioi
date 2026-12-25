@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, moveSlot, stackOf } from '../world/items.js';
+import { ITEMS, BAG, moveSlot, stackOf, countOf } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -66,6 +66,11 @@ export function createBag(me) {
     el.title = stack ? ITEMS[stack.type].name : '';
     el.classList.toggle('full', !!stack);                  // ô có đồ: vuốt là kéo, không cuộn
   };
+  root.setProperty('--hook', picture((g) => {
+    const r = rng(5), hook = [[6, -24], [6, 6], [0, 16], [-12, 14], [-14, 2], [-7, 6]];
+    line(g, hook, r, 11, '#140d08', 1);
+    line(g, hook, r, 5.5, '#f0c76e', 0.6);
+  }));
   let drawn = null, picked = null;                    // picked: số ô đang xem thông tin
   // khung nổi: hình, tên × số lượng, loại, và các dòng chỉ số nếu món đó có
   const pop = document.querySelector('.item-pop');
@@ -74,7 +79,9 @@ export function createBag(me) {
     cells.forEach((el, i) => el.classList.toggle('picked', i === picked));
     const locked = picked !== null && picked >= BAG.open, stack = picked === null ? null : me.bag[picked];
     pop.hidden = !locked && !stack;
+    equip.hidden = !(stack && ITEMS[stack.type].bait);
     if (pop.hidden) return;
+    equip.textContent = stack && me.bait === stack.type ? 'Gỡ mồi' : 'Trang bị';
     const item = stack && ITEMS[stack.type];
     icon.style.backgroundImage = locked ? 'var(--lock)' : icons[stack.type];
     title.textContent = locked ? 'Ô bị khoá' : stackOf(stack.type) > 1 ? `${item.name} ×${stack.count}` : item.name;
@@ -83,14 +90,24 @@ export function createBag(me) {
     stats.replaceChildren(...rows.flatMap(([label, value]) =>
       [['dt', label], ['dd', value]].map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t }))));
   };
+  const equip = pop.querySelector('.pop-equip');
+  equip.addEventListener('click', () => {
+    const type = me.bag[picked]?.type;
+    if (ITEMS[type]?.bait) me.bait = me.bait === type ? null : type;
+    picked = null;
+    drawn = null;                                      // vẽ lại dấu lưỡi câu
+    describe();
+  });
   pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('.pop-close')) { picked = null; describe(); } });
   cells.forEach((el, i) => el.addEventListener('click', () => { if (!dragged) { picked = i; describe(); } }));
   const refresh = () => {
-    const key = JSON.stringify(me.bag);
+    if (me.bait && !countOf(me.bag, me.bait)) me.bait = null;   // hết mồi thì gỡ
+    const key = JSON.stringify([me.bag, me.bait]);
     if (key === drawn) return;                        // chỉ vẽ lại khi đồ thay đổi
     drawn = key;
     quick.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => show(el, me.bag[i]));
+    cells.forEach((el, i) => el.classList.toggle('equipped', !!me.bait && me.bag[i]?.type === me.bait));
     count.textContent = `${me.bag.filter(Boolean).length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
     describe();
   };

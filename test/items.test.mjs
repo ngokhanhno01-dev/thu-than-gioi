@@ -98,3 +98,37 @@ test('chế cần câu: đủ 8 cành + 3 đá mới được, cần không ch�
   assert.equal(countOf(p.bag, 'stone'), 0);
   assert.deepEqual(p.bag.filter(Boolean), [{ type: 'rod', count: 1 }, { type: 'rod', count: 1 }]);
 });
+
+test('mồi không lên thanh ô được', async () => {
+  const { addItem, moveSlot, emptyBag, BAG } = await import('../src/world/items.js');
+  const bag = emptyBag();
+  addItem(bag, 'bait');
+  assert.equal(bag.findIndex((s) => s?.type === 'bait'), BAG.hot);
+  moveSlot(bag, BAG.hot, 0);
+  assert.equal(bag[0], null);
+  addItem(bag, 'branch');
+  moveSlot(bag, 0, BAG.hot);                  // đổi chỗ cũng không được đẩy mồi lên thanh
+  assert.equal(bag[0].type, 'branch');
+});
+
+test('quăng cần: cầm cần + trang bị mồi + gần nước; bấm lần nữa hoặc đi chỗ khác thì thu', async () => {
+  const { addItem } = await import('../src/world/items.js');
+  const { mainAction } = await import('../src/world/use.js');
+  const world = createWorld(), p = addPlayer(world, 'f');
+  const dock = world.map.docks[0];
+  Object.assign(p, { x: dock.to.x, y: dock.to.y });
+  addItem(p.bag, 'rod'); addItem(p.bag, 'bait'); p.held = 0;
+  const step = (i) => updateWorld(world, new Map([['f', i]]), 1 / 60);
+  assert.notEqual(mainAction(world, p), 'cast');          // chưa trang bị mồi
+  p.bait = 'bait';
+  assert.equal(mainAction(world, p), 'cast');
+  step({ attack: true }); step({ attack: true });
+  assert.ok(p.fishing);
+  step({}); step({ attack: true });
+  assert.equal(p.fishing, null);
+  step({}); step({ attack: true }); step({});
+  step({ mx: -Math.sign(dock.to.x - dock.from.x), my: -Math.sign(dock.to.y - dock.from.y) });
+  assert.equal(p.fishing, null);
+  Object.assign(p, { x: world.map.spawn.x, y: world.map.spawn.y });
+  assert.equal(mainAction(world, p), 'fist');             // giữa đảo thì không quăng
+});

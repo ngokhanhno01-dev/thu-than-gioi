@@ -144,7 +144,8 @@ export function drawCharacter(g, c, kind, time) {
   const k = punch === null ? 0 : reach(swing);        // bản mượt, dùng cho thân người
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
-  const holding = !guard && !noArms && facing !== 'up' ? heldStack(c)?.type : null;
+  const inHand = !guard && !noArms ? heldStack(c)?.type : null;
+  const holding = facing !== 'up' || inHand === 'rod' ? inHand : null;   // cần dài, quay lưng vẫn thấy
   const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;
   // đưa lên miệng cắn một miếng, rồi hạ tay xuống ngang ngực mà nhai nhồm nhoàm
   const lift01 = bite < 0.18 ? bite / 0.18 : bite < 0.36 ? 1 : bite < 0.48 ? 1 - ((bite - 0.36) / 0.12) * 0.7 : 0.3 * Math.min(1, (1 - bite) * 8);
@@ -181,7 +182,14 @@ export function drawCharacter(g, c, kind, time) {
   const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
   g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
-  if (holding && ITEMS[holding]) {
+  if (holding === 'rod') {                                               // nắm ở cán, ngọn chĩa lên trước
+    g.save();
+    g.translate(rest[0], rest[1]);
+    g.scale(ROD, ROD);
+    g.translate(-GRIP[0], -GRIP[1]);
+    paintItem(g, 'rod', 3, true);
+    g.restore();
+  } else if (holding && ITEMS[holding]) {
     const eaten = chewing ? 2 : 0;                                       // cắn rồi thì món nhỏ đi
     g.save();
     g.translate(hand[0], hand[1] + 2 + chew);
@@ -199,6 +207,16 @@ export function drawCharacter(g, c, kind, time) {
     swoosh(g, c, facing, (swing - 0.32) / 0.38);
     dust(g, c, (swing - 0.32) / 0.38);
   }
+}
+
+const ROD = 1.5, GRIP = [-19, 18], TIP = [23, -23];    // cỡ cần trên tay, chỗ nắm và ngọn cần trong hình vẽ
+
+/** Toạ độ ngọn cần của người chơi, để vẽ dây câu từ đó. */
+export function rodTip(c) {
+  const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
+  const [hx, hy] = facing === 'side' ? [9, -24] : [18, -23];
+  const x = (hx + (TIP[0] - GRIP[0]) * ROD) * SCALE, y = (hy + (TIP[1] - GRIP[1]) * ROD) * SCALE;
+  return { x: c.x + (c.facing === 'left' ? -x : x), y: c.y + y };
 }
 
 /** Tầm vươn của tay theo tiến độ cú đấm: lấy đà chậm, vung chớp nhoáng, khựng lại, rồi thu về. */
