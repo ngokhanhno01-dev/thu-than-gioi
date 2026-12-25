@@ -31,6 +31,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 | 15 | 32 | 35 | 320 |
 | 20 | 58 | 64 | 580 |
 | 25 | 105 | 116 | 1050 |
+- Có nút **Buông cần**: mất cá, giữ mạng. Cố quá hết máu thì chết như thường (bị cá lôi xuống biển).
+- **Kỹ năng câu** giúp lật kèo (mua, hạ boss, đổi từ thầy lang thang). Đề xuất chưa duyệt, mang tối đa 2, có hồi chiêu: Giật mạnh (trừ máu cá = 5 × sức mạnh), Ghì cần (4 giây cá không gây sát thương), Ru cá (cá đứng yên 3 giây, chỉ mình kéo), Liều mạng (8 giây sức mạnh ×1,5 nhưng nhận sát thương ×2). Kỹ năng được giúp thắng kèo sát nút, không được phá luật “hơn hai bậc thì không câu nổi”.
 
 ## Tiến độ bước 1
 - Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
