@@ -330,14 +330,14 @@ export function createRenderer(canvas) {
       const q = toScreen(item.x, item.y - 30);
       drawPickArrow(g, q.x, q.y, time);
     }
-    for (const e of world.events) if (e.type === 'pick' && e.id === meId) gains.push({ ...e, t: 0 });
+    for (const e of world.events) if ((e.type === 'pick' || e.type === 'full') && e.id === meId) gains.push({ ...e, t: 0 });
     for (let i = gains.length - 1; i >= 0; i--) {
       const e = gains[i];
       e.t += dt;
       if (e.t > 1.1) { gains.splice(i, 1); continue; }
       const q = toScreen(e.x, e.y - 40);
       g.globalAlpha = Math.min(1, (1.1 - e.t) * 2.5);
-      drawGain(g, q.x, q.y - e.t * 36, `+1 ${ITEMS[e.item].name} (${e.count})`);
+      drawGain(g, q.x, q.y - e.t * 36, e.type === 'full' ? 'Balo đầy!' : `+1 ${ITEMS[e.item].name} (${e.count})`);
       g.globalAlpha = 1;
     }
     drawEffects(world, me, dt);

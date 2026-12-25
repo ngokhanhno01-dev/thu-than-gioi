@@ -32,9 +32,12 @@
   <!-- TẠM: các phần dưới chờ làm lại giao diện từng phần một (xem CLAUDE.md). -->
   <div id="bag" hidden>
     <div class="bag-board">
-      <h2>Balo</h2>
+      <div class="bag-head">
+        <h2>Balo</h2>
+        <span class="bag-count"></span>
+        <button type="button" class="bag-close">Đóng</button>
+      </div>
       <div class="bag-list"></div>
-      <button type="button" class="bag-close">Đóng</button>
     </div>
   </div>
   <div id="hud">
@@ -57,7 +60,10 @@
       <button id="btn-talk" class="act" type="button" hidden></button>
       <button id="btn-recall" class="act" type="button"></button>
     </div>
-    <button id="btn-bag" type="button" aria-label="Balo"><canvas width="128" height="128"></canvas></button>
+    <div class="dock">
+      <div id="hotbar"></div>
+      <button id="btn-bag" type="button" aria-label="Balo"><canvas width="128" height="128"></canvas></button>
+    </div>
     <button id="btn-attack" type="button" aria-label="Đánh"><canvas width="184" height="184"></canvas></button>
   </div>
 

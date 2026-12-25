@@ -1,7 +1,7 @@
-// Balo ở giữa đáy màn hình (sau này thanh ô đồ nằm kế bên). Bấm để xem đang có gì.
+// Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS } from '../world/items.js';
+import { ITEMS, BAG, slotsOf } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -14,31 +14,69 @@ function paintBag(canvas) {
   blob(g, r, [[-3, -1], [3, -1], [3, 6], [-3, 6]], '#c9a24a', { width: 2, amp: 0.4, shade: 0 });                 // khoá
 }
 
+/** Ảnh nhỏ (data URL) để dùng lại cho hàng trăm ô. */
+function picture(paint) {
+  const c = Object.assign(document.createElement('canvas'), { width: 144, height: 144 });
+  const g = c.getContext('2d');
+  g.setTransform(2, 0, 0, 2, 72, 72);
+  paint(g);
+  return `url(${c.toDataURL()})`;
+}
+
+function paintLock(g) {
+  const r = rng(17);
+  line(g, [[-8, -2], [-8, -14], [0, -19], [8, -14], [8, -2]], r, 5);
+  blob(g, r, [[-14, -3], [14, -3], [13, 18], [-13, 18]], '#8a7a58', { width: 4, amp: 1, shade: 0.4 });
+  blob(g, r, oval(0, 6, 3, 4, 8), '#140d08', { width: 2, shade: 0 });
+}
+
 export function createBag(me) {
   const button = document.getElementById('btn-bag'), panel = document.getElementById('bag');
-  const list = panel.querySelector('.bag-list');
+  const list = panel.querySelector('.bag-list'), count = panel.querySelector('.bag-count');
+  const hot = document.getElementById('hotbar');
   paintBag(button.querySelector('canvas'));
-  panel.style.setProperty('--wood', woodImage('#3b2c1d', '#140d08'));
-  panel.style.setProperty('--card', woodImage('#261b11', '#0c0805', 9));
-  const counts = {};
-  for (const [type, item] of Object.entries(ITEMS)) {
-    const slot = document.createElement('div');
-    slot.className = 'bag-slot';
-    slot.innerHTML = `<canvas width="140" height="100"></canvas><span>${item.name}</span><b></b>`;
-    const g = slot.querySelector('canvas').getContext('2d');
-    g.setTransform(2, 0, 0, 2, 70, 50);
-    paintItem(g, type);
-    counts[type] = slot;
-    list.append(slot);
-  }
-  const refresh = () => {
-    for (const [type, slot] of Object.entries(counts)) {
-      const n = me.bag[type] ?? 0;
-      slot.querySelector('b').textContent = `× ${n}`;
-      slot.classList.toggle('none', !n);
-    }
+  const root = document.documentElement.style;
+  root.setProperty('--slot', woodImage('#2a1e13', '#0c0805', 9));
+  root.setProperty('--lock', picture(paintLock));
+  const icons = Object.fromEntries(Object.keys(ITEMS).map((type) => [type, picture((g) => paintItem(g, type))]));
+
+  const make = (parent, tag) => {
+    const el = document.createElement(tag);
+    el.className = 'slot';
+    el.innerHTML = '<i></i><b></b>';
+    parent.append(el);
+    return el;
   };
-  button.addEventListener('click', () => { panel.hidden = !panel.hidden; refresh(); button.blur(); });
+  const cells = Array.from({ length: BAG.slots }, (_, i) => {
+    const el = make(list, 'div');
+    el.classList.toggle('locked', i >= BAG.open);
+    return el;
+  });
+  const quick = Array.from({ length: BAG.hot }, () => make(hot, 'button'));
+
+  const show = (el, stack) => {
+    el.firstChild.style.backgroundImage = stack ? icons[stack.type] : '';
+    el.lastChild.textContent = stack ? stack.count : '';
+    el.title = stack ? ITEMS[stack.type].name : '';
+  };
+  let drawn = null;
+  const refresh = () => {
+    const key = JSON.stringify(me.bag);
+    if (key === drawn) return;                        // chỉ vẽ lại khi đồ thay đổi
+    drawn = key;
+    const stacks = slotsOf(me.bag);
+    quick.forEach((el, i) => show(el, stacks[i]));
+    cells.forEach((el, i) => show(el, stacks[i]));
+    count.textContent = `${stacks.length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
+  };
+  const toggle = (e) => { panel.hidden = !panel.hidden; e.currentTarget.blur(); };
+  button.addEventListener('click', toggle);
+  for (const el of quick) { el.type = 'button'; el.addEventListener('click', toggle); }
   panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('.bag-close')) panel.hidden = true; });
-  return () => { if (me.dead) panel.hidden = true; else if (!panel.hidden) refresh(); };
+
+  return () => {
+    if (me.dead) panel.hidden = true;
+    hot.hidden = me.dead;
+    refresh();
+  };
 }

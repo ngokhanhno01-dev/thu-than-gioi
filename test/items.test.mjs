@@ -18,3 +18,16 @@ test('nhặt đồ: đứng gần, bấm một lần được một món, không
   world.time += PICK.respawn + 1;
   assert.ok(itemThere(world, item));
 });
+
+test('balo: mở 50 ô, mỗi ô 99; đầy thì không nhặt thêm', async () => {
+  const { slotsOf, canTake, BAG, pickUp } = await import('../src/world/items.js');
+  assert.deepEqual(slotsOf({ branch: 100 }).map((s) => s.count), [99, 1]);
+  const full = { branch: BAG.stack * BAG.open };
+  assert.equal(canTake(full, 'branch'), false);
+  assert.equal(canTake({ branch: BAG.stack * BAG.open - 1 }, 'branch'), true);
+  const world = createWorld(), p = addPlayer(world, 'b');
+  p.bag = { ...full };
+  pickUp(world, p, world.items[0]);
+  assert.equal(p.bag[world.items[0].type], world.items[0].type === 'branch' ? full.branch : undefined);
+  assert.ok(itemThere(world, world.items[0]));
+});
