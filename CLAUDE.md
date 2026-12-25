@@ -2,6 +2,19 @@
 
 Đọc file này trước khi thêm nhân vật, quái, đồ vật hay giao diện. Chủ dự án muốn mọi thứ **đồng bộ một kiểu**. Trả lời chủ dự án bằng tiếng Việt.
 
+## LỘ TRÌNH ĐÃ CHỐT (25/12/2026) – đọc trước tiên
+Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mực gothic. Thuyền là phần quan trọng. Làm từng bước, chủ dự án test xong mới sang bước sau.
+
+1. **Đảo tân thủ** (4 đảo quanh đảo chính): farm nguyên liệu (cành, đá, nước hồ…), chế dụng cụ, **cần câu và mồi**; quả dại ăn để hồi no và khát.
+2. **Câu cá**: trước hết ở đảo chính và 4 đảo tân thủ.
+3. **Sinh tồn**: đứng trên thuyền câu, sóng đập làm **thuyền mất máu** (bước này thay luật “sóng không trừ máu thuyền”); khát; nguyên liệu; nấu ăn từ cá câu được và quả dại; cá vào balo người chơi.
+4. **Đi xa**.
+5. **Đảo cá nhân**.
+6. **Boss và sự kiện**: mưa, sấm, sương mù… ra cá biến thể hoặc boss biến thể.
+7. **Online**.
+
+Ý tưởng để dành cho các bước sau (chưa chốt chi tiết): thầy lang thang bán cần và kỹ năng xịn, xuất hiện ngẫu nhiên ở các đảo; hầm ngục / phó bản lấy trang bị; hồ thả cá ở đảo cá nhân để khoe và kiếm vàng khi vắng mặt; đấu giá; giải câu cá khủng toàn server; cập nhật giữ chân bằng cá, cần, mồi, kỹ năng mới. Đấu giá, giải đấu, vàng ngoại tuyến cần máy chủ.
+
 ## Phong cách
 - **Tên gọi: vẽ tay nét mực phong cách gothic** (*hand-drawn gothic ink style*). Hình mới nào (nhân vật, quái, đồ vật, hiệu ứng, giao diện) cũng tự vẽ theo kiểu này, không đợi chủ dự án nhắc: nét mực run tay (`render/ink.js`), gạch bóng đan chéo, màu trầm xỉn như giấy cũ, hơi quái dị. Không dùng hình trơn hay gradient phát sáng mềm.
 - Khuôn mặt, kể cả loại dễ thương: **phải có hốc mắt trũng** (`socket`), mảng màu nào (miệng, lưỡi, giọt nước) cũng qua `inked` để có viền mực. Không dùng elip má hồng phẳng hay mắt long lanh kiểu manga (chủ dự án đã bắt lỗi).
@@ -30,7 +43,7 @@
 - `world/`, `entities/`, `systems.js` không dùng DOM; người chơi chỉ nhận "intent".
 - HTML + Canvas + ES module thuần, không build. Kiểm tra: `node --test`.
 
-## Kế hoạch bản đồ (đã thống nhất)
+## Kế hoạch bản đồ (đã thống nhất; thứ tự làm theo LỘ TRÌNH ở đầu file)
 - Đảo chính an toàn ở giữa; càng xa càng nguy hiểm: vòng 1 đảo nhỏ dễ, vòng 2 đảo trung bình, vòng 3 đảo lớn có trùm.
 - Đông: rừng. Tây: bãi đá. Nam: đồng cỏ, bãi biển. Bắc: đầm lầy. Làm trọn một đảo rồi mới sang đảo khác.
 - Đi lại bằng thuyền chèo (`entities/boat.js`, `render/boat.js`). Tên chủ thuyền ghi trên bảng tên thuyền (`render/labels.js`).
