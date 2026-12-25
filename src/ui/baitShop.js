@@ -10,14 +10,21 @@ export function createBaitShop(me) {
     have.textContent = full ? 'Balo đầy!' : `Đang có: ${countOf(me.bag, 'bait')}`;
   };
   buy.addEventListener('click', () => {
+    if (!pressed) return;
     let got = 0;
     while (got < 5 && addItem(me.bag, 'bait')) got++;
     refresh(got < 5);
     buy.blur();
   });
-  panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('.craft-close')) panel.hidden = true; });
+  // Cú chạm mở bảng còn sinh thêm một 'click' rơi vào bảng vừa hiện: chỉ nhận click có nhấn xuống ngay trên bảng.
+  let pressed = null;
+  panel.addEventListener('pointerdown', (e) => { pressed = e.target; });
+  panel.addEventListener('click', (e) => {
+    if (pressed && (e.target === panel || e.target.closest('.craft-close'))) panel.hidden = true;
+    pressed = null;
+  });
   return {
     get isOpen() { return !panel.hidden; },
-    open() { panel.hidden = false; refresh(); },
+    open() { pressed = null; panel.hidden = false; refresh(); },
   };
 }
