@@ -21,14 +21,6 @@ const ICONS = {
     blob(g, r, oval(0, -2, 16, 16, 16), WOOD, { width: 3, amp: 0.8 });
     blob(g, r, oval(0, -2, 5, 5, 10), BONE, { width: 2.4, amp: 0.4 });
   },
-  shake(g, r) {                                                   // TẠM: điện thoại đang rung (nút thử rung)
-    blob(g, r, [[-9, -19], [10, -18], [9, 19], [-10, 18]], BONE, { width: 3, amp: 0.8 });
-    blob(g, r, [[-5, -13], [6, -12], [5, 11], [-6, 12]], '#17110f', { width: 1.6, amp: 0.5 });
-    for (const s of [-1, 1]) {
-      line(g, [[16 * s, -13], [20 * s, -6], [16 * s, 1], [20 * s, 9]], r, 2.8, BONE, 0.7);
-      line(g, [[25 * s, -8], [27 * s, 3]], r, 2.2, '#bfa66e', 0.6);
-    }
-  },
   talk(g, r) {                                                    // bong bóng lời nói
     blob(g, r, [[-20, -17], [18, -19], [23, -3], [16, 10], [-2, 11], [-15, 21], [-12, 10], [-22, 3]], BONE, { width: 3, amp: 1 });
     for (const x of [-9, 1, 11]) blob(g, r, oval(x, -4, 2.6, 2.6, 8), '#17110f', { width: 1, amp: 0.3 });

@@ -16,7 +16,6 @@ import { mainAction } from './world/use.js';
 import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
 import { createRumble } from './ui/rumble.js';
-import { setupShakeTest } from './ui/shakeTest.js';
 import { setupAppMode } from './ui/appMode.js';
 
 const canvas = document.getElementById('game');
@@ -33,7 +32,6 @@ const bag = createBag(me);
 const craft = createCraft(me);
 const baits = createBaitShop(me);
 const rumble = createRumble();
-setupShakeTest();
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
