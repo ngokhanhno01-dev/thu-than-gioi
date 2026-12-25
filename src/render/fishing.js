@@ -168,10 +168,10 @@ export function drawFightBars(g, x, f) {
   drawGain(g, x, 28, FISH.find((fish) => fish.id === f.fish).name);
   bar(g, x, 43, f.hp / f.maxHp, '#8e3a2f', 11);     // dày hơn để lọt số
   drawCount(g, x, 54, `${Math.ceil(f.hp)} / ${f.maxHp}`);    // làm tròn lên: cá còn sống thì không hiện 0
-  drawGain(g, x, 77, 'Thanh lực');
-  bar(g, x, 90, f.line, low ? '#c4532c' : '#b59a52');
+  bar(g, x, 70, f.line, low ? '#c4532c' : '#b59a52', 11);
+  drawGain(g, x, 81, 'Thanh lực');                        // chữ đè giữa thanh như số máu
   const shake = f.mood === 'calm' ? 0 : Math.sin(f.t * 40) * 3;
-  drawGain(g, x + shake, 118, HINT[f.mood]);
+  drawGain(g, x + shake, 103, HINT[f.mood]);
 }
 
 /** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */
