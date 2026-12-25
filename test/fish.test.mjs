@@ -14,6 +14,10 @@ test('số ký nằm trong khoảng của loài', () => {
     assert.ok(!('cm' in small), f.name);
   }
 });
+test('ký nặng nhất mỗi loài (tầm tân thủ, đã duyệt)', () => {
+  assert.deepEqual(Object.fromEntries(FISH.map((f) => [f.id, f.kg[1]])), { trich: 0.3, kim: 1, chuon: 1, den: 1.5, noc: 2, ngat: 4, mu: 6, duoi: 10 });
+});
+
 test('hai con cá cùng loài nằm hai ô, giữ cỡ riêng', () => {
   const bag = emptyBag();
   addItem(bag, 'fish_mu', { kg: 0.2 });
@@ -28,10 +32,11 @@ test('con to thì máu dày hơn, lực kéo mạnh hơn, giãy lâu hơn', () =
   }
 });
 
-test('mang cá: dưới 1 kg xách một tay, từ 1 kg cột dây kéo; loài nào cũng có chỗ buộc đuôi', async () => {
+test('mang cá: tới 2 kg xách một tay, trên 2 kg cột dây kéo; loài nào cũng có chỗ buộc đuôi', async () => {
   const { carryPose, TAIL } = await import('../src/render/carry.js');
   const { FISH } = await import('../src/world/fish.js');
-  assert.equal(carryPose(0.99, 'down').rope, false);
-  assert.equal(carryPose(1, 'down').rope, true);
+  assert.equal(carryPose(2, 'down').rope, false);
+  assert.equal(carryPose(2.01, 'down').rope, true);
+  assert.ok(carryPose(2, 'down').size > carryPose(1.5, 'down').size && carryPose(1.5, 'down').size > carryPose(1, 'down').size);
   for (const f of FISH) assert.ok(TAIL[f.id], f.id);
 });

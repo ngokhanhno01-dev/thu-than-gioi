@@ -1,5 +1,5 @@
 // Mang cá trên người (chủ dự án chốt 26/12, ghép hai kiểu):
-// cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (từ 1 kg) thì cột dây vào đuôi, kéo lê dưới đất.
+// cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (trên 2 kg) thì cột dây vào đuôi, kéo lê dưới đất.
 // Toạ độ theo nhân vật: gốc ở chân, chưa lật trái phải (nhìn ngang là đang quay phải).
 import { INK, rng, blob } from './ink.js';
 import { paintFish } from './fish.js';
@@ -16,7 +16,7 @@ export function carryPose(kg, facing, punching = false) {
   }
   const s = punching ? -1 : 1;               // đang đấm thì chuyển cá sang tay kia
   const [x, y] = side ? [25, -48] : [26, -50];
-  return { rope: false, s, hand: [s * x, y], size: 0.17 + 0.16 * Math.cbrt(Math.min(1, kg)) };
+  return { rope: false, s, hand: [s * x, y], size: 0.17 + 0.16 * Math.cbrt(Math.min(2, kg)) };
 }
 
 /** Cá xách ở đuôi: ngắn thì thòng thẳng xuống, dài quá tầm tay thì đầu tì về phía ngoài. */

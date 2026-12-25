@@ -199,7 +199,7 @@ test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó v
   Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
   addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
   assert.ok(startFishing(world.map, p, () => 0));
-  p.fishing.kg = 1.5;
+  p.fishing.kg = 2.5;
   updateFishing(p, BITE.wait[0]);
   assert.equal(p.fishing.phase, 'circle');
   updateFishing(p, BITE.circle);

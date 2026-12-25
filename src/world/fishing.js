@@ -14,7 +14,7 @@ const hasRod = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type
 export const hasTackle = (p) => hasRod(p) && !!p.bait && countOf(p.bag, p.bait) > 0;
 
 /** Cỡ bóng cá: 0 nhỏ, 1 vừa, 2 khổng lồ (lượn vờn trước khi ăn mồi). */
-export const sizeTier = (kg) => (kg >= 1 ? 2 : kg >= 0.3 ? 1 : 0);   // từ 1 kg là cá khủng
+export const sizeTier = (kg) => (kg > 2 ? 2 : kg >= 0.3 ? 1 : 0);   // trên 2 kg là cá khủng
 
 // Trận kéo. line = thanh lực 0..1 (hết là đứt dây); các số "/giây". drain: phần Lực Kéo ăn vào máu người.
 export const FIGHT = { line: 0.7, reel: 0.18, run: 0.15, strain: 0.85, thrashRun: 0.12, warn: 0.5, calm: [2.5, 3.5], drain: 0.42 };
