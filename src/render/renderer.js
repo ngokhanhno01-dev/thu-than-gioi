@@ -14,7 +14,7 @@ import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
-import { drawFishing, drawTension } from './fishing.js';
+import { drawFishing, drawTension, drawDread } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
@@ -353,6 +353,7 @@ export function createRenderer(canvas) {
       for (let i = gains.length - 1; i >= 0; i--) if (gains[i].type === 'fishing') gains.splice(i, 1);   // chữ sau thay chữ trước
       gains.push({ ...e, y: e.y - 150, t: 0 });
     }
+    if (me.fishing) { screenTransform(); drawDread(g, view.w, view.h, me.fishing); }
     if (me.fishing?.phase === 'bite') { screenTransform(); drawTension(g, view.w, view.h, me.fishing.pt); }
     drawEffects(world, me, dt);
   }

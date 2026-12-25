@@ -15,6 +15,7 @@ import { createBaitShop } from './ui/baitShop.js';
 import { mainAction } from './world/use.js';
 import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
+import { createRumble } from './ui/rumble.js';
 import { setupAppMode } from './ui/appMode.js';
 
 const canvas = document.getElementById('game');
@@ -30,6 +31,7 @@ const death = createDeathScreen(input);
 const bag = createBag(me);
 const craft = createCraft(me);
 const baits = createBaitShop(me);
+const rumble = createRumble();
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -67,6 +69,7 @@ function frame(now) {
   death.update(me);
   bag();
   craft();
+  rumble(me.fishing);
   world.events.length = 0;
   requestAnimationFrame(frame);
 }

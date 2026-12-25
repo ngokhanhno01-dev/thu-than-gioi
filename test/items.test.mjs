@@ -209,3 +209,10 @@ test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó v
   assert.equal(strike(p), 'reel');
   assert.equal(countOf(p.bag, 'bait'), 1);
 });
+
+test('rung: nhẹ mỗi nhịp rỉa, mạnh khi đớp, giật xong thì ngừng', async () => {
+  const { createRumble } = await import('../src/ui/rumble.js');
+  const got = [], rumble = createRumble((p) => got.push(p));
+  for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['hooked', 0]]) rumble({ phase, pt, cm: 15 });
+  assert.deepEqual(got, [[25], [25], [220, 60, 220, 60, 300], 0]);
+});

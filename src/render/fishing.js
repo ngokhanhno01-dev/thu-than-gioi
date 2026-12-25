@@ -148,3 +148,20 @@ export function drawTension(g, w, h, t) {
   }
   g.restore();
 }
+
+/** Cá khổng lồ đang vờn mồi: viền tối dần, đập chậm như nhịp tim (hai cú liền rồi nghỉ). */
+export function drawDread(g, w, h, f) {
+  if (sizeTier(f.cm ?? 0) !== 2 || (f.phase !== 'circle' && f.phase !== 'nibble')) return;
+  const rise = f.phase === 'circle' ? Math.min(1, f.pt / BITE.circle) * 0.7 : 0.7 + Math.min(1, f.pt / 2) * 0.3;
+  const u = f.t % 1.25, thump = (at) => Math.max(0, 1 - Math.abs(u - at) / 0.12);
+  const beat = Math.max(thump(0.12), thump(0.42) * 0.7);
+  const dark = g.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, Math.hypot(w, h) / 2);
+  dark.addColorStop(0, 'rgba(8,4,3,0)');
+  dark.addColorStop(1, `rgba(8,4,3,${rise * (0.55 + beat * 0.35)})`);
+  g.fillStyle = dark;
+  g.fillRect(0, 0, w, h);
+  g.save();
+  g.globalAlpha = rise * beat;
+  drawTension(g, w, h, 0);                    // nét cào mực ló ra theo mỗi nhịp
+  g.restore();
+}
