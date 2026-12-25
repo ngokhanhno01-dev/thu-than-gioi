@@ -56,7 +56,7 @@ export function eat(p, i) {
   return true;
 }
 
-export const EAT_SECONDS = 1.1;
+export const EAT_SECONDS = 1.7;
 
 /** Món đang cầm trên tay (ô p.held của thanh ô), hoặc null. */
 export const heldStack = (p) => (p.held == null ? null : p.bag[p.held]);       // == null: ông lái đò cũng vẽ bằng hàm người chơi

@@ -42,7 +42,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
 - Đã làm (chờ duyệt): **nhặt cành, đá + balo** (`world/items.js`, `render/items.js`, `ui/bag.js`): lại gần thì nút đánh thành bàn tay, mũi tên chỉ xuống món đồ; thanh 6 ô + balo ở cuối, giữa đáy; balo 200 ô, mở 50, khoá 150 (chưa có cách mở khoá), mỗi ô chồng 99; kéo thả đổi chỗ / dồn chồng (`moveSlot`); balo là mảng 50 ô, đếm đồ bằng `countOf`; chạm món trong balo hiện **khung nổi** (chỉ trong balo) (tên × số lượng, `kind`, thêm `stats` cho cần/mồi/cá); chủ dự án muốn chữ ngắn gọn, không viết đoạn mô tả; đồ mọc lại sau 120 giây.
 - Đã làm (chờ duyệt): **quả dại + khát**: bụi quả trên đảo rừng (hái xong còn bụi trơ), đồng hồ giọt nước, khát ~9 phút thì cạn và mất máu như đói (đảo an toàn giữ sàn 25 máu); quả hồi no +8, khát +12.
-- **Cầm đồ và ăn** (chủ dự án muốn vậy, không dùng nút Ăn trong khung): chạm ô trên thanh để cầm lên tay (`p.held`), nút lớn thành hình miệng, bấm thì đưa lên miệng nhai 1,1 giây (`updateEating`). Đứng cạnh người / đồ thì nói chuyện / nhặt được ưu tiên. Trên thuyền vẫn ăn được.
+- **Cầm đồ và ăn** (chủ dự án muốn vậy, không dùng nút Ăn trong khung): chạm ô trên thanh để cầm lên tay (`p.held`), nút lớn thành hình miệng, bấm thì cắn một miếng rồi nhai nhồm nhoàm phồng hai má, 1,7 giây (`updateEating`). Đứng cạnh người / đồ thì nói chuyện / nhặt được ưu tiên. Trên thuyền vẫn ăn được.
 - Còn lại: thanh khát; bàn chế tạo (dụng cụ, cần, mồi); ba đảo tây, nam, bắc.
 
 ## Phong cách
