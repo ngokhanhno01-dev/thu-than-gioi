@@ -214,5 +214,5 @@ test('rung: nhẹ mỗi nhịp rỉa, mạnh khi đớp, giật xong thì ngừn
   const { createRumble } = await import('../src/ui/rumble.js');
   const got = [], rumble = createRumble((p) => got.push(p));
   for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['hooked', 0]]) rumble({ phase, pt, cm: 15 });
-  assert.deepEqual(got, [[25], [25], [220, 60, 220, 60, 300], 0]);
+  assert.deepEqual(got, [[90], [90], [400, 80, 400, 80, 500], 0]);
 });
