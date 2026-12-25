@@ -10,7 +10,7 @@ export const ITEMS = {
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
   rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
-  ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stats: [['Máu', f.hp], ['Tấn công', `${f.atk}/giây`]] }])),
+  ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stack: 1, stats: [['Máu', f.hp], ['Tấn công', `${f.atk}/giây`]] }])),
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
@@ -32,12 +32,12 @@ const room = (bag, type) => {
 };
 export const canTake = (bag, type) => room(bag, type) >= 0;
 
-/** Cất một món: dồn vào chồng cùng loại còn chỗ, không thì ô trống đầu tiên. Trả về false nếu đầy. */
-export function addItem(bag, type) {
+/** Cất một món: dồn vào chồng cùng loại còn chỗ, không thì ô trống đầu tiên. Trả về false nếu đầy. data: cỡ cá {cm, kg}. */
+export function addItem(bag, type, data) {
   const i = room(bag, type);
   if (i < 0) return false;
   if (bag[i]) bag[i].count++;
-  else bag[i] = { type, count: 1 };
+  else bag[i] = { type, count: 1, ...data };
   return true;
 }
 

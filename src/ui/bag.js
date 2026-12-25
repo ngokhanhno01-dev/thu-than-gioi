@@ -86,7 +86,8 @@ export function createBag(me) {
     icon.style.backgroundImage = locked ? 'var(--lock)' : icons[stack.type];
     title.textContent = locked ? 'Ô bị khoá' : stackOf(stack.type) > 1 ? `${item.name} ×${stack.count}` : item.name;
     kind.textContent = locked ? 'Chưa mở được' : item.kind;
-    const rows = [...(item?.stats ?? []), ...(item?.food ? [['No', `+${item.food.hunger}`], ['Khát', `+${item.food.thirst}`]] : [])];
+    const size = stack?.cm ? [['Dài', `${stack.cm} cm`], ['Nặng', `${stack.kg.toLocaleString('vi-VN')} kg`]] : [];
+    const rows = [...size, ...(item?.stats ?? []), ...(item?.food ? [['No', `+${item.food.hunger}`], ['Khát', `+${item.food.thirst}`]] : [])];
     stats.replaceChildren(...rows.flatMap(([label, value]) =>
       [['dt', label], ['dd', value]].map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t }))));
   };
