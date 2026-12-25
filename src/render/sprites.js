@@ -211,7 +211,30 @@ function swoosh(g, c, facing, k) {
 
 function paintProp(g, p, seed) {
   const r = rng(seed);
-  if (p.type === 'stone') {                             // trụ đá rune
+  if (p.type === 'deadtree') {                          // cây khô cong queo, có hốc mắt đen
+    const h = 120 + r() * 60, lean = (r() - 0.5) * 30;
+    blob(g, r, [[-24, 4], [-11, -16], [-10 + lean * 0.5, -h * 0.55], [-7 + lean, -h], [7 + lean, -h - 6], [11 + lean * 0.5, -h * 0.5], [13, -18], [27, 4], [8, -3], [-3, 6]], '#3d3027', { width: 5, amp: 3, shade: 0.45 });
+    const branch = (x, y, a, len, w) => {
+      if (w < 1.6) return;
+      const mx = x + Math.cos(a) * len * 0.55 + (r() - 0.5) * 14, my = y + Math.sin(a) * len * 0.55 + (r() - 0.5) * 10;
+      const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+      line(g, [[x, y], [mx, my], [ex, ey]], r, w, INK, 2);
+      if (w > 5) line(g, [[x, y], [mx, my], [ex, ey]], r, w * 0.34, '#54432f', 1.5);
+      for (const d of [-0.75, 0.65]) branch(ex, ey, a + d + (r() - 0.5) * 0.4, len * 0.66, w * 0.55);
+    };
+    branch(lean, -h, -1.95, 48 + r() * 18, 11);
+    branch(lean, -h + 4, -0.9, 44 + r() * 18, 10);
+    branch(lean * 0.5, -h * 0.55, r() < 0.5 ? -2.8 : -0.3, 34 + r() * 16, 7);
+    for (let i = 0; i < 4; i++) line(g, [[-6 + i * 4, -12 - r() * 20], [-8 + i * 4 + lean * 0.4, -h * 0.5 - r() * 30]], r, 1.6, INK, 3);
+    if (seed % 3 === 0) blob(g, r, oval(lean * 0.4, -h * 0.45, 5, 8, 8), '#0b0705', { width: 2.4, amp: 1, shade: 0 });
+  } else if (p.type === 'stump') {
+    blob(g, r, [[-34, 6], [-22, -8], [-21, -38], [-8, -30], [2, -46], [10, -32], [22, -40], [23, -8], [36, 6], [10, 2], [-6, 9]], '#4a3727', { width: 4.5, amp: 2, shade: 0.45 });
+    blob(g, r, oval(1, -30, 19, 7, 10), '#8a6e48', { width: 3, amp: 1.5, shade: 0 });
+    line(g, oval(1, -30, 10, 3.5, 9), r, 1.4, INK, 0.8);
+  } else if (p.type === 'rock') {
+    blob(g, r, [[-34, 4], [-28, -20], [-8, -38], [14, -32], [33, -14], [30, 5]], '#67625a', { width: 4.5, amp: 3, shade: 0.5 });
+    line(g, [[-6, -34], [-1, -20], [-12, -8]], r, 2);
+  } else if (p.type === 'stone') {                             // trụ đá rune
     const h = 76 + r() * 22;
     blob(g, r, [[-27, 3], [-22, -20], [-20, -h + 10], [-6, -h - 8], [6, -h + 2], [19, -h - 2], [23, -30], [28, 3]], '#777061', { width: 4.5, amp: 2.6, shade: 0.46 });
     line(g, [[-19, -h + 22], [-7, -h + 30], [-10, -h + 40]], r, 2);
@@ -245,8 +268,9 @@ export function drawProp(g, p, time) {
   const seed = Math.round(p.x * 7 + p.y);
   g.save();
   g.translate(p.x, p.y);
-  shadow(g, p.type === 'sign' ? 66 : p.type === 'stone' ? 34 : 20);
-  blit(g, cached(`${p.type}|${seed}`, 190, 160, 140, (ctx) => paintProp(ctx, p, seed)));
+  shadow(g, p.type === 'sign' ? 66 : p.type === 'stone' || p.type === 'rock' || p.type === 'stump' ? 34 : p.type === 'deadtree' ? 44 : 20);
+  const tall = p.type === 'deadtree';
+  blit(g, cached(`${p.type}|${seed}`, tall ? 280 : 190, tall ? 330 : 160, tall ? 305 : 140, (ctx) => paintProp(ctx, p, seed)));
   if (p.type === 'lantern') {                           // ngọn lửa động
     const f = Math.sin(time * 11 + p.x) * 1.6;
     g.fillStyle = '#fff0b8';

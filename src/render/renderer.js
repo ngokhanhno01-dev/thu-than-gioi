@@ -5,7 +5,7 @@ import { drawStalkers } from './stalker.js';
 import { dayNightAt } from '../world/daynight.js';
 import { offshore, floatPose } from '../world/sea.js';
 import { createSea, waveShake } from './sea.js';
-import { buildGround, waymarks } from './ground.js';
+import { buildGround, buildIsland, waymarks } from './ground.js';
 import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
@@ -24,7 +24,7 @@ export function createRenderer(canvas) {
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
   const sideways = new Map();                                // id người chơi → độ lệch ngang của bảng tên (đổi hướng thì lướt qua)
-  let ground = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
+  let ground = null, isles = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
 
   // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
   // Cách chữa: vẽ lại khi quay lại game, khi trình duyệt báo mất canvas, và định kỳ soi thử 1 điểm ảnh.
@@ -32,7 +32,7 @@ export function createRenderer(canvas) {
   probe.width = probe.height = 1;
   const pg = probe.getContext('2d', { willReadFrequently: true });
   let nextProbe = 0;
-  const rebuild = () => { ground = null; sea.reset(); clearSpriteCache(); clearLabelCache(); };
+  const rebuild = () => { ground = null; isles = null; sea.reset(); clearSpriteCache(); clearLabelCache(); };
   // Quay lại game: chỉ soi ngay, mất thật mới vẽ lại.
   document.addEventListener('visibilitychange', () => { nextProbe = 0; });
   canvas.addEventListener('contextrestored', rebuild);
@@ -46,7 +46,7 @@ export function createRenderer(canvas) {
   }
 
   // Font viết tay tải xong thì vẽ lại những thứ có chữ.
-  document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; clearSpriteCache(); clearLabelCache(); }).catch(() => {});
+  document.fonts?.load('20px "Patrick Hand"', 'ĐấtT').then(() => { ground = null; isles = null; clearSpriteCache(); clearLabelCache(); }).catch(() => {});
 
   // Cỡ ảnh đệm tính theo cạnh NGẮN của màn hình nên không đổi khi xoay máy → không phải vẽ lại đảo.
   const shortSide = Math.min(screen.width, screen.height);
@@ -180,11 +180,15 @@ export function createRenderer(canvas) {
     const k = groundScale;
     const w = Math.min(ground.width / k, Math.ceil(br.x)) - x, h = Math.min(ground.height / k, Math.ceil(br.y)) - y;
     if (w > 0 && h > 0) g.drawImage(ground, x * k, y * k, w * k, h * k, x, y, w, h);
+    for (const i of isles) {
+      if (i.x < br.x && i.x + i.w > tl.x && i.y < br.y && i.y + i.h > tl.y) g.drawImage(i.img, i.x, i.y, i.w, i.h);
+    }
   }
 
   function draw(world, meId, time, dt) {
     checkGround(world.map, time);
     ground ??= buildGround(world.map, groundScale);
+    isles ??= (world.map.islands ?? []).map((i) => buildIsland(world.map, i, groundScale));
     marks ??= waymarks(world.map);
     const me = world.players.get(meId);
     const k = cam.ready ? 1 - Math.exp(-dt * 8) : 1;    // camera bám mượt
@@ -234,7 +238,8 @@ export function createRenderer(canvas) {
     wake.drawWaterline(g, world.map);
 
     const things = [
-      ...world.map.props.map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
+      // vật thể ngoài khung nhìn thì khỏi vẽ
+      ...world.map.props.filter((p) => p.x > area.x0 - 200 && p.x < area.x1 + 200 && p.y > area.y0 - 60 && p.y < area.y1 + 340).map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
         const l = leaps.get(c.id);

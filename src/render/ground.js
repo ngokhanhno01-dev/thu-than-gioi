@@ -3,8 +3,8 @@ import { coastPoint } from '../world/hubIsland.js';
 import { INK, rng, rough, trace, oval, line, hatch, blob } from './ink.js';
 
 const TAU = Math.PI * 2;
-const coast = (scale, dy = 0, n = 220) =>
-  Array.from({ length: n }, (_, i) => { const p = coastPoint((i / n) * TAU, scale); return [p.x, p.y + dy]; });
+const coast = (scale, dy = 0, n = 220, land) =>
+  Array.from({ length: n }, (_, i) => { const p = coastPoint((i / n) * TAU, scale, land); return [p.x, p.y + dy]; });
 
 /** Vị trí các mốc khắc chữ chỉ hướng (renderer cũng dùng để thắp rune ban đêm). */
 export function waymarks(map) {
@@ -196,10 +196,57 @@ export function buildGround(map, scale = 1) {
   const r = rng(2026);
   drawCliff(g, r, map);
   drawLand(g, r, map);
-  for (const d of map.docks) drawDock(g, r, d);
+  for (const d of map.docks) if (!d.island) drawDock(g, r, d);
   for (const p of map.plots) drawPlot(g, r, p);
   drawPaths(g, r, map);
   drawSpawnCircle(g, r, map.spawn);
   grain(g, r, map.width, map.height);
   return canvas;
+}
+
+/** Nền đảo rừng chết: đất xám, lá mục, rễ bò. Trả về ảnh và vị trí của nó trong thế giới. */
+export function buildIsland(map, isl, scale = 1) {
+  const x = isl.center.x - isl.rx * 1.3, y = isl.center.y - isl.ry * 1.25, w = isl.rx * 2.6, h = isl.ry * 2.5 + 80;
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(w * scale), height: Math.round(h * scale) });
+  const g = canvas.getContext('2d');
+  g.scale(scale, scale);
+  g.translate(-x, -y);
+  const r = rng(404), ring = (s, dy = 0) => coast(s, dy, 180, isl);
+  blob(g, r, ring(1.012, 52), '#231c19', { width: 7, amp: 3, shade: 0 });                 // vách đá
+  for (let i = 0; i < 300; i++) {
+    const p = coastPoint(r() * Math.PI, 0.995, isl);
+    line(g, [[p.x, p.y + 6], [p.x + (r() - 0.5) * 8, p.y + 20 + r() * 30]], r, 1.5 + r() * 2.5, r() < 0.3 ? '#4a4038' : INK, 2);
+  }
+  blob(g, r, ring(1), '#665945', { width: 6, amp: 2.5, shade: 0 });
+  blob(g, r, ring(0.92), '#38352a', { width: 3.5, amp: 9, shade: 0 });                    // đất mùn xám
+  g.save();
+  trace(g, ring(0.91)); g.clip();
+  const px = () => isl.center.x + (r() - 0.5) * isl.rx * 2, py = () => isl.center.y + (r() - 0.5) * isl.ry * 2;
+  for (let i = 0; i < 120; i++) {
+    const cx = px(), cy = py(), rx = 40 + r() * 100;
+    trace(g, rough(oval(cx, cy, rx, rx * 0.55, 12), r, 14));
+    g.fillStyle = ['rgba(20,16,14,.4)', 'rgba(104,66,34,.28)', 'rgba(120,112,92,.16)'][i % 3];
+    g.fill();
+    if (i % 3 === 0) { g.save(); g.clip(); hatch(g, r, cx - rx, cy - rx, rx * 2, rx * 2, { gap: 10, color: 'rgba(8,6,3,.3)', cross: true }); g.restore(); }
+  }
+  for (let i = 0; i < 900; i++) {                                                          // lá mục
+    const cx = px(), cy = py();
+    line(g, [[cx, cy], [cx + 4 + r() * 7, cy - 3 + r() * 6]], r, 2 + r() * 3, ['#6e4a26', '#4a3a24', '#1c170f'][i % 3], 1.5);
+  }
+  for (let i = 0; i < 220; i++) inkTuft(g, r, px(), py(), 8 + r() * 10);
+  for (const p of map.props) {                                                             // rễ bò quanh gốc
+    if (p.type !== 'deadtree' && p.type !== 'stump') continue;
+    for (let i = 0; i < 4; i++) {
+      const a = r() * TAU, len = 34 + r() * 40;
+      line(g, [[p.x, p.y], [p.x + Math.cos(a) * len * 0.5, p.y + Math.sin(a) * len * 0.3 + 6], [p.x + Math.cos(a) * len, p.y + Math.sin(a) * len * 0.55]], r, 4, '#17100b', 3);
+    }
+  }
+  g.restore();
+  for (let i = 0; i < 130; i++) {
+    const p = coastPoint((i / 130) * TAU + r() * 0.01, 0.965 + r() * 0.03, isl);
+    stone(g, r, p.x, p.y, 7 + r() * 16, 5 + r() * 9, r() < 0.5 ? '#4f4b45' : '#66615a');
+  }
+  for (const d of map.docks) if (d.island === isl.id) drawDock(g, r, d);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); grain(g, r, canvas.width, canvas.height); g.restore();
+  return { img: canvas, x, y, w, h };
 }

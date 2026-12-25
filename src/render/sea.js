@@ -1,6 +1,6 @@
 // Biển: ô sóng vẽ sẵn rồi lát lặp (rất nhẹ cho điện thoại), sóng lớn, bọt vỗ bờ, gió và bóng tối ngoài khơi.
 import { INK, rng, rough, trace, line } from './ink.js';
-import { coastPoint } from '../world/hubIsland.js';
+import { coastPoint, landsOf } from '../world/hubIsland.js';
 import { wavesAt, offshore, floatPose } from '../world/sea.js';
 
 const TILE_W = 600, TILE_H = 480;            // ô sóng nhỏ (đơn vị thế giới)
@@ -194,12 +194,12 @@ export function createSea(res) {
 
   /** Vành bọt quanh bờ: ba lớp thay nhau dâng vào rồi tan. */
   function drawSurf(g, map, time) {
-    surf ??= rough(Array.from({ length: 150 }, (_, j) => {
-      const p = coastPoint((j / 150) * Math.PI * 2);
+    surf ??= landsOf(map).map((land) => ({ land, path: rough(Array.from({ length: 150 }, (_, j) => {
+      const p = coastPoint((j / 150) * Math.PI * 2, 1, land === map ? undefined : land);
       return [p.x, p.y];
-    }), rng(7), 5);
-    const { x, y } = map.center;
-    for (let i = 0; i < 3; i++) {
+    }), rng(7), 5) }));
+    for (const { land, path } of surf) for (let i = 0; i < 3; i++) {
+      const { x, y } = land.center;
       const k = (time * 0.22 + i / 3) % 1;                   // 0 = ngoài xa, 1 = đập vào bờ
       const scale = 1.2 - k * 0.145;
       g.save();
@@ -208,7 +208,7 @@ export function createSea(res) {
       g.translate(-x, -y);
       g.setLineDash(i % 2 ? [90, 34, 24, 34] : [150, 50, 40, 26]);
       g.lineDashOffset = i * 97 + time * 9;
-      trace(g, surf);
+      trace(g, path);
       g.strokeStyle = `rgba(3,12,18,${0.45 * k})`; g.lineWidth = 17; g.stroke();
       g.strokeStyle = `rgba(184,214,202,${Math.sin(k * Math.PI) * 0.5 + k * 0.2})`; g.lineWidth = 2 + k * 6; g.stroke();
       g.restore();

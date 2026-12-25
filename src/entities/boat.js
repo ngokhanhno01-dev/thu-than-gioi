@@ -1,5 +1,5 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
-import { isWalkable, isSailable, isOpenWater, coastFactor } from '../world/hubIsland.js';
+import { isWalkable, isSailable, isOpenWater, coastDistance } from '../world/hubIsland.js';
 import { climbSpot } from './shore.js';
 import { waveAt } from '../world/sea.js';
 
@@ -22,8 +22,7 @@ export const nearFerryman = (map, p) => map.props.find((n) => n.type === 'ferrym
 
 /** Đang ở gần mép biển hoặc trên bến. */
 export function nearSea(map, p) {
-  const dx = (p.x - map.center.x) / map.rx, dy = (p.y - map.center.y) / map.ry;
-  return Math.hypot(dx, dy) > coastFactor(Math.atan2(dy, dx)) - 230 / map.ry;
+  return coastDistance(map, p.x, p.y) > -230;
 }
 
 /** Gọi thuyền về cạnh cảng gần nhất. */

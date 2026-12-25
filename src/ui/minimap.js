@@ -1,6 +1,6 @@
 // Mini map tròn viền gỗ, vòng ngoài là chu kỳ ngày → hoàng hôn → đêm, kim xương chỉ giờ hiện tại.
 import { INK, rng, line, blob, oval, trace } from '../render/ink.js';
-import { coastPoint } from '../world/hubIsland.js';
+import { coastPoint, landsOf } from '../world/hubIsland.js';
 import { CYCLE, PHASES, dayNightAt } from '../world/daynight.js';
 
 const SIZE = 132, C = SIZE / 2, MAP = 46, RING = 55;   // đơn vị vẽ; canvas gấp đôi cho nét
@@ -18,8 +18,10 @@ function layer() {
 /** Phần đứng yên: biển, đảo, đường, bến, trận pháp và vòng giờ. Chỉ vẽ một lần cho mỗi đảo. */
 function paintBase(map) {
   const [base, g] = layer(), r = rng(19);
-  const k = (MAP - 3) / (map.rx * 1.16);               // cả đảo và bến nằm gọn trong vòng
-  const at = (x, y) => [C + (x - map.center.x) * k, C + (y - map.center.y) * k];
+  const lands = landsOf(map);                          // mọi đảo nằm gọn trong vòng
+  const x0 = Math.min(...lands.map((l) => l.center.x - l.rx * 1.16)), x1 = Math.max(...lands.map((l) => l.center.x + l.rx * 1.16));
+  const k = ((MAP - 3) * 2) / (x1 - x0);
+  const at = (x, y) => [C + (x - (x0 + x1) / 2) * k, C + (y - map.center.y) * k];
 
   blob(g, r, oval(C, C, 63, 63, 24), '#6a4d2c', { width: 3.5, amp: 1.2, shade: 0.4 });
   let from = 0;
@@ -40,6 +42,9 @@ function paintBase(map) {
   const coast = Array.from({ length: 48 }, (_, i) => { const p = coastPoint((i / 48) * Math.PI * 2); return at(p.x, p.y); });
   for (const d of map.docks) line(g, [at(d.from.x, d.from.y), at(d.to.x, d.to.y)], r, 3.5, '#8b6a42', 0.3);
   blob(g, r, coast, '#5d5a36', { width: 2.2, amp: 0.7, shade: 0.3, gap: 3.5 });
+  for (const isl of map.islands ?? []) {
+    blob(g, r, Array.from({ length: 24 }, (_, i) => { const p = coastPoint((i / 24) * Math.PI * 2, 1, isl); return at(p.x, p.y); }), '#4a4234', { width: 1.8, amp: 0.6, shade: 0.3, gap: 3 });
+  }
   for (const p of map.paths) line(g, p.points.map((q) => at(q.x, q.y)), r, 2.4, '#b08a55', 0.4);
   const [sx, sy] = at(map.spawn.x, map.spawn.y);
   blob(g, r, oval(sx, sy, 6, 6, 10), '#8d8570', { width: 1.6, amp: 0.5, shade: 0 });

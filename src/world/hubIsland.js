@@ -1,6 +1,8 @@
 // Dữ liệu Đảo Chính (Hub / Safe Zone). Chỉ là DỮ LIỆU + hình học, không vẽ.
 // Thêm đảo mới (vùng cày, PvP) = tạo file tương tự rồi đưa vào createWorld().
 
+import { FOREST, forestProps } from './islands.js';
+
 const W = 3200, H = 2200;
 const C = { x: W / 2, y: H / 2 };
 const RX = 1250, RY = 900;            // đảo rộng hơn cao, hợp màn hình ngang
@@ -10,10 +12,21 @@ export function coastFactor(a) {
   return 1 + 0.045 * Math.sin(3 * a + 1.3) + 0.028 * Math.sin(7 * a + 0.4) + 0.012 * Math.sin(17 * a);
 }
 
-/** Điểm trên bờ biển; scale < 1 lùi vào trong, > 1 nhô ra biển. */
-export function coastPoint(a, scale = 1) {
-  const f = coastFactor(a) * scale;
-  return { x: C.x + Math.cos(a) * RX * f, y: C.y + Math.sin(a) * RY * f };
+const HUB_SHAPE = { center: C, rx: RX, ry: RY };
+
+/** Điểm trên bờ biển của một đảo (mặc định đảo chính); scale < 1 lùi vào trong, > 1 nhô ra biển. */
+export function coastPoint(a, scale = 1, land = HUB_SHAPE) {
+  const f = coastFactor(a + (land.turn ?? 0)) * scale;
+  return { x: land.center.x + Math.cos(a) * land.rx * f, y: land.center.y + Math.sin(a) * land.ry * f };
+}
+
+/** Đảo chính và mọi đảo ngoài khơi của bản đồ. */
+export const landsOf = (map) => [map, ...(map.islands ?? [])];
+
+/** (x,y) có nằm trong đảo `land` không; margin (px) > 0 nới ra ngoài, < 0 thu vào trong. */
+function inside(land, x, y, margin) {
+  const dx = (x - land.center.x) / land.rx, dy = (y - land.center.y) / land.ry;
+  return Math.hypot(dx, dy) <= coastFactor(Math.atan2(dy, dx) + (land.turn ?? 0)) + margin / Math.min(land.rx, land.ry);
 }
 
 // Đường mòn: từ rìa trận pháp ra tới bến ở bờ biển, hơi uốn lượn.
@@ -85,14 +98,23 @@ const patrols = [
   { id: 'g5', route: along(1, 7, 1) },   // đường Nam
 ];
 
+// Đảo ngoài khơi: bến và vật thể gộp chung danh sách của bản đồ để đi bộ, va chạm, neo thuyền dùng một luật.
+function islandDock(isl) {
+  const at = (s) => coastPoint(isl.dockAngle, s, isl);
+  return { id: isl.id, island: isl.id, from: at(0.95), to: at(1.16), width: 92, destination: null };
+}
+const islands = [FOREST];
+props.push(...forestProps(FOREST));
+
 export const HUB_ISLAND = {
+  islands,
   id: 'hub',
   name: 'Đảo Khởi Nguyên',
   width: W, height: H, center: C, rx: RX, ry: RY,
   rules: { safeZone: true, combat: false, resources: false },
   spawn: { x: C.x, y: C.y, radius: 140, light: 380 },
   paths,
-  docks: paths.map(makeDock),
+  docks: [...paths.map(makeDock), ...islands.map(islandDock)],
   plots,
   props,
   patrols,
@@ -106,31 +128,30 @@ function distToSegment(px, py, a, b) {
 
 /** Vị trí (x,y) với bán kính r có đứng được không (đất liền hoặc bến, không đụng vật cản). */
 export function isWalkable(map, x, y, r) {
-  const dx = (x - map.center.x) / map.rx, dy = (y - map.center.y) / map.ry;
-  const a = Math.atan2(dy, dx);
-  const onLand = Math.hypot(dx, dy) <= coastFactor(a) - (r + 14) / Math.min(map.rx, map.ry);
+  const onLand = landsOf(map).some((l) => inside(l, x, y, -(r + 14)));
   const onDock = !onLand && map.docks.some((d) => distToSegment(x, y, d.from, d.to) <= d.width / 2 - r);
   if (!onLand && !onDock) return false;
   return !map.props.some((p) => p.solid && Math.hypot(x - p.x, y - p.y) < p.solid + r);
 }
 
-export const SEA = 3000;                             // biển rộng thêm bấy nhiêu mỗi phía ngoài đảo
+export const SEA = 4600;                             // biển rộng thêm bấy nhiêu mỗi phía ngoài đảo chính
 
 /** Thuyền có nổi được ở (x,y) không: ngoài bờ, né vách đá, bến và trong giới hạn biển. */
 export function isSailable(map, x, y) {
   if (x < -SEA || y < -SEA || x > map.width + SEA || y > map.height + SEA) return false;
-  const land = (px, py) => {
-    const dx = (px - map.center.x) / map.rx, dy = (py - map.center.y) / map.ry;
-    return Math.hypot(dx, dy) <= coastFactor(Math.atan2(dy, dx)) + 65 / Math.min(map.rx, map.ry);
-  };
+  const land = (px, py) => landsOf(map).some((l) => inside(l, px, py, 65));
   return !land(x, y) && !land(x, y - 45) && !map.docks.some((d) => distToSegment(x, y, d.from, d.to) < d.width / 2 + 48);
 }
 
-/** Khoảng cách (px, xấp xỉ) tới mép bờ: âm = trong đảo, dương = ngoài biển. */
+/** Khoảng cách (px, xấp xỉ) tới bờ gần nhất: âm = trong đảo, dương = ngoài biển. */
 export function coastDistance(map, x, y) {
-  const dx = (x - map.center.x) / map.rx, dy = (y - map.center.y) / map.ry;
-  const a = Math.atan2(dy, dx);
-  return (Math.hypot(dx, dy) - coastFactor(a)) * Math.hypot(map.rx * Math.cos(a), map.ry * Math.sin(a));
+  let best = Infinity;
+  for (const l of landsOf(map)) {
+    const dx = (x - l.center.x) / l.rx, dy = (y - l.center.y) / l.ry;
+    const a = Math.atan2(dy, dx);
+    best = Math.min(best, (Math.hypot(dx, dy) - coastFactor(a + (l.turn ?? 0))) * Math.hypot(l.rx * Math.cos(a), l.ry * Math.sin(a)));
+  }
+  return best;
 }
 
 export const CLIFF = 52;                             // vách đá phía nam thò xuống dưới mép bờ bấy nhiêu

@@ -15,6 +15,10 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 
 Ý tưởng để dành cho các bước sau (chưa chốt chi tiết): thầy lang thang bán cần và kỹ năng xịn, xuất hiện ngẫu nhiên ở các đảo; hầm ngục / phó bản lấy trang bị; hồ thả cá ở đảo cá nhân để khoe và kiếm vàng khi vắng mặt; đấu giá; giải câu cá khủng toàn server; cập nhật giữ chân bằng cá, cần, mồi, kỹ năng mới. Đấu giá, giải đấu, vàng ngoại tuyến cần máy chủ.
 
+## Tiến độ bước 1
+- Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
+- Còn lại: nhặt cành / đá / quả + balo; thanh khát; bàn chế tạo (dụng cụ, cần, mồi); ba đảo tây, nam, bắc.
+
 ## Phong cách
 - **Tên gọi: vẽ tay nét mực phong cách gothic** (*hand-drawn gothic ink style*). Hình mới nào (nhân vật, quái, đồ vật, hiệu ứng, giao diện) cũng tự vẽ theo kiểu này, không đợi chủ dự án nhắc: nét mực run tay (`render/ink.js`), gạch bóng đan chéo, màu trầm xỉn như giấy cũ, hơi quái dị. Không dùng hình trơn hay gradient phát sáng mềm.
 - Khuôn mặt, kể cả loại dễ thương: **phải có hốc mắt trũng** (`socket`), mảng màu nào (miệng, lưỡi, giọt nước) cũng qua `inked` để có viền mực. Không dùng elip má hồng phẳng hay mắt long lanh kiểu manga (chủ dự án đã bắt lỗi).

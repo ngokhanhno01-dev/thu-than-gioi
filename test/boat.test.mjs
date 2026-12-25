@@ -71,3 +71,12 @@ test('gọi thuyền được ở mọi chỗ còn nói chuyện được với 
     }
   }
 });
+
+test('đảo rừng: ở xa, có biển rộng ở giữa, chèo từ đảo chính sang và lên bờ được', async () => {
+  const { coastDistance, isWalkable } = await import('../src/world/hubIsland.js');
+  const world = createWorld(), { map } = world, isl = map.islands[0];
+  const dock = map.docks.find((d) => d.island === isl.id);
+  assert.ok(coastDistance(map, (map.center.x + map.rx + isl.center.x - isl.rx) / 2, isl.center.y) > 1100);   // giữa đường là biển khơi
+  assert.ok(isWalkable(map, dock.to.x, dock.to.y, 20));
+  for (let x = dock.to.x; x < isl.center.x - isl.rx * 0.6; x += 20) assert.ok(isWalkable(map, x, isl.center.y, 20), `kẹt ở x=${x}`);
+});
