@@ -14,13 +14,13 @@ import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
-import { drawFishing, drawTension, drawDread, biteShake } from './fishing.js';
+import { drawFishing, drawTension, drawDread, biteShake, drawFishHp } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
 
 // chữ hiện trên đầu khi câu; kéo cá chưa làm nên giật trúng xong cá vẫn tuột
-const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi! … cá tuột mất' };
+const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi! Kéo!', cut: 'Buông cần, cá chạy mất', full: 'Balo đầy, đành thả cá!' };
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
@@ -344,18 +344,26 @@ export function createRenderer(canvas) {
     for (let i = gains.length - 1; i >= 0; i--) {
       const e = gains[i];
       e.t += dt;
-      if (e.t > 1.1) { gains.splice(i, 1); continue; }
+      const life = e.what === 'catch' ? 2.6 : 1.1;
+      if (e.t > life) { gains.splice(i, 1); continue; }
       const q = toScreen(e.x, e.y - 40);
-      g.globalAlpha = Math.min(1, (1.1 - e.t) * 2.5);
-      drawGain(g, q.x, q.y - e.t * 36, e.type === 'fishing' ? FISH_SAYS[e.what] : e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
+      g.globalAlpha = Math.min(1, (life - e.t) * 2.5);
+      drawGain(g, q.x, q.y - Math.min(e.t, 1.1) * 36, e.type === 'fishing' ? e.text : e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
       g.globalAlpha = 1;
     }
-    for (const e of world.events) if (e.type === 'fishing' && e.id === meId && FISH_SAYS[e.what]) {
+    for (const e of world.events) if (e.type === 'fishing' && e.id === meId && (FISH_SAYS[e.what] || e.what === 'catch')) {
       for (let i = gains.length - 1; i >= 0; i--) if (gains[i].type === 'fishing') gains.splice(i, 1);   // chữ sau thay chữ trước
-      gains.push({ ...e, y: e.y - 150, t: 0 });
+      const got = me.fishing;                                    // được cá: khoe tên, dài, nặng
+      const text = e.what === 'catch' ? `${ITEMS[`fish_${got.fish}`].name} · ${got.cm} cm · ${got.kg} kg` : FISH_SAYS[e.what];
+      gains.push({ ...e, text, y: e.what === 'catch' ? e.y - 260 : e.y - 150, t: 0 });
     }
     if (me.fishing) { screenTransform(); drawDread(g, view.w, view.h, me.fishing); }
     if (me.fishing?.phase === 'bite') { screenTransform(); drawTension(g, view.w, view.h, me.fishing.pt); }
+    if (me.fishing?.phase === 'fight') {
+      const q = toScreen(me.fishing.x, me.fishing.y + 100);                   // dưới phao, khỏi đè người câu
+      screenTransform();
+      drawFishHp(g, Math.max(80, Math.min(view.w - 80, q.x)), Math.min(view.h - 70, q.y), me.fishing);
+    }
     drawEffects(world, me, dt);
   }
 

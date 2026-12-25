@@ -1,12 +1,12 @@
-// Quăng cần: chỉ logic, không dùng DOM. Kéo cá làm ở bước sau (giật trúng xong cá vẫn tuột).
+// Quăng cần, cá cắn, kéo cá: chỉ logic, không dùng DOM.
 import { isOpenWater } from './hubIsland.js';
-import { heldStack, countOf, useOne } from './items.js';
+import { heldStack, countOf, useOne, addItem, ITEMS } from './items.js';
 import { FISH, rollSize } from './fish.js';
 
 export const CAST = { near: 170, far: 100, maxLine: 450 };   // nước cách bao xa thì quăng được, phao văng thêm, dây dài nhất
 
-// giây: chờ cá tới [ít nhất, nhiều nhất]; mỗi lần rỉa; khoảng giật kịp; hoạt ảnh sau khi giật trúng / hụt
-export const BITE = { wait: [3, 10], nibble: 1.1, window: 1, circle: 4.5, hooked: 1.8, gone: 1.2 };
+// giây: chờ cá tới [ít nhất, nhiều nhất]; mỗi lần rỉa; khoảng giật kịp; hoạt ảnh khi được cá / cá chạy
+export const BITE = { wait: [3, 10], nibble: 1.1, window: 1, circle: 4.5, landed: 1.6, gone: 1.2 };
 
 export const atHelm = (p) => !!(p.boat?.aboard && p.boat.helm);      // đang lái thì không cầm cần
 
@@ -60,12 +60,40 @@ export function strike(p) {
   if (!f) return null;
   if (f.phase === 'wait' || f.phase === 'circle') { p.fishing = null; return 'reel'; }      // cá chưa đụng mồi: thu dây, còn mồi
   if (f.phase === 'nibble') { turn(f, 'gone'); return 'early'; }
-  if (f.phase === 'bite') { turn(f, 'hooked'); return 'hit'; }
+  if (f.phase === 'bite') {
+    const { hp } = FISH.find((x) => x.id === f.fish);
+    Object.assign(turn(f, 'fight'), { hp, maxHp: hp, at: { x: p.x, y: p.y } });
+    return 'hit';
+  }
   return null;
 }
 
+export const isFighting = (p) => p.fishing?.phase === 'fight';
+
+/** Buông cần giữa trận: mất cá, giữ mạng. */
+export function cutLine(p) {
+  if (!isFighting(p)) return null;
+  turn(p.fishing, 'gone');
+  return 'cut';
+}
+
+/** Trận kéo, không tính giờ: cần trừ máu cá, cá trừ máu người. Máu cá hết trước (người còn sống) thì được cá. */
+function fight(p, f, dt) {
+  // sóng xô thuyền thì phao đi theo, khỏi đứt dây giữa trận
+  f.x += p.x - f.at.x; f.y += p.y - f.at.y;
+  f.at = { x: p.x, y: p.y };
+  const fish = FISH.find((x) => x.id === f.fish), power = ITEMS[heldStack(p).type].power;
+  const time = Math.min(dt, f.hp / power);                  // cá chết giữa khung hình thì chỉ cắn tới lúc đó
+  f.hp = Math.max(0, f.hp - power * time);
+  p.hp = Math.max(0, p.hp - fish.atk * time);
+  if (f.hp > 1e-9 || p.hp <= 0) return null;
+  const kept = addItem(p.bag, `fish_${f.fish}`, { cm: f.cm, kg: f.kg });
+  turn(f, 'landed');
+  return kept ? 'catch' : 'full';
+}
+
 /**
- * Chờ → (cá khổng lồ lượn vờn) → rỉa mồi 1–3 lần → cắn thật (trừ 1 mồi) → giật kịp hay hụt. Trả về 'bite' hoặc 'late' đúng lúc xảy ra.
+ * Chờ → (cá khổng lồ lượn vờn) → rỉa mồi 1–3 lần → cắn thật (trừ 1 mồi) → giật kịp hay hụt. Trả về 'bite', 'late', 'catch' hoặc 'full' đúng lúc xảy ra.
  * Đi chỗ khác, cất cần, hết mồi, xuống nước, biến về… thì thu dây.
  */
 export function updateFishing(p, dt, rand = Math.random) {
@@ -74,10 +102,12 @@ export function updateFishing(p, dt, rand = Math.random) {
   f.t += dt;
   f.pt += dt;
   const baited = ['wait', 'circle', 'nibble'].includes(f.phase);       // cá đã đớp thì mồi cuối cùng mất cũng không thu dây
-  if (!(baited ? hasTackle(p) : hasRod(p)) || p.moving || p.recall || f.aboard !== !!p.boat?.aboard || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine) {
+  const fighting = f.phase === 'fight';                               // đang kéo thì chỉ cất cần hay rơi xuống nước mới mất cá
+  if (!(baited ? hasTackle(p) : hasRod(p)) || f.aboard !== !!p.boat?.aboard || (!fighting && (p.moving || p.recall || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine))) {
     p.fishing = null;
     return null;
   }
+  if (fighting) return fight(p, f, dt);
   if (f.phase === 'wait' && f.pt >= f.wait) {
     turn(f, sizeTier(f.cm) === 2 ? 'circle' : 'nibble');
   } else if (f.phase === 'circle' && f.pt >= BITE.circle) {
@@ -89,6 +119,6 @@ export function updateFishing(p, dt, rand = Math.random) {
   } else if (f.phase === 'bite' && f.pt >= BITE.window) {
     turn(f, 'gone');
     return 'late';
-  } else if ((f.phase === 'hooked' || f.phase === 'gone') && f.pt >= BITE[f.phase]) p.fishing = null;
+  } else if ((f.phase === 'landed' || f.phase === 'gone') && f.pt >= BITE[f.phase]) p.fishing = null;
   return null;
 }

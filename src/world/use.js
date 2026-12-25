@@ -5,7 +5,7 @@ import { hasTackle, castSpot } from './fishing.js';
 
 export function mainAction(world, p) {
   if (p.dead) return 'fist';
-  if (p.fishing) return p.fishing.phase === 'bite' ? 'strike' : 'reel';
+  if (p.fishing) return p.fishing.phase === 'bite' ? 'strike' : p.fishing.phase === 'fight' ? 'fight' : 'reel';
   const npc = !p.boat?.aboard && !p.swimming && nearNpc(world.map, p);
   const item = nearItem(world, p);
   const far = (o) => Math.hypot(o.x - p.x, o.y - p.y);

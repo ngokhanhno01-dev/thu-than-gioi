@@ -164,8 +164,7 @@ test('cá cắn: rỉa mồi rồi đớp thì trừ 1 mồi; giật đúng lúc
   assert.equal(run(BITE.nibble), 'bite');
   assert.equal(countOf(p.bag, 'bait'), 2);
   assert.equal(strike(p), 'hit');
-  run(BITE.hooked);
-  assert.equal(p.fishing, null);
+  assert.equal(p.fishing.phase, 'fight');
 
   cast(); run(BITE.wait[0]); run(BITE.nibble);
   assert.equal(run(BITE.window), 'late');
@@ -189,7 +188,7 @@ test('đang câu mà đứng cạnh đồ: bấm vẫn là giật cần, không 
   Object.assign(world.items[0], { x: p.x + 10, y: p.y });
   assert.ok(nearItem(world, p));
   updateWorld(world, new Map([['g', { attack: true }]]), 0.016);
-  assert.equal(p.fishing.phase, 'hooked');
+  assert.equal(p.fishing.phase, 'fight');
 });
 
 test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó vẫn còn mồi', async () => {
@@ -213,6 +212,6 @@ test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó v
 test('rung: nhẹ mỗi nhịp rỉa, mạnh khi đớp, giật xong thì ngừng', async () => {
   const { createRumble } = await import('../src/ui/rumble.js');
   const got = [], rumble = createRumble((p) => got.push(p));
-  for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['hooked', 0]]) rumble({ phase, pt, cm: 15 });
+  for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['fight', 0]]) rumble({ phase, pt, cm: 15 });
   assert.deepEqual(got, [[90], [90], [400, 80, 400, 80, 500], 0]);
 });

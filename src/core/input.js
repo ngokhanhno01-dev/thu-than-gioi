@@ -73,7 +73,7 @@ export function createInput(canvas, joyEl, screenToWorld) {
       const point = mouseHeld ? mouse : click;
       const intent = { mx, my, moveTo: point ? screenToWorld(point.x, point.y) : null, ...once, attack: attackHeld || !!once.attack, tap: tap ? screenToWorld(tap.x, tap.y) : null };
       click = tap = null;
-      once.recall = once.skipPhase = once.act = once.talk = once.summon = once.helm = once.respawn = once.attack = false;
+      once.recall = once.skipPhase = once.act = once.talk = once.summon = once.helm = once.respawn = once.cut = once.attack = false;
       return intent;
     },
   };

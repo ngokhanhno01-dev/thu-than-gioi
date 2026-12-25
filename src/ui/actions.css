@@ -6,7 +6,7 @@
 .act span { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(-2deg); padding: 0 7px; white-space: nowrap; pointer-events: none;
   font-size: 13px; line-height: 16px; color: #e6e0cf; background: #17110f; border: 2px solid #6a4d2c; border-radius: 3px 7px 4px 6px; }
 /* Nằm trái bản đồ (rộng 124px): Biến về sát bản đồ, rồi tới nút thuyền khi cần. */
-#btn-recall { right: calc(var(--r) + 136px); top: var(--t); }
+#btn-recall, #btn-cut { right: calc(var(--r) + 136px); top: var(--t); }   /* đang kéo cá thì Buông cần thế chỗ Biến về */
 #btn-act { right: calc(var(--r) + 212px); top: var(--t); }
 #btn-helm { right: calc(var(--r) + 288px); top: var(--t); }
 /* Nói chuyện: nổi trên đầu NPC, hud.js đặt left/top theo vị trí trên màn hình. */

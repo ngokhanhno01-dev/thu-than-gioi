@@ -1,6 +1,7 @@
 // Dây câu và phao, vẽ bằng nét mực.
 import { INK, rng, line, blob, oval } from './ink.js';
 import { rodTip } from './sprites.js';
+import { paintFish } from './fish.js';
 import { BITE, sizeTier } from '../world/fishing.js';
 
 const SWING = 0.42, FLY = 0.45, SPLASH = 0.7;       // giây: vung cần xong mới buông phao, phao bay, nước tóe
@@ -76,10 +77,11 @@ export function drawFishing(g, c) {
   if (!f) return;
   const tip = rodTip(c), k = Math.max(0, Math.min(1, (f.t - SWING) / FLY)), down = f.t - SWING - FLY;
   const from = k ? tip : { x: tip.x, y: tip.y + 30 };          // chưa buông: phao còn lủng lẳng ở ngọn cần
-  const { phase, pt } = f, under = phase === 'bite' || phase === 'hooked';
+  const { phase, pt } = f, under = phase === 'bite' || phase === 'fight';
+  if (phase === 'landed') { landed(g, c, f); return; }
   // rỉa mồi: mỗi nhịp phao giật xuống một cái rồi nổi lại; cắn thật: chìm hẳn và bị lôi qua lại
   const dip = phase === 'nibble' ? Math.max(0, Math.sin(((pt % BITE.nibble) / 0.35) * Math.PI)) * ((pt % BITE.nibble) < 0.35 ? [6, 10, 18][sizeTier(f.cm)] : 0) : 0;
-  const drag = under ? Math.sin(f.t * (phase === 'hooked' ? 13 : 8)) * (phase === 'hooked' ? 34 : 7) : 0;
+  const drag = under ? Math.sin(f.t * (phase === 'fight' ? 9 : 8)) * (phase === 'fight' ? 34 : 7) : 0;
   const x = from.x + (f.x - from.x) * k + drag;
   const y = from.y + (f.y - from.y) * k - Math.sin(k * Math.PI) * 90 + (k === 1 ? Math.sin(down * 3) * 2.5 + dip : 0);
   const taut = under || dip > 0, sag = taut ? 0 : k === 1 ? 18 : k ? -14 : 0;
@@ -124,12 +126,32 @@ export function drawFishing(g, c) {
     splash(g, { x, y: f.y }, phase === 'bite' ? Math.min(SPLASH * 0.9, pt % 0.75) : pt % 0.45);
   }
   if (phase === 'bite') { const at = alarmSpot(c, f); alarm(g, at.x, at.y, pt); }
-  if (phase === 'hooked') {                                   // cá quẫy: lộ cả bóng to nhỏ trên mặt nước
-    const jump = Math.abs(Math.sin(pt * 6)) * 26;
+  if (phase === 'fight') {                                    // cá quẫy: lộ cả bóng to nhỏ trên mặt nước
+    const jump = Math.max(0, Math.sin(pt * 4)) * 26;
     shadow(g, x, f.y + 6 - jump, Math.sin(pt * 11) * 1.2, bulk(f) * 1.1, f.t * 30, 0.95);
   }
   if (k === 1 && down < SPLASH) splash(g, f, down);
   g.restore();
+}
+
+/** Được cá: nó bay khỏi mặt nước, vẽ một vòng cung lên trên đầu người câu rồi giãy. */
+function landed(g, c, f) {
+  const k = Math.min(1, f.pt / 0.5), size = [0.55, 0.75, 1.05][sizeTier(f.cm)];
+  const x = f.x + (c.x - f.x) * k, y = f.y + (c.y - 250 - f.y) * k - Math.sin(k * Math.PI) * 110;
+  g.save();
+  g.translate(x, y);
+  g.rotate(k < 1 ? (1 - k) * 2.4 : Math.sin(f.pt * 22) * 0.14 * Math.max(0, 1.4 - f.pt));
+  g.scale(size, size);
+  paintFish(g, f.fish);
+  g.restore();
+  if (f.pt < SPLASH) splash(g, f, f.pt);
+}
+
+/** Thanh máu cá lúc kéo (toạ độ màn hình): mảnh ván đen, mực đỏ vơi dần, gạch bóng. */
+export function drawFishHp(g, x, y, f) {
+  const r = rng(29), w = 132, left = x - w / 2, fill = Math.max(0, f.hp / f.maxHp) * (w - 8);
+  blob(g, r, [[left, y - 9], [x, y - 11], [left + w, y - 8], [left + w - 2, y + 9], [x, y + 8], [left + 2, y + 10]], '#2b1d18', { width: 3, amp: 1, shade: 0.3 });
+  if (fill > 2) blob(g, rng(31), [[left + 4, y - 5], [left + 4 + fill, y - 5], [left + 3 + fill, y + 5], [left + 4, y + 5]], '#8e3a2f', { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
 }
 
 /** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */

@@ -8,7 +8,7 @@ export const ITEMS = {
   branch: { name: 'Cành khô', kind: 'Nguyên liệu chế tạo' },
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
-  rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
+  rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, power: 11, stats: [['Sức mạnh', 11]] },
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
   ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stack: 1, stats: [['Máu', f.hp], ['Tấn công', `${f.atk}/giây`]] }])),
 };

@@ -16,13 +16,14 @@ export function createHud(root, input) {
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
   const minimap = createMinimap($('minimap'));
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-helm', 'helm']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-helm', 'helm'], ['btn-cut', 'cut']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   const attackMode = createAttackButton($('btn-attack'), input);
   const actButton = createActionButton($('btn-act'), 'board', 'Lên thuyền');
   const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
   createActionButton($('btn-recall'), 'recall', 'Biến về');
+  createActionButton($('btn-cut'), 'cut', 'Buông cần');
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
@@ -47,13 +48,18 @@ export function createHud(root, input) {
       if (boarding) actButton(action, action === 'board' ? 'Lên thuyền' : 'Lên bờ');
       $('btn-helm').hidden = !me.boat?.aboard;
       if (me.boat?.aboard) helmButton('helm', me.boat.helm ? 'Bỏ lái' : 'Lái');
+      // đang kéo cá: chỉ còn nút Buông cần (ở chỗ Biến về), khỏi bấm nhầm
+      const fighting = me.fishing?.phase === 'fight';
+      $('btn-cut').hidden = !fighting;
+      $('btn-recall').hidden = fighting;
+      if (fighting) $('btn-act').hidden = $('btn-helm').hidden = true;
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
       minimap(world, me);
       attackMode(mainAction(world, me));
       $('btn-bag').hidden = me.dead;
       // trên thuyền nút lớn để dành cho cần câu, chỉ hiện khi đang cầm đồ ăn
-      $('btn-attack').hidden = me.dead || me.swimming || (!!me.boat?.aboard && !['eat', 'cast', 'reel', 'strike'].includes(mainAction(world, me)));
+      $('btn-attack').hidden = me.dead || me.swimming || fighting || (!!me.boat?.aboard && !['eat', 'cast', 'reel', 'strike'].includes(mainAction(world, me)));
     },
   };
 }

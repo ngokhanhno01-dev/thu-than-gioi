@@ -56,7 +56,7 @@ function frame(now) {
       const near = nearNpc(world.map, me), t = intent.tap;
       const tapped = near && t && Math.abs(t.x - near.x) < 60 && t.y > near.y - 180 && t.y < near.y + 30;
       const talkPress = intent.attack && !attackWas && mainAction(world, me) === 'talk';
-      if (!me.boat?.aboard && (tapped || talkPress || intent.talk || (intent.act && contextAction(world.map, me) === 'talk'))) {
+      if (!me.boat?.aboard && me.fishing?.phase !== 'fight' && (tapped || talkPress || intent.talk || (intent.act && contextAction(world.map, me) === 'talk'))) {
         intent.moveTo = null; intent.attack = false; me.target = null; (near?.type === 'baitman' ? baits : shop).open();
       }
     }
