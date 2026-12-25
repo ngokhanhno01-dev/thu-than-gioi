@@ -1,16 +1,6 @@
-// Cá nét mực – BẢN NHÁP chờ duyệt, chưa nối vào game. Đầu quay trái, gốc ở giữa thân, khung khoảng 220×140.
+// Hình cá nét mực (chủ dự án đã duyệt). Đầu quay trái, gốc ở giữa thân, khung khoảng 220×140.
 import { rng, blob, line, oval, INK } from './ink.js';
-
-export const FISH = [
-  { id: 'trich', name: 'Cá Trích Mắt Trũng', rare: 'Thường' },
-  { id: 'mu', name: 'Cá Mú Môi Dày', rare: 'Thường' },
-  { id: 'ngat', name: 'Cá Ngát Râu Thắt', rare: 'Thường' },
-  { id: 'kim', name: 'Cá Kìm Mỏ Xương', rare: 'Thường' },
-  { id: 'noc', name: 'Cá Nóc Đinh Rỉ', rare: 'Khá hiếm' },
-  { id: 'chuon', name: 'Cá Chuồn Cánh Rách', rare: 'Khá hiếm' },
-  { id: 'duoi', name: 'Cá Đuối Khăn Liệm', rare: 'Hiếm' },
-  { id: 'den', name: 'Cá Đèn Lồng', rare: 'Hiếm' },
-];
+import { FISH } from '../world/fish.js';
 
 /** Thân cá: bo cong khép kín (Catmull-Rom) để khỏi góc cạnh. */
 function hide(g, r, p, fill, opt = {}) {

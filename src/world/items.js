@@ -1,6 +1,7 @@
 // Đồ nhặt được trên đảo (cành khô, đá vụn). Chỉ logic, không dùng DOM.
 import { inMarket } from './islands.js';
 import { isWalkable } from './hubIsland.js';
+import { FISH } from './fish.js';
 
 // kind: dòng mô tả ngắn trong khung thông tin. Món nhiều chỉ số (cần, mồi, cá) thêm stats: [['Sức mạnh', 10]].
 export const ITEMS = {
@@ -9,6 +10,7 @@ export const ITEMS = {
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
   rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, stats: [['Sức mạnh', 11]] },
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
+  ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stats: [['Máu', f.hp], ['Tấn công', `${f.atk}/giây`]] }])),
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };

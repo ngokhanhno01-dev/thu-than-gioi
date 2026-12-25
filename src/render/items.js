@@ -1,7 +1,12 @@
 // Hình đồ nhặt được, vẽ bằng nét mực. Dùng chung cho mặt đất và balo.
 import { INK, rng, line, blob, oval, trace } from './ink.js';
+import { paintFish } from './fish.js';
 
 export function paintItem(g, type, seed = 3, bare = false) {
+  if (type.startsWith('fish_')) {                             // hình cá thu nhỏ cho vừa ô balo, tay cầm
+    g.save(); g.scale(0.31, 0.31); paintFish(g, type.slice(5)); g.restore();
+    return;
+  }
   const r = rng(seed);
   if (type === 'berry') {                                   // chùm quả đỏ sẫm với hai lá
     line(g, [[0, -18], [-2, -8], [-10, 1]], r, 3.5); line(g, [[-2, -8], [9, -1]], r, 3); line(g, [[-2, -8], [1, 7]], r, 3);
