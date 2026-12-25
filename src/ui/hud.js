@@ -12,6 +12,7 @@ export function createHud(root, input) {
   const els = { phase: $('phase'), oxy: $('oxy') };
   const hpGauge = createGauge($('hp'), 'hp', 'Máu');
   const hungerGauge = createGauge($('hunger'), 'hunger', 'Đói');
+  const thirstGauge = createGauge($('thirst'), 'thirst', 'Khát');
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
   const minimap = createMinimap($('minimap'));
@@ -37,6 +38,7 @@ export function createHud(root, input) {
       const sky = dayNightAt(world.time);
       hpGauge(me.hp, me.maxHp);
       hungerGauge(me.hunger, me.maxHunger);
+      thirstGauge(me.thirst, me.maxThirst);
       darkEye(me.light, !!me.stalk?.active);
       els.phase.textContent = periodAt(world.time);
       const action = contextAction(world.map, me);

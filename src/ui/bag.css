@@ -36,3 +36,6 @@
 .pop-card .pop-close { font-size: 18px; color: #e4d5a8; background: none; border: 0; padding: 4px 24px; min-height: 40px; }
 @keyframes pop-in { from { transform: scale(.85); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pop-card { animation: none; } }
+.pop-actions { display: flex; align-items: center; gap: 8px; }
+.pop-card .pop-eat { font-size: 21px; color: #f0e2b8; background: #7c2a1c; border: 3px solid #140d08; border-radius: 8px 14px 7px 13px; min-height: 40px; padding: 0 30px; }
+.pop-eat[hidden] { display: none; }

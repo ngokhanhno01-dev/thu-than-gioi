@@ -5,6 +5,7 @@ import { isWalkable } from './hubIsland.js';
 export const ITEMS = {
   branch: { name: 'Cành khô', kind: 'Nguyên liệu chế tạo' },
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
+  berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
@@ -45,6 +46,16 @@ export function moveSlot(bag, from, to) {
   }
 }
 
+/** Ăn một món ở ô `i`. Trả về true nếu ăn được. */
+export function eat(p, i) {
+  const food = ITEMS[p.bag[i]?.type]?.food;
+  if (!food || p.dead) return false;
+  p.hunger = Math.min(p.maxHunger, p.hunger + food.hunger);
+  p.thirst = Math.min(p.maxThirst, p.thirst + food.thirst);
+  if (--p.bag[i].count <= 0) p.bag[i] = null;
+  return true;
+}
+
 export const PICK = { reach: 100, respawn: 120 };          // tầm với (px), giây mọc lại
 
 /** Rải đồ cố định trên các đảo ngoài khơi; vài món nằm gần bến cho dễ thấy. */
@@ -61,7 +72,8 @@ export function createItems(map) {
     const west = isl.center.x - isl.rx * 0.62;
     add('branch', west, isl.center.y - 30);
     add('stone', west + 40, isl.center.y + 110);
-    for (const [type, count] of [['branch', 14], ['stone', 10]]) {
+    add('berry', west + 120, isl.center.y + 20);
+    for (const [type, count] of [['branch', 14], ['stone', 10], ['berry', 11]]) {
       for (let n = 0, tries = 0; n < count && tries < 500; tries++) {
         const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.8;
         if (add(type, isl.center.x + Math.cos(a) * isl.rx * d, isl.center.y + Math.sin(a) * isl.ry * d)) n++;

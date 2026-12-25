@@ -15,7 +15,7 @@ export function createPlayer(id, spawn) {
     look: { hair: 0, face: 0, color: 0 },
     name: '',
     facing: 'down', moving: false, walk: 0,
-    hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
+    hp: maxHp, maxHp, hunger: maxHunger, maxHunger, thirst: 100, maxThirst: 100,
     target: null,     // điểm đến khi bấm chuột
     bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm

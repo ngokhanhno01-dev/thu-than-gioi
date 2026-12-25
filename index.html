@@ -42,7 +42,10 @@
     <div class="item-pop" hidden>
       <div class="pop-card" role="dialog" aria-label="Thông tin vật phẩm">
         <i></i><b></b><p></p><dl></dl>
-        <button type="button" class="pop-close">Đóng</button>
+        <div class="pop-actions">
+          <button type="button" class="pop-eat">Ăn</button>
+          <button type="button" class="pop-close">Đóng</button>
+        </div>
       </div>
     </div>
   </div>
@@ -51,6 +54,7 @@
       <div class="gauge-row">
         <button type="button" class="gauge" id="hp"><canvas></canvas><b></b></button>
         <button type="button" class="gauge" id="hunger"><canvas></canvas><b></b></button>
+        <button type="button" class="gauge" id="thirst"><canvas></canvas><b></b></button>
         <button type="button" class="gauge" id="oxy" hidden><canvas></canvas><b></b></button>
         <canvas id="dark-eye" width="112" height="112" role="img" hidden></canvas>
       </div>

@@ -13,7 +13,7 @@ import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, draw
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
-import { paintItem } from './items.js';
+import { paintItem, paintBush } from './items.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
@@ -238,12 +238,14 @@ export function createRenderer(canvas) {
     }
 
     for (const item of world.items) {                       // đồ dưới đất nằm dưới mọi người
-      if (!itemThere(world, item) || item.x < area.x0 - 60 || item.x > area.x1 + 60 || item.y < area.y0 - 60 || item.y > area.y1 + 60) continue;
+      const there = itemThere(world, item), bush = item.type === 'berry';
+      if (!there && !bush || item.x < area.x0 - 60 || item.x > area.x1 + 60 || item.y < area.y0 - 60 || item.y > area.y1 + 60) continue;
       g.save();
       g.translate(item.x, item.y);
       g.fillStyle = 'rgba(6,4,2,.35)';
       g.beginPath(); g.ellipse(0, 9, 30, 10, 0, 0, 7); g.fill();
-      paintItem(g, item.type, 3 + (item.id % 7));
+      if (bush) paintBush(g, there, 3 + (item.id % 7));
+      else paintItem(g, item.type, 3 + (item.id % 7));
       g.restore();
     }
 

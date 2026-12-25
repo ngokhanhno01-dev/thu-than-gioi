@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, moveSlot } from '../world/items.js';
+import { ITEMS, BAG, moveSlot, eat } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -79,9 +79,16 @@ export function createBag(me) {
     icon.style.backgroundImage = locked ? 'var(--lock)' : icons[stack.type];
     title.textContent = locked ? 'Ô bị khoá' : `${item.name} ×${stack.count}`;
     kind.textContent = locked ? 'Chưa mở được' : item.kind;
-    stats.replaceChildren(...(item?.stats ?? []).flatMap(([label, value]) =>
+    pop.querySelector('.pop-eat').hidden = !item?.food;
+    const rows = [...(item?.stats ?? []), ...(item?.food ? [['No', `+${item.food.hunger}`], ['Khát', `+${item.food.thirst}`]] : [])];
+    stats.replaceChildren(...rows.flatMap(([label, value]) =>
       [['dt', label], ['dd', value]].map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t }))));
   };
+  pop.querySelector('.pop-eat').addEventListener('click', (e) => {
+    eat(me, picked);                                        // ăn hết chồng thì khung tự đóng
+    e.currentTarget.blur();
+    describe();
+  });
   pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('.pop-close')) { picked = null; describe(); } });
   cells.forEach((el, i) => el.addEventListener('click', () => { if (!dragged) { picked = i; describe(); } }));
   const refresh = () => {

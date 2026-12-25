@@ -40,15 +40,17 @@ export function lightLevel(world, x, y, darkness) {
 export function updateStats(world, p, sky, dt, config) {
   const s = config.stats, { safeZone } = world.map.rules, { spawn } = world.map;
   p.hunger = Math.max(0, p.hunger - s.hungerPerSec * dt);
+  p.thirst = Math.max(0, p.thirst - s.thirstPerSec * dt);
   p.light = lightLevel(world, p.x, p.y, sky.darkness);
 
-  if (p.hunger === 0) {
+  const starving = p.hunger === 0 || p.thirst === 0;
+  if (starving) {
     const floor = safeZone ? s.safeHpFloor : 0;
     if (p.hp > floor) p.hp = Math.max(floor, p.hp - s.starveDamagePerSec * dt);
   }
   if (p.light === 'dark' && !safeZone) p.hp = Math.max(0, p.hp - s.darkDamagePerSec * dt);
   updateStalker(world, p, dt, config);
-  if (p.hunger > 0 && Math.hypot(p.x - spawn.x, p.y - spawn.y) < spawn.radius) {
+  if (!starving && Math.hypot(p.x - spawn.x, p.y - spawn.y) < spawn.radius) {
     p.hp = Math.min(p.maxHp, p.hp + s.spawnRegenPerSec * dt);
   }
 }

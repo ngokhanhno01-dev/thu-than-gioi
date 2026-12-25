@@ -39,7 +39,7 @@ export function updateWorld(world, intents, dt) {
     if (p.dead) {                           // nằm chờ người chơi bấm hồi sinh
       p.deadTime += dt;
       if (intent.respawn && p.deadTime >= CONFIG.respawnSeconds) {
-        Object.assign(p, { dead: false, hp: p.maxHp, hunger: p.maxHunger, oxygen: SWIM.oxygen });
+        Object.assign(p, { dead: false, hp: p.maxHp, hunger: p.maxHunger, thirst: p.maxThirst, oxygen: SWIM.oxygen });
         respawn(world, p);
       }
       continue;

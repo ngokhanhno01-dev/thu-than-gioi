@@ -1,9 +1,14 @@
 // Hình đồ nhặt được, vẽ bằng nét mực. Dùng chung cho mặt đất và balo.
-import { INK, rng, line, blob } from './ink.js';
+import { INK, rng, line, blob, oval } from './ink.js';
 
 export function paintItem(g, type, seed = 3) {
   const r = rng(seed);
-  if (type === 'branch') {                                  // khúc cây khô: vỏ xù, đầu gãy toác, gạch bóng như đá
+  if (type === 'berry') {                                   // chùm quả đỏ sẫm với hai lá
+    line(g, [[0, -18], [-2, -8], [-10, 1]], r, 3.5); line(g, [[-2, -8], [9, -1]], r, 3); line(g, [[-2, -8], [1, 7]], r, 3);
+    blob(g, r, [[-2, -13], [-18, -19], [-25, -10], [-12, -7]], '#59643a', { width: 3, amp: 1.5, shade: 0.4 });
+    blob(g, r, [[1, -14], [15, -22], [25, -15], [12, -8]], '#4c5732', { width: 3, amp: 1.5, shade: 0.4 });
+    for (const [x, y] of [[-11, 6], [10, 3], [1, 13]]) berry(g, r, x, y, 8.5);
+  } else if (type === 'branch') {                                  // khúc cây khô: vỏ xù, đầu gãy toác, gạch bóng như đá
     const twig = (pts, w) => {
       line(g, pts, r, w, INK, 2.2);
       line(g, pts, r, w * 0.5, '#a8926c', 1.4);
@@ -21,4 +26,19 @@ export function paintItem(g, type, seed = 3) {
     blob(g, r, [[-2, 10], [2, -12], [15, -17], [25, -3], [21, 11]], '#98928a', { width: 3.5, amp: 1.5, shade: 0.45 });
     blob(g, r, [[-9, 15], [-4, 5], [8, 6], [11, 15]], '#6c675f', { width: 3, amp: 1, shade: 0.3 });
   }
+}
+
+function berry(g, r, x, y, size) {
+  blob(g, r, oval(x, y, size, size, 9), '#8e1f1a', { width: size * 0.34, amp: size * 0.1, shade: 0.45, gap: 3 });
+  g.fillStyle = '#e8b9a4'; g.beginPath(); g.arc(x - size * 0.35, y - size * 0.35, size * 0.18, 0, 7); g.fill();
+}
+
+/** Bụi quả dại mọc trên đất; hái rồi thì còn bụi trơ, chờ ra quả lại. */
+export function paintBush(g, ripe, seed = 3) {
+  const r = rng(seed);
+  for (const [x, y] of [[-24, -18], [-10, -34], [8, -31], [25, -16], [2, -20]]) line(g, [[0, 6], [x * 0.5, y * 0.4], [x, y]], r, 3.5);
+  blob(g, r, [[-30, 2], [-33, -15], [-21, -20], [-18, -33], [-4, -29], [6, -40], [15, -27], [29, -27], [27, -13], [35, -3], [21, 8], [-12, 9]],
+    '#414a2b', { width: 4, amp: 4, shade: 0.5 });
+  for (let i = 0; i < 9; i++) line(g, [[-22 + r() * 44, -28 + r() * 30], [-18 + r() * 44, -33 + r() * 30]], r, 1.6);
+  if (ripe) for (const [x, y] of [[-20, -9], [-6, -23], [12, -19], [21, -5], [-2, -5]]) berry(g, r, x, y, 5.5);
 }

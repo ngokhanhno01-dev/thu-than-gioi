@@ -50,3 +50,16 @@ test('kéo thả: đổi chỗ, chuyển sang ô trống, dồn cùng loại; ô
   moveSlot(bag, 3, 150);
   assert.equal(bag[3].count, 11);
 });
+
+test('quả dại và khát: khát giảm dần, ăn quả hồi no và khát, hết chồng thì ô trống', async () => {
+  const { eat, ITEMS, emptyBag } = await import('../src/world/items.js');
+  const world = createWorld(), p = addPlayer(world, 'c');
+  assert.ok(world.items.filter((i) => i.type === 'berry').length >= 8);
+  for (let i = 0; i < 100; i++) updateWorld(world, new Map(), 0.1);
+  assert.ok(p.thirst < 100);
+  p.bag = emptyBag(); p.bag[0] = { type: 'berry', count: 1 }; p.bag[1] = { type: 'stone', count: 1 };
+  Object.assign(p, { hunger: 50, thirst: 95 });
+  assert.equal(eat(p, 1), false);
+  assert.equal(eat(p, 0), true);
+  assert.deepEqual([p.hunger, p.thirst, p.bag[0]], [50 + ITEMS.berry.food.hunger, 100, null]);
+});

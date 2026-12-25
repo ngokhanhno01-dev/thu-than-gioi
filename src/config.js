@@ -5,7 +5,8 @@ export const CONFIG = {
   player: { speed: 350, radius: 18, maxHp: 100, maxHunger: 100 },
   stats: {
     hungerPerSec: 0.12,               // đói dần, ~14 phút từ đầy tới cạn
-    starveDamagePerSec: 0.5,
+    thirstPerSec: 0.18,               // khát nhanh hơn đói, ~9 phút từ đầy tới cạn
+    starveDamagePerSec: 0.5,          // mất máu khi đói cạn hoặc khát cạn
     safeHpFloor: 25,                  // trong khu an toàn, đói không làm HP xuống dưới mức này
     spawnRegenPerSec: 4,              // đứng trong trận pháp được hồi máu
     darkDamagePerSec: 3,              // chỉ áp dụng ở vùng KHÔNG an toàn
