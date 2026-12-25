@@ -1,4 +1,5 @@
 // Đồ nhặt được trên đảo (cành khô, đá vụn). Chỉ logic, không dùng DOM.
+import { inMarket } from './islands.js';
 import { isWalkable } from './hubIsland.js';
 
 // kind: dòng mô tả ngắn trong khung thông tin. Món nhiều chỉ số (cần, mồi, cá) thêm stats: [['Sức mạnh', 10]].
@@ -121,7 +122,7 @@ export function createItems(map) {
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const isl of map.islands ?? []) {
     const add = (type, x, y) => {
-      if (!isWalkable(map, x, y, 22) || out.some((i) => Math.hypot(i.x - x, i.y - y) < 90)) return false;
+      if (inMarket(isl, x, y) || !isWalkable(map, x, y, 22) || out.some((i) => Math.hypot(i.x - x, i.y - y) < 90)) return false;
       out.push({ id: out.length, type, x, y, goneUntil: 0 });
       return true;
     };

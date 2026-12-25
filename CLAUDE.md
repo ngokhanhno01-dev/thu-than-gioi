@@ -46,7 +46,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Quả dại + ăn: chủ dự án xác nhận đã xong (25/12).
 - Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần câu gỗ** = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cần cầm trên tay vẽ to riêng (`ROD` trong `render/sprites.js`).
 - **Mồi** (chủ dự án chốt 25/12): NPC ở các đảo bán. Chế mồi để sau, cho sự kiện / câu boss khủng.
-- Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, Mồi giun giá 0 (chưa có tiền), mỗi lần mua 5. Đảo mới cũng cần người bán mồi.
+- Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, Mồi giun giá 0 (chưa có tiền), mỗi lần mua 5. Đảo mới cũng cần người bán mồi. **NPC bán hàng phải có sạp sau lưng kèm biển ghi nghề, và khoảng đất trống quanh chỗ đứng** (chủ dự án chốt; `inMarket`), đảo chật thì được nới rộng đảo.
 - **Luật mồi** (chủ dự án chốt): mồi không lên thanh ô (`fits` trong `world/items.js`); vào balo, chạm mồi → **Trang bị** (`p.bait`), ô có dấu lưỡi câu. Cần thì kéo vào thanh ô, chạm để cầm.
 - Đã làm (chờ duyệt): **quăng cần** (`world/fishing.js`, `render/fishing.js`): cầm cần + có mồi + gần nước (bờ, bến, thuyền) → nút lớn thành lưỡi câu móc giun; bấm quăng, bấm lại thu; đi chỗ khác tự thu. **Đang lái thì không cầm cần, không quăng được; bỏ lái mới cầm** (chủ dự án chốt, `atHelm`). **Chưa có cá cắn, chưa trừ mồi** (bước sau).
 - Còn lại: dụng cụ khác (chưa chốt món nào); ba đảo tây, nam, bắc.

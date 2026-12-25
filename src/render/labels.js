@@ -75,7 +75,7 @@ function arrow(g, x, y, time) {
 
 /** Tên NPC; mũi tên chỉ hiện khi NPC này là thứ sẽ tương tác (pointed). NPC mới cũng dùng hàm này. */
 export function drawNpcTag(g, x, y, name, time, pointed) {
-  stamp(g, x, y - 22, [[name, 17, '#f0c76e']]);
+  if (name) stamp(g, x, y - 22, [[name, 17, '#f0c76e']]);
   if (pointed) arrow(g, x, y, time);
 }
 

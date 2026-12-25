@@ -301,6 +301,34 @@ function paintProp(g, p, seed) {
     blob(g, r, [[-18, -65], [-3, -78], [3, -78], [18, -65]], '#2c2019', { width: 3 });
     blob(g, r, [[-12, -39], [12, -39], [7, -31], [-7, -31]], '#2c2019', { width: 3 });
     for (let i = -1; i <= 1; i++) blob(g, r, oval(i * 12, 2, 9, 5, 7), '#645e52', { width: 2.4 });
+  } else if (p.type === 'baitstall') {                   // sạp mồi: hai cọc, mái vải rách, biển gỗ, quầy bày hũ giun
+    g.scale(1.15, 1.15);
+    for (const x of [-68, 68]) {
+      blob(g, r, [[x - 7, 4], [x - 6, -150], [x + 4, -156], [x + 8, 4]], '#4c321f', { width: 4, amp: 1.6, shade: 0.4 });
+      line(g, [[x - 2, -20], [x + 1, -60], [x - 1, -96]], r, 1.6);
+    }
+    blob(g, r, [[-62, -112], [62, -115], [61, -34], [-61, -32]], '#2a1d12', { width: 3.5, amp: 1.5, shade: 0.5 });   // vách sau tối
+    for (const x of [-42, -20, 40]) {                                        // dây treo mồi khô
+      line(g, [[x, -112], [x + 2, -92]], r, 2);
+      line(g, [[x + 2, -92], [x - 4, -84], [x + 4, -76], [x, -68]], r, 6, INK, 0.8);
+      line(g, [[x + 2, -92], [x - 4, -84], [x + 4, -76], [x, -68]], r, 2.6, '#a0665a', 0.6);
+    }
+    blob(g, r, [[-88, -138], [-66, -174], [0, -182], [68, -176], [90, -140], [70, -130], [54, -142], [36, -126], [18, -140], [0, -124], [-20, -139], [-38, -127], [-55, -141], [-72, -128]], '#6d3a2e', { width: 4.5, amp: 2.2, shade: 0.45 });
+    for (const x of [-52, -18, 18, 52]) line(g, [[x * 0.8, -176], [x, -144]], r, 2);
+    for (const x of [-50, 50]) line(g, [[x, -176], [x, -196]], r, 4);         // cọc đỡ biển
+    blob(g, r, [[-92, -250], [-30, -256], [92, -251], [86, -222], [94, -193], [0, -189], [-93, -192], [-87, -220]], '#8d6a43', { width: 5, amp: 2, shade: 0.25 });
+    for (let k = 0; k < 6; k++) line(g, [[-80 + r() * 130, -244 + r() * 44], [-50 + r() * 130, -244 + r() * 44]], r, 1.1, 'rgba(30,18,8,.55)');
+    g.font = '48px "Patrick Hand", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = INK; g.lineWidth = 8; g.strokeText(p.label, 0, -221, 168);      // chữ to để điện thoại đọc được
+    g.fillStyle = '#f0c76e'; g.fillText(p.label, 0, -221, 168);
+    blob(g, r, [[-80, -46], [80, -49], [77, -34], [-78, -32]], '#7a5a36', { width: 4, amp: 1.4, shade: 0.3 });      // mặt quầy
+    blob(g, r, [[-72, -33], [72, -35], [68, 3], [-69, 5]], '#553b24', { width: 4, amp: 1.6, shade: 0.45 });
+    for (const x of [-36, 0, 36]) line(g, [[x, -30], [x + 2, 2]], r, 2.4);
+    for (const [x, h] of [[-52, 20], [50, 16]]) {                            // hũ giun
+      blob(g, r, [[x - 12, -46], [x - 14, -46 - h], [x + 14, -46 - h], [x + 11, -46]], '#6a5a42', { width: 3, amp: 1, shade: 0.45 });
+      line(g, [[x - 5, -46 - h], [x - 9, -55 - h], [x - 1, -53 - h]], r, 5, INK, 0.6);
+      line(g, [[x - 5, -46 - h], [x - 9, -55 - h], [x - 1, -53 - h]], r, 2.4, '#a0665a', 0.5);
+    }
   } else if (p.type === 'sign') {                       // bảng gỗ
     for (const x of [-52, 52]) blob(g, r, [[x - 6, 3], [x - 5, -62], [x + 4, -68], [x + 7, 3]], '#4c321f', { width: 3.5 });
     blob(g, r, [[-84, -66], [-40, -70], [30, -67], [86, -71], [80, -52], [87, -32], [20, -28], [-45, -31], [-86, -27], [-81, -48]], '#8d6a43', { width: 4.5, amp: 2, shade: 0.2 });
@@ -313,12 +341,14 @@ function paintProp(g, p, seed) {
 }
 
 export function drawProp(g, p, time) {
+  if (p.type === 'post') return;                       // vật chặn vô hình (chân sạp)
   const seed = Math.round(p.x * 7 + p.y);
   g.save();
   g.translate(p.x, p.y);
-  shadow(g, p.type === 'sign' ? 66 : p.type === 'stone' || p.type === 'rock' || p.type === 'stump' ? 34 : p.type === 'deadtree' ? 44 : 20);
+  shadow(g, p.type === 'baitstall' ? 84 : p.type === 'sign' ? 66 : p.type === 'stone' || p.type === 'rock' || p.type === 'stump' ? 34 : p.type === 'deadtree' ? 44 : 20);
   const tall = p.type === 'deadtree';
-  blit(g, cached(`${p.type}|${seed}`, tall ? 280 : 190, tall ? 330 : 160, tall ? 305 : 140, (ctx) => paintProp(ctx, p, seed)));
+  const [w, h, foot] = tall ? [280, 330, 305] : p.type === 'baitstall' ? [260, 340, 320] : [190, 160, 140];
+  blit(g, cached(`${p.type}|${seed}`, w, h, foot, (ctx) => paintProp(ctx, p, seed)));
   if (p.type === 'lantern') {                           // ngọn lửa động
     const f = Math.sin(time * 11 + p.x) * 1.6;
     g.fillStyle = '#fff0b8';

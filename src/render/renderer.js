@@ -303,9 +303,9 @@ export function createRenderer(canvas) {
       const q = toScreen(c.x, c.y);
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
-    const tags = { ferryman: 'Lái đò', baitman: 'Bán mồi' };
+    const tags = { ferryman: 'Lái đò', baitman: '' };         // người bán mồi đã có biển trên sạp
     const talkTo = mainAction(world, me) === 'talk' ? nearNpc(world.map, me) : null;     // mũi tên = thứ nút lớn sẽ tương tác
-    const npcs = world.map.props.filter((p) => tags[p.type]).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type], pointed: p === talkTo }));
+    const npcs = world.map.props.filter((p) => p.type in tags).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type], pointed: p === talkTo }));
     for (const q of npcs) drawNpcTag(g, q.x, q.y, q.tag, time, q.pointed);
     const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu

@@ -7,6 +7,15 @@ export const FOREST = {
   dockAngle: Math.PI,                         // bến quay về đảo chính
 };
 
+/** Chỗ người bán mồi đứng; sạp nằm ngay sau lưng. */
+const baitSpot = (isl) => ({ x: isl.center.x - isl.rx * 0.78 + 200, y: isl.center.y - 110 });
+
+/** Khoảng đất trống quanh sạp: không cây, không đá, không đồ rơi. */
+export function inMarket(isl, x, y) {
+  const b = baitSpot(isl);
+  return Math.hypot((x - b.x) * 0.85, y - b.y - 20) < 230;
+}
+
 /** Cây khô, gốc cụt, đá: rải cố định, chừa lối từ bến vào khoảng trống giữa đảo. */
 export function forestProps(isl) {
   const out = [];
@@ -21,9 +30,15 @@ export function forestProps(isl) {
     const k = rand(), type = k < 0.68 ? 'deadtree' : k < 0.84 ? 'stump' : 'rock';
     out.push({ type, x, y, solid: type === 'deadtree' ? 16 : 24, light: 0 });
   }
+  const clear = out.filter((p) => !inMarket(isl, p.x, p.y));
+  out.length = 0;
+  out.push(...clear);
   const west = isl.center.x - isl.rx * 0.78;
   out.push({ type: 'lantern', x: west, y: isl.center.y - 90, solid: 10, light: 210 });
   out.push({ type: 'ferryman', x: west + 10, y: isl.center.y + 95, solid: 18, light: 0 });
-  out.push({ type: 'baitman', x: west + 200, y: isl.center.y - 110, solid: 18, light: 0 });
+  const b = baitSpot(isl);
+  out.push({ type: 'baitstall', x: b.x, y: b.y - 45, solid: 34, light: 0, label: 'Bán Mồi' });
+  for (const side of [-1, 1]) out.push({ type: 'post', x: b.x + side * 76, y: b.y - 45, solid: 14, light: 0 });   // chỉ để chặn đi xuyên chân sạp
+  out.push({ type: 'baitman', x: b.x, y: b.y, solid: 18, light: 0 });
   return out;
 }
