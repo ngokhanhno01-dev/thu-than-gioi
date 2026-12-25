@@ -5,6 +5,7 @@ import { createGauge, createDarkEye } from './gauges.js';
 import { createAttackButton } from './attack.js';
 import { createActionButton } from './actions.js';
 import { createMinimap } from './minimap.js';
+import { nearItem } from '../world/items.js';
 
 export function createHud(root, input) {
   const $ = (id) => root.querySelector(`#${id}`);
@@ -17,7 +18,7 @@ export function createHud(root, input) {
   for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-talk', 'talk'], ['btn-helm', 'helm']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
-  createAttackButton($('btn-attack'), input);
+  const attackMode = createAttackButton($('btn-attack'), input);
   const actButton = createActionButton($('btn-act'), 'board', 'Lên thuyền');
   const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
   createActionButton($('btn-talk'), 'talk', 'Nói chuyện');
@@ -55,6 +56,8 @@ export function createHud(root, input) {
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
       minimap(world, me);
+      attackMode(nearItem(world, me) ? 'hand' : 'fist');
+      $('btn-bag').hidden = me.dead;
       $('btn-attack').hidden = me.dead || me.swimming || !!me.boat?.aboard;
     },
   };

@@ -9,6 +9,7 @@ import { paintJoystick } from './ui/joystick.js';
 import { createHud } from './ui/hud.js';
 import { createDeathScreen } from './ui/death.js';
 import { createBoatShop } from './ui/boatShop.js';
+import { createBag } from './ui/bag.js';
 import { contextAction, nearFerryman } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
 import { setupAppMode } from './ui/appMode.js';
@@ -23,6 +24,7 @@ const hud = createHud(document.getElementById('hud'), input);
 
 const shop = createBoatShop(me, input);
 const death = createDeathScreen(input);
+const bag = createBag(me);
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -56,6 +58,7 @@ function frame(now) {
     hud.update(world, me, renderer.toScreen);
   }
   death.update(me);
+  bag();
   world.events.length = 0;
   requestAnimationFrame(frame);
 }

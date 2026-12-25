@@ -16,6 +16,7 @@ export function createPlayer(id, spawn) {
     facing: 'down', moving: false, walk: 0,
     hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
     target: null,     // điểm đến khi bấm chuột
+    bag: {},          // đồ đang mang: { branch: số, stone: số }
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm
     light: 'light',   // 'light' | 'dim' | 'dark'

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="src/ui/gauges.css">
   <link rel="stylesheet" href="src/ui/minimap.css">
   <link rel="stylesheet" href="src/ui/attack.css">
+  <link rel="stylesheet" href="src/ui/bag.css">
   <link rel="stylesheet" href="src/ui/actions.css">
   <link rel="stylesheet" href="src/ui/boatShop.css">
   <link rel="stylesheet" href="src/ui/lock.css">
@@ -29,6 +30,13 @@
   <div id="joystick" hidden><div><i></i></div></div>
 
   <!-- TẠM: các phần dưới chờ làm lại giao diện từng phần một (xem CLAUDE.md). -->
+  <div id="bag" hidden>
+    <div class="bag-board">
+      <h2>Balo</h2>
+      <div class="bag-list"></div>
+      <button type="button" class="bag-close">Đóng</button>
+    </div>
+  </div>
   <div id="hud">
     <div class="gauges">
       <div class="gauge-row">
@@ -49,6 +57,7 @@
       <button id="btn-talk" class="act" type="button" hidden></button>
       <button id="btn-recall" class="act" type="button"></button>
     </div>
+    <button id="btn-bag" type="button" aria-label="Balo"><canvas width="128" height="128"></canvas></button>
     <button id="btn-attack" type="button" aria-label="Đánh"><canvas width="184" height="184"></canvas></button>
   </div>
 

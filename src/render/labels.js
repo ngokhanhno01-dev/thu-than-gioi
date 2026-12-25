@@ -91,3 +91,11 @@ export function drawBoatTag(g, x, y, title, detail, time) {
   stamp(g, x, detail ? y - 22 : y, rows);
   if (detail) arrow(g, x, y, time);
 }
+
+/** Mũi tên chỉ xuống món đồ nhặt được. */
+export const drawPickArrow = (g, x, y, time) => arrow(g, x, y, time);
+
+/** Chữ “+1 …” bay lên khi nhặt. */
+export function drawGain(g, x, y, text) {
+  stamp(g, x, y, [[text, 17, '#f0d9a0']]);
+}

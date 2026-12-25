@@ -6,6 +6,7 @@ import { createPlayer, updatePlayer, respawn } from '../entities/player.js';
 import { createGuard, updateGuard } from '../entities/guard.js';
 import { summonBoat, useAction, rowBoat, toggleHelm, walkDeck, swim, SWIM } from '../entities/boat.js';
 import { updateStats } from '../systems.js';
+import { createItems, nearItem, pickUp } from './items.js';
 
 export function createWorld(map = HUB_ISLAND) {
   return {
@@ -13,6 +14,7 @@ export function createWorld(map = HUB_ISLAND) {
     time: 20,                               // bắt đầu giữa buổi sáng
     players: new Map(),                     // nhiều người chơi: khóa theo id
     guards: map.patrols.map(createGuard),
+    items: createItems(map),                 // cành, đá… nhặt được
     events: [],                             // sự kiện cho lớp vẽ/âm thanh, xóa sau mỗi khung hình
   };
 }
@@ -43,7 +45,11 @@ export function updateWorld(world, intents, dt) {
       continue;
     }
     const was = { x: p.x, y: p.y, swimming: p.swimming };
-    if (p.swimming || p.boat?.aboard) p.attack = 0;               // đang bơi hay ngồi thuyền thì không đấm
+    // đứng cạnh đồ thì nút đánh thành nút nhặt; mỗi lần bấm nhặt một món
+    const item = nearItem(world, p);
+    if (intent.attack && item && !p.grabbing && !p.attack) { pickUp(world, p, item); p.grabbing = true; }
+    if (!intent.attack) p.grabbing = false;
+    if (p.swimming || p.boat?.aboard || item || p.grabbing) p.attack = 0;               // đang bơi hay ngồi thuyền thì không đấm
     else if (p.attack) { p.attack += dt; if (p.attack >= CONFIG.attack.seconds) p.attack = 0; }
     else if (intent.attack) { p.attack = dt; p.recall = 0; }
     if (intent.summon) summonBoat(world.map, p);

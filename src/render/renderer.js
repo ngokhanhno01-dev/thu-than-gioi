@@ -9,17 +9,19 @@ import { buildGround, buildIsland, waymarks } from './ground.js';
 import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
-import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech } from './labels.js';
+import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain } from './labels.js';
 import { BOATS, contextAction, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
+import { paintItem } from './items.js';
+import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
 
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
-  const flashes = [], splashes = [];
+  const flashes = [], splashes = [], gains = [];
   const wake = createWake();
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
@@ -234,6 +236,16 @@ export function createRenderer(canvas) {
       leaps.delete(id);
     }
 
+    for (const item of world.items) {                       // đồ dưới đất nằm dưới mọi người
+      if (!itemThere(world, item) || item.x < area.x0 - 60 || item.x > area.x1 + 60 || item.y < area.y0 - 60 || item.y > area.y1 + 60) continue;
+      g.save();
+      g.translate(item.x, item.y);
+      g.fillStyle = 'rgba(6,4,2,.35)';
+      g.beginPath(); g.ellipse(0, 9, 30, 10, 0, 0, 7); g.fill();
+      paintItem(g, item.type, 3 + (item.id % 7));
+      g.restore();
+    }
+
     wake.update(world.map, world.players.values(), tide, dt);
     wake.drawWaterline(g, world.map);
 
@@ -312,6 +324,21 @@ export function createRenderer(canvas) {
       const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && n.y > q.y - 100 && n.y < q.y + 50 ? Math.min(top, n.y - 32) : top), q.y);
       const detail = c === me && boardable ? `Máu ${c.boat.hp}/${kind.hp} · Tốc độ ${kind.speed}` : null;
       drawBoatTag(g, q.x, y, `${kind.name} của ${c.name || 'bạn'}`, detail, time);
+    }
+    const item = nearItem(world, me);
+    if (item) {
+      const q = toScreen(item.x, item.y - 30);
+      drawPickArrow(g, q.x, q.y, time);
+    }
+    for (const e of world.events) if (e.type === 'pick' && e.id === meId) gains.push({ ...e, t: 0 });
+    for (let i = gains.length - 1; i >= 0; i--) {
+      const e = gains[i];
+      e.t += dt;
+      if (e.t > 1.1) { gains.splice(i, 1); continue; }
+      const q = toScreen(e.x, e.y - 40);
+      g.globalAlpha = Math.min(1, (1.1 - e.t) * 2.5);
+      drawGain(g, q.x, q.y - e.t * 36, `+1 ${ITEMS[e.item].name} (${e.count})`);
+      g.globalAlpha = 1;
     }
     drawEffects(world, me, dt);
   }
