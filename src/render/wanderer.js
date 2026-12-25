@@ -131,11 +131,13 @@ function leg(g, r, hip, foot, toe, bend = 1.6) {
 }
 
 /** Tay que thò ra từ ống áo rách, ngón dài nhọn. */
-function arm(g, r, sh, hand, out, bent) {
+function arm(g, r, sh, hand, out, bent, point = [0, 1]) {   // point: hướng các ngón chĩa
   const [x, y] = hand;
   const elbow = bent || [(sh[0] + x) / 2 + out * 2.2, (sh[1] + y) / 2];
   stick(g, r, [sh, elbow, hand], 3.5, 1.8);
-  for (const [dx, dy] of [[-4.5, 6], [-0.5, 9], [4, 6.5]]) nib(g, r, [[x, y - 1.5], [x + dx * 0.6, y + dy * 0.4], [x + dx, y + dy]], 2.2);
+  const [px, py] = point;
+  const at = (a, d) => [x + a * py + d * px, y - a * px + d * py];          // a: ngang bàn tay, d: theo hướng ngón
+  for (const [a, d] of [[-4.5, 6], [-0.5, 9], [4, 6.5]]) nib(g, r, [at(0, -1.5), at(a * 0.6, d * 0.4), at(a, d)], 2.2);
   const k = 0.42;                                                                          // ống tay áo
   const ex = sh[0] + (elbow[0] - sh[0]) * k * 1.6, ey = sh[1] + (elbow[1] - sh[1]) * k * 1.6;
   shape(g, r, [[sh[0] - 3.5, sh[1] - 2], [sh[0] + 3.5, sh[1] - 2], [ex + 4.5, ey + 1], [ex, ey - 1.5], [ex - 4.5, ey + 1.5]],
@@ -574,7 +576,8 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export const CHEER = [42, -106];                 // chỗ hai bàn tay khi giơ cá
+// khoe cá: hai tay thẳng chữ V, dài bằng tay lúc thường (đầu to nên bàn tay chỉ tới ngang má)
+const CHEER = { len: 23, up: 0.66, sideUp: 0.36 };   // nhìn ngang ngẩng thấp hơn cho khỏi che miệng             // up: góc ngẩng so với phương ngang (radian)
 
 export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, cheer = false, chew = null, look } = {}) {
   const { hair: style, face: mood, color } = normalizeLook(look);
@@ -649,8 +652,6 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
   if (jab) { hand(g, r, [side ? 1 : 8, -40], jab[0], 1, jab[1]); if (!noArms && !reachTo) fist(); }
   else if (side && moving) pump(1, t);
   else if (side) hand(g, r, [1, -39], [7, -23], 1);
-  // giơ cả hai tay lên quá đầu (khoe cá): khuỷu chìa ra ngoài cho đầu khỏi che
-  if (cheer && !noArms) for (const s of [-1, 1]) arm(g, r, [s * (side ? 3 : 8), -40], [s * CHEER[0], CHEER[1]], s, [s * 43, -62]);
 
   }
   // đầu (lắc nhẹ theo bước)
@@ -743,4 +744,12 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
     for (const d of [-1, 1]) shape(g, r, [[x, -98], [x + d * 10, -105], [x + d * 9, -93]], RIBBON, '#5e251e', { w: 1.8, smooth: false });
   }
   g.restore();
+  if (cheer && !noArms && !headOnly) for (const s of [-1, 1]) {   // vẽ sau đầu cho tóc khỏi che; khuỷu nằm giữa: thẳng tắp
+    const up = side ? CHEER.sideUp : CHEER.up, sh = [s * (side ? 3 : 8), -40];
+    const dx = s * Math.cos(up), dy = -Math.sin(up);
+    const hand = [sh[0] + dx * CHEER.len, sh[1] + dy * CHEER.len];
+    const mid = [(sh[0] + hand[0]) / 2, (sh[1] + hand[1]) / 2], tip = [hand[0] + dx * 10, hand[1] + dy * 10];
+    nib(g, r, [sh, mid, hand, tip], 8, SKIN);              // lót viền màu da: tay mực không chìm vào tóc đen
+    arm(g, r, sh, hand, s, mid, [dx, dy]);
+  }
 }

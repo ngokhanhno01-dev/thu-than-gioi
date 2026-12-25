@@ -17,7 +17,7 @@ import { paintItem, paintBush } from './items.js';
 import { drawFishing, drawTension, drawDread, biteShake, drawFightBars } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
-import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow, showLift } from './sprites.js';
+import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
 
 // chữ hiện trên đầu khi câu; kéo cá chưa làm nên giật trúng xong cá vẫn tuột
 const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi!', spent: 'Kiệt sức, cá thoát mất!', snap: 'Đứt dây, cá chạy mất!', cut: 'Buông cần, cá chạy mất', full: 'Balo đầy, đành thả cá!' };
@@ -94,6 +94,9 @@ export function createRenderer(canvas) {
     return { x: l.from.x + (l.to.x - l.from.x) * k, y: l.from.y + (l.to.y - l.from.y) * k - Math.sin(k * Math.PI) * 70 };
   }
 
+  // mép trên của tên (đơn vị bản đồ, tính từ chân): chữ cỡ pixel màn hình nên phải chia cho zoom
+  const nameTop = () => 172 + 14 / cam.zoom;
+
   /** Điểm treo tên trên đầu (toạ độ thế giới): đi theo đầu khi chạy, nhảy, và nhấp nhô cùng thuyền / sóng. */
   function nameSpot(map, c, tide, dt) {
     const l = leaps.get(c.id), swim = !l && c.swimming, aboard = !l && c.boat?.aboard;
@@ -102,7 +105,7 @@ export function createRenderer(canvas) {
     const eased = dx + (head.dx - dx) * (1 - Math.exp(-dt * 12));
     sideways.set(c.id, eased);
     const base = l ? leapAt(l) : c;
-    let x = base.x + eased, y = base.y + head.dy - (swim ? 85 : 172) - (aboard ? deckLift(c.boat) : 0) - showLift(c);
+    let x = base.x + eased, y = base.y + head.dy - (swim ? 85 : 172) - (aboard ? deckLift(c.boat) : 0);
     if (swim || aboard) {                                    // cùng phép nghiêng, nhấc với thân người đang nổi
       const at = aboard ? c.boat : c, s = floatPose(map, at.x, at.y, tide);
       const ox = (x - at.x) * s.scale, oy = (y - at.y) * s.scale, cos = Math.cos(s.tilt), sin = Math.sin(s.tilt);
@@ -265,12 +268,12 @@ export function createRenderer(canvas) {
         const l = leaps.get(c.id);
         if (l) {                                             // đang nhảy: bay theo vòng cung
           const air = { ...c, ...leapAt(l), swimming: false, moving: true };
-          return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
+          return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time, nameTop()) };
         }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
-        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time); drawFishing(t, c); }) };
+        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time, nameTop()); drawFishing(t, c); }) };
         const up = { ...c, y: c.y - deckLift(c.boat) };
-        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time); drawFishing(t, up); })) };
+        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time, nameTop()); drawFishing(t, up); })) };
       }),
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);

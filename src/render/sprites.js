@@ -3,7 +3,7 @@
 import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
-import { paintWanderer, CHEER } from './wanderer.js';
+import { paintWanderer } from './wanderer.js';
 import { paintFish } from './fish.js';
 import { paintItem, paintWorm } from './items.js';
 import { EAT_SECONDS, ITEMS, heldStack } from '../world/items.js';
@@ -126,7 +126,7 @@ export function headFollow(c) {
 }
 
 /** Vẽ người chơi / lính với hoạt ảnh bước, thở và vung giáo. */
-export function drawCharacter(g, c, kind, time) {
+export function drawCharacter(g, c, kind, time, nameTop = 0) {   // nameTop: mép trên của tên, tính từ chân (đơn vị bản đồ)
   const guard = kind === 'guard';
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
   // người chơi chạy: guồng chân nhanh hơn nhịp bước gốc (chỉ đổi hình, tốc độ di chuyển giữ nguyên)
@@ -189,9 +189,9 @@ export function drawCharacter(g, c, kind, time) {
   const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
   g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
-  if (trophy) {                                                          // cá nằm ngang trên hai tay, quẫy nhè nhẹ
+  if (trophy) {                                                          // cá nổi trên tên, quẫy nhè nhẹ
     g.save();
-    g.translate(0, CHEER[1] - trophy.size * 40);
+    g.translate(0, -nameTop / SCALE - trophy.size * FISH_BOTTOM[inHand.slice(5)]);
     g.rotate(Math.sin(time * 3 + c.x * 0.1) * 0.05);
     g.scale(trophy.size, trophy.size);
     paintFish(g, inHand.slice(5));
@@ -224,16 +224,12 @@ export function drawCharacter(g, c, kind, time) {
   }
 }
 
+// đáy hình cá mỗi loài (tính từ tâm) cộng chút chừa lúc quẫy: để con nào cũng nằm sát trên tên
+const FISH_BOTTOM = { trich: 46, mu: 68, ngat: 60, kim: 34, noc: 72, chuon: 66, duoi: 69, den: 54 };
+
 /** Cỡ hình cá giơ trên đầu: cá càng dài hình càng to. */
 function fishShow(stack) {
   return { size: 0.58 + 0.36 * Math.min(1, Math.max(0, ((stack.cm ?? 20) - 10) / 45)) };
-}
-
-/** Tên phải nhích lên bao nhiêu để khỏi đè con cá đang giơ. */
-export function showLift(c) {
-  const stack = heldStack(c);
-  if (!stack?.type.startsWith('fish_') || c.rowing || c.swimming) return 0;
-  return Math.max(0, (-CHEER[1] + fishShow(stack).size * 100) * SCALE - 148);
 }
 
 const ROD = 1.5, GRIP = [-19, 18], TIP = [23, -23];    // cỡ cần trên tay, chỗ nắm và ngọn cần trong hình vẽ
