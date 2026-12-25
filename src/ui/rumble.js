@@ -9,7 +9,7 @@ export function createRumble(vibrate = (p) => globalThis.navigator?.vibrate?.(p)
     if (key === last) return;
     const was = last;
     last = key;
-    if (fishing?.phase === 'nibble') vibrate([[90], [150], [250]][sizeTier(fishing.cm)]);
+    if (fishing?.phase === 'nibble') vibrate([[90], [150], [250]][sizeTier(fishing.kg)]);
     else if (fishing?.phase === 'bite') vibrate([400, 80, 400, 80, 500]);
     else if (was.startsWith('bite')) vibrate(0);                 // giật hay hụt thì ngừng rung
   };

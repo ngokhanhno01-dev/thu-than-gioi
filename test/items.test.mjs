@@ -199,7 +199,7 @@ test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó v
   Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
   addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
   assert.ok(startFishing(world.map, p, () => 0));
-  p.fishing.cm = 40;
+  p.fishing.kg = 1.5;
   updateFishing(p, BITE.wait[0]);
   assert.equal(p.fishing.phase, 'circle');
   updateFishing(p, BITE.circle);
@@ -212,6 +212,6 @@ test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó v
 test('rung: nhẹ mỗi nhịp rỉa, mạnh khi đớp, giật xong thì ngừng', async () => {
   const { createRumble } = await import('../src/ui/rumble.js');
   const got = [], rumble = createRumble((p) => got.push(p));
-  for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['fight', 0]]) rumble({ phase, pt, cm: 15 });
+  for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['fight', 0]]) rumble({ phase, pt, kg: 0.05 });
   assert.deepEqual(got, [[90], [90], [400, 80, 400, 80, 500], 0]);
 });

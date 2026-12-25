@@ -1,5 +1,5 @@
 // Mang cá trên người (chủ dự án chốt 26/12, ghép hai kiểu):
-// cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (≥36 cm) thì cột dây vào đuôi, kéo lê dưới đất.
+// cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (từ 1 kg) thì cột dây vào đuôi, kéo lê dưới đất.
 // Toạ độ theo nhân vật: gốc ở chân, chưa lật trái phải (nhìn ngang là đang quay phải).
 import { INK, rng, blob } from './ink.js';
 import { paintFish } from './fish.js';
@@ -8,15 +8,15 @@ import { sizeTier } from '../world/fishing.js';
 // chỗ nắm / buộc ở đuôi từng loài, đo trên hình vẽ. Thêm loài cá mới thì thêm vào đây.
 export const TAIL = { trich: [83, -1], mu: [80, 0], ngat: [84, 5], kim: [84, -1], noc: [68, 2], chuon: [80, 5], duoi: [99, 23], den: [74, 3] };
 
-/** Cách mang con cá dài cm: bàn tay nào (s: -1 trái / sau, 1 phải / trước), ở đâu, cá to cỡ nào. */
-export function carryPose(cm, facing, punching = false) {
+/** Cách mang con cá nặng kg: bàn tay nào (s: -1 trái / sau, 1 phải / trước), ở đâu, cá to cỡ nào. */
+export function carryPose(kg, facing, punching = false) {
   const side = facing === 'side';
-  if (sizeTier(cm) === 2) {                  // càng dài càng to, không chặn trên
-    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: 0.5 + (cm - 36) * 0.018 };
+  if (sizeTier(kg) === 2) {                  // càng nặng càng to, không chặn trên
+    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: 0.55 * Math.cbrt(kg) };   // ký gấp 8 thì hình dài gấp đôi
   }
   const s = punching ? -1 : 1;               // đang đấm thì chuyển cá sang tay kia
   const [x, y] = side ? [25, -48] : [26, -50];
-  return { rope: false, s, hand: [s * x, y], size: 0.2 + 0.12 * Math.min(1, Math.max(0, (cm - 10) / 26)) };
+  return { rope: false, s, hand: [s * x, y], size: 0.17 + 0.16 * Math.cbrt(Math.min(1, kg)) };
 }
 
 /** Cá xách ở đuôi: ngắn thì thòng thẳng xuống, dài quá tầm tay thì đầu tì về phía ngoài. */

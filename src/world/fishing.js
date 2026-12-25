@@ -14,7 +14,7 @@ const hasRod = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type
 export const hasTackle = (p) => hasRod(p) && !!p.bait && countOf(p.bag, p.bait) > 0;
 
 /** Cỡ bóng cá: 0 nhỏ, 1 vừa, 2 khổng lồ (lượn vờn trước khi ăn mồi). */
-export const sizeTier = (cm) => (cm >= 36 ? 2 : cm >= 22 ? 1 : 0);
+export const sizeTier = (kg) => (kg >= 1 ? 2 : kg >= 0.3 ? 1 : 0);   // từ 1 kg là cá khủng
 
 // Trận kéo. line = thanh lực 0..1 (hết là đứt dây); các số "/giây". drain: phần Lực Kéo ăn vào máu người.
 export const FIGHT = { line: 0.7, reel: 0.18, run: 0.15, strain: 0.85, thrashRun: 0.12, warn: 0.5, calm: [2.5, 3.5], drain: 0.42 };
@@ -64,7 +64,7 @@ export function strike(p) {
   if (f.phase === 'wait' || f.phase === 'circle') { p.fishing = null; return 'reel'; }      // cá chưa đụng mồi: thu dây, còn mồi
   if (f.phase === 'nibble') { turn(f, 'gone'); return 'early'; }
   if (f.phase === 'bite') {
-    const stats = fightStats(FISH.find((x) => x.id === f.fish), f.cm);
+    const stats = fightStats(FISH.find((x) => x.id === f.fish), f.kg);
     Object.assign(turn(f, 'fight'), { ...stats, maxHp: stats.hp, line: FIGHT.line, mood: 'calm', mt: 0, calm: FIGHT.calm[0], at: { x: p.x, y: p.y } });
     return 'hit';
   }
@@ -106,7 +106,7 @@ function fight(p, f, dt, reeling, rand) {
   p.hp = Math.max(0, p.hp - f.pull * FIGHT.drain * time);
   if (p.hp <= 0) { p.hp = 1; turn(f, 'gone'); return 'spent'; }
   if (f.hp <= 1e-9) {
-    const kept = addItem(p.bag, `fish_${f.fish}`, { cm: f.cm, kg: f.kg });
+    const kept = addItem(p.bag, `fish_${f.fish}`, { kg: f.kg });
     turn(f, 'landed');
     return kept ? 'catch' : 'full';
   }
@@ -131,7 +131,7 @@ export function updateFishing(p, dt, rand = Math.random, reeling = false) {
   }
   if (fighting) return fight(p, f, dt, reeling, rand);
   if (f.phase === 'wait' && f.pt >= f.wait) {
-    turn(f, sizeTier(f.cm) === 2 ? 'circle' : 'nibble');
+    turn(f, sizeTier(f.kg) === 2 ? 'circle' : 'nibble');
   } else if (f.phase === 'circle' && f.pt >= BITE.circle) {
     turn(f, 'nibble');
   } else if (f.phase === 'nibble' && f.pt >= f.nibbles * BITE.nibble) {

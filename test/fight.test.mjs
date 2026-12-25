@@ -6,12 +6,12 @@ import { addItem, countOf } from '../src/world/items.js';
 import { FISH } from '../src/world/fish.js';
 
 // quăng ở đầu bến, con chỉ định cắn, giật trúng
-function hooked(fish = FISH[0], cm = fish.cm[0]) {
+function hooked(fish = FISH[0], kg = fish.kg[0]) {
   const world = createWorld(), p = addPlayer(world, 'k'), dock = world.map.docks[0];
   Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
   addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
   assert.ok(startFishing(world.map, p, () => 0));
-  Object.assign(p.fishing, { fish: fish.id, cm });
+  Object.assign(p.fishing, { fish: fish.id, kg });
   updateFishing(p, BITE.wait[0]);
   if (p.fishing.phase === 'circle') updateFishing(p, BITE.circle);
   updateFishing(p, BITE.nibble);
@@ -28,15 +28,15 @@ const skilled = (f) => f.mood === 'calm';
 const fish = FISH[0];
 
 test('đè lúc cá lặng, thả lúc giãy: con nào to mấy cũng câu được, đủ 100 máu', () => {
-  for (const f of FISH) for (const cm of f.cm) {
-    const { p, play } = hooked(f, cm);
-    assert.equal(play(skilled), 'catch', `${f.name} ${cm}`);
+  for (const f of FISH) for (const kg of f.kg) {
+    const { p, play } = hooked(f, kg);
+    assert.equal(play(skilled), 'catch', `${f.name} ${kg}`);
     assert.ok(p.hp > 0 && !p.dead);
   }
 });
 
 test('đè mãi không thả thì con to đứt dây', () => {
-  for (const f of FISH) assert.equal(hooked(f, f.cm[1]).play(() => true), 'snap', f.name);
+  for (const f of FISH) assert.equal(hooked(f, f.kg[1]).play(() => true), 'snap', f.name);
 });
 
 test('thả tay thì cá không mất máu, dây trôi ra tới đứt', () => {
@@ -46,9 +46,9 @@ test('thả tay thì cá không mất máu, dây trôi ra tới đứt', () => {
 });
 
 test('được cá thì vào balo đúng cỡ', () => {
-  const { p, play } = hooked(fish, 15);
+  const { p, play } = hooked(fish, 0.5);
   play(skilled);
-  assert.equal(p.bag.find((s) => s?.type === `fish_${fish.id}`).cm, 15);
+  assert.equal(p.bag.find((s) => s?.type === `fish_${fish.id}`).kg, 0.5);
 });
 
 test('đang kéo thì không đi, không biến về được', () => {

@@ -38,7 +38,7 @@ const room = (bag, type) => {
 };
 export const canTake = (bag, type) => room(bag, type) >= 0;
 
-/** Cất một món: dồn vào chồng cùng loại còn chỗ, không thì ô trống đầu tiên. Trả về false nếu đầy. data: cỡ cá {cm, kg}. */
+/** Cất một món: dồn vào chồng cùng loại còn chỗ, không thì ô trống đầu tiên. Trả về false nếu đầy. data: cỡ cá {kg}. */
 export function addItem(bag, type, data) {
   const i = room(bag, type);
   if (i < 0) return false;

@@ -44,7 +44,7 @@ function shadow(g, x, y, a, size, wag, alpha) {
 }
 
 /** Cỡ bóng theo chiều dài cá thật. */
-const bulk = (f) => [1.2, 2.2, 3.8][sizeTier(f.cm)];
+const bulk = (f) => [1.2, 2.2, 3.8][sizeTier(f.kg)];
 
 /** Vòng gợn mực: nét đứt, run. */
 function ring(g, r, x, y, rx, alpha) {
@@ -85,7 +85,7 @@ export function drawFishing(g, c) {
   const { phase, pt } = f, under = phase === 'bite' || phase === 'fight';
   if (phase === 'landed') { landed(g, c, f); return; }
   // rỉa mồi: mỗi nhịp phao giật xuống một cái rồi nổi lại; cắn thật: chìm hẳn và bị lôi qua lại
-  const dip = phase === 'nibble' ? Math.max(0, Math.sin(((pt % BITE.nibble) / 0.35) * Math.PI)) * ((pt % BITE.nibble) < 0.35 ? [6, 10, 18][sizeTier(f.cm)] : 0) : 0;
+  const dip = phase === 'nibble' ? Math.max(0, Math.sin(((pt % BITE.nibble) / 0.35) * Math.PI)) * ((pt % BITE.nibble) < 0.35 ? [6, 10, 18][sizeTier(f.kg)] : 0) : 0;
   const drag = under ? Math.sin(f.t * (f.mood === 'thrash' ? 17 : 8)) * (f.mood === 'thrash' ? 52 : phase === 'fight' ? 20 : 7) : 0;
   const x = from.x + (f.x - from.x) * k + drag;
   const y = from.y + (f.y - from.y) * k - Math.sin(k * Math.PI) * 90 + (k === 1 ? Math.sin(down * 3) * 2.5 + dip : 0);
@@ -104,7 +104,7 @@ export function drawFishing(g, c) {
     const lunge = Math.sin((Math.min(0.5, pt % BITE.nibble) / 0.5) * Math.PI);
     shadow(g, f.x + dir * (40 * size - lunge * 34), f.y + 16, home, size, f.t * (size > 3 ? 4 : 9), 0.82);
   } else if (phase === 'bite') shadow(g, x + dir * 6 * size, f.y + 12, home + Math.sin(f.t * 14) * 0.35, size, f.t * 24, 0.92);
-  else if (phase === 'gone' && f.cm) shadow(g, f.x + dir * pt * 260, f.y + 16 + pt * 40, home + Math.PI + dir * 0.15, size, f.t * 26, Math.max(0, 0.7 * (1 - pt / BITE.gone)));
+  else if (phase === 'gone' && f.kg) shadow(g, f.x + dir * pt * 260, f.y + 16 + pt * 40, home + Math.PI + dir * 0.15, size, f.t * 26, Math.max(0, 0.7 * (1 - pt / BITE.gone)));
   g.save();
   g.lineCap = 'round';
   for (const [color, width] of [[INK, 3.5], ['#d8cfae', 1.3]]) {
@@ -125,7 +125,7 @@ export function drawFishing(g, c) {
     blob(g, r, [[x - 8, y], [x + 8, y], [x + 4, y + 6], [x - 4, y + 6]], '#e6e0cf', { width: 2.4, amp: 0.6, shade: 0.3 });
     line(g, [[x, y - 11], [x + 1, y - 18]], r, 2.4, INK, 0.5);
   }
-  if (dip > 0) ring(g, r, f.x, y + 4, (20 + (pt % BITE.nibble) * 80) * (0.7 + sizeTier(f.cm) * 0.45), 1 - (pt % BITE.nibble) / 0.4);
+  if (dip > 0) ring(g, r, f.x, y + 4, (20 + (pt % BITE.nibble) * 80) * (0.7 + sizeTier(f.kg) * 0.45), 1 - (pt % BITE.nibble) / 0.4);
   if (under) {
     for (let i = 0; i < 2; i++) { const t = (pt * 1.8 + i / 2) % 1; ring(g, r, x, f.y + 6, 16 + t * 55, 1 - t); }
     splash(g, { x, y: f.y }, phase === 'bite' ? Math.min(SPLASH * 0.9, pt % 0.75) : pt % 0.45);
@@ -141,7 +141,7 @@ export function drawFishing(g, c) {
 
 /** Được cá: nó bay khỏi mặt nước, vẽ một vòng cung lên trên đầu người câu rồi giãy. */
 function landed(g, c, f) {
-  const k = Math.min(1, f.pt / 0.5), size = [0.55, 0.75, 1.05][sizeTier(f.cm)];
+  const k = Math.min(1, f.pt / 0.5), size = [0.55, 0.75, 1.05][sizeTier(f.kg)];
   const x = f.x + (c.x - f.x) * k, y = f.y + (c.y - 250 - f.y) * k - Math.sin(k * Math.PI) * 110;
   g.save();
   g.translate(x, y);
@@ -198,7 +198,7 @@ export function drawTension(g, w, h, t) {
 
 /** Cá khổng lồ đang vờn mồi: viền tối dần, đập chậm như nhịp tim (hai cú liền rồi nghỉ). */
 export function drawDread(g, w, h, f) {
-  if (sizeTier(f.cm ?? 0) !== 2 || (f.phase !== 'circle' && f.phase !== 'nibble')) return;
+  if (sizeTier(f.kg ?? 0) !== 2 || (f.phase !== 'circle' && f.phase !== 'nibble')) return;
   const rise = f.phase === 'circle' ? Math.min(1, f.pt / BITE.circle) * 0.7 : 0.7 + Math.min(1, f.pt / 2) * 0.3;
   const u = f.t % 1.25, thump = (at) => Math.max(0, 1 - Math.abs(u - at) / 0.12);
   const beat = Math.max(thump(0.12), thump(0.42) * 0.7);

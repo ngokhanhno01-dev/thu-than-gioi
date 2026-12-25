@@ -149,7 +149,7 @@ export function drawCharacter(g, c, kind, time) {
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
   const got = !guard && !noArms ? heldStack(c)?.type : null;
   const inHand = got === 'rod' && atHelm(c) ? null : got;            // đang lái: cần cất, bỏ lái mới cầm
-  const carry = inHand?.startsWith('fish_') ? carryPose(heldStack(c).cm ?? 20, facing, !!c.attack) : null;   // đang mang cá
+  const carry = inHand?.startsWith('fish_') ? carryPose(heldStack(c).kg ?? 0.1, facing, !!c.attack) : null;   // đang mang cá
   const fishId = carry && inHand.slice(5);
   const holding = facing !== 'up' || inHand === 'rod' ? inHand : null;   // cần dài, quay lưng vẫn thấy
   const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;

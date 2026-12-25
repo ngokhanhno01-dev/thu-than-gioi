@@ -354,7 +354,7 @@ export function createRenderer(canvas) {
     for (const e of world.events) if (e.type === 'fishing' && e.id === meId && (FISH_SAYS[e.what] || e.what === 'catch')) {
       for (let i = gains.length - 1; i >= 0; i--) if (gains[i].type === 'fishing') gains.splice(i, 1);   // chữ sau thay chữ trước
       const got = me.fishing;                                    // được cá: khoe tên, dài, nặng
-      const text = e.what === 'catch' ? `${ITEMS[`fish_${got.fish}`].name} · ${got.cm} cm · ${got.kg} kg` : FISH_SAYS[e.what];
+      const text = e.what === 'catch' ? `${ITEMS[`fish_${got.fish}`].name} · ${got.kg.toLocaleString('vi-VN')} kg` : FISH_SAYS[e.what];
       gains.push({ ...e, text, y: e.what === 'catch' ? e.y - 260 : e.y - 150, t: 0 });
     }
     if (me.fishing) { screenTransform(); drawDread(g, view.w, view.h, me.fishing); }
