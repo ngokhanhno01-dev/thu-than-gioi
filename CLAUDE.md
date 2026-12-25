@@ -34,6 +34,9 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Có nút **Buông cần**: mất cá, giữ mạng. Cố quá hết máu thì chết như thường (bị cá lôi xuống biển).
 - **Kỹ năng câu** (**làm sau**, nhiều loại và nhiều hoạt ảnh) giúp lật kèo (mua, hạ boss, đổi từ thầy lang thang). Đề xuất chưa duyệt, mang tối đa 2, có hồi chiêu: Giật mạnh (trừ máu cá = 5 × sức mạnh), Ghì cần (4 giây cá không gây sát thương), Ru cá (cá đứng yên 3 giây, chỉ mình kéo), Liều mạng (8 giây sức mạnh ×1,5 nhưng nhận sát thương ×2). Kỹ năng được giúp thắng kèo sát nút, không được phá luật “hơn hai bậc thì không câu nổi”.
 
+## Nút tròn lớn
+- Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
+
 ## Tiến độ bước 1
 - Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
 - Đã làm (chờ duyệt): **nhặt cành, đá + balo** (`world/items.js`, `render/items.js`, `ui/bag.js`): lại gần thì nút đánh thành bàn tay, mũi tên chỉ xuống món đồ; thanh 6 ô + balo ở cuối, giữa đáy; balo 200 ô, mở 50, khoá 150 (chưa có cách mở khoá), mỗi ô chồng 99; kéo thả đổi chỗ / dồn chồng (`moveSlot`); balo là mảng 50 ô, đếm đồ bằng `countOf`; đồ mọc lại sau 120 giây.

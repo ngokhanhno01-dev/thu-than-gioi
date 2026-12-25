@@ -9,6 +9,7 @@ function paint(canvas, mode) {
   blob(g, r, oval(0, 0, 43, 43, 20), '#6a4d2c', { width: 4.5, amp: 1.8, shade: 0.4 });
   blob(g, r, oval(0, 0, 35, 35, 20), '#3a1d16', { width: 3, amp: 1, shade: 0.3 });
   if (mode === 'hand') { paintHand(g, r); return; }
+  if (mode === 'talk') { paintTalk(g, r); return; }
   blob(g, r, [[-12, 14], [8, 16], [13, 30], [-10, 31]], '#8b7a5b', { width: 3, amp: 0.8 });       // cổ tay áo
   blob(g, r, [[-21, -10], [-14, -19], [13, -20], [22, -11], [20, 9], [9, 18], [-13, 17], [-22, 6]], '#e6e0cf', { width: 3.5, amp: 1 });
   for (const x of [-10, 1, 12]) line(g, [[x, -19], [x + 1, -5]], r, 2.4);                          // kẽ ngón
@@ -26,6 +27,13 @@ function paintHand(g, r) {
   for (let i = -1; i <= 1; i++) line(g, [[i * 4 - 4, -45], [i * 4 + 4, -34]], r, 2.2, '#bfa66e', 0.6);
 }
 
+/** Bong bóng thoại ba chấm: đứng cạnh người thì nút này để nói chuyện. */
+function paintTalk(g, r) {
+  blob(g, r, [[-24, -17], [-10, -23], [14, -22], [25, -13], [23, 7], [10, 13], [-2, 13], [-17, 25], [-13, 12], [-22, 8], [-27, -4]], '#e6e0cf', { width: 3.5, amp: 1.2 });
+  for (const x of [-11, 0, 11]) blob(g, r, oval(x, -5, 3.4, 3.6, 8), '#1d130b', { width: 2, amp: 0.4, shade: 0 });
+  for (let i = -1; i <= 1; i++) line(g, [[i * 4 - 4, -45], [i * 4 + 4, -34]], r, 2.2, '#bfa66e', 0.6);
+}
+
 export function createAttackButton(button, input) {
   const canvas = button.querySelector('canvas');
   let shown = 'fist';
@@ -35,10 +43,10 @@ export function createAttackButton(button, input) {
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, () => hold(false));
   button.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('blur', () => hold(false));
-  return (mode) => {                                  // 'fist' = đánh, 'hand' = nhặt
+  return (mode) => {                                  // 'fist' = đánh, 'hand' = nhặt, 'talk' = nói chuyện
     if (mode === shown) return;
     shown = mode;
     paint(canvas, mode);
-    button.setAttribute('aria-label', mode === 'hand' ? 'Nhặt' : 'Đánh');
+    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', fist: 'Đánh' }[mode]);
   };
 }

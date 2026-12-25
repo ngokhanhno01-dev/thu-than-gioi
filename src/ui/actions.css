@@ -10,4 +10,3 @@
 #btn-act { right: calc(var(--r) + 212px); top: var(--t); }
 #btn-helm { right: calc(var(--r) + 288px); top: var(--t); }
 /* Nói chuyện: nổi trên đầu NPC, hud.js đặt left/top theo vị trí trên màn hình. */
-#btn-talk { transform: translate(-50%, calc(-100% - 62px)); }

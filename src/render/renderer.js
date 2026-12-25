@@ -15,6 +15,7 @@ import { drawBoat, drawFerryman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem } from './items.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
+import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
 
 export function createRenderer(canvas) {
@@ -325,7 +326,7 @@ export function createRenderer(canvas) {
       const detail = c === me && boardable ? `Máu ${c.boat.hp}/${kind.hp} · Tốc độ ${kind.speed}` : null;
       drawBoatTag(g, q.x, y, `${kind.name} của ${c.name || 'bạn'}`, detail, time);
     }
-    const item = nearItem(world, me);
+    const item = mainAction(world, me) === 'hand' ? nearItem(world, me) : null;   // nút đang là bàn tay mới chỉ đồ
     if (item) {
       const q = toScreen(item.x, item.y - 30);
       drawPickArrow(g, q.x, q.y, time);
