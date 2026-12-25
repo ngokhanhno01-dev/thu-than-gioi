@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, slotsOf } from '../world/items.js';
+import { ITEMS, BAG, moveSlot } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -50,32 +50,74 @@ export function createBag(me) {
   const cells = Array.from({ length: BAG.slots }, (_, i) => {
     const el = make(list, 'div');
     el.classList.toggle('locked', i >= BAG.open);
+    el.classList.toggle('hot', i < BAG.hot);                 // hàng này chính là thanh ô đồ
+    if (i < BAG.open) el.dataset.i = i;
     return el;
   });
-  const quick = Array.from({ length: BAG.hot }, () => make(hot, 'button'));
+  const quick = Array.from({ length: BAG.hot }, (_, i) => {
+    const el = make(hot, 'button');
+    el.dataset.i = i;
+    return el;
+  });
 
   const show = (el, stack) => {
     el.firstChild.style.backgroundImage = stack ? icons[stack.type] : '';
     el.lastChild.textContent = stack ? stack.count : '';
     el.title = stack ? ITEMS[stack.type].name : '';
+    el.classList.toggle('full', !!stack);                  // ô có đồ: vuốt là kéo, không cuộn
   };
   let drawn = null;
   const refresh = () => {
     const key = JSON.stringify(me.bag);
     if (key === drawn) return;                        // chỉ vẽ lại khi đồ thay đổi
     drawn = key;
-    const stacks = slotsOf(me.bag);
-    quick.forEach((el, i) => show(el, stacks[i]));
-    cells.forEach((el, i) => show(el, stacks[i]));
-    count.textContent = `${stacks.length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
+    quick.forEach((el, i) => show(el, me.bag[i]));
+    cells.forEach((el, i) => show(el, me.bag[i]));
+    count.textContent = `${me.bag.filter(Boolean).length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
   };
-  const toggle = (e) => { panel.hidden = !panel.hidden; e.currentTarget.blur(); };
+  // Kéo thả: giữ món đồ, kéo sang ô khác. Chạm không kéo thì vẫn là bấm.
+  let drag = null, dragged = false;
+  const end = (drop) => {
+    if (!drag) return;
+    const { from, ghost, el } = drag;
+    drag = null;
+    el.classList.remove('lifted');
+    if (!ghost) return;
+    ghost.remove();
+    dragged = true;
+    setTimeout(() => { dragged = false; }, 0);                // nuốt cú click theo sau lần kéo
+    if (drop) moveSlot(me.bag, from, Number(document.elementFromPoint(drop.clientX, drop.clientY)?.closest('.slot[data-i]')?.dataset.i ?? NaN));
+  };
+  for (const el of [...quick, ...cells]) {
+    el.addEventListener('pointerdown', (e) => {
+      const from = Number(el.dataset.i ?? NaN);
+      if (drag || !me.bag[from]) return;
+      drag = { from, el, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+        drag.ghost = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'drag-ghost' }));
+        drag.ghost.style.backgroundImage = icons[me.bag[drag.from].type];
+        el.classList.add('lifted');
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+    });
+    el.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) end(e); });
+    el.addEventListener('pointercancel', () => end(null));
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  const toggle = (e) => { if (dragged) return; end(null); panel.hidden = !panel.hidden; e.currentTarget.blur(); };
   button.addEventListener('click', toggle);
   for (const el of quick) { el.type = 'button'; el.addEventListener('click', toggle); }
   panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('.bag-close')) panel.hidden = true; });
 
   return () => {
-    if (me.dead) panel.hidden = true;
+    if (me.dead) { end(null); panel.hidden = true; }
     hot.hidden = me.dead;
     refresh();
   };

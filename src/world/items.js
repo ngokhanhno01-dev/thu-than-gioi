@@ -5,17 +5,41 @@ export const ITEMS = { branch: { name: 'Cành khô' }, stone: { name: 'Đá vụ
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };
 
-/** Đồ trong balo chia thành từng ô: [{type, count}]. */
-export function slotsOf(bag) {
-  const out = [];
-  for (const [type, total] of Object.entries(bag)) {
-    for (let left = total; left > 0; left -= BAG.stack) out.push({ type, count: Math.min(left, BAG.stack) });
-  }
-  return out;
+/** Balo rỗng: mỗi phần tử là một ô đã mở, null hoặc {type, count}. Vị trí ô do người chơi sắp. */
+export const emptyBag = () => Array(BAG.open).fill(null);
+
+export const countOf = (bag, type) => bag.reduce((n, s) => n + (s?.type === type ? s.count : 0), 0);
+
+const room = (bag, type) => {
+  const stacked = bag.findIndex((s) => s?.type === type && s.count < BAG.stack);
+  return stacked >= 0 ? stacked : bag.indexOf(null);
+};
+export const canTake = (bag, type) => room(bag, type) >= 0;
+
+/** Cất một món: dồn vào chồng cùng loại còn chỗ, không thì ô trống đầu tiên. Trả về false nếu đầy. */
+export function addItem(bag, type) {
+  const i = room(bag, type);
+  if (i < 0) return false;
+  if (bag[i]) bag[i].count++;
+  else bag[i] = { type, count: 1 };
+  return true;
 }
 
-/** Còn chỗ nhận thêm một món loại này không. */
-export const canTake = (bag, type) => (bag[type] ?? 0) % BAG.stack !== 0 || slotsOf(bag).length < BAG.open;
+/** Kéo ô `from` thả vào ô `to`: cùng loại thì dồn, khác loại thì đổi chỗ. */
+export function moveSlot(bag, from, to) {
+  const ok = (i) => Number.isInteger(i) && i >= 0 && i < bag.length;
+  if (!ok(from) || !ok(to) || from === to || !bag[from]) return;
+  const a = bag[from], b = bag[to];
+  if (b?.type === a.type && b.count < BAG.stack) {
+    const n = Math.min(a.count, BAG.stack - b.count);
+    b.count += n;
+    a.count -= n;
+    if (!a.count) bag[from] = null;
+  } else {
+    bag[to] = a;
+    bag[from] = b;
+  }
+}
 
 export const PICK = { reach: 100, respawn: 120 };          // tầm với (px), giây mọc lại
 
@@ -57,8 +81,7 @@ export function nearItem(world, p) {
 }
 
 export function pickUp(world, p, item) {
-  if (!canTake(p.bag, item.type)) { world.events.push({ type: 'full', id: p.id, x: item.x, y: item.y }); return; }
+  if (!addItem(p.bag, item.type)) { world.events.push({ type: 'full', id: p.id, x: item.x, y: item.y }); return; }
   item.goneUntil = world.time + PICK.respawn;
-  p.bag[item.type] = (p.bag[item.type] ?? 0) + 1;
-  world.events.push({ type: 'pick', id: p.id, item: item.type, x: item.x, y: item.y, count: p.bag[item.type] });
+  world.events.push({ type: 'pick', id: p.id, item: item.type, x: item.x, y: item.y, count: countOf(p.bag, item.type) });
 }

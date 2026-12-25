@@ -1,5 +1,6 @@
 // Người chơi: chỉ đọc "intent" (ý định), không đọc bàn phím/chạm trực tiếp.
 // Nhờ vậy sau này server có thể chạy lại đúng logic này với intent gửi từ client.
+import { emptyBag } from '../world/items.js';
 import { CONFIG } from '../config.js';
 import { isWalkable, isOpenWater } from '../world/hubIsland.js';
 import { tryWade } from './shore.js';
@@ -16,7 +17,7 @@ export function createPlayer(id, spawn) {
     facing: 'down', moving: false, walk: 0,
     hp: maxHp, maxHp, hunger: maxHunger, maxHunger,
     target: null,     // điểm đến khi bấm chuột
-    bag: {},          // đồ đang mang: { branch: số, stone: số }
+    bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm
     light: 'light',   // 'light' | 'dim' | 'dark'
