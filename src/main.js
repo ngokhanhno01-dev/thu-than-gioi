@@ -16,6 +16,7 @@ import { mainAction } from './world/use.js';
 import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
 import { createRumble } from './ui/rumble.js';
+import { createBiteSound } from './ui/biteSound.js';
 import { setupAppMode } from './ui/appMode.js';
 
 const canvas = document.getElementById('game');
@@ -32,6 +33,7 @@ const bag = createBag(me);
 const craft = createCraft(me);
 const baits = createBaitShop(me);
 const rumble = createRumble();
+const biteSound = createBiteSound();
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
@@ -70,6 +72,7 @@ function frame(now) {
   bag();
   craft();
   rumble(me.fishing);
+  biteSound(me.fishing);
   world.events.length = 0;
   requestAnimationFrame(frame);
 }

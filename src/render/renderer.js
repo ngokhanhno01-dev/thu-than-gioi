@@ -14,7 +14,7 @@ import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
-import { drawFishing, drawTension, drawDread } from './fishing.js';
+import { drawFishing, drawTension, drawDread, biteShake } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
@@ -205,8 +205,9 @@ export function createRenderer(canvas) {
     const tide = world.time;                             // sóng theo giờ thế giới để khớp với thuyền
     const onWater = me.swimming || me.boat?.aboard;
     const shake = onWater ? waveShake(world.map, me.x, me.y, tide) : { x: 0, y: 0 };
-    cam.x = follow.x + shake.x;
-    cam.y = follow.y + shake.y;
+    const jolt = biteShake(me.fishing);                  // cá đớp mồi
+    cam.x = follow.x + shake.x + jolt.x;
+    cam.y = follow.y + shake.y + jolt.y;
     const off = offshore(world.map, me.x, me.y);
 
     worldTransform();

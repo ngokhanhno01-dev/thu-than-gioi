@@ -133,6 +133,13 @@ export function drawFishing(g, c) {
 }
 
 /** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */
+/** Màn hình giật lúc cá đớp: cú giật mạnh đầu tiên rồi rung nhẹ tới hết lúc còn giật kịp. Đơn vị thế giới. */
+export function biteShake(f) {
+  if (f?.phase !== 'bite') return { x: 0, y: 0 };
+  const amp = 12 + 40 * Math.exp(-f.pt * 6);
+  return { x: Math.sin(f.pt * 67 + 1) * amp, y: Math.sin(f.pt * 53 + 2) * amp * 0.7 };
+}
+
 export function drawTension(g, w, h, t) {
   const r = rng(5), beat = 1 + Math.max(0, Math.sin(t * 16)) * 0.3, rim = 2 * (w + h);
   g.save();
