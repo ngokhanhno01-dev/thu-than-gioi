@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FISH, rollSize } from '../src/world/fish.js';
+import { FISH, rollSize, fightStats } from '../src/world/fish.js';
 import { ITEMS, emptyBag, addItem } from '../src/world/items.js';
 
-test('cá bậc 5: cần sức mạnh 10, người 100 máu đều thắng được', () => {
-  for (const f of FISH) assert.ok((f.hp / 10) * f.atk < 100, f.name);
-});
 test('mỗi loài cá là một món trong balo có chỉ số', () => {
   for (const f of FISH) assert.equal(ITEMS[`fish_${f.id}`].stats.length, 2);
 });
@@ -22,4 +19,11 @@ test('hai con cá cùng loài nằm hai ô, giữ cỡ riêng', () => {
   addItem(bag, 'fish_mu', { cm: 20, kg: 0.2 });
   addItem(bag, 'fish_mu', { cm: 35, kg: 0.8 });
   assert.deepEqual([bag[0].cm, bag[1].cm], [20, 35]);
+});
+
+test('con to thì máu dày hơn, lực kéo mạnh hơn, giãy lâu hơn', () => {
+  for (const f of FISH) {
+    const small = fightStats(f, f.cm[0]), big = fightStats(f, f.cm[1]);
+    assert.ok(big.hp > small.hp && big.pull > small.pull && big.thrash > small.thrash, f.name);
+  }
 });

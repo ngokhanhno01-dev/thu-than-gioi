@@ -10,7 +10,7 @@ export const ITEMS = {
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
   rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, power: 11, stats: [['Sức mạnh', 11]] },
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
-  ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stack: 1, stats: [['Máu', f.hp], ['Tấn công', `${f.atk}/giây`]] }])),
+  ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stack: 1, stats: [['Máu', f.hp], ['Lực Kéo', f.pull]] }])),
 };
 /** Balo: 200 ô, mở sẵn 50; mỗi ô chồng tối đa 99; 6 ô đầu hiện trên thanh ô đồ. */
 export const BAG = { slots: 200, open: 50, stack: 99, hot: 6 };

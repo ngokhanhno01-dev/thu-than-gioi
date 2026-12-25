@@ -48,7 +48,7 @@ export function createHud(root, input) {
       if (boarding) actButton(action, action === 'board' ? 'Lên thuyền' : 'Lên bờ');
       $('btn-helm').hidden = !me.boat?.aboard;
       if (me.boat?.aboard) helmButton('helm', me.boat.helm ? 'Bỏ lái' : 'Lái');
-      // đang kéo cá: chỉ còn nút Buông cần (ở chỗ Biến về), khỏi bấm nhầm
+      // đang kéo cá: nút lớn để đè kéo, nút Buông cần thế chỗ Biến về
       const fighting = me.fishing?.phase === 'fight';
       $('btn-cut').hidden = !fighting;
       $('btn-recall').hidden = fighting;
@@ -59,7 +59,7 @@ export function createHud(root, input) {
       attackMode(mainAction(world, me));
       $('btn-bag').hidden = me.dead;
       // trên thuyền nút lớn để dành cho cần câu, chỉ hiện khi đang cầm đồ ăn
-      $('btn-attack').hidden = me.dead || me.swimming || fighting || (!!me.boat?.aboard && !['eat', 'cast', 'reel', 'strike'].includes(mainAction(world, me)));
+      $('btn-attack').hidden = me.dead || me.swimming || (!!me.boat?.aboard && !['eat', 'cast', 'reel', 'strike', 'fight'].includes(mainAction(world, me)));
     },
   };
 }

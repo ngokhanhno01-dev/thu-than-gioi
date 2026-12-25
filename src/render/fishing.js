@@ -2,6 +2,7 @@
 import { INK, rng, line, blob, oval } from './ink.js';
 import { rodTip } from './sprites.js';
 import { paintFish } from './fish.js';
+import { drawGain } from './labels.js';
 import { BITE, sizeTier } from '../world/fishing.js';
 
 const SWING = 0.42, FLY = 0.45, SPLASH = 0.7;       // giây: vung cần xong mới buông phao, phao bay, nước tóe
@@ -73,7 +74,11 @@ export function alarmSpot(c, f) {
 }
 
 export function drawFishing(g, c) {
-  const f = c.fishing;
+  let f = c.fishing;
+  if (f?.phase === 'fight') {                                 // thanh lực càng vơi, cá càng lôi phao ra xa
+    const far = 0.8 + (1 - f.line) * 0.9;
+    f = { ...f, x: c.x + (f.x - c.x) * far, y: c.y + (f.y - c.y) * far };
+  }
   if (!f) return;
   const tip = rodTip(c), k = Math.max(0, Math.min(1, (f.t - SWING) / FLY)), down = f.t - SWING - FLY;
   const from = k ? tip : { x: tip.x, y: tip.y + 30 };          // chưa buông: phao còn lủng lẳng ở ngọn cần
@@ -81,7 +86,7 @@ export function drawFishing(g, c) {
   if (phase === 'landed') { landed(g, c, f); return; }
   // rỉa mồi: mỗi nhịp phao giật xuống một cái rồi nổi lại; cắn thật: chìm hẳn và bị lôi qua lại
   const dip = phase === 'nibble' ? Math.max(0, Math.sin(((pt % BITE.nibble) / 0.35) * Math.PI)) * ((pt % BITE.nibble) < 0.35 ? [6, 10, 18][sizeTier(f.cm)] : 0) : 0;
-  const drag = under ? Math.sin(f.t * (phase === 'fight' ? 9 : 8)) * (phase === 'fight' ? 34 : 7) : 0;
+  const drag = under ? Math.sin(f.t * (f.mood === 'thrash' ? 17 : 8)) * (f.mood === 'thrash' ? 52 : phase === 'fight' ? 20 : 7) : 0;
   const x = from.x + (f.x - from.x) * k + drag;
   const y = from.y + (f.y - from.y) * k - Math.sin(k * Math.PI) * 90 + (k === 1 ? Math.sin(down * 3) * 2.5 + dip : 0);
   const taut = under || dip > 0, sag = taut ? 0 : k === 1 ? 18 : k ? -14 : 0;
@@ -127,7 +132,7 @@ export function drawFishing(g, c) {
   }
   if (phase === 'bite') { const at = alarmSpot(c, f); alarm(g, at.x, at.y, pt); }
   if (phase === 'fight') {                                    // cá quẫy: lộ cả bóng to nhỏ trên mặt nước
-    const jump = Math.max(0, Math.sin(pt * 4)) * 26;
+    const jump = f.mood === 'thrash' ? Math.abs(Math.sin(pt * 9)) * 44 : 0;
     shadow(g, x, f.y + 6 - jump, Math.sin(pt * 11) * 1.2, bulk(f) * 1.1, f.t * 30, 0.95);
   }
   if (k === 1 && down < SPLASH) splash(g, f, down);
@@ -147,11 +152,24 @@ function landed(g, c, f) {
   if (f.pt < SPLASH) splash(g, f, f.pt);
 }
 
-/** Thanh máu cá lúc kéo (toạ độ màn hình): mảnh ván đen, mực đỏ vơi dần, gạch bóng. */
-export function drawFishHp(g, x, y, f) {
-  const r = rng(29), w = 132, left = x - w / 2, fill = Math.max(0, f.hp / f.maxHp) * (w - 8);
-  blob(g, r, [[left, y - 9], [x, y - 11], [left + w, y - 8], [left + w - 2, y + 9], [x, y + 8], [left + 2, y + 10]], '#2b1d18', { width: 3, amp: 1, shade: 0.3 });
-  if (fill > 2) blob(g, rng(31), [[left + 4, y - 5], [left + 4 + fill, y - 5], [left + 3 + fill, y + 5], [left + 4, y + 5]], '#8e3a2f', { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
+/** Một thanh mực: mảnh ván đen, mực màu vơi dần, gạch bóng. */
+function bar(g, x, y, k, color) {
+  const r = rng(29), w = 210, left = x - w / 2, fill = Math.max(0, Math.min(1, k)) * (w - 8);
+  blob(g, r, [[left, y - 8], [x, y - 10], [left + w, y - 7], [left + w - 2, y + 8], [x, y + 7], [left + 2, y + 9]], '#2b1d18', { width: 3, amp: 1, shade: 0.3 });
+  if (fill > 2) blob(g, rng(31), [[left + 4, y - 4], [left + 4 + fill, y - 4], [left + 3 + fill, y + 4], [left + 4, y + 4]], color, { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
+}
+
+const HINT = { calm: 'Đè nút để kéo', warn: 'Cá sắp giãy!', thrash: 'THẢ TAY RA!' };
+
+/** Máu cá, thanh lực và lời nhắc lúc kéo (toạ độ màn hình, giữa mép trên). */
+export function drawFightBars(g, x, f) {
+  const low = f.line < 0.3 && Math.sin(f.t * 18) > 0;          // sắp đứt thì chớp
+  drawGain(g, x, 28, 'Máu cá');
+  bar(g, x, 42, f.hp / f.maxHp, '#8e3a2f');
+  drawGain(g, x, 65, 'Thanh lực');
+  bar(g, x, 79, f.line, low ? '#c4532c' : '#b59a52');
+  const shake = f.mood === 'calm' ? 0 : Math.sin(f.t * 40) * 3;
+  drawGain(g, x + shake, 106, HINT[f.mood]);
 }
 
 /** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */

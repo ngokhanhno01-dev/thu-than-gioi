@@ -72,7 +72,7 @@ export function updateWorld(world, intents, dt) {
     if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt, world.time);
     else if (p.swimming) swim(world.map, p, intent, dt, world.time);
     else updatePlayer(world, p, intent, dt);
-    tell(updateFishing(p, dt));
+    tell(updateFishing(p, dt, Math.random, !!intent.attack));
     // vừa xuống nước hoặc vừa leo lên: báo cho lớp vẽ làm cú nhảy + bắn nước
     if (p.swimming !== was.swimming && !p.boat?.aboard && Math.hypot(p.x - was.x, p.y - was.y) < 250) {
       world.events.push({ type: 'leap', id: p.id, from: { x: was.x, y: was.y }, to: { x: p.x, y: p.y }, dive: p.swimming });
@@ -81,7 +81,7 @@ export function updateWorld(world, intents, dt) {
     updateStats(world, p, sky, dt, CONFIG);
     if (p.oxygen <= 0) p.hp = Math.max(0, p.hp - p.maxHp * CONFIG.drownPerSec * dt);
     if (p.hp <= 0) {
-      Object.assign(p, { dead: true, deadTime: 0, drowned: p.swimming || isFighting(p), swimming: false, moving: false, recall: 0, target: null });
+      Object.assign(p, { dead: true, deadTime: 0, drowned: p.swimming, swimming: false, moving: false, recall: 0, target: null });
       if (p.boat) Object.assign(p.boat, { aboard: false, rowing: false, vx: 0, vy: 0 });
       p.stalk = null;
       p.fishing = null;

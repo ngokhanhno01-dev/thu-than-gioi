@@ -1,7 +1,7 @@
 // Quăng cần, cá cắn, kéo cá: chỉ logic, không dùng DOM.
 import { isOpenWater } from './hubIsland.js';
 import { heldStack, countOf, useOne, addItem, ITEMS } from './items.js';
-import { FISH, rollSize } from './fish.js';
+import { FISH, rollSize, fightStats } from './fish.js';
 
 export const CAST = { near: 170, far: 100, maxLine: 450 };   // nước cách bao xa thì quăng được, phao văng thêm, dây dài nhất
 
@@ -15,6 +15,9 @@ export const hasTackle = (p) => hasRod(p) && !!p.bait && countOf(p.bag, p.bait) 
 
 /** Cỡ bóng cá: 0 nhỏ, 1 vừa, 2 khổng lồ (lượn vờn trước khi ăn mồi). */
 export const sizeTier = (cm) => (cm >= 36 ? 2 : cm >= 22 ? 1 : 0);
+
+// Trận kéo. line = thanh lực 0..1 (hết là đứt dây); các số "/giây". drain: phần Lực Kéo ăn vào máu người.
+export const FIGHT = { line: 0.7, reel: 0.18, run: 0.15, strain: 0.85, thrashRun: 0.12, warn: 0.5, calm: [2.5, 3.5], drain: 0.42 };
 
 const FACE = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
@@ -61,8 +64,8 @@ export function strike(p) {
   if (f.phase === 'wait' || f.phase === 'circle') { p.fishing = null; return 'reel'; }      // cá chưa đụng mồi: thu dây, còn mồi
   if (f.phase === 'nibble') { turn(f, 'gone'); return 'early'; }
   if (f.phase === 'bite') {
-    const { hp } = FISH.find((x) => x.id === f.fish);
-    Object.assign(turn(f, 'fight'), { hp, maxHp: hp, at: { x: p.x, y: p.y } });
+    const stats = fightStats(FISH.find((x) => x.id === f.fish), f.cm);
+    Object.assign(turn(f, 'fight'), { ...stats, maxHp: stats.hp, line: FIGHT.line, mood: 'calm', mt: 0, calm: FIGHT.calm[0], at: { x: p.x, y: p.y } });
     return 'hit';
   }
   return null;
@@ -77,26 +80,45 @@ export function cutLine(p) {
   return 'cut';
 }
 
-/** Trận kéo, không tính giờ: cần trừ máu cá, cá trừ máu người. Máu cá hết trước (người còn sống) thì được cá. */
-function fight(p, f, dt) {
-  // sóng xô thuyền thì phao đi theo, khỏi đứt dây giữa trận
-  f.x += p.x - f.at.x; f.y += p.y - f.at.y;
-  f.at = { x: p.x, y: p.y };
-  const fish = FISH.find((x) => x.id === f.fish), power = ITEMS[heldStack(p).type].power;
-  const time = Math.min(dt, f.hp / power);                  // cá chết giữa khung hình thì chỉ cắn tới lúc đó
-  f.hp = Math.max(0, f.hp - power * time);
-  p.hp = Math.max(0, p.hp - fish.atk * time);
-  if (f.hp > 1e-9 || p.hp <= 0) return null;
-  const kept = addItem(p.bag, `fish_${f.fish}`, { cm: f.cm, kg: f.kg });
-  turn(f, 'landed');
-  return kept ? 'catch' : 'full';
+/** Cá lặng → sắp giãy (báo trước) → giãy → lặng. */
+function mood(f, dt, rand) {
+  f.mt += dt;
+  const [lo, hi] = FIGHT.calm;
+  if (f.mood === 'calm' && f.mt >= f.calm) Object.assign(f, { mood: 'warn', mt: 0 });
+  else if (f.mood === 'warn' && f.mt >= FIGHT.warn) Object.assign(f, { mood: 'thrash', mt: 0 });
+  else if (f.mood === 'thrash' && f.mt >= f.thrash) Object.assign(f, { mood: 'calm', mt: 0, calm: lo + (hi - lo) * rand() });
 }
 
 /**
- * Chờ → (cá khổng lồ lượn vờn) → rỉa mồi 1–3 lần → cắn thật (trừ 1 mồi) → giật kịp hay hụt. Trả về 'bite', 'late', 'catch' hoặc 'full' đúng lúc xảy ra.
+ * Trận kéo, không tính giờ: đè nút thì cá mất máu và dây thu vào; thả thì dây trôi ra; đè lúc cá giãy thì thanh lực tụt rất nhanh.
+ * Lực Kéo ăn máu người suốt trận. Hết máu người thì cá thoát, người còn 1 máu (không chết).
+ */
+function fight(p, f, dt, reeling, rand) {
+  // sóng xô thuyền thì phao đi theo, khỏi đứt dây giữa trận
+  f.x += p.x - f.at.x; f.y += p.y - f.at.y;
+  f.at = { x: p.x, y: p.y };
+  f.reeling = reeling;
+  mood(f, dt, rand);
+  const power = ITEMS[heldStack(p).type].power, wild = f.mood === 'thrash';
+  const time = reeling ? Math.min(dt, f.hp / power) : dt;   // cá chết giữa khung hình thì chỉ kéo tới lúc đó
+  f.line = Math.min(1, f.line + time * (reeling ? (wild ? -FIGHT.strain : FIGHT.reel) : -(wild ? FIGHT.thrashRun : FIGHT.run)));
+  if (reeling) f.hp = Math.max(0, f.hp - power * time);
+  p.hp = Math.max(0, p.hp - f.pull * FIGHT.drain * time);
+  if (p.hp <= 0) { p.hp = 1; turn(f, 'gone'); return 'spent'; }
+  if (f.hp <= 1e-9) {
+    const kept = addItem(p.bag, `fish_${f.fish}`, { cm: f.cm, kg: f.kg });
+    turn(f, 'landed');
+    return kept ? 'catch' : 'full';
+  }
+  if (f.line <= 0) { f.line = 0; turn(f, 'gone'); return 'snap'; }
+  return null;
+}
+
+/**
+ * Chờ → (cá khổng lồ lượn vờn) → rỉa mồi 1–3 lần → cắn thật (trừ 1 mồi) → giật kịp hay hụt. Trả về 'bite', 'late', 'catch', 'full', 'spent', 'snap' đúng lúc xảy ra. reeling: đang đè nút kéo.
  * Đi chỗ khác, cất cần, hết mồi, xuống nước, biến về… thì thu dây.
  */
-export function updateFishing(p, dt, rand = Math.random) {
+export function updateFishing(p, dt, rand = Math.random, reeling = false) {
   const f = p.fishing;
   if (!f) return null;
   f.t += dt;
@@ -107,7 +129,7 @@ export function updateFishing(p, dt, rand = Math.random) {
     p.fishing = null;
     return null;
   }
-  if (fighting) return fight(p, f, dt);
+  if (fighting) return fight(p, f, dt, reeling, rand);
   if (f.phase === 'wait' && f.pt >= f.wait) {
     turn(f, sizeTier(f.cm) === 2 ? 'circle' : 'nibble');
   } else if (f.phase === 'circle' && f.pt >= BITE.circle) {

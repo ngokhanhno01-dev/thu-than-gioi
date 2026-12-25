@@ -13,7 +13,7 @@ function paint(canvas, mode) {
   if (mode === 'talk') { paintTalk(g, r); return; }
   if (mode === 'eat') { paintMouth(g, r); return; }
   if (mode === 'cast') { paintHook(g, r); return; }
-  if (mode === 'reel') { paintReel(g, r); return; }
+  if (mode === 'reel' || mode === 'fight') { paintReel(g, r); return; }
   if (mode === 'strike') { paintStrike(g, r); return; }
   blob(g, r, [[-12, 14], [8, 16], [13, 30], [-10, 31]], '#8b7a5b', { width: 3, amp: 0.8 });       // cổ tay áo
   blob(g, r, [[-21, -10], [-14, -19], [13, -20], [22, -11], [20, 9], [9, 18], [-13, 17], [-22, 6]], '#e6e0cf', { width: 3.5, amp: 1 });
@@ -87,6 +87,6 @@ export function createAttackButton(button, input) {
     if (mode === shown) return;
     shown = mode;
     paint(canvas, mode);
-    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', cast: 'Quăng cần', reel: 'Thu cần', strike: 'Giật cần', fist: 'Đánh' }[mode]);
+    button.setAttribute('aria-label', { hand: 'Nhặt', talk: 'Nói chuyện', eat: 'Ăn', cast: 'Quăng cần', reel: 'Thu cần', strike: 'Giật cần', fight: 'Đè để kéo cá', fist: 'Đánh' }[mode]);
   };
 }

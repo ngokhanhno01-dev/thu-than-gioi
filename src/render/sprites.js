@@ -230,7 +230,7 @@ const step = (c) => Math.round((c.fishing ? castSwing(c.fishing.t) ?? 0 : 0) * 8
 // cá cắn thì cần oằn xuống và run lên; giật trúng thì quẫy mạnh hơn
 const PULL = { nibble: 0, bite: 13, fight: 17 };
 const rodBend = (c) => PULL[c.fishing?.phase] ?? 0;
-const rodShake = (c) => (rodBend(c) ? Math.sin(c.fishing.t * 38) * (c.fishing.phase === 'fight' ? 0.09 : 0.045) : 0);
+const rodShake = (c) => (rodBend(c) ? Math.sin(c.fishing.t * 38) * (c.fishing.mood === 'thrash' ? 0.16 : c.fishing.phase === 'fight' ? 0.07 : 0.045) : 0);
 const rodAngle = (c) => { const k = step(c); return k < 0 ? k * 1.35 : k * 0.6; };
 function rodHand(c, facing) {
   const k = step(c), [x, y] = facing === 'side' ? [9, -24] : [18, -23];

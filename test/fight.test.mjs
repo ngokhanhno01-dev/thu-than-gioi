@@ -5,25 +5,50 @@ import { startFishing, updateFishing, strike, BITE } from '../src/world/fishing.
 import { addItem, countOf } from '../src/world/items.js';
 import { FISH } from '../src/world/fish.js';
 
-// quăng ở đầu bến, con đầu bảng cắn, giật trúng
-function hooked() {
+// quăng ở đầu bến, con chỉ định cắn, giật trúng
+function hooked(fish = FISH[0], cm = fish.cm[0]) {
   const world = createWorld(), p = addPlayer(world, 'k'), dock = world.map.docks[0];
   Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
   addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
   assert.ok(startFishing(world.map, p, () => 0));
-  updateFishing(p, BITE.wait[0]); updateFishing(p, BITE.nibble);
+  Object.assign(p.fishing, { fish: fish.id, cm });
+  updateFishing(p, BITE.wait[0]);
+  if (p.fishing.phase === 'circle') updateFishing(p, BITE.circle);
+  updateFishing(p, BITE.nibble);
   assert.equal(strike(p), 'hit');
-  return { world, p, step: (intent = {}, dt = 0.1) => updateWorld(world, new Map([['k', intent]]), dt) };
+  const step = (intent = {}, dt = 0.05) => updateWorld(world, new Map([['k', intent]]), dt);
+  // chơi cả trận theo một cách đè nút; trả về kết cục
+  const play = (hold) => {
+    for (let i = 0; i < 4000 && p.fishing?.phase === 'fight'; i++) step({ attack: hold(p.fishing) });
+    return countOf(p.bag, `fish_${fish.id}`) ? 'catch' : p.fishing.line <= 0 ? 'snap' : 'spent';
+  };
+  return { world, p, step, play };
 }
+const skilled = (f) => f.mood === 'calm';
 const fish = FISH[0];
 
-test('kéo cá: máu cá hết thì cá vào balo đúng cỡ, người mất máu theo sức tấn công', () => {
-  const { p, step } = hooked(), { cm } = p.fishing, hp = p.hp;
-  for (let i = 0; i < 100 && p.fishing.phase === 'fight'; i++) step();
-  assert.equal(p.fishing.phase, 'landed');
-  assert.equal(countOf(p.bag, `fish_${fish.id}`), 1);
-  assert.equal(p.bag.find((s) => s?.type === `fish_${fish.id}`).cm, cm);
-  assert.ok(Math.abs(hp - p.hp - (fish.hp / 11) * fish.atk) < 0.5);
+test('đè lúc cá lặng, thả lúc giãy: con nào to mấy cũng câu được, đủ 100 máu', () => {
+  for (const f of FISH) for (const cm of f.cm) {
+    const { p, play } = hooked(f, cm);
+    assert.equal(play(skilled), 'catch', `${f.name} ${cm}`);
+    assert.ok(p.hp > 0 && !p.dead);
+  }
+});
+
+test('đè mãi không thả thì con to đứt dây', () => {
+  for (const f of FISH) assert.equal(hooked(f, f.cm[1]).play(() => true), 'snap', f.name);
+});
+
+test('thả tay thì cá không mất máu, dây trôi ra tới đứt', () => {
+  const { p, play } = hooked(), { hp } = p.fishing;
+  assert.equal(play(() => false), 'snap');
+  assert.equal(p.fishing.hp, hp);
+});
+
+test('được cá thì vào balo đúng cỡ', () => {
+  const { p, play } = hooked(fish, 15);
+  play(skilled);
+  assert.equal(p.bag.find((s) => s?.type === `fish_${fish.id}`).cm, 15);
 });
 
 test('đang kéo thì không đi, không biến về được', () => {
@@ -42,10 +67,10 @@ test('buông cần: mất cá, ngừng mất máu', () => {
   assert.equal(countOf(p.bag, `fish_${fish.id}`), 0);
 });
 
-test('cố quá hết máu thì chết, bị lôi xuống biển, không được cá', () => {
+test('bị kéo hết máu: cá thoát, không chết, còn 1 máu', () => {
   const { p, step } = hooked();
-  p.hp = 2;
-  step({}, 1);
-  assert.ok(p.dead && p.drowned && !p.fishing);
+  p.hp = 0.01;
+  step({ attack: true });
+  assert.deepEqual([p.dead, p.hp, p.fishing.phase], [false, 1, 'gone']);
   assert.equal(countOf(p.bag, `fish_${fish.id}`), 0);
 });
