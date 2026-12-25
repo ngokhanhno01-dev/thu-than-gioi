@@ -21,7 +21,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Không chặn đường sang đảo cao. **Cần không hiện level, chỉ hiện “Sức mạnh”** = máu cá bị trừ mỗi giây khi kéo.
 - **Cần chế luôn nhỉnh hơn cần mua** cùng bậc một chút.
 - Cần level 5 câu ở đảo level 10 được nhưng khó; ở đảo 15, 20… thì không câu nổi (luật chung: hơn một bậc thì khó, hơn hai bậc thì không được).
-- Số đề xuất (chưa duyệt), dây chịu 25 giây, máu cá = 10 × sức mạnh cần mua cùng bậc:
+- **Kéo cá là trận đấu, không tính giờ** (chủ dự án chốt): sức mạnh cần trừ máu cá mỗi giây, cá tấn công trừ máu người chơi mỗi giây. Máu cá hết trước thì được cá.
+- Số đề xuất (chưa duyệt), người chơi 100 máu, cá thường tấn công 5 mỗi giây ở mọi bậc (cá hiếm, boss có thể khác):
 
 | Bậc | Cần mua | Cần chế | Máu cá |
 |---|---|---|---|
