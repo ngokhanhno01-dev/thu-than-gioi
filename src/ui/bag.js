@@ -68,7 +68,7 @@ export function createBag(me) {
   };
   let drawn = null, picked = null;                    // picked: số ô đang xem thông tin
   // khung nổi: hình, tên × số lượng, loại, và các dòng chỉ số nếu món đó có
-  const pop = panel.querySelector('.item-pop');
+  const pop = document.querySelector('.item-pop');
   const [icon, title, kind, stats] = ['i', 'b', 'p', 'dl'].map((q) => pop.querySelector(q));
   const describe = () => {
     cells.forEach((el, i) => el.classList.toggle('picked', i === picked));
@@ -140,11 +140,19 @@ export function createBag(me) {
 
   const toggle = (e) => { if (dragged) return; end(null); panel.hidden = !panel.hidden; picked = null; describe(); e.currentTarget.blur(); };
   button.addEventListener('click', toggle);
-  for (const el of quick) { el.type = 'button'; el.addEventListener('click', toggle); }
+  // chạm món trên thanh ô: hiện khung ngay, không cần mở balo; ô trống thì mở balo
+  quick.forEach((el, i) => {
+    el.type = 'button';
+    el.addEventListener('click', (e) => {
+      if (dragged) return;
+      if (!me.bag[i]) { toggle(e); return; }
+      picked = i; describe(); el.blur();
+    });
+  });
   panel.addEventListener('click', (e) => { if (e.target === panel || e.target.closest('.bag-close')) panel.hidden = true; });
 
   return () => {
-    if (me.dead) { end(null); panel.hidden = true; }
+    if (me.dead) { end(null); panel.hidden = true; picked = null; pop.hidden = true; }
     hot.hidden = me.dead;
     refresh();
   };
