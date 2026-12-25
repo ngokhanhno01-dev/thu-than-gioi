@@ -21,8 +21,8 @@ export const CONFIG = {
   drownPerSec: 0.1,                   // hết oxy: mất 10% máu tối đa mỗi giây
   recallSeconds: 1.5,                 // thời gian niệm "Biến về"
   dayNight: {
-    day: 90, dusk: 30, night: 60,     // giây cho mỗi pha
-    fade: 10,                         // chuyển mượt: cuối ngày tối dần, cuối đêm sáng dần
+    day: 450, dusk: 150, night: 300,  // giây cho mỗi pha: cả ngày đêm 15 phút
+    fade: 50,                         // chuyển mượt: cuối ngày tối dần, cuối đêm sáng dần
     duskDark: 0.45, nightDark: 0.9,   // độ tối tối đa (0..1)
   },
 };

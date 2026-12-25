@@ -38,8 +38,8 @@ export function nextPhaseTime(time) {
 
 // Tên buổi hiện dưới mini map: [giây bắt đầu trong chu kỳ, tên].
 const PERIODS = [
-  [0, 'Bình minh'], [15, 'Sáng'], [35, 'Trưa'], [55, 'Chiều'], [day, 'Hoàng hôn'],
-  [day + dusk, 'Tối'], [day + dusk + 20, 'Đêm khuya'], [CYCLE - fade, 'Rạng sáng'],
+  [0, 'Bình minh'], [75, 'Sáng'], [175, 'Trưa'], [275, 'Chiều'], [day, 'Hoàng hôn'],
+  [day + dusk, 'Tối'], [day + dusk + 100, 'Đêm khuya'], [CYCLE - fade, 'Rạng sáng'],
 ];
 
 export function periodAt(time) {

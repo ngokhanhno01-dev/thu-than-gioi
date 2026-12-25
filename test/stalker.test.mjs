@@ -8,7 +8,7 @@ function setup() {
   const world = createWorld();
   const p = addPlayer(world, 'a');
   world.guards.length = 0;
-  world.time = 150;                 // giữa đêm
+  world.time = 750;                 // giữa đêm
   Object.assign(p, { x: 1000, y: 700 });
   return { world, p };
 }

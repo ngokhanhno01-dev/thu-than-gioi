@@ -80,10 +80,10 @@ test('biến về: niệm đủ thời gian thì về trận pháp, di chuyển 
 });
 
 test('chu kỳ ngày → hoàng hôn → đêm', () => {
-  assert.equal(dayNightAt(10).phase.id, 'day');
-  assert.equal(dayNightAt(100).phase.id, 'dusk');
-  assert.equal(dayNightAt(150).phase.id, 'night');
-  assert.equal(dayNightAt(150).darkness, CONFIG.dayNight.nightDark);
+  assert.equal(dayNightAt(50).phase.id, 'day');
+  assert.equal(dayNightAt(500).phase.id, 'dusk');
+  assert.equal(dayNightAt(750).phase.id, 'night');
+  assert.equal(dayNightAt(750).darkness, CONFIG.dayNight.nightDark);
   assert.equal(dayNightAt(CYCLE).dayNumber, 2);
 });
 
@@ -96,7 +96,7 @@ test('khu an toàn: đói cạn không làm chết, bóng tối không gây sát
 
 test('tên buổi đổi đúng theo giờ', async () => {
   const { periodAt } = await import('../src/world/daynight.js');
-  assert.deepEqual([0, 20, 40, 60, 100, 130, 150, 175].map(periodAt),
+  assert.deepEqual([0, 100, 200, 300, 500, 650, 750, 875].map(periodAt),
     ['Bình minh', 'Sáng', 'Trưa', 'Chiều', 'Hoàng hôn', 'Tối', 'Đêm khuya', 'Rạng sáng']);
   assert.equal(periodAt(CYCLE), 'Bình minh');
 });
