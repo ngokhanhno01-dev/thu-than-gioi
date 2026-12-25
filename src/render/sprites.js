@@ -6,6 +6,7 @@ import { rune } from './ground.js';
 import { paintWanderer } from './wanderer.js';
 import { paintItem } from './items.js';
 import { EAT_SECONDS, ITEMS, heldStack } from '../world/items.js';
+import { atHelm } from '../world/fishing.js';
 
 let res = 2.5;                   // độ phân giải ảnh đệm, renderer chỉnh theo màn hình để đỡ tốn bộ nhớ
 export const SCALE = 1.2;               // cỡ nhân vật trên bản đồ
@@ -144,7 +145,8 @@ export function drawCharacter(g, c, kind, time) {
   const k = punch === null ? 0 : reach(swing);        // bản mượt, dùng cho thân người
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
-  const inHand = !guard && !noArms ? heldStack(c)?.type : null;
+  const got = !guard && !noArms ? heldStack(c)?.type : null;
+  const inHand = got === 'rod' && atHelm(c) ? null : got;            // đang lái: cần cất, bỏ lái mới cầm
   const holding = facing !== 'up' || inHand === 'rod' ? inHand : null;   // cần dài, quay lưng vẫn thấy
   const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;
   // đưa lên miệng cắn một miếng, rồi hạ tay xuống ngang ngực mà nhai nhồm nhoàm

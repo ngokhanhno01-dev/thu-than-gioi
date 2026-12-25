@@ -132,3 +132,11 @@ test('quăng cần: cầm cần + trang bị mồi + gần nước; bấm lần 
   Object.assign(p, { x: world.map.spawn.x, y: world.map.spawn.y });
   assert.equal(mainAction(world, p), 'fist');             // giữa đảo thì không quăng
 });
+
+test('đang lái thuyền thì không quăng cần, bỏ lái mới được', async () => {
+  const { hasTackle } = await import('../src/world/fishing.js');
+  const p = { held: 0, bait: 'bait', bag: [{ type: 'rod', count: 1 }, { type: 'bait', count: 1 }], boat: { aboard: true, helm: true } };
+  assert.equal(hasTackle(p), false);
+  p.boat.helm = false;
+  assert.equal(hasTackle(p), true);
+});

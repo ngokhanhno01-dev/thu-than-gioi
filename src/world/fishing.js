@@ -4,7 +4,9 @@ import { heldStack, countOf } from './items.js';
 
 export const CAST = { near: 170, far: 100, maxLine: 450 };   // nước cách bao xa thì quăng được, phao văng thêm, dây dài nhất
 
-export const hasTackle = (p) => !p.dead && !p.swimming && heldStack(p)?.type === 'rod' && !!p.bait && countOf(p.bag, p.bait) > 0;
+export const atHelm = (p) => !!(p.boat?.aboard && p.boat.helm);      // đang lái thì không cầm cần
+
+export const hasTackle = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type === 'rod' && !!p.bait && countOf(p.bag, p.bait) > 0;
 
 const FACE = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
@@ -32,7 +34,6 @@ export function startFishing(map, p) {
   if (!spot) return false;
   const dx = spot.x - p.x, dy = spot.y - p.y;
   p.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-  if (p.boat?.aboard) p.boat.helm = false;                  // đang cầm chèo thì đứng dậy rồi mới quăng
   Object.assign(p, { fishing: { ...spot, t: 0, aboard: !!p.boat?.aboard }, target: null, moving: false, recall: 0 });
   return true;
 }
@@ -42,6 +43,5 @@ export function updateFishing(p, dt) {
   const f = p.fishing;
   if (!f) return;
   f.t += dt;
-  if (!hasTackle(p) || p.moving || p.recall || f.aboard !== !!p.boat?.aboard || (p.boat?.aboard && p.boat.helm)
-    || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine) p.fishing = null;
+  if (!hasTackle(p) || p.moving || p.recall || f.aboard !== !!p.boat?.aboard || Math.hypot(f.x - p.x, f.y - p.y) > CAST.maxLine) p.fishing = null;
 }
