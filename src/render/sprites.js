@@ -142,7 +142,8 @@ export function drawCharacter(g, c, kind, time) {
   const female = c.hero === 'nu', noArms = !!c.rowing;
   const swing = !guard && c.attack ? c.attack / CONFIG.attack.seconds : 0;
   const punch = !swing ? null : Math.round(reach(swing) * 8) / 8;
-  const k = punch === null ? 0 : reach(swing);        // bản mượt, dùng cho thân người
+  const cast = !guard && c.fishing ? castSwing(c.fishing.t) : null;
+  const k = cast ?? (punch === null ? 0 : reach(swing));        // bản mượt, dùng cho thân người
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
   const got = !guard && !noArms ? heldStack(c)?.type : null;
@@ -156,10 +157,12 @@ export function drawCharacter(g, c, kind, time) {
   const [rest, mouth] = facing === 'side' ? [[9, -24], [22, -47]] : [[18, -23], [7, -45]];
   const chew = bite && raise === 1 ? Math.sin(c.eating * 26) * 2 : 0;
   const hand = [rest[0] + (mouth[0] - rest[0]) * raise, rest[1] + (mouth[1] - rest[1]) * raise];
-  const reachTo = bite && facing !== 'up' ? [hand, [facing === 'side' ? 10 : 24, -30 - raise * 4]] : null;
+  const rodAt = holding === 'rod' ? rodHand(c, facing) : null;        // quăng cần: tay đưa ra sau rồi vung tới
+  const reachTo = bite && facing !== 'up' ? [hand, [facing === 'side' ? 10 : 24, -30 - raise * 4]]
+    : rodAt && cast ? [rodAt, [facing === 'side' ? 6 : -rodAt[0], rodAt[1] + 8]] : null;
   // 3 khung nhai: phồng trái, đều, phồng phải
   const bulge = bite > 0.3 ? [[1.15, 0.45], [0.8, 0.8], [0.45, 1.15], [0.8, 0.8]][Math.floor(c.eating * 9) % 4] : null;
-  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? raise : ''}|${bulge ?? ''}`, 160, 190, 170,
+  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? (bite ? raise : reachTo.join()) : ''}|${bulge ?? ''}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
       : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, chew: bulge, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
@@ -186,7 +189,8 @@ export function drawCharacter(g, c, kind, time) {
   blit(g, sprite);
   if (holding === 'rod') {                                               // nắm ở cán, ngọn chĩa lên trước
     g.save();
-    g.translate(rest[0], rest[1]);
+    g.translate(rodAt[0], rodAt[1]);
+    g.rotate(rodAngle(c));
     g.scale(ROD, ROD);
     g.translate(-GRIP[0], -GRIP[1]);
     paintItem(g, 'rod', 3, true);
@@ -213,12 +217,35 @@ export function drawCharacter(g, c, kind, time) {
 
 const ROD = 1.5, GRIP = [-19, 18], TIP = [23, -23];    // cỡ cần trên tay, chỗ nắm và ngọn cần trong hình vẽ
 
-/** Toạ độ ngọn cần của người chơi, để vẽ dây câu từ đó. */
+/** Quăng cần theo thời gian: -1 = ngả hết ra sau, 1 = nhào tới; null = hết hoạt ảnh. */
+export function castSwing(t) {
+  const ease = (v) => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * ease(Math.max(0, Math.min(1, v)));
+  if (t >= 0.9) return null;
+  if (t < 0.34) return mix(0, -1, t / 0.3);
+  if (t < 0.46) return mix(-1, 1, (t - 0.34) / 0.12);
+  if (t < 0.64) return 1;
+  return mix(1, 0, (t - 0.64) / 0.26);
+}
+const step = (c) => Math.round((c.fishing ? castSwing(c.fishing.t) ?? 0 : 0) * 8) / 8;    // chia nấc để lưu đệm ảnh
+const rodAngle = (c) => { const k = step(c); return k < 0 ? k * 1.35 : k * 0.6; };
+function rodHand(c, facing) {
+  const k = step(c), [x, y] = facing === 'side' ? [9, -24] : [18, -23];
+  const [tx, ty] = k < 0 ? [facing === 'side' ? -6 : 16, -54] : [facing === 'side' ? 24 : 20, -36];
+  const m = Math.abs(k);
+  return [x + (tx - x) * m, y + (ty - y) * m];
+}
+
+/** Toạ độ ngọn cần của người chơi (theo cả dáng ngả / nhào), để vẽ dây câu từ đó. */
 export function rodTip(c) {
   const facing = c.facing === 'left' || c.facing === 'right' ? 'side' : c.facing;
-  const [hx, hy] = facing === 'side' ? [9, -24] : [18, -23];
-  const x = (hx + (TIP[0] - GRIP[0]) * ROD) * SCALE, y = (hy + (TIP[1] - GRIP[1]) * ROD) * SCALE;
-  return { x: c.x + (c.facing === 'left' ? -x : x), y: c.y + y };
+  const [hx, hy] = rodHand(c, facing), a = rodAngle(c);
+  const dx = (TIP[0] - GRIP[0]) * ROD, dy = (TIP[1] - GRIP[1]) * ROD;
+  let x = (hx + dx * Math.cos(a) - dy * Math.sin(a)) * SCALE, y = (hy + dx * Math.sin(a) + dy * Math.cos(a)) * SCALE;
+  if (c.facing === 'left') x = -x;
+  const k = (c.fishing && castSwing(c.fishing.t)) || 0, dir = c.facing === 'left' || c.facing === 'up' ? -1 : 1;
+  const turn = facing === 'side' ? dir * k * 0.24 : k * -0.1;
+  const [ox, oy] = facing === 'side' ? [dir * k * 15, 0] : [0, dir * k * 13];
+  return { x: c.x + ox + x * Math.cos(turn) - y * Math.sin(turn), y: c.y + oy + x * Math.sin(turn) + y * Math.cos(turn) };
 }
 
 /** Tầm vươn của tay theo tiến độ cú đấm: lấy đà chậm, vung chớp nhoáng, khựng lại, rồi thu về. */
