@@ -120,3 +120,11 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Diện mạo là 3 số `look {hair, face, color}` (`entities/look.js`). Kiểu vẽ mới phải đủ ba hướng `down`, `up`, `side`, và nhớ đưa vào khóa đệm trong `sprites.js`.
 - Luật tên ở `entities/name.js` (có test). Căn cứ Luật An ninh mạng 2025 (116/2025/QH15, Điều 7) và làm thận trọng theo Nghị định 147/2024/NĐ-CP. Thêm từ cấm thì thêm test tên Việt dễ bị chặn nhầm (Đăng, Đặng, Lon, Các…).
 - Khi có server: kiểm tra tên lại ở server, chống trùng, có báo cáo tên xấu. Phát hành chính thức còn cần giấy phép game và xác thực tài khoản người chơi theo Nghị định 147 (hỏi người làm pháp lý).
+
+## Cách làm việc với chủ dự án (đọc khi nhận bàn giao)
+- Trả lời bằng **tiếng Việt**, ngắn gọn, dễ hiểu. Chủ dự án test trên điện thoại Android, xoay ngang, hay gửi ảnh chụp màn hình để góp ý.
+- Làm **từng việc nhỏ**, xong thì chờ chủ dự án test và duyệt. Ý chưa rõ thì hỏi một câu. Chỉ sắp xếp lại vị trí giao diện khi được bảo “sắp xếp”.
+- Sửa hình xong phải **tự chụp bằng Playwright ở cỡ khoảng 780×360 và xem lại** trước khi đẩy. Lỗi hay bị bắt nhất là hình **lệch phong cách**: mảng màu phẳng, elip hồng, hình dán chồng lên mặt, ô phẳng kiểu app.
+- `node --test` qua hết mới commit và đẩy; ghi điều mới vào file này. `git pull` trước khi sửa vì có thể phiên khác đã làm tiếp.
+- Token GitHub do chủ dự án cấp trong chat: **không ghi vào repo**, không in lại ra câu trả lời.
+- Việc đang chờ: **bàn chế tạo** (cành + đá → dụng cụ, cần câu, mồi; chưa chốt đặt ở đảo chính hay chế trong balo, hỏi trước), ba đảo tân thủ tây / nam / bắc (đầm lầy có hồ nước), rồi tới bước 2 câu cá.
