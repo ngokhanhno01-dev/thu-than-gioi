@@ -1,7 +1,7 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
-import { ITEMS, BAG, moveSlot, countOf } from '../world/items.js';
+import { ITEMS, BAG, moveSlot } from '../world/items.js';
 import { woodImage } from './creatorScene.js';
 
 function paintBag(canvas) {
@@ -67,17 +67,22 @@ export function createBag(me) {
     el.classList.toggle('full', !!stack);                  // ô có đồ: vuốt là kéo, không cuộn
   };
   let drawn = null, picked = null;                    // picked: số ô đang xem thông tin
-  const info = panel.querySelector('.bag-info');
-  const [icon, title, text] = [info.querySelector('i'), info.querySelector('b'), info.querySelector('p')];
+  // khung nổi: hình, tên × số lượng, loại, và các dòng chỉ số nếu món đó có
+  const pop = panel.querySelector('.item-pop');
+  const [icon, title, kind, stats] = ['i', 'b', 'p', 'dl'].map((q) => pop.querySelector(q));
   const describe = () => {
     cells.forEach((el, i) => el.classList.toggle('picked', i === picked));
-    const stack = picked === null ? null : me.bag[picked], locked = picked !== null && picked >= BAG.open;
+    const locked = picked !== null && picked >= BAG.open, stack = picked === null ? null : me.bag[picked];
+    pop.hidden = !locked && !stack;
+    if (pop.hidden) return;
     const item = stack && ITEMS[stack.type];
-    icon.style.backgroundImage = locked ? 'var(--lock)' : stack ? icons[stack.type] : '';
-    title.textContent = locked ? 'Ô bị khoá' : item ? `${item.name} · ${item.kind}` : '';
-    text.textContent = locked ? 'Chưa mở được ô này.' : item ? `${item.info} Đang có tất cả ${countOf(me.bag, stack.type)}.`
-      : 'Chạm vào món đồ để xem thông tin, giữ và kéo để đổi chỗ.';
+    icon.style.backgroundImage = locked ? 'var(--lock)' : icons[stack.type];
+    title.textContent = locked ? 'Ô bị khoá' : `${item.name} ×${stack.count}`;
+    kind.textContent = locked ? 'Chưa mở được' : item.kind;
+    stats.replaceChildren(...(item?.stats ?? []).flatMap(([label, value]) =>
+      [['dt', label], ['dd', value]].map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t }))));
   };
+  pop.addEventListener('click', (e) => { if (e.target === pop || e.target.closest('.pop-close')) { picked = null; describe(); } });
   cells.forEach((el, i) => el.addEventListener('click', () => { if (!dragged) { picked = i; describe(); } }));
   const refresh = () => {
     const key = JSON.stringify(me.bag);
@@ -102,7 +107,6 @@ export function createBag(me) {
     if (!drop) return;
     const to = Number(document.elementFromPoint(drop.clientX, drop.clientY)?.closest('.slot[data-i]')?.dataset.i ?? NaN);
     moveSlot(me.bag, from, to);
-    if (picked === from && !Number.isNaN(to)) { picked = to; describe(); }   // đang xem món nào thì đi theo món đó
   };
   for (const el of [...quick, ...cells]) {
     el.addEventListener('pointerdown', (e) => {
