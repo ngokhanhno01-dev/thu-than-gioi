@@ -65,6 +65,12 @@ function alarm(g, x, y, t) {
   g.restore();
 }
 
+/** Chỗ đặt dấu than: trên phao, nhưng đè lên người câu thì dạt sang bên. */
+export function alarmSpot(c, f) {
+  const y = f.y - 80, covers = Math.abs(f.x - c.x) < 105 && y + 10 > c.y - 150 && y - 112 < c.y;
+  return { x: covers ? c.x + (f.x < c.x ? -115 : 115) : f.x, y };
+}
+
 export function drawFishing(g, c) {
   const f = c.fishing;
   if (!f) return;
@@ -112,7 +118,7 @@ export function drawFishing(g, c) {
     for (let i = 0; i < 2; i++) { const t = (pt * 1.8 + i / 2) % 1; ring(g, r, x, f.y + 6, 16 + t * 55, 1 - t); }
     splash(g, { x, y: f.y }, phase === 'bite' ? Math.min(SPLASH * 0.9, pt % 0.75) : pt % 0.45);
   }
-  if (phase === 'bite') alarm(g, f.x, f.y - 80, pt);
+  if (phase === 'bite') { const at = alarmSpot(c, f); alarm(g, at.x, at.y, pt); }
   if (phase === 'hooked') {                                   // cá quẫy: lộ cả bóng to nhỏ trên mặt nước
     const jump = Math.abs(Math.sin(pt * 6)) * 26;
     shadow(g, x, f.y + 6 - jump, Math.sin(pt * 11) * 1.2, bulk(f) * 1.25, f.t * 30, 0.95);

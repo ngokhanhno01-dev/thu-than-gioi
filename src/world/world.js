@@ -48,7 +48,7 @@ export function updateWorld(world, intents, dt) {
     }
     const was = { x: p.x, y: p.y, swimming: p.swimming };
     // đứng cạnh đồ thì nút đánh thành nút nhặt; mỗi lần bấm nhặt một món
-    const item = nearItem(world, p);
+    const item = p.fishing ? null : nearItem(world, p);      // đang câu thì nút dành cho cần
     if (intent.attack && item && !p.grabbing && !p.attack) { pickUp(world, p, item); p.grabbing = true; }
     const act = mainAction(world, p);
     const eats = act === 'eat', fishes = act === 'cast' || act === 'reel' || act === 'strike';
