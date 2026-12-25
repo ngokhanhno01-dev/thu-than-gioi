@@ -15,6 +15,22 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 
 Ý tưởng để dành cho các bước sau (chưa chốt chi tiết): thầy lang thang bán cần và kỹ năng xịn, xuất hiện ngẫu nhiên ở các đảo; hầm ngục / phó bản lấy trang bị; hồ thả cá ở đảo cá nhân để khoe và kiếm vàng khi vắng mặt; đấu giá; giải câu cá khủng toàn server; cập nhật giữ chân bằng cá, cần, mồi, kỹ năng mới. Đấu giá, giải đấu, vàng ngoại tuyến cần máy chủ.
 
+## Cấp đảo và cần câu (chủ dự án chốt 25/12/2026)
+- Vòng 1: 4 đảo tân thủ đều **level 5**. Vòng 2: bốn đảo **10, 15, 20, 25**. Vòng 3: **30, 35, 40, 45**, cứ thế tiếp.
+- Mỗi đảo có 3 NPC bán cần, bán mồi, thu mua cá, hợp với level đảo.
+- Không chặn đường sang đảo cao. **Cần không hiện level, chỉ hiện “Sức mạnh”** = máu cá bị trừ mỗi giây khi kéo.
+- **Cần chế luôn nhỉnh hơn cần mua** cùng bậc một chút.
+- Cần level 5 câu ở đảo level 10 được nhưng khó; ở đảo 15, 20… thì không câu nổi (luật chung: hơn một bậc thì khó, hơn hai bậc thì không được).
+- Số đề xuất (chưa duyệt), dây chịu 25 giây, máu cá = 10 × sức mạnh cần mua cùng bậc:
+
+| Bậc | Cần mua | Cần chế | Máu cá |
+|---|---|---|---|
+| 5 | 10 | 11 | 100 |
+| 10 | 18 | 20 | 180 |
+| 15 | 32 | 35 | 320 |
+| 20 | 58 | 64 | 580 |
+| 25 | 105 | 116 | 1050 |
+
 ## Tiến độ bước 1
 - Đã làm (chờ duyệt): **đảo đông “Rừng Chết”** (`world/islands.js`, `buildIsland` trong `render/ground.js`): cách đảo chính khoảng 2800px biển để câu cá, có bến, lái đò, đèn. Các đảo khác cũng phải đặt xa như vậy. Thêm đảo: khai dữ liệu rồi đưa vào `islands` trong `world/hubIsland.js`.
 - Còn lại: nhặt cành / đá / quả + balo; thanh khát; bàn chế tạo (dụng cụ, cần, mồi); ba đảo tây, nam, bắc.
