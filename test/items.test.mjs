@@ -191,3 +191,21 @@ test('đang câu mà đứng cạnh đồ: bấm vẫn là giật cần, không 
   updateWorld(world, new Map([['g', { attack: true }]]), 0.016);
   assert.equal(p.fishing.phase, 'hooked');
 });
+
+test('cá khổng lồ vờn quanh mồi rồi mới rỉa; thu dây lúc đó vẫn còn mồi', async () => {
+  const { addItem, countOf } = await import('../src/world/items.js');
+  const { startFishing, updateFishing, strike, BITE } = await import('../src/world/fishing.js');
+  const world = createWorld(), p = addPlayer(world, 'h');
+  const dock = world.map.docks[0];
+  Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
+  addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
+  assert.ok(startFishing(world.map, p, () => 0));
+  p.fishing.cm = 40;
+  updateFishing(p, BITE.wait[0]);
+  assert.equal(p.fishing.phase, 'circle');
+  updateFishing(p, BITE.circle);
+  assert.equal(p.fishing.phase, 'nibble');
+  p.fishing.phase = 'circle';
+  assert.equal(strike(p), 'reel');
+  assert.equal(countOf(p.bag, 'bait'), 1);
+});
