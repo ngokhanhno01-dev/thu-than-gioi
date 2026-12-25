@@ -8,15 +8,21 @@ import { sizeTier } from '../world/fishing.js';
 // chỗ nắm / buộc ở đuôi từng loài, đo trên hình vẽ. Thêm loài cá mới thì thêm vào đây.
 export const TAIL = { trich: [83, -1], mu: [80, 0], ngat: [84, 5], kim: [84, -1], noc: [68, 2], chuon: [80, 5], duoi: [99, 23], den: [74, 3] };
 
+const PERSON = 124, FISH_LONG = 186;   // chiều cao nhân vật và chiều dài hình cá khi size = 1
+export const MAX_LONG = 5;             // cá kéo lê dài tối đa mấy lần người
+
+/** Cá kéo lê dài mấy lần người: như ngoài đời (10 kg bằng nửa người, ký gấp 8 thì dài gấp đôi), rất nặng thì lớn chậm dần, không quá MAX_LONG. */
+export const dragLength = (kg) => { const real = 0.5 * Math.cbrt(kg / 10); return real / Math.hypot(1, real / MAX_LONG); };
+
 /** Cách mang con cá nặng kg: bàn tay nào (s: -1 trái / sau, 1 phải / trước), ở đâu, cá to cỡ nào. */
 export function carryPose(kg, facing, punching = false) {
   const side = facing === 'side';
-  if (sizeTier(kg) === 2) {                  // càng nặng càng to, không chặn trên
-    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: 0.55 * Math.cbrt(kg) };   // ký gấp 8 thì hình dài gấp đôi
+  if (sizeTier(kg) === 2) {
+    return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: dragLength(kg) * PERSON / FISH_LONG };
   }
   const s = punching ? -1 : 1;               // đang đấm thì chuyển cá sang tay kia
   const [x, y] = side ? [25, -48] : [26, -50];
-  return { rope: false, s, hand: [s * x, y], size: 0.17 + 0.16 * Math.cbrt(Math.min(2, kg)) };
+  return { rope: false, s, hand: [s * x, y], size: 0.1 + 0.06 * Math.cbrt(Math.min(2, kg)) };
 }
 
 /** Cá xách ở đuôi: ngắn thì thòng thẳng xuống, dài quá tầm tay thì đầu tì về phía ngoài. */
