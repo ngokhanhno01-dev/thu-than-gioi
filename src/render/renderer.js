@@ -10,7 +10,7 @@ import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain } from './labels.js';
-import { BOATS, contextAction, deckLift } from '../entities/boat.js';
+import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
@@ -304,8 +304,9 @@ export function createRenderer(canvas) {
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
     const tags = { ferryman: 'Lái đò', baitman: 'Bán mồi' };
-    const npcs = world.map.props.filter((p) => tags[p.type]).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type] }));
-    for (const q of npcs) drawNpcTag(g, q.x, q.y, q.tag, time);
+    const talkTo = mainAction(world, me) === 'talk' ? nearNpc(world.map, me) : null;     // mũi tên = thứ nút lớn sẽ tương tác
+    const npcs = world.map.props.filter((p) => tags[p.type]).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type], pointed: p === talkTo }));
+    for (const q of npcs) drawNpcTag(g, q.x, q.y, q.tag, time, q.pointed);
     const names = [];                                    // chỗ đã có tên, để lời nói né lên trên
     for (const c of world.players.values()) {             // tên trên đầu
       if (!c.name || c.dead) continue;

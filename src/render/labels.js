@@ -73,10 +73,10 @@ function arrow(g, x, y, time) {
     '#c9923f', { width: 2.8, amp: 0.8, shade: 0.4, gap: 3 });
 }
 
-/** Tên NPC, có mũi tên chỉ xuống đầu. NPC mới cũng dùng hàm này. */
-export function drawNpcTag(g, x, y, name, time) {
+/** Tên NPC; mũi tên chỉ hiện khi NPC này là thứ sẽ tương tác (pointed). NPC mới cũng dùng hàm này. */
+export function drawNpcTag(g, x, y, name, time, pointed) {
   stamp(g, x, y - 22, [[name, 17, '#f0c76e']]);
-  arrow(g, x, y, time);
+  if (pointed) arrow(g, x, y, time);
 }
 
 /** Lời nói nổi trên đầu người nói. */
