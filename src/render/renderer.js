@@ -94,9 +94,6 @@ export function createRenderer(canvas) {
     return { x: l.from.x + (l.to.x - l.from.x) * k, y: l.from.y + (l.to.y - l.from.y) * k - Math.sin(k * Math.PI) * 70 };
   }
 
-  // mép trên của tên (đơn vị bản đồ, tính từ chân): chữ cỡ pixel màn hình nên phải chia cho zoom
-  const nameTop = () => 172 + 14 / cam.zoom;
-
   /** Điểm treo tên trên đầu (toạ độ thế giới): đi theo đầu khi chạy, nhảy, và nhấp nhô cùng thuyền / sóng. */
   function nameSpot(map, c, tide, dt) {
     const l = leaps.get(c.id), swim = !l && c.swimming, aboard = !l && c.boat?.aboard;
@@ -268,12 +265,12 @@ export function createRenderer(canvas) {
         const l = leaps.get(c.id);
         if (l) {                                             // đang nhảy: bay theo vòng cung
           const air = { ...c, ...leapAt(l), swimming: false, moving: true };
-          return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time, nameTop()) };
+          return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
         }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
-        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time, nameTop()); drawFishing(t, c); }) };
+        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time); drawFishing(t, c); }) };
         const up = { ...c, y: c.y - deckLift(c.boat) };
-        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time, nameTop()); drawFishing(t, up); })) };
+        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time); drawFishing(t, up); })) };
       }),
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);

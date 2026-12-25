@@ -27,3 +27,11 @@ test('con to thì máu dày hơn, lực kéo mạnh hơn, giãy lâu hơn', () =
     assert.ok(big.hp > small.hp && big.pull > small.pull && big.thrash > small.thrash, f.name);
   }
 });
+
+test('mang cá: dưới 36 cm xách một tay, từ 36 cm cột dây kéo; loài nào cũng có chỗ buộc đuôi', async () => {
+  const { carryPose, TAIL } = await import('../src/render/carry.js');
+  const { FISH } = await import('../src/world/fish.js');
+  assert.equal(carryPose(35, 'down').rope, false);
+  assert.equal(carryPose(36, 'down').rope, true);
+  for (const f of FISH) assert.ok(TAIL[f.id], f.id);
+});
