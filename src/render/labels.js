@@ -95,6 +95,18 @@ export function drawBoatTag(g, x, y, title, detail, time) {
 /** Mũi tên chỉ xuống món đồ nhặt được. */
 export const drawPickArrow = (g, x, y, time) => arrow(g, x, y, time);
 
+/** Số đổi liên tục (máu cá): đệm từng ký tự, không đệm cả chuỗi kẻo đầy bộ nhớ điện thoại. (x,y) là giữa đáy. */
+export function drawCount(g, x, y, text) {
+  ruler ??= document.createElement('canvas').getContext('2d');
+  ruler.font = font(18);
+  const letters = [...text].map((ch) => [ch, ruler.measureText(ch).width + 1.5]);
+  let left = x - letters.reduce((sum, [, w]) => sum + w, 0) / 2;
+  for (const [ch, w] of letters) {
+    if (ch !== ' ') stamp(g, left + w / 2, y, [[ch, 18, '#f0e6c8']]);
+    left += w;
+  }
+}
+
 /** Chữ “+1 …” bay lên khi nhặt. */
 export function drawGain(g, x, y, text) {
   stamp(g, x, y, [[text, 17, '#f0d9a0']]);

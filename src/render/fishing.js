@@ -2,7 +2,8 @@
 import { INK, rng, line, blob, oval } from './ink.js';
 import { rodTip } from './sprites.js';
 import { paintFish } from './fish.js';
-import { drawGain } from './labels.js';
+import { drawGain, drawCount } from './labels.js';
+import { FISH } from '../world/fish.js';
 import { BITE, sizeTier } from '../world/fishing.js';
 
 const SWING = 0.42, FLY = 0.45, SPLASH = 0.7;       // giây: vung cần xong mới buông phao, phao bay, nước tóe
@@ -153,23 +154,24 @@ function landed(g, c, f) {
 }
 
 /** Một thanh mực: mảnh ván đen, mực màu vơi dần, gạch bóng. */
-function bar(g, x, y, k, color) {
+function bar(g, x, y, k, color, h = 8) {
   const r = rng(29), w = 210, left = x - w / 2, fill = Math.max(0, Math.min(1, k)) * (w - 8);
-  blob(g, r, [[left, y - 8], [x, y - 10], [left + w, y - 7], [left + w - 2, y + 8], [x, y + 7], [left + 2, y + 9]], '#2b1d18', { width: 3, amp: 1, shade: 0.3 });
-  if (fill > 2) blob(g, rng(31), [[left + 4, y - 4], [left + 4 + fill, y - 4], [left + 3 + fill, y + 4], [left + 4, y + 4]], color, { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
+  blob(g, r, [[left, y - h], [x, y - h - 2], [left + w, y - h + 1], [left + w - 2, y + h], [x, y + h - 1], [left + 2, y + h + 1]], '#2b1d18', { width: 3, amp: 1, shade: 0.3 });
+  if (fill > 2) blob(g, rng(31), [[left + 4, y - h + 4], [left + 4 + fill, y - h + 4], [left + 3 + fill, y + h - 4], [left + 4, y + h - 4]], color, { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
 }
 
 const HINT = { calm: 'Đè nút để kéo', warn: 'Cá sắp giãy!', thrash: 'THẢ TAY RA!' };
 
-/** Máu cá, thanh lực và lời nhắc lúc kéo (toạ độ màn hình, giữa mép trên). */
+/** Tên cá, máu còn lại / tối đa, thanh lực và lời nhắc lúc kéo (toạ độ màn hình, giữa mép trên). */
 export function drawFightBars(g, x, f) {
   const low = f.line < 0.3 && Math.sin(f.t * 18) > 0;          // sắp đứt thì chớp
-  drawGain(g, x, 28, 'Máu cá');
-  bar(g, x, 42, f.hp / f.maxHp, '#8e3a2f');
-  drawGain(g, x, 65, 'Thanh lực');
-  bar(g, x, 79, f.line, low ? '#c4532c' : '#b59a52');
+  drawGain(g, x, 28, FISH.find((fish) => fish.id === f.fish).name);
+  bar(g, x, 43, f.hp / f.maxHp, '#8e3a2f', 11);     // dày hơn để lọt số
+  drawCount(g, x, 54, `${Math.ceil(f.hp)} / ${f.maxHp}`);    // làm tròn lên: cá còn sống thì không hiện 0
+  drawGain(g, x, 77, 'Thanh lực');
+  bar(g, x, 90, f.line, low ? '#c4532c' : '#b59a52');
   const shake = f.mood === 'calm' ? 0 : Math.sin(f.t * 40) * 3;
-  drawGain(g, x + shake, 106, HINT[f.mood]);
+  drawGain(g, x + shake, 118, HINT[f.mood]);
 }
 
 /** Cá đớp: viền màn hình tối sầm bằng những nét cào mực đâm vào giữa, giật theo nhịp tim. */
