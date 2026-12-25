@@ -351,6 +351,18 @@ const BOB = {                                            // tóc ngang vai
 };
 
 /** Đôi mắt, miệng và dấu riêng của bốn khuôn mặt. */
+/** Miệng ngậm đầy trệu trạo (đè lên miệng thường), nếp má căng và vệt gạch đỏ xỉn. */
+function chewing(g, r, side, l, k) {
+  const mx = side ? 23 : (l - k) * 4;
+  fill(g, side ? [[13, -57], [30, -58], [29, -47], [15, -47]] : [[-14, -57], [14, -57], [12, -47], [-12, -47]], SKIN);
+  nib(g, r, [[mx - (side ? 5 : 9), -52 + (l - k) * 2], [mx - 3, -54.5], [mx + 1, -51], [mx + 4, -53.5], [mx + (side ? 5 : 9), -51 - (l - k) * 2]], 2.6);
+  for (const x of side ? [mx] : [mx - 4, mx + 2]) nib(g, r, [[x, -53], [x + 0.5, -49]], 1.3);          // răng lòi
+  for (const [x, d, puff] of side ? [[16, 1, k]] : [[-19, -1, l], [18, 1, k]]) {
+    nib(g, r, [[x - d * 3, -62], [x - d * 5, -54], [x - d * 2, -48]], 1.4);                             // nếp má
+    for (let i = 0; i < 4; i++) nib(g, r, [[x - 4 + i * 3 + d * puff * 3, -50], [x - 1 + i * 3 + d * puff * 3, -57]], 1.1, '#8c3a2c');
+  }
+}
+
 function features(g, r, face, side, blink, glance) {
   const eyes = side ? [[18, -69, 6.2, 7.5, 1.6]] : [[-10.5, -68, 7.6, 8, 0.4], [11, -68.5, 6.8, 7.2, -0.4]];
   const mouth = (front, profile, w = 2) => nib(g, r, side ? profile : front, w);
@@ -562,7 +574,7 @@ function longHair(g, r, side) {
 }
 
 /** run: pha chạy (radian), null khi đứng; blink, glance: cử chỉ lúc đứng. */
-export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, look } = {}) {
+export function paintWanderer(g, facing, { run = null, blink = false, glance = 0, female = false, noArms = false, headOnly = false, punch = null, reachTo = null, chew = null, look } = {}) {
   const { hair: style, face: mood, color } = normalizeLook(look);
   [, HAIR, HAIR_SH, HAIR_HI] = HAIR_COLORS[color];
   const long = female && [0, 4, 9].includes(style) || !female && style === 7;
@@ -674,13 +686,20 @@ export function paintWanderer(g, facing, { run = null, blink = false, glance = 0
     extras(g, r, female, style, side, true);
     tails(g, r, female, style === 11 ? -1 : style, side);
   } else {
-    const face = side
+    // đang nhai: chính khuôn mặt phình ở hai má, bên căng bên xẹp (chew = [trái, phải])
+    const [l, k] = chew ?? [0, 0];
+    const face = chew
+      ? side
+        ? [[-8, -88], [9, -93], [24, -85], [29, -73], [30, -66], [34, -62.5], [31 + 6 * k, -57], [30 + 6 * k, -48], [17, -43], [0, -46], [-9, -64]]
+        : [[-24, -83], [-9, -95], [12, -92], [24, -79], [23 + 2 * k, -66], [22 + 9 * k, -55], [17 + 7 * k, -46], [6, -43], [-5, -43], [-17 - 7 * l, -46], [-23 - 9 * l, -55], [-27, -69]]
+      : side
       ? [[-8, -88], [9, -93], [24, -85], [29, -73], [30, -66], [34, -62.5], [29, -60], [25, -52], [14, -46], [0, -48], [-9, -64]]
       : [[-24, -83], [-9, -95], [12, -92], [24, -79], [23, -66], [15, -56], [4, -42], [-3, -45], [-16, -54], [-27, -69]];
     shape(g, r, face, SKIN, SKIN_SH, { w: 2.8, hatchFrom: 0.78 });
 
     features(g, r, mood, side, blink, glance);
-    for (const x of side ? [8] : [-19, 17]) for (let i = 0; i < 3; i++)                    // má hóp
+    if (chew) chewing(g, r, side, l, k);
+    else for (const x of side ? [8] : [-19, 17]) for (let i = 0; i < 3; i++)               // má hóp
       nib(g, r, [[x + i * 2.6 - 2, -54 - i], [x + i * 2.6 + 2, -60 - i]], 0.9, 'rgba(40,24,14,.6)');
 
     if (female) {                                        // lông mi

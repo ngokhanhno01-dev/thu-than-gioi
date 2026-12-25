@@ -123,23 +123,6 @@ export function headFollow(c) {
   return { dx: dir * Math.sin(LEAN) * 110 * SCALE, dy: -Math.abs(Math.sin(beat)) * HOP * 0.8, tilt: Math.sin(beat) * 0.05 };
 }
 
-/** Hai má phồng lên xẹp xuống so le, miệng ngậm đầy trệu trạo. */
-function drawChew(g, facing, t) {
-  const r = rng(29), beat = Math.sin(t * 17), side = facing === 'side';
-  const cheek = (x, d, puff) => {
-    const rx = 7.8 * puff, ry = 7 * puff, cx = x + d * (puff - 1) * 5;
-    blob(g, r, oval(cx, -54, rx, ry, 10), '#d6cbaa', { width: 0.1, amp: 0.3, shade: 0 });
-    // chỉ viền nửa ngoài để má liền vào mặt
-    line(g, Array.from({ length: 6 }, (_, i) => { const a = -1.5 + i * 0.6; return [cx + d * Math.cos(a) * rx, -54 + Math.sin(a) * ry]; }), r, 2.8, INK, 0.5);
-    g.fillStyle = 'rgba(150,66,54,.4)'; g.beginPath(); g.ellipse(cx + d, -54, rx * 0.5, ry * 0.4, 0, 0, 7); g.fill();
-  };
-  if (side) cheek(13, 1, 1.1 + beat * 0.25);
-  else { cheek(-15, -1, 1.1 + beat * 0.25); cheek(14, 1, 1.1 - beat * 0.25); }
-  const mx = side ? 23 : beat * 2.5;                                     // miệng đảo qua đảo lại
-  blob(g, r, oval(mx, -51, side ? 4 : 8, 4.5 + Math.abs(beat), 8), '#d6cbaa', { width: 0.1, amp: 0.2, shade: 0 });
-  line(g, [[mx - (side ? 3 : 6), -51 + beat], [mx - 2, -53], [mx + 2, -50], [mx + (side ? 3 : 6), -52 - beat]], r, 2.6, INK, 0.4);
-}
-
 /** Vẽ người chơi / lính với hoạt ảnh bước, thở và vung giáo. */
 export function drawCharacter(g, c, kind, time) {
   const guard = kind === 'guard';
@@ -171,9 +154,11 @@ export function drawCharacter(g, c, kind, time) {
   const chew = bite && raise === 1 ? Math.sin(c.eating * 26) * 2 : 0;
   const hand = [rest[0] + (mouth[0] - rest[0]) * raise, rest[1] + (mouth[1] - rest[1]) * raise];
   const reachTo = bite && facing !== 'up' ? [hand, [facing === 'side' ? 10 : 24, -30 - raise * 4]] : null;
-  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? raise : ''}`, 160, 190, 170,
+  // 3 khung nhai: phồng trái, đều, phồng phải
+  const bulge = bite > 0.3 ? [[1.15, 0.45], [0.8, 0.8], [0.45, 1.15], [0.8, 0.8]][Math.floor(c.eating * 9) % 4] : null;
+  const sprite = cached(`${kind}|${female}|${look}|${noArms}|${facing}|${frame}|${lift}|${blink}|${glance}|${punch}|${reachTo ? raise : ''}|${bulge ?? ''}`, 160, 190, 170,
     (ctx) => (guard ? paintGuard(ctx, facing, t, lift)
-      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, look: c.look })));
+      : paintWanderer(ctx, facing, { run: frame < 0 ? null : phase, blink, glance, female, noArms, punch, reachTo, chew: bulge, look: c.look })));
   // 0 = chạm đất, 1 = bay người (lính: đỉnh bước)
   const air = c.moving ? Math.abs(guard ? Math.cos(c.walk) : Math.sin(pace)) : 0;
   const hop = air * (guard ? 3.5 : HOP);
@@ -196,7 +181,6 @@ export function drawCharacter(g, c, kind, time) {
   const crouch = Math.max(0, -k) * 0.16 - Math.max(0, k) * 0.07;
   g.scale(SCALE * (1 - breath * 0.5 + squash + crouch), SCALE * (1 + breath - squash - crouch));
   blit(g, sprite);
-  if (chewing && facing !== 'up') drawChew(g, facing, c.eating);
   if (holding && ITEMS[holding]) {
     const eaten = chewing ? 2 : 0;                                       // cắn rồi thì món nhỏ đi
     g.save();
