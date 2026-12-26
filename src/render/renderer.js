@@ -31,6 +31,7 @@ export function createRenderer(canvas) {
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
   const sideways = new Map();                                // id người chơi → độ lệch ngang của bảng tên (đổi hướng thì lướt qua)
+  let fit = 1, pinched = 1;                                  // zoom vừa màn hình × mức người chơi chụm tay
   let ground = null, isles = null, groundScale = 1, marks = null, view = { w: 0, h: 0, dpr: 1 };
 
   // Điện thoại có thể lặng lẽ xoá ảnh đệm để lấy lại bộ nhớ → đảo "biến mất".
@@ -71,13 +72,20 @@ export function createRenderer(canvas) {
     view = { w, h, dpr };
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    cam.zoom = Math.max(h / CONFIG.viewHeight, w / (CONFIG.viewHeight * 2.5));
+    fit = Math.max(h / CONFIG.viewHeight, w / (CONFIG.viewHeight * 2.5));
+    cam.zoom = fit * pinched;
     lighting.resize(w, h);
   }
   // Lúc đang xoay, trình duyệt bắn 'resize' liên tục: đợi yên rồi mới xử lý một lần.
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 200); });
   resize();
+
+  /** Phóng to (factor > 1) hay thu nhỏ quanh nhân vật, kẹp trong CONFIG.zoom. */
+  function zoomBy(factor) {
+    pinched = Math.min(CONFIG.zoom.max, Math.max(CONFIG.zoom.min, pinched * factor));
+    cam.zoom = fit * pinched;
+  }
 
   const toScreen = (x, y) => ({ x: (x - cam.x) * cam.zoom + view.w / 2, y: (y - cam.y) * cam.zoom + view.h / 2 });
   const screenToWorld = (sx, sy) => ({ x: (sx - view.w / 2) / cam.zoom + cam.x, y: (sy - view.h / 2) / cam.zoom + cam.y });
@@ -366,5 +374,5 @@ export function createRenderer(canvas) {
     drawEffects(world, me, dt);
   }
 
-  return { draw, screenToWorld, toScreen };
+  return { draw, screenToWorld, toScreen, zoomBy };
 }

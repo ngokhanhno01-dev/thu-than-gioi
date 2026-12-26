@@ -27,7 +27,7 @@ const world = createWorld();
 const me = addPlayer(world, 'local');
 const renderer = createRenderer(canvas);
 paintJoystick(document.getElementById('joystick'));
-const input = createInput(canvas, document.getElementById('joystick'), renderer.screenToWorld);
+const input = createInput(canvas, document.getElementById('joystick'), renderer.screenToWorld, renderer.zoomBy);
 const hud = createHud(document.getElementById('hud'), input);
 
 const shop = createBoatShop(me, input);

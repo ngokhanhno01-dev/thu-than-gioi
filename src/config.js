@@ -1,6 +1,7 @@
 // Toàn bộ số liệu cân bằng nằm ở đây để chỉnh nhanh, không phải lục trong logic.
 export const CONFIG = {
   step: 1 / 60,                       // bước mô phỏng cố định (giây) – cần cho multiplayer sau này
+  zoom: { min: 0.7, max: 1.8 },        // chụm hai ngón: thu nhỏ / phóng to tối đa bao nhiêu lần
   viewHeight: 1150,                    // chiều cao thế giới nhìn thấy trên màn hình ngang
   player: { speed: 350, radius: 18, maxHp: 100, maxHunger: 100 },
   stats: {

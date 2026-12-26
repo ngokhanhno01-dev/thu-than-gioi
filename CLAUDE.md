@@ -76,6 +76,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 
 ## Số liệu chủ dự án đã chọn (`src/config.js`)
 - `viewHeight: 1150` (nhìn xa để dễ đánh quái), `player.speed: 350`. Đừng phóng to lại nếu không được yêu cầu.
+- **Chụm hai ngón để thu phóng** (chủ dự án yêu cầu 26/12): `zoomBy` trong `renderer.js`, giới hạn `CONFIG.zoom` 0,7–1,8 (số tạm, chờ duyệt). Đang đẩy joystick thì ngón thứ hai không chụm.
 
 ## Kiến trúc
 - `world/`, `entities/`, `systems.js` không dùng DOM; người chơi chỉ nhận "intent".
