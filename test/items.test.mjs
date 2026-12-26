@@ -260,3 +260,14 @@ test('người bán cần: đủ tiền mới mua được, cần sau mạnh hơ
   const powers = ['rod', ...ROD_GOODS.map((g) => g.type)].map((t) => ITEMS[t].power);
   assert.deepEqual(powers, [6, 8, 10, 12]);
 });
+
+test('lên cấp: chỉ tăng máu, EXP dư chuyển sang cấp sau, dừng ở cấp tối đa', async () => {
+  const { gainExp, fishExp, MAX_LEVEL } = await import('../src/world/level.js');
+  const p = { level: 1, exp: 0, expMax: 30, hp: 60, maxHp: 100, maxHunger: 100 };
+  assert.equal(gainExp(p, 75), 2);                             // 30 + 40, dư 5
+  assert.deepEqual([p.level, p.exp, p.expMax, p.hp, p.maxHp, p.maxHunger], [3, 5, 50, 70, 110, 100]);
+  assert.equal(fishExp(10, 'Hiếm'), 60);
+  assert.equal(fishExp(10, 'Hiếm', 50), 600);
+  gainExp(p, 1e9);
+  assert.deepEqual([p.level, p.exp], [MAX_LEVEL, p.expMax]);
+});

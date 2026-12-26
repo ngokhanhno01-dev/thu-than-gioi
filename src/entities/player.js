@@ -23,7 +23,7 @@ export function createPlayer(id, spawn) {
     fishing: null,    // đang thả câu: {x, y, t, aboard}
     coins: 0,         // đồng cổ
     gems: 0,          // đá quý (chưa có cách kiếm)
-    level: 1, exp: 0, expMax: 100,   // EXP chưa có cách kiếm, chờ chủ dự án chốt
+    level: 1, exp: 0, expMax: 30,    // câu cá được EXP, xem world/level.js
     bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm

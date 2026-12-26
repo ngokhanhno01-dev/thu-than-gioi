@@ -14,15 +14,15 @@ export const FISH = [
 // Các bậc hiếm, từ thấp tới cao (chủ dự án duyệt 26/12). rate: tỉ lệ của CẢ BẬC, các loài cùng bậc chia đều;
 // cá Thường nhận phần còn lại. rage: giãy lâu thêm mấy giây; price: hệ số giá bán. Cá mới chỉ cần ghi đúng tên bậc vào `rare`.
 export const TIERS = {
-  'Thường': { price: 1, rage: 0 },
-  'Khá hiếm': { price: 2, rate: 0.2, rage: 0.15 },
-  'Hiếm': { price: 4, rate: 0.08, rage: 0.3 },
-  'Siêu hiếm': { price: 10, rate: 0.03, rage: 0.45 },
-  'Sử thi': { price: 30, rate: 0.01, rage: 0.6 },
-  'Huyền thoại': { price: 100, rate: 0.003, rage: 0.75 },
-  'Truyền thuyết': { price: 300, rate: 0.001, rage: 0.9 },
-  'Bí ẩn': { price: 1000, rate: 0.0003, rage: 1.05 },
-  'Cổ đại': { price: 3000, rate: 0.0001, rage: 1.2 },
+  'Thường': { exp: 1, price: 1, rage: 0 },
+  'Khá hiếm': { exp: 2, price: 2, rate: 0.2, rage: 0.15 },
+  'Hiếm': { exp: 4, price: 4, rate: 0.08, rage: 0.3 },
+  'Siêu hiếm': { exp: 8, price: 10, rate: 0.03, rage: 0.45 },
+  'Sử thi': { exp: 15, price: 30, rate: 0.01, rage: 0.6 },
+  'Huyền thoại': { exp: 30, price: 100, rate: 0.003, rage: 0.75 },
+  'Truyền thuyết': { exp: 60, price: 300, rate: 0.001, rage: 0.9 },
+  'Bí ẩn': { exp: 120, price: 1000, rate: 0.0003, rage: 1.05 },
+  'Cổ đại': { exp: 250, price: 3000, rate: 0.0001, rage: 1.2 },
 };
 
 /**

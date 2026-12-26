@@ -1,4 +1,5 @@
 // Quăng cần, cá cắn, kéo cá: chỉ logic, không dùng DOM.
+import { fishExp, gainExp } from './level.js';
 import { isOpenWater } from './hubIsland.js';
 import { heldStack, countOf, useOne, addItem, ITEMS } from './items.js';
 import { FISH, rollFish, rollSize, fightStats } from './fish.js';
@@ -120,6 +121,10 @@ function fight(p, f, dt, reeling, rand) {
   if (p.hp <= 0) { p.hp = 1; turn(f, 'gone'); return 'spent'; }
   if (f.hp <= 1e-9) {
     const kept = addItem(p.bag, `fish_${f.fish}`, { kg: f.kg });
+    if (kept) {
+      f.exp = fishExp(f.kg, FISH.find((fish) => fish.id === f.fish).rare);
+      f.levelUp = gainExp(p, f.exp) ? p.level : 0;
+    }
     turn(f, 'landed');
     return kept ? 'catch' : 'full';
   }

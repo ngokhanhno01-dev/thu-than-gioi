@@ -364,6 +364,7 @@ export function createRenderer(canvas) {
       const got = me.fishing;                                    // được cá: khoe tên, dài, nặng
       const text = e.what === 'catch' ? `${ITEMS[`fish_${got.fish}`].name} · ${got.kg.toLocaleString('vi-VN')} kg` : FISH_SAYS[e.what];
       gains.push({ ...e, text, y: e.what === 'catch' ? e.y - 260 : e.y - 150, t: 0 });
+      if (e.what === 'catch') gains.push({ ...e, text: got.levelUp ? `+${got.exp} EXP · Lên cấp ${got.levelUp}!` : `+${got.exp} EXP`, y: e.y - 170, t: 0 });
     }
     if (me.fishing) { screenTransform(); drawDread(g, view.w, view.h, me.fishing); }
     if (me.fishing?.phase === 'bite') { screenTransform(); drawTension(g, view.w, view.h, me.fishing.pt); }
