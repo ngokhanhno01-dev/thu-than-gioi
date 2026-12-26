@@ -72,3 +72,14 @@ test('tỉ lệ ra cá: thường 18%, khá hiếm 10%, hiếm 4%; may mắn c�
   assert.ok(fishOdds(100).every((x) => x >= -1e-9));
   for (const r of [0, 0.5, 0.999999]) assert.ok(rollFish(0.08, () => r));
 });
+
+test('đủ 9 bậc: tỉ lệ cả bậc chia đều cho các loài, bậc vắng mặt dồn về cá thường', async () => {
+  const { fishOdds, fightStats, TIERS } = await import('../src/world/fish.js');
+  const list = Object.keys(TIERS).flatMap((rare) => [{ rare }, { rare }]);
+  const odds = fishOdds(0, list);
+  Object.values(TIERS).forEach((t, i) => { if (t.rate) assert.ok(Math.abs(odds[2 * i] + odds[2 * i + 1] - t.rate) < 1e-9); });
+  assert.ok(Math.abs(odds.reduce((a, b) => a + b) - 1) < 1e-9);
+  assert.ok(Math.abs(fishOdds(0, [{ rare: 'Thường' }, { rare: 'Cổ đại' }])[0] - 0.9999) < 1e-9);
+  assert.ok(fishOdds(100, list).every((x) => x >= -1e-9));
+  for (const rare of Object.keys(TIERS)) assert.ok(fightStats({ hp: 100, pull: 5, kg: [1, 2], rare }, 1.5).thrash > 0, rare);
+});

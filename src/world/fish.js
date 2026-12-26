@@ -11,21 +11,37 @@ export const FISH = [
   { id: 'den', name: 'Cá Đèn Lồng', rare: 'Hiếm', hp: 140, pull: 7, kg: [0.08, 1.5] },
 ];
 
-// Tỉ lệ mỗi loài khá hiếm / hiếm khi chưa có may mắn (chủ dự án duyệt 26/12). Cá thường chia đều phần còn lại (18% mỗi loài).
-export const RATE = { 'Khá hiếm': 0.1, 'Hiếm': 0.04 };
+// Các bậc hiếm, từ thấp tới cao (chủ dự án duyệt 26/12). rate: tỉ lệ của CẢ BẬC, các loài cùng bậc chia đều;
+// cá Thường nhận phần còn lại. rage: giãy lâu thêm mấy giây. Cá mới chỉ cần ghi đúng tên bậc vào `rare`.
+export const TIERS = {
+  'Thường': { rage: 0 },
+  'Khá hiếm': { rate: 0.2, rage: 0.15 },
+  'Hiếm': { rate: 0.08, rage: 0.3 },
+  'Siêu hiếm': { rate: 0.03, rage: 0.45 },
+  'Sử thi': { rate: 0.01, rage: 0.6 },
+  'Huyền thoại': { rate: 0.003, rage: 0.75 },
+  'Truyền thuyết': { rate: 0.001, rage: 0.9 },
+  'Bí ẩn': { rate: 0.0003, rage: 1.05 },
+  'Cổ đại': { rate: 0.0001, rage: 1.2 },
+};
 
-/** Tỉ lệ ra từng loài (theo thứ tự FISH). luck 0.08 = +8%: nhân vào loài khá hiếm và hiếm, cá thường bớt đi. */
-export function fishOdds(luck = 0) {
-  const rares = FISH.reduce((sum, f) => sum + (RATE[f.rare] ?? 0), 0);
+/**
+ * Tỉ lệ ra từng loài trong bảng cá của một đảo (theo thứ tự list). luck 0.08 = +8%: nhân vào mọi bậc trên Thường.
+ * Bậc nào đảo không có thì phần đó dồn về cá Thường (bảng nào cũng phải có cá Thường).
+ */
+export function fishOdds(luck = 0, list = FISH) {
+  const count = {};
+  for (const f of list) count[f.rare] = (count[f.rare] ?? 0) + 1;
+  const rares = Object.keys(count).reduce((sum, t) => sum + (TIERS[t].rate ?? 0), 0);
   const boost = Math.min(1 + luck, 1 / rares);             // may mấy thì tổng cũng không quá 100%
-  const common = (1 - rares * boost) / FISH.filter((f) => !RATE[f.rare]).length;
-  return FISH.map((f) => (RATE[f.rare] ? RATE[f.rare] * boost : common));
+  const common = (1 - (rares ? rares * boost : 0)) / count['Thường'];
+  return list.map((f) => (TIERS[f.rare].rate ? (TIERS[f.rare].rate * boost) / count[f.rare] : common));
 }
 
-export function rollFish(luck = 0, rand = Math.random) {
-  const odds = fishOdds(luck);
+export function rollFish(luck = 0, rand = Math.random, list = FISH) {
+  const odds = fishOdds(luck, list);
   let left = rand();
-  return FISH.find((f, i) => (left -= odds[i]) < 0) ?? FISH.at(-1);
+  return list.find((f, i) => (left -= odds[i]) < 0) ?? list.at(-1);
 }
 
 /** Số ký một con cá câu được (ký quyết định mọi thứ về cỡ): con nặng hiếm hơn con nhẹ. */
@@ -34,10 +50,8 @@ export function rollSize(fish, rand = Math.random) {
   return { kg: Math.round((lo + (hi - lo) * rand() ** 3) * 100) / 100 };
 }
 
-const RAGE = { 'Thường': 0, 'Khá hiếm': 0.15, 'Hiếm': 0.3 };
-
 /** Số trận của một con cụ thể: càng nặng máu càng dày, lực kéo càng mạnh, giãy càng lâu. */
 export function fightStats(fish, kg) {
   const [lo, hi] = fish.kg, k = Math.cbrt(Math.min(1, Math.max(0, (kg - lo) / (hi - lo))));
-  return { hp: Math.round(fish.hp * (0.9 + 0.25 * k)), pull: fish.pull * (0.9 + 0.2 * k), thrash: 0.9 + 0.5 * k + RAGE[fish.rare] };
+  return { hp: Math.round(fish.hp * (0.9 + 0.25 * k)), pull: fish.pull * (0.9 + 0.2 * k), thrash: 0.9 + 0.5 * k + TIERS[fish.rare].rage };
 }
