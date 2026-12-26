@@ -107,6 +107,18 @@ export function drawCount(g, x, y, text) {
   }
 }
 
+/** Số sát thương nảy lên từ chỗ cá. age: giây từ lúc trúng; phóng to rồi thu lại, bay lên và mờ dần. */
+export function drawDamage(g, x, y, value, age) {
+  const k = age / DAMAGE_LIFE, pop = 1 + Math.max(0, 1 - age / 0.18) * 0.6;
+  g.save();
+  g.globalAlpha = Math.min(1, (1 - k) * 2.5);
+  g.translate(x, y - k * 40);
+  g.scale(pop, pop);
+  stamp(g, 0, 0, [[`-${value}`, 24, '#f07a55']]);
+  g.restore();
+}
+export const DAMAGE_LIFE = 0.9;
+
 /** Chữ “+1 …” bay lên khi nhặt. */
 export function drawGain(g, x, y, text) {
   stamp(g, x, y, [[text, 17, '#f0d9a0']]);

@@ -79,3 +79,12 @@ test('Cần Cơ Bản câu không nổi con Đuối to nhất', () => {
   const duoi = FISH.find((f) => f.id === 'duoi');
   assert.equal(hooked(duoi, duoi.kg[1]).play(skilled), 'spent');
 });
+
+test('đè kéo thì nảy số sát thương theo sức mạnh cần, thả tay thì không', () => {
+  const { p, step } = hooked();
+  for (let i = 0; i < 12; i++) step({ attack: true });
+  assert.equal(p.fishing.hits.at(-1).value, 3);                 // Cần Cơ Bản 6 × 0,5 giây
+  const count = p.fishing.hitCount;
+  for (let i = 0; i < 12; i++) step({});
+  assert.equal(p.fishing.hitCount, count);
+});

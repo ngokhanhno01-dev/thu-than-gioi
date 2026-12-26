@@ -19,6 +19,8 @@ export const sizeTier = (kg) => (kg > 2 ? 2 : kg >= 0.3 ? 1 : 0);   // trên 2 k
 // Trận kéo. line = thanh lực 0..1 (hết là đứt dây); các số "/giây". drain: phần Lực Kéo ăn vào máu người.
 export const FIGHT = { line: 0.7, reel: 0.18, run: 0.15, strain: 0.85, thrashRun: 0.12, warn: 0.5, calm: [2.5, 3.5], drain: 0.42 };
 
+const HIT_EVERY = 0.5;
+
 const FACE = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
 /** Chỗ phao sẽ rơi: ưu tiên phía đang nhìn, không thì phía có nước gần nhất. null = xa nước quá. */
@@ -65,7 +67,7 @@ export function strike(p) {
   if (f.phase === 'nibble') { turn(f, 'gone'); return 'early'; }
   if (f.phase === 'bite') {
     const stats = fightStats(FISH.find((x) => x.id === f.fish), f.kg);
-    Object.assign(turn(f, 'fight'), { ...stats, maxHp: stats.hp, line: FIGHT.line, mood: 'calm', mt: 0, calm: FIGHT.calm[0], at: { x: p.x, y: p.y } });
+    Object.assign(turn(f, 'fight'), { ...stats, maxHp: stats.hp, line: FIGHT.line, hits: [], pending: 0, ticked: 0, hitCount: 0, mood: 'calm', mt: 0, calm: FIGHT.calm[0], at: { x: p.x, y: p.y } });
     return 'hit';
   }
   return null;
@@ -102,7 +104,18 @@ function fight(p, f, dt, reeling, rand) {
   const power = ITEMS[heldStack(p).type].power, wild = f.mood === 'thrash';
   const time = reeling ? Math.min(dt, f.hp / power) : dt;   // cá chết giữa khung hình thì chỉ kéo tới lúc đó
   f.line = Math.min(1, f.line + time * (reeling ? (wild ? -FIGHT.strain : FIGHT.reel) : -(wild ? FIGHT.thrashRun : FIGHT.run)));
-  if (reeling) f.hp = Math.max(0, f.hp - power * time);
+  if (reeling) {
+    const before = f.hp;
+    f.hp = Math.max(0, f.hp - power * time);
+    // số sát thương nổi: gom lại, cứ HIT_EVERY giây kéo mới nhả một số cho dễ đọc
+    f.pending += before - f.hp;
+    f.ticked += time;
+    if (f.ticked >= HIT_EVERY - 1e-9) {
+      f.hits.push({ n: ++f.hitCount, value: Math.round(f.pending), at: f.t });
+      if (f.hits.length > 3) f.hits.shift();
+      f.pending = f.ticked = 0;
+    }
+  }
   p.hp = Math.max(0, p.hp - f.pull * FIGHT.drain * time);
   if (p.hp <= 0) { p.hp = 1; turn(f, 'gone'); return 'spent'; }
   if (f.hp <= 1e-9) {

@@ -9,7 +9,7 @@ import { buildGround, buildIsland, waymarks } from './ground.js';
 import { INK, rng, line } from './ink.js';
 import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
-import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain } from './labels.js';
+import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain, drawDamage, DAMAGE_LIFE } from './labels.js';
 import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawBuyer, drawRodman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
@@ -368,7 +368,12 @@ export function createRenderer(canvas) {
     if (me.fishing) { screenTransform(); drawDread(g, view.w, view.h, me.fishing); }
     if (me.fishing?.phase === 'bite') { screenTransform(); drawTension(g, view.w, view.h, me.fishing.pt); }
     if (me.fishing?.phase === 'fight') {
+      const f = me.fishing, spot = toScreen(f.x, f.y + 70);
       screenTransform();
+      for (const hit of f.hits) {                       // so le trái phải cho khỏi đè nhau
+        const age = f.t - hit.at;
+        if (age < DAMAGE_LIFE) drawDamage(g, spot.x + (hit.n % 2 ? 18 : -18), spot.y, hit.value, age);
+      }
       drawFightBars(g, view.w / 2 - 8, me.fishing);
     }
     drawEffects(world, me, dt);
