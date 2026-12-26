@@ -1,6 +1,7 @@
 // Bảng của người bán mồi.
 import { paintItem } from '../render/items.js';
 import { countOf } from '../world/items.js';
+import { showMoney } from './coin.js';
 import { MONEY, BAIT_PACK, BAIT_PRICE, freeBait, buyBait } from '../world/trade.js';
 import { picture } from './bag.js';
 
@@ -10,8 +11,8 @@ export function createBaitShop(me) {
   panel.querySelector('.recipe > i').style.backgroundImage = picture((g) => paintItem(g, 'bait'));
   const refresh = (full = false) => {
     const free = freeBait(me), cost = BAIT_PACK * BAIT_PRICE;
-    purse.textContent = `${me.coins} ${MONEY}`;
-    price.textContent = free ? 'Cho không lần này' : `Giá: ${cost} ${MONEY}`;
+    showMoney(purse, `${me.coins} ${MONEY}`);
+    showMoney(price, free ? 'Cho không lần này' : `Giá: ${cost} ${MONEY}`);
     have.textContent = full ? 'Balo đầy!' : `Đang có: ${countOf(me.bag, 'bait')}`;
     buy.textContent = `${free ? 'Nhận' : 'Mua'} ${BAIT_PACK}`;
     buy.disabled = !free && me.coins < cost;

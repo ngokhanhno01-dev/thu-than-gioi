@@ -1,4 +1,5 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
+import { showMoney } from './coin.js';
 import { MONEY } from '../world/trade.js';
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
@@ -110,7 +111,7 @@ export function createBag(me) {
     quick.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => el.classList.toggle('equipped', !!me.bait && me.bag[i]?.type === me.bait));
-    purse.textContent = `${me.coins} ${MONEY}`;
+    showMoney(purse, `${me.coins} ${MONEY}`);
     count.textContent = `${me.bag.filter(Boolean).length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
     describe();
   };

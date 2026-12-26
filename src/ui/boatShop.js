@@ -1,5 +1,6 @@
 // Bảng nói chuyện với lái đò: nhận / mua / chọn thuyền.
 import { BOATS } from '../entities/boat.js';
+import { showMoney } from './coin.js';
 import { MONEY, pay } from '../world/trade.js';
 import { drawBoat, drawFerryman } from '../render/boat.js';
 import { INK, rng, blob, line, oval } from '../render/ink.js';
@@ -89,8 +90,9 @@ export function createBoatShop(me, input) {
   const summon = root.querySelector('#shop-summon');
   summon.addEventListener('click', () => { input.press('summon'); root.hidden = true; });
   const purse = root.querySelector('.purse');
+  showMoney(root.querySelector('.boat-price'), `Giá: ${BOATS.wood.price} ${MONEY}`);
   const refresh = () => {
-    purse.textContent = `${me.coins} ${MONEY}`;
+    showMoney(purse, `${me.coins} ${MONEY}`);
     summon.disabled = !me.hasBoat;                                       // chưa nhận thuyền thì chưa gọi được
     for (const b of buttons) {
       const type = b.dataset.boat, has = owned.includes(type), using = has && me.boatType === type;

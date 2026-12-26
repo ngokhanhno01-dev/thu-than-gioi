@@ -44,6 +44,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - **Cần câu** (chủ dự án chốt 26/12, giảm sức mạnh vì câu quá dễ): Cơ Bản 6 (tự chế, cần chế **duy nhất**), Gỗ Tinh Chế 8, Tre Già 10, Xương Cá 12 (VIP); cần cơ bản đảo level 10 sau này 14 (cần VIP đảo này phải thua cần cùi nhất đảo sau). Thay bảng “Số đề xuất” và luật “cần chế nhỉnh hơn cần mua”. Người chơi mất máu = Lực Kéo × 0,42 mỗi giây.
 - **Người bán cần** (`rodman`, `ui/rodShop.js`, hàng ở `ROD_GOODS`): sạp “Bán Cần” cạnh sạp Thu Mua; giá 80 / 150 / 600 đồng (Claude đặt, chờ duyệt). May mắn 3 / 4 / 5 / 8%. Hình ở `paintShopRod` (`render/items.js`); Gỗ Tinh Chế có lá ở cuộn dây.
 
+- **Icon đồng cổ** (`ui/coin.js`, chủ dự án yêu cầu 26/12): mọi chỗ hiện tiền dùng `showMoney(el, text)`, chữ “đồng cổ” tự đổi thành icon. Đừng gán chữ tiền thẳng vào `textContent`.
+
 ## Nút tròn lớn
 - Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
 - **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện khi cầm cần có mồi hoặc cầm đồ ăn).

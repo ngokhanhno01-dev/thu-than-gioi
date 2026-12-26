@@ -13,3 +13,6 @@
 #rodshop .recipe { flex: none; border-width: 7px; }
 #rodshop .recipe > i { width: 64px; height: 64px; }
 #rodshop .recipe button { min-width: 72px; min-height: 40px; border-width: 7px; font-size: 18px; }
+
+/* Icon đồng cổ (coin.js) */
+.coin { display: inline-block; width: 1.55em; height: 1.55em; vertical-align: -.42em; background: center / contain no-repeat; }

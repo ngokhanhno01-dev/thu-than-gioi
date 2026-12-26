@@ -1,5 +1,6 @@
 // Bảng của người thu mua cá: từng con kèm giá, bán từng con hoặc bán hết.
 import { fishUrl } from '../render/fish.js';
+import { showMoney } from './coin.js';
 import { MONEY, fishInBag, sellFish, sellAll } from '../world/trade.js';
 
 export function createSellShop(me) {
@@ -9,13 +10,15 @@ export function createSellShop(me) {
 
   function refresh() {
     const fish = fishInBag(me), total = fish.reduce((sum, f) => sum + f.price, 0);
-    purse.textContent = `${me.coins} ${MONEY}`;
+    showMoney(purse, `${me.coins} ${MONEY}`);
     all.disabled = !fish.length;
-    all.textContent = fish.length ? `Bán hết · ${total}` : 'Bán hết';
+    showMoney(all, fish.length ? `Bán hết · ${total} ${MONEY}` : 'Bán hết');
     list.replaceChildren(...fish.map(({ i, fish: f, kg, price }) => {
       const row = make('div', '', 'recipe'), icon = make('i', ''), info = make('div', '', 'recipe-info'), sell = make('button', 'Bán');
+      const note = make('small', '');
+      showMoney(note, `${kg.toLocaleString('vi-VN')} kg · ${price} ${MONEY}`);
       icon.style.backgroundImage = `url("${fishUrl(f.id)}")`;
-      info.append(make('b', f.name), make('small', `${kg.toLocaleString('vi-VN')} kg · ${price} ${MONEY}`));
+      info.append(make('b', f.name), note);
       sell.type = 'button';
       sell.dataset.i = i;
       row.append(icon, info, sell);

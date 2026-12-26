@@ -1,6 +1,7 @@
 // Bảng của người bán cần.
 import { paintItem } from '../render/items.js';
 import { ITEMS, countOf } from '../world/items.js';
+import { showMoney } from './coin.js';
 import { MONEY, ROD_GOODS, buyRod } from '../world/trade.js';
 import { picture } from './bag.js';
 
@@ -21,10 +22,10 @@ export function createRodShop(me) {
   });
 
   function refresh(full = null) {
-    purse.textContent = `${me.coins} ${MONEY}`;
+    showMoney(purse, `${me.coins} ${MONEY}`);
     for (const { type, price, note, buy, stats } of rows) {
       const owned = countOf(me.bag, type) > 0;
-      note.textContent = `${stats} · ${full === type ? 'Balo đầy!' : owned ? 'Đã có' : `${price} ${MONEY}`}`;
+      showMoney(note, `${stats} · ${full === type ? 'Balo đầy!' : owned ? 'Đã có' : `${price} ${MONEY}`}`);
       buy.disabled = owned || me.coins < price;
     }
   }
