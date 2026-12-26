@@ -24,6 +24,9 @@ export function restore(p, data) {
 
 const idOf = (name) => name.normalize('NFC').toLowerCase();
 
+/** Tên đăng nhập: khác tên nhân vật, chỉ để vào game. */
+export const checkUser = (user) => (/^[a-zA-Z0-9]{4,20}$/.test(user) ? '' : 'Tài khoản dài 4–20 ký tự, chỉ chữ không dấu và số.');
+
 export const PASS_MIN = 6, PASS_MAX = 32;
 export function checkPassword(pass) {
   if (/\s/u.test(pass)) return 'Mật khẩu không được có dấu cách.';
@@ -56,9 +59,9 @@ export function createAccounts(store) {
     return { salt, hash: await digest(pass, salt) };
   };
 
-  async function login(name, pass) {
+  async function login(name, pass) {                // name: tên đăng nhập
     const record = read()[idOf(name)];
-    if (!record) return fail('Không có tài khoản tên này.');
+    if (!record) return fail('Không có tài khoản này.');
     const bad = checkPassword(pass);
     if (bad) return fail(bad);
     if (!globalThis.crypto?.subtle) return fail('Hãy mở game bằng địa chỉ https.');
@@ -67,25 +70,25 @@ export function createAccounts(store) {
       all[idOf(name)].auth = auth;
       write(all);
     } else if (await digest(pass, record.auth.salt) !== record.auth.hash) return fail('Sai mật khẩu.');
-    return { ok: true, record };
+    return { ok: true, record: { ...record, user: record.user ?? record.name } };   // bản cũ: tài khoản trùng tên nhân vật
   }
 
   return {
     list: () => Object.values(read()).sort((a, b) => b.at - a.at),
     has: (name) => idOf(name) in read(),
     login,
-    async register({ name, hero, look }, pass) {
-      const bad = checkPassword(pass);
+    async register({ user, name, hero, look }, pass) {
+      const bad = checkUser(user) || checkPassword(pass);
       if (bad) return fail(bad);
-      if (idOf(name) in read()) return fail('Máy này đã có tài khoản tên đó.');
+      if (idOf(user) in read()) return fail('Máy này đã có tài khoản đó.');
       if (!globalThis.crypto?.subtle) return fail('Hãy mở game bằng địa chỉ https.');
       const auth = await secret(pass), all = read();
-      all[idOf(name)] = { name, hero, look, data: null, at: Date.now(), auth };
+      all[idOf(user)] = { user, name, hero, look, data: null, at: Date.now(), auth };
       write(all);                                              // trình duyệt chặn lưu thì vẫn cho chơi
-      return { ok: true, record: all[idOf(name)] };
+      return { ok: true, record: all[idOf(user)] };
     },
-    async save({ name }, data) {
-      const all = read(), record = all[idOf(name)];
+    async save({ user }, data) {
+      const all = read(), record = all[idOf(user)];
       if (!record) return false;
       Object.assign(record, { data, at: Date.now() });
       return write(all);

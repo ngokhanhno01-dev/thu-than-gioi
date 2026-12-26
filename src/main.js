@@ -56,7 +56,7 @@ setInterval(save, 2000);
 addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 showCreator(accounts, (character, record) => {
-  Object.assign(me, character);
+  Object.assign(me, character);                       // name: tên hiển thị; user: tên đăng nhập
   restore(me, record?.data);
   who = character;
   playing = true;

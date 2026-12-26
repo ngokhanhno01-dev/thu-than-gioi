@@ -2,7 +2,7 @@
 import { paintWanderer } from '../render/wanderer.js';
 import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look.js';
 import { checkName, suggestName } from '../entities/name.js';
-import { checkPassword } from '../entities/save.js';
+import { checkPassword, checkUser } from '../entities/save.js';
 import { paintBackdrop, paintBoard, woodImage, drawEyes, drawFog } from './creatorScene.js';
 
 export function showCreator(accounts, done) {
@@ -50,21 +50,27 @@ export function showCreator(accounts, done) {
     refresh();
   });
 
-  const pass = $('cr-pass'), again = $('cr-pass2'), who = $('cr-login-name'), key = $('cr-login-pass');
+  const user = $('cr-user'), userError = $('cr-user-error'), pass = $('cr-pass'), again = $('cr-pass2'), who = $('cr-login-name'), key = $('cr-login-pass');
   const loginError = $('cr-login-error'), drop = $('cr-drop');
-  const LOGIN = 3;
+  const ACCOUNT = 3, LOGIN = 4;
   let busy = false;
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
   function validate(show) {
-    let result = checkName(input.value);
-    if (result.ok && accounts.has(result.name)) result = { ok: false, name: result.name, error: 'Máy này đã có tài khoản tên đó.' };
-    let message = !result.ok && (show || input.value) ? result.error : '';
+    const result = checkName(input.value);
+    error.textContent = !result.ok && (show || input.value) ? result.error : '';
+    if (step === 2) next.disabled = !result.ok;
+    return result;
+  }
+
+  /** Bước tài khoản: tên đăng nhập và mật khẩu, tách khỏi tên nhân vật. */
+  function validateAccount(show) {
+    const name = user.value.trim();
+    const badUser = checkUser(name) || (accounts.has(name) ? 'Máy này đã có tài khoản đó.' : '');
     const bad = checkPassword(pass.value) || (pass.value !== again.value ? 'Hai ô mật khẩu chưa giống nhau.' : '');
-    if (!message && bad && (show || again.value)) message = bad;
-    error.textContent = message;
-    next.disabled = step === 2 && (!result.ok || !!bad);
-    return { ok: result.ok && !bad, name: result.name };
+    userError.textContent = badUser && (show || name) ? badUser : bad && (show || again.value) ? bad : '';
+    if (step === ACCOUNT) next.disabled = !!(badUser || bad);
+    return !(badUser || bad);
   }
 
   function go(to) {
@@ -74,18 +80,19 @@ export function showCreator(accounts, done) {
     root.querySelector('.cr-steps').style.visibility = step === LOGIN ? 'hidden' : '';
     back.style.visibility = step || accounts.list().length ? 'visible' : 'hidden';
     back.textContent = step === LOGIN ? 'Tạo mới' : step ? 'Quay lại' : 'Đăng nhập';
-    next.textContent = step === LOGIN ? 'Đăng nhập' : step === 2 ? 'Vào đảo' : 'Tiếp';
+    next.textContent = step === LOGIN ? 'Đăng nhập' : step === ACCOUNT ? 'Vào đảo' : 'Tiếp';
     next.disabled = false;
     loginError.textContent = '';
     drop.textContent = 'Xoá tài khoản';
     if (step === 2) validate(false);
+    if (step === ACCOUNT) validateAccount(false);
     if (step === LOGIN) showAccounts();
   }
 
   function finish(character, record = null) {
     open = false;
     root.hidden = true;
-    pass.value = again.value = key.value = '';
+    pass.value = again.value = key.value = user.value = '';
     done(character, record);
   }
 
@@ -94,12 +101,12 @@ export function showCreator(accounts, done) {
     const list = accounts.list();
     $('cr-accounts').replaceChildren(...list.map((record) => {
       const chip = Object.assign(document.createElement('button'), {
-        type: 'button', className: 'cr-wood', textContent: `${record.name} · cấp ${record.data?.level ?? 1}`,
+        type: 'button', className: 'cr-wood', textContent: `${record.user ?? record.name} · cấp ${record.data?.level ?? 1}`,
       });
-      chip.addEventListener('click', () => { who.value = record.name; loginError.textContent = ''; drop.textContent = 'Xoá tài khoản'; key.focus(); });
+      chip.addEventListener('click', () => { who.value = record.user ?? record.name; loginError.textContent = ''; drop.textContent = 'Xoá tài khoản'; key.focus(); });
       return chip;
     }));
-    if (!who.value && list.length) who.value = list[0].name;
+    if (!who.value && list.length) who.value = list[0].user ?? list[0].name;
   }
 
   /** Chạy một việc tài khoản (đăng nhập, đăng ký, xoá), chặn bấm đúp trong lúc chờ. */
@@ -113,20 +120,22 @@ export function showCreator(accounts, done) {
     const result = await accounts.login(who.value.trim(), key.value);
     if (!result.ok) { loginError.textContent = result.error; return; }
     const { record } = result;
-    finish({ hero: record.hero, look: normalizeLook(record.look), name: record.name }, record);
+    finish({ hero: record.hero, look: normalizeLook(record.look), name: record.name, user: record.user }, record);
   }
 
   async function signUp(name) {
-    const character = { hero: state.hero, look: { ...look }, name };
+    const character = { user: user.value.trim(), hero: state.hero, look: { ...look }, name };
     const result = await accounts.register(character, pass.value);
-    if (result.ok) finish(character); else error.textContent = result.error;
+    if (result.ok) finish(character); else userError.textContent = result.error;
   }
 
   function submit() {
     if (step === LOGIN) { run(signIn); return; }
     if (step < 2) { go(step + 1); return; }
     const result = validate(true);
-    if (result.ok) run(() => signUp(result.name));
+    if (!result.ok) return;
+    if (step === 2) go(ACCOUNT);
+    else if (validateAccount(true)) run(() => signUp(result.name));
   }
 
   drop.addEventListener('click', () => run(async () => {
@@ -139,8 +148,9 @@ export function showCreator(accounts, done) {
   }));
   next.addEventListener('click', submit);
   back.addEventListener('click', () => go(step === LOGIN ? 0 : step === 0 ? LOGIN : step - 1));
-  for (const el of [input, pass, again]) el.addEventListener('input', () => validate(false));
-  for (const el of [input, pass, again, who, key]) {
+  input.addEventListener('input', () => validate(false));
+  for (const el of [user, pass, again]) el.addEventListener('input', () => validateAccount(false));
+  for (const el of [input, user, pass, again, who, key]) {
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) submit(); });
     el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center' }), 300));   // chờ bàn phím mở
   }

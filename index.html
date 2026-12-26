@@ -137,7 +137,7 @@
     <canvas id="cr-stage" aria-label="Xem trước nhân vật"></canvas>
     <button type="button" class="cr-wood" id="cr-install" hidden>Cài app<small>hết thông báo Chrome</small></button>
     <div class="cr-sheet">
-      <ol class="cr-steps"><li>Dáng người</li><li>Diện mạo</li><li>Tên gọi</li></ol>
+      <ol class="cr-steps"><li>Dáng người</li><li>Diện mạo</li><li>Tên gọi</li><li>Tài khoản</li></ol>
 
       <section data-step="0">
         <p class="cr-label">Ngươi là ai?</p>
@@ -173,18 +173,24 @@
           <input id="cr-name" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Tên nhân vật">
           <button type="button" class="cr-wood" id="cr-suggest">Gợi ý tên</button>
         </div>
-        <div class="cr-namebar">
-          <input id="cr-pass" class="cr-input" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Mật khẩu (6+ ký tự)">
-          <input id="cr-pass2" class="cr-input" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Nhập lại mật khẩu">
-        </div>
         <p id="cr-error" role="status"></p>
         <p class="cr-rules">Tên dài 3–16 ký tự, gồm chữ và số, không có dấu cách. Không dùng tên lãnh tụ, danh nhân, tôn giáo; không tục tĩu, kỳ thị; không mạo danh quản trị, cơ quan, báo chí; không ghi số điện thoại hay trang web.</p>
       </section>
 
       <section data-step="3" hidden>
+        <p class="cr-label">Tài khoản đăng nhập</p>
+        <input id="cr-user" class="cr-input" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20" placeholder="Tên đăng nhập">
+        <div class="cr-namebar">
+          <input id="cr-pass" class="cr-input" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Mật khẩu (6+ ký tự)">
+          <input id="cr-pass2" class="cr-input" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Nhập lại mật khẩu">
+        </div>
+        <p id="cr-user-error" role="status"></p>
+      </section>
+
+      <section data-step="4" hidden>
         <p class="cr-label">Đăng nhập</p>
         <div id="cr-accounts"></div>
-        <input id="cr-login-name" class="cr-input" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Tên nhân vật">
+        <input id="cr-login-name" class="cr-input" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Tên đăng nhập">
         <input id="cr-login-pass" class="cr-input" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Mật khẩu">
         <p id="cr-login-error" role="status"></p>
         <button type="button" class="cr-wood" id="cr-drop">Xoá tài khoản</button>

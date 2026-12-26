@@ -14,5 +14,5 @@
 .cr-input { width: min(100%, 240px); min-height: 36px; padding: 2px 8px; font: inherit; font-size: 17px; color: #f0e2b8; background: #21170d; border: 2px solid #070402; border-bottom-color: #bba97c; }
 .cr-namebar .cr-input { width: 0; flex: 1; min-width: 120px; }
 .cr-input::placeholder { color: #bba97c99; }
-#cr-login-error { min-height: 1.2em; color: #ff9478; font-size: 16px; }
+#cr-user-error, #cr-login-error { min-height: 1.2em; color: #ff9478; font-size: 16px; }
 #cr-drop { min-height: 30px; font-size: 14px; }
