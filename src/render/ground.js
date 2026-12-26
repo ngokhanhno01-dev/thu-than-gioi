@@ -1,4 +1,5 @@
 // Nền tĩnh của đảo vẽ MỘT LẦN ra canvas phụ: vách đá, đất, rêu, đường mòn, bến, trận pháp.
+import { drawPool } from './skins.js';
 import { coastPoint } from '../world/hubIsland.js';
 import { INK, rng, rough, trace, oval, line, hatch, blob } from './ink.js';
 
@@ -232,6 +233,10 @@ export function buildIsland(map, isl, scale = 1) {
   for (let i = 0; i < 900; i++) {                                                          // lá mục
     const cx = px(), cy = py();
     line(g, [[cx, cy], [cx + 4 + r() * 7, cy - 3 + r() * 6]], r, 2 + r() * 3, ['#6e4a26', '#4a3a24', '#1c170f'][i % 3], 1.5);
+  }
+  for (let i = 0; i < (isl.pools ?? 0); i++) {                                           // vũng nước đầm
+    const a = (i / isl.pools) * TAU + 0.6, d = 0.42 + (i % 3) * 0.14;
+    drawPool(g, isl.center.x + Math.cos(a) * isl.rx * d, isl.center.y + Math.abs(Math.sin(a)) * isl.ry * d * 0.9 + 20, 52 + r() * 40);
   }
   for (let i = 0; i < 220; i++) inkTuft(g, r, px(), py(), 8 + r() * 10);
   for (const p of map.props) {                                                             // rễ bò quanh gốc

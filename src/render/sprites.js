@@ -1,5 +1,6 @@
 // Nhân vật, lính canh, vật trang trí kiểu vẽ mực. Mỗi tư thế được vẽ một lần rồi lưu đệm.
 // Khi có sprite sheet do hoạ sĩ vẽ, chỉ cần thay file này.
+import { SKINS } from './skins.js';
 import { CONFIG } from '../config.js';
 import { INK, rng, oval, line, blob } from './ink.js';
 import { rune } from './ground.js';
@@ -303,7 +304,9 @@ function swoosh(g, c, facing, k) {
 
 function paintProp(g, p, seed) {
   const r = rng(seed);
-  if (p.type === 'deadtree') {                          // cây khô cong queo, có hốc mắt đen
+  if (p.skin) {
+    SKINS[p.skin](g, r, seed);
+  } else if (p.type === 'deadtree') {                   // cây khô cong queo, có hốc mắt đen
     const h = 120 + r() * 60, lean = (r() - 0.5) * 30;
     blob(g, r, [[-24, 4], [-11, -16], [-10 + lean * 0.5, -h * 0.55], [-7 + lean, -h], [7 + lean, -h - 6], [11 + lean * 0.5, -h * 0.5], [13, -18], [27, 4], [8, -3], [-3, 6]], '#3d3027', { width: 5, amp: 3, shade: 0.45 });
     const branch = (x, y, a, len, w) => {
@@ -414,7 +417,7 @@ export function drawProp(g, p, time) {
   shadow(g, p.type === 'baitstall' ? 84 : p.type === 'sign' ? 66 : p.type === 'stone' || p.type === 'rock' || p.type === 'stump' ? 34 : p.type === 'deadtree' ? 44 : 20);
   const tall = p.type === 'deadtree';
   const [w, h, foot] = tall ? [280, 330, 305] : p.type === 'baitstall' ? [260, 340, 320] : [190, 160, 140];
-  blit(g, cached(`${p.type}|${seed}`, w, h, foot, (ctx) => paintProp(ctx, p, seed)));
+  blit(g, cached(`${p.skin ?? p.type}|${seed}`, w, h, foot, (ctx) => paintProp(ctx, p, seed)));
   if (p.type === 'lantern') {                           // ngọn lửa động
     const f = Math.sin(time * 11 + p.x) * 1.6;
     g.fillStyle = '#fff0b8';

@@ -68,7 +68,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - **Luật mồi** (chủ dự án chốt): mồi không lên thanh ô (`fits` trong `world/items.js`); vào balo, chạm mồi → **Trang bị** (`p.bait`), ô có dấu lưỡi câu. Cần thì kéo vào thanh ô, chạm để cầm.
 - Đã làm (chờ duyệt): **quăng cần** (`world/fishing.js`, `render/fishing.js`): cầm cần + có mồi + gần nước (bờ, bến, thuyền) → nút lớn thành lưỡi câu móc giun; bấm quăng, bấm lại thu; đi chỗ khác tự thu. **Đang lái thì không cầm cần, không quăng được; bỏ lái mới cầm** (chủ dự án chốt, `atHelm`). Hoạt ảnh quăng (chủ dự án muốn sinh động): ngả ra sau rồi nhào tới (`castSwing`), phao bay, **nước tóe lên khi lưỡi câu chạm mặt nước**. **Chưa có cá cắn, chưa trừ mồi** (bước sau).
 - Đã làm lại (chờ duyệt): **hình cần và mồi giun**. Cần cơ bản là cành cây đơn sơ (`paintRod`), ngọn và chỗ nắm khớp `TIP`, `GRIP` trong `sprites.js`. Giun vẽ bằng `paintWorm` (`render/items.js`, thân thuôn, chia đốt), dùng chung cho balo, nút quăng và sạp mồi: đừng vẽ giun bằng nét dày đều nữa.
-- Đã làm (chờ duyệt, chủ dự án giao 26/12): **ba đảo tân thủ còn lại** “Đầm Lầy” (tây), “Đá Xám” (nam), “Gốc Cụt” (bắc), tên tạm; mỗi đảo đủ 3 sạp, lái đò, đèn, cành / đá / quả. Khác nhau ở màu đất và tỉ lệ cây đá (`world/islands.js`). Hồ nước ở đầm lầy **chưa làm**.
+- Đã làm (chờ duyệt, chủ dự án giao 26/12): **ba đảo tân thủ còn lại** “Đầm Lầy” (tây), “Đá Xám” (nam), “Gốc Cụt” (bắc), tên tạm; mỗi đảo đủ 3 sạp, lái đò, đèn, cành / đá / quả. Khác nhau ở màu đất và tỉ lệ cây đá (`world/islands.js`). Hình riêng từng đảo ở `render/skins.js` (`p.skin`): đước / sậy / đá rêu, trụ đá / đá chồng, thân gãy / gốc cắm rìu. Vũng nước ở đầm lầy **chỉ là hình**, chưa uống được.
 - Còn lại: dụng cụ khác (chưa chốt món nào).
 
 ## Phong cách

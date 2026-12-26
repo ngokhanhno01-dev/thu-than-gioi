@@ -14,16 +14,19 @@ export const FOREST = {
 export const SWAMP = {
   id: 'swamp', name: 'Đảo Đầm Lầy',
   center: { x: -3400, y: 1100 }, rx: 850, ry: 640, turn: 0.7, dockAngle: 0,
+  skins: { deadtree: 'mangrove', stump: 'reed', rock: 'mossrock' }, pools: 7,
   seed: 19, mix: [0.62, 0.92], ground: ['#4f5440', '#29332a'],
 };
 export const GREYSTONE = {
   id: 'greystone', name: 'Đảo Đá Xám',
   center: { x: 1600, y: 5500 }, rx: 850, ry: 640, turn: 4.0, dockAngle: -Math.PI / 2,
+  skins: { deadtree: 'spire', stump: 'boulder' },
   seed: 43, mix: [0.2, 0.34], ground: ['#67645c', '#3d3d3b'],
 };
 export const STUMPS = {
   id: 'stumps', name: 'Đảo Gốc Cụt',
   center: { x: 1600, y: -3300 }, rx: 850, ry: 640, turn: 5.3, dockAngle: Math.PI / 2,
+  skins: { deadtree: 'snag', stump: 'axestump' },
   seed: 91, mix: [0.25, 0.85], ground: ['#6a5438', '#3b2b1f'],
 };
 
@@ -62,7 +65,7 @@ export function islandProps(isl) {
     if (out.some((p) => Math.hypot(p.x - x, (p.y - y) * 1.4) < 135)) continue;
     if (Math.hypot(x - landing.x, (y - landing.y) * 0.8) < 250) continue;          // thoáng quanh lái đò
     const k = rand(), type = k < isl.mix[0] ? 'deadtree' : k < isl.mix[1] ? 'stump' : 'rock';
-    out.push({ type, x, y, solid: type === 'deadtree' ? 16 : 24, light: 0 });
+    out.push({ type, x, y, solid: type === 'deadtree' ? 16 : 24, light: 0, skin: isl.skins?.[type] });
   }
   const clear = out.filter((p) => !inMarket(isl, p.x, p.y));
   out.length = 0;
