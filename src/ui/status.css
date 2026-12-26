@@ -7,3 +7,9 @@
 .wallet .coin { width: 21px; height: 21px; vertical-align: 0; }
 #buffs { display: flex; gap: 3px; justify-content: flex-end; }
 #expbar { display: block; width: 286px; height: 18px; }
+
+/* Danh sách tài khoản ở màn tạo nhân vật (creator.js) */
+#cr-accounts { display: grid; gap: 6px; margin-top: 8px; max-height: 108px; overflow-y: auto; }
+#cr-accounts > div { display: flex; gap: 6px; }
+#cr-accounts button { min-height: 40px; margin: 0; }
+#cr-accounts button:first-child { flex: 1; }

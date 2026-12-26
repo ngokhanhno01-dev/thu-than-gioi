@@ -35,18 +35,20 @@ const RULES = [
 const hasPhrase = (text, phrase) => ` ${text} `.includes(` ${phrase} `) || text.replace(/ /g, '') === phrase.replace(/ /g, '');
 
 export function checkName(raw) {
-  const name = String(raw ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  const name = String(raw ?? '').normalize('NFC').trim();
   const fail = (error) => ({ ok: false, name, error });
   if (!name) return fail('Hãy đặt tên cho nhân vật.');
+  if (/\s/u.test(name)) return fail('Tên không được có dấu cách.');
   if (/\d[\d .]{6,}\d/.test(name)) return fail('Không đưa số điện thoại hay giấy tờ vào tên.');
   if (/www|https?|\.(com|vn|net)/i.test(name)) return fail('Không đưa địa chỉ trang web vào tên.');
   const length = [...name].length;
   if (length < NAME_MIN || length > NAME_MAX) return fail(`Tên dài từ ${NAME_MIN} đến ${NAME_MAX} ký tự.`);
-  if (!/^\p{L}[\p{L}\d ]*$/u.test(name)) return fail('Chỉ dùng chữ, số, dấu cách; bắt đầu bằng chữ.');
+  if (!/^\p{L}[\p{L}\d]*$/u.test(name)) return fail('Chỉ dùng chữ và số; bắt đầu bằng chữ.');
   if (!/^[a-z\d ]*$/.test(plain(name.toLowerCase()))) return fail('Chỉ dùng chữ tiếng Việt hoặc chữ Latin.');
   if (/(.)\1{3,}/iu.test(name)) return fail('Không lặp một ký tự quá 3 lần.');
 
-  const low = name.toLowerCase();
+  // tách chỗ viết hoa (BácHồ, GMSơn) để bộ lọc vẫn thấy từng từ
+  const low = name.replace(/(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu, ' ').toLowerCase();
   // chữ số chen giữa chữ (ad1m1n, f0ck) được đổi về chữ trước khi soát
   const leet = low.replace(/(?<=\p{L})[01345]|[01345](?=\p{L})/gu, (d) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's' })[d]);
   const bareInput = plain(leet) === leet;                        // người chơi gõ không dấu
@@ -65,5 +67,5 @@ const LAST = list('Sóng, Rừng, Đảo, Khói, Đêm, Gió, Tro, Trăng, Biể
 /** Một cái tên gợi ý đúng luật. */
 export function suggestName(hero, random = Math.random) {
   const pick = (a) => a[Math.floor(random() * a.length)];
-  return `${pick(FIRST[hero] ?? FIRST.nam)} ${pick(LAST)}`;
+  return `${pick(FIRST[hero] ?? FIRST.nam)}${pick(LAST)}`;
 }

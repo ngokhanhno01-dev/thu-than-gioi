@@ -4,23 +4,11 @@ import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look
 import { checkName, suggestName } from '../entities/name.js';
 import { paintBackdrop, paintBoard, woodImage, drawEyes, drawFog } from './creatorScene.js';
 
-const KEY = 'character';
-const REMEMBER = false;   // đang test: mỗi lần mở game tạo nhân vật lại. Bật true để nhớ nhân vật cũ.
-
-function load() {
-  if (!REMEMBER) return { hero: 'nam', look: normalizeLook(), name: '' };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved) return { hero: saved.hero === 'nu' ? 'nu' : 'nam', look: normalizeLook(saved.look), name: String(saved.name ?? '') };
-    return { hero: localStorage.getItem('hero') === 'nu' ? 'nu' : 'nam', look: normalizeLook(), name: '' };   // bản cũ
-  } catch { return { hero: 'nam', look: normalizeLook(), name: '' }; }   // trình duyệt chặn lưu
-}
-
-export function showCreator(done) {
+export function showCreator(accounts, done) {
   const root = document.getElementById('creator');
   const $ = (id) => root.querySelector(`#${id}`);
   const stage = $('cr-stage'), input = $('cr-name'), error = $('cr-error'), next = $('cr-next'), back = $('cr-back');
-  const state = load(), look = state.look;
+  const state = { hero: 'nam', look: normalizeLook() }, look = state.look;
   let step = 0, open = true;
 
   const lists = {
@@ -63,7 +51,8 @@ export function showCreator(done) {
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
   function validate(show) {
-    const result = checkName(input.value);
+    let result = checkName(input.value);
+    if (result.ok && accounts.has(result.name)) result = { ok: false, name: result.name, error: 'Máy này đã có tài khoản tên đó.' };
     error.textContent = !result.ok && (show || input.value) ? result.error : '';
     next.disabled = step === 2 && !result.ok;
     return result;
@@ -79,11 +68,28 @@ export function showCreator(done) {
     if (step === 2) validate(false);
   }
 
-  function finish(character) {
+  function finish(character, record = null) {
     open = false;
     root.hidden = true;
-    try { localStorage.setItem(KEY, JSON.stringify(character)); } catch { /* không lưu được cũng không sao */ }
-    done(character);
+    done(character, record);
+  }
+
+  /** Các tài khoản đã lưu: chạm để chơi tiếp; xoá phải chạm hai lần. */
+  function showAccounts() {
+    const make = (text, className) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, className });
+    $('cr-accounts').replaceChildren(...accounts.list().map((record) => {
+      const row = document.createElement('div');
+      const play = make(`Chơi tiếp: ${record.name} · cấp ${record.data?.level ?? 1}`, 'cr-wood cr-go');
+      const drop = make('Xoá', 'cr-wood');
+      play.addEventListener('click', () => finish({ hero: record.hero, look: normalizeLook(record.look), name: record.name }, record));
+      drop.addEventListener('click', () => {
+        if (drop.textContent === 'Xoá') { drop.textContent = 'Xoá thật?'; return; }
+        accounts.remove(record.name);
+        showAccounts();
+      });
+      row.append(play, drop);
+      return row;
+    }));
   }
 
   function submit() {
@@ -99,14 +105,7 @@ export function showCreator(done) {
   input.addEventListener('focus', () => setTimeout(() => input.scrollIntoView({ block: 'center' }), 300));   // chờ bàn phím mở
   $('cr-suggest').addEventListener('click', () => { input.value = suggestName(state.hero); validate(false); });
 
-  input.value = state.name;
-  const saved = checkName(state.name);
-  if (saved.ok) {                                            // đã có nhân vật: vào thẳng
-    const reuse = $('cr-reuse');
-    reuse.hidden = false;
-    reuse.textContent = `Vào đảo luôn với ${saved.name}`;
-    reuse.addEventListener('click', () => finish({ hero: state.hero, look: { ...look }, name: saved.name }));
-  }
+  showAccounts();
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

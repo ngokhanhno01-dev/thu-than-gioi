@@ -74,14 +74,7 @@ function paintBack(root) {
 export function createBoatShop(me, input) {
   const root = document.getElementById('shop');
   const buttons = [...root.querySelectorAll('[data-boat]')];
-  let owned = [];
-  try {
-    if (localStorage.getItem('boat') === '1') owned = ['wood'];          // người chơi cũ giữ thuyền gỗ đã nhận
-    const saved = JSON.parse(localStorage.getItem('boats'));
-    if (saved) { owned = saved.owned.filter((t) => t in BOATS); me.boatType = owned.includes(saved.use) ? saved.use : owned[0] ?? 'raft'; }
-    else if (owned.length) me.boatType = 'wood';
-  } catch { /* trình duyệt chặn lưu hoặc dữ liệu hỏng */ }
-  me.hasBoat = owned.length > 0;
+  // thuyền đã có nằm trong me.boats, được lưu theo tài khoản (entities/save.js)
   root.style.setProperty('--wood', woodImage('#6a4d2c', '#2a1c0e'));
   root.style.setProperty('--blood', woodImage('#7c2a1c', '#35100a', 9));
   root.style.setProperty('--card', woodImage('#21170d', '#0d0803', 12));
@@ -92,6 +85,7 @@ export function createBoatShop(me, input) {
   const purse = root.querySelector('.purse');
   showMoney(root.querySelector('.boat-price'), `Giá: ${BOATS.wood.price} ${MONEY}`);
   const refresh = () => {
+    const owned = me.boats;
     showMoney(purse, `${me.coins} ${MONEY}`);
     summon.disabled = !me.hasBoat;                                       // chưa nhận thuyền thì chưa gọi được
     for (const b of buttons) {
@@ -102,7 +96,7 @@ export function createBoatShop(me, input) {
     }
   };
   for (const b of buttons) b.addEventListener('click', () => {
-    const type = b.dataset.boat;
+    const type = b.dataset.boat, owned = me.boats;
     if (!owned.includes(type)) {
       if (!pay(me, BOATS[type].price ?? 0)) return;
       owned.push(type);
@@ -110,7 +104,6 @@ export function createBoatShop(me, input) {
     me.boatType = type;
     me.hasBoat = true;
     if (me.boat && !me.boat.aboard) me.boat = null;                      // đổi thuyền thì gọi lại
-    try { localStorage.setItem('boats', JSON.stringify({ owned, use: type })); } catch { /* không lưu được cũng không sao */ }
     refresh();
   });
   root.querySelector('#shop-close').addEventListener('click', () => { root.hidden = true; });

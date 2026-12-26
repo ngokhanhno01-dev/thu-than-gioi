@@ -18,6 +18,7 @@ import { createStatus } from './ui/status.js';
 import { mainAction } from './world/use.js';
 import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
+import { createAccounts, snapshot, restore } from './entities/save.js';
 import { createRumble } from './ui/rumble.js';
 import { createBiteSound } from './ui/biteSound.js';
 import { setupAppMode } from './ui/appMode.js';
@@ -46,7 +47,21 @@ const biteSound = createBiteSound();
 
 // Tạo nhân vật xong mới cho thế giới chạy.
 let playing = false;
-showCreator((character) => { Object.assign(me, character); playing = true; });
+let storage = null;
+try { storage = window.localStorage; } catch { /* trình duyệt chặn lưu */ }
+const accounts = createAccounts(storage);
+let who = null;
+const save = () => { if (who) accounts.save(who, snapshot(me)); };
+setInterval(save, 2000);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+showCreator(accounts, (character, record) => {
+  Object.assign(me, character);
+  restore(me, record?.data);
+  who = character;
+  save();
+  playing = true;
+});
 
 // Vòng lặp bước cố định: mô phỏng đều 60Hz dù màn hình 30/120Hz.
 let last = performance.now(), acc = 0, attackWas = false;

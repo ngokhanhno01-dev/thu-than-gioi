@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { checkName, suggestName } from '../src/entities/name.js';
 
 test('tên bình thường được nhận, kể cả tên Việt dễ bị lọc nhầm', () => {
-  for (const n of ['Lâm Khói', 'Hải Đăng', 'Đặng Lon', 'Nguyễn Văn Các', 'Bé Đi Lớn', 'Minh Anh', 'Sơn 99', 'kha_'.replace('_', ' ')]) {
+  for (const n of ['LâmKhói', 'HảiĐăng', 'ĐặngLon', 'NguyễnVănCác', 'BéĐiLớn', 'MinhAnh', 'Sơn99', 'kha']) {
     assert.equal(checkName(n).ok, true, `${n}: ${checkName(n).error}`);
   }
-  assert.equal(checkName('  Mây   Trắng ').name, 'Mây Trắng');
+  assert.equal(checkName('  MâyTrắng ').name, 'MâyTrắng');
+  assert.equal(checkName('Mây Trắng').ok, false);
+  for (const n of ['BácHồ', 'GMSơn', 'CôngAn']) assert.equal(checkName(n).ok, false, n);
 });
 
 test('chặn tên sai luật hoặc sai khuôn', () => {

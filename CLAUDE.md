@@ -144,7 +144,15 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên
-- Đang test nên **không nhớ nhân vật** (`REMEMBER = false` trong `ui/creator.js`). Bật lại trước khi phát hành (hỏi chủ dự án).
+- **Tài khoản và lưu tiến trình** (`entities/save.js`, chủ dự án giao 26/12): mỗi tên là một tài khoản **trên máy** (localStorage `dkn-accounts`), tự lưu mỗi 2 giây và khi rời trang; không mật khẩu, chưa có máy chủ. Lưu cấp, EXP, máu, đói, khát, tiền, balo, mồi, thuyền; không lưu vị trí. Thêm chỉ số mới phải thêm vào `snapshot` / `restore`. Các dòng cũ nói “tải lại là mất” không còn đúng.
+- Tên **không có dấu cách** (chủ dự án chốt 26/12).
+
+## Tầm nhìn đã chốt (26/12)
+- Sinh tồn trên đảo hoang + chinh phục các loại cá; khắc nghiệt. Vòng lặp: farm → chế tạo → xây → câu cá làm kinh tế → nâng base → chiến tranh.
+- Cá: bán ngay, chế thuốc, hoặc nuôi trong hồ ở đảo riêng sinh lời mỗi giây. Hồ cần nguyên liệu để xây / nâng cấp, muốn nuôi nhiều phải đi khám phá.
+- Sau nữa: giáp, vũ khí, hầm ngục, lính thuê bằng đồng cổ, nhà và phòng thủ, PvP cướp nhà (**cướp cả lúc offline**, giờ PvP báo trước; cần máy chủ).
+- Thứ tự gần: máu + tốc độ thuyền (số chờ duyệt) → đảo riêng → hồ cá.
+
 - Diện mạo là 3 số `look {hair, face, color}` (`entities/look.js`). Kiểu vẽ mới phải đủ ba hướng `down`, `up`, `side`, và nhớ đưa vào khóa đệm trong `sprites.js`.
 - Luật tên ở `entities/name.js` (có test). Căn cứ Luật An ninh mạng 2025 (116/2025/QH15, Điều 7) và làm thận trọng theo Nghị định 147/2024/NĐ-CP. Thêm từ cấm thì thêm test tên Việt dễ bị chặn nhầm (Đăng, Đặng, Lon, Các…).
 - Khi có server: kiểm tra tên lại ở server, chống trùng, có báo cáo tên xấu. Phát hành chính thức còn cần giấy phép game và xác thực tài khoản người chơi theo Nghị định 147 (hỏi người làm pháp lý).

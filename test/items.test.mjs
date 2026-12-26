@@ -271,3 +271,20 @@ test('lên cấp: chỉ tăng máu, EXP dư chuyển sang cấp sau, dừng ở 
   gainExp(p, 1e9);
   assert.deepEqual([p.level, p.exp], [MAX_LEVEL, p.expMax]);
 });
+
+test('tài khoản: lưu rồi chơi tiếp thì còn nguyên đồ, tên không phân biệt hoa thường', async () => {
+  const { createAccounts, snapshot, restore } = await import('../src/entities/save.js');
+  const { createPlayer } = await import('../src/entities/player.js');
+  const data = {};
+  const accounts = createAccounts({ getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } });
+  const p = createPlayer('a', { x: 0, y: 0 });
+  Object.assign(p, { level: 7, coins: 250, maxHp: 130, hp: 90, boats: ['wood'], boatType: 'wood', held: 0 });
+  p.bag[0] = { type: 'rod_bone', count: 1 };
+  accounts.save({ name: 'HảiĐăng', hero: 'nam', look: p.look }, snapshot(p));
+  assert.equal(accounts.has('hảiđăng'), true);
+  const q = createPlayer('b', { x: 0, y: 0 });
+  restore(q, accounts.list()[0].data);
+  assert.deepEqual([q.level, q.coins, q.hp, q.boatType, q.hasBoat, q.held, q.bag[0].type], [7, 250, 90, 'wood', true, 0, 'rod_bone']);
+  accounts.remove('HảiĐăng');
+  assert.equal(accounts.list().length, 0);
+});
