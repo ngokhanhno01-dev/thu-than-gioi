@@ -3,7 +3,6 @@ import { INK, rng, line, blob, oval } from './ink.js';
 import { rodTip } from './sprites.js';
 import { paintFish } from './fish.js';
 import { drawGain, drawCount } from './labels.js';
-import { FISH } from '../world/fish.js';
 import { BITE, sizeTier } from '../world/fishing.js';
 
 const SWING = 0.42, FLY = 0.45, SPLASH = 0.7;       // giây: vung cần xong mới buông phao, phao bay, nước tóe
@@ -165,7 +164,6 @@ const HINT = { calm: 'Đè nút để kéo', warn: 'Cá sắp giãy!', thrash: '
 /** Tên cá, máu còn lại / tối đa, thanh lực và lời nhắc lúc kéo (toạ độ màn hình, giữa mép trên). */
 export function drawFightBars(g, x, f) {
   const low = f.line < 0.3 && Math.sin(f.t * 18) > 0;          // sắp đứt thì chớp
-  drawGain(g, x, 28, FISH.find((fish) => fish.id === f.fish).name);
   bar(g, x, 43, f.hp / f.maxHp, '#8e3a2f', 11);     // dày hơn để lọt số
   drawCount(g, x, 54, `${Math.ceil(f.hp)} / ${f.maxHp}`);    // làm tròn lên: cá còn sống thì không hiện 0
   bar(g, x, 70, f.line, low ? '#c4532c' : '#b59a52', 11);

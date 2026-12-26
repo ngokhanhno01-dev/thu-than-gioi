@@ -32,11 +32,11 @@ test('con to thì máu dày hơn, lực kéo mạnh hơn, giãy lâu hơn', () =
   }
 });
 
-test('mang cá: tới 2 kg xách một tay, trên 2 kg cột dây kéo; loài nào cũng có chỗ buộc đuôi', async () => {
+test('mang cá: dưới 50 kg xách một tay, từ 50 kg cột dây kéo; loài nào cũng có chỗ buộc đuôi', async () => {
   const { carryPose, TAIL } = await import('../src/render/carry.js');
   const { FISH } = await import('../src/world/fish.js');
-  assert.equal(carryPose(2, 'down').rope, false);
-  assert.equal(carryPose(2.01, 'down').rope, true);
+  assert.equal(carryPose(49.9, 'down').rope, false);
+  assert.equal(carryPose(50, 'down').rope, true);
   assert.ok(carryPose(2, 'down').size > carryPose(1.5, 'down').size && carryPose(1.5, 'down').size > carryPose(1, 'down').size);
   for (const f of FISH) assert.ok(TAIL[f.id], f.id);
 });
@@ -46,7 +46,7 @@ test('hình cá mang theo: 10 kg bằng nửa người, nặng mấy cũng khôn
   assert.ok(Math.abs(dragLength(10) - 0.5) < 0.01);
   assert.ok(dragLength(1e6) > 4.5 && dragLength(1e12) <= 5);
   let last = 0;
-  for (const kg of [0.02, 0.5, 1, 2, 2.01, 10, 100, 1000, 1e5]) {
+  for (const kg of [0.02, 0.5, 1, 2, 2.01, 10, 49.9, 50, 100, 1000, 1e5]) {
     const { size } = carryPose(kg, 'down');
     assert.ok(size > last, `${kg}`);
     last = size;

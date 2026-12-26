@@ -1,9 +1,8 @@
 // Mang cá trên người (chủ dự án chốt 26/12, ghép hai kiểu):
-// cá nhỏ thì một tay xách đuôi giơ lên; cá khổng lồ (trên 2 kg) thì cột dây vào đuôi, kéo lê dưới đất.
+// dưới 50 kg thì một tay xách đuôi giơ lên; từ 50 kg thì cột dây vào đuôi, kéo lê dưới đất.
 // Toạ độ theo nhân vật: gốc ở chân, chưa lật trái phải (nhìn ngang là đang quay phải).
 import { INK, rng, blob } from './ink.js';
 import { paintFish, LONG } from './fish.js';
-import { sizeTier } from '../world/fishing.js';
 
 // chỗ nắm / buộc ở đuôi từng loài, đo trên ảnh. Thêm loài cá mới thì thêm vào đây và vào BELLY.
 export const TAIL = { trich: [62, -1], mu: [51, 2], ngat: [61, 0], kim: [66, 1], noc: [52, -3], chuon: [49, 9], duoi: [59, -1], den: [56, 4] };
@@ -11,6 +10,7 @@ const BELLY = { trich: 28, mu: 34, ngat: 28, kim: 17, noc: 60, chuon: 34, duoi: 
 
 const PERSON = 124;                  // chiều cao nhân vật
 export const MAX_LONG = 5;             // cá kéo lê dài tối đa mấy lần người
+export const DRAG_KG = 50;             // từ số ký này mới kéo lê (chủ dự án chốt 26/12)
 
 /** Cá kéo lê dài mấy lần người: như ngoài đời (10 kg bằng nửa người, ký gấp 8 thì dài gấp đôi), rất nặng thì lớn chậm dần, không quá MAX_LONG. */
 export const dragLength = (kg) => { const real = 0.5 * Math.cbrt(kg / 10); return real / Math.hypot(1, real / MAX_LONG); };
@@ -18,12 +18,12 @@ export const dragLength = (kg) => { const real = 0.5 * Math.cbrt(kg / 10); retur
 /** Cách mang con cá nặng kg: bàn tay nào (s: -1 trái / sau, 1 phải / trước), ở đâu, cá to cỡ nào. */
 export function carryPose(kg, facing, punching = false) {
   const side = facing === 'side';
-  if (sizeTier(kg) === 2) {
+  if (kg >= DRAG_KG) {
     return { rope: true, s: -1, hand: side ? [-9, -27] : [-18, -25], size: dragLength(kg) * PERSON / LONG };
   }
   const s = punching ? -1 : 1;               // đang đấm thì chuyển cá sang tay kia
   const [x, y] = side ? [25, -48] : [26, -50];
-  return { rope: false, s, hand: [s * x, y], size: 0.1 + 0.06 * Math.cbrt(Math.min(2, kg)) };
+  return { rope: false, s, hand: [s * x, y], size: Math.max(0.1 + 0.06 * Math.cbrt(Math.min(2, kg)), dragLength(kg) * PERSON / LONG) };
 }
 
 /** Cá xách ở đuôi: ngắn thì thòng thẳng xuống, dài quá tầm tay thì đầu tì về phía ngoài. */
