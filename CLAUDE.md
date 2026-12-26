@@ -46,6 +46,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 
 - **Icon đồng cổ** (`ui/coin.js`, chủ dự án yêu cầu 26/12): mọi chỗ hiện tiền dùng `showMoney(el, text)`, chữ “đồng cổ” tự đổi thành icon. Đừng gán chữ tiền thẳng vào `textContent`.
 
+- **Tiền trên màn hình và thanh EXP** (`ui/status.js`, chủ dự án chốt 26/12): EXP nằm trên thanh ô; đồng cổ và đá quý (`p.gems`) ở trên thanh EXP bên trái; bên phải (`#buffs`) **để dành cho buff / debuff**. Mới có giao diện: cách kiếm EXP, lên cấp, đá quý **chưa chốt**.
+
 ## Nút tròn lớn
 - Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
 - **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện khi cầm cần có mồi hoặc cầm đồ ăn).

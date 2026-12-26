@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="src/ui/sellShop.css">
   <link rel="stylesheet" href="src/ui/actions.css">
   <link rel="stylesheet" href="src/ui/boatShop.css">
+  <link rel="stylesheet" href="src/ui/status.css">
   <link rel="stylesheet" href="src/ui/lock.css">
   <link rel="stylesheet" href="src/ui/death.css">
 </head>
@@ -122,6 +123,11 @@
     <div class="dock">
       <button id="btn-craft" type="button" aria-label="Chế tạo"><canvas width="128" height="128"></canvas></button>
       <div id="hotbar"></div>
+      <!-- Trên thanh ô: tiền (trái), chỗ cho buff / debuff (phải), dưới là thanh EXP. -->
+      <div id="status">
+        <div class="status-row"><div class="wallet"><span id="wallet-coins"></span><span id="wallet-gems"></span></div><div id="buffs"></div></div>
+        <canvas id="expbar" role="img" aria-label="Kinh nghiệm"></canvas>
+      </div>
       <button id="btn-bag" type="button" aria-label="Balo"><canvas width="128" height="128"></canvas></button>
     </div>
     <button id="btn-attack" type="button" aria-label="Đánh"><canvas width="184" height="184"></canvas></button>

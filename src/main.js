@@ -14,6 +14,7 @@ import { createCraft } from './ui/craft.js';
 import { createBaitShop } from './ui/baitShop.js';
 import { createSellShop } from './ui/sellShop.js';
 import { createRodShop } from './ui/rodShop.js';
+import { createStatus } from './ui/status.js';
 import { mainAction } from './world/use.js';
 import { contextAction, nearNpc } from './entities/boat.js';
 import { showCreator } from './ui/creator.js';
@@ -39,6 +40,7 @@ const craft = createCraft(me);
 const baits = createBaitShop(me);
 const sells = createSellShop(me);
 const rods = createRodShop(me);
+const status = createStatus(me);
 const rumble = createRumble();
 const biteSound = createBiteSound();
 
@@ -77,6 +79,7 @@ function frame(now) {
   }
   death.update(me);
   bag();
+  status();
   craft();
   rumble(me.fishing);
   biteSound(me.fishing);

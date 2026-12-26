@@ -1,0 +1,9 @@
+/* Tiền, chỗ buff / debuff và thanh EXP nằm trên thanh ô (status.js). */
+#status { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); width: 286px; pointer-events: none; }
+#status[hidden] { display: none; }
+.status-row { display: flex; justify-content: space-between; align-items: end; min-height: 22px; }
+.wallet { display: flex; gap: 12px; font-size: 16px; line-height: 1; color: #f0e2b8; text-shadow: 0 0 3px #000, 1px 2px 0 #070402; }
+.wallet span { display: flex; align-items: center; gap: 3px; }
+.wallet .coin { width: 21px; height: 21px; vertical-align: 0; }
+#buffs { display: flex; gap: 3px; justify-content: flex-end; }
+#expbar { display: block; width: 286px; height: 18px; }

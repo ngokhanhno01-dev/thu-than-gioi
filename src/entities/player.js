@@ -22,6 +22,8 @@ export function createPlayer(id, spawn) {
     bait: null,       // loại mồi đang trang bị (khóa trong ITEMS)
     fishing: null,    // đang thả câu: {x, y, t, aboard}
     coins: 0,         // đồng cổ
+    gems: 0,          // đá quý (chưa có cách kiếm)
+    level: 1, exp: 0, expMax: 100,   // EXP chưa có cách kiếm, chờ chủ dự án chốt
     bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm
