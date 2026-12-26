@@ -53,6 +53,7 @@ export function showCreator(accounts, done) {
   const user = $('cr-user'), userError = $('cr-user-error'), pass = $('cr-pass'), again = $('cr-pass2'), who = $('cr-login-name'), key = $('cr-login-pass');
   const loginError = $('cr-login-error'), drop = $('cr-drop');
   const ACCOUNT = 3, LOGIN = 4;
+  const ORDER = [ACCOUNT, 0, 1, 2];                             // tài khoản trước, rồi mới tạo nhân vật (chủ dự án chốt)
   let busy = false;
 
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
@@ -76,11 +77,11 @@ export function showCreator(accounts, done) {
   function go(to) {
     step = to;
     for (const s of root.querySelectorAll('[data-step]')) s.hidden = Number(s.dataset.step) !== step;
-    root.querySelectorAll('.cr-steps li').forEach((li, i) => li.toggleAttribute('aria-current', i === step));
+    root.querySelectorAll('.cr-steps li').forEach((li, i) => li.toggleAttribute('aria-current', ORDER[i] === step));
     root.querySelector('.cr-steps').style.visibility = step === LOGIN ? 'hidden' : '';
-    back.style.visibility = step || accounts.list().length ? 'visible' : 'hidden';
-    back.textContent = step === LOGIN ? 'Tạo mới' : step ? 'Quay lại' : 'Đăng nhập';
-    next.textContent = step === LOGIN ? 'Đăng nhập' : step === ACCOUNT ? 'Vào đảo' : 'Tiếp';
+    back.style.visibility = step !== ACCOUNT || accounts.list().length ? 'visible' : 'hidden';
+    back.textContent = step === LOGIN ? 'Tạo mới' : step === ACCOUNT ? 'Đăng nhập' : 'Quay lại';
+    next.textContent = step === LOGIN ? 'Đăng nhập' : step === 2 ? 'Vào đảo' : 'Tiếp';
     next.disabled = false;
     loginError.textContent = '';
     drop.textContent = 'Xoá tài khoản';
@@ -131,11 +132,10 @@ export function showCreator(accounts, done) {
 
   function submit() {
     if (step === LOGIN) { run(signIn); return; }
-    if (step < 2) { go(step + 1); return; }
+    if (step === ACCOUNT && !validateAccount(true)) return;
+    if (step !== 2) { go(ORDER[ORDER.indexOf(step) + 1]); return; }
     const result = validate(true);
-    if (!result.ok) return;
-    if (step === 2) go(ACCOUNT);
-    else if (validateAccount(true)) run(() => signUp(result.name));
+    if (result.ok) run(() => signUp(result.name));
   }
 
   drop.addEventListener('click', () => run(async () => {
@@ -144,10 +144,10 @@ export function showCreator(accounts, done) {
     drop.textContent = 'Xoá tài khoản';
     if (!result.ok) { loginError.textContent = result.error; return; }
     who.value = key.value = '';
-    go(accounts.list().length ? LOGIN : 0);
+    go(accounts.list().length ? LOGIN : ACCOUNT);
   }));
   next.addEventListener('click', submit);
-  back.addEventListener('click', () => go(step === LOGIN ? 0 : step === 0 ? LOGIN : step - 1));
+  back.addEventListener('click', () => go(step === LOGIN ? ACCOUNT : step === ACCOUNT ? LOGIN : ORDER[ORDER.indexOf(step) - 1]));
   input.addEventListener('input', () => validate(false));
   for (const el of [user, pass, again]) el.addEventListener('input', () => validateAccount(false));
   for (const el of [input, user, pass, again, who, key]) {
@@ -206,7 +206,7 @@ export function showCreator(accounts, done) {
   }
 
   refresh();
-  go(accounts.list().length ? LOGIN : 0);                  // đã có tài khoản thì mở ô đăng nhập trước
+  go(accounts.list().length ? LOGIN : ACCOUNT);            // đã có tài khoản thì mở ô đăng nhập trước
   requestAnimationFrame(frame);
   document.fonts?.ready.then(refresh);
 }
