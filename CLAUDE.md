@@ -49,6 +49,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - **Tiền trên màn hình và thanh EXP** (`ui/status.js`, chủ dự án chốt 26/12): EXP nằm trên thanh ô; đồng cổ và đá quý (`p.gems`) ở trên thanh EXP bên trái; bên phải (`#buffs`) **để dành cho buff / debuff**. Đá quý **chưa chốt**.
 - **EXP và cấp** (`world/level.js`, chủ dự án duyệt 26/12): câu được cá mới có EXP = (5 + số ký) × hệ số bậc (`TIERS.exp`) × (cấp đảo ÷ 5); lên cấp cần 20 + 10 × cấp; tối đa **2000**; mỗi cấp **chỉ +5 máu**. **Không khoá cá theo cấp** (câu cá phải tự nhiên). Cá Cổ đại lúc làm phải đặt máu / lực kéo sao cho chỉ máu gần cấp tối đa và cần xịn nhất mới kéo nổi. Cấp chưa lưu khi tải lại trang. Đảo level 10 trở lên cần truyền cấp đảo vào `fishExp`.
 
+- **Mất máu** (`flashRed` trong `render/sprites.js`, chủ dự án yêu cầu 26/12 bỏ nhuộm đỏ đặc): người ửng đỏ xỉn nhẹ 300 ms rồi tan, vẫn thấy mặt và nét mực; dây câu không nhuộm.
+
 ## Nút tròn lớn
 - Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
 - **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện khi cầm cần có mồi hoặc cầm đồ ăn).

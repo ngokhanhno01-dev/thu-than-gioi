@@ -424,10 +424,10 @@ export function drawProp(g, p, time) {
 }
 
 let flashBuffer;
-/** Vẽ nhân vật; vừa mất máu thì phủ đỏ nhấp nháy đúng lên hình người (không nhuộm nền). */
+/** Vẽ nhân vật; vừa mất máu thì ửng đỏ xỉn một nhịp ngắn rồi tan, vẫn thấy mặt và nét mực (không nhuộm nền). */
 export function flashRed(g, c, draw) {
   draw(g);
-  const left = (c.hurtUntil ?? 0) - performance.now();
+  const left = (c.hurtUntil ?? 0) - performance.now() - 300;   // chỉ ửng trong nửa đầu của nhịp 600 ms
   if (left <= 0) return;
   flashBuffer ??= Object.assign(document.createElement('canvas'), { width: 720, height: 720 });
   const t = flashBuffer.getContext('2d'), x = c.x - 180, y = c.y - 240;
@@ -436,11 +436,11 @@ export function flashRed(g, c, draw) {
   t.setTransform(2, 0, 0, 2, -2 * x, -2 * y);
   draw(t);
   t.globalCompositeOperation = 'source-atop';
-  t.fillStyle = '#ff1a10';
+  t.fillStyle = '#9c2a1e';
   t.fillRect(x, y, 360, 360);
   t.globalCompositeOperation = 'source-over';
   g.save();
-  g.globalAlpha = Math.floor(left / 100) % 2 ? 0.85 : 0.35;
+  g.globalAlpha = 0.45 * Math.min(1, left / 300);
   g.drawImage(flashBuffer, x, y, 360, 360);
   g.restore();
 }

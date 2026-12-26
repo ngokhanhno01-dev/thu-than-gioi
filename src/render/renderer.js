@@ -276,9 +276,9 @@ export function createRenderer(canvas) {
           return { y: Math.max(l.from.y, l.to.y), draw: () => drawCharacter(g, air, 'player', time) };
         }
         if (c.swimming) return { y: c.y, draw: floating(c, () => flashRed(g, c, (t) => drawSwimmer(t, c, time))) };
-        if (!c.boat?.aboard) return { y: c.y, draw: () => flashRed(g, c, (t) => { drawCharacter(t, c, 'player', time); drawFishing(t, c); }) };
+        if (!c.boat?.aboard) return { y: c.y, draw: () => { flashRed(g, c, (t) => drawCharacter(t, c, 'player', time)); drawFishing(g, c); } };
         const up = { ...c, y: c.y - deckLift(c.boat) };
-        return { y: c.boat.y + 60, draw: floating(c.boat, () => flashRed(g, up, (t) => { drawCharacter(t, up, 'player', time); drawFishing(t, up); })) };
+        return { y: c.boat.y + 60, draw: floating(c.boat, () => { flashRed(g, up, (t) => drawCharacter(t, up, 'player', time)); drawFishing(g, up); }) };
       }),
       ...[...world.players.values()].filter((c) => c.boat).map((c) => ({ y: c.boat.y, draw: floating(c.boat, () => drawBoat(g, c, time)) })),
     ].sort((a, b) => a.y - b.y);
