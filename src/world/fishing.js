@@ -1,7 +1,7 @@
 // Quăng cần, cá cắn, kéo cá: chỉ logic, không dùng DOM.
 import { isOpenWater } from './hubIsland.js';
 import { heldStack, countOf, useOne, addItem, ITEMS } from './items.js';
-import { FISH, rollSize, fightStats } from './fish.js';
+import { FISH, rollFish, rollSize, fightStats } from './fish.js';
 
 export const CAST = { near: 170, far: 100, maxLine: 450 };   // nước cách bao xa thì quăng được, phao văng thêm, dây dài nhất
 
@@ -48,8 +48,8 @@ export function startFishing(map, p, rand = Math.random) {
   const [lo, hi] = BITE.wait;
   const fishing = { ...spot, t: 0, aboard: !!p.boat?.aboard, phase: 'wait', pt: 0, wait: lo + (hi - lo) * rand(), nibbles: 1 + Math.floor(rand() * 3) };
   // cá định sẵn từ lúc quăng để bóng lượn tới đã đúng cỡ
-  // TẠM: 8 loài ra đều nhau, % may mắn chưa tính (chủ dự án chưa chốt tỉ lệ)
-  const fish = FISH[Math.floor(rand() * FISH.length)];
+  // may mắn của cần cộng may mắn của mồi
+  const fish = rollFish(ITEMS[heldStack(p).type].luck + ITEMS[p.bait].luck, rand);
   Object.assign(fishing, { fish: fish.id, ...rollSize(fish, rand) });
   Object.assign(p, { fishing, target: null, moving: false, recall: 0 });
   return true;

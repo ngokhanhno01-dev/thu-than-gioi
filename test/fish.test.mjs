@@ -58,3 +58,17 @@ test('loài nào cũng có ảnh', async () => {
   const { fishUrl } = await import('../src/render/fish.js');
   for (const f of FISH) assert.ok(existsSync(fishUrl(f.id)), f.id);
 });
+
+test('tỉ lệ ra cá: thường 18%, khá hiếm 10%, hiếm 4%; may mắn của cần + mồi đẩy loài hiếm lên', async () => {
+  const { fishOdds, rollFish } = await import('../src/world/fish.js');
+  const { ITEMS } = await import('../src/world/items.js');
+  const want = (luck, t) => {
+    const odds = fishOdds(luck);
+    FISH.forEach((f, i) => assert.ok(Math.abs(odds[i] - t[f.rare]) < 1e-9, `${f.name} ${odds[i]}`));
+    assert.ok(Math.abs(odds.reduce((a, b) => a + b) - 1) < 1e-9);
+  };
+  want(0, { 'Thường': 0.18, 'Khá hiếm': 0.1, 'Hiếm': 0.04 });
+  want(ITEMS.rod.luck + ITEMS.bait.luck, { 'Thường': 0.1744, 'Khá hiếm': 0.108, 'Hiếm': 0.0432 });
+  assert.ok(fishOdds(100).every((x) => x >= -1e-9));
+  for (const r of [0, 0.5, 0.999999]) assert.ok(rollFish(0.08, () => r));
+});

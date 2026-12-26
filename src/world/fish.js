@@ -11,6 +11,23 @@ export const FISH = [
   { id: 'den', name: 'Cá Đèn Lồng', rare: 'Hiếm', hp: 140, pull: 7, kg: [0.08, 1.5] },
 ];
 
+// Tỉ lệ mỗi loài khá hiếm / hiếm khi chưa có may mắn (chủ dự án duyệt 26/12). Cá thường chia đều phần còn lại (18% mỗi loài).
+export const RATE = { 'Khá hiếm': 0.1, 'Hiếm': 0.04 };
+
+/** Tỉ lệ ra từng loài (theo thứ tự FISH). luck 0.08 = +8%: nhân vào loài khá hiếm và hiếm, cá thường bớt đi. */
+export function fishOdds(luck = 0) {
+  const rares = FISH.reduce((sum, f) => sum + (RATE[f.rare] ?? 0), 0);
+  const boost = Math.min(1 + luck, 1 / rares);             // may mấy thì tổng cũng không quá 100%
+  const common = (1 - rares * boost) / FISH.filter((f) => !RATE[f.rare]).length;
+  return FISH.map((f) => (RATE[f.rare] ? RATE[f.rare] * boost : common));
+}
+
+export function rollFish(luck = 0, rand = Math.random) {
+  const odds = fishOdds(luck);
+  let left = rand();
+  return FISH.find((f, i) => (left -= odds[i]) < 0) ?? FISH.at(-1);
+}
+
 /** Số ký một con cá câu được (ký quyết định mọi thứ về cỡ): con nặng hiếm hơn con nhẹ. */
 export function rollSize(fish, rand = Math.random) {
   const [lo, hi] = fish.kg;
