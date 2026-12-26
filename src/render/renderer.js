@@ -11,7 +11,7 @@ import { portraitPhone } from '../core/screen.js';
 import { createLighting } from './lighting.js';
 import { clearLabelCache, drawBoatTag, drawNameTag, drawNpcTag, drawSpeech, drawPickArrow, drawGain } from './labels.js';
 import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
-import { drawBoat, drawFerryman, drawBaitman, drawBuyer, drawSwimmer } from './boat.js';
+import { drawBoat, drawFerryman, drawBaitman, drawBuyer, drawRodman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
 import { drawFishing, drawTension, drawDread, biteShake, drawFightBars } from './fishing.js';
@@ -267,7 +267,7 @@ export function createRenderer(canvas) {
 
     const things = [
       // vật thể ngoài khung nhìn thì khỏi vẽ
-      ...world.map.props.filter((p) => p.x > area.x0 - 200 && p.x < area.x1 + 200 && p.y > area.y0 - 60 && p.y < area.y1 + 340).map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : p.type === 'baitman' ? drawBaitman(g, p, time) : p.type === 'buyer' ? drawBuyer(g, p, time) : drawProp(g, p, time)) })),
+      ...world.map.props.filter((p) => p.x > area.x0 - 200 && p.x < area.x1 + 200 && p.y > area.y0 - 60 && p.y < area.y1 + 340).map((p) => ({ y: p.y, draw: () => (p.type === 'ferryman' ? drawFerryman(g, p, time) : p.type === 'baitman' ? drawBaitman(g, p, time) : p.type === 'buyer' ? drawBuyer(g, p, time) : p.type === 'rodman' ? drawRodman(g, p, time) : drawProp(g, p, time)) })),
       ...world.guards.map((c) => ({ y: c.y, draw: () => drawCharacter(g, c, 'guard', time) })),
       ...[...world.players.values()].filter((c) => !c.dead && !(c.boat?.aboard && c.boat.helm)).map((c) => {
         const l = leaps.get(c.id);
@@ -315,7 +315,7 @@ export function createRenderer(canvas) {
       const q = toScreen(c.x, c.y);
       drawStalkers(g, q.x, q.y, cam.zoom, c.stalk, CONFIG.stalker.warn, time);
     }
-    const tags = { ferryman: 'Lái đò', baitman: '', buyer: '' };         // người bán mồi, thu mua đã có biển trên sạp
+    const tags = { ferryman: 'Lái đò', baitman: '', buyer: '', rodman: '' };         // người bán mồi, thu mua đã có biển trên sạp
     const talkTo = mainAction(world, me) === 'talk' ? nearNpc(world.map, me) : null;     // mũi tên = thứ nút lớn sẽ tương tác
     const npcs = world.map.props.filter((p) => p.type in tags).map((p) => ({ ...toScreen(p.x, p.y - 165), tag: tags[p.type], pointed: p === talkTo }));
     for (const q of npcs) drawNpcTag(g, q.x, q.y, q.tag, time, q.pointed);

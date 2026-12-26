@@ -6,10 +6,10 @@ import { addItem, countOf } from '../src/world/items.js';
 import { FISH } from '../src/world/fish.js';
 
 // quăng ở đầu bến, con chỉ định cắn, giật trúng
-function hooked(fish = FISH[0], kg = fish.kg[0]) {
+function hooked(fish = FISH[0], kg = fish.kg[0], rod = 'rod') {
   const world = createWorld(), p = addPlayer(world, 'k'), dock = world.map.docks[0];
   Object.assign(p, { x: dock.to.x, y: dock.to.y, held: 0, bait: 'bait' });
-  addItem(p.bag, 'rod'); addItem(p.bag, 'bait');
+  addItem(p.bag, rod); addItem(p.bag, 'bait');
   assert.ok(startFishing(world.map, p, () => 0));
   Object.assign(p.fishing, { fish: fish.id, kg });
   updateFishing(p, BITE.wait[0]);
@@ -27,9 +27,9 @@ function hooked(fish = FISH[0], kg = fish.kg[0]) {
 const skilled = (f) => f.mood === 'calm';
 const fish = FISH[0];
 
-test('đè lúc cá lặng, thả lúc giãy: con nào to mấy cũng câu được, đủ 100 máu', () => {
+test('đè lúc cá lặng, thả lúc giãy: có Cần Xương Cá thì con nào to mấy cũng câu được', () => {
   for (const f of FISH) for (const kg of f.kg) {
-    const { p, play } = hooked(f, kg);
+    const { p, play } = hooked(f, kg, 'rod_bone');
     assert.equal(play(skilled), 'catch', `${f.name} ${kg}`);
     assert.ok(p.hp > 0 && !p.dead);
   }
@@ -73,4 +73,9 @@ test('bị kéo hết máu: cá thoát, không chết, còn 1 máu', () => {
   step({ attack: true });
   assert.deepEqual([p.dead, p.hp, p.fishing.phase], [false, 1, 'gone']);
   assert.equal(countOf(p.bag, `fish_${fish.id}`), 0);
+});
+
+test('Cần Cơ Bản câu không nổi con Đuối to nhất', () => {
+  const duoi = FISH.find((f) => f.id === 'duoi');
+  assert.equal(hooked(duoi, duoi.kg[1]).play(skilled), 'spent');
 });

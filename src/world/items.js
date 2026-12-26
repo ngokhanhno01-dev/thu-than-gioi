@@ -4,11 +4,15 @@ import { isWalkable } from './hubIsland.js';
 import { FISH } from './fish.js';
 
 // kind: dòng mô tả ngắn trong khung thông tin. Món nhiều chỉ số (cần, mồi, cá) thêm stats: [['Sức mạnh', 10]].
+const rodItem = (name, power, luck) => ({ name, kind: 'Cần câu', stack: 1, rod: true, power, luck: luck / 100, stats: [['Sức mạnh', power], ['May mắn', `+${luck}%`]] });
 export const ITEMS = {
   branch: { name: 'Cành khô', kind: 'Nguyên liệu chế tạo' },
   stone: { name: 'Đá vụn', kind: 'Nguyên liệu chế tạo' },
   berry: { name: 'Quả dại', kind: 'Đồ ăn', food: { hunger: 8, thirst: 12 } },
-  rod: { name: 'Cần Câu Cơ Bản', kind: 'Cần câu', stack: 1, power: 11, luck: 0.03, stats: [['Sức mạnh', 11], ['May mắn', '+3%']] },
+  rod: rodItem('Cần Câu Cơ Bản', 6, 3),
+  rod_wood: rodItem('Cần Gỗ Tinh Chế', 8, 4),
+  rod_bamboo: rodItem('Cần Tre Già', 10, 5),
+  rod_bone: rodItem('Cần Xương Cá', 12, 8),
   bait: { name: 'Mồi giun', kind: 'Mồi câu', bait: true, luck: 0.05, stats: [['May mắn', '+5%']] },     // chỉ nằm trong balo, không lên thanh ô
   ...Object.fromEntries(FISH.map((f) => [`fish_${f.id}`, { name: f.name, kind: `Cá · ${f.rare}`, stack: 1, stats: [['Máu', f.hp], ['Lực Kéo', f.pull]] }])),
 };

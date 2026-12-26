@@ -46,3 +46,15 @@ export function pay(p, price) {
   p.coins -= price;
   return true;
 }
+
+/** Cần người bán cần có (chủ dự án chốt 26/12: chỉ Cần Cơ Bản là tự chế, còn lại mua). */
+export const ROD_GOODS = [{ type: 'rod_wood', price: 80 }, { type: 'rod_bamboo', price: 150 }, { type: 'rod_bone', price: 600 }];
+
+/** Mua một cây cần: 'ok', 'poor' thiếu tiền, 'full' balo đầy. */
+export function buyRod(p, type) {
+  const good = ROD_GOODS.find((r) => r.type === type);
+  if (!good || p.coins < good.price) return 'poor';
+  if (!addItem(p.bag, type)) return 'full';
+  p.coins -= good.price;
+  return 'ok';
+}

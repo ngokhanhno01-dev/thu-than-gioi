@@ -248,3 +248,15 @@ test('chợ Đảo Rừng Chết có người thu mua đứng cạnh người b�
   assert.ok(buyer);
   assert.equal(nearNpc(map, { x: buyer.x, y: buyer.y + 60 }), buyer);
 });
+
+test('người bán cần: đủ tiền mới mua được, cần sau mạnh hơn cần trước', async () => {
+  const { ITEMS, emptyBag, countOf } = await import('../src/world/items.js');
+  const { ROD_GOODS, buyRod } = await import('../src/world/trade.js');
+  const p = { coins: 79, bag: emptyBag() };
+  assert.equal(buyRod(p, 'rod_wood'), 'poor');
+  p.coins = 80;
+  assert.equal(buyRod(p, 'rod_wood'), 'ok');
+  assert.deepEqual([p.coins, countOf(p.bag, 'rod_wood')], [0, 1]);
+  const powers = ['rod', ...ROD_GOODS.map((g) => g.type)].map((t) => ITEMS[t].power);
+  assert.deepEqual(powers, [6, 8, 10, 12]);
+});

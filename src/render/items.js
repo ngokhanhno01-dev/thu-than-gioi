@@ -28,6 +28,8 @@ export function paintItem(g, type, seed = 3, bare = false, bend = 0) {
     blob(g, r, [[-3, -1], [1, -3], [3, 0], [0, 2]], '#140d08', { width: 1.5, amp: 0.6, shade: 0 });                               // mắt gỗ
     } else if (type === 'rod') {                                     // cần cơ bản: một cành cây cong queo, buộc dây
     paintRod(g, r, bare, bend);
+  } else if (ROD_LOOK[type]) {
+    paintShopRod(g, r, ROD_LOOK[type], bare, bend);
   } else if (type === 'bait') {                                    // đống đất ẩm và hai con giun béo
     blob(g, r, [[-27, 17], [-20, 7], [-9, 8], [-3, 2], [9, 7], [18, 6], [27, 16], [13, 22], [-13, 23]], '#4a3826', { width: 3.2, amp: 2.2, shade: 0.45, gap: 3.5 });
     for (let i = 0; i < 9; i++) { const x = -19 + r() * 36, y = 11 + r() * 8; line(g, [[x, y], [x + 3, y + 1]], r, 1.6); }
@@ -71,6 +73,48 @@ function paintRod(g, r, bare, bend) {
   pen([[-20, 25], [-19, 30], [-21, 33]], 2.4, INK, 0.8);
   // dây thừng quấn buộc ở ngọn
   for (const [x, y] of [[18, -20], [20.5, -22]]) pen([[x - 2, y - 2.5], [x + 2.5, y + 2]], 1.8, INK, 0.3);
+}
+
+// cần mua: thân, quấn tay, bề dày ở cán / ở ngọn
+const ROD_LOOK = {
+  rod_wood: { wood: '#7a5530', wrap: '#4c5732', butt: 5.4, tip: 2.2 },
+  rod_bamboo: { wood: '#8c8447', wrap: '#6a4d2c', butt: 4.6, tip: 2 },
+  rod_bone: { wood: '#c9bd9c', wrap: '#6d2a22', butt: 4.8, tip: 1.8 },
+};
+
+/** Cần mua: to, thẳng, chắc hơn cần cơ bản, có cuộn dây. Chỗ nắm và ngọn trùng với paintRod. */
+function paintShopRod(g, r, look, bare, bend) {
+  const bent = ([x, y]) => { const t = Math.max(0, Math.min(1, (x + 19) / 42)); return [x + bend * t * t * 0.7, y + bend * t * t * 0.7]; };
+  const map = (pts) => (bend ? pts.map(bent) : pts);
+  const pen = (pts, ...a) => line(g, map(pts), r, ...a);
+  const ink = (pts, ...a) => blob(g, r, map(pts), ...a);
+  const at = (t, side = 0) => { const w = look.butt + (look.tip - look.butt) * t; return [-27 + 50 * t + side * w * 0.707, 26 - 49 * t + side * w * 0.707]; };
+  if (!bare) {
+    pen([[23, -23], [27, -10], [24, 2], [25, 12]], 1.5, INK, 1.2);
+    const hook = [[25, 12], [25, 21], [21, 25], [16, 23], [16, 17], [19, 19]];
+    pen(hook, 4.2, INK, 0.5);
+    pen(hook, 1.6, '#8a5a3c', 0.3);
+  }
+  const ts = [0, 0.25, 0.5, 0.75, 1];
+  ink([...ts.map((t) => at(t, -1)), ...[...ts].reverse().map((t) => at(t, 1))], look.wood, { width: 2.6, amp: 0.5, shade: 0.4, gap: 3 });
+  if (look === ROD_LOOK.rod_bamboo) for (const t of [0.3, 0.52, 0.74]) pen([at(t, -1.3), at(t, 1.3)], 2.6, INK, 0.3);        // đốt tre
+  if (look === ROD_LOOK.rod_bone) for (const t of [0.34, 0.48, 0.62, 0.76]) {                                                    // gai xương sống
+    const [x, y] = at(t, -0.8);
+    ink([[x - 3, y + 2], [x - 7, y - 6], [x + 1, y - 2]], look.wood, { width: 1.8, amp: 0.4, shade: 0.3 });
+  }
+  for (const t of [0.42, 0.68, 0.94]) pen([at(t, -1.2), at(t + 0.015, 1.2)], 1.8, INK, 0.3);                                    // khoen xỏ dây
+  ink([at(0.02, -1.4), at(0.24, -1.4), at(0.24, 1.4), at(0.02, 1.4)], look.wrap, { width: 2.4, amp: 0.5, shade: 0.45, gap: 2.6 });
+  for (const t of [0.07, 0.13, 0.19]) pen([at(t, -1.3), at(t + 0.03, 1.3)], 1.1, INK, 0.3);
+  const [cx, cy] = at(0.31, 2);                                                                                                  // cuộn dây
+  ink(oval(cx, cy, 7, 7, 10), '#8b7a5b', { width: 2.6, amp: 0.6, shade: 0.45 });
+  ink(oval(cx, cy, 2.4, 2.4, 7), '#2a1c10', { width: 1.2, amp: 0.3, shade: 0 });
+  pen([[cx, cy], [cx + 6, cy + 4], [cx + 8, cy + 3]], 2, INK, 0.4);
+  if (look === ROD_LOOK.rod_wood) for (const [dx, dy] of [[17, -1], [14, 12], [1, 17]]) {                                        // lá bám quanh cuộn dây
+    const root = [cx + dx * 0.3, cy + dy * 0.3], tip = [cx + dx * 0.95, cy + dy * 0.95];
+    const side = (t, w) => [root[0] + (tip[0] - root[0]) * t - (tip[1] - root[1]) * w, root[1] + (tip[1] - root[1]) * t + (tip[0] - root[0]) * w];
+    ink([root, side(0.25, 0.36), side(0.6, 0.34), tip, side(0.6, -0.34), side(0.25, -0.36)], '#6b7a3e', { width: 1.5, amp: 0.4, shade: 0.2 });
+    pen([root, side(0.75, 0)], 0.8, INK, 0.3);                                                                                   // gân lá
+  }
 }
 
 /** Đường cong mượt đi qua các điểm. */

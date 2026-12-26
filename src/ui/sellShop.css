@@ -8,3 +8,8 @@
 .panel .sell-all:disabled { color: #9a9080; border-image-source: var(--plank-off); cursor: default; }
 .panel .sell-all:active:enabled { transform: scale(.95); }
 .sell-empty { padding: 18px 8px; text-align: center; color: #c4b184; }
+
+/* Bảng bán cần (rodShop.js) */
+#rodshop .recipe { flex: none; border-width: 7px; }
+#rodshop .recipe > i { width: 64px; height: 64px; }
+#rodshop .recipe button { min-width: 72px; min-height: 40px; border-width: 7px; font-size: 18px; }

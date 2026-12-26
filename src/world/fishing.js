@@ -10,7 +10,7 @@ export const BITE = { wait: [3, 10], nibble: 1.1, window: 1, circle: 4.5, landed
 
 export const atHelm = (p) => !!(p.boat?.aboard && p.boat.helm);      // đang lái thì không cầm cần
 
-const hasRod = (p) => !p.dead && !p.swimming && !atHelm(p) && heldStack(p)?.type === 'rod';
+const hasRod = (p) => !p.dead && !p.swimming && !atHelm(p) && !!ITEMS[heldStack(p)?.type]?.rod;
 export const hasTackle = (p) => hasRod(p) && !!p.bait && countOf(p.bag, p.bait) > 0;
 
 /** Cỡ bóng cá: 0 nhỏ, 1 vừa, 2 khổng lồ (lượn vờn trước khi ăn mồi). */

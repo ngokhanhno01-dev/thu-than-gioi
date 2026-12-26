@@ -148,10 +148,10 @@ export function drawCharacter(g, c, kind, time) {
   const look = c.look ? `${c.look.hair}.${c.look.face}.${c.look.color}` : '';
   // đang cầm đồ: vị trí bàn tay; đang ăn thì đưa tay lên miệng, nhai nhấp nhô
   const got = !guard && !noArms ? heldStack(c)?.type : null;
-  const inHand = got === 'rod' && atHelm(c) ? null : got;            // đang lái: cần cất, bỏ lái mới cầm
+  const inHand = ITEMS[got]?.rod && atHelm(c) ? null : got;            // đang lái: cần cất, bỏ lái mới cầm
   const carry = inHand?.startsWith('fish_') ? carryPose(heldStack(c).kg ?? 0.1, facing, !!c.attack) : null;   // đang mang cá
   const fishId = carry && inHand.slice(5);
-  const holding = facing !== 'up' || inHand === 'rod' ? inHand : null;   // cần dài, quay lưng vẫn thấy
+  const holding = facing !== 'up' || ITEMS[inHand]?.rod ? inHand : null;   // cần dài, quay lưng vẫn thấy
   const bite = !guard && c.eating ? c.eating / EAT_SECONDS : 0;
   // đưa lên miệng cắn một miếng, rồi hạ tay xuống ngang ngực mà nhai nhồm nhoàm
   const lift01 = bite < 0.18 ? bite / 0.18 : bite < 0.36 ? 1 : bite < 0.48 ? 1 - ((bite - 0.36) / 0.12) * 0.7 : 0.3 * Math.min(1, (1 - bite) * 8);
@@ -160,7 +160,7 @@ export function drawCharacter(g, c, kind, time) {
   const [rest, mouth] = facing === 'side' ? [[9, -24], [22, -47]] : [[18, -23], [7, -45]];
   const chew = bite && raise === 1 ? Math.sin(c.eating * 26) * 2 : 0;
   const hand = [rest[0] + (mouth[0] - rest[0]) * raise, rest[1] + (mouth[1] - rest[1]) * raise];
-  const rodAt = holding === 'rod' ? rodHand(c, facing) : null;        // quăng cần: tay đưa ra sau rồi vung tới
+  const rodAt = ITEMS[holding]?.rod ? rodHand(c, facing) : null;        // quăng cần: tay đưa ra sau rồi vung tới
   const reachTo = bite && facing !== 'up' ? [hand, [facing === 'side' ? 10 : 24, -30 - raise * 4]]
     : rodAt && cast ? [rodAt, [facing === 'side' ? 6 : -rodAt[0], rodAt[1] + 8]] : null;
   // 3 khung nhai: phồng trái, đều, phồng phải
@@ -200,13 +200,13 @@ export function drawCharacter(g, c, kind, time) {
   blit(g, sprite);
   if (carry) {
     if (!carry.rope && facing !== 'up') paintHeldFish(g, fishId, carry, wiggle);
-  } else if (holding === 'rod') {                                        // nắm ở cán, ngọn chĩa lên trước
+  } else if (ITEMS[holding]?.rod) {                                        // nắm ở cán, ngọn chĩa lên trước
     g.save();
     g.translate(rodAt[0], rodAt[1]);
     g.rotate(rodAngle(c) + rodShake(c));
     g.scale(ROD, ROD);
     g.translate(-GRIP[0], -GRIP[1]);
-    paintItem(g, 'rod', 3, true, rodBend(c));
+    paintItem(g, holding, 3, true, rodBend(c));
     g.restore();
   } else if (holding && ITEMS[holding]) {
     const eaten = chewing ? 2 : 0;                                       // cắn rồi thì món nhỏ đi
@@ -352,9 +352,13 @@ function paintProp(g, p, seed) {
       line(g, [[x - 2, -20], [x + 1, -60], [x - 1, -96]], r, 1.6);
     }
     blob(g, r, [[-62, -112], [62, -115], [61, -34], [-61, -32]], '#2a1d12', { width: 3.5, amp: 1.5, shade: 0.5 });   // vách sau tối
-    const fishy = p.goods === 'fish';
+    const fishy = p.goods === 'fish', rods = p.goods === 'rod';
     for (const x of [-42, -20, 40]) {                                        // dây treo mồi khô hay cá khô
       line(g, [[x, -112], [x + 2, -92]], r, 2);
+      if (rods) {                                                            // cuộn dây thừng treo
+        for (const d of [0, 4]) line(g, [[x + 2, -92], [x - 8 + d, -82], [x + 2, -72 + d], [x + 12 - d, -82], [x + 2, -92]], r, 2.4, '#8b7a5b', 1);
+        continue;
+      }
       if (fishy) {                                                           // cá treo ngược, mắt trũng
         blob(g, r, [[x + 2, -92], [x - 5, -86], [x + 2, -83], [x + 10, -68], [x + 6, -54], [x - 2, -50], [x - 7, -62], [x - 2, -83], [x + 9, -86]], '#6d6a5c', { width: 3, amp: 1, shade: 0.45 });
         blob(g, r, oval(x + 1, -61, 3.2, 3.2, 7), '#140d08', { width: 1.6, shade: 0 });
@@ -381,6 +385,12 @@ function paintProp(g, p, seed) {
         blob(g, r, [[x - 12, y + 16], [x + 12, y + 16], [x + 7, y + 22], [x - 7, y + 22]], '#8a8270', { width: 2.4, shade: 0.4 });
       }
       for (const [x, y] of [[40, -50], [52, -50], [64, -50], [46, -56], [58, -57], [52, -63]]) blob(g, r, oval(x, y, 7, 4.5, 9), '#a8894a', { width: 2.4, amp: 0.6, shade: 0.4 });
+    } else if (rods) {                                                       // cần dựng nghiêng hai đầu quầy
+      for (const [x, lean, color] of [[-62, -14, '#8a6a42'], [-48, -5, '#8c8447'], [50, 6, '#c9bd9c'], [64, 15, '#6b4a2b']]) {
+        line(g, [[x, 2], [x + lean, -112]], r, 6.5, INK, 0.8);
+        line(g, [[x, 2], [x + lean, -112]], r, 3, color, 0.6);
+        line(g, [[x + lean, -112], [x + lean + 4, -88]], r, 1.4);
+      }
     } else for (const [x, h] of [[-52, 20], [50, 16]]) {                     // hũ giun
       blob(g, r, [[x - 12, -46], [x - 14, -46 - h], [x + 14, -46 - h], [x + 11, -46]], '#6a5a42', { width: 3, amp: 1, shade: 0.45 });
       paintWorm(g, r, [[x - 4, -46 - h], [x - 10, -55 - h], [x - 3, -58 - h], [x + 4, -52 - h]], 6);

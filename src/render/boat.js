@@ -196,6 +196,18 @@ export function drawBuyer(g, n, time) {
   for (const dx of [-56, -42]) blob(g, r, [[x + dx, y - 25], [x + dx - 8, y - 46], [x + dx + 2, y - 40], [x + dx + 10, y - 48], [x + dx + 8, y - 25]], '#6d6a5c', { width: 3, amp: 1, shade: 0.35 });
 }
 
+/** Người bán cần: nón rơm sờn, tựa một bó cần. */
+export function drawRodman(g, n, time) {
+  const r = rng(83), { x, y } = n;
+  drawCharacter(g, { x, y, facing: 'down', moving: false, walk: 0, hero: 'nam', id: 'r1', look: { hair: 2, face: 5, color: 1 } }, 'player', time);
+  blob(g, r, [[x - 50, y - 108], [x - 24, y - 122], [x, y - 156], [x + 25, y - 121], [x + 52, y - 106], [x + 20, y - 113], [x, y - 109], [x - 22, y - 113]], '#8a7a4a', { width: 4, amp: 2.2, shade: 0.45 });
+  for (const [dx, top] of [[34, -118], [44, -134], [56, -106]]) {
+    line(g, [[x + 42, y + 6], [x + dx, y + top]], r, 6, INK, 0.8);
+    line(g, [[x + 42, y + 6], [x + dx, y + top]], r, 2.8, '#8a6a42', 0.6);
+  }
+  blob(g, r, [[x + 30, y - 22], [x + 56, y - 24], [x + 54, y - 10], [x + 32, y - 9]], '#6d6450', { width: 3, amp: 1, shade: 0.4 });
+}
+
 /** Người bán mồi: trùm khăn rách, cạnh chân là xô gỗ đầy giun. */
 export function drawBaitman(g, n, time) {
   const r = rng(58), { x, y } = n;
