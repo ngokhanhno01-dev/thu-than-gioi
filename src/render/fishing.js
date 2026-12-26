@@ -159,6 +159,12 @@ function bar(g, x, y, k, color, h = 8) {
   if (fill > 2) blob(g, rng(31), [[left + 4, y - h + 4], [left + 4 + fill, y - h + 4], [left + 3 + fill, y + h - 4], [left + 4, y + h - 4]], color, { width: 1.6, amp: 0.7, shade: 0.45, gap: 3.5 });
 }
 
+/** Máu thuyền nổi dưới thân lúc đang ở trên thuyền (toạ độ màn hình). */
+export function drawHullBar(g, x, y, hp, max) {
+  bar(g, x, y, hp / max, '#7d6a38', 9);
+  drawCount(g, x, y + 11, `${hp} / ${max}`);
+}
+
 const HINT = { calm: 'Đè nút để kéo', warn: 'Cá sắp giãy!', thrash: 'THẢ TAY RA!' };
 
 /** Tên cá, máu còn lại / tối đa, thanh lực và lời nhắc lúc kéo (toạ độ màn hình, giữa mép trên). */

@@ -1,5 +1,5 @@
 // HUD bằng DOM: dễ chỉnh CSS, sau này thêm túi đồ, chợ, chat.
-import { contextAction } from '../entities/boat.js';
+import { contextAction, canRepair } from '../entities/boat.js';
 import { dayNightAt, periodAt } from '../world/daynight.js';
 import { createGauge, createDarkEye } from './gauges.js';
 import { createAttackButton } from './attack.js';
@@ -16,7 +16,7 @@ export function createHud(root, input) {
   const oxyGauge = createGauge(els.oxy, 'oxy', 'Oxy');
   const darkEye = createDarkEye($('dark-eye'));
   const minimap = createMinimap($('minimap'));
-  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-helm', 'helm'], ['btn-cut', 'cut']]) {
+  for (const [id, action] of [['btn-recall', 'recall'], ['btn-act', 'act'], ['btn-helm', 'helm'], ['btn-cut', 'cut'], ['btn-repair', 'repair']]) {
     $(id).addEventListener('click', (e) => { input.press(action); e.currentTarget.blur(); });
   }
   const attackMode = createAttackButton($('btn-attack'), input);
@@ -24,6 +24,7 @@ export function createHud(root, input) {
   const helmButton = createActionButton($('btn-helm'), 'helm', 'Lái');
   createActionButton($('btn-recall'), 'recall', 'Biến về');
   createActionButton($('btn-cut'), 'cut', 'Buông cần');
+  createActionButton($('btn-repair'), 'repair', 'Sửa thuyền');
   const hurt = document.getElementById('hurt');
   let lastHp = null, lastFlash = 0;
   return {
@@ -53,6 +54,7 @@ export function createHud(root, input) {
       $('btn-cut').hidden = !fighting;
       $('btn-recall').hidden = fighting;
       if (fighting) $('btn-act').hidden = $('btn-helm').hidden = true;
+      $('btn-repair').hidden = fighting || !canRepair(me);
       els.oxy.hidden = me.oxygen >= 100;
       oxyGauge(me.oxygen, 100);
       minimap(world, me);

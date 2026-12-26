@@ -1,13 +1,16 @@
 // Thuyền chèo: chỉ logic, không dùng DOM.
 import { isWalkable, isSailable, isOpenWater, coastDistance } from '../world/hubIsland.js';
 import { climbSpot } from './shore.js';
-import { waveAt } from '../world/sea.js';
+import { waveAt, wavesAt, offshore, WAVE } from '../world/sea.js';
+import { countOf, useOne } from '../world/items.js';
 
-// Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
+// Các loại thuyền (chủ dự án duyệt 26/12): mỗi bậc thêm 30 tốc độ, máu tăng khoảng 30%, tốc độ trần 320.
 export const BOATS = {
-  raft: { name: 'Bè tre', hp: 1, speed: 160, price: null },   // null = được tặng
-  wood: { name: 'Thuyền gỗ', hp: 1, speed: 320, price: 300 },
+  raft: { name: 'Bè tre', hp: 100, speed: 160, price: null },   // null = được tặng
+  wood: { name: 'Thuyền gỗ', hp: 130, speed: 190, price: 300 },
 };
+/** wave: máu mất mỗi con sóng lớn ngoài khơi; repair: máu một cành khô sửa được. */
+export const HULL = { wave: 5, repair: 10, deep: 0.5 };
 export const SWIM = { speed: BOATS.raft.speed, oxygen: 100, drain: 100 / 15, refill: 40, deckSpeed: 150 };
 const DECK = { raft: { l: 80, o: 46, lift: 10 }, wood: { l: 88, o: 42, lift: 26 } };
 export const deckLift = (boat) => DECK[boat.type].lift;
@@ -35,8 +38,54 @@ export function summonBoat(map, p) {
   const d = map.docks.reduce((a, b) => (dist(a.to, p) <= dist(b.to, p) ? a : b));
   const ux = d.to.x - d.from.x, uy = d.to.y - d.from.y, len = Math.hypot(ux, uy);
   p.boat = { x: d.to.x - (uy / len) * 135 + (ux / len) * 55, y: d.to.y + (ux / len) * 135 + (uy / len) * 55, vx: 0, vy: 0,
-    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, helm: true, type: p.boatType, hp: BOATS[p.boatType].hp };
+    angle: Math.atan2(uy, ux), row: 0, rowing: false, aboard: false, helm: true, type: p.boatType, hp: p.boatHp?.[p.boatType] ?? BOATS[p.boatType].hp };   // gọi lại không được hồi máu
   return true;
+}
+
+/** Đổi máu thuyền và nhớ theo loại, để gọi lại hay tải lại không đầy máu. */
+function setHp(p, hp) {
+  p.boat.hp = hp;
+  (p.boatHp ??= {})[p.boat.type] = hp;
+}
+
+/** Thuyền mất máu; hết máu thì chìm, người trên thuyền rơi xuống nước, lần gọi sau còn nửa máu. */
+export function damageBoat(p, amount) {
+  const b = p.boat;
+  if (!b) return null;
+  setHp(p, Math.max(0, b.hp - amount));
+  if (b.hp > 0) return { what: 'hit', value: amount, x: b.x, y: b.y };
+  p.boatHp[b.type] = Math.round(BOATS[b.type].hp / 2);
+  if (b.aboard) Object.assign(p, { swimming: true, target: null });
+  p.boat = null;
+  return { what: 'sunk', x: b.x, y: b.y };
+}
+
+/** Sóng lớn đi ngang qua thân thuyền ngoài khơi: mỗi con chỉ đập một lần. */
+export function waveDamage(map, p, time) {
+  const b = p.boat;
+  if (!b || offshore(map, b.x, b.y) < HULL.deep) return null;
+  for (const w of wavesAt(time)) {
+    const u = (b.x - map.center.x) * w.dx + (b.y - map.center.y) * w.dy - w.front;
+    if (u > 0 || u < -WAVE.width || b.lastWave === w.n) continue;
+    b.lastWave = w.n;
+    return damageBoat(p, HULL.wave);
+  }
+  return null;
+}
+
+/** Sửa được khi đang ở trên hoặc đứng cạnh thuyền hỏng và có cành khô. */
+export function canRepair(p) {
+  const b = p.boat;
+  return !!b && !p.dead && !p.swimming && (b.aboard || dist(b, p) < BOAT.reach)
+    && b.hp < BOATS[b.type].hp && countOf(p.bag, 'branch') > 0;
+}
+
+export function repairBoat(p) {
+  if (!canRepair(p)) return null;
+  useOne(p.bag, 'branch');
+  const value = Math.min(HULL.repair, BOATS[p.boat.type].hp - p.boat.hp);
+  setHp(p, p.boat.hp + value);
+  return { what: 'repair', value, x: p.boat.x, y: p.boat.y };
 }
 
 function landingSpot(map, p) {

@@ -14,7 +14,7 @@ test('thuyền: mỗi cảng gọi được, lên, chèo ra khơi, quay vào và
     assert.equal(p.boat.aboard, true, dock.id);
     const start = { x: p.x, y: p.y };
     step(out, 120);
-    assert.ok(Math.hypot(p.x - start.x, p.y - start.y) > 300, dock.id);
+    assert.ok(Math.hypot(p.x - start.x, p.y - start.y) > 250, dock.id);   // thuyền gỗ 190
     step({ mx: -out.mx, my: -out.my }, 300);
     step({}, 120);
     step({ act: true });
@@ -22,7 +22,7 @@ test('thuyền: mỗi cảng gọi được, lên, chèo ra khơi, quay vào và
   }
 });
 
-test('bè tre chạy bằng nửa tốc độ thuyền gỗ', () => {
+test('bè tre chậm hơn thuyền gỗ một chút (160 / 190)', () => {
   const travel = (boatType) => {
     const world = createWorld(), p = addPlayer(world, 'a');
     Object.assign(p, world.map.docks[0].to, { hasBoat: true, boatType });
@@ -32,7 +32,7 @@ test('bè tre chạy bằng nửa tốc độ thuyền gỗ', () => {
     for (let i = 0; i < 180; i++) step({ mx: 1 });
     return p.x - x;
   };
-  assert.ok(Math.abs(travel('raft') / travel('wood') - 0.5) < 0.01);
+  assert.ok(Math.abs(travel('raft') / travel('wood') - 160 / 190) < 0.01);
 });
 
 test('bỏ lái, đi ra khỏi thuyền thì rơi xuống nước, leo lại được, hết oxy thì chết', () => {

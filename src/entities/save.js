@@ -8,7 +8,7 @@ const NUMBERS = ['level', 'exp', 'expMax', 'hp', 'maxHp', 'hunger', 'thirst', 'c
 export function snapshot(p) {
   const out = Object.fromEntries(NUMBERS.map((k) => [k, p[k]]));
   if (p.dead) Object.assign(out, { hp: p.maxHp, hunger: p.maxHunger, thirst: p.maxThirst });   // chết rồi tải lại = hồi sinh
-  return { ...out, bag: p.bag.map((s) => s && { ...s }), bait: p.bait, held: p.held, boatType: p.boatType, boats: [...(p.boats ?? [])] };
+  return { ...out, bag: p.bag.map((s) => s && { ...s }), bait: p.bait, held: p.held, boatType: p.boatType, boats: [...(p.boats ?? [])], boatHp: { ...p.boatHp } };
 }
 
 export function restore(p, data) {
@@ -20,6 +20,7 @@ export function restore(p, data) {
   p.boats = [...(data.boats ?? [])];
   p.boatType = p.boats.includes(data.boatType) ? data.boatType : 'raft';
   p.hasBoat = p.boats.length > 0;
+  p.boatHp = { ...data.boatHp };
 }
 
 const idOf = (name) => name.normalize('NFC').toLowerCase();

@@ -14,7 +14,7 @@ import { BOATS, contextAction, nearNpc, deckLift } from '../entities/boat.js';
 import { drawBoat, drawFerryman, drawBaitman, drawBuyer, drawRodman, drawSwimmer } from './boat.js';
 import { createWake } from './wake.js';
 import { paintItem, paintBush } from './items.js';
-import { drawFishing, drawTension, drawDread, biteShake, drawFightBars } from './fishing.js';
+import { drawFishing, drawTension, drawDread, biteShake, drawFightBars, drawHullBar } from './fishing.js';
 import { ITEMS, itemThere, nearItem } from '../world/items.js';
 import { mainAction } from '../world/use.js';
 import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolution, headFollow } from './sprites.js';
@@ -335,6 +335,10 @@ export function createRenderer(canvas) {
       const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && Math.abs(n.y - q.y) < 45 ? Math.min(top, n.y - 30) : top), q.y);
       drawSpeech(g, q.x, y, c.say);
     }
+    if (me.boat?.aboard && !me.dead) {
+      const q = toScreen(me.boat.x, me.boat.y + 75);
+      drawHullBar(g, q.x, Math.min(q.y, view.h - 90), me.boat.hp, BOATS[me.boat.type].hp);   // chừa thanh ô đồ
+    }
     const boardable = contextAction(world.map, me) === 'board';
     for (const c of world.players.values()) {             // thuyền đậu: ghi rõ của ai
       if (!c.boat || c.boat.aboard) continue;             // đang ngồi trên thuyền thì đã có tên trên đầu
@@ -348,6 +352,10 @@ export function createRenderer(canvas) {
       const q = toScreen(item.x, item.y - 30);
       drawPickArrow(g, q.x, q.y, time);
     }
+    for (const e of world.events) if (e.type === 'boat' && e.id === meId) {
+      gains.push({ ...e, text: e.what === 'sunk' ? 'Thuyền chìm!' : e.what === 'repair' ? `+${e.value} máu thuyền` : `-${e.value} máu thuyền` });
+      gains[gains.length - 1].t = 0;
+    }
     for (const e of world.events) if (['pick', 'full', 'ate'].includes(e.type) && e.id === meId) gains.push({ ...e, t: 0 });
     for (let i = gains.length - 1; i >= 0; i--) {
       const e = gains[i];
@@ -356,7 +364,7 @@ export function createRenderer(canvas) {
       if (e.t > life) { gains.splice(i, 1); continue; }
       const q = toScreen(e.x, e.y - 40);
       g.globalAlpha = Math.min(1, (life - e.t) * 2.5);
-      drawGain(g, q.x, q.y - Math.min(e.t, 1.1) * 36, e.type === 'fishing' ? e.text : e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
+      drawGain(g, q.x, q.y - Math.min(e.t, 1.1) * 36, e.type === 'fishing' || e.type === 'boat' ? e.text : e.type === 'full' ? 'Balo đầy!' : e.type === 'ate' ? `+${ITEMS[e.item].food.hunger} No   +${ITEMS[e.item].food.thirst} Khát` : `+1 ${ITEMS[e.item].name} (${e.count})`);
       g.globalAlpha = 1;
     }
     for (const e of world.events) if (e.type === 'fishing' && e.id === meId && (FISH_SAYS[e.what] || e.what === 'catch')) {

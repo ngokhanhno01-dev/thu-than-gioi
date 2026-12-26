@@ -108,9 +108,14 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 ## Biển và sóng lớn
 - Logic sóng ở `world/sea.js` (tính thẳng từ `world.time`, không lưu trạng thái); vẽ ở `render/sea.js`. Hai bên phải dùng chung `world.time`, đừng dùng giờ của trình duyệt, kẻo thuyền lắc lệch sóng.
 - Cách bờ < 250 px biển lặng, > 1100 px sóng đủ sức (`WAVE.calm`, `WAVE.rough`). Trung bình 13 giây một con sóng lớn (dao động 7–19 giây).
-- Sóng xô thuyền và người bơi, làm người đứng trên sàn trượt (`SURGE` trong `entities/boat.js`). Sóng **không trừ máu thuyền**.
+- Sóng xô thuyền và người bơi, làm người đứng trên sàn trượt (`SURGE` trong `entities/boat.js`). Sóng lớn **trừ máu thuyền** (xem “Máu thuyền”).
 - Vật nổi mới (đồ trôi, quái biển) lấy dáng nhấp nhô từ `floatPose`.
 - Hiệu năng điện thoại: biển là ô vẽ sẵn lát lặp (một lớp đục + tối đa một lớp phủ). Đừng thêm lớp phủ toàn màn hình hay vẽ từng con sóng nhỏ mỗi khung.
+
+## Máu thuyền (chủ dự án duyệt 26/12)
+- Bè tre 100 máu / tốc độ 160; thuyền gỗ 130 / 190 (chỉ xịn hơn bè một chút). Khung cho thuyền sau: bậc 3: 170 / 220, bậc 4: 220 / 250, bậc 5: 285 / 280, trần tốc độ 320 (chậm hơn sóng 330).
+- `HULL` trong `entities/boat.js`: mỗi con sóng lớn ngoài khơi (`offshore` từ 0,5) trừ 5, kể cả thuyền trôi không người; 1 cành khô sửa 10 (nút “Sửa thuyền”); hết máu thì chìm, lần gọi sau còn nửa máu. Máu nhớ theo loại thuyền (`p.boatHp`, có lưu), gọi lại không hồi máu.
+- Cá giãy trừ máu thuyền: chủ dự án muốn có, **số chờ duyệt**, chưa code.
 
 ## Bờ ↔ nước
 - Đi bộ xuống biển được: phải đẩy thẳng ra mép khoảng 0,3 giây (`SHORE` trong `entities/shore.js`), men bờ thì không rơi. Bấm chuột ra biển thì nhảy ngay khi tới mép.
@@ -151,7 +156,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Sinh tồn trên đảo hoang + chinh phục các loại cá; khắc nghiệt. Vòng lặp: farm → chế tạo → xây → câu cá làm kinh tế → nâng base → chiến tranh.
 - Cá: bán ngay, chế thuốc, hoặc nuôi trong hồ ở đảo riêng sinh lời mỗi giây. Hồ cần nguyên liệu để xây / nâng cấp, muốn nuôi nhiều phải đi khám phá.
 - Sau nữa: giáp, vũ khí, hầm ngục, lính thuê bằng đồng cổ, nhà và phòng thủ, PvP cướp nhà (**cướp cả lúc offline**, giờ PvP báo trước; cần máy chủ).
-- Thứ tự gần: máu + tốc độ thuyền (số chờ duyệt) → đảo riêng → hồ cá.
+- Thứ tự gần: máu thuyền (đã làm, chờ test) → đảo riêng → hồ cá.
 
 - Diện mạo là 3 số `look {hair, face, color}` (`entities/look.js`). Kiểu vẽ mới phải đủ ba hướng `down`, `up`, `side`, và nhớ đưa vào khóa đệm trong `sprites.js`.
 - Luật tên ở `entities/name.js` (có test). Căn cứ Luật An ninh mạng 2025 (116/2025/QH15, Điều 7) và làm thận trọng theo Nghị định 147/2024/NĐ-CP. Thêm từ cấm thì thêm test tên Việt dễ bị chặn nhầm (Đăng, Đặng, Lon, Các…).

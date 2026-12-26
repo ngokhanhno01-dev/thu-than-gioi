@@ -9,4 +9,5 @@
 #btn-recall, #btn-cut { right: calc(var(--r) + 136px); top: var(--t); }   /* đang kéo cá thì Buông cần thế chỗ Biến về */
 #btn-act { right: calc(var(--r) + 212px); top: var(--t); }
 #btn-helm { right: calc(var(--r) + 288px); top: var(--t); }
+#btn-repair { right: calc(var(--r) + 364px); top: var(--t); }
 /* Nói chuyện: nổi trên đầu NPC, hud.js đặt left/top theo vị trí trên màn hình. */

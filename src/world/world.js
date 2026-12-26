@@ -4,7 +4,7 @@ import { HUB_ISLAND } from './hubIsland.js';
 import { dayNightAt, nextPhaseTime } from './daynight.js';
 import { createPlayer, updatePlayer, respawn } from '../entities/player.js';
 import { createGuard, updateGuard } from '../entities/guard.js';
-import { summonBoat, useAction, rowBoat, toggleHelm, walkDeck, swim, SWIM } from '../entities/boat.js';
+import { summonBoat, useAction, rowBoat, toggleHelm, walkDeck, swim, SWIM, waveDamage, repairBoat } from '../entities/boat.js';
 import { updateStats } from '../systems.js';
 import { createItems, nearItem, pickUp, startEating, updateEating } from './items.js';
 import { mainAction } from './use.js';
@@ -72,6 +72,9 @@ export function updateWorld(world, intents, dt) {
     if (p.boat?.aboard) (p.boat.helm ? rowBoat : walkDeck)(world.map, p, intent, dt, world.time);
     else if (p.swimming) swim(world.map, p, intent, dt, world.time);
     else updatePlayer(world, p, intent, dt);
+    const hull = (e) => e && world.events.push({ type: 'boat', id: p.id, ...e });
+    if (intent.repair) hull(repairBoat(p));
+    hull(waveDamage(world.map, p, world.time));
     tell(updateFishing(p, dt, Math.random, !!intent.attack));
     // vừa xuống nước hoặc vừa leo lên: báo cho lớp vẽ làm cú nhảy + bắn nước
     if (p.swimming !== was.swimming && !p.boat?.aboard && Math.hypot(p.x - was.x, p.y - was.y) < 250) {
