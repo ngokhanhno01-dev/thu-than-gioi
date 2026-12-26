@@ -185,6 +185,17 @@ export function drawFerryman(g, n, time) {
   for (const dx of [-24, 0, 24]) line(g, [[x, y - 154], [x + dx, y - 104]], r, 1.4);
 }
 
+/** Người thu mua cá: mũ da sụp, tạp dề vá, sọt cá cạnh chân. */
+export function drawBuyer(g, n, time) {
+  const r = rng(67), { x, y } = n;
+  drawCharacter(g, { x, y, facing: 'down', moving: false, walk: 0, hero: 'nam', id: 'm1', look: { hair: 11, face: 17, color: 2 } }, 'player', time);
+  blob(g, r, [[x - 42, y - 116], [x - 22, y - 124], [x - 18, y - 148], [x + 6, y - 154], [x + 24, y - 142], [x + 26, y - 124], [x + 46, y - 112], [x + 18, y - 116], [x, y - 112], [x - 20, y - 117]], '#4c321f', { width: 4, amp: 2, shade: 0.4 });
+  blob(g, r, [[x - 16, y - 44], [x + 15, y - 45], [x + 21, y - 8], [x + 6, y - 13], [x - 5, y - 6], [x - 21, y - 11]], '#6d6450', { width: 3.5, amp: 1.6, shade: 0.4 });
+  blob(g, r, [[x - 66, y - 26], [x - 28, y - 26], [x - 33, y + 8], [x - 61, y + 8]], '#8d6a43', { width: 4, amp: 1.4, shade: 0.45 });
+  for (const dy of [-15, -3]) line(g, [[x - 62, y + dy], [x - 32, y + dy]], r, 2.4);
+  for (const dx of [-56, -42]) blob(g, r, [[x + dx, y - 25], [x + dx - 8, y - 46], [x + dx + 2, y - 40], [x + dx + 10, y - 48], [x + dx + 8, y - 25]], '#6d6a5c', { width: 3, amp: 1, shade: 0.35 });
+}
+
 /** Người bán mồi: trùm khăn rách, cạnh chân là xô gỗ đầy giun. */
 export function drawBaitman(g, n, time) {
   const r = rng(58), { x, y } = n;

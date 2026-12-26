@@ -6,7 +6,7 @@ import { waveAt } from '../world/sea.js';
 // Các loại thuyền. Chưa có tiền tệ nên thuyền gỗ tạm giá 0.
 export const BOATS = {
   raft: { name: 'Bè tre', hp: 1, speed: 160, price: null },   // null = được tặng
-  wood: { name: 'Thuyền gỗ', hp: 1, speed: 320, price: 0 },
+  wood: { name: 'Thuyền gỗ', hp: 1, speed: 320, price: 300 },
 };
 export const SWIM = { speed: BOATS.raft.speed, oxygen: 100, drain: 100 / 15, refill: 40, deckSpeed: 150 };
 const DECK = { raft: { l: 80, o: 46, lift: 10 }, wood: { l: 88, o: 42, lift: 26 } };
@@ -21,7 +21,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const nearFerryman = (map, p) => map.props.find((n) => n.type === 'ferryman' && dist(n, p) < BOAT.talk) ?? null;
 
 /** NPC gần nhất trong tầm nói chuyện (lái đò, người bán mồi), hoặc null. */
-export const nearNpc = (map, p) => map.props.filter((n) => (n.type === 'ferryman' || n.type === 'baitman') && dist(n, p) < BOAT.talk)
+export const nearNpc = (map, p) => map.props.filter((n) => ['ferryman', 'baitman', 'buyer'].includes(n.type) && dist(n, p) < BOAT.talk)
   .sort((a, b) => dist(a, p) - dist(b, p))[0] ?? null;
 
 /** Đang ở gần mép biển hoặc trên bến. */

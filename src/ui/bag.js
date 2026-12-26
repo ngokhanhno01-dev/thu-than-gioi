@@ -1,4 +1,5 @@
 // Thanh ô đồ ở giữa đáy (balo nằm cuối thanh) và bảng balo 200 ô. Thanh ô là 6 ô đầu của balo.
+import { MONEY } from '../world/trade.js';
 import { rng, line, blob, oval } from '../render/ink.js';
 import { paintItem } from '../render/items.js';
 import { ITEMS, BAG, moveSlot, stackOf, countOf } from '../world/items.js';
@@ -32,7 +33,7 @@ function paintLock(g) {
 
 export function createBag(me) {
   const button = document.getElementById('btn-bag'), panel = document.getElementById('bag');
-  const list = panel.querySelector('.bag-list'), count = panel.querySelector('.bag-count');
+  const list = panel.querySelector('.bag-list'), count = panel.querySelector('.bag-count'), purse = panel.querySelector('.purse');
   const hot = document.getElementById('hotbar');
   paintBag(button.querySelector('canvas'));
   const root = document.documentElement.style;
@@ -103,12 +104,13 @@ export function createBag(me) {
   cells.forEach((el, i) => el.addEventListener('click', () => { if (!dragged) { picked = i; describe(); } }));
   const refresh = () => {
     if (me.bait && !countOf(me.bag, me.bait)) me.bait = null;   // hết mồi thì gỡ
-    const key = JSON.stringify([me.bag, me.bait]);
+    const key = JSON.stringify([me.bag, me.bait, me.coins]);
     if (key === drawn) return;                        // chỉ vẽ lại khi đồ thay đổi
     drawn = key;
     quick.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => show(el, me.bag[i]));
     cells.forEach((el, i) => el.classList.toggle('equipped', !!me.bait && me.bag[i]?.type === me.bait));
+    purse.textContent = `${me.coins} ${MONEY}`;
     count.textContent = `${me.bag.filter(Boolean).length}/${BAG.open} ô · khoá ${BAG.slots - BAG.open}`;
     describe();
   };

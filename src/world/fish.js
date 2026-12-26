@@ -12,17 +12,17 @@ export const FISH = [
 ];
 
 // Các bậc hiếm, từ thấp tới cao (chủ dự án duyệt 26/12). rate: tỉ lệ của CẢ BẬC, các loài cùng bậc chia đều;
-// cá Thường nhận phần còn lại. rage: giãy lâu thêm mấy giây. Cá mới chỉ cần ghi đúng tên bậc vào `rare`.
+// cá Thường nhận phần còn lại. rage: giãy lâu thêm mấy giây; price: hệ số giá bán. Cá mới chỉ cần ghi đúng tên bậc vào `rare`.
 export const TIERS = {
-  'Thường': { rage: 0 },
-  'Khá hiếm': { rate: 0.2, rage: 0.15 },
-  'Hiếm': { rate: 0.08, rage: 0.3 },
-  'Siêu hiếm': { rate: 0.03, rage: 0.45 },
-  'Sử thi': { rate: 0.01, rage: 0.6 },
-  'Huyền thoại': { rate: 0.003, rage: 0.75 },
-  'Truyền thuyết': { rate: 0.001, rage: 0.9 },
-  'Bí ẩn': { rate: 0.0003, rage: 1.05 },
-  'Cổ đại': { rate: 0.0001, rage: 1.2 },
+  'Thường': { price: 1, rage: 0 },
+  'Khá hiếm': { price: 2, rate: 0.2, rage: 0.15 },
+  'Hiếm': { price: 4, rate: 0.08, rage: 0.3 },
+  'Siêu hiếm': { price: 10, rate: 0.03, rage: 0.45 },
+  'Sử thi': { price: 30, rate: 0.01, rage: 0.6 },
+  'Huyền thoại': { price: 100, rate: 0.003, rage: 0.75 },
+  'Truyền thuyết': { price: 300, rate: 0.001, rage: 0.9 },
+  'Bí ẩn': { price: 1000, rate: 0.0003, rage: 1.05 },
+  'Cổ đại': { price: 3000, rate: 0.0001, rage: 1.2 },
 };
 
 /**

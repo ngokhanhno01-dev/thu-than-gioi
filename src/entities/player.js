@@ -21,6 +21,7 @@ export function createPlayer(id, spawn) {
     eating: 0,        // giây đã nhai; 0 = không ăn
     bait: null,       // loại mồi đang trang bị (khóa trong ITEMS)
     fishing: null,    // đang thả câu: {x, y, t, aboard}
+    coins: 0,         // đồng cổ
     bag: emptyBag(),  // các ô balo đã mở: null hoặc {type, count}
     attack: 0,        // thời gian đã trôi của cú đấm, 0 = không đấm
     recall: 0,        // tiến độ niệm "Biến về" (giây), 0 = không niệm

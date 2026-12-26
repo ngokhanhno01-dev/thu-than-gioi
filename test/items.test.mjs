@@ -215,3 +215,36 @@ test('rung: nhẹ mỗi nhịp rỉa, mạnh khi đớp, giật xong thì ngừn
   for (const [phase, pt] of [['wait', 0], ['nibble', 0], ['nibble', 0.5], ['nibble', 1.2], ['bite', 0], ['bite', 0.3], ['fight', 0]]) rumble({ phase, pt, kg: 0.05 });
   assert.deepEqual(got, [[90], [90], [400, 80, 400, 80, 500], 0]);
 });
+
+test('bán cá, mua mồi, cho mồi khi sạch túi', async () => {
+  const { addItem, countOf, emptyBag } = await import('../src/world/items.js');
+  const T = await import('../src/world/trade.js');
+  assert.equal(T.fishPrice('Thường', 0.1), 3);
+  assert.equal(T.fishPrice('Thường', 1.6), 10);
+  assert.equal(T.fishPrice('Hiếm', 10), 208);
+  const p = { coins: 0, bag: emptyBag() };
+  assert.ok(T.freeBait(p));
+  assert.equal(T.buyBait(p), 5);
+  assert.equal(p.coins, 0);
+  assert.equal(T.buyBait(p), 0);                       // còn mồi, không có tiền
+  addItem(p.bag, 'fish_mu', { kg: 1.6 }); addItem(p.bag, 'fish_duoi', { kg: 10 });
+  const mu = T.fishInBag(p)[0];
+  assert.equal(T.sellFish(p, mu.i), 10);
+  assert.equal(T.sellFish(p, mu.i), 0);                // bán rồi thì thôi
+  assert.equal(T.sellAll(p), 208);
+  assert.equal(p.coins, 218);
+  assert.equal(T.fishInBag(p).length, 0);
+  assert.equal(T.buyBait(p), 5);
+  assert.deepEqual([p.coins, countOf(p.bag, 'bait')], [213, 10]);
+  assert.equal(T.pay(p, 300), false);
+  assert.equal(p.coins, 213);
+});
+
+test('chợ Đảo Rừng Chết có người thu mua đứng cạnh người bán mồi, nói chuyện được', async () => {
+  const { nearNpc } = await import('../src/entities/boat.js');
+  const { createWorld } = await import('../src/world/world.js');
+  const map = createWorld().map;
+  const buyer = map.props.find((n) => n.type === 'buyer');
+  assert.ok(buyer);
+  assert.equal(nearNpc(map, { x: buyer.x, y: buyer.y + 60 }), buyer);
+});

@@ -1,5 +1,6 @@
 // Bảng nói chuyện với lái đò: nhận / mua / chọn thuyền.
 import { BOATS } from '../entities/boat.js';
+import { MONEY, pay } from '../world/trade.js';
 import { drawBoat, drawFerryman } from '../render/boat.js';
 import { INK, rng, blob, line, oval } from '../render/ink.js';
 import { paintBoard, woodImage } from './creatorScene.js';
@@ -87,18 +88,23 @@ export function createBoatShop(me, input) {
 
   const summon = root.querySelector('#shop-summon');
   summon.addEventListener('click', () => { input.press('summon'); root.hidden = true; });
+  const purse = root.querySelector('.purse');
   const refresh = () => {
+    purse.textContent = `${me.coins} ${MONEY}`;
     summon.disabled = !me.hasBoat;                                       // chưa nhận thuyền thì chưa gọi được
     for (const b of buttons) {
       const type = b.dataset.boat, has = owned.includes(type), using = has && me.boatType === type;
-      b.disabled = using;
+      b.disabled = using || (!has && me.coins < (BOATS[type].price ?? 0));      // chưa đủ tiền thì mờ
       b.closest('.boat').classList.toggle('using', using);
       b.textContent = using ? 'Đang dùng' : has ? 'Chọn' : BOATS[type].price === null ? 'Nhận thuyền' : 'Mua';
     }
   };
   for (const b of buttons) b.addEventListener('click', () => {
     const type = b.dataset.boat;
-    if (!owned.includes(type)) owned.push(type);                         // giá 0: chưa cần trừ tiền
+    if (!owned.includes(type)) {
+      if (!pay(me, BOATS[type].price ?? 0)) return;
+      owned.push(type);
+    }
     me.boatType = type;
     me.hasBoat = true;
     if (me.boat && !me.boat.aboard) me.boat = null;                      // đổi thuyền thì gọi lại

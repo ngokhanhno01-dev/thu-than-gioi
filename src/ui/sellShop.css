@@ -1,0 +1,10 @@
+/* Bảng thu mua cá (sellShop.js): dùng khung .panel của craft.css, hàng gọn hơn vì nhiều cá. */
+.purse { font-size: 19px; color: #f0c76e; }
+#sellshop .recipe { flex: none; border-width: 7px; }
+#sellshop .recipe > i { width: 96px; height: 44px; }
+#sellshop .recipe-info > b { font-size: 19px; }
+#sellshop .recipe button { min-width: 72px; min-height: 40px; border-width: 7px; font-size: 18px; }
+.panel .sell-all { align-self: center; min-width: 190px; min-height: 46px; font: inherit; font-size: 20px; color: #f0e2b8; text-shadow: 1px 2px 0 #070402; background: none; border: 9px solid transparent; border-image: var(--plank-go) 16 fill stretch; cursor: pointer; }
+.panel .sell-all:disabled { color: #9a9080; border-image-source: var(--plank-off); cursor: default; }
+.panel .sell-all:active:enabled { transform: scale(.95); }
+.sell-empty { padding: 18px 8px; text-align: center; color: #c4b184; }

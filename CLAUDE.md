@@ -34,6 +34,13 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Có nút **Buông cần**: mất cá, giữ mạng. **Bị cá kéo hết máu thì cá thoát, người chơi không chết**, còn 1 máu, hồi máu như cũ (ở trận pháp). Sau này làm thức ăn hồi máu tự chế.
 - **Kỹ năng câu** (**làm sau**, nhiều loại và nhiều hoạt ảnh) giúp lật kèo (mua, hạ boss, đổi từ thầy lang thang). Đề xuất chưa duyệt, mang tối đa 2, có hồi chiêu: Giật mạnh (trừ máu cá = 5 × sức mạnh), Ghì cần (4 giây cá không gây sát thương), Ru cá (cá đứng yên 3 giây, chỉ mình kéo), Liều mạng (8 giây sức mạnh ×1,5 nhưng nhận sát thương ×2). Kỹ năng được giúp thắng kèo sát nút, không được phá luật “hơn hai bậc thì không câu nổi”.
 
+## Tiền và mua bán (chủ dự án duyệt 26/12)
+- Tiền: **đồng cổ** (`p.coins`, logic ở `world/trade.js`). Số tiền hiện trong balo và các bảng mua bán. Đang test nên tải lại là mất (thuyền đã mua thì còn, lưu `localStorage`).
+- Giá cá = `(2 + 5 × ký) × hệ số bậc` (`price` trong `TIERS`: 1, 2, 4, 10, 30, 100, 300, 1000, 3000). Đảo mới cũng cần người thu mua.
+- **Người thu mua** (`buyer` ở Đảo Rừng Chết, `ui/sellShop.js`): sạp “Thu Mua” cạnh sạp mồi; bán từng con hoặc Bán hết.
+- Mồi giun 5 con / 5 đồng. Không đủ tiền, không còn mồi, không còn cá → người bán mồi cho không 5 con.
+- Thuyền gỗ **300 đồng** (Claude đặt theo lời chủ dự án bảo ra giá, chỉnh được ở `BOATS`); bè tre miễn phí.
+
 ## Nút tròn lớn
 - Một nút cho ba việc (`world/use.js`): đứng cạnh người → **nói chuyện**, cạnh đồ → **nhặt**, còn lại → **đánh**. Cả hai cùng gần thì lấy cái gần hơn. Không còn nút nói chuyện nổi trên đầu NPC.
 - **Không gộp Lên thuyền / Lên bờ / Lái vào nút này** (chủ dự án chốt): đứng trên thuyền nút lớn dành để quăng cần câu (hiện khi cầm cần có mồi hoặc cầm đồ ăn).
@@ -46,7 +53,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Quả dại + ăn: chủ dự án xác nhận đã xong (25/12).
 - Đã làm (chờ duyệt): **chế tạo** (`ui/craft.js`, `RECIPES` trong `world/items.js`): nút búa bên trái thanh ô, đối xứng balo (chủ dự án chốt), chế ở đâu cũng được, không có bàn chế tạo. Công thức: **Cần Câu Cơ Bản** (id `rod`; sau này còn một cần gỗ riêng) = 8 cành khô + 3 đá vụn, Sức mạnh 11, không chồng (`stack: 1`). Cần cầm trên tay vẽ to riêng (`ROD` trong `render/sprites.js`).
 - **Mồi** (chủ dự án chốt 25/12): NPC ở các đảo bán. Chế mồi để sau, cho sự kiện / câu boss khủng.
-- Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, Mồi giun giá 0 (chưa có tiền), mỗi lần mua 5. Đảo mới cũng cần người bán mồi. **NPC bán hàng phải có sạp sau lưng kèm biển ghi nghề, và khoảng đất trống quanh chỗ đứng** (chủ dự án chốt; `inMarket`), đảo chật thì được nới rộng đảo.
+- Đã làm (chờ duyệt): **NPC bán mồi** (`baitman` trong `world/islands.js`, `ui/baitShop.js`, `drawBaitman`): ở Đảo Rừng Chết, mỗi lần mua 5 (giá xem “Tiền và mua bán”). Đảo mới cũng cần người bán mồi. **NPC bán hàng phải có sạp sau lưng kèm biển ghi nghề, và khoảng đất trống quanh chỗ đứng** (chủ dự án chốt; `inMarket`), đảo chật thì được nới rộng đảo.
 - **Mồi nào cũng có % may mắn** (chủ dự án chốt, như game Vạn Cân): ghi trong `stats` của mồi và ở bảng bán. Mồi giun +5% (đã duyệt 26/12, xem “Tỉ lệ ra cá”).
 - **Luật mồi** (chủ dự án chốt): mồi không lên thanh ô (`fits` trong `world/items.js`); vào balo, chạm mồi → **Trang bị** (`p.bait`), ô có dấu lưỡi câu. Cần thì kéo vào thanh ô, chạm để cầm.
 - Đã làm (chờ duyệt): **quăng cần** (`world/fishing.js`, `render/fishing.js`): cầm cần + có mồi + gần nước (bờ, bến, thuyền) → nút lớn thành lưỡi câu móc giun; bấm quăng, bấm lại thu; đi chỗ khác tự thu. **Đang lái thì không cầm cần, không quăng được; bỏ lái mới cầm** (chủ dự án chốt, `atHelm`). Hoạt ảnh quăng (chủ dự án muốn sinh động): ngả ra sau rồi nhào tới (`castSwing`), phao bay, **nước tóe lên khi lưỡi câu chạm mặt nước**. **Chưa có cá cắn, chưa trừ mồi** (bước sau).
