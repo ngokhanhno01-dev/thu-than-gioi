@@ -115,6 +115,8 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 ## Máu thuyền (chủ dự án duyệt 26/12)
 - Bè tre 100 máu / tốc độ 160; thuyền gỗ 130 / 190 (chỉ xịn hơn bè một chút). Khung cho thuyền sau: bậc 3: 170 / 220, bậc 4: 220 / 250, bậc 5: 285 / 280, trần tốc độ 320 (chậm hơn sóng 330).
 - `HULL` trong `entities/boat.js`: mỗi con sóng lớn ngoài khơi (`offshore` từ 0,5) trừ 5, kể cả thuyền trôi không người; 1 cành khô sửa 10 (nút “Sửa thuyền”); hết máu thì chìm, lần gọi sau còn nửa máu. Máu nhớ theo loại thuyền (`p.boatHp`, có lưu), gọi lại không hồi máu.
+- Thanh máu thuyền **bình thường ẩn**, trúng sát thương (hoặc vừa sửa) mới hiện 4 giây (chủ dự án yêu cầu 26/12).
+- Chủ dự án muốn **sửa thuyền bằng đồng cổ**, giá theo máu mất và giá trị thuyền (thay cành khô): **giá chờ duyệt**, chưa code.
 - Cá giãy trừ máu thuyền: chủ dự án muốn có, **số chờ duyệt**, chưa code.
 
 ## Bờ ↔ nước

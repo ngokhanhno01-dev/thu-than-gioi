@@ -22,11 +22,14 @@ import { flashRed, drawCharacter, drawProp, clearSpriteCache, setSpriteResolutio
 // chữ hiện trên đầu khi câu; kéo cá chưa làm nên giật trúng xong cá vẫn tuột
 const FISH_SAYS = { bite: 'Cá cắn! Giật!', early: 'Giật sớm quá!', late: 'Chậm mất rồi!', hit: 'Dính rồi!', spent: 'Kiệt sức, cá thoát mất!', snap: 'Đứt dây, cá chạy mất!', cut: 'Buông cần, cá chạy mất', full: 'Balo đầy, đành thả cá!' };
 
+const HULL_SHOW = 4;                                     // giây
+
 export function createRenderer(canvas) {
   const g = canvas.getContext('2d');
   const lighting = createLighting();
   const cam = { x: 0, y: 0, zoom: 1, ready: false };
   const flashes = [], splashes = [], gains = [];
+  let hullUntil = 0;                                      // thanh máu thuyền chỉ hiện sau khi trúng đòn hoặc vừa sửa
   const wake = createWake();
   const leaps = new Map();                                   // id người chơi → cú nhảy đang diễn
   const LEAP = 0.3;
@@ -335,7 +338,7 @@ export function createRenderer(canvas) {
       const y = names.reduce((top, n) => (Math.abs(n.x - q.x) < 160 && Math.abs(n.y - q.y) < 45 ? Math.min(top, n.y - 30) : top), q.y);
       drawSpeech(g, q.x, y, c.say);
     }
-    if (me.boat?.aboard && !me.dead) {
+    if (me.boat?.aboard && !me.dead && time < hullUntil) {
       const q = toScreen(me.boat.x, me.boat.y + 75);
       drawHullBar(g, q.x, Math.min(q.y, view.h - 90), me.boat.hp, BOATS[me.boat.type].hp);   // chừa thanh ô đồ
     }
@@ -353,6 +356,7 @@ export function createRenderer(canvas) {
       drawPickArrow(g, q.x, q.y, time);
     }
     for (const e of world.events) if (e.type === 'boat' && e.id === meId) {
+      hullUntil = e.what === 'sunk' ? 0 : time + HULL_SHOW;
       gains.push({ ...e, text: e.what === 'sunk' ? 'Thuyền chìm!' : e.what === 'repair' ? `+${e.value} máu thuyền` : `-${e.value} máu thuyền` });
       gains[gains.length - 1].t = 0;
     }
