@@ -46,3 +46,13 @@ test('máu thuyền được lưu, gọi lại không hồi đầy', () => {
   summonBoat(map, q);
   assert.equal(q.boat.hp, 60);
 });
+
+test('câu trên thuyền: mỗi đợt cá giãy trừ máu thuyền bằng Lực Kéo', () => {
+  const { p, step } = afloat();
+  step({ helm: true });                                   // đang lái thì không cầm cần
+  p.fishing = { phase: 'fight', aboard: true, fish: 'trich', kg: 0.1, t: 0, pt: 0, x: p.x, y: p.y + 200, at: { x: p.x, y: p.y },
+    hp: 1000, maxHp: 1000, line: 0.7, pull: 5.4, mood: 'warn', mt: 0.49, calm: 100, thrash: 1, hits: [], hitCount: 0, pending: 0, ticked: 0 };
+  p.bag[0] = { type: 'rod', count: 1 }; p.held = 0;
+  step({}, 30);
+  assert.equal(p.boat.hp, 95);
+});

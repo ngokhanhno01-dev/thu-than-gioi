@@ -117,7 +117,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - `HULL` trong `entities/boat.js`: mỗi con sóng lớn ngoài khơi (`offshore` từ 0,5) trừ 5, kể cả thuyền trôi không người; 1 cành khô sửa 10 (nút “Sửa thuyền”); hết máu thì chìm, lần gọi sau còn nửa máu. Máu nhớ theo loại thuyền (`p.boatHp`, có lưu), gọi lại không hồi máu.
 - Thanh máu thuyền **bình thường ẩn**, trúng sát thương (hoặc vừa sửa) mới hiện 4 giây (chủ dự án yêu cầu 26/12).
 - Chủ dự án muốn **sửa thuyền bằng đồng cổ**, giá theo máu mất và giá trị thuyền (thay cành khô): **giá chờ duyệt**, chưa code.
-- Cá giãy trừ máu thuyền: chủ dự án muốn có, **số chờ duyệt**, chưa code.
+- **Cá giãy trừ máu thuyền** (chủ dự án chốt 26/12 “tính theo dame cá”): đứng trên thuyền câu, mỗi đợt giãy trừ một lần bằng Lực Kéo của con đó (làm tròn), đè hay thả đều trừ.
 
 ## Bờ ↔ nước
 - Đi bộ xuống biển được: phải đẩy thẳng ra mép khoảng 0,3 giây (`SHORE` trong `entities/shore.js`), men bờ thì không rơi. Bấm chuột ra biển thì nhảy ngay khi tới mép.

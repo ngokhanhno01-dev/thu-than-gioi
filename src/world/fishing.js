@@ -101,7 +101,10 @@ function fight(p, f, dt, reeling, rand) {
   f.x += p.x - f.at.x; f.y += p.y - f.at.y;
   f.at = { x: p.x, y: p.y };
   f.reeling = reeling;
+  const was = f.mood;
   mood(f, dt, rand);
+  // câu trên thuyền: mỗi đợt giãy quật thuyền một lần, mạnh bằng Lực Kéo (world.js trừ máu thuyền)
+  if (f.aboard && was !== 'thrash' && f.mood === 'thrash') f.boatHit = Math.round(f.pull);
   const power = ITEMS[heldStack(p).type].power, wild = f.mood === 'thrash';
   const time = reeling ? Math.min(dt, f.hp / power) : dt;   // cá chết giữa khung hình thì chỉ kéo tới lúc đó
   f.line = Math.min(1, f.line + time * (reeling ? (wild ? -FIGHT.strain : FIGHT.reel) : -(wild ? FIGHT.thrashRun : FIGHT.run)));
