@@ -1,5 +1,5 @@
 // Đồ nhặt được trên đảo (cành khô, đá vụn). Chỉ logic, không dùng DOM.
-import { inMarket } from './islands.js';
+import { inMarket, shore } from './islands.js';
 import { isWalkable } from './hubIsland.js';
 import { FISH } from './fish.js';
 
@@ -138,10 +138,10 @@ export function createItems(map) {
       out.push({ id: out.length, type, x, y, goneUntil: 0 });
       return true;
     };
-    const west = isl.center.x - isl.rx * 0.62;
-    add('branch', west, isl.center.y - 30);
-    add('stone', west + 40, isl.center.y + 110);
-    add('berry', west + 120, isl.center.y + 20);
+    for (const [type, inward, side] of [['branch', 0, 30], ['stone', 40, -110], ['berry', 120, -20]]) {   // gần bến cho dễ thấy
+      const q = shore(isl, 0.62, inward, side);
+      add(type, q.x, q.y);
+    }
     for (const [type, count] of [['branch', 14], ['stone', 10], ['berry', 11]]) {
       for (let n = 0, tries = 0; n < count && tries < 500; tries++) {
         const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.8;

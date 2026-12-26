@@ -80,3 +80,17 @@ test('đảo rừng: ở xa, có biển rộng ở giữa, chèo từ đảo ch�
   assert.ok(isWalkable(map, dock.to.x, dock.to.y, 20));
   for (let x = dock.to.x; x < isl.center.x - isl.rx * 0.6; x += 20) assert.ok(isWalkable(map, x, isl.center.y, 20), `kẹt ở x=${x}`);
 });
+
+test('bốn đảo tân thủ: đủ 3 sạp, từ bến đi vào giữa đảo và tới được từng người bán', async () => {
+  const { isWalkable } = await import('../src/world/hubIsland.js');
+  const { shore } = await import('../src/world/islands.js');
+  const { map } = createWorld();
+  assert.equal(map.islands.length, 4);
+  for (const isl of map.islands) {
+    const from = shore(isl, 0.78);
+    for (let k = 0; k <= 1; k += 0.02) assert.ok(isWalkable(map, from.x + (isl.center.x - from.x) * k, from.y + (isl.center.y - from.y) * k, 18), `${isl.id} kẹt ${k}`);
+    const near = map.props.filter((p) => Math.hypot(p.x - isl.center.x, p.y - isl.center.y) < isl.rx);
+    for (const type of ['ferryman', 'baitman', 'buyer', 'rodman']) assert.equal(near.filter((p) => p.type === type).length, 1, `${isl.id} ${type}`);
+    for (const n of near.filter((p) => ['baitman', 'buyer', 'rodman'].includes(p.type))) assert.ok(isWalkable(map, n.x, n.y + 45, 18), `${isl.id} ${n.type}`);
+  }
+});

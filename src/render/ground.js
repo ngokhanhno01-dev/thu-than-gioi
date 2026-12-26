@@ -204,7 +204,7 @@ export function buildGround(map, scale = 1) {
   return canvas;
 }
 
-/** Nền đảo rừng chết: đất xám, lá mục, rễ bò. Trả về ảnh và vị trí của nó trong thế giới. */
+/** Nền đảo ngoài khơi (màu đất theo isl.ground): đất xám, lá mục, rễ bò. Trả về ảnh và vị trí của nó trong thế giới. */
 export function buildIsland(map, isl, scale = 1) {
   const x = isl.center.x - isl.rx * 1.3, y = isl.center.y - isl.ry * 1.25, w = isl.rx * 2.6, h = isl.ry * 2.5 + 80;
   const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(w * scale), height: Math.round(h * scale) });
@@ -217,8 +217,8 @@ export function buildIsland(map, isl, scale = 1) {
     const p = coastPoint(r() * Math.PI, 0.995, isl);
     line(g, [[p.x, p.y + 6], [p.x + (r() - 0.5) * 8, p.y + 20 + r() * 30]], r, 1.5 + r() * 2.5, r() < 0.3 ? '#4a4038' : INK, 2);
   }
-  blob(g, r, ring(1), '#665945', { width: 6, amp: 2.5, shade: 0 });
-  blob(g, r, ring(0.92), '#38352a', { width: 3.5, amp: 9, shade: 0 });                    // đất mùn xám
+  blob(g, r, ring(1), isl.ground[0], { width: 6, amp: 2.5, shade: 0 });
+  blob(g, r, ring(0.92), isl.ground[1], { width: 3.5, amp: 9, shade: 0 });                    // đất mùn xám
   g.save();
   trace(g, ring(0.91)); g.clip();
   const px = () => isl.center.x + (r() - 0.5) * isl.rx * 2, py = () => isl.center.y + (r() - 0.5) * isl.ry * 2;

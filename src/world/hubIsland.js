@@ -1,7 +1,7 @@
 // Dữ liệu Đảo Chính (Hub / Safe Zone). Chỉ là DỮ LIỆU + hình học, không vẽ.
 // Thêm đảo mới (vùng cày, PvP) = tạo file tương tự rồi đưa vào createWorld().
 
-import { FOREST, forestProps } from './islands.js';
+import { FOREST, SWAMP, GREYSTONE, STUMPS, islandProps } from './islands.js';
 
 const W = 3200, H = 2200;
 const C = { x: W / 2, y: H / 2 };
@@ -101,10 +101,11 @@ const patrols = [
 // Đảo ngoài khơi: bến và vật thể gộp chung danh sách của bản đồ để đi bộ, va chạm, neo thuyền dùng một luật.
 function islandDock(isl) {
   const at = (s) => coastPoint(isl.dockAngle, s, isl);
-  return { id: isl.id, island: isl.id, from: at(0.95), to: at(1.16), width: 92, destination: null };
+  const reach = isl.dockAngle > 0 ? 1.27 : 1.16;     // bến quay xuống nam phải dài hơn vì vách đá che mất một đoạn
+  return { id: isl.id, island: isl.id, from: at(0.95), to: at(reach), width: 92, destination: null };
 }
-const islands = [FOREST];
-props.push(...forestProps(FOREST));
+const islands = [FOREST, SWAMP, GREYSTONE, STUMPS];
+for (const isl of islands) props.push(...islandProps(isl));
 
 export const HUB_ISLAND = {
   islands,
