@@ -280,11 +280,17 @@ test('tài khoản: lưu rồi chơi tiếp thì còn nguyên đồ, tên không
   const p = createPlayer('a', { x: 0, y: 0 });
   Object.assign(p, { level: 7, coins: 250, maxHp: 130, hp: 90, boats: ['wood'], boatType: 'wood', held: 0 });
   p.bag[0] = { type: 'rod_bone', count: 1 };
-  accounts.save({ name: 'HảiĐăng', hero: 'nam', look: p.look }, snapshot(p));
-  assert.equal(accounts.has('hảiđăng'), true);
+  const who = { name: 'HảiĐăng', hero: 'nam', look: p.look };
+  assert.equal((await accounts.register(who, '123')).ok, false);                    // quá ngắn
+  assert.equal((await accounts.register(who, 'biensau1')).ok, true);
+  assert.equal((await accounts.register({ ...who, name: 'hảiđăng' }, 'khac123')).ok, false);
+  await accounts.save(who, snapshot(p));
+  assert.equal(JSON.stringify(data).includes('biensau1'), false);                   // không lưu mật khẩu gốc
+  assert.equal((await accounts.login('hảiđăng', 'saimatkhau')).error, 'Sai mật khẩu.');
   const q = createPlayer('b', { x: 0, y: 0 });
-  restore(q, accounts.list()[0].data);
+  restore(q, (await accounts.login('hảiđăng', 'biensau1')).record.data);
   assert.deepEqual([q.level, q.coins, q.hp, q.boatType, q.hasBoat, q.held, q.bag[0].type], [7, 250, 90, 'wood', true, 0, 'rod_bone']);
-  accounts.remove('HảiĐăng');
+  assert.equal((await accounts.remove('HảiĐăng', 'saimatkhau')).ok, false);
+  assert.equal((await accounts.remove('HảiĐăng', 'biensau1')).ok, true);
   assert.equal(accounts.list().length, 0);
 });

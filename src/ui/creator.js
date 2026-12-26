@@ -2,6 +2,7 @@
 import { paintWanderer } from '../render/wanderer.js';
 import { HAIR_STYLES, FACES, HAIR_COLORS, normalizeLook } from '../entities/look.js';
 import { checkName, suggestName } from '../entities/name.js';
+import { checkPassword } from '../entities/save.js';
 import { paintBackdrop, paintBoard, woodImage, drawEyes, drawFog } from './creatorScene.js';
 
 export function showCreator(accounts, done) {
@@ -49,63 +50,101 @@ export function showCreator(accounts, done) {
     refresh();
   });
 
+  const pass = $('cr-pass'), again = $('cr-pass2'), who = $('cr-login-name'), key = $('cr-login-pass');
+  const loginError = $('cr-login-error'), drop = $('cr-drop');
+  const LOGIN = 3;
+  let busy = false;
+
   /** Báo lỗi ngay khi gõ, nhưng không sửa chữ trong ô (kẻo hỏng bộ gõ tiếng Việt). */
   function validate(show) {
     let result = checkName(input.value);
     if (result.ok && accounts.has(result.name)) result = { ok: false, name: result.name, error: 'Máy này đã có tài khoản tên đó.' };
-    error.textContent = !result.ok && (show || input.value) ? result.error : '';
-    next.disabled = step === 2 && !result.ok;
-    return result;
+    let message = !result.ok && (show || input.value) ? result.error : '';
+    const bad = checkPassword(pass.value) || (pass.value !== again.value ? 'Hai ô mật khẩu chưa giống nhau.' : '');
+    if (!message && bad && (show || again.value)) message = bad;
+    error.textContent = message;
+    next.disabled = step === 2 && (!result.ok || !!bad);
+    return { ok: result.ok && !bad, name: result.name };
   }
 
   function go(to) {
     step = to;
     for (const s of root.querySelectorAll('[data-step]')) s.hidden = Number(s.dataset.step) !== step;
     root.querySelectorAll('.cr-steps li').forEach((li, i) => li.toggleAttribute('aria-current', i === step));
-    back.style.visibility = step ? 'visible' : 'hidden';
-    next.textContent = step === 2 ? 'Vào đảo' : 'Tiếp';
+    root.querySelector('.cr-steps').style.visibility = step === LOGIN ? 'hidden' : '';
+    back.style.visibility = step || accounts.list().length ? 'visible' : 'hidden';
+    back.textContent = step === LOGIN ? 'Tạo mới' : step ? 'Quay lại' : 'Đăng nhập';
+    next.textContent = step === LOGIN ? 'Đăng nhập' : step === 2 ? 'Vào đảo' : 'Tiếp';
     next.disabled = false;
+    loginError.textContent = '';
+    drop.textContent = 'Xoá tài khoản';
     if (step === 2) validate(false);
+    if (step === LOGIN) showAccounts();
   }
 
   function finish(character, record = null) {
     open = false;
     root.hidden = true;
+    pass.value = again.value = key.value = '';
     done(character, record);
   }
 
-  /** Các tài khoản đã lưu: chạm để chơi tiếp; xoá phải chạm hai lần. */
+  /** Tên các tài khoản trên máy: chạm để điền vào ô tên. */
   function showAccounts() {
-    const make = (text, className) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, className });
-    $('cr-accounts').replaceChildren(...accounts.list().map((record) => {
-      const row = document.createElement('div');
-      const play = make(`Chơi tiếp: ${record.name} · cấp ${record.data?.level ?? 1}`, 'cr-wood cr-go');
-      const drop = make('Xoá', 'cr-wood');
-      play.addEventListener('click', () => finish({ hero: record.hero, look: normalizeLook(record.look), name: record.name }, record));
-      drop.addEventListener('click', () => {
-        if (drop.textContent === 'Xoá') { drop.textContent = 'Xoá thật?'; return; }
-        accounts.remove(record.name);
-        showAccounts();
+    const list = accounts.list();
+    $('cr-accounts').replaceChildren(...list.map((record) => {
+      const chip = Object.assign(document.createElement('button'), {
+        type: 'button', className: 'cr-wood', textContent: `${record.name} · cấp ${record.data?.level ?? 1}`,
       });
-      row.append(play, drop);
-      return row;
+      chip.addEventListener('click', () => { who.value = record.name; loginError.textContent = ''; drop.textContent = 'Xoá tài khoản'; key.focus(); });
+      return chip;
     }));
+    if (!who.value && list.length) who.value = list[0].name;
+  }
+
+  /** Chạy một việc tài khoản (đăng nhập, đăng ký, xoá), chặn bấm đúp trong lúc chờ. */
+  async function run(task) {
+    if (busy) return;
+    busy = next.disabled = true;
+    try { await task(); } finally { busy = false; if (open) next.disabled = false; }
+  }
+
+  async function signIn() {
+    const result = await accounts.login(who.value.trim(), key.value);
+    if (!result.ok) { loginError.textContent = result.error; return; }
+    const { record } = result;
+    finish({ hero: record.hero, look: normalizeLook(record.look), name: record.name }, record);
+  }
+
+  async function signUp(name) {
+    const character = { hero: state.hero, look: { ...look }, name };
+    const result = await accounts.register(character, pass.value);
+    if (result.ok) finish(character); else error.textContent = result.error;
   }
 
   function submit() {
+    if (step === LOGIN) { run(signIn); return; }
     if (step < 2) { go(step + 1); return; }
     const result = validate(true);
-    if (result.ok) finish({ hero: state.hero, look: { ...look }, name: result.name });
+    if (result.ok) run(() => signUp(result.name));
   }
 
+  drop.addEventListener('click', () => run(async () => {
+    if (drop.textContent === 'Xoá tài khoản') { drop.textContent = 'Xoá thật?'; return; }
+    const result = await accounts.remove(who.value.trim(), key.value);
+    drop.textContent = 'Xoá tài khoản';
+    if (!result.ok) { loginError.textContent = result.error; return; }
+    who.value = key.value = '';
+    go(accounts.list().length ? LOGIN : 0);
+  }));
   next.addEventListener('click', submit);
-  back.addEventListener('click', () => go(step - 1));
-  input.addEventListener('input', () => validate(false));
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) submit(); });
-  input.addEventListener('focus', () => setTimeout(() => input.scrollIntoView({ block: 'center' }), 300));   // chờ bàn phím mở
+  back.addEventListener('click', () => go(step === LOGIN ? 0 : step === 0 ? LOGIN : step - 1));
+  for (const el of [input, pass, again]) el.addEventListener('input', () => validate(false));
+  for (const el of [input, pass, again, who, key]) {
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) submit(); });
+    el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'center' }), 300));   // chờ bàn phím mở
+  }
   $('cr-suggest').addEventListener('click', () => { input.value = suggestName(state.hero); validate(false); });
-
-  showAccounts();
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -157,7 +196,7 @@ export function showCreator(accounts, done) {
   }
 
   refresh();
-  go(0);
+  go(accounts.list().length ? LOGIN : 0);                  // đã có tài khoản thì mở ô đăng nhập trước
   requestAnimationFrame(frame);
   document.fonts?.ready.then(refresh);
 }

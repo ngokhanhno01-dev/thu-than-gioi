@@ -59,7 +59,6 @@ showCreator(accounts, (character, record) => {
   Object.assign(me, character);
   restore(me, record?.data);
   who = character;
-  save();
   playing = true;
 });
 

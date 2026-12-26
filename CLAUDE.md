@@ -144,7 +144,7 @@ Game: **câu cá lớn + sinh tồn + cày cuốc**, giữ phong cách nét mự
 - Mỗi phần làm xong thì có file CSS riêng trong `src/ui/`, xoá luôn CSS tạm của phần đó. Game phải luôn chơi được.
 
 ## Nhân vật và tên
-- **Tài khoản và lưu tiến trình** (`entities/save.js`, chủ dự án giao 26/12): mỗi tên là một tài khoản **trên máy** (localStorage `dkn-accounts`), tự lưu mỗi 2 giây và khi rời trang; không mật khẩu, chưa có máy chủ. Lưu cấp, EXP, máu, đói, khát, tiền, balo, mồi, thuyền; không lưu vị trí. Thêm chỉ số mới phải thêm vào `snapshot` / `restore`. Các dòng cũ nói “tải lại là mất” không còn đúng.
+- **Tài khoản và lưu tiến trình** (`entities/save.js`, chủ dự án giao 26/12): mỗi tên là một tài khoản **trên máy** (localStorage `dkn-accounts`), tự lưu mỗi 2 giây và khi rời trang; có mật khẩu (6–32 ký tự, chỉ lưu muối + băm PBKDF2), chưa có máy chủ. `createAccounts` là khuôn async `register / login / save / remove / has / list`; lên online viết bản gọi máy chủ cùng các hàm này (máy chủ phải tự băm, tự kiểm tên và giữ số liệu). Lưu cấp, EXP, máu, đói, khát, tiền, balo, mồi, thuyền; không lưu vị trí. Thêm chỉ số mới phải thêm vào `snapshot` / `restore`. Các dòng cũ nói “tải lại là mất” không còn đúng.
 - Tên **không có dấu cách** (chủ dự án chốt 26/12).
 
 ## Tầm nhìn đã chốt (26/12)
