@@ -1,0 +1,57 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ashborn: Idle Deity</title>
+<meta name="claude:search" content="Bản chơi thử giao diện game thần nuôi tín đồ: đăng ký, đăng nhập, đặt tên và sảnh game kiểu mobile với đảo pixel.">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#08222d;--sea:#1d6a7a;--sand:#e8c884;--gold:#f2b632;--txt:#f5f0e1;box-sizing:border-box;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--ink);color:var(--txt);font:15px "Be Vietnam Pro",system-ui,sans-serif}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit;border-radius:6px;border:2px solid var(--sea);background:#0e3441;padding:10px 12px}
+button{cursor:pointer;font-weight:700}:focus-visible{outline:3px solid var(--gold)}
+.main{background:var(--gold);border-color:#a56d10;color:var(--ink)}
+.box{max-width:340px;margin:auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px}
+h1{margin:0;font-weight:900;color:var(--gold);text-align:center}#msg{min-height:1.4em;margin:0;color:var(--sand);text-align:center}
+#lobby{height:100%;display:grid;grid-template:"top top top" auto "menu map play" 1fr/auto 1fr minmax(150px,220px);gap:8px;padding:8px}
+header{grid-area:top;display:flex;gap:10px;align-items:center}header b{font-size:17px}header .sp{flex:1}
+nav{grid-area:menu;display:flex;flex-direction:column;gap:6px;justify-content:center}
+canvas{grid-area:map;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+#play{grid-area:play;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}#play .main{font-size:20px;padding:18px}
+@media(orientation:portrait){#lobby{grid-template:"top" auto "map" 1fr "menu" auto "play" auto/1fr}nav{flex-direction:row;flex-wrap:wrap}}
+</style></head><body>
+<form id="auth" class="box"><h1>Ashborn: Idle Deity</h1>
+<input id="u" placeholder="Tài khoản" autocomplete="username" required minlength="4">
+<input id="p" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password" required minlength="6">
+<button class="main" value="in">Đăng nhập</button><button value="up">Tạo tài khoản</button></form>
+<form id="naming" class="box" hidden><h1>Đặt tên vị thần</h1><input id="n" placeholder="Tên trong game (3–16 ký tự)" required minlength="3" maxlength="16"><button class="main">Vào sảnh</button></form>
+<div id="lobby" hidden><header><b id="name"></b><span>Đồng</span><span class="sp"></span><span>0 xu</span><button id="out">Đăng xuất</button></header>
+<nav><button>Tộc</button><button>Thẻ buff</button><button>Gacha</button><button>Xếp hạng</button></nav>
+<canvas id="map" width="160" height="100" aria-label="Đảo pixel"></canvas>
+<div id="play"><button>Đấu hạng</button><button>Đấu với bot</button><button class="main">Đấu thường</button></div></div>
+<p id="msg" role="status" style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)"></p>
+<script>
+const $=id=>document.getElementById(id),mem={};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return mem[k]||null}};
+const set=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',2500)};
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function show(){const id=get('ttg_now'),a=id&&get('ttg_u_'+id);
+$('auth').hidden=!!a;$('naming').hidden=!a||!!a.name;$('lobby').hidden=!a||!a.name;if(a&&a.name)$('name').textContent=a.name}
+$('auth').onsubmit=async e=>{e.preventDefault();const id=$('u').value.trim().toLowerCase(),a=get('ttg_u_'+id),h=await hash(id+':'+$('p').value);
+if(e.submitter&&e.submitter.value==='up'){if(a)return say('Tài khoản này đã có. Chọn tên khác.');set('ttg_u_'+id,{h})}
+else if(!a||a.h!==h)return say('Sai tài khoản hoặc mật khẩu.');
+set('ttg_now',id);$('p').value='';show()};
+$('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.length<3)return say('Tên cần ít nhất 3 ký tự.');const id=get('ttg_now');set('ttg_u_'+id,{...get('ttg_u_'+id),name:n});show()};
+$('out').onclick=()=>{set('ttg_now',null);show()};
+document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
+const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);
+function draw(){R(0,0,160,100,'#1d6a7a');[[40,18,80,66,'#e8c884'],[28,30,104,42,'#e8c884'],[44,22,72,58,'#5f9e4a'],[32,34,96,34,'#5f9e4a']].forEach(a=>R(...a));
+for(const[x,y]of[[40,40],[46,56],[112,36],[104,62],[60,26]]){R(x,y,7,7,'#2f6b3a');R(x+3,y+7,2,3,'#6b4a2b')}
+R(70,38,22,14,'#f5f0e1');R(66,33,30,5,'#c4553a');R(73,29,16,4,'#c4553a');R(78,43,6,9,'#08222d');
+for(const f of folk){R(f[0]|0,f[1]|0,2,2,'#f2b632');R(f[0]|0,(f[1]|0)+2,2,2,'#08222d')}}
+function step(){for(const f of folk){f[0]=Math.min(118,Math.max(42,f[0]+Math.random()*4-2));f[1]=Math.min(75,Math.max(53,f[1]+Math.random()*4-2))}draw()}
+draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(step,400);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+show();
+</script></body></html>

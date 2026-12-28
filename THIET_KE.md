@@ -1,4 +1,4 @@
-# Thiết kế game làm thần (tên chưa đặt) — bản tóm tắt
+# Ashborn: Idle Deity — bản tóm tắt thiết kế
 
 Quy tắc: thiết kế xong toàn bộ mới bắt tay vào code.
 
@@ -31,7 +31,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 | Thú nhân | Sức đánh +25%, sinh +25% | Ăn nhiều hơn 30% |
 | Tinh linh | Tuổi thọ gấp đôi, phép +30% | Sinh chậm 50% |
 | Người lùn | Phòng thủ +30% | Tách làng cần 130 dân |
-| Yêu tộc | Dân tu luyện được, mạnh dần theo tuổi | Khởi đầu 30 dân |
+| Yêu tộc | Dân tu luyện được, mạnh dần theo tuổi | Sinh chậm 30% (khởi đầu 40 dân như mọi loài) |
 
 ## Nhịp trận và Thánh Chiến (đã chốt)
 - 10 người/map, còn 1 người cuối cùng thắng.
@@ -64,9 +64,55 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Sinh, chết: kho dư lương thì sinh, đói thì ngừng (làng 50 dân ăn đủ tăng khoảng 5 người/phút). Chết do già, đói, dịch, thiên tai, chiến tranh; tuổi thọ trung bình khoảng 10 phút thật. Khởi đầu 40 dân. Mỗi loài chỉnh các số này (tất cả là số tạm, cần chạy mô phỏng).
 - Nghề (dân tự chia theo nhu cầu làng): nông dân/thợ săn (lương), thợ (xây, chế đồ), chiến binh (Thánh Chiến, giữ làng), tư tế (giữ lòng tin, chữa bệnh nhẹ). Bản vẽ có thể mở thêm nghề.
 
+## Thế hệ dân, thời đại và bản vẽ (đã chốt)
+- Đầu trận dân F1: nghề giống nhau giữa các người chơi (tộc trưởng, nông dân, thợ săn, thợ rèn...), cùng tuổi, đồ đơn sơ; chỉ số bốc theo đặc tính loài.
+- F2 trở đi: đủ 1 tuổi thì nhận chỉ số ngẫu nhiên và nghề ngẫu nhiên.
+- Thời đại: dân tự tìm và khai thác được quặng nào thì cả tộc lên thời đại đó (vd đồng). Đồ thường (gỗ, đá, xương, đồng, sắt...) ai cũng có thể đạt, không cần thẻ.
+- Thẻ bản vẽ (vd Tường): dùng thì tộc biết cách làm, tự farm tài nguyên rồi xây.
+- Thẻ quặng hiếm (vd hắc diện thạch, dung nham): người chơi rải vào lãnh thổ mình; dân học chế và trang bị đồ từ quặng đó đến khi hết quặng.
+
+Chỉnh thêm (Claude đề xuất, người chơi cho phép):
+- Nghề F2 ngẫu nhiên nhưng nghiêng về nghề làng đang thiếu, tránh cả làng cùng một nghề.
+- Lên thời đại theo thứ tự: phải có đồng rồi mới khai thác được sắt.
+- Hết quặng hiếm thì đồ đã chế vẫn dùng, người mang chết hoặc đồ hỏng thì mất.
+
+## Tính cách dân (đã chốt ý tưởng)
+- Đầu trận cân bằng; từ F2 dân có tính cách (siêng năng, khéo léo, lười biếng, tham ăn, ham chơi, khỏe mạnh...) để tạo khác biệt và chiến thuật.
+- Chốt 24 tính cách (lợi / hại; số tính sau), mỗi dân mang 1–2, con có thể giống cha mẹ (2 ý cuối là đề xuất):
+  - Làm việc: Siêng năng (làm nhanh/ăn nhiều), Khéo léo (chế nhanh/đánh yếu), Cẩn thận (ít hỏng đồ/làm chậm), Sáng tạo (học bản vẽ nhanh/hỏng nguyên liệu), Lười biếng (ăn ít/làm chậm), Ham chơi (làng vui/làm ít).
+  - Chiến đấu: Khỏe mạnh (đánh mạnh/ăn nhiều), Dũng cảm (không chạy/dễ chết), Nhát gan (khó chết/đánh yếu), Hiếu chiến (công mạnh/gây gổ), Lì đòn (nhiều máu/đi chậm), Nhanh nhẹn (nhanh/ít máu).
+  - Sinh tồn: Tham ăn (nhiều máu/tốn lương), Tiết kiệm (ăn ít/ít máu), Dẻo dai (ít bệnh/học chậm), Trường thọ (sống lâu/sinh ít), Mắn đẻ (sinh nhiều/thọ ngắn), Phiêu lưu (tìm quặng giỏi/dễ gặp nạn).
+  - Tinh thần: Sùng đạo (thêm tín ngưỡng/học chậm), Đa nghi (khó lung lay/ít tín ngưỡng), Trung thành (lòng tin tụt chậm/tăng chậm), Thông minh (học nhanh/dễ hoài nghi), Hòa đồng (tăng lòng tin/bệnh dễ lây), Thủ lĩnh (người quanh làm tốt/chết thì tụt lòng tin).
+## Thiên tai và sự kiện (đã chốt, số tạm)
+- Ngẫu nhiên khoảng 3–5 phút một lần, báo trước 30 giây.
+- Xấu: dịch bệnh, hạn hán, lũ, cháy rừng, động đất, thú dữ. Tốt: được mùa, lộ mỏ quặng.
+- Đánh vào một vùng bản đồ, không nhắm riêng ai.
+- Cứu bằng thẻ cứu nạn đang giữ; không có thì dân tự chống chọi (tính cách có tác dụng).
+## Giao tranh trong Thánh Chiến (đã chốt, số tạm)
+- Chiến binh cả tộc tự ra trận, dân thường ở nhà; đánh tự động.
+- Sức mạnh: số lính, chỉ số, tính cách, đồ theo thời đại và quặng hiếm.
+- Người chơi dùng tối đa 2 thẻ đang giữ trong mỗi trận.
+- Kết thúc khi một bên chết hết hoặc bỏ chạy, tối đa 60 giây; hết giờ thì bên còn đông hơn thắng.
+- Lính chết là mất thật; lính sống sót được tăng chỉ số.
+## Bản đồ (đã chốt)
+- Một đảo lớn cho 10 người, điểm xuất phát ven biển cách đều.
+- Địa hình: đồng bằng (ruộng), rừng (gỗ, thú), núi (đá, quặng), sông (nước, dễ lũ).
+- Quặng tốt tập trung giữa đảo.
+- Tạo ngẫu nhiên mỗi trận, điểm xuất phát nào cũng đủ tài nguyên cơ bản.
+- Sương mù: chỉ thấy vùng dân mình đã đi qua.
+## Phần thưởng, xếp hạng (đã chốt)
+- Xếp hạng theo thứ tự bị loại: top 1–4 cộng điểm, top 5–10 trừ điểm, hạng cuối trừ nhiều nhất.
+- Bậc: Đồng, Bạc, Vàng, Bạch Kim, Thần.
+- Trận nào cũng có xu, hạng cao được nhiều hơn; xu mua skin đền, skin dân, hiệu ứng phép.
+- Buff bị động là thẻ gacha, trang bị tối đa 5 thẻ, dùng được cả trong đấu hạng.
+- Gacha chỉ bằng xu thưởng sau trận. Bậc thẻ: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết (tỷ lệ và chỉ số tính sau).
+- 4 tộc khóa mở bằng điểm chiến thắng, không cần nạp.
+## Giao diện, đồ họa, công nghệ
+- Nền tảng (đã chốt): PWA, cài được như app, ưu tiên điện thoại.
+- Đồ họa (đã chốt): pixel 2D nhìn từ trên xuống, kiểu WorldBox.
+
 ## Đề xuất chưa duyệt
 - Người chơi phải chọn khó qua sự kiện.
-- Tiền thưởng chỉ mua skin, không buff trong đấu hạng.
 - Làm đấu bot trước, online sau.
 
 ## Còn phải thiết kế
@@ -74,9 +120,9 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - [x] Đặc tính chi tiết từng loài
 - [x] Tín ngưỡng (thu, tiêu; giá tính sau)
 - [x] Đời sống dân (ăn, sinh, chết, nghề)
-- [ ] Bản vẽ / cây mở khóa
-- [ ] Phước lành, sự kiện, thiên tai
-- [ ] Giao tranh và điều kiện thắng
-- [ ] Bản đồ
-- [ ] Phần thưởng, xếp hạng
+- [x] Bản vẽ / mở khóa (không dùng cây bậc; theo thời đại quặng và thẻ)
+- [x] Phước lành, sự kiện, thiên tai
+- [x] Giao tranh và điều kiện thắng
+- [x] Bản đồ
+- [x] Phần thưởng, xếp hạng
 - [ ] Giao diện, đồ họa, công nghệ
