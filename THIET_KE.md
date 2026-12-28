@@ -24,6 +24,15 @@ Cơ bản (chơi ngay):
 Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, Long tộc, Ma tộc.
 Đề xuất: tộc khóa khác lối chơi, không mạnh hơn tộc cơ bản.
 
+## Đặc tính loài (đã chốt, số tạm, Nhân tộc làm chuẩn)
+| Loài | Mạnh | Yếu |
+|---|---|---|
+| Nhân tộc | Mỗi lượt 4 thẻ thay vì 3 | Lòng tin tụt nhanh hơn 20% |
+| Thú nhân | Sức đánh +25%, sinh +25% | Ăn nhiều hơn 30% |
+| Tinh linh | Tuổi thọ gấp đôi, phép +30% | Sinh chậm 50% |
+| Người lùn | Phòng thủ +30% | Tách làng cần 130 dân |
+| Yêu tộc | Dân tu luyện được, mạnh dần theo tuổi | Khởi đầu 30 dân |
+
 ## Nhịp trận và Thánh Chiến (đã chốt)
 - 10 người/map, còn 1 người cuối cùng thắng.
 - Dân tự phát triển; sự kiện, lựa chọn xuất hiện bất ngờ, không đếm giờ ép chọn.
@@ -62,7 +71,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 
 ## Còn phải thiết kế
 - [x] Nhịp trận và Thánh Chiến
-- [ ] Đặc tính chi tiết từng loài (danh sách đã chốt)
+- [x] Đặc tính chi tiết từng loài
 - [x] Tín ngưỡng (thu, tiêu; giá tính sau)
 - [x] Đời sống dân (ăn, sinh, chết, nghề)
 - [ ] Bản vẽ / cây mở khóa
