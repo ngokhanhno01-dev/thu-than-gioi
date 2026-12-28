@@ -42,6 +42,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Mỗi đền là một làng có lòng tin riêng; làng nào về 0 thì làng đó phản bội, theo thần gần nhất.
 - Làng cuối cùng về 0: ngừng sinh tín ngưỡng, đếm ngược 2 phút; kéo lòng tin lên ít nhất 20% thì thoát, không kịp thì bị loại (2 phút và 20% là số tạm).
 - Mỗi đền phủ 100 dân, chỉ dân được phủ mới sinh tín ngưỡng: số dân được phủ × lòng tin% × 0,1 mỗi phút (số tạm).
+- Tiêu theo 4 hướng: bản vẽ (mở chế đồ, phép, tu luyện), phước lành (buff tạm, tăng lòng tin), cứu nạn (trị dịch, thiên tai; bỏ mặc thì làng tụt lòng tin), thần phạt (đánh phá, làm lung lay làng địch). Giá tính sau; cần tính cách chống hội đồng bằng thần phạt.
 
 ## Đề xuất chưa duyệt
 - Người chơi phải chọn khó qua sự kiện; bản vẽ rút 3 chọn 1.
@@ -51,7 +52,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 ## Còn phải thiết kế
 - [x] Nhịp trận và Thánh Chiến
 - [ ] Đặc tính chi tiết từng loài (danh sách đã chốt)
-- [ ] Tín ngưỡng (thu, tiêu)
+- [x] Tín ngưỡng (thu, tiêu; giá tính sau)
 - [ ] Đời sống dân (ăn, sinh, chết, nghề)
 - [ ] Bản vẽ / cây mở khóa
 - [ ] Phước lành, sự kiện, thiên tai
