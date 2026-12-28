@@ -12,12 +12,6 @@ button{cursor:pointer;font-weight:700}:focus-visible{outline:3px solid var(--gol
 .main{background:var(--gold);border-color:#a56d10;color:var(--ink)}
 .box{max-width:340px;margin:auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px}
 h1{margin:0;font-weight:900;color:var(--gold);text-align:center}#msg{min-height:1.4em;margin:0;color:var(--sand);text-align:center}
-#lobby{height:100%;display:grid;grid-template:"top top top" auto "menu map play" 1fr/auto 1fr minmax(150px,220px);gap:8px;padding:8px}
-header{grid-area:top;display:flex;gap:10px;align-items:center}header b{font-size:17px}header .sp{flex:1}
-nav{grid-area:menu;display:flex;flex-direction:column;gap:6px;justify-content:center}
-canvas{grid-area:map;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
-#play{grid-area:play;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}#play .main{font-size:20px;padding:18px}
-@media(orientation:portrait){#lobby{grid-template:"top" auto "map" 1fr "menu" auto "play" auto/1fr}nav{flex-direction:row;flex-wrap:wrap}}
 #scene{position:fixed;z-index:-1;left:50%;top:50%;width:max(100vw,100vh*1493/672);aspect-ratio:1493/672;transform:translate(-50%,-50%);background:url(bg.jpg) center/100% 100%;image-rendering:pixelated}
 #scene i{position:absolute;width:8.5%;aspect-ratio:200/277;background:url(fire.png) 0 0/600% 100%;transform:translate(-50%,-100%);animation:fire .6s steps(6,jump-none) infinite}
 @keyframes fire{to{background-position:100% 0}}
@@ -31,6 +25,30 @@ body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby hea
 .panel .x{right:-3%;top:14%;width:max(36px,13%);aspect-ratio:1;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
 #start{max-width:none;justify-content:flex-end;align-items:center;padding-bottom:8vh}#logo{width:min(80vw,130vh,620px);margin-bottom:auto;margin-top:auto}#go{width:min(100%,300px)}
 #msg{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}
+#go,#naming button{border:0;background:url(art/btn-cam.png) center/100% 100%;aspect-ratio:3.5;padding:0;color:#fff;text-shadow:0 2px 0 #5a2600;font-size:18px}
+#naming h1{aspect-ratio:2.5;background:url(art/bang-ten.png) center/100% 100%;display:flex;align-items:center;justify-content:center;padding-top:9%;font-size:22px}
+#naming input{border:0;background:url(art/o-nhap.png) center/100% 100%;height:52px;text-align:center}
+#lobby{--u:min(1vh,.46vw);height:100%;position:relative;font-size:calc(var(--u)*4);font-weight:700;text-shadow:0 2px 0 #000}
+#lobby button{border:0;background:transparent center/100% 100%;padding:0;display:flex;align-items:center;justify-content:center;gap:.5em;color:var(--txt);text-shadow:inherit}
+#lobby button:active{filter:brightness(1.3)}
+header{position:absolute;inset:calc(var(--u)*2) calc(var(--u)*3) auto;display:flex;align-items:center;gap:calc(var(--u)*2)}header .sp{flex:1}
+.who{position:relative;width:calc(var(--u)*52);aspect-ratio:342/143}.who>*{position:absolute}.khung{width:100%;height:100%}
+.ava{left:12%;top:28%;width:18%;height:44%;object-fit:contain}
+.who b{left:45%;right:8%;top:35%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95em;text-align:center}
+.chip{display:flex;align-items:center;justify-content:center;gap:.4em;min-width:calc(var(--u)*30);height:calc(var(--u)*12);padding:0 1em;background:url(art/o-nhap.png) center/100% 100%}
+.chip img{height:75%}.chip.hang img{height:130%}
+#lobby #gear{width:calc(var(--u)*14);aspect-ratio:1;background-image:url(art/o-vuong.png)}#gear img{width:65%}
+nav,#play{position:absolute;bottom:calc(var(--u)*4);display:flex;flex-direction:column;gap:calc(var(--u)*2.5)}
+nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
+#lobby nav button{width:calc(var(--u)*48);height:calc(var(--u)*14);background-image:url(art/btn-toi.png);justify-content:flex-start;padding-left:16%}nav img{width:1.9em;height:1.9em;object-fit:contain}
+#play img{height:55%}
+#lobby .thuong{width:calc(var(--u)*66);height:calc(var(--u)*29);font-size:1.45em;background-image:url(art/btn-lua.png)}
+#lobby .hang2,#lobby .bot{width:calc(var(--u)*60);height:calc(var(--u)*18);font-size:1.1em;background-image:url(art/btn-tim.png)}#lobby .bot{background-image:url(art/btn-xam.png)}
+#set{position:fixed;inset:0;z-index:1;background:#0009;display:grid;place-items:center}
+#set>div{position:relative;width:min(80vw,320px);aspect-ratio:615/322;background:url(art/bang-nho.png) center/100% 100%;display:grid;place-items:center}
+#lobby #out{width:65%;aspect-ratio:3.5;background-image:url(art/btn-cam.png)}
+#lobby #set .x{position:absolute;right:-4%;top:-6%;width:40px;height:40px;background:#4a241c;border:3px solid #d9a648;border-radius:4px}
+@media(orientation:portrait){#lobby{--u:min(.62vh,1.45vw)}nav{bottom:calc(var(--u)*76);left:0;right:0;display:grid;grid-template-columns:auto auto;justify-content:center}#play{left:0;right:0;align-items:center}header{flex-wrap:wrap}}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
 <div id="start" class="box" hidden><img id="logo" src="logo.png" alt="Ashborn: Idle Deity"><button id="go" class="main">Bắt đầu</button></div>
@@ -40,11 +58,15 @@ body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby hea
 <form id="reg" class="panel" style="background-image:url(reg.png)" hidden><h2 style="left:25.75%;top:11.76%;width:48.64%;height:6.47%">Tạo tài khoản</h2><button type="button" class="x" aria-label="Đóng">✕</button>
 <input id="ru" type="text" placeholder="Tài khoản" aria-label="Tài khoản" autocomplete="username" required minlength="4" style="left:12.53%;top:32.35%;width:74.93%;height:9.41%"><input id="rp" type="password" placeholder="Mật khẩu (từ 6 ký tự)" aria-label="Mật khẩu (từ 6 ký tự)" autocomplete="new-password" required minlength="6" style="left:12.53%;top:49.22%;width:74.93%;height:9.22%"><input id="rp2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required minlength="6" style="left:12.53%;top:66.08%;width:74.93%;height:9.41%">
 <button type="button" id="toIn" style="left:14.17%;top:81.37%;width:31.34%;height:8.43%">Quay lại</button><button style="left:54.22%;top:81.37%;width:31.61%;height:8.43%">Tạo mới</button></form>
-<form id="naming" class="box" hidden><h1>Đặt tên vị thần</h1><input id="n" placeholder="Tên trong game (3–16 ký tự)" required minlength="3" maxlength="16"><button class="main">Vào sảnh</button></form>
-<div id="lobby" hidden><header><b id="name"></b><span>Đồng</span><span class="sp"></span><span>0 xu</span><button id="out">Đăng xuất</button></header>
-<nav><button>Tộc</button><button>Thẻ buff</button><button>Gacha</button><button>Xếp hạng</button></nav>
+<form id="naming" class="box" hidden><h1>Đặt tên vị thần</h1><input id="n" placeholder="Tên trong game (3–16 ký tự)" aria-label="Tên trong game" required minlength="3" maxlength="16"><button class="main">Vào sảnh</button></form>
+<div id="lobby" hidden>
+<header><div class="who"><img class="khung" src="art/khung-0.png" alt=""><img class="ava" src="art/icon-nguoi.png" alt=""><b id="name"></b></div>
+<div class="chip hang"><img src="art/huyhieu-0.png" alt=""><span>Chưa có hạng</span></div><span class="sp"></span>
+<div class="chip"><img src="art/icon-xu.png" alt=""><span>0 xu</span></div><button id="gear" aria-label="Cài đặt"><img src="art/icon-banhrang.png" alt=""></button></header>
+<nav><button><img src="art/icon-toc.png" alt="">Tộc</button><button><img src="art/icon-the.png" alt="">Thẻ buff</button><button><img src="art/icon-gacha.png" alt="">Gacha</button><button><img src="art/icon-cup.png" alt="">Xếp hạng</button></nav>
 <canvas id="map" hidden width="160" height="100" aria-label="Đảo pixel"></canvas>
-<div id="play"><button>Đấu hạng</button><button>Đấu với bot</button><button class="main">Đấu thường</button></div></div>
+<div id="play"><button class="thuong"><img src="art/icon-kiem.png" alt="">Đấu thường</button><button class="hang2"><img src="art/icon-vuongmien.png" alt="">Đấu hạng</button><button class="bot"><img src="art/icon-bot.png" alt="">Đấu với bot</button></div>
+<div id="set" hidden><div><button class="x" aria-label="Đóng">✕</button><button id="out">Đăng xuất</button></div></div></div>
 <p id="msg" role="status" style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)"></p>
 <script>
 const $=id=>document.getElementById(id),mem={};
@@ -58,7 +80,7 @@ $('auth').hidden=!!a||view!=='in';$('reg').hidden=!!a||view!=='up';$('start').hi
 $('naming').hidden=!a||!!a.name;$('lobby').hidden=!a||!a.name;if(a&&a.name)$('name').textContent=a.name}
 const open_=v=>{view=v;$('auth').reset();$('reg').reset();say('');show()};
 $('go').onclick=$('toIn').onclick=()=>open_('in');$('toUp').onclick=()=>open_('up');
-document.querySelectorAll('.x').forEach(b=>b.onclick=()=>open_(null));
+document.querySelectorAll('.panel .x').forEach(b=>b.onclick=()=>open_(null));
 const enter=id=>{set('ttg_now',id);$('auth').reset();$('reg').reset();show()};
 $('auth').onsubmit=async e=>{e.preventDefault();const id=$('u').value.trim().toLowerCase(),a=get('ttg_u_'+id),h=await hash(id+':'+$('p').value);
 if(!a||a.h!==h)return say('Sai tài khoản hoặc mật khẩu.');enter(id)};
@@ -66,7 +88,8 @@ $('reg').onsubmit=async e=>{e.preventDefault();const id=$('ru').value.trim().toL
 if(id.length<4)return say('Tài khoản cần ít nhất 4 ký tự.');if(pw!==$('rp2').value)return say('Hai mật khẩu chưa giống nhau.');
 if(get('ttg_u_'+id))return say('Tài khoản này đã có. Chọn tên khác.');set('ttg_u_'+id,{h:await hash(id+':'+pw)});enter(id)};
 $('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.length<3)return say('Tên cần ít nhất 3 ký tự.');const id=get('ttg_now');set('ttg_u_'+id,{...get('ttg_u_'+id),name:n});show()};
-$('out').onclick=()=>{set('ttg_now',null);view='in';show()};
+$('gear').onclick=()=>$('set').hidden=false;$('set').querySelector('.x').onclick=()=>$('set').hidden=true;
+$('out').onclick=()=>{$('set').hidden=true;set('ttg_now',null);view='in';show()};
 document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
 const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
 const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);

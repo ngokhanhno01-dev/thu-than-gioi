@@ -1,3 +1,3 @@
-const C='ashborn-6';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon.svg','bg.jpg','fire.png','login.png','reg.png','logo.png','icon-192.png','icon-512.png']))));
+const C='ashborn-7';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon.svg','bg.jpg','fire.png','login.png','reg.png','logo.png','art/bang-nho.png','art/bang-ten.png','art/btn-cam.png','art/btn-lua.png','art/btn-tim.png','art/btn-toi.png','art/btn-xam.png','art/huyhieu-0.png','art/icon-banhrang.png','art/icon-bot.png','art/icon-cup.png','art/icon-gacha.png','art/icon-kiem.png','art/icon-nguoi.png','art/icon-the.png','art/icon-toc.png','art/icon-vuongmien.png','art/icon-xu.png','art/khung-0.png','art/o-nhap.png','art/o-vuong.png','icon-192.png','icon-512.png']))));
 self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
