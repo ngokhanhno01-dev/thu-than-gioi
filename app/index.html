@@ -29,11 +29,11 @@ body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby hea
 .panel input,.panel button{background:none;border:0;padding:0 4%;color:var(--txt);text-shadow:0 1px 2px #000}
 .panel input{text-shadow:none}.panel button:active{filter:brightness(1.4)}
 .panel .x{right:-3%;top:14%;width:max(36px,13%);aspect-ratio:1;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
-#start{justify-content:flex-end;padding-bottom:12vh}
+#start{max-width:none;justify-content:flex-end;align-items:center;padding-bottom:8vh}#logo{width:min(80vw,130vh,620px);margin-bottom:auto;margin-top:auto}#go{width:min(100%,300px)}
 #msg{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
-<div id="start" class="box" hidden><h1>Ashborn: Idle Deity</h1><button id="go" class="main">Bắt đầu</button></div>
+<div id="start" class="box" hidden><img id="logo" src="logo.png" alt="Ashborn: Idle Deity"><button id="go" class="main">Bắt đầu</button></div>
 <form id="auth" class="panel" style="background-image:url(login.png)" hidden><h2 style="left:25.75%;top:11.76%;width:48.64%;height:6.47%">Đăng nhập</h2><button type="button" class="x" aria-label="Đóng">✕</button>
 <input id="u" type="text" placeholder="Tài khoản" aria-label="Tài khoản" autocomplete="username" required minlength="4" style="left:12.53%;top:32.35%;width:74.93%;height:9.41%"><input id="p" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" required minlength="6" style="left:12.53%;top:49.22%;width:74.93%;height:9.22%">
 <button style="left:14.44%;top:66.57%;width:70.84%;height:8.33%">Đăng nhập</button><button type="button" id="toUp" style="left:14.44%;top:81.37%;width:70.84%;height:8.43%">Tạo tài khoản</button></form>
