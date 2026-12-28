@@ -9,6 +9,7 @@ Quy tắc: thiết kế xong toàn bộ mới bắt tay vào code.
 - Đấu người chơi khác, trụ cuối cùng thì thắng.
 - Thưởng tiền mua skin / buff bị động.
 - Đấu thường với bot, đấu hạng online.
+- Kiểu WorldBox: dân tự sinh tự diệt, tự làm mọi việc (kể cả xây đền, mở rộng); người chơi không xây dựng hay điều khiển, chỉ hỗ trợ từ trên cao.
 
 ## Giống loài (đã chốt danh sách)
 Cơ bản (chơi ngay):
