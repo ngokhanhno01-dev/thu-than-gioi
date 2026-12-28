@@ -48,6 +48,10 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Phát thẻ: mỗi 2 phút một lượt 3 thẻ, chọn 1; lượt chưa chọn bị thay khi có lượt mới. Thẻ đã chọn giữ trong tay (tối đa 3, đầy thì bỏ bớt), dùng lúc nào cũng được, dùng xong mất (số tạm).
 - Bản vẽ (chế đồ, phép, tu luyện) nằm chung bộ thẻ; chọn là dân học được vĩnh viễn.
 
+## Đời sống dân
+Đã chốt:
+- Ăn: mỗi làng một kho lương chạy ngầm; dân tự làm ruộng, săn bắt. Thiếu ăn thì tụt lòng tin, đói kéo dài thì chết. Người chơi chỉ hỗ trợ bằng thẻ.
+
 ## Đề xuất chưa duyệt
 - Người chơi phải chọn khó qua sự kiện.
 - Tiền thưởng chỉ mua skin, không buff trong đấu hạng.
