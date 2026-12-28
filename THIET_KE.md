@@ -51,6 +51,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 ## Đời sống dân
 Đã chốt:
 - Ăn: mỗi làng một kho lương chạy ngầm; dân tự làm ruộng, săn bắt. Thiếu ăn thì tụt lòng tin, đói kéo dài thì chết. Người chơi chỉ hỗ trợ bằng thẻ.
+- Tách làng: đủ khoảng 100 dân và còn đất trống thì 20 người tự đi lập làng mới, xây đền; lòng tin bằng làng gốc lúc tách. Hết đất thì người dư vẫn sống, vẫn ăn nhưng không sinh tín ngưỡng (20 là số tạm).
 
 ## Đề xuất chưa duyệt
 - Người chơi phải chọn khó qua sự kiện.
