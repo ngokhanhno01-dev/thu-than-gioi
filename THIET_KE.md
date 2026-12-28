@@ -23,14 +23,24 @@ Cơ bản (chơi ngay):
 Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, Long tộc, Ma tộc.
 Đề xuất: tộc khóa khác lối chơi, không mạnh hơn tộc cơ bản.
 
+## Nhịp trận và Thánh Chiến (đã chốt)
+- 10 người/map, còn 1 người cuối cùng thắng.
+- Dân tự phát triển; sự kiện, lựa chọn xuất hiện bất ngờ, không đếm giờ ép chọn.
+- Thỉnh thoảng mở Thánh Chiến, ép chia cặp giao chiến (báo trước khoảng 30 giây).
+- Mỗi thần có Thần Lực 100 (kiểu Đấu Trường Chân Lý). Thua mất Thần Lực, địch còn sống càng nhiều mất càng nặng, càng về sau càng đau. Về 0 bị loại, được thoát ngay.
+- Thần Lực thấp nhất được chọn đối thủ trước.
+- Lẻ người: đánh với bản sao quân của người khác.
+- Thắng cướp tín đồ; thua được thêm ít tín ngưỡng.
+- Còn 2 người là trận cuối.
+- Số tạm, cần chơi thử: đợt đầu ~phút 8, sau đó ngẫu nhiên 4–6 phút/đợt; trận ~35–45 phút.
+
 ## Đề xuất chưa duyệt
-- Trận 20–30 phút, 4–8 thần (hoặc thế giới kéo dài nhiều ngày).
 - Người chơi phải chọn khó qua sự kiện; bản vẽ rút 3 chọn 1.
 - Tiền thưởng chỉ mua skin, không buff trong đấu hạng.
 - Làm đấu bot trước, online sau.
 
 ## Còn phải thiết kế
-- [ ] Nhịp chơi (trận ngắn / nhiều ngày)
+- [x] Nhịp trận và Thánh Chiến
 - [ ] Đặc tính chi tiết từng loài (danh sách đã chốt)
 - [ ] Tín ngưỡng (thu, tiêu)
 - [ ] Đời sống dân (ăn, sinh, chết, nghề)
