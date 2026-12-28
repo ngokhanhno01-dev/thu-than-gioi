@@ -39,10 +39,10 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Mọi loài khởi đầu như nhau với 1 đền (tín ngưỡng ít); muốn nhiều phải mở rộng lãnh thổ, xây thêm đền.
 - Thu theo đầu người và lòng tin.
 - Lòng tin về 0 thì tín đồ phản bội.
+- Mỗi đền là một làng có lòng tin riêng; làng nào về 0 thì làng đó phản bội, theo thần gần nhất.
 
 Đề xuất chưa duyệt:
 - Mỗi đền phủ 100 dân, chỉ dân được phủ mới sinh tín ngưỡng: số dân được phủ × lòng tin% × 0,1 mỗi phút (số tạm).
-- Mỗi đền là một làng có lòng tin riêng; làng nào về 0 thì làng đó phản bội, theo thần gần nhất.
 
 ## Đề xuất chưa duyệt
 - Người chơi phải chọn khó qua sự kiện; bản vẽ rút 3 chọn 1.
