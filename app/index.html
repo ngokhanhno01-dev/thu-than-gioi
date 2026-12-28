@@ -32,8 +32,7 @@ body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby hea
 #lobby button{border:0;background:transparent center/100% 100%;padding:0;display:flex;align-items:center;justify-content:center;gap:.5em;color:var(--txt);text-shadow:inherit}
 #lobby button:active{filter:brightness(1.3)}
 header{position:absolute;inset:calc(var(--u)*2) calc(var(--u)*3) auto;display:flex;align-items:center;gap:calc(var(--u)*2)}header .sp{flex:1}
-.who{position:relative;width:calc(var(--u)*52);aspect-ratio:342/143}.who>*{position:absolute}.khung{width:100%;height:100%}
-.ava{left:12%;top:28%;width:18%;height:44%;object-fit:contain}
+.who{position:relative;width:calc(var(--u)*52);aspect-ratio:342/143}.who>*{position:absolute}.ava{left:12%;top:28%;width:18%;height:44%;object-fit:contain}
 .who b{left:45%;right:8%;top:35%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95em;text-align:center}
 .chip{display:flex;align-items:center;justify-content:center;gap:.4em;min-width:calc(var(--u)*30);height:calc(var(--u)*12);padding:0 1em;background:url(art/o-nhap.png) center/100% 100%}
 .chip img{height:75%}.chip.hang img{height:130%}
@@ -49,6 +48,7 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 #lobby #out{width:65%;aspect-ratio:3.5;background-image:url(art/btn-cam.png)}
 #lobby #set .x{position:absolute;right:-4%;top:-6%;width:40px;height:40px;background:#4a241c;border:3px solid #d9a648;border-radius:4px}
 @media(orientation:portrait){#lobby{--u:min(.62vh,1.45vw)}nav{bottom:calc(var(--u)*76);left:0;right:0;display:grid;grid-template-columns:auto auto;justify-content:center}#play{left:0;right:0;align-items:center}header{flex-wrap:wrap}}
+.khung{left:22%;right:0;top:20%;bottom:20%;background:url(art/o-nhap.png) center/100% 100%}.who>.o{left:3%;top:8%;width:36%;height:84%;background:url(art/o-vuong.png) center/100% 100%}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
 <div id="start" class="box" hidden><img id="logo" src="logo.png" alt="Ashborn: Idle Deity"><button id="go" class="main">Bắt đầu</button></div>
@@ -60,7 +60,7 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 <button type="button" id="toIn" style="left:14.17%;top:81.37%;width:31.34%;height:8.43%">Quay lại</button><button style="left:54.22%;top:81.37%;width:31.61%;height:8.43%">Tạo mới</button></form>
 <form id="naming" class="box" hidden><h1>Đặt tên vị thần</h1><input id="n" placeholder="Tên trong game (3–16 ký tự)" aria-label="Tên trong game" required minlength="3" maxlength="16"><button class="main">Vào sảnh</button></form>
 <div id="lobby" hidden>
-<header><div class="who"><img class="khung" src="art/khung-0.png" alt=""><img class="ava" src="art/icon-nguoi.png" alt=""><b id="name"></b></div>
+<header><div class="who"><i class="khung"></i><i class="o"></i><img class="ava" src="art/icon-nguoi.png" alt=""><b id="name"></b></div>
 <div class="chip hang"><img src="art/huyhieu-0.png" alt=""><span>Chưa có hạng</span></div><span class="sp"></span>
 <div class="chip"><img src="art/icon-xu.png" alt=""><span>0 xu</span></div><button id="gear" aria-label="Cài đặt"><img src="art/icon-banhrang.png" alt=""></button></header>
 <nav><button><img src="art/icon-toc.png" alt="">Tộc</button><button><img src="art/icon-the.png" alt="">Thẻ buff</button><button><img src="art/icon-gacha.png" alt="">Gacha</button><button><img src="art/icon-cup.png" alt="">Xếp hạng</button></nav>

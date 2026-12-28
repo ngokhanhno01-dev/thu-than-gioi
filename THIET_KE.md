@@ -103,7 +103,7 @@ Chỉnh thêm (Claude đề xuất, người chơi cho phép):
 ## Phần thưởng, xếp hạng (đã chốt)
 - Xếp hạng theo thứ tự bị loại: top 1–4 cộng điểm, top 5–10 trừ điểm, hạng cuối trừ nhiều nhất.
 - Bậc (9): Sắt, Đồng, Bạc, Vàng, Kim Cương, Lục Bảo, Cao Thủ, Đại Cao Thủ, Sáng Thế Thần. Người mới: chưa có hạng, khung thường.
-- Hình: app/art/ (huyhieu-0..8, khung-0..8; số 0 là chưa có hạng / khung thường), ảnh gốc ở art-goc/.
+- Hình: app/art/ (huyhieu-0..9, khung-1..9; 1 = Sắt ... 9 = Sáng Thế Thần; huyhieu-0 là chưa có hạng, người chưa có hạng dùng khung thường), ảnh gốc ở art-goc/.
 - Trận nào cũng có xu, hạng cao được nhiều hơn; xu mua skin đền, skin dân, hiệu ứng phép.
 - Buff bị động là thẻ gacha, trang bị tối đa 5 thẻ, dùng được cả trong đấu hạng.
 - Gacha chỉ bằng xu thưởng sau trận. Bậc thẻ: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết (tỷ lệ và chỉ số tính sau).
