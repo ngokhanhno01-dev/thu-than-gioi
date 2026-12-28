@@ -46,9 +46,10 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Tiêu theo 4 hướng: bản vẽ (mở chế đồ, phép, tu luyện), phước lành (buff tạm, tăng lòng tin), cứu nạn (trị dịch, thiên tai; bỏ mặc thì làng tụt lòng tin), thần phạt (đánh phá, làm lung lay làng địch). Giá tính sau; cần tính cách chống hội đồng bằng thần phạt.
 - Buff dạng thẻ: mỗi giai đoạn phát ngẫu nhiên vài thẻ, người chơi chọn 1; thẻ dùng 1 lần, tốn tín ngưỡng. Thần phạt cũng là một loại thẻ. Cứu nạn cũng là thẻ ngẫu nhiên. Không có thẻ khẩn cấp khi đếm ngược hạn cứu.
 - Phát thẻ: mỗi 2 phút một lượt 3 thẻ, chọn 1; lượt chưa chọn bị thay khi có lượt mới. Thẻ đã chọn giữ trong tay (tối đa 3, đầy thì bỏ bớt), dùng lúc nào cũng được, dùng xong mất (số tạm).
+- Bản vẽ (chế đồ, phép, tu luyện) nằm chung bộ thẻ; chọn là dân học được vĩnh viễn.
 
 ## Đề xuất chưa duyệt
-- Người chơi phải chọn khó qua sự kiện; bản vẽ rút 3 chọn 1.
+- Người chơi phải chọn khó qua sự kiện.
 - Tiền thưởng chỉ mua skin, không buff trong đấu hạng.
 - Làm đấu bot trước, online sau.
 
