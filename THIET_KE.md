@@ -40,6 +40,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Thu theo đầu người và lòng tin.
 - Lòng tin về 0 thì tín đồ phản bội.
 - Mỗi đền là một làng có lòng tin riêng; làng nào về 0 thì làng đó phản bội, theo thần gần nhất.
+- Làng cuối cùng về 0: ngừng sinh tín ngưỡng, đếm ngược 2 phút; kéo lòng tin lên ít nhất 20% thì thoát, không kịp thì bị loại (2 phút và 20% là số tạm).
 
 Đề xuất chưa duyệt:
 - Mỗi đền phủ 100 dân, chỉ dân được phủ mới sinh tín ngưỡng: số dân được phủ × lòng tin% × 0,1 mỗi phút (số tạm).
