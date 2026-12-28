@@ -23,12 +23,23 @@ canvas{grid-area:map;width:100%;height:100%;min-height:0;object-fit:contain;imag
 @keyframes fire{to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){#scene i{animation:none}}
 body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby header{text-shadow:0 1px 3px #000}
+.panel{--w:min(96vh*.72,94vw,420px);position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--w);aspect-ratio:734/1020;background-size:100% 100%;font-size:calc(var(--w)*.052)}
+.panel h2,.panel input,.panel button{position:absolute;margin:0}
+.panel h2{display:grid;place-items:center;font-size:1.15em;color:var(--gold);white-space:nowrap;text-shadow:0 2px 0 #000}
+.panel input,.panel button{background:none;border:0;padding:0 4%;color:var(--txt);text-shadow:0 1px 2px #000}
+.panel input{text-shadow:none}.panel button:active{filter:brightness(1.4)}
+.panel .x{right:-3%;top:14%;width:max(36px,13%);aspect-ratio:1;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
+#start{justify-content:flex-end;padding-bottom:12vh}
+#msg{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
-<form id="auth" class="box"><h1>Ashborn: Idle Deity</h1>
-<input id="u" placeholder="Tài khoản" autocomplete="username" required minlength="4">
-<input id="p" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="current-password" required minlength="6">
-<button class="main" value="in">Đăng nhập</button><button value="up">Tạo tài khoản</button></form>
+<div id="start" class="box" hidden><h1>Ashborn: Idle Deity</h1><button id="go" class="main">Bắt đầu</button></div>
+<form id="auth" class="panel" style="background-image:url(login.png)" hidden><h2 style="left:25.75%;top:11.76%;width:48.64%;height:6.47%">Đăng nhập</h2><button type="button" class="x" aria-label="Đóng">✕</button>
+<input id="u" type="text" placeholder="Tài khoản" aria-label="Tài khoản" autocomplete="username" required minlength="4" style="left:12.53%;top:32.35%;width:74.93%;height:9.41%"><input id="p" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" required minlength="6" style="left:12.53%;top:49.22%;width:74.93%;height:9.22%">
+<button style="left:14.44%;top:66.57%;width:70.84%;height:8.33%">Đăng nhập</button><button type="button" id="toUp" style="left:14.44%;top:81.37%;width:70.84%;height:8.43%">Tạo tài khoản</button></form>
+<form id="reg" class="panel" style="background-image:url(reg.png)" hidden><h2 style="left:25.75%;top:11.76%;width:48.64%;height:6.47%">Tạo tài khoản</h2><button type="button" class="x" aria-label="Đóng">✕</button>
+<input id="ru" type="text" placeholder="Tài khoản" aria-label="Tài khoản" autocomplete="username" required minlength="4" style="left:12.53%;top:32.35%;width:74.93%;height:9.41%"><input id="rp" type="password" placeholder="Mật khẩu (từ 6 ký tự)" aria-label="Mật khẩu (từ 6 ký tự)" autocomplete="new-password" required minlength="6" style="left:12.53%;top:49.22%;width:74.93%;height:9.22%"><input id="rp2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" required minlength="6" style="left:12.53%;top:66.08%;width:74.93%;height:9.41%">
+<button type="button" id="toIn" style="left:14.17%;top:81.37%;width:31.34%;height:8.43%">Quay lại</button><button style="left:54.22%;top:81.37%;width:31.61%;height:8.43%">Tạo mới</button></form>
 <form id="naming" class="box" hidden><h1>Đặt tên vị thần</h1><input id="n" placeholder="Tên trong game (3–16 ký tự)" required minlength="3" maxlength="16"><button class="main">Vào sảnh</button></form>
 <div id="lobby" hidden><header><b id="name"></b><span>Đồng</span><span class="sp"></span><span>0 xu</span><button id="out">Đăng xuất</button></header>
 <nav><button>Tộc</button><button>Thẻ buff</button><button>Gacha</button><button>Xếp hạng</button></nav>
@@ -41,14 +52,21 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return mem
 const set=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',2500)};
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let view='in';
 function show(){const id=get('ttg_now'),a=id&&get('ttg_u_'+id);
-$('auth').hidden=!!a;$('naming').hidden=!a||!!a.name;$('lobby').hidden=!a||!a.name;if(a&&a.name)$('name').textContent=a.name}
+$('auth').hidden=!!a||view!=='in';$('reg').hidden=!!a||view!=='up';$('start').hidden=!!a||!!view;
+$('naming').hidden=!a||!!a.name;$('lobby').hidden=!a||!a.name;if(a&&a.name)$('name').textContent=a.name}
+const open_=v=>{view=v;$('auth').reset();$('reg').reset();say('');show()};
+$('go').onclick=$('toIn').onclick=()=>open_('in');$('toUp').onclick=()=>open_('up');
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>open_(null));
+const enter=id=>{set('ttg_now',id);$('auth').reset();$('reg').reset();show()};
 $('auth').onsubmit=async e=>{e.preventDefault();const id=$('u').value.trim().toLowerCase(),a=get('ttg_u_'+id),h=await hash(id+':'+$('p').value);
-if(e.submitter&&e.submitter.value==='up'){if(a)return say('Tài khoản này đã có. Chọn tên khác.');set('ttg_u_'+id,{h})}
-else if(!a||a.h!==h)return say('Sai tài khoản hoặc mật khẩu.');
-set('ttg_now',id);$('p').value='';show()};
+if(!a||a.h!==h)return say('Sai tài khoản hoặc mật khẩu.');enter(id)};
+$('reg').onsubmit=async e=>{e.preventDefault();const id=$('ru').value.trim().toLowerCase(),pw=$('rp').value;
+if(id.length<4)return say('Tài khoản cần ít nhất 4 ký tự.');if(pw!==$('rp2').value)return say('Hai mật khẩu chưa giống nhau.');
+if(get('ttg_u_'+id))return say('Tài khoản này đã có. Chọn tên khác.');set('ttg_u_'+id,{h:await hash(id+':'+pw)});enter(id)};
 $('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.length<3)return say('Tên cần ít nhất 3 ký tự.');const id=get('ttg_now');set('ttg_u_'+id,{...get('ttg_u_'+id),name:n});show()};
-$('out').onclick=()=>{set('ttg_now',null);show()};
+$('out').onclick=()=>{set('ttg_now',null);view='in';show()};
 document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
 const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
 const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);
