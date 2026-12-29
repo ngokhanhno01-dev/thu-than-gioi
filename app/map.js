@@ -87,6 +87,7 @@ function live(){if(cv.parentElement.hidden){clearInterval(tick);return}
   for(const b of beasts){if(Math.random()<.04){const go=Math.random()<.6;b.dx=go?(Math.random()-.5)*2.4:0;b.dy=go?(Math.random()-.5)*1.6:0;if(b.dx)b.f=b.dx<0?-1:1}
     const t=at((b.x+b.dx)/T|0,(b.y+b.dy)/T|0);if(t===GRASS||t===FOREST||t===SAND){b.x+=b.dx*.6;b.y+=b.dy*.6}else b.dx=b.dy=0}
   Life.step(.06);panel();
+  for(const[x,y]of Life.dirty)for(let j=(y-6)/C|0;j<=(y+6)/C|0;j++)for(let i=(x-6)/C|0;i<=(x+6)/C|0;i++)chunks.delete(i+','+j);
   if(beasts.length<1200&&Math.random()<.2){const b=beasts[Math.random()*beasts.length|0];beasts.push({...b,dx:0,dy:0})}
   if(++n%8===0)hud();if(cam.z>=.6||n%16===0)redraw()}
 let box,news,bar,stat,note='',noteT=0,top,ban,seen=0,banT=0,hb,hp,showH=false;
