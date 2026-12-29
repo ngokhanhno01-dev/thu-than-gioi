@@ -89,9 +89,15 @@ function live(){if(cv.parentElement.hidden){clearInterval(tick);return}
   Life.step(.06);panel();
   if(beasts.length<1200&&Math.random()<.2){const b=beasts[Math.random()*beasts.length|0];beasts.push({...b,dx:0,dy:0})}
   if(++n%8===0)hud();if(cam.z>=.6||n%16===0)redraw()}
-let box,news;
+let box,news,bar,stat,note='',noteT=0;
 function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;z-index:5;background:#1b1420e0;color:#fff;border-radius:8px;padding:8px 10px;font:12px/1.5 system-ui;'+css;cv.parentElement.appendChild(d);return d};
-    box=mk('right:8px;top:56px;border:2px solid #f2b632');news=mk('left:8px;bottom:64px;max-width:75%;pointer-events:none')}
+    box=mk('right:8px;top:56px;border:2px solid #f2b632');news=mk('left:8px;bottom:104px;max-width:75%;pointer-events:none');
+    bar=mk('left:8px;bottom:50px;background:none;padding:0');stat=document.createElement('div');stat.style.cssText='text-shadow:0 1px 2px #000;margin-bottom:4px';bar.appendChild(stat);
+    for(const k in Life.POWER){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=Life.POWER[k].n+' '+Life.POWER[k].c;
+      b.style.cssText='margin-right:6px;padding:7px 9px;border:2px solid #f2b632;border-radius:8px;background:#1b1420;color:#fff;font:bold 12px system-ui';
+      b.onclick=()=>{note=Life.cast(k);noteT=performance.now()+2500;panel();redraw()};bar.appendChild(b)}}
+  const m=Life.mine;stat.textContent=performance.now()<noteT?note:`Tín ngưỡng ${m.faith|0} · Lòng tin ${m.trust|0}`;
+  for(const b of bar.querySelectorAll('button'))b.style.opacity=m.faith<Life.POWER[b.dataset.k].c?.5:1
   const u=Life.selected,h=Life.info();box.hidden=!h;if(h){box.innerHTML=h;cam.x+=(u.x-cam.x)*.15;cam.y+=(u.y-cam.y)*.15}
   news.hidden=!Life.logs.length;news.innerHTML=Life.logs.join('<br>')}
 function hud(){document.getElementById('hud').textContent=`Dân ${mine.people.length} · Lương ${mine.food|0} · Gỗ ${mine.wood|0} · Đá ${mine.stone|0} · Nhà ${mine.houses.filter(h=>h.built).length}`}
