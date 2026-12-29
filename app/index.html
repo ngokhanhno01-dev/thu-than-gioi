@@ -78,7 +78,7 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 <canvas id="map" hidden width="160" height="100" aria-label="Đảo pixel"></canvas>
 <div id="play"><button class="thuong"><img src="art/icon-kiem.png" alt="">Đấu thường</button><button class="hang2"><img src="art/icon-vuongmien.png" alt="">Đấu hạng</button><button class="bot"><img src="art/icon-bot.png" alt="">Đấu với bot</button></div>
 <div id="set" hidden><div><button class="x" aria-label="Đóng">✕</button><button id="out">Đăng xuất</button></div></div></div>
-<div id="race" hidden><h2>Chọn tộc</h2><button type="button" id="raceX" aria-label="Đóng">✕</button><div class="cards"><button type="button" class="card" data-r="nhan" aria-pressed="false"><img src="art/toc/nhan-adult.png" alt=""><b>Nhân tộc</b><span class="good">+ 4 thẻ mỗi lượt</span><span class="bad">− Lòng tin tụt nhanh</span></button><button type="button" class="card" data-r="thu" aria-pressed="false"><img src="art/toc/thu-adult.png" alt=""><b>Thú nhân</b><span class="good">+ Đánh mạnh, sinh nhanh</span><span class="bad">− Ăn nhiều</span></button><button type="button" class="card" data-r="tinhlinh" aria-pressed="false"><img src="art/toc/tinhlinh-adult.png" alt=""><b>Tinh linh</b><span class="good">+ Sống lâu, phép mạnh</span><span class="bad">− Sinh rất chậm</span></button><button type="button" class="card" data-r="lun" aria-pressed="false"><img src="art/toc/lun-adult.png" alt=""><b>Người lùn</b><span class="good">+ Phòng thủ tốt</span><span class="bad">− Tách làng chậm</span></button><button type="button" class="card" data-r="orc" aria-pressed="false"><img src="art/toc/orc-adult.png" alt=""><b>Orc</b><span class="good">+ Máu trâu, cướp nhiều</span><span class="bad">− Ruộng và xây chậm</span></button></div><button type="button" id="pick" disabled>Chọn tộc này</button></div>
+<div id="race" hidden><h2 id="raceT"></h2><button type="button" id="raceX" aria-label="Đóng">✕</button><div class="cards"><button type="button" class="card" data-r="nhan" aria-pressed="false"><img src="art/toc/nhan-adult.png" alt=""><b>Nhân tộc</b><span class="good">+ 4 thẻ mỗi lượt</span><span class="bad">− Lòng tin tụt nhanh</span></button><button type="button" class="card" data-r="thu" aria-pressed="false"><img src="art/toc/thu-adult.png" alt=""><b>Thú nhân</b><span class="good">+ Đánh mạnh, sinh nhanh</span><span class="bad">− Ăn nhiều</span></button><button type="button" class="card" data-r="tinhlinh" aria-pressed="false"><img src="art/toc/tinhlinh-adult.png" alt=""><b>Tinh linh</b><span class="good">+ Sống lâu, phép mạnh</span><span class="bad">− Sinh rất chậm</span></button><button type="button" class="card" data-r="lun" aria-pressed="false"><img src="art/toc/lun-adult.png" alt=""><b>Người lùn</b><span class="good">+ Phòng thủ tốt</span><span class="bad">− Tách làng chậm</span></button><button type="button" class="card" data-r="orc" aria-pressed="false"><img src="art/toc/orc-adult.png" alt=""><b>Orc</b><span class="good">+ Máu trâu, cướp nhiều</span><span class="bad">− Ruộng và xây chậm</span></button></div><p id="locked">Chưa mở: Vong linh, Thiên sứ, Long tộc, Ma tộc</p><button type="button" id="pick" disabled>Chọn tộc này</button></div>
 <p id="msg" role="status" style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)"></p>
 <script>
 const $=id=>document.getElementById(id),mem={};
@@ -103,14 +103,14 @@ $('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.len
 $('gear').onclick=()=>$('set').hidden=false;$('set').querySelector('.x').onclick=()=>$('set').hidden=true;
 $('out').onclick=()=>{$('set').hidden=true;set('ttg_now',null);view='in';show()};
 document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
-// chọn tộc: mở từ "Tộc" và "Đấu với bot"
-let picked,toBot;const cards=document.querySelectorAll('.card');
+// "Tộc": chỉ xem tộc đang có. Chọn tộc nằm trong bước vào trận, không nhớ lựa chọn cũ.
+let picked,inMatch;const cards=document.querySelectorAll('.card');
 const mark=k=>{picked=k;cards.forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===k));$('pick').disabled=!k};
-const openRace=bot=>{toBot=bot;mark(get('ttg_race_'+get('ttg_now')));$('race').hidden=false};
+const openRace=match=>{inMatch=match;mark(null);$('raceT').textContent=match?'Chọn tộc cho trận này':'Tộc của bạn';
+$('pick').hidden=!match;$('locked').hidden=match;$('race').hidden=false};
 document.querySelector('nav button').onclick=()=>openRace(false);document.querySelector('#play .bot').onclick=()=>openRace(true);
-cards.forEach(c=>c.onclick=()=>mark(c.dataset.r));$('raceX').onclick=()=>$('race').hidden=true;
-$('pick').onclick=()=>{set('ttg_race_'+get('ttg_now'),picked);$('race').hidden=true;
-const n=document.querySelector(`.card[data-r="${picked}"] b`).textContent;say(toBot?'Đã chọn '+n+'. Bản đồ sẽ làm ở bước sau.':'Đã chọn '+n+'.')};
+cards.forEach(c=>c.onclick=()=>{if(inMatch)mark(c.dataset.r)});$('raceX').onclick=()=>$('race').hidden=true;
+$('pick').onclick=()=>{$('race').hidden=true;say('Đã chọn '+document.querySelector(`.card[data-r="${picked}"] b`).textContent+'. Bản đồ sẽ làm ở bước sau.')};
 const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
 const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);
 function draw(){R(0,0,160,100,'#1d6a7a');[[40,18,80,66,'#e8c884'],[28,30,104,42,'#e8c884'],[44,22,72,58,'#5f9e4a'],[32,34,96,34,'#5f9e4a']].forEach(a=>R(...a));

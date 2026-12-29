@@ -33,6 +33,8 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 | Người lùn | Phòng thủ +30% | Tách làng cần 130 dân |
 | Orc | Máu +25%, cướp lương +30% khi thắng (số tạm) | Làm ruộng và xây chậm 25% (số tạm) |
 
+- Tộc chọn sau khi vào trận (kiểu chọn tướng), không chọn trước ở sảnh. Nút "Tộc" ở sảnh chỉ xem tộc đang sở hữu.
+
 ## Nhịp trận và Thánh Chiến (đã chốt)
 - 10 người/map, còn 1 người cuối cùng thắng.
 - Dân tự phát triển; sự kiện, lựa chọn xuất hiện bất ngờ, không đếm giờ ép chọn.
