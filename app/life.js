@@ -230,7 +230,8 @@ function init(map,players,wild,src){
     v.power=100;v.ev=rand(15,40);v.event=null;v.next=rand(60,120);v.temple=v.spots.shift()||{x:v.x,y:v.y};v.faith=30;v.trust=60;v.rain=0;v.ask=12;
     v.houses=v.spots.splice(0,9);v.fields=v.spots.splice(0,22);
     v.fires=[0,1,2,3].map(n=>{const a=n*1.571+.785;let R=165,x,y;do{x=v.x+Math.cos(a)*R;y=v.y+Math.sin(a)*R;R-=15}while(R>30&&M.m[(y/T|0)*N+(x/T|0)]!==GRASS);return{x,y}});v.loyal=70;v.think=5;
-    for(let k=0;k<40;k++)v.people.push(person(v,rand(10,450)));
+    for(let k=0;k<10;k++)v.people.push(person(v,rand(155,260)));
+    v.people.forEach((u,i)=>{u.g=i%2;u.name=named(p.race,u.g,u.ho,1)});
     const[k,p2,q]=v.people;k.g=0;q.g=1;k.name=named(p.race,0,k.ho,1);q.name=named(p.race,1,q.ho,1);k.age=q.age=p2.age=200*r.life;p2.job='priest';
     k.role='king';q.role='queen';k.job=q.job='chief';k.mate=q;q.mate=k;v.ruler=k;v.consort=q;v.dynasty=0;v.hist=[{n:'Vua '+k.name,how:'lập làng',from:1}];
     for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)claim(i,v.x+x*C*2,v.y+y*C*2);
@@ -260,7 +261,7 @@ function eco(dt){if(season()!==lastS){lastS=season();for(const v of V)log(v,last
   if((ecoT-=dt)>0)return;ecoT=.5;const W=beasts.filter(b=>HUNT.includes(b.k));
   for(let n=0;n<12&&W.length;n++){const w=pick(W);
     if(night()){let t,tv;for(const v of V)if(Math.abs(w.x-v.x)<420&&Math.abs(w.y-v.y)<420)for(const u of v.people)if(!u.inside&&Math.abs(u.x-w.x)<60&&Math.abs(u.y-w.y)<60){t=u;tv=v}
-      if(t&&foes.filter(f=>f.v===tv).length<4){const i=beasts.indexOf(w);if(i>=0){beasts.splice(i,1);foes.push({v:tv,k:w.k,x:w.x,y:w.y,hp:PRED[w.k].hp,cd:0,life:30,hit:0})}continue}}
+      if(t&&tv.people.length>20&&foes.filter(f=>f.v===tv).length<4){const i=beasts.indexOf(w);if(i>=0){beasts.splice(i,1);foes.push({v:tv,k:w.k,x:w.x,y:w.y,hp:PRED[w.k].hp,cd:0,life:30,hit:0})}continue}}
     let p,bd=80;for(const b of beasts){if(!MEAT.includes(b.k))continue;const d=Math.abs(b.x-w.x)+Math.abs(b.y-w.y);if(d<bd){bd=d;p=b}}
     if(!p)continue;if(bd<14){beasts.splice(beasts.indexOf(p),1);pop(p.x,p.y,'🩸',1);if(W.length<(w.k==='wolf'?330:260)&&Math.random()<.25)beasts.push({...w})}
     else{w.dx=Math.sign(p.x-w.x)*1.6;w.dy=Math.sign(p.y-w.y)*1.1;w.f=w.dx<0?-1:1}}}
@@ -393,7 +394,7 @@ function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow
     if(v.food<=0){v.starve+=P.length*.08*dt/60;while(v.starve>=1&&P.length){v.starve--;die(v,pick(P),'đói')}}
     const room=Math.min(CAP,40+v.houses.filter(h=>h.built).length*10+10);
     // đủ ăn và còn chỗ thì một đôi nam nữ tìm đến nhau
-    if(!night()&&v.food>P.length&&P.length<room){v.born=Math.min(3,v.born+P.length*.3*v.r.birth*season().birth*dt/60);
+    if(!night()&&v.food>P.length&&P.length<room){v.born=Math.min(3,v.born+Math.max(5,P.length*.3)*v.r.birth*season().birth*dt/60);
       if(v.born>=1){const free=g=>P.filter(u=>u.g===g&&!u.badge&&!u.war&&!u.role&&!u.mate&&!u.foe&&!u.load&&u.t?.do!=='love'&&stage(v,u)==='adult');
         let a=pick(free(0)),b=a&&free(1).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];
         const R=v.ruler,Q=v.consort;if(R&&Q&&Math.random()<.2&&[R,Q].every(u=>u.t?.do!=='love'&&!u.load&&u.age/u.life<360)){a=R;b=Q}
