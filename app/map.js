@@ -107,14 +107,19 @@ function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d
   for(const b of bar.querySelectorAll('button[data-k]'))b.style.opacity=m.faith<Life.POWER[b.dataset.k].c?.5:1
   const u=Life.selected,h=Life.info();box.hidden=!h;if(h){box.innerHTML=h;cam.x+=(u.x-cam.x)*.15;cam.y+=(u.y-cam.y)*.15}
   news.hidden=!Life.logs.length;news.innerHTML=Life.logs.join('<br>')}
+const TYPE={'Phước lành':['phuoc','#f2c14e'],'Cứu nạn':['cuu','#63d68a'],'Thần phạt':['phat','#f0605a'],'Bản vẽ':['banve','#62b4f0'],'Quặng hiếm':['quang','#c17cf2']};
+// thẻ: khung theo loại, hình ở ô trên, tên ở dải giữa, công dụng ở dưới
+const card=(c,w)=>`position:relative;width:min(${w}px,21vw,44vh);aspect-ratio:2/3;padding:0;border:0;background:url(art/the-${TYPE[c[0]][0]}.png) center/100% 100%;image-rendering:pixelated;container-type:inline-size`;
+function face(c){const[icon,...name]=c[1].split(' '),at=(top,size,txt,css='')=>`<span style="position:absolute;left:10%;right:10%;top:${top}%;font-size:${size}cqw;line-height:1.25;text-align:center;${css}">${txt}</span>`;
+  return at(17,24,icon)+at(50,8.5,name.join(' '),'font-weight:bold;white-space:nowrap')+at(64,8,c[3])+at(84,7.5,c[0]+' · 🔮 '+c[2],`color:${TYPE[c[0]][1]}`)}
 function cardsUI(){const R=Life.result(),key=JSON.stringify([Life.offer,Life.hand,R,skip]);
   if(!hd){const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;display:flex;gap:8px;justify-content:center;color:#f5e6c4;font:12px/1.4 system-ui;'+css;cv.parentElement.appendChild(d);return d};
     hd=mk('z-index:5;right:8px;bottom:58px;flex-direction:column;align-items:flex-end');of=mk('z-index:7;left:0;right:0;top:28%');en=mk('z-index:9;inset:0;flex-direction:column;align-items:center;background:#000c;font-size:16px')}
   if(key===ck)return;ck=key;
   const btn=(box,html,css,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.style.cssText='border:2px solid #f2b632;border-radius:10px;background:#1b1420f2;color:#f5e6c4;padding:8px 10px;font:12px/1.4 system-ui;'+css;b.onclick=fn;box.appendChild(b)};
   hd.innerHTML=of.innerHTML=en.innerHTML='';
-  Life.hand.forEach((k,i)=>{const c=Life.CARDS[k];btn(hd,`<b>${c[1]}</b> ${c[2]}`,'',()=>{const m=Life.play(i);if(m){note=m;noteT=performance.now()+2500}panel();redraw()})});
-  for(const k of Life.offer||[]){const c=Life.CARDS[k];btn(of,`<small>${c[0]}</small><br><b>${c[1]}</b><br>${c[3]}<br>Giá ${c[2]}`,'width:min(22vw,150px)',()=>{Life.take(k);panel()})}
+  Life.hand.forEach((k,i)=>{const c=Life.CARDS[k];btn(hd,`${c[1]} · ${c[2]}`,`border-color:${TYPE[c[0]][1]};border-width:3px;font-weight:bold`,()=>{const m=Life.play(i);if(m){note=m;noteT=performance.now()+2500}panel();redraw()})});
+  for(const k of Life.offer||[]){const c=Life.CARDS[k];btn(of,face(c),card(c,150),()=>{Life.take(k);panel()})}
   en.style.display=R&&!skip?'flex':'none';
   if(R){en.innerHTML=`<b style="font-size:28px">${R.win?'🌟 Chiến thắng':'☠️ Bạn đã thua'}</b><span>${R.win?'Làng bạn là làng cuối cùng còn lại.':'Làng bạn đã bị loại, đứng hạng '+R.rank+'.'}</span>`;
     btn(en,'Về sảnh','padding:10px 22px',()=>document.getElementById('wx').click());btn(en,'Xem tiếp','',()=>{skip=true;panel()})}}

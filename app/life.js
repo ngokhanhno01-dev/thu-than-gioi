@@ -110,7 +110,7 @@ const fighters=(v,n)=>v.people.filter(u=>grown(u)&&!u.war&&!u.role&&(u.job==='wa
 function battle(a,b,x,y,n,big,clone){const side=(v,s,fake)=>fighters(v,n).map((u,i)=>{const f=fake?{...u}:u;f.war={x:u.x,y:u.y};f.hp=10;f.t=null;f.x=x+s*(50+(i/8|0)*14)+rand(-5,5);f.y=y+(i%8)*14-50;return f});
   fights.push({a,b,x,y,big,clone,A:side(a,-1),B:side(b,1,clone),t:big?60:20})}
 function brawl(F,dt){const hit=(L,E,v)=>{for(const u of L){if(u.hp<=0)continue;u.hit-=dt;u.moving=false;let e,bd=1e9;for(const q of E){const d=Math.hypot(q.x-u.x,q.y-u.y);if(q.hp>0&&d<bd){bd=d;e=q}}
-      if(e&&move(u,e.x-(u.x<e.x?9:-9),e.y,22+u.spd,dt)&&(u.cd=(u.cd||0)-dt)<0){u.cd=rand(.7,1.3);e.hp-=u.str/(F.big?3:6)*(v.blade||1);e.hit=.3;pop(e.x,e.y-12,'⚔️',.4)}}};
+      if(e&&move(u,e.x-(u.x<e.x?9:-9),e.y,22+u.spd,dt)&&(u.cd=(u.cd||0)-dt)<0){u.cd=rand(.7,1.3);e.hp-=u.str/(F.big?3:6)*(v.blade||1)*((v===F.a?F.b:F.a).armor||1);e.hit=.3;pop(e.x,e.y-12,'⚔️',.4)}}};
   hit(F.A,F.B,F.a);hit(F.B,F.A,F.b);
   for(const[L,v,fake]of[[F.A,F.a],[F.B,F.b,F.clone]])for(const u of L)if(u.hp<=0&&!u.dead){u.dead=true;if(fake)pop(u.x,u.y,'👻',2);else if(F.big)die(v,u,'tử trận');else{u.hp=3;go(u)}}
   F.t-=dt;const n=L=>L.filter(u=>u.hp>0&&!u.dead&&u.war).length;if(F.t>0&&n(F.A)&&n(F.B))return true;
@@ -148,6 +148,15 @@ const CARDS={
  plow:['Bản vẽ','🚜 Cày sắt',25,'Ruộng cho thêm lương mãi mãi',v=>v.plow=1.4,'plow'],
  wall:['Bản vẽ','🧱 Tường rào',25,'Sói không cắn được trong làng',v=>v.wall=1,'wall'],
  blade:['Quặng hiếm','🗡️ Hắc diện thạch',30,'Quân đánh đau hơn mãi mãi',v=>v.blade=1.5,'blade']};
+Object.assign(CARDS,{
+ festival:['Phước lành','🎉 Lễ hội',20,'Dân vui, thêm đôi nên duyên',v=>{v.loyal=100;v.born+=4;for(const u of v.people)if(Math.random()<.4)pop(u.x,u.y-20,'🎉',2)}],
+ blessrain:['Phước lành','🌈 Mưa phúc',25,'Mưa lành suốt 2 phút',v=>v.rain=120],
+ relief:['Cứu nạn','🍞 Cứu đói',20,'Kho lương đầy lại',v=>v.food=Math.max(v.food,v.people.length*3)],
+ ward:['Cứu nạn','🔔 Chuông trừ tà',15,'Đuổi sói trong 4 phút',v=>{v.ward=now+240;for(const w of foes)if(w.v===v)w.life=0}],
+ tornado:['Thần phạt','🌪️ Lốc xoáy',30,'Cuốn bay một nhà địch',(v,e)=>{const h=pick(e.houses.filter(h=>h.built));if(h){h.built=false;pop(h.x,h.y,'🌪️',3)}else e.food/=2}],
+ pack:['Thần phạt','🐺 Gọi sói',20,'Bầy sói tràn vào làng địch',(v,e)=>{for(let k=0;k<5;k++)foes.push({v:e,x:e.x+150+k*10,y:e.y,hp:22,cd:0,life:60,hit:0})}],
+ discord:['Thần phạt','🗣️ Ly gián',25,'Dân địch muốn làm phản',(v,e)=>e.loyal=Math.max(0,e.loyal-50)],
+ armor:['Quặng hiếm','🌋 Giáp dung nham',30,'Quân chịu đòn tốt hơn mãi mãi',v=>v.armor=.65,'armor']});
 let hand=[],offer=null,cardT=30;
 function deal(dt){const v=mine();if((cardT-=dt)>0||!v||!v.people.length)return;cardT=120;
   offer=Object.keys(CARDS).filter(k=>!CARDS[k][5]||!v[CARDS[k][5]]&&!hand.includes(k)).sort(()=>Math.random()-.5).slice(0,v.race==='nhan'?4:3)}
@@ -223,7 +232,7 @@ function move(u,x,y,sp,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy),go=sp*dt;
   if(d<=go){u.x=x;u.y=y;u.moving=false;return true}u.x+=dx/d*go;u.y+=dy/d*go;u.face=dx<0?-1:1;u.moving=true;return false}
 // sói mò vào làng
 function wolves(dt){
-  if((wolfIn-=dt)<0){wolfIn=rand(35,70);const v=pick(V.filter(v=>v.people.length>35));
+  if((wolfIn-=dt)<0){wolfIn=rand(35,70);const v=pick(V.filter(v=>v.people.length>35&&!(v.ward>now)));
     if(v){const a=rand(0,6.28);for(let k=0;k<3;k++)foes.push({v,x:v.x+Math.cos(a)*150+k*12,y:v.y+Math.sin(a)*150,hp:22,cd:0,life:50,hit:0});log(v,'🐺 Đàn sói mò vào làng')}}
   for(const w of foes){w.hit-=dt;w.cd-=dt;w.life-=dt;let best,bd=1e9;
     for(const u of w.v.people){const d=Math.hypot(u.x-w.x,u.y-w.y);
