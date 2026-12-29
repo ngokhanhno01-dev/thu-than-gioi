@@ -8,6 +8,8 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 #world .u{position:absolute;z-index:5;color:#f5e6c4;font:600 11px/1.35 system-ui}
 #world button.u,#world .u button{font:700 11px system-ui;color:#f5e6c4;cursor:pointer}
 .top{top:4px;display:flex;gap:8px;white-space:nowrap;padding:0 2px;${frame('btn-toi','8px 14px','30 45')}}
+.tops{left:4px;right:4px;top:4px;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;pointer-events:none}
+#world .tops .top{position:static}
 .top i{font-style:normal}.top b{color:#ffd84a}
 #world .wbar{right:6px;top:48px;bottom:auto;flex-direction:column;gap:4px;z-index:5}
 #world .wbar button,.side button{width:76px;padding:0;min-height:0;height:28px;margin:0;font:700 11px system-ui;color:#f5e6c4;${frame('btn-toi','6px 10px','30 45')}}
@@ -51,17 +53,18 @@ function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const 
   update();C.redraw()}
 function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();prayT=bannerT=0;bannerId=0;open=null;later=showH=skip=false;note='';
   if(!el.res){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);W.addEventListener('click',click);
-    box('res','top').style.left='4px';box('god','top').style.cssText='left:50%;transform:translateX(-50%)';box('clock','top').style.right='4px';
+    const T=box('tops','tops');for(const n of['res','god','clock'])T.appendChild(box(n,'top'));
     for(const[n,c]of[['log','log'],['banner','banner'],['pray','pray'],['info','info'],['side','side'],['spells','spells'],['hand','hand'],['modal','modal']])box(n,c)}
-  for(const k in el){last[k]=null;el[k].innerHTML=''}}
-function change(key,val){const p=prev[key];prev[key]=val;const d=val-p;if(p===undefined||!(d<=-1||d>=5))return;
+  for(const k in el){if(k==='tops')continue;last[k]=null;el[k].innerHTML=''}}
+function change(key,val){const p=prev[key];prev[key]=val;const d=val-p;if(p===undefined||!d)return;
   const f=document.createElement('div');f.className='u float'+(d>0?' plus':'');f.textContent=(d>0?'+':'')+Math.round(d);
   const a=el.god.querySelector(`[data-s="${key}"]`);if(!a)return;f.style.cssText=`left:${a.getBoundingClientRect().left-W.getBoundingClientRect().left+14}px;top:30px;z-index:9`;W.appendChild(f);setTimeout(()=>f.remove(),1400)}
 function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   set('res',`<i>👥 <b>${v.people.length}</b></i><i>🍖 <b>${v.food|0}</b></i><i>🪵 <b>${v.wood|0}</b></i><i>🪨 <b>${v.stone|0}</b></i><i>🏠 <b>${v.houses.filter(h=>h.built).length}</b></i>`);
   const stats=[['power','⚡','Thần Lực',v.power],['faith','🔮','Tín ngưỡng',v.faith|0],['trust','🙏','Lòng tin',v.trust|0],['loyal','❤️','Lòng dân',v.loyal|0]];
   set('god',stats.map(([k,i,n,x])=>`<i data-s="${k}">${i} ${n} <b>${x}</b></i>`).join(''));for(const[k,,,x]of stats)change(k,x);
-  const h=L.holy;set('clock',L.clock()+(h===null?'':` · ⚔️ <b>${h/60|0}:${String(h%60).padStart(2,'0')}</b>`));
+  const h=L.holy;set('clock',L.clock().replace(/(🌸|🌻|🍂|❄️) \S+/u,'$1').replace(/(☀️|⛅|🌧️|🔥|⛈️) [^·]+$/u,'$1').replace(':00','h')+(h===null?'':` · ⚔️ <b>${h/60|0}:${String(h%60).padStart(2,'0')}</b>`));
+  const T=el.tops,need=el.res.offsetWidth+el.god.offsetWidth+el.clock.offsetWidth+12;T.style.zoom=Math.min(1,(W.clientWidth-8)/need);
   // nhật ký: chữ nổi, tự mờ sau 8 giây
   for(const s of L.logs)if(!logAt.has(s))logAt.set(s,now);
   set('log',L.logs.slice(0,3).filter(s=>now-logAt.get(s)<8000&&!s.startsWith('🙏')).map(s=>`<div>${s}</div>`).join(''));

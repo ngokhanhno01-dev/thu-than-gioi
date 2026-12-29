@@ -29,6 +29,8 @@ const night=()=>now%DAY>DAY-55;
 let dark=false;
 const POWER={rain:{n:'🌧️ Mưa',c:20,ask:'xin mưa cho mùa màng'},heal:{n:'✨ Chữa lành',c:15,ask:'xin chữa vết thương'},bolt:{n:'⚡ Sét',c:10,ask:'xin đánh đuổi sói'}};
 const mine=()=>V.find(v=>v.me);
+// mỗi phút: (4 + 0,35 × số dân) × lòng tin%
+const faithRate=v=>(4+v.people.length*.35)*v.trust/100;
 // phép của thần: chỉ tốn tín ngưỡng khi có tác dụng
 function cast(k){const v=mine(),P=POWER[k];if(!v||!v.people.length)return'';if(v.faith<P.c)return'Chưa đủ tín ngưỡng';
   if(k==='rain'){if(v.rain>0)return'Trời đang mưa';v.rain=40}
@@ -343,7 +345,7 @@ function arrive(v,u){const a=u.t.do;
     if(a==='hunt'){const i=beasts.indexOf(u.t.prey);if(i>=0){beasts.splice(i,1);u.load=["food",3.5]}}else {u.load=[...GAIN[a]];if(a==='wood'||a==='stone')deplete(v,a,u.t.x,u.t.y);if(a==='farm')u.load[1]*=season().farm*(v.plow||1)*(v.rain>0||sky==='rain'||sky==='storm'?2:v.drought?.4:1)}
     if(u.load)u.load[1]*=4.5}
   else if(a==='drop'){v[u.load[0]]+=u.load[1];u.load=null}
-  else if(a==='pray'){v.faith=Math.min(100,v.faith+(u.job==='priest'?3:1)*(.3+v.trust/100));pop(u.x,u.y-20,'🙏',1)}
+  else if(a==='pray'){const g=(u.job==='priest'?3:1)*(.3+v.trust/100);if(v.me&&v.faith<100)pop(u.x,u.y-20,`🙏 +${Math.round(g)}🔮`,1.6);v.faith=Math.min(100,v.faith+g)}
   else if(a==='roam')claim(v.i,u.x,u.y);
   if(a==='wood'||a==='stone'||a==='farm'||a==='fruit')claim(v.i,u.x,u.y);
   if(a==='sleep'&&night())u.inside=true;
@@ -373,7 +375,7 @@ function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow
   if(night()!==dark){dark=!dark;for(const v of V){for(const u of v.people)if(u.t?.do!=='love'){u.t=null;u.work=0;u.wait=rand(0,4)}log(v,dark?'🔥 Đêm xuống, lính canh nhóm lửa trại':'🌅 Trời sáng, dân ra đồng')}}
   for(const v of V){
     const P=v.people;if(!P.length)continue;
-    v.rain-=dt;if(v.me)prayers(v,dt);court(v,dt);happen(v,dt);spread(P,dt);
+    v.rain-=dt;if(v.me)prayers(v,dt);court(v,dt);happen(v,dt);v.faith=Math.min(100,v.faith+faithRate(v)*dt/60);spread(P,dt);
     for(const u of[...P]){if(u.merc&&u.merc<now&&!u.war){P.splice(P.indexOf(u),1);pop(u.x,u.y-15,'👋',2);continue}u.age+=dt;u.hit-=dt;if(u.sick){illness(v,u,dt);if(!v.people.includes(u))continue}else u.hp=Math.min(10,u.hp+dt*.2);u.moving=false;
       if(u.war){u.inside=false;continue}
       if(u.inside){if(night()&&!v.vote&&!v.revolt){if(Math.random()<dt*.02)pop(u.x,u.y-24,'💤',2);continue}u.inside=false;u.wait=rand(0,4)}
@@ -401,7 +403,7 @@ function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow
         if(a&&b){v.born--;v.food=Math.max(0,v.food-3);a.t={x:a.x,y:a.y,do:'love',mate:b};b.t={x:b.x,y:b.y,do:'love',mate:a};a.wait=b.wait=0;a.work=b.work=0}}}
     // dựng nhà khi sắp chật
     const h=v.houses.find(h=>!h.built);
-    if(h&&P.length>room-6&&v.wood>=20&&(v.stone>=8||!v.rocks.length&&v.wood>=35)){if(v.stone>=8){v.wood-=20;v.stone-=8}else v.wood-=35;h.built=true;claim(v.i,h.x,h.y);log(v,'🏠 Làng dựng thêm một ngôi nhà')}}}
+    if(h&&P.length>v.houses.filter(q=>q.built).length*7+6&&v.wood>=20&&(v.stone>=8||!v.rocks.length&&v.wood>=35)){if(v.stone>=8){v.wood-=20;v.stone-=8}else v.wood-=35;h.built=true;claim(v.i,h.x,h.y);log(v,'🏠 Làng dựng thêm một ngôi nhà')}}}
 function house(cx,x,y,z,roof){const r=(a,b,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x+a*z,y+b*z,w*z+.5,h*z+.5)};
   r(-11,-9,22,11,'#1b1420');r(-10,-9,20,10,'#c8a877');r(-3,-5,6,6,'#4a3424');r(-8,-6,3,3,'#7ee8ff');r(5,-6,3,3,'#7ee8ff');
   r(-13,-12,26,4,'#1b1420');r(-12,-11,24,2,roof);r(-9,-15,18,4,roof);r(-5,-18,10,3,roof)}
