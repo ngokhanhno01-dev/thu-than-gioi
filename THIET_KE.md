@@ -136,3 +136,7 @@ Chỉnh thêm (Claude đề xuất, người chơi cho phép):
 - Điểm xuất phát ven đảo, cách đều; tộc nào ở góc nào là ngẫu nhiên.
 - Quanh mỗi điểm có cùng diện tích đất, số ô rừng và ô đá.
 - Có cây, bụi quả, hoa, đá, núi và thú hoang (hươu, lợn rừng, sói, thỏ, cừu) đi lại.
+
+## Dân tự sống (bản đầu, app/life.js)
+- Làm ruộng, săn, chặt gỗ, đào đá; dựng nhà; sinh, già, đói, chết. Tối đa 130 dân/làng (tách làng làm sau).
+- Chưa làm: đền thờ, cạn tài nguyên, bệnh dịch, lưu trận.
