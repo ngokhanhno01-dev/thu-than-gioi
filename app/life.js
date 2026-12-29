@@ -4,9 +4,9 @@ const T=4,N=1024,GRASS=2,FOREST=3,STONE=4,CAP=130,C=32,G=128,DAY=180;
 const RACE={nhan:{birth:1,eat:1,life:1,work:1,roof:'#3f6fa8'},thu:{birth:1.25,eat:1.3,life:1,work:1,roof:'#8a5a32'},
  tinhlinh:{birth:.5,eat:1,life:2,work:1,roof:'#4f9e4a'},lun:{birth:1,eat:1,life:1,work:1,roof:'#6c7480'},orc:{birth:1,eat:1,life:1,work:.75,roof:'#d0453a'}};
 const JOBS=['farm','farm','farm','hunt','hunt','smith','smith','war'];
-const TITLE={chief:'Tộc trưởng',priest:'Tư tế',farm:'Nông dân',hunt:'Thợ săn',smith:'Thợ',war:'Chiến binh'};
+const TITLE={chief:'Vua',priest:'Tư tế',farm:'Nông dân',hunt:'Thợ săn',smith:'Thợ',war:'Chiến binh'};
 const NAMES=[['An','Bảo','Cường','Dũng','Hải','Khang','Lâm','Minh','Phong','Sơn','Tùng','Vinh'],['Chi','Diệp','Hà','Hoa','Lan','Linh','Mai','My','Ngọc','Thảo','Trúc','Yến']];
-const DOING={farm:'làm ruộng',hunt:'đi săn',wood:'chặt cây',stone:'đào đá',water:'lấy nước',fruit:'hái quả',drop:'mang đồ về',idle:'dạo quanh',roam:'đi thăm dò',love:'hẹn hò',sleep:'ngủ',pray:'cầu nguyện ở đền',fight:'đánh sói'};
+const DOING={farm:'làm ruộng',hunt:'đi săn',wood:'chặt cây',stone:'đào đá',water:'lấy nước',fruit:'hái quả',drop:'mang đồ về',idle:'dạo quanh',roam:'đi thăm dò',love:'hẹn hò',sleep:'ngủ',pray:'cầu nguyện ở đền',fight:'đánh sói',vote:'đi bầu',revolt:'giao chiến'};
 const ICON={farm:'🌾',wood:'🪓',stone:'⛏️',water:'💧',fruit:'🍎',food:'🍖',sleep:'💤'};
 let V=[],beasts=[],foes=[],fx=[],logs=[],M,img={},own,now=0,sel=null,wolfIn=40;
 const pick=a=>a[Math.random()*a.length|0],rand=(a,b)=>a+Math.random()*(b-a);
@@ -19,7 +19,7 @@ const mine=()=>V.find(v=>v.me);
 function cast(k){const v=mine(),P=POWER[k];if(!v||!v.people.length)return'';if(v.faith<P.c)return'Chưa đủ tín ngưỡng';
   if(k==='rain'){if(v.rain>0)return'Trời đang mưa';v.rain=40}
   else if(k==='heal'){const hurt=v.people.filter(u=>u.hp<10);if(!hurt.length)return'Chưa ai bị thương';for(const u of hurt){u.hp=10;pop(u.x,u.y-20,'✨',1.5)}}
-  else{const w=foes.filter(w=>w.v===v&&w.hp>0);if(!w.length)return'Không có sói gần làng';for(const f of w){f.hp=0;pop(f.x,f.y-14,'⚡',1)}}
+  else{const w=foes.filter(w=>w.v===v&&w.hp>0),L=v.revolt?.lead;if(L){pop(L.x,L.y-14,'⚡',1);die(v,L,'bị thần đánh')}else if(!w.length)return'Không có sói hay quân phản';for(const f of w){f.hp=0;pop(f.x,f.y-14,'⚡',1)}}
   v.faith-=P.c;const asked=v.people.filter(u=>u.pray?.k===k);
   if(asked.length){v.trust=Math.min(100,v.trust+8);for(const u of asked){u.pray=null;pop(u.x,u.y-24,'💖',2)}log(v,'💖 Lời cầu nguyện được đáp lại')}
   return P.n+' đã giáng xuống'}
@@ -29,29 +29,83 @@ function prayers(v,dt){
   if((v.ask-=dt)>0||v.people.some(u=>u.pray))return;v.ask=rand(20,35);
   const hurt=v.people.find(u=>u.hp<8),k=foes.some(w=>w.v===v)?'bolt':hurt?'heal':v.rain>0?null:'rain',u=k&&(k==='heal'?hurt:pick(v.people));
   if(u){u.pray={k,t:30};log(v,`🙏 ${u.name} ${POWER[k].ask}`)}}
+// triều đình: vua, hoàng hậu, bầu cử, làm phản
+const title=u=>u.role==='king'?'Vua':u.role==='queen'?'Hoàng hậu':u.royal?(u.g?'Công chúa':'Hoàng tử'):TITLE[u.job];
+const grown=u=>u.age/u.life>=128;
+const power=u=>u.str*2+u.spd+u.dil+(u.job==='war'?6:0);
+function announce(v,s){log(v,s);if(v.me)banner={s,id:++bid}}
+function crown(v,u,how){v.ruler=u;u.role=u.g?'queen':'king';u.job='chief';if(u.mate&&u.mate!==v.consort)u.mate=null;
+  v.consort=u.mate&&v.people.includes(u.mate)?u.mate:null;if(v.consort){v.consort.role=v.consort.g?'queen':'king';v.consort.job='chief'}
+  announce(v,`👑 ${u.name} ${how}`);for(let k=0;k<12;k++)pop(u.x+rand(-30,30),u.y-rand(0,30),'🎉',2)}
+function wed(v){const r=v.ruler,c=v.people.filter(u=>u.g!==r.g&&!u.mate&&!u.royal&&!u.role&&grown(u)&&u.age/u.life<320);if(!c.length)return;
+  const q=pick(c);q.role=q.g?'queen':'king';q.job='chief';q.mate=r;r.mate=q;v.consort=q;announce(v,`💍 ${r.name} cưới ${q.name}`)}
+function elect(v,k){v.vote={k,t:8};announce(v,k==='king'?'🗳️ Dân tụ về đền bầu vua mới':'🗳️ Dân tụ về đền bầu tư tế mới')}
+function succeed(v,u){if(u.mate){u.mate.mate=null}
+  if(u===v.consort){v.consort=null;return}
+  if(u===v.ruler){v.ruler=null;if(v.consort){v.consort.role=null;v.consort.job='war';v.consort.mate=null;v.consort=null}
+    const heir=v.people.filter(q=>q.royal&&grown(q)).sort((a,b)=>b.age-a.age)[0];
+    if(heir&&Math.random()<.75)crown(v,heir,'kế vị ngai vàng');else elect(v,'king')}
+  else if(u.job==='priest')elect(v,'priest')}
+function court(v,dt){const P=v.people;
+  if(v.vote&&(v.vote.t-=dt)<0){const k=v.vote.k,c=P.filter(u=>grown(u)&&!u.role&&u.job!=='priest').map(u=>[u,power(u)+rand(0,20)]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    v.vote=null;if(!c.length)return;const u=c[0][0],n=P.filter(grown).length,yes=n*rand(.52,.8)|0;
+    if(k==='king')crown(v,u,`thắng cử ${yes}/${n} phiếu, lên ngôi`);else{u.job='priest';announce(v,`🕯️ ${u.name} được bầu làm tư tế (${yes}/${n} phiếu)`)}}
+  if(v.revolt){const R=v.revolt;R.t-=dt;
+    for(const u of[...R.a,...R.b])if(Math.random()<dt){u.hit=.3;pop(u.x,u.y-12,pick(['⚔️','💥','💢']),.5)}
+    if(R.t<0||!P.includes(R.lead)){v.revolt=null;const sum=a=>a.filter(u=>P.includes(u)).reduce((s,u)=>s+power(u)*rand(.6,1.4),0);
+      const won=P.includes(R.lead)&&sum(R.a)>sum(R.b),old=v.ruler;
+      for(const u of[...R.a,...R.b]){u.side=null;if(P.includes(u)&&Math.random()<.07)die(v,u,'nội chiến')}
+      if(won&&P.includes(R.lead)){if(old&&P.includes(old)&&v.ruler===old){v.ruler=null;die(v,old,'bị lật đổ');if(v.vote)v.vote=null}
+        for(const u of P){if(u.royal)u.royal=false;if(u.role){u.role=null;u.job='war';u.mate=null}}v.consort=v.ruler=null;v.vote=null;
+        R.lead.mate=null;crown(v,R.lead,'làm phản thành công, chiếm ngôi');v.loyal=70}
+      else{if(P.includes(R.lead))die(v,R.lead,'làm phản thất bại');announce(v,'🛡️ Cuộc làm phản bị dập tắt');v.loyal=60}}
+    return}
+  if((v.think-=dt)>0)return;v.think=8;
+  if(v.ruler&&!v.consort&&Math.random()<.4)wed(v);
+  // lòng dân: đói, thần bỏ mặc, vua già thì giảm
+  const old=v.ruler&&v.ruler.age/v.ruler.life>430;
+  v.loyal=Math.max(0,Math.min(100,v.loyal+(v.food<P.length?-12:2)+(v.trust<40?-6:0)+(old?-4:0)+(v.drought?-3:0)));
+  if(v.ruler&&!v.vote&&now>150&&Math.random()<(v.loyal<40?.25:.012)){
+    const c=P.filter(u=>grown(u)&&!u.role&&!u.royal).sort((a,b)=>power(b)-power(a))[0];
+    if(c&&power(c)>power(v.ruler)-4){const rest=P.filter(u=>grown(u)&&u!==c&&u!==v.ruler).sort(()=>Math.random()-.5),n=rest.length*(v.loyal<40?.25:.12)|0;
+      const a=[c,...rest.slice(0,n)],b=[v.ruler,...rest.slice(n,n+Math.max(3,rest.length*.18|0))];
+      for(const u of a)u.side=c;for(const u of b)u.side=v.ruler;v.revolt={lead:c,a,b,t:14};announce(v,`🔥 ${c.name} (sức ${c.str}) dấy binh làm phản!`)}}}
+// thời tiết đổi theo từng quãng
+const SKY={sun:'☀️ Nắng',cloud:'⛅ Râm mát',rain:'🌧️ Mưa',dry:'🔥 Hạn hán',storm:'⛈️ Giông'};
+let sky='sun',skyT=40,banner=null,bid=0;
+function weather(dt){if((skyT-=dt)<0){sky=pick(['sun','sun','sun','cloud','cloud','rain','rain','dry','storm']);skyT=rand(30,60)}for(const v of V)v.drought=sky==='dry'&&v.rain<=0}
+function clock(){const h=(6+(now%DAY)/DAY*24)%24|0;return`Ngày ${1+(now/DAY|0)} · ${night()?'🌙':'🌞'} ${String(h).padStart(2,'0')}:00 · ${SKY[sky]}`}
+// đẩy nhau ra để không dồn cục
+function spread(P,dt){const g=new Map();for(const u of P){const k=(u.x/14|0)+','+(u.y/14|0);(g.get(k)||g.set(k,[]).get(k)).push(u)}
+  for(const u of P){if(u.t?.do==='love')continue;const cx=u.x/14|0,cy=u.y/14|0;
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of g.get((cx+i)+','+(cy+j))||[]){if(q===u)continue;const dx=u.x-q.x,dy=u.y-q.y,d=Math.hypot(dx,dy)||1;
+      if(d<14){const k=(14-d)/d*dt*2,x=u.x+(dx||rand(-1,1))*k,y=u.y+dy*k;if(M.m[(y/T|0)*N+(x/T|0)]){u.x=x;u.y=y}}}}}
 const pop=(x,y,e,t=1.2)=>{if(fx.length<150)fx.push({x,y,e,t,m:t})};
 const log=(v,s)=>{if(v.me){logs.unshift(s);logs.length=Math.min(logs.length,4)}};
 function person(v,age,x,y){const g=Math.random()<.5?0:1;
-  return{x:x??v.x+rand(-30,30),y:y??v.y+rand(-20,30),age:age*v.r.life,die:rand(480,720)*v.r.life,g,name:pick(NAMES[g]),job:pick(JOBS),hp:10,str:rand(3,10)|0,spd:rand(3,10)|0,dil:rand(3,10)|0,kids:0,t:null,wait:rand(0,3),load:null,hit:0,ph:rand(0,6)}}
+ 
+  return{x:x??v.x+rand(-80,80),y:y??v.y+rand(-60,70),life:v.r.life,age:age*v.r.life,die:rand(480,720)*v.r.life,g,name:pick(NAMES[g]),job:pick(JOBS),hp:10,str:rand(3,10)|0,spd:rand(3,10)|0,dil:rand(3,10)|0,kids:0,t:null,wait:rand(0,3),load:null,hit:0,ph:rand(0,6)}}
 function claim(i,x,y){const cx=x/C|0,cy=y/C|0;
   for(let b=cy-1;b<=cy+1;b++)for(let a=cx-1;a<=cx+1;a++)if(!own[b*G+a]&&M.m[(b*8+4)*N+a*8+4])own[b*G+a]=i+1}
 function init(map,players,wild,src){
-  M=map;beasts=wild;foes=[];fx=[];logs=[];now=0;sel=null;wolfIn=40;own=new Uint8Array(G*G);
+  M=map;beasts=wild;foes=[];fx=[];logs=[];now=0;sel=null;wolfIn=40;sky='sun';skyT=40;banner=null;own=new Uint8Array(G*G);
   V=players.map((p,i)=>{const c=M.pos[i],r=RACE[p.race],v={...p,i,r,x:c.x*T,y:c.y*T,food:150,wood:30,stone:10,born:0,starve:0,houses:[],spots:[],fields:[],forest:[],rocks:[],shore:[],people:[]};
     for(let y=-45;y<=45;y++)for(let x=-45;x<=45;x++){const t=M.m[(c.y+y)*N+c.x+x],d=Math.hypot(x,y),q={x:(c.x+x)*T,y:(c.y+y)*T};
       if(t===FOREST&&d<30)v.forest.push(q);else if(t===STONE&&d<30)v.rocks.push(q);else if(t===1&&d<45)v.shore.push(q);
-      else if(t===GRASS&&d>6&&d<24&&x%7===0&&y%6===0)v.spots.push(q)}
+      else if(t===GRASS&&d>6&&d<32&&x%9===0&&y%8===0)v.spots.push(q)}
     v.spots.sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y));
     v.temple=v.spots.shift()||{x:v.x,y:v.y};v.faith=30;v.trust=60;v.rain=0;v.ask=12;
-    v.fields=v.spots.splice(2,4);v.houses=v.spots.splice(0,9);
+    v.houses=v.spots.splice(0,9);v.fields=v.spots.splice(0,10);v.loyal=70;v.think=5;
     for(let k=0;k<40;k++)v.people.push(person(v,rand(10,450)));
-    v.people[0].job='chief';v.people[1].job='priest';v.people[0].age=v.people[1].age=200*r.life;
+    const[k,p2,q]=v.people;k.g=0;q.g=1;k.name=pick(NAMES[0]);q.name=pick(NAMES[1]);k.age=q.age=p2.age=200*r.life;p2.job='priest';
+    k.role='king';q.role='queen';k.job=q.job='chief';k.mate=q;q.mate=k;v.ruler=k;v.consort=q;
     for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)claim(i,v.x+x*C*2,v.y+y*C*2);
     for(const j of['child','teen','adult','old','chief','farm','hunt','smith','war','priest']){const k=p.race+'-'+j;if(!img[k]&&typeof Image!=='undefined'){img[k]=new Image();img[k].src=src(p.race,j)}}
     return v})}
 // chọn việc tiếp theo
 function plan(v,u){
-  const s=stage(v,u),home={x:v.x+rand(-36,36),y:v.y+rand(-24,36)};
+  const s=stage(v,u),home={x:v.x+rand(-110,110),y:v.y+rand(-80,100)};
+  if(v.vote){u.t={x:v.temple.x+rand(-50,50),y:v.temple.y+rand(8,60),do:'vote'};return}
   if(u.load){u.t={...home,do:'drop'};return}
   if(night()){const h=pick(v.houses.filter(h=>h.built));u.t={...(h?{x:h.x+rand(-8,8),y:h.y+rand(1,6)}:home),do:'sleep'};return}
   if(s==='child'||s==='old'){u.t={...home,do:'idle'};return}
@@ -66,18 +120,18 @@ function plan(v,u){
   else{p=spot(v.fields);act='farm'}
   u.t=p?{...p,x:p.x+rand(-6,6),y:p.y+rand(-4,4),do:act}:{...home,do:'idle'}}
 function spot(list){return list.length?pick(list):null}
-const GAIN={farm:['food',1.6],water:['food',.8],fruit:['food',1.2],wood:['wood',2],stone:['stone',1]};
+const GAIN={farm:["food",2],water:["food",1],fruit:["food",1.5],wood:['wood',2],stone:['stone',1]};
 // tới nơi: làm việc một lúc rồi mới có đồ
 function arrive(v,u){const a=u.t.do;
   if(a==='love'){const m=u.t.mate;if(!m.t||m.t.do!=='love'||m.t.mate!==u){u.t=null;return}
     if(Math.hypot(m.x-u.x,m.y-u.y)>16)return;
     u.t.time=(u.t.time||0)+1;if(Math.random()<.2)pop(u.x+6,u.y-22,'❤️');
-    if(u.t.time>40&&u.g===1){const c=person(v,0,u.x,u.y);v.people.push(c);u.kids++;m.kids++;log(v,`👶 ${u.name} và ${m.name} sinh bé ${c.name}`);u.t=m.t=null;u.wait=m.wait=1}
+    if(u.t.time>40&&u.g===1){const c=person(v,0,u.x,u.y);c.royal=!!(u.role||m.role);v.people.push(c);if(c.royal)announce(v,`🍼 ${c.g?'Công chúa':'Hoàng tử'} ${c.name} chào đời`);else u.kids++;m.kids++;log(v,`👶 ${u.name} và ${m.name} sinh bé ${c.name}`);u.t=m.t=null;u.wait=m.wait=1}
     else if(u.t.time>120)u.t=null;return}
   if(GAIN[a]||a==='hunt'){u.work=(u.work||0)+1;u.doing=a;
     if(u.work%8===0)pop(u.x+rand(-8,8),u.y-rand(4,18),a==='hunt'?'💥':ICON[a],.7);
     if(u.work<60*v.r.work*(1.4-u.dil/15))return;u.work=0;
-    if(a==='hunt'){const i=beasts.indexOf(u.t.prey);if(i>=0){beasts.splice(i,1);u.load=['food',3]}}else {u.load=[...GAIN[a]];if(v.rain>0&&a==='farm')u.load[1]*=2}}
+    if(a==='hunt'){const i=beasts.indexOf(u.t.prey);if(i>=0){beasts.splice(i,1);u.load=["food",3.5]}}else {u.load=[...GAIN[a]];if(a==='farm')u.load[1]*=v.rain>0||sky==='rain'||sky==='storm'?2:v.drought?.4:1}}
   else if(a==='drop'){v[u.load[0]]+=u.load[1];u.load=null}
   else if(a==='pray'){v.faith=Math.min(100,v.faith+(u.job==='priest'?3:1)*(.3+v.trust/100));pop(u.x,u.y-20,'🙏',1)}
   else if(a==='roam')claim(v.i,u.x,u.y);
@@ -85,7 +139,7 @@ function arrive(v,u){const a=u.t.do;
   u.doing=a;u.wait=a==='sleep'?3:a==='drop'?.5:rand(.5,2);if(a==='sleep')pop(u.x,u.y-20,'💤',2);u.t=null}
 function die(v,u,why){const i=v.people.indexOf(u);if(i<0)return;v.people.splice(i,1);
   fx.push({x:u.x,y:u.y,body:img[v.race+'-'+look(v,u)],t:.8,m:.8});pop(u.x,u.y-8,'👻',3);log(v,`🕯️ ${u.name} mất vì ${why}`);
-  if(u.job==='chief'||u.job==='priest'){const heir=v.people.find(q=>stage(v,q)==='adult'&&q.job!=='chief'&&q.job!=='priest');if(heir){heir.job=u.job;log(v,`👑 ${heir.name} thành ${TITLE[u.job]}`)}}}
+  succeed(v,u)}
 function move(u,x,y,sp,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy),go=sp*dt;
   if(d<=go){u.x=x;u.y=y;u.moving=false;return true}u.x+=dx/d*go;u.y+=dy/d*go;u.face=dx<0?-1:1;u.moving=true;return false}
 // sói mò vào làng
@@ -99,19 +153,20 @@ function wolves(dt){
     if(best&&move(w,best.x+8,best.y,22,dt)&&w.cd<0){w.cd=1.5;best.hp-=3;best.hit=.4;pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,'sói cắn')}}
   for(const w of foes)if(w.hp<=0){pop(w.x,w.y-6,'👻',2);w.v.food+=4}
   foes=foes.filter(w=>w.hp>0&&w.life>0)}
-function step(dt){now+=dt;wolves(dt);
+function step(dt){now+=dt;weather(dt);wolves(dt);
   for(const f of fx)f.t-=dt;fx=fx.filter(f=>f.t>0);
   for(const v of V){
     const P=v.people;if(!P.length)continue;
-    v.rain-=dt;if(v.me)prayers(v,dt);
+    v.rain-=dt;if(v.me)prayers(v,dt);court(v,dt);spread(P,dt);
     for(const u of[...P]){u.age+=dt;u.hit-=dt;u.hp=Math.min(10,u.hp+dt*.2);u.moving=false;
       const w=u.foe;
+      if(v.revolt&&u.side){const e=u.side===v.ruler?v.revolt.lead:v.ruler;if(e){u.doing='revolt';u.t=null;u.wait=0;move(u,e.x+Math.cos(u.ph)*22,e.y+Math.sin(u.ph)*16,30,dt);continue}}
       if(w){if(w.hp<=0||w.life<=0){u.foe=null}else{u.t=null;u.wait=0;u.doing='fight';
         if(move(u,w.x-8,w.y,20+u.spd,dt)&&(u.cd=(u.cd||0)-dt)<0){u.cd=1;w.hp-=u.str/2;w.hit=.3;pop(w.x,w.y-10,'⚔️',.4)}continue}}
       if(u.wait>0){u.wait-=dt;continue}
       if(!u.t)plan(v,u);
       if(u.t.do==='love'){const m=u.t.mate;u.t.x=(u.x+m.x)/2+(u.g?6:-6);u.t.y=(u.y+m.y)/2}
-      if(move(u,u.t.x,u.t.y,(stage(v,u)==='old'?9:13+u.spd/2),dt))arrive(v,u)}
+      if(move(u,u.t.x,u.t.y,(stage(v,u)==="old"?16:24+u.spd),dt)||Math.hypot(u.t.x-u.x,u.t.y-u.y)<7)arrive(v,u)}
     // ăn: người lớn 1 lương mỗi phút
     v.food=Math.max(0,v.food-P.length*v.r.eat*dt/60);
     for(const u of[...P])if(u.age>u.die)die(v,u,'tuổi già');
@@ -119,8 +174,9 @@ function step(dt){now+=dt;wolves(dt);
     const room=Math.min(CAP,40+v.houses.filter(h=>h.built).length*10+10);
     // đủ ăn và còn chỗ thì một đôi nam nữ tìm đến nhau
     if(!night()&&v.food>P.length&&P.length<room){v.born=Math.min(3,v.born+P.length*.3*v.r.birth*dt/60);
-      if(v.born>=1){const free=g=>P.filter(u=>u.g===g&&!u.foe&&!u.load&&u.t?.do!=='love'&&stage(v,u)==='adult');
-        const a=pick(free(0)),b=pick(free(1));
+      if(v.born>=1){const free=g=>P.filter(u=>u.g===g&&!u.role&&!u.mate&&!u.foe&&!u.load&&u.t?.do!=='love'&&stage(v,u)==='adult');
+        let a=pick(free(0)),b=pick(free(1));
+        const R=v.ruler,Q=v.consort;if(R&&Q&&Math.random()<.2&&[R,Q].every(u=>u.t?.do!=='love'&&!u.load&&u.age/u.life<360)){a=R;b=Q}
         if(a&&b){v.born--;v.food=Math.max(0,v.food-3);a.t={x:a.x,y:a.y,do:'love',mate:b};b.t={x:b.x,y:b.y,do:'love',mate:a};a.wait=b.wait=0;a.work=b.work=0}}}
     // dựng nhà khi sắp chật
     const h=v.houses.find(h=>!h.built);
@@ -155,7 +211,7 @@ function draw(cx,sx,sy,z,w,h,art){
       if(u.load){cx.font=`${7*z}px system-ui`;cx.fillText(ICON[u.load[0]],x,y-18*z)}
       if(u===sel){cx.strokeStyle='#ffd84a';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx(u.x),sy(u.y),10*z,4*z,0,0,7);cx.stroke()}
       if(u.pray){cx.font=`${11*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🙏',x,y-34*z)}
-      if(z>=2.5||u===sel)tags.push([`${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.g?'#ffc2dc':'#c6e4ff'])}}
+      if(z>=2.5||u===sel)tags.push([`${u.role||u.royal?'👑 ':''}${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.role||u.royal?'#ffd84a':u.g?'#ffc2dc':'#c6e4ff',u===sel?2:u.role?1:0])}}
   for(const v of V)if(v.rain>0){cx.strokeStyle='#bfe6ff';cx.lineWidth=Math.max(1,z/2);cx.beginPath();
     for(let k=0;k<110;k++){const x=sx(v.x+(k*73%280)-140),y=sy(v.y+(k*131+t*220)%240-130);cx.moveTo(x,y);cx.lineTo(x-2*z,y+7*z)}cx.stroke()}
   for(const f of foes)if(seen(f.x,f.y)){const a=art.wolf;cx.save();cx.translate(sx(f.x),sy(f.y-Math.abs(Math.sin(t*12))*3));cx.scale((f.face||1)*z*1.5,z*1.5);
@@ -164,9 +220,10 @@ function draw(cx,sx,sy,z,w,h,art){
     if(f.body)sprite(cx,f.body,sx(f.x),sy(f.y),z,1+p*.6,Math.max(.12,1-p*1.5),1);
     else{cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(f.e,sx(f.x),sy(f.y-p*(f.e==='👻'?40:12)))}
     cx.globalAlpha=1}
-  for(const[s,x,y,c]of tags)text(cx,s,x,y,10,c);
+  const used=[];tags.sort((a,b)=>b[4]-a[4]);
+  for(const[s,x,y,c,p]of tags){if(p<2&&used.some(q=>Math.abs(q[0]-x)<62&&Math.abs(q[1]-y)<12))continue;used.push([x,y]);text(cx,s,x,y,10,c)}
   if(night()){cx.fillStyle='rgba(16,22,70,.38)';cx.fillRect(0,0,w,h)}}
 function select(x,y,r){sel=null;let bd=r;for(const v of V)for(const u of v.people){const d=Math.hypot(u.x-x,u.y-8-y);if(d<bd){bd=d;sel=u}}return sel}
 function info(){const v=sel&&V.find(v=>v.people.includes(sel));if(!v)return'';const u=sel,s=stage(v,u);
-  return`<b>${u.name} ${u.g?'♀':'♂'}</b> · ${u.age/8|0} tuổi<br>${s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':TITLE[u.job]} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>Máu ${Math.ceil(u.hp)}/10 · Sức ${u.str}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Con: ${u.kids}`}
-return{init,step,draw,land,select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
+  return`<b>${u.name} ${u.g?'♀':'♂'}</b> · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>Máu ${Math.ceil(u.hp)}/10 · Sức ${u.str}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Con: ${u.kids}${u.mate?' · Bạn đời: '+u.mate.name:''}`}
+return{init,step,draw,land,clock,get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
