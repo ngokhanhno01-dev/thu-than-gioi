@@ -19,7 +19,7 @@ Cơ bản (chơi ngay):
 | Thú nhân | Đánh mạnh, sinh nhanh | Ăn nhiều, nổi loạn | Chiến thắng, săn bắt |
 | Tinh linh | Phép mạnh, sống lâu | Sinh rất chậm | Rừng, thiên nhiên |
 | Người lùn | Giáp, vũ khí, phòng thủ | Mở rộng chậm, phụ thuộc mỏ | Công trình, rèn đúc |
-| Orc | Tu luyện, đột phá | Ít dân, yếu đầu trận | Đột phá cảnh giới |
+| Orc | Máu trâu, cướp được nhiều | Làm ruộng, xây dựng kém | Chiến đấu |
 
 Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, Long tộc, Ma tộc.
 Đề xuất: tộc khóa khác lối chơi, không mạnh hơn tộc cơ bản.
@@ -31,7 +31,7 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 | Thú nhân | Sức đánh +25%, sinh +25% | Ăn nhiều hơn 30% |
 | Tinh linh | Tuổi thọ gấp đôi, phép +30% | Sinh chậm 50% |
 | Người lùn | Phòng thủ +30% | Tách làng cần 130 dân |
-| Orc | Dân tu luyện được, mạnh dần theo tuổi | Sinh chậm 30% (khởi đầu 40 dân như mọi loài) |
+| Orc | Máu +25%, cướp lương +30% khi thắng (số tạm) | Làm ruộng và xây chậm 25% (số tạm) |
 
 ## Nhịp trận và Thánh Chiến (đã chốt)
 - 10 người/map, còn 1 người cuối cùng thắng.
