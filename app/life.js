@@ -257,18 +257,23 @@ const season=()=>SEASON[(now/DAY|0)%4];
 let ecoT=0,lastS=SEASON[0];
 // sói hoang săn hươu cừu thỏ, no thì sinh con; săn quá tay thì thú cạn
 function eco(dt){if(season()!==lastS){lastS=season();for(const v of V)log(v,lastS.n+' đã về')}
-  if((ecoT-=dt)>0)return;ecoT=.5;const W=beasts.filter(b=>b.k!=='boar'&&PRED[b.k]);
+  if((ecoT-=dt)>0)return;ecoT=.5;const W=beasts.filter(b=>HUNT.includes(b.k));
   for(let n=0;n<12&&W.length;n++){const w=pick(W);
     if(night()){let t,tv;for(const v of V)if(Math.abs(w.x-v.x)<420&&Math.abs(w.y-v.y)<420)for(const u of v.people)if(!u.inside&&Math.abs(u.x-w.x)<60&&Math.abs(u.y-w.y)<60){t=u;tv=v}
       if(t&&foes.filter(f=>f.v===tv).length<4){const i=beasts.indexOf(w);if(i>=0){beasts.splice(i,1);foes.push({v:tv,k:w.k,x:w.x,y:w.y,hp:PRED[w.k].hp,cd:0,life:30,hit:0})}continue}}
-    let p,bd=80;for(const b of beasts){if(b.k!=='deer'&&b.k!=='sheep'&&b.k!=='rabbit'&&!(b.k==='boar'&&w.k!=='wolf'))continue;const d=Math.abs(b.x-w.x)+Math.abs(b.y-w.y);if(d<bd){bd=d;p=b}}
+    let p,bd=80;for(const b of beasts){if(!MEAT.includes(b.k))continue;const d=Math.abs(b.x-w.x)+Math.abs(b.y-w.y);if(d<bd){bd=d;p=b}}
     if(!p)continue;if(bd<14){beasts.splice(beasts.indexOf(p),1);pop(p.x,p.y,'🩸',1);if(W.length<(w.k==='wolf'?330:260)&&Math.random()<.25)beasts.push({...w})}
     else{w.dx=Math.sign(p.x-w.x)*1.6;w.dy=Math.sign(p.y-w.y)*1.1;w.f=w.dx<0?-1:1}}}
 // boss rải quanh đảo: làng cử toán đi săn, người kết liễu được buff vĩnh viễn
-const BOSS=[{n:'Sói Vương',k:'wolf'},{n:'Lợn Rừng Chúa',k:'boar'},{n:'Hươu Thần',k:'deer'},{n:'Hổ Chúa',k:'tiger',hp:600,dmg:6},{n:'Gấu Đại Vương',k:'bear',hp:800,dmg:5},{n:'Báo Đen',k:'leopard',hp:400,dmg:5,dark:1}];
+const BOSS=[{n:'Sói Vương',k:'wolf'},{n:'Lợn Rừng Chúa',k:'boar'},{n:'Hươu Thần',k:'deer'},{n:'Hổ Chúa',k:'tiger',hp:600,dmg:6},{n:'Gấu Đại Vương',k:'bear',hp:800,dmg:5},{n:'Báo Đen',k:'leopard',hp:400,dmg:5,dark:1},
+ {n:'Khỉ Đột Chúa',k:'ape',hp:650,dmg:6},{n:'Voi Ma Mút',k:'elephant',hp:950,dmg:6},{n:'Cá Sấu Chúa',k:'croc',hp:600,dmg:5}];
 // thú dữ: máu, đòn cắn, tốc độ, số con mỗi đợt (ngày; đêm thêm 1), thịt thu được
 const PRED={wolf:{n:'sói',hp:22,dmg:2,sp:22,c:3,meat:4},boar:{n:'lợn rừng',hp:26,dmg:2,sp:22,c:3,meat:8},tiger:{n:'hổ',hp:45,dmg:2.8,sp:27,c:1,meat:14},
- bear:{n:'gấu',hp:65,dmg:3,sp:18,c:1,meat:20},leopard:{n:'báo',hp:30,dmg:2.2,sp:36,c:1,meat:8}};
+ bear:{n:'gấu',hp:65,dmg:3,sp:18,c:1,meat:20},leopard:{n:'báo',hp:30,dmg:2.2,sp:36,c:1,meat:8},
+ ape:{n:'tinh tinh',hp:30,dmg:1.5,sp:30,c:3,meat:6,steal:6},elephant:{n:'voi',hp:120,dmg:3,sp:16,c:1,meat:35},rhino:{n:'tê giác',hp:80,dmg:3,sp:30,c:1,meat:22},
+ croc:{n:'cá sấu',hp:55,dmg:2.8,sp:17,c:1,meat:14},snake:{n:'rắn độc',hp:12,dmg:1,sp:20,c:2,meat:2,venom:.12},fox:{n:'cáo',hp:14,dmg:1,sp:34,c:2,meat:3,steal:4}};
+// loài biết đi săn mồi ngoài hoang dã, và loài bị săn
+const HUNT=['wolf','tiger','bear','leopard','croc','snake','fox'],MEAT=['deer','sheep','rabbit','horse','bison','monkey','chicken'];
 let bosses=[],huntT=45;
 function spawnBoss(v){for(let n=0;n<30;n++){const a=rand(0,6.28),R=rand(260,380),x=v.x+Math.cos(a)*R,y=v.y+Math.sin(a)*R;
   if(M.m[(y/T|0)*N+(x/T|0)]!==GRASS)continue;const free=BOSS.filter(b=>!bosses.some(q=>q.n===b.n)),b=pick(free);bosses.push({...b,x,y,hp:b.hp||450,max:b.hp||450,cd:0,hit:0,home:v});return}}
@@ -350,13 +355,13 @@ function move(u,x,y,sp,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy),go=sp*dt;
 // sói mò vào làng
 function wolves(dt){
   if((wolfIn-=dt*(night()?1.8:1))<0){wolfIn=rand(35,70);const v=pick(V.filter(v=>v.people.length>35&&!(v.ward>now)));
-    if(v){const a=rand(0,6.28),k=pick(night()?['wolf','wolf','wolf','boar','boar','tiger','leopard','leopard','bear']:['wolf','wolf','wolf','wolf','wolf','wolf','wolf','tiger','leopard','bear']),P=PRED[k];
+    if(v){const a=rand(0,6.28),k=pick(night()?['wolf','wolf','wolf','wolf','boar','tiger','leopard','bear','croc','snake','snake','fox','ape']:['wolf','wolf','wolf','wolf','wolf','fox','fox','ape','ape','boar','snake','leopard','tiger','bear','rhino','elephant','croc']),P=PRED[k];
       for(let n=0;n<P.c+(night()?1:0);n++)foes.push({v,k,x:v.x+Math.cos(a)*150+n*14,y:v.y+Math.sin(a)*150,hp:P.hp,cd:0,life:50,hit:0});log(v,`🐾 ${night()?'Trong đêm, ':''}${P.n} mò vào làng`)}}
   for(const w of foes){w.hit-=dt;w.cd-=dt;w.life-=dt;let best,bd=1e9;
     for(const u of w.v.people){if(u.inside)continue;const d=Math.hypot(u.x-w.x,u.y-w.y);
       if(d<bd){bd=d;best=u}
       if(d<110&&stage(w.v,u)==='adult'&&u.trait!=='Nhát gan'&&(u.job==='war'||u.job==='hunt'||u.job==='chief'||d<20)){u.foe=w}}
-    if(best&&move(w,best.x+8,best.y,PRED[w.k||'wolf'].sp*(night()?1.3:1),dt)&&w.cd<0&&!(w.v.wall&&Math.hypot(best.x-w.v.x,best.y-w.v.y)<150)){w.cd=night()?1.4:1.8;best.hp-=PRED[w.k||'wolf'].dmg/(best.tough||1);best.hit=.4;pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,PRED[w.k||'wolf'].n+' vồ')}}
+    if(best&&move(w,best.x+8,best.y,PRED[w.k||'wolf'].sp*(night()?1.3:1),dt)&&w.cd<0&&!(w.v.wall&&Math.hypot(best.x-w.v.x,best.y-w.v.y)<150)){w.cd=night()?1.4:1.8;best.hp-=PRED[w.k||'wolf'].dmg/(best.tough||1);best.hit=.4;{const P=PRED[w.k||'wolf'];if(P.steal&&w.v.food>0){w.v.food=Math.max(0,w.v.food-P.steal);pop(best.x,best.y-22,'🍖',1)}if(P.venom&&Math.random()<P.venom)infect(w.v,best)}pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,PRED[w.k||'wolf'].n+' vồ')}}
   for(const w of foes)if(w.hp<=0){pop(w.x,w.y-6,'👻',2);w.v.food+=PRED[w.k||'wolf'].meat}
   foes=foes.filter(w=>w.hp>0&&w.life>0)}
 function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow();plague(dt);wolves(dt);hunting(dt);
