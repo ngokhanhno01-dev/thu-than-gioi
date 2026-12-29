@@ -275,6 +275,7 @@ function init(map,players,wild,src){
     for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)claim(i,v.x+x*C*2,v.y+y*C*2);
     for(const j of['child','teen','adult','old','chief','farm','hunt','smith','war','priest']){const k=p.race+'-'+j;if(!img[k]&&typeof Image!=='undefined'){img[k]=new Image();img[k].src=src(p.race,j)}}
     return v});
+  for(const v of V)v.people.filter(u=>!u.role&&u.job!=='priest').slice(0,3).forEach(u=>u.job='smith');
   bosses=[];huntT=45;dis=null;disT=240;for(const v of V){v.again=0;spawnBoss(v)}}
 // tiểu sử: mỗi người nhớ vài chuyện đời mình
 const mem=(u,s)=>{(u.story||(u.story=[])).push(`Ngày ${dayNo()}: ${s}`);if(u.story.length>6)u.story.splice(1,1)};
