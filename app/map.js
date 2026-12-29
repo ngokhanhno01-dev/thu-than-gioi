@@ -129,7 +129,7 @@ function bind(){
   let down;cv.addEventListener('pointerdown',e=>down=pts.size>1?null:[e.clientX,e.clientY]);
   cv.onpointercancel=e=>pts.delete(e.pointerId);
   cv.onpointerup=e=>{pts.delete(e.pointerId);if(!down||cam.z<.6||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
-    const b=cv.getBoundingClientRect();Life.select(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z,Math.max(12,28/cam.z));panel();redraw()};
+    const b=cv.getBoundingClientRect();if(Life.ghost){Life.aim(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z);redraw();return}Life.select(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z,Math.max(12,28/cam.z));panel();redraw()};
   cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
     const other=[...pts].find(([k])=>k!==e.pointerId);
     if(other){const q=other[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);

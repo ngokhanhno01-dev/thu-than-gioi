@@ -10,6 +10,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .top{top:4px;display:flex;gap:8px;white-space:nowrap;padding:0 2px;${frame('btn-toi','8px 14px','30 45')}}
 .tops{left:4px;right:4px;top:4px;display:grid;grid-template-columns:1fr auto 1fr;justify-items:start;align-items:start;gap:4px;pointer-events:none}
 #world .tops .top{position:static}
+.bbtn{left:200px;bottom:8px}.place{left:50%;top:40px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .dial{right:2px;top:2px;width:112px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
 .dial svg{display:block;margin:0 auto;filter:drop-shadow(0 2px 3px #000a)}
 .dial .tags{display:flex;justify-content:center;gap:3px;margin:-2px 0 2px;white-space:nowrap}
@@ -36,7 +37,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .modal .no{padding:4px 14px;margin:4px;${frame('btn-toi','10px 16px','30 45')}}
 .float{color:#ff5b50!important;font:900 16px system-ui!important;text-shadow:0 1px 3px #000;pointer-events:none;animation:up 1.4s forwards}
 .float.plus{color:#7dff8a!important}@keyframes up{to{transform:translateY(26px);opacity:0}}`;
-let W,C,el={},last={},prev={},seen,logAt,prayT=0,bannerT=0,bannerId=0,open=null,later=false,showH=false,showO=false,skip=false,note='',noteT=0;
+let W,C,el={},last={},prev={},seen,logAt,prayT=0,bannerT=0,bannerId=0,open=null,later=false,showH=false,showO=false,showB=false,skip=false,note='',noteT=0;
 function box(name,cls){const d=document.createElement('div');d.className='u '+cls;W.appendChild(d);return el[name]=d}
 // chỉ vẽ lại khi nội dung đổi, để nút bấm không bị mất giữa chừng
 function set(name,html){const d=el[name];d.hidden=!html;if(last[name]!==html){last[name]=html;d.innerHTML=html}}
@@ -51,14 +52,15 @@ function say(s){note=s;noteT=performance.now()+2500}
 function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const L=C.Life,a=b.dataset.a,v=b.dataset.v;
   if(a==='spell')say(L.cast(v));else if(a==='card')open={hand:+v,k:L.hand[v]};else if(a==='pick')open={offer:true,k:v};
   else if(a==='take'){L.take(open.k);open=null}else if(a==='play'&&L.CARDS[open.k][0]==='Thần phạt')open.aim=true;
+  else if(a==='play'&&L.CAMP[open.k]){const m=L.place(open.k,open.hand);if(m)say(m);else C.go(L.ghost.x,L.ghost.y);open=null}
   else if(a==='play'||a==='aim'){const m=L.play(open.hand,a==='aim'?+v:undefined);if(m)say(m);open=null}
   else if(a==='back')open=null;else if(a==='later')later=true;else if(a==='offer')later=false;
-  else if(a==='meteor'){const m=L.meteor;if(m)C.go(m.x,m.y)}else if(a==='shield')L.shield();else if(a==='peril'){const d=L.peril;if(d)C.go(d.x,d.y)}else if(a==='hist')showH=!showH;else if(a==='ores')showO=!showO;else if(a==='war'){const F=L.front();if(F)C.go(F.x,F.y)}
+  else if(a==='meteor'){const m=L.meteor;if(m)C.go(m.x,m.y)}else if(a==='menu')showB=!showB;else if(a==='build'){const m=L.place(v);if(m)say(m);else{showB=false;C.go(L.ghost.x,L.ghost.y)}}else if(a==='ok'){const m=L.confirm();if(m)say(m)}else if(a==='no')L.cancel();else if(a==='shield')L.shield();else if(a==='peril'){const d=L.peril;if(d)C.go(d.x,d.y)}else if(a==='hist')showH=!showH;else if(a==='ores')showO=!showO;else if(a==='war'){const F=L.front();if(F)C.go(F.x,F.y)}
   else if(a==='close')L.select(0,0,0);else if(a==='stay')skip=true;else if(a==='quit')document.getElementById('wx').click();
   update();C.redraw()}
-function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();prayT=bannerT=0;bannerId=0;open=null;later=showH=showO=skip=false;note='';
+function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();prayT=bannerT=0;bannerId=0;open=null;later=showH=showO=showB=skip=false;note='';
   if(!el.res){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);W.addEventListener('click',click);
-    const T=box('tops','tops');for(const n of['res','god'])T.appendChild(box(n,'top'));box('clock','dial');
+    box('bbtn','bbtn');box('place','place');const T=box('tops','tops');for(const n of['res','god'])T.appendChild(box(n,'top'));box('clock','dial');
     for(const[n,c]of[['log','log'],['banner','banner'],['pray','pray'],['info','info'],['side','side'],['spells','spells'],['hand','hand'],['modal','modal']])box(n,c)}
   for(const k in el){if(k==='tops')continue;last[k]=null;el[k].innerHTML=''}}
 function change(key,val){const p=prev[key];prev[key]=val;const d=val-p;if(p===undefined||!d)return;
@@ -89,6 +91,8 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   set('pray',now<noteT&&note?note:now<prayT?prev.pray:'');
   set('spells',Object.entries(L.POWER).map(([k,P])=>{const[i,...n]=P.n.split(' ');return`<button type="button" data-a="spell" data-v="${k}" class="${u?.pray?.k===k?'ask':''}" style="opacity:${v.faith<P.c?.5:1}"><span style="font-size:15px">${i}</span><br><span style="font-size:9px;white-space:nowrap">${n.join(" ")}</span><br><span style="font-size:9px">🔮${P.c}</span></button>`}).join(''));
   set('hand',L.hand.map((k,i)=>face(k,54,`data-a="card" data-v="${i}"`)).join(''));
+  set('bbtn',`<button type="button" data-a="menu">🏗️ Xây ${L.built()}/4</button>`);
+  const g=L.ghost;set('place',g?`<div>Chạm bản đồ để chọn chỗ đặt ${L.BUILD[g.k][1]}</div><button type="button" data-a="ok">✅ Xây ở đây</button> <button type="button" data-a="no">✖ Hủy</button>`:'');
   const D=L.peril;set('side',`${L.meteor?'<button type="button" data-a="meteor">☄️ Thiên thạch</button>':''}${D?`<button type="button" data-a="peril">${D.icon} ${D.name}${D.on?'':' '+Math.ceil(D.t)+'s'}</button>${D.on?'':D.k==='fire'?'<button type="button" data-a="peril">Dùng 🌧️ Mưa để dập</button>':D.safe?'<button type="button">✅ Đã che chở</button>':'<button type="button" data-a="shield">🛡️ Che chở 🔮20</button>'}`:''}<button type="button" data-a="hist">📜 Sử</button>${L.front()?'<button type="button" data-a="war">⚔️ Xem trận</button>':''}${L.offer&&later?'<button type="button" data-a="offer">🎴 Thẻ mới</button>':''}`);
   const info=L.info();set('info',info&&info+'<br><button type="button" class="no" data-a="close">Đóng</button>');
   const R=L.result();if(open&&(open.offer?!L.offer?.includes(open.k):L.hand[open.hand]!==open.k))open=null;if(!L.offer)later=false;
@@ -96,6 +100,7 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
    
    :open?.aim?`<div class="big"><b>Giáng ${L.CARDS[open.k][1]} xuống tộc nào?</b><br>${L.targets().map(q=>`<button type="button" class="go" data-a="aim" data-v="${q.i}" ${q.safe?'disabled style="opacity:.5"':''}>${({nhan:'Nhân tộc',thu:'Thú nhân',tinhlinh:'Tinh linh',lun:'Người lùn',orc:'Orc'})[q.race]} (${q.name.split(' · ')[0]}) · 👥${q.n} · ⚡${q.power}${q.safe?' · 🛡️'+q.safe+'s':''}</button>`).join('<br>')}<br><button type="button" class="no" data-a="back">Quay lại</button></div>`
    :open?detail(open.k,open.offer?'take':'play')
+   :showB?`<div class="big" style="width:min(520px,86vw);max-height:80vh;overflow-y:auto"><b>Xây công trình (tối đa 4)</b><br>${Object.entries(L.BUILD).filter(([k])=>!L.CAMP[k]).map(([k,b])=>`<button type="button" class="go" data-a="build" data-v="${k}" style="margin:2px;width:46%;${L.lack(k)?'opacity:.55':''}" title="${b[4]}">${b[0]} ${b[1]}<br><small>🪵${b[3][0]} 🪨${b[3][1]} 🔮${b[3][2]}</small><br><small style="white-space:normal">${b[4]}</small></button>`).join('')}<br><button type="button" class="no" data-a="menu">Đóng</button></div>`
    :showO?(E=>`<div class="big"><b>Làng đang ở thời ${E.name}</b><br>${E.list.map(o=>`<span style="display:inline-block;width:10px;height:10px;background:${o.c};border:1px solid #000"></span> ${o.n}: <b>${o.have}${o.need?'/'+o.need:''}</b>`).join(' · ')}<br>${E.next?'Gom đủ số sau dấu / để lên thời '+E.next.n:'Đã ở thời cao nhất'}<br><button type="button" class="no" data-a="ores">Đóng</button></div>`)(L.era(L.mine))
    :showH?`<div class="big" style="width:min(440px,80vw)">${L.history()}<br><button type="button" class="no" data-a="hist">Đóng</button></div>`
    :L.offer&&!later?`<b style="font-size:15px">🎴 Chọn 1 thẻ · chạm để đọc công dụng</b><div class="row">${L.offer.map(k=>face(k,104,`data-a="pick" data-v="${k}"`)).join('')}</div><button type="button" class="no" data-a="later">Để sau</button>`:'')}
