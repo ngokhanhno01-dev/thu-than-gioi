@@ -136,7 +136,7 @@ function war(dt){fights=fights.filter(F=>brawl(F,dt));
     if(meet.length&&!pairs){const[a,b,i]=pick(meet),A=V[a-1],B=V[b-1];if(!fights.some(F=>[F.a,F.b].some(v=>v===A||v===B))){battle(A,B,(i%G+1)*C,(i/G|0)*C+16,4,false);log(A,'😠 Đụng độ ở biên giới với '+B.name);log(B,'😠 Đụng độ ở biên giới với '+A.name)}}}}
 const front=()=>fights.find(F=>F.a.me||F.b.me&&!F.clone)||fights[0];
 // thẻ: mỗi 2 phút chọn 1 trong 3 (Nhân tộc 4), giữ tối đa 3, dùng 1 lần
-const foe=v=>{const F=fights.find(F=>F.big&&(F.a===v||F.b===v&&!F.clone));return F?(F.a===v?F.b:F.a):pick(alive().filter(q=>q!==v))};
+const foe=v=>{const F=fights.find(F=>F.big&&(F.a===v||F.b===v&&!F.clone));return F?(F.a===v?F.b:F.a):pick(alive().filter(q=>q!==v&&!(q.safe>now)))};
 const CARDS={
  harvest:['Phước lành','🌾 Bội thu',15,'Thêm lương cho cả làng',v=>v.food+=v.people.length*2],
  fertile:['Phước lành','👶 Sinh sôi',20,'Nhiều đôi nên duyên',v=>v.born+=8],
@@ -174,14 +174,25 @@ Object.assign(CARDS,{
  forest:['Phước lành','🌳 Hồi sinh rừng',20,'Rừng đã chặt mọc lại ngay',v=>{for(const g of gone)g.t=0}],
  fire:['Thần phạt','🔥 Hỏa thiêu',25,'Đốt nửa kho lương địch',(v,e)=>{e.food/=2;for(let k=0;k<14;k++)pop(e.x+rand(-60,60),e.y+rand(-40,40),'🔥',3)}],
  blight:['Thần phạt','🥀 Mất mùa',20,'Ruộng địch héo 2 phút',(v,e)=>e.blight=now+120]});
+// bậc hiếm: 0 Thường, 1 Hiếm, 2 Sử thi, 3 Huyền thoại (không có trong danh sách là Thường)
+const RARE={courage:1,cure:1,blessrain:1,ward:1,merc:1,archer:1,settlers:1,curse:1,discord:1,fire:1,plow:1,wall:1,guard:2,hero:2,meteor:2,tornado:2,pack:1,blade:2,armor:2,giant:3};
+const WEIGHT=[10,5,2,.7];
+// rút n thẻ, thẻ càng hiếm càng khó gặp
+function draft(v,n,held){const pool=Object.keys(CARDS).filter(k=>!CARDS[k][5]||!v[CARDS[k][5]]&&!held.includes(k)),out=[];
+  while(out.length<n&&pool.length){let r=Math.random()*pool.reduce((s,k)=>s+WEIGHT[RARE[k]|0],0),i=0;while((r-=WEIGHT[RARE[pool[i]]|0])>0&&i<pool.length-1)i++;out.push(...pool.splice(i,1))}return out}
+// thần máy: chọn lá quý nhất đủ tiền rồi dùng ngay
+function rivals(dt){for(const v of alive()){if(v.me||(v.next-=dt)>0)continue;v.next=rand(100,150);
+  const k=draft(v,3,[]).filter(k=>v.faith>=CARDS[k][2]&&(CARDS[k][0]!=='Thần phạt'||now>300)).sort((a,b)=>(RARE[b]|0)-(RARE[a]|0))[0];if(!k)continue;
+  const c=CARDS[k],bad=c[0]==='Thần phạt',e=foe(v);if(bad&&!e)continue;v.faith-=c[2];c[4](v,e);
+  if(bad){e.safe=now+90;announce(e.me?e:mine(),`⚠️ Thần ${v.name} giáng ${c[1]} xuống ${e.me?'làng bạn':e.name}`)}else log(mine(),`🃏 Thần ${v.name} dùng ${c[1]}`)}}
 let hand=[],offer=null,cardT=30;
 function deal(dt){const v=mine();if((cardT-=dt)>0||!v||!v.people.length)return;cardT=120;
-  offer=Object.keys(CARDS).filter(k=>!CARDS[k][5]||!v[CARDS[k][5]]&&!hand.includes(k)).sort(()=>Math.random()-.5).slice(0,v.race==='nhan'?4:3)}
+  offer=draft(v,v.race==='nhan'?4:3,hand)}
 function take(k){if(!offer?.includes(k))return;offer=null;hand.push(k);if(hand.length>3)hand.shift()}
 function play(i){const v=mine(),k=hand[i],c=CARDS[k];if(!c||!v.people.length)return'';if(v.faith<c[2])return'Chưa đủ tín ngưỡng';
   const F=fights.find(F=>F.big&&(F.a===v||F.b===v&&!F.clone));if(F&&(F.used||0)>=2)return'Mỗi trận chỉ dùng 2 thẻ';
-  const e=foe(v);if(c[0]==='Thần phạt'&&!e)return'Không còn làng địch';if(F)F.used=(F.used||0)+1;
-  v.faith-=c[2];hand.splice(i,1);c[4](v,e);announce(v,c[1]+(c[0]==='Thần phạt'?' giáng xuống '+e.name:' đã ban'));return''}
+  const e=foe(v);if(c[0]==='Thần phạt'&&!e)return'Địch đang được che chở, thử lại sau';if(F)F.used=(F.used||0)+1;
+  v.faith-=c[2];hand.splice(i,1);c[4](v,e);if(c[0]==='Thần phạt')e.safe=now+90;announce(v,c[1]+(c[0]==='Thần phạt'?' giáng xuống '+e.name:' đã ban'));return''}
 function result(){const v=mine();if(!v)return null;const n=alive().length;
   return!v.people.length||v.power<=0?{win:false,rank:n+1}:n===1?{win:true,rank:1}:null}
 const pop=(x,y,e,t=1.2)=>{if(fx.length<150)fx.push({x,y,e,t,m:t})};
@@ -198,7 +209,7 @@ function init(map,players,wild,src){
       if(t===FOREST&&d<30)v.forest.push(q);else if(t===STONE&&d<30)v.rocks.push(q);else if(t===1&&d<45)v.shore.push(q);
       else if(t===GRASS&&d>6&&d<32&&x%9===0&&y%8===0)v.spots.push(q)}
     v.spots.sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y));
-    v.power=100;v.temple=v.spots.shift()||{x:v.x,y:v.y};v.faith=30;v.trust=60;v.rain=0;v.ask=12;
+    v.power=100;v.next=rand(60,120);v.temple=v.spots.shift()||{x:v.x,y:v.y};v.faith=30;v.trust=60;v.rain=0;v.ask=12;
     v.houses=v.spots.splice(0,9);v.fields=v.spots.splice(0,10);v.loyal=70;v.think=5;
     for(let k=0;k<40;k++)v.people.push(person(v,rand(10,450)));
     const[k,p2,q]=v.people;k.g=0;q.g=1;k.name=pick(NAMES[0]);q.name=pick(NAMES[1]);k.age=q.age=p2.age=200*r.life;p2.job='priest';
@@ -258,7 +269,7 @@ function wolves(dt){
     if(best&&move(w,best.x+8,best.y,22,dt)&&w.cd<0&&!(w.v.wall&&Math.hypot(best.x-w.v.x,best.y-w.v.y)<150)){w.cd=1.5;best.hp-=2;best.hit=.4;pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,'sói cắn')}}
   for(const w of foes)if(w.hp<=0){pop(w.x,w.y-6,'👻',2);w.v.food+=4}
   foes=foes.filter(w=>w.hp>0&&w.life>0)}
-function step(dt){now+=dt;deal(dt);war(dt);weather(dt);regrow();plague(dt);wolves(dt);
+function step(dt){now+=dt;deal(dt);rivals(dt);war(dt);weather(dt);regrow();plague(dt);wolves(dt);
   for(const f of fx)f.t-=dt;fx=fx.filter(f=>f.t>0);
   for(const v of V){
     const P=v.people;if(!P.length)continue;
@@ -337,4 +348,4 @@ function draw(cx,sx,sy,z,w,h,art){
 function select(x,y,r){sel=null;let bd=r;for(const v of V)for(const u of v.people){const d=Math.hypot(u.x-x,u.y-8-y);if(d<bd){bd=d;sel=u}}return sel}
 function info(){const v=sel&&V.find(v=>v.people.includes(sel));if(!v)return'';const u=sel,s=stage(v,u);
   return`<b>${u.name} ${u.g?'♀':'♂'}</b> · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}Máu ${Math.ceil(u.hp)}/10 · Sức ${u.str}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate?' · Bạn đời: '+u.mate.name:''}`}
-return{init,step,draw,land,CARDS,take,play,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
+return{init,step,draw,land,RARE,CARDS,take,play,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
