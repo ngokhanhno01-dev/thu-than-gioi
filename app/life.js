@@ -267,6 +267,9 @@ function eco(dt){if(season()!==lastS){lastS=season();for(const v of V)log(v,last
 // boss rải quanh đảo: làng cử toán đi săn, người kết liễu được buff vĩnh viễn
 const BOSS=[{n:'Sói Vương',k:'wolf'},{n:'Lợn Rừng Chúa',k:'boar'},{n:'Hươu Thần',k:'deer'},{n:'Hổ Chúa',k:'tiger',hp:600,dmg:6},{n:'Gấu Đại Vương',k:'bear',hp:800,dmg:5},{n:'Báo Đen',k:'leopard',hp:400,dmg:5,dark:1},
  {n:'Khỉ Đột Chúa',k:'ape',hp:650,dmg:6},{n:'Voi Ma Mút',k:'elephant',hp:950,dmg:6},{n:'Cá Sấu Chúa',k:'croc',hp:600,dmg:5}];
+// aura riêng từng boss: màu (r,g,b) và hạt bay quanh
+const AURA={wolf:['120,190,255','🌀'],boar:['255,140,60','💨'],deer:['255,230,120','✨'],tiger:['255,200,40','⚡'],bear:['200,140,90','🪨'],
+ leopard:['180,90,255','🔮'],ape:['255,70,60','💢'],elephant:['170,235,255','❄️'],croc:['60,230,190','💧']};
 // thú dữ: máu, đòn cắn, tốc độ, số con mỗi đợt (ngày; đêm thêm 1), thịt thu được
 const PRED={wolf:{n:'sói',hp:22,dmg:2,sp:22,c:3,meat:4},boar:{n:'lợn rừng',hp:26,dmg:2,sp:22,c:3,meat:8},tiger:{n:'hổ',hp:45,dmg:2.8,sp:27,c:1,meat:14},
  bear:{n:'gấu',hp:65,dmg:3,sp:18,c:1,meat:20},leopard:{n:'báo',hp:30,dmg:2.2,sp:36,c:1,meat:8},
@@ -438,10 +441,17 @@ function draw(cx,sx,sy,z,w,h,art){
   for(const F of fights)if(F.clone)for(const u of F.B)if(!u.dead&&seen(u.x,u.y))sprite(cx,img[F.b.race+'-war'],sx(u.x),sy(u.y),z,1,1,u.face||1,u.hit>0);
   for(const f of foes)if(seen(f.x,f.y)){const a=art[f.k||'wolf'];cx.save();cx.translate(sx(f.x),sy(f.y-Math.abs(Math.sin(t*12))*3));cx.scale((f.face||1)*z*1.5,z*1.5);
     if(f.hit>0)cx.filter='sepia(1) saturate(8) hue-rotate(-50deg)';cx.drawImage(a,-a.width/2,-a.height);cx.restore()}
-  for(const B of bosses)if(seen(B.x,B.y)){const a=art[B.k],x=sx(B.x),y=sy(B.y),r=(22+Math.sin(t*3)*2)*z;if(!a)continue;
-    cx.fillStyle='rgba(255,40,40,.28)';cx.beginPath();cx.ellipse(x,y,r,r*.45,0,0,7);cx.fill();
-    cx.save();cx.translate(x,y-Math.abs(Math.sin(t*2.5))*2*z);cx.scale(z*4,z*4);if(B.hit>0)cx.filter='brightness(1.6)';else if(B.dark)cx.filter='brightness(.35)';cx.drawImage(a,-a.width/2,-a.height);cx.restore();
-    const top=y-a.height*4*z-8;cx.fillStyle='#000';cx.fillRect(x-22,top,44,6);cx.fillStyle='#ff4a3c';cx.fillRect(x-21,top+1,42*Math.max(0,B.hp/B.max),4);text(cx,'👹 '+B.n,x,top-4,11,'#ff9a8a')}
+  for(const B of bosses)if(seen(B.x,B.y)){const a=art[B.k];if(!a)continue;const x=sx(B.x),y=sy(B.y),[rgb,bit]=AURA[B.k],mad=B.hp<B.max*.4,p=1+Math.sin(t*(mad?9:3))*.1,
+      r=(mad?46:36)*z*p,cy=y-a.height*2*z,top=y-a.height*4*z-10;
+    const g=cx.createRadialGradient(x,cy,0,x,cy,r);g.addColorStop(0,`rgba(${rgb},.55)`);g.addColorStop(1,`rgba(${rgb},0)`);cx.fillStyle=g;cx.fillRect(x-r,cy-r,r*2,r*2);
+    // hai vòng phép dưới chân, xoay ngược nhau
+    cx.lineWidth=Math.max(1,1.5*z);for(const[R,d]of[[28,1],[38,-1]]){cx.strokeStyle=`rgba(${mad?'255,50,40':rgb},.9)`;cx.setLineDash([9*z,5*z]);cx.lineDashOffset=d*t*20*z;cx.beginPath();cx.ellipse(x,y,R*z*p,R*z*p*.42,0,0,7);cx.stroke()}cx.setLineDash([]);
+    // hạt bay quanh và bốc lên
+    cx.font=`${8*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';
+    const orbit=front=>{for(let k=0;k<5;k++){const q=t*1.8+k*1.257,f=Math.sin(q)>0;if(f===front)cx.fillText(bit,x+Math.cos(q)*34*z,y-8*z+Math.sin(q)*13*z-((t*14+k*9)%30)*z*.6)}};
+    orbit(false);cx.save();cx.translate(x,y-Math.abs(Math.sin(t*2.5))*2*z);cx.scale(z*4,z*4);
+    cx.shadowColor=`rgb(${rgb})`;cx.shadowBlur=14*z;if(B.hit>0)cx.filter='brightness(1.6)';else if(B.dark)cx.filter='brightness(.35)';cx.drawImage(a,-a.width/2,-a.height);cx.restore();orbit(true);
+    cx.fillStyle='#000';cx.fillRect(x-22,top,44,6);cx.fillStyle='#ff4a3c';cx.fillRect(x-21,top+1,42*Math.max(0,B.hp/B.max),4);text(cx,(mad?'💢 ':'👹 ')+B.n,x,top-4,11,`rgb(${rgb})`)}
   for(const f of fx)if(seen(f.x,f.y)){const p=1-f.t/f.m;cx.globalAlpha=Math.min(1,f.t/f.m*2);
     if(f.body)sprite(cx,f.body,sx(f.x),sy(f.y),z,1+p*.6,Math.max(.12,1-p*1.5),1);
     else{cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(f.e,sx(f.x),sy(f.y-p*(f.e==='👻'?40:12)))}
