@@ -1,6 +1,6 @@
-// Đảo lớn 256x256, tạo ngẫu nhiên mỗi trận. players: [{race,name,me}]
+// Đảo lớn 512x512, tạo ngẫu nhiên mỗi trận. players: [{race,name,me}]
 const World=(()=>{
-const N=256,T=4,R=14,SEA=0,SAND=1,GRASS=2,FOREST=3,STONE=4,SNOW=5;
+const N=512,T=4,R=14,SEA=0,SAND=1,GRASS=2,FOREST=3,STONE=4,SNOW=5;
 let cv,cx,base,starts,list,cam,pts=new Map(),raf;
 function gen(n,seed){
   let s=seed>>>0;const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
@@ -10,8 +10,8 @@ function gen(n,seed){
   const fbm=(x,y)=>noise(x,y)*.55+noise(x*2+17,y*2+5)*.28+noise(x*4+3,y*4+41)*.17;
   const m=new Uint8Array(N*N);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-    const d=Math.hypot(x-128,y-128)/128,e=fbm(x/34,y/34)+.62-d*1.05;
-    if(e>.27){const f=fbm(x/18+30,y/18+30),h=fbm(x/26+9,y/26+50);
+    const d=Math.hypot(x-256,y-256)/256,e=fbm(x/54,y/54)+.62-d*1.05;
+    if(e>.27){const f=fbm(x/24+30,y/24+30),h=fbm(x/38+9,y/38+50);
       m[y*N+x]=e<.32?SAND:h>.72&&d<.7?(h>.79?SNOW:STONE):f>.56?FOREST:GRASS}}
   // chỉ giữ một đảo lớn nhất
   const id=new Int32Array(N*N);let best=0,size=0,k=0;
@@ -21,9 +21,9 @@ function gen(n,seed){
   for(let i=0;i<N*N;i++)if(id[i]!==best)m[i]=SEA;
   // điểm xuất phát: ven đảo, cách đều theo góc
   const a0=rnd()*6.283,pos=[];
-  for(let p=0;p<n;p++){const a=a0+p*6.283/n;let far=40;
-    for(let r=40;r<126;r++)if(m[(128+Math.sin(a)*r|0)*N+(128+Math.cos(a)*r|0)])far=r;
-    const r=Math.min(Math.max(far-R-2,50),92);pos.push({x:128+Math.cos(a)*r|0,y:128+Math.sin(a)*r|0,a})}
+  for(let p=0;p<n;p++){const a=a0+p*6.283/n;let far=80;
+    for(let r=80;r<252;r++)if(m[(256+Math.sin(a)*r|0)*N+(256+Math.cos(a)*r|0)])far=r;
+    const r=Math.min(Math.max(far-R-2,100),186);pos.push({x:256+Math.cos(a)*r|0,y:256+Math.sin(a)*r|0,a})}
   for(let i=0;i<N*N;i++)if(m[i]){if([i-1,i+1,i-N,i+N].some(t=>m[t]===SEA))m[i]=SAND}
   // chia đều tài nguyên: mỗi nơi cùng diện tích đất, 90 ô rừng, 36 ô đá
   for(const p of pos){const disc=[];

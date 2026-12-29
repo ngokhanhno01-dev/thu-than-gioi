@@ -132,6 +132,6 @@ Chỉnh thêm (Claude đề xuất, người chơi cho phép):
 - [ ] Giao diện, đồ họa, công nghệ
 
 ## Bản đồ (đã chốt)
-- Một đảo 256×256 ô, ngẫu nhiên mỗi trận (app/map.js).
+- Một đảo 512×512 ô, ngẫu nhiên mỗi trận (app/map.js).
 - Điểm xuất phát ven đảo, cách đều; tộc nào ở góc nào là ngẫu nhiên.
 - Quanh mỗi điểm có cùng diện tích đất, số ô rừng và ô đá.
