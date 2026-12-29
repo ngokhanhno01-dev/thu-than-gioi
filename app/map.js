@@ -107,7 +107,7 @@ function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d
   for(const b of bar.querySelectorAll('button[data-k]'))b.style.opacity=m.faith<Life.POWER[b.dataset.k].c?.5:1
   const u=Life.selected,h=Life.info();box.hidden=!h;if(h){box.innerHTML=h;cam.x+=(u.x-cam.x)*.15;cam.y+=(u.y-cam.y)*.15}
   news.hidden=!Life.logs.length;news.innerHTML=Life.logs.join('<br>')}
-const TYPE={'Phước lành':['phuoc','#f2c14e'],'Cứu nạn':['cuu','#63d68a'],'Thần phạt':['phat','#f0605a'],'Bản vẽ':['banve','#62b4f0'],'Quặng hiếm':['quang','#c17cf2']};
+const TYPE={'Phước lành':['phuoc','#f2c14e'],'Cứu nạn':['cuu','#63d68a'],'Thần phạt':['phat','#f0605a'],'Bản vẽ':['banve','#62b4f0'],'Quặng hiếm':['quang','#c17cf2'],'Viện binh':['vien','#ff9d45']};
 // thẻ: khung theo loại, hình ở ô trên, tên ở dải giữa, công dụng ở dưới
 const card=(c,w)=>`position:relative;width:min(${w}px,21vw,44vh);aspect-ratio:2/3;padding:0;border:0;background:url(art/the-${TYPE[c[0]][0]}.png) center/100% 100%;image-rendering:pixelated;container-type:inline-size`;
 function face(c){const[icon,...name]=c[1].split(' '),at=(top,size,txt,css='')=>`<span style="position:absolute;left:10%;right:10%;top:${top}%;font-size:${size}cqw;line-height:1.25;text-align:center;${css}">${txt}</span>`;
