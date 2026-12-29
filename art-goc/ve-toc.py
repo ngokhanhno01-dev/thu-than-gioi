@@ -3,7 +3,7 @@ R={'Nhân tộc':dict(skin='#e8b48a',hair='#6b4226',cloth='#3f6fa8',w=8,h=0),
 'Thú nhân':dict(skin='#8d8478',hair='#5a5048',cloth='#8a5a32',w=10,h=1),
 'Tinh linh':dict(skin='#f4d3b0',hair='#f2d668',cloth='#4f9e4a',w=6,h=1),
 'Người lùn':dict(skin='#dda078',hair='#c65a24',cloth='#6c7480',w=10,h=-2),
-'Yêu tộc':dict(skin='#f6c9a8',hair='#e8772e',cloth='#8e2f6e',w=8,h=0)}
+'Orc':dict(skin='#6fae3c',hair='#26222c',cloth='#7a3328',w=10,h=0)}
 AGES=[('Trẻ em','child'),('Thiếu niên','teen'),('Trưởng thành','adult'),('Người già','old')]
 JOBS=[('Tộc trưởng','chief'),('Nông dân','farm'),('Thợ săn','hunt'),('Thợ rèn','smith'),('Chiến binh','war'),('Tư tế','priest')]
 WOOD,STONE,GOLD='#8a5a2b','#aeb4ba','#f2b632'
@@ -30,14 +30,16 @@ def sprite(race,k):
     # chân, thân, tay
     r(cx-3,by+bh,2,lh,'#4a3424');r(cx+1,by+bh,2,lh,'#4a3424')
     r(x0,by,bw,bh,cloth)
-    if race=='Yêu tộc' or k=='priest':r(x0-1,by+bh-2,bw+2,lh+1,cloth);r(cx-1,by,2,bh+lh-1,GOLD)
+    if k=='priest':r(x0-1,by+bh-2,bw+2,lh+1,cloth);r(cx-1,by,2,bh+lh-1,GOLD)
     else:r(x0,by+bh-2,bw,1,'#3a2a1c')
     r(x0-2,by+1,2,bh-2,skin if race=='Thú nhân' else cloth);r(x0+bw,by+1,2,bh-2,skin if race=='Thú nhân' else cloth)
     r(x0-2,by+bh-1,2,2,skin);r(x0+bw,by+bh-1,2,2,skin)
     if k=='smith':r(cx-3,by+2,6,bh,'#b07a45')
     if k=='war':r(x0,by,bw,3,STONE)
     # đầu
-    r(hx,hy,hw,hh,skin);r(hx,hy,hw,3,hair);r(hx,hy+3,1,2,hair);r(hx+hw-1,hy+3,1,2,hair)
+    r(hx,hy,hw,hh,skin)
+    if race=='Orc':r(cx-1,hy-2,2,4,hair);r(hx+1,hy+3,hw-2,1,'#3f6a24')
+    else:r(hx,hy,hw,3,hair);r(hx,hy+3,1,2,hair);r(hx+hw-1,hy+3,1,2,hair)
     ey=hy+4
     if race!='Thú nhân':r(cx-3,ey,1,2,'#141018');r(cx+2,ey,1,2,'#141018')
     if race=='Người lùn' and k not in('child','teen'):r(hx,hy+6,hw,3,hair);r(cx-2,hy+9,4,2,hair)
@@ -51,6 +53,8 @@ def sprite(race,k):
     if k=='smith':r(hx,hy+1,hw,2,'#c4302c')
     if k=='priest':r(hx-1,hy-1,hw+2,3,'#eee8d8');r(hx-1,hy+2,1,5,'#eee8d8');r(hx+hw,hy+2,1,5,'#eee8d8');r(cx-1,hy,2,1,GOLD)
     # tai
+    if race=='Orc':
+        for a,b in((hx-1,hx-2),(hx+hw,hx+hw+1)):r(a,hy+3,1,3,skin);r(b,hy+3,1,1,skin)
     if race=='Tinh linh':
         for s,x in((-1,hx-1),(1,hx+hw)):r(x,hy+4,1,2,skin);r(x+s,hy+3,1,2,skin);r(x+2*s,hy+2,1,2,skin)
     if race in('Thú nhân','Yêu tộc'):
@@ -82,6 +86,10 @@ def sprite(race,k):
             elif get(x-1,y)!=c or get(x,y-1)!=c:D[x,y]=tone(c,1.22,False)
             elif c[:3] in tex and (x*3+y*5)%7<2:D[x,y]=tone(c,.82 if (x+y)%2 else 1.14,(x+y)%2)
     if race=='Thú nhân':r(cx-3,ey,1,1,'#ffe640');r(cx+2,ey,1,1,'#ffe640')
+    if race=='Orc':
+        t=1 if k=='child' else 2
+        r(cx-2,hy+hh-t,1,t,'#ffffff');r(cx+1,hy+hh-t,1,t,'#ffffff')
+        r(cx-3,ey,1,1,'#ff5a3c');r(cx+2,ey,1,1,'#ff5a3c')
     # viền tối
     a=im.getchannel('A').point(lambda v:255 if v else 0)
     out=Image.new('RGBA',im.size);out.paste((20,14,24,255),mask=a.filter(ImageFilter.MaxFilter(3)));out.alpha_composite(im)
@@ -99,8 +107,8 @@ def sheet(races,cols,name,per):
             s=sprite(race,k).resize((28*S,30*S),Image.NEAREST);im.paste(s,(x,yy),s)
             d.text((x+cw//2,yy+30*S+12),lab,font=f,fill='white',anchor='mm',stroke_width=2,stroke_fill='#000')
     im.save(name)
-sheet(list(R),AGES+JOBS,'5-toc-v3.png',5)
+sheet(list(R),AGES+JOBS,'5-toc-v4.png',5)
 
 import os;os.makedirs('../app/art/toc',exist_ok=True)
-for race,slug in zip(R,['nhan','thu','tinhlinh','lun','yeu']):
+for race,slug in zip(R,['nhan','thu','tinhlinh','lun','orc']):
     for _,k in AGES+JOBS:sprite(race,k).save(f'../app/art/toc/{slug}-{k}.png')
