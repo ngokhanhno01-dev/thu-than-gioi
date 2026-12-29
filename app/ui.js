@@ -21,7 +21,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .log div{animation:fade 8s forwards}@keyframes fade{75%{opacity:1}to{opacity:0}}
 .banner{left:50%;top:44px;transform:translateX(-50%);width:max-content;max-width:52%;text-align:center;pointer-events:none;font-size:13px!important;${frame('bang-ten','28px 24px 14px','90 80 50 80')}}
 .pray{left:50%;top:44%;transform:translate(-50%,-50%);z-index:7!important;width:min(52%,340px);text-align:center;font-size:15px!important;pointer-events:none;${frame('bang-nho','24px','60')}}
-.info{right:90px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
+.info{max-height:72%;overflow-y:auto;right:90px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
 .modal{inset:0;z-index:8!important;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .row{display:flex;gap:12px;align-items:center;justify-content:center}
 .big{width:min(300px,50vw);text-align:center;font-size:13px;${frame('bang-nho','22px','60')}}
@@ -76,7 +76,7 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   const R=L.result();if(open&&(open.offer?!L.offer?.includes(open.k):L.hand[open.hand]!==open.k))open=null;if(!L.offer)later=false;
   set('modal',R&&!skip?`<b style="font-size:26px">${R.win?'🌟 Chiến thắng':'☠️ Bạn đã thua'}</b><div>${R.win?'Làng bạn là làng cuối cùng còn lại.':'Làng bạn bị loại, đứng hạng '+R.rank+'.'}</div><div class="row"><button type="button" class="go" data-a="quit">Về sảnh</button><button type="button" class="no" data-a="stay">Xem tiếp</button></div>`
    
-   :open?.aim?`<div class="big"><b>Giáng ${L.CARDS[open.k][1]} xuống làng nào?</b><br>${L.targets().map(q=>`<button type="button" class="go" data-a="aim" data-v="${q.i}" ${q.safe?'disabled style="opacity:.5"':''}>${q.name} · 👥${q.n} · ⚡${q.power}${q.safe?' · 🛡️'+q.safe+'s':''}</button>`).join('<br>')}<br><button type="button" class="no" data-a="back">Quay lại</button></div>`
+   :open?.aim?`<div class="big"><b>Giáng ${L.CARDS[open.k][1]} xuống tộc nào?</b><br>${L.targets().map(q=>`<button type="button" class="go" data-a="aim" data-v="${q.i}" ${q.safe?'disabled style="opacity:.5"':''}>${({nhan:'Nhân tộc',thu:'Thú nhân',tinhlinh:'Tinh linh',lun:'Người lùn',orc:'Orc'})[q.race]} (${q.name.split(' · ')[0]}) · 👥${q.n} · ⚡${q.power}${q.safe?' · 🛡️'+q.safe+'s':''}</button>`).join('<br>')}<br><button type="button" class="no" data-a="back">Quay lại</button></div>`
    :open?detail(open.k,open.offer?'take':'play')
    :showH?`<div class="big" style="width:min(440px,80vw)">${L.history()}<br><button type="button" class="no" data-a="hist">Đóng</button></div>`
    :L.offer&&!later?`<b style="font-size:15px">🎴 Chọn 1 thẻ · chạm để đọc công dụng</b><div class="row">${L.offer.map(k=>face(k,104,`data-a="pick" data-v="${k}"`)).join('')}</div><button type="button" class="no" data-a="later">Để sau</button>`:'')}
