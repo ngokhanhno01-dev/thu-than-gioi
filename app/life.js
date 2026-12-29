@@ -19,7 +19,7 @@ let used=new Set();
 function named(race,g,ho,gen){const full=t=>`${ho} ${t} F${gen}`;const N=NAMES[race].map(s=>s.split(','));let n;
   for(let k=0;k<30;k++){n=Math.random()<.35?pick(N[g]):pick(N[2])+' '+pick(N[3+g]);if(!used.has(full(n)))break}
   let m=n,c=2;for(const t of['Con','Út','Cả','Hai','Ba','Tư','Năm','Sáu']){if(!used.has(full(m)))break;m=n+' '+t}while(used.has(full(m)))m=n+' '+c++;used.add(full(m));return full(m)}
-const DOING={farm:'làm ruộng',hunt:'đi săn',wood:'chặt cây',stone:'đào đá',water:'lấy nước',fruit:'hái quả',drop:'mang đồ về',idle:'dạo quanh',roam:'đi thăm dò',love:'hẹn hò',event:'dự hội làng',sleep:'về nhà ngủ',guard:'tuần đêm bên lửa trại',patrol:'đi tuần',pray:'cầu nguyện ở đền',fight:'đánh sói',vote:'đi bầu',revolt:'giao chiến'};
+const DOING={farm:'làm ruộng',hunt:'đi săn',wood:'chặt cây',stone:'đào đá',water:'lấy nước',fruit:'hái quả',drop:'mang đồ về',idle:'dạo quanh',roam:'đi thăm dò',love:'hẹn hò',event:'dự hội làng',sleep:'về nhà ngủ',guard:'tuần đêm bên lửa trại',patrol:'đi tuần',pray:'cầu nguyện ở đền',fight:'đánh thú dữ',boss:'đi săn boss',vote:'đi bầu',revolt:'giao chiến'};
 const ICON={farm:'🌾',wood:'🪓',stone:'⛏️',water:'💧',fruit:'🍎',food:'🍖',sleep:'💤'};
 let V=[],beasts=[],foes=[],fx=[],logs=[],M,img={},own,now=0,sel=null,wolfIn=40;
 const pick=a=>a[Math.random()*a.length|0],rand=(a,b)=>a+Math.random()*(b-a);
@@ -175,7 +175,7 @@ Object.assign(CARDS,{
  armor:['Quặng hiếm','🌋 Giáp dung nham',30,'Quân chịu đòn tốt hơn mãi mãi',v=>v.armor=.65,'armor']});
 // viện binh: người được gọi tới, hết hạn thì rời làng; đang Thánh Chiến thì vào trận luôn
 function summon(v,n,name,badge,str,tough,secs,big){for(let k=0;k<n;k++){const u=person(v,200,v.temple.x+rand(-25,25),v.temple.y+rand(10,35));
-  Object.assign(u,{name:secs?name:u.name,badge,str,tough,big,job:'war',die:1e9,merc:secs?now+secs:0,trait:'Dũng cảm'});v.people.push(u);pop(u.x,u.y-20,'✨',1.5);
+  Object.assign(u,{summoned:true,name:secs?name:u.name,badge,str,tough,big,job:'war',die:1e9,merc:secs?now+secs:0,trait:'Dũng cảm'});v.people.push(u);pop(u.x,u.y-20,'✨',1.5);
   const F=fights.find(F=>F.big&&(F.a===v||F.b===v&&!F.clone));if(F){const s=F.a===v?-1:1;u.war={x:u.x,y:u.y};u.x=F.x+s*90;u.y=F.y+rand(-40,40);(s<0?F.A:F.B).push(u)}}}
 const help=(title,cost,desc,...a)=>['Viện binh',title,cost,desc,v=>summon(v,...a)];
 Object.assign(CARDS,{
@@ -235,7 +235,8 @@ function init(map,players,wild,src){
     k.role='king';q.role='queen';k.job=q.job='chief';k.mate=q;q.mate=k;v.ruler=k;v.consort=q;v.dynasty=0;v.hist=[{n:'Vua '+k.name,how:'lập làng',from:1}];
     for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)claim(i,v.x+x*C*2,v.y+y*C*2);
     for(const j of['child','teen','adult','old','chief','farm','hunt','smith','war','priest']){const k=p.race+'-'+j;if(!img[k]&&typeof Image!=='undefined'){img[k]=new Image();img[k].src=src(p.race,j)}}
-    return v})}
+    return v});
+  bosses=[];huntT=45;for(const v of V){v.again=0;spawnBoss(v)}}
 // tiểu sử: mỗi người nhớ vài chuyện đời mình
 const mem=(u,s)=>{(u.story||(u.story=[])).push(`Ngày ${dayNo()}: ${s}`);if(u.story.length>6)u.story.splice(1,1)};
 function chat(v,u){const q=v.people.find(q=>q!==u&&!q.inside&&Math.hypot(q.x-u.x,q.y-u.y)<20);if(!q)return;pop(u.x,u.y-22,'💬',1.5);
@@ -257,9 +258,37 @@ let ecoT=0,lastS=SEASON[0];
 // sói hoang săn hươu cừu thỏ, no thì sinh con; săn quá tay thì thú cạn
 function eco(dt){if(season()!==lastS){lastS=season();for(const v of V)log(v,lastS.n+' đã về')}
   if((ecoT-=dt)>0)return;ecoT=.5;const W=beasts.filter(b=>b.k==='wolf');
-  for(let n=0;n<12&&W.length;n++){const w=pick(W);let p,bd=80;for(const b of beasts){if(b.k!=='deer'&&b.k!=='sheep'&&b.k!=='rabbit')continue;const d=Math.abs(b.x-w.x)+Math.abs(b.y-w.y);if(d<bd){bd=d;p=b}}
+  for(let n=0;n<12&&W.length;n++){const w=pick(W);
+    if(night()){let t,tv;for(const v of V)if(Math.abs(w.x-v.x)<420&&Math.abs(w.y-v.y)<420)for(const u of v.people)if(!u.inside&&Math.abs(u.x-w.x)<60&&Math.abs(u.y-w.y)<60){t=u;tv=v}
+      if(t&&foes.filter(f=>f.v===tv).length<4){const i=beasts.indexOf(w);if(i>=0){beasts.splice(i,1);foes.push({v:tv,k:'wolf',x:w.x,y:w.y,hp:22,cd:0,life:30,hit:0})}continue}}
+    let p,bd=80;for(const b of beasts){if(b.k!=='deer'&&b.k!=='sheep'&&b.k!=='rabbit')continue;const d=Math.abs(b.x-w.x)+Math.abs(b.y-w.y);if(d<bd){bd=d;p=b}}
     if(!p)continue;if(bd<14){beasts.splice(beasts.indexOf(p),1);pop(p.x,p.y,'🩸',1);if(W.length<300&&Math.random()<.25)beasts.push({...w})}
     else{w.dx=Math.sign(p.x-w.x)*1.6;w.dy=Math.sign(p.y-w.y)*1.1;w.f=w.dx<0?-1:1}}}
+// boss rải quanh đảo: làng cử toán đi săn, người kết liễu được buff vĩnh viễn
+const BOSS=[{n:'Sói Vương',k:'wolf'},{n:'Lợn Rừng Chúa',k:'boar'},{n:'Hươu Thần',k:'deer'}];
+let bosses=[],huntT=45;
+function spawnBoss(v){for(let n=0;n<30;n++){const a=rand(0,6.28),R=rand(260,380),x=v.x+Math.cos(a)*R,y=v.y+Math.sin(a)*R;
+  if(M.m[(y/T|0)*N+(x/T|0)]!==GRASS)continue;bosses.push({...pick(BOSS),x,y,hp:450,max:450,cd:0,hit:0,home:v});return}}
+function hunting(dt){
+  if((huntT-=dt)<0){huntT=rand(30,50);if(!night())for(const v of V){if(v.people.length<30||v.people.some(u=>u.quest))continue;
+      let B,bd=520;for(const b of bosses){const d=Math.hypot(b.x-v.x,b.y-v.y);if(d<bd){bd=d;B=b}}if(!B)continue;
+      const team=v.people.filter(u=>grown(u)&&!u.war&&!u.role&&!u.sick&&(u.job==='war'||u.job==='hunt')).sort((a,b)=>b.str-a.str).slice(0,9);
+      if(team.length<5)continue;for(const u of team){u.quest=B;u.inside=false}log(v,`🏹 ${team.length} thợ săn lên đường hạ ${B.n}`)}}
+  for(const B of bosses){B.hit-=dt;B.cd-=dt;const att=[];for(const v of V)for(const u of v.people)if(u.quest===B&&!u.war&&Math.hypot(u.x-B.x,u.y-B.y)<34)att.push([v,u]);
+    if(!att.length){B.hp=Math.min(B.max,B.hp+dt*8);continue}
+    for(const[,u]of att){B.hp-=u.str*dt*.5;if(Math.random()<dt){u.hit=.2;pop(B.x+rand(-12,12),B.y-rand(8,28),'⚔️',.4)}}B.hit=.1;
+    if(B.cd<0){B.cd=1.1;const[v,u]=pick(att);u.hp-=4/(u.tough||1);u.hit=.4;pop(u.x,u.y-10,'💥',.5);if(u.hp<=0)die(v,u,B.n+' vồ')}
+    if(B.hp<=0){const alive=att.filter(([v,u])=>v.people.includes(u));if(alive.length)crownHero(...pick(alive),B);else B.hp=50}}
+  for(const B of bosses.filter(b=>b.hp<=0)){for(let k=0;k<14;k++)pop(B.x+rand(-30,30),B.y-rand(0,30),'✨',2);for(const v of V)for(const u of v.people)if(u.quest===B)u.quest=null;
+    bosses.splice(bosses.indexOf(B),1);B.home.again=now+rand(90,150)}
+  for(const v of V)if(v.again&&v.again<now){v.again=0;spawnBoss(v)}}
+function crownHero(v,u,B){u.boss=(u.boss||0)+1;u.str+=5;u.spd+=2;u.tough=(u.tough||1)+.5;u.big=Math.min(2.2,Math.max(u.big||1,1.35)+(u.boss>1?.1:0));
+  v.food+=60;mem(u,'hạ '+B.n+', được tôn làm Anh hùng');announce(v,`🏅 Anh hùng ${u.name} đã hạ ${B.n}!`)}
+// vòng sáng dưới chân: mỗi boss hạ được thêm một vòng; người triệu hồi có vòng cam
+const RING=['#ffd84a','#ff6a3c','#ff4fd8','#62d8ff','#8dff6a'];
+function rings(cx,u,x,y,z,t){const list=RING.slice(0,Math.min(5,u.boss||0));if(u.summoned)list.unshift('#ff9d45');
+  list.forEach((c,i)=>{const r=(8+i*3.2)*z*(u.big||1)*(1+Math.sin(t*4+i)*.05);cx.beginPath();cx.ellipse(x,y,r,r*.45,0,0,7);
+    if(!i){cx.globalAlpha=.3;cx.fillStyle=c;cx.fill()}cx.globalAlpha=.95;cx.strokeStyle=c;cx.lineWidth=Math.max(1,1.3*z);cx.stroke();cx.globalAlpha=1})}
 // chọn việc tiếp theo: ai cũng có chỗ làm riêng, chọn nơi ít người nhất
 const walk=(x,y)=>!!M.m[(y/T|0)*N+(x/T|0)];
 function around(c,r1,r2){for(let k=0;k<8;k++){const a=rand(0,6.28),R=rand(r1,r2),x=c.x+Math.cos(a)*R,y=c.y+Math.sin(a)*R*.75;if(walk(x,y))return{x,y}}return{x:c.x,y:c.y}}
@@ -317,16 +346,16 @@ function move(u,x,y,sp,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy),go=sp*dt;
   if(d<=go){u.x=x;u.y=y;u.moving=false;return true}u.x+=dx/d*go;u.y+=dy/d*go;u.face=dx<0?-1:1;u.moving=true;return false}
 // sói mò vào làng
 function wolves(dt){
-  if((wolfIn-=dt)<0){wolfIn=rand(35,70);const v=pick(V.filter(v=>v.people.length>35&&!(v.ward>now)));
-    if(v){const a=rand(0,6.28);for(let k=0;k<3;k++)foes.push({v,x:v.x+Math.cos(a)*150+k*12,y:v.y+Math.sin(a)*150,hp:22,cd:0,life:50,hit:0});log(v,'🐺 Đàn sói mò vào làng')}}
+  if((wolfIn-=dt*(night()?1.8:1))<0){wolfIn=rand(35,70);const v=pick(V.filter(v=>v.people.length>35&&!(v.ward>now)));
+    if(v){const a=rand(0,6.28),boar=night()&&Math.random()<.25;for(let k=0;k<(night()?4:3);k++)foes.push({v,k:boar?'boar':'wolf',x:v.x+Math.cos(a)*150+k*12,y:v.y+Math.sin(a)*150,hp:boar?26:22,cd:0,life:50,hit:0});log(v,boar?'🐗 Đàn lợn rừng húc vào làng':night()?'🐺 Bầy sói đói mò vào làng trong đêm':'🐺 Đàn sói mò vào làng')}}
   for(const w of foes){w.hit-=dt;w.cd-=dt;w.life-=dt;let best,bd=1e9;
     for(const u of w.v.people){if(u.inside)continue;const d=Math.hypot(u.x-w.x,u.y-w.y);
       if(d<bd){bd=d;best=u}
       if(d<110&&stage(w.v,u)==='adult'&&u.trait!=='Nhát gan'&&(u.job==='war'||u.job==='hunt'||u.job==='chief'||d<20)){u.foe=w}}
-    if(best&&move(w,best.x+8,best.y,22,dt)&&w.cd<0&&!(w.v.wall&&Math.hypot(best.x-w.v.x,best.y-w.v.y)<150)){w.cd=1.5;best.hp-=2;best.hit=.4;pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,'sói cắn')}}
+    if(best&&move(w,best.x+8,best.y,night()?30:22,dt)&&w.cd<0&&!(w.v.wall&&Math.hypot(best.x-w.v.x,best.y-w.v.y)<150)){w.cd=night()?1.4:1.8;best.hp-=2/(best.tough||1);best.hit=.4;pop(best.x,best.y-10,'💥',.4);if(best.hp<=0)die(w.v,best,w.k==='boar'?'lợn rừng húc':'sói cắn')}}
   for(const w of foes)if(w.hp<=0){pop(w.x,w.y-6,'👻',2);w.v.food+=4}
   foes=foes.filter(w=>w.hp>0&&w.life>0)}
-function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow();plague(dt);wolves(dt);
+function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow();plague(dt);wolves(dt);hunting(dt);
   for(const f of fx)f.t-=dt;fx=fx.filter(f=>f.t>0);
   if(night()!==dark){dark=!dark;for(const v of V){for(const u of v.people)if(u.t?.do!=='love'){u.t=null;u.work=0;u.wait=rand(0,4)}log(v,dark?'🔥 Đêm xuống, lính canh nhóm lửa trại':'🌅 Trời sáng, dân ra đồng')}}
   for(const v of V){
@@ -339,6 +368,8 @@ function step(dt){now+=dt;eco(dt);deal(dt);rivals(dt);war(dt);weather(dt);regrow
       if(v.revolt&&u.side){const e=u.side===v.ruler?v.revolt.lead:v.ruler;if(e){u.doing='revolt';u.t=null;u.wait=0;move(u,e.x+Math.cos(u.ph)*22,e.y+Math.sin(u.ph)*16,30,dt);continue}}
       if(w){if(w.hp<=0||w.life<=0){u.foe=null}else{u.t=null;u.wait=0;u.doing='fight';
         if(move(u,w.x-8,w.y,20+u.spd,dt)&&(u.cd=(u.cd||0)-dt)<0){u.cd=1;w.hp-=u.str/2;w.hit=.3;pop(w.x,w.y-10,'⚔️',.4)}continue}}
+      const Q=u.quest;
+      if(Q){if(Q.hp<=0||u.hp<4||u.sick){u.quest=null;u.t=null}else{u.t=null;u.wait=0;u.doing='boss';move(u,Q.x+Math.cos(u.ph)*18,Q.y+Math.sin(u.ph)*11,30+u.spd,dt);continue}}
       if(u.wait>0){u.wait-=dt;continue}
       if(!u.t)plan(v,u);
       if(u.t.do==='love'){const m=u.t.mate;u.t.x=(u.x+m.x)/2+(u.g?6:-6);u.t.y=(u.y+m.y)/2}
@@ -385,18 +416,23 @@ function draw(cx,sx,sy,z,w,h,art){
       // đi và làm việc đều nhún kiểu lò xo
       const busy=u.moving||u.work||u.foe,k=busy?Math.sin(t*(u.foe?18:11)+u.ph):Math.sin(t*3+u.ph)*.25,hop=busy?Math.abs(k)*4:0;
       const x=sx(u.x+(u.foe?Math.max(0,k)*4:0)),y=sy(u.y-hop);
+      if(u.boss||u.summoned)rings(cx,u,sx(u.x),sy(u.y),z,t);
       sprite(cx,img[v.race+'-'+look(v,u)],x,y,z*(u.big||1),1-k*.1,1+k*.14,u.face||1,u.hit>0);
       if(u.load){cx.font=`${7*z}px system-ui`;cx.fillText(ICON[u.load[0]],x,y-18*z)}
       if(u===sel){cx.strokeStyle='#ffd84a';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx(u.x),sy(u.y),10*z,4*z,0,0,7);cx.stroke()}
       if(u.badge){cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(u.badge,x-8*z,y-17*z*(u.big||1))}
       if(u.sick){cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🤢',x+8*z,y-16*z)}
       if(u.pray){cx.font=`${11*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🙏',x,y-34*z)}
-      if(z>=2.5||u===sel)tags.push([`${u.role||u.royal?'👑 ':''}${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.role||u.royal?'#ffd84a':u.g?'#ffc2dc':'#c6e4ff',u===sel?2:u.role?1:0])}}
+      if(z>=2.5||u===sel)tags.push([`${u.boss?'🏅 ':''}${u.role||u.royal?'👑 ':''}${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.role||u.royal?'#ffd84a':u.g?'#ffc2dc':'#c6e4ff',u===sel?2:u.role?1:0])}}
   for(const v of V)if(v.rain>0){cx.strokeStyle='#bfe6ff';cx.lineWidth=Math.max(1,z/2);cx.beginPath();
     for(let k=0;k<110;k++){const x=sx(v.x+(k*73%280)-140),y=sy(v.y+(k*131+t*220)%240-130);cx.moveTo(x,y);cx.lineTo(x-2*z,y+7*z)}cx.stroke()}
   for(const F of fights)if(F.clone)for(const u of F.B)if(!u.dead&&seen(u.x,u.y))sprite(cx,img[F.b.race+'-war'],sx(u.x),sy(u.y),z,1,1,u.face||1,u.hit>0);
-  for(const f of foes)if(seen(f.x,f.y)){const a=art.wolf;cx.save();cx.translate(sx(f.x),sy(f.y-Math.abs(Math.sin(t*12))*3));cx.scale((f.face||1)*z*1.5,z*1.5);
+  for(const f of foes)if(seen(f.x,f.y)){const a=art[f.k||'wolf'];cx.save();cx.translate(sx(f.x),sy(f.y-Math.abs(Math.sin(t*12))*3));cx.scale((f.face||1)*z*1.5,z*1.5);
     if(f.hit>0)cx.filter='sepia(1) saturate(8) hue-rotate(-50deg)';cx.drawImage(a,-a.width/2,-a.height);cx.restore()}
+  for(const B of bosses)if(seen(B.x,B.y)){const a=art[B.k],x=sx(B.x),y=sy(B.y),r=(22+Math.sin(t*3)*2)*z;if(!a)continue;
+    cx.fillStyle='rgba(255,40,40,.28)';cx.beginPath();cx.ellipse(x,y,r,r*.45,0,0,7);cx.fill();
+    cx.save();cx.translate(x,y-Math.abs(Math.sin(t*2.5))*2*z);cx.scale(z*4,z*4);if(B.hit>0)cx.filter='brightness(1.6)';cx.drawImage(a,-a.width/2,-a.height);cx.restore();
+    const top=y-a.height*4*z-8;cx.fillStyle='#000';cx.fillRect(x-22,top,44,6);cx.fillStyle='#ff4a3c';cx.fillRect(x-21,top+1,42*Math.max(0,B.hp/B.max),4);text(cx,'👹 '+B.n,x,top-4,11,'#ff9a8a')}
   for(const f of fx)if(seen(f.x,f.y)){const p=1-f.t/f.m;cx.globalAlpha=Math.min(1,f.t/f.m*2);
     if(f.body)sprite(cx,f.body,sx(f.x),sy(f.y),z,1+p*.6,Math.max(.12,1-p*1.5),1);
     else{cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(f.e,sx(f.x),sy(f.y-p*(f.e==='👻'?40:12)))}
@@ -410,5 +446,5 @@ function draw(cx,sx,sy,z,w,h,art){
       cx.fillStyle='#5a3a22';cx.fillRect(x-6*z,y,12*z,3*z);cx.font=`${11*z*F}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🔥',x,y)}}}
 function select(x,y,r){sel=null;let bd=r;for(const v of V)for(const u of v.people){if(u.inside)continue;const d=Math.hypot(u.x-x,u.y-8-y);if(d<bd){bd=d;sel=u}}return sel}
 function info(){const v=sel&&V.find(v=>v.people.includes(sel));if(!v)return'';const u=sel,s=stage(v,u);
-  return`<b>${u.name} ${u.g?'♀':'♂'}</b> · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}Máu ${Math.ceil(u.hp)}/10 · Sức ${u.str}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate||u.spouse?' · Bạn đời: '+(u.mate||u.spouse).name:''}${u.pal?'<br>🤝 Bạn thân: '+u.pal.name:''}${u.hate?'<br>💢 Ghét: '+u.hate.name:''}${u.story?.length?'<br><small>📖 '+u.story.join('<br>')+'</small>':''}`}
-return{init,step,draw,land,RARE,CARDS,take,play,targets,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
+  return`${u.boss?`<b style="color:#ffd84a">🏅 Anh hùng · đã hạ ${u.boss} boss</b><br>`:''}<b>${u.name} ${u.g?'♀':'♂'}</b> · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}Máu ${Math.ceil(u.hp)}/10 · Sức ${u.str}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate||u.spouse?' · Bạn đời: '+(u.mate||u.spouse).name:''}${u.pal?'<br>🤝 Bạn thân: '+u.pal.name:''}${u.hate?'<br>💢 Ghét: '+u.hate.name:''}${u.story?.length?'<br><small>📖 '+u.story.join('<br>')+'</small>':''}`}
+return{get bosses(){return bosses},init,step,draw,land,RARE,CARDS,take,play,targets,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
