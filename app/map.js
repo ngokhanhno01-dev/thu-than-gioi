@@ -148,5 +148,5 @@ return{gen,
     list=players;Life.init(M,players,beasts,src);mine=Life.villages[players.findIndex(p=>p.me)];UI.reset({Life,world:cv.parentElement,redraw,go:(x,y)=>{Life.select(0,0,0);cam={x,y,z:2.5};redraw()}});hud();
     const me=starts[players.findIndex(p=>p.me)];cam={x:me.x*T,y:me.y*T,z:3};
     document.getElementById('wall').onclick=()=>{cam={x:N*T/2,y:N*T/2,z:0};redraw()};
-    document.getElementById('wme').onclick=()=>{cam={x:me.x*T,y:me.y*T,z:3};redraw()};
+    let at=0;document.getElementById('wme').onclick=()=>{const L=[{x:me.x*T,y:me.y*T},...(mine.towns||[])],c=L[at++%L.length];cam={x:c.x,y:c.y,z:3};redraw()};
     redraw()}}})();
