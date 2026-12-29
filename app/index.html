@@ -26,7 +26,7 @@ body{background:transparent}h1{text-shadow:0 2px 0 #000,0 0 12px #000}#lobby hea
 .panel input{text-shadow:none}.panel button:active{filter:brightness(1.4)}
 .panel .x{right:-3%;top:14%;width:max(36px,13%);aspect-ratio:1;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
 #start{max-width:none;justify-content:flex-end;align-items:center;padding-bottom:8vh}#logo{width:min(80vw,130vh,620px);margin-bottom:auto;margin-top:auto}#go{width:min(100%,300px)}
-#msg{z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000}
+#msg{z-index:2;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
 #go,#naming button{border:0;background:url(art/btn-cam.png) center/100% 100%;aspect-ratio:3.5;padding:0;color:#fff;text-shadow:0 2px 0 #5a2600;font-size:18px}
 #naming h1{aspect-ratio:2.5;background:url(art/bang-ten.png) center/100% 100%;display:flex;align-items:center;justify-content:center;padding-top:9%;font-size:22px}
 #naming input{border:0;background:url(art/o-nhap.png) center/100% 100%;height:52px;text-align:center}
@@ -51,6 +51,15 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 #lobby #set .x{position:absolute;right:-4%;top:-6%;width:40px;height:40px;background:#4a241c;border:3px solid #d9a648;border-radius:4px}
 @media(orientation:portrait){#lobby{--u:min(.62vh,1.45vw)}nav{bottom:calc(var(--u)*76);left:0;right:0;display:grid;grid-template-columns:auto auto;justify-content:center}#play{left:0;right:0;align-items:center}header{flex-wrap:wrap}}
 .khung{left:22%;right:0;top:20%;bottom:20%;background:url(art/o-nhap.png) center/100% 100%}.who>.o{left:3%;top:8%;width:36%;height:84%;background:url(art/o-vuong.png) center/100% 100%}
+#race{position:fixed;inset:0;z-index:1;background:#140f1ae6;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:3vmin;padding:2vmin;overflow:auto;text-align:center}
+#race h2{margin:0;color:var(--gold);text-shadow:0 2px 0 #000}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vw;width:100%}
+#race .card{width:min(18.4vw,180px);min-width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:3px solid #6b5334;background:#221915;color:var(--txt);font-size:clamp(11px,1.6vw,14px)}
+.card img{width:70%;max-width:100px;image-rendering:pixelated}.card span{font-weight:400}.good{color:#9be07a}.bad{color:#ff9a86}
+#race .card[aria-pressed=true]{border-color:var(--gold);background:#4a3018;box-shadow:0 0 12px var(--gold)}
+#race #pick{border:0;background:url(art/btn-cam.png) center/100% 100%;width:220px;aspect-ratio:3.5;flex:none;color:#fff;text-shadow:0 2px 0 #5a2600}
+#race #pick:disabled{filter:grayscale(1);cursor:default}
+#race #raceX{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
 <div id="start" class="box" hidden><img id="logo" src="logo.png" alt="Ashborn: Idle Deity"><button id="go" class="main">Bắt đầu</button></div>
@@ -69,6 +78,7 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 <canvas id="map" hidden width="160" height="100" aria-label="Đảo pixel"></canvas>
 <div id="play"><button class="thuong"><img src="art/icon-kiem.png" alt="">Đấu thường</button><button class="hang2"><img src="art/icon-vuongmien.png" alt="">Đấu hạng</button><button class="bot"><img src="art/icon-bot.png" alt="">Đấu với bot</button></div>
 <div id="set" hidden><div><button class="x" aria-label="Đóng">✕</button><button id="out">Đăng xuất</button></div></div></div>
+<div id="race" hidden><h2>Chọn tộc</h2><button type="button" id="raceX" aria-label="Đóng">✕</button><div class="cards"><button type="button" class="card" data-r="nhan" aria-pressed="false"><img src="art/toc/nhan-adult.png" alt=""><b>Nhân tộc</b><span class="good">+ 4 thẻ mỗi lượt</span><span class="bad">− Lòng tin tụt nhanh</span></button><button type="button" class="card" data-r="thu" aria-pressed="false"><img src="art/toc/thu-adult.png" alt=""><b>Thú nhân</b><span class="good">+ Đánh mạnh, sinh nhanh</span><span class="bad">− Ăn nhiều</span></button><button type="button" class="card" data-r="tinhlinh" aria-pressed="false"><img src="art/toc/tinhlinh-adult.png" alt=""><b>Tinh linh</b><span class="good">+ Sống lâu, phép mạnh</span><span class="bad">− Sinh rất chậm</span></button><button type="button" class="card" data-r="lun" aria-pressed="false"><img src="art/toc/lun-adult.png" alt=""><b>Người lùn</b><span class="good">+ Phòng thủ tốt</span><span class="bad">− Tách làng chậm</span></button><button type="button" class="card" data-r="orc" aria-pressed="false"><img src="art/toc/orc-adult.png" alt=""><b>Orc</b><span class="good">+ Máu trâu, cướp nhiều</span><span class="bad">− Ruộng và xây chậm</span></button></div><button type="button" id="pick" disabled>Chọn tộc này</button></div>
 <p id="msg" role="status" style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)"></p>
 <script>
 const $=id=>document.getElementById(id),mem={};
@@ -93,6 +103,14 @@ $('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.len
 $('gear').onclick=()=>$('set').hidden=false;$('set').querySelector('.x').onclick=()=>$('set').hidden=true;
 $('out').onclick=()=>{$('set').hidden=true;set('ttg_now',null);view='in';show()};
 document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
+// chọn tộc: mở từ "Tộc" và "Đấu với bot"
+let picked,toBot;const cards=document.querySelectorAll('.card');
+const mark=k=>{picked=k;cards.forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===k));$('pick').disabled=!k};
+const openRace=bot=>{toBot=bot;mark(get('ttg_race_'+get('ttg_now')));$('race').hidden=false};
+document.querySelector('nav button').onclick=()=>openRace(false);document.querySelector('#play .bot').onclick=()=>openRace(true);
+cards.forEach(c=>c.onclick=()=>mark(c.dataset.r));$('raceX').onclick=()=>$('race').hidden=true;
+$('pick').onclick=()=>{set('ttg_race_'+get('ttg_now'),picked);$('race').hidden=true;
+const n=document.querySelector(`.card[data-r="${picked}"] b`).textContent;say(toBot?'Đã chọn '+n+'. Bản đồ sẽ làm ở bước sau.':'Đã chọn '+n+'.')};
 const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
 const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);
 function draw(){R(0,0,160,100,'#1d6a7a');[[40,18,80,66,'#e8c884'],[28,30,104,42,'#e8c884'],[44,22,72,58,'#5f9e4a'],[32,34,96,34,'#5f9e4a']].forEach(a=>R(...a));
