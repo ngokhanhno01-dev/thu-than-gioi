@@ -36,7 +36,7 @@ function gen(n,seed){
   for(let i=n-1;i>0;i--){const j=rnd()*(i+1)|0;[pos[i],pos[j]]=[pos[j],pos[i]]}
   return {m,pos,rnd}}
 // hình nhỏ vẽ bằng chữ: mỗi ký tự 1 điểm ảnh
-const PAL={k:'#1b1420',g:'#2c6334',G:'#3f8a45',l:'#5fae55',t:'#6b4a2a',p:'#1f4f3a',P:'#2f7050',r:'#d8434e',s:'#8d9298',S:'#c4c9d0',d:'#5f646c',w:'#ffffff',y:'#ffd84a',m:'#e88ab8',b:'#a9713f',B:'#7a4c28',n:'#4a3b36',o:'#8a8f99',c:'#efe9da'};
+const PAL={k:'#1b1420',g:'#2c6334',G:'#3f8a45',l:'#5fae55',t:'#6b4a2a',p:'#1f4f3a',P:'#2f7050',r:'#d8434e',s:'#8d9298',S:'#c4c9d0',d:'#5f646c',w:'#ffffff',y:'#ffd84a',m:'#e88ab8',b:'#a9713f',B:'#7a4c28',n:'#4a3b36',o:'#8a8f99',c:'#efe9da',f:'#e0872f',e:'#e8c25a',u:'#6b4126',U:'#4f2f1c'};
 const ART={oak:['...kkkk...','..kGllGk..','.kGllGGGk.','kGllGGGggk','kGGGGGgggk','kgGGgggggk','.kgggggk..','...kttk...','....tt....','...tttt...'],
 pine:['....kk....','...kPPk...','..kPPppk..','...kPpk...','..kPPppk..','.kPPppppk.','..kPPpk...','.kPPppppk.','kPPppppppk','....tt....'],
 palm:['.GG...GG.','GllG.GllG','g..GlG..g','..GgtgG..','.g..t..g.','....t....','.....t...','.....t...'],
@@ -48,6 +48,9 @@ deer:['......t.t','......ttt','.....bbbk','bbbbbbb..','cbbbbbb..','.b.b.b.b.','.
 boar:['..nnnnn..','.nnnnnnn.','nnnnnnnkn','nnnnnnnBc','.n.n.n.n.'],
 wolf:['.......o.o','.......ooo','o.....ookn','oooooooo..','.oooooo...','.o.o..o.o.'],
 rabbit:['....c.c','....c.c','...cccc','.ccccck','wccccc.','.c..c..'],
+tiger:['..........f.f.','..........ffff','f........ffkfk','f..ffffffffwww','.ffkffkffkffw.','..fkffkffkff..','..ff.ff..ff.ff','..kk.kk..kk.kk'],
+bear:['.........U.U.','....uuuu.uuuu','..uuuuuuuuukuu','.uuuuuuuuuuubk','uuuuuuuuuuuubb','uuuuuuuuuuu...','.UUU.UU..UUU..','.UUU.UU..UUU..'],
+leopard:['..........e.e','e.........eee','e........eekek','e.eeeeeeeeeeww','.eekeekeekee..','..eeeekeeeke..','..e..e...e..e.'],
 sheep:['.wwwww...','wwwwwwwnn','wwwwwwwnk','.wwwwwwn.','.n.n..n..']};
 const art={};
 function sprites(){for(const k in ART){const c=document.createElement('canvas');c.width=Math.max(...ART[k].map(r=>r.length));c.height=ART[k].length;const d=c.getContext('2d');
@@ -79,10 +82,10 @@ function mini(){const c=document.createElement('canvas');c.width=c.height=N;cons
   const rgb=['#1d5c7d','#e3c983','#66a94a','#3a7434','#8d9298','#eef2f6'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
   for(let i=0;i<N*N;i++){const t=M.m[i],v=rgb[t],k=t&&hash(i%N,i/N|0)<.18?.86:1;im.data.set([v[0]*k,v[1]*k,v[2]*k,255],i*4)}
   d.putImageData(im,0,0);return c}
-function spawn(){beasts=[];const kinds=['deer','boar','wolf','rabbit','sheep'];
+function spawn(){beasts=[];const kinds=['deer','boar','wolf','rabbit','sheep','deer','rabbit','sheep','tiger','bear','leopard'];
   for(let tries=0;beasts.length<1500&&tries<60000;tries++){const x=Math.random()*N|0,y=Math.random()*N|0,t=at(x,y);
     if((t===GRASS||t===FOREST)&&!starts.some(p=>(p.x-x)**2+(p.y-y)**2<900))
-      for(let n=0;n<3;n++)beasts.push({k:kinds[tries%5],x:x*T+n*11,y:y*T+n%2*7,dx:0,dy:0,f:1})}}
+      for(let n=0;n<3;n++)beasts.push({k:kinds[tries%kinds.length],x:x*T+n*11,y:y*T+n%2*7,dx:0,dy:0,f:1})}}
 function live(){if(cv.parentElement.hidden){clearInterval(tick);return}
   for(const b of beasts){if(Math.random()<.04){const go=Math.random()<.6;b.dx=go?(Math.random()-.5)*2.4:0;b.dy=go?(Math.random()-.5)*1.6:0;if(b.dx)b.f=b.dx<0?-1:1}
     const t=at((b.x+b.dx)/T|0,(b.y+b.dy)/T|0);if(t===GRASS||t===FOREST||t===SAND){b.x+=b.dx*.6;b.y+=b.dy*.6}else b.dx=b.dy=0}
