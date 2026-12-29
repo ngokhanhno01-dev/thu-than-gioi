@@ -60,6 +60,7 @@ nav{left:calc(var(--u)*3)}#play{right:calc(var(--u)*3);align-items:flex-end}
 #race #pick{border:0;background:url(art/btn-cam.png) center/100% 100%;width:220px;aspect-ratio:3.5;flex:none;color:#fff;text-shadow:0 2px 0 #5a2600}
 #race #pick:disabled{filter:grayscale(1);cursor:default}
 #race #raceX{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;background:#4a241c;border:3px solid #d9a648;border-radius:4px;color:#ffe6a8}
+#race em{font-style:normal;font-weight:700;color:var(--gold)}#race .card:disabled{cursor:default}#race .card[data-by]:not([data-by="Bạn"]){filter:grayscale(1) brightness(.7)}#race .card[data-by="Bạn"]{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
 </style></head><body>
 <div id="scene" aria-hidden="true"><i style="left:5.8%;top:67.5%"></i><i style="left:95%;top:68.5%;animation-delay:-.3s"></i></div>
 <div id="start" class="box" hidden><img id="logo" src="logo.png" alt="Ashborn: Idle Deity"><button id="go" class="main">Bắt đầu</button></div>
@@ -103,14 +104,23 @@ $('naming').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n.len
 $('gear').onclick=()=>$('set').hidden=false;$('set').querySelector('.x').onclick=()=>$('set').hidden=true;
 $('out').onclick=()=>{$('set').hidden=true;set('ttg_now',null);view='in';show()};
 document.querySelectorAll('nav button,#play button').forEach(b=>b.onclick=()=>say(b.textContent+': sẽ làm ở bước sau.'));
-// "Tộc": chỉ xem tộc đang có. Chọn tộc nằm trong bước vào trận, không nhớ lựa chọn cũ.
-let picked,inMatch;const cards=document.querySelectorAll('.card');
-const mark=k=>{picked=k;cards.forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===k));$('pick').disabled=!k};
-const openRace=match=>{inMatch=match;mark(null);$('raceT').textContent=match?'Chọn tộc cho trận này':'Tộc của bạn';
-$('pick').hidden=!match;$('locked').hidden=match;$('race').hidden=false};
+// "Tộc": chỉ xem. Vào trận: 5 người lần lượt chọn theo thứ tự ngẫu nhiên, mỗi tộc 1 người.
+let picked,inMatch,myTurn,order,turn,timer;const cards=[...document.querySelectorAll('.card')];
+const nameOf=c=>c.querySelector('b').textContent;
+const mark=k=>{picked=k;cards.forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===k));$('pick').disabled=!k||!myTurn};
+const take=(c,who)=>{c.dataset.by=who;c.disabled=true;const e=document.createElement('em');e.textContent=who;c.append(e)};
+function next(){if(turn===order.length){$('raceT').textContent='Đủ 5 người. Bản đồ sẽ làm ở bước sau.';return}
+const who=order[turn];myTurn=who==='Bạn';$('raceT').textContent=`Lượt ${turn+1}/5: ${who} đang chọn`;
+if(!myTurn)timer=setTimeout(()=>{const free=cards.filter(c=>!c.dataset.by);take(free[Math.random()*free.length|0],who);turn++;next()},900)}
+const openRace=match=>{clearTimeout(timer);inMatch=match;myTurn=false;
+cards.forEach(c=>{delete c.dataset.by;c.disabled=false;c.querySelector('em')?.remove()});mark(null);
+$('pick').hidden=!match;$('locked').hidden=match;$('race').hidden=false;
+if(!match){$('raceT').textContent='Tộc của bạn';return}
+order=['Bạn','Bot 1','Bot 2','Bot 3','Bot 4'];for(let i=4;i;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}turn=0;next()};
 document.querySelector('nav button').onclick=()=>openRace(false);document.querySelector('#play .bot').onclick=()=>openRace(true);
-cards.forEach(c=>c.onclick=()=>{if(inMatch)mark(c.dataset.r)});$('raceX').onclick=()=>$('race').hidden=true;
-$('pick').onclick=()=>{$('race').hidden=true;say('Đã chọn '+document.querySelector(`.card[data-r="${picked}"] b`).textContent+'. Bản đồ sẽ làm ở bước sau.')};
+cards.forEach(c=>c.onclick=()=>{if(inMatch&&!c.dataset.by&&order.includes('Bạn')&&!cards.some(x=>x.dataset.by==='Bạn'))mark(c.dataset.r)});
+$('raceX').onclick=()=>{clearTimeout(timer);$('race').hidden=true};
+$('pick').onclick=()=>{if(!myTurn||!picked)return;take(cards.find(c=>c.dataset.r===picked),'Bạn');myTurn=false;mark(null);turn++;next()};
 const c=$('map').getContext('2d'),R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
 const folk=Array.from({length:14},()=>[50+Math.random()*60,40+Math.random()*35]);
 function draw(){R(0,0,160,100,'#1d6a7a');[[40,18,80,66,'#e8c884'],[28,30,104,42,'#e8c884'],[44,22,72,58,'#5f9e4a'],[32,34,96,34,'#5f9e4a']].forEach(a=>R(...a));

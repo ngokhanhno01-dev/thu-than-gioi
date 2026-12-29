@@ -36,7 +36,8 @@ Khóa, mở bằng điểm chiến thắng (làm sau): Vong linh, Thiên sứ, L
 - Tộc chọn sau khi vào trận (kiểu chọn tướng), không chọn trước ở sảnh. Nút "Tộc" ở sảnh chỉ xem tộc đang sở hữu.
 
 ## Nhịp trận và Thánh Chiến (đã chốt)
-- 10 người/map, còn 1 người cuối cùng thắng.
+- Bản thử: 5 người/map; khi ổn thêm 3 tộc và lên 8 người. Còn 1 người cuối cùng thắng.
+- Mỗi tộc chỉ 1 người chọn trong một trận, lượt chọn ngẫu nhiên.
 - Dân tự phát triển; sự kiện, lựa chọn xuất hiện bất ngờ, không đếm giờ ép chọn.
 - Thỉnh thoảng mở Thánh Chiến, ép chia cặp giao chiến (báo trước khoảng 30 giây).
 - Mỗi thần có Thần Lực 100 (kiểu Đấu Trường Chân Lý). Thua mất Thần Lực, địch còn sống càng nhiều mất càng nặng, càng về sau càng đau. Về 0 bị loại, được thoát ngay.
@@ -97,7 +98,7 @@ Chỉnh thêm (Claude đề xuất, người chơi cho phép):
 - Kết thúc khi một bên chết hết hoặc bỏ chạy, tối đa 60 giây; hết giờ thì bên còn đông hơn thắng.
 - Lính chết là mất thật; lính sống sót được tăng chỉ số.
 ## Bản đồ (đã chốt)
-- Một đảo lớn cho 10 người, điểm xuất phát ven biển cách đều.
+- Một đảo lớn (bản thử 5 người, sau lên 8), điểm xuất phát ven biển cách đều.
 - Địa hình: đồng bằng (ruộng), rừng (gỗ, thú), núi (đá, quặng), sông (nước, dễ lũ).
 - Quặng tốt tập trung giữa đảo.
 - Tạo ngẫu nhiên mỗi trận, điểm xuất phát nào cũng đủ tài nguyên cơ bản.
