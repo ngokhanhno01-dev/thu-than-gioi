@@ -43,7 +43,8 @@ function detail(k,action){const c=C.Life.CARDS[k],r=C.Life.RARE[k]|0;
 function say(s){note=s;noteT=performance.now()+2500}
 function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const L=C.Life,a=b.dataset.a,v=b.dataset.v;
   if(a==='spell')say(L.cast(v));else if(a==='card')open={hand:+v,k:L.hand[v]};else if(a==='pick')open={offer:true,k:v};
-  else if(a==='take'){L.take(open.k);open=null}else if(a==='play'){const m=L.play(open.hand);if(m)say(m);open=null}
+  else if(a==='take'){L.take(open.k);open=null}else if(a==='play'&&L.CARDS[open.k][0]==='Thần phạt')open.aim=true;
+  else if(a==='play'||a==='aim'){const m=L.play(open.hand,a==='aim'?+v:undefined);if(m)say(m);open=null}
   else if(a==='back')open=null;else if(a==='later')later=true;else if(a==='offer')later=false;
   else if(a==='hist')showH=!showH;else if(a==='war'){const F=L.front();if(F)C.go(F.x,F.y)}
   else if(a==='close')L.select(0,0,0);else if(a==='stay')skip=true;else if(a==='quit')document.getElementById('wx').click();
@@ -74,6 +75,8 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   const info=L.info();set('info',info&&info+'<br><button type="button" class="no" data-a="close">Đóng</button>');
   const R=L.result();if(open&&(open.offer?!L.offer?.includes(open.k):L.hand[open.hand]!==open.k))open=null;if(!L.offer)later=false;
   set('modal',R&&!skip?`<b style="font-size:26px">${R.win?'🌟 Chiến thắng':'☠️ Bạn đã thua'}</b><div>${R.win?'Làng bạn là làng cuối cùng còn lại.':'Làng bạn bị loại, đứng hạng '+R.rank+'.'}</div><div class="row"><button type="button" class="go" data-a="quit">Về sảnh</button><button type="button" class="no" data-a="stay">Xem tiếp</button></div>`
+   
+   :open?.aim?`<div class="big"><b>Giáng ${L.CARDS[open.k][1]} xuống làng nào?</b><br>${L.targets().map(q=>`<button type="button" class="go" data-a="aim" data-v="${q.i}" ${q.safe?'disabled style="opacity:.5"':''}>${q.name} · 👥${q.n} · ⚡${q.power}${q.safe?' · 🛡️'+q.safe+'s':''}</button>`).join('<br>')}<br><button type="button" class="no" data-a="back">Quay lại</button></div>`
    :open?detail(open.k,open.offer?'take':'play')
    :showH?`<div class="big" style="width:min(440px,80vw)">${L.history()}<br><button type="button" class="no" data-a="hist">Đóng</button></div>`
    :L.offer&&!later?`<b style="font-size:15px">🎴 Chọn 1 thẻ · chạm để đọc công dụng</b><div class="row">${L.offer.map(k=>face(k,104,`data-a="pick" data-v="${k}"`)).join('')}</div><button type="button" class="no" data-a="later">Để sau</button>`:'')}
