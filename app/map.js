@@ -85,10 +85,15 @@ function spawn(){beasts=[];const kinds=['deer','boar','wolf','rabbit','sheep'];
       for(let n=0;n<3;n++)beasts.push({k:kinds[tries%5],x:x*T+n*11,y:y*T+n%2*7,dx:0,dy:0,f:1})}}
 function live(){if(cv.parentElement.hidden){clearInterval(tick);return}
   for(const b of beasts){if(Math.random()<.04){const go=Math.random()<.6;b.dx=go?(Math.random()-.5)*2.4:0;b.dy=go?(Math.random()-.5)*1.6:0;if(b.dx)b.f=b.dx<0?-1:1}
-    const t=at((b.x+b.dx)/T|0,(b.y+b.dy)/T|0);if(t===GRASS||t===FOREST||t===SAND){b.x+=b.dx;b.y+=b.dy}else b.dx=b.dy=0}
-  Life.step(.1);
+    const t=at((b.x+b.dx)/T|0,(b.y+b.dy)/T|0);if(t===GRASS||t===FOREST||t===SAND){b.x+=b.dx*.6;b.y+=b.dy*.6}else b.dx=b.dy=0}
+  Life.step(.06);panel();
   if(beasts.length<1200&&Math.random()<.2){const b=beasts[Math.random()*beasts.length|0];beasts.push({...b,dx:0,dy:0})}
-  if(++n%5===0)hud();if(cam.z>=.6||n%10===0)redraw()}
+  if(++n%8===0)hud();if(cam.z>=.6||n%16===0)redraw()}
+let box,news;
+function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;z-index:5;background:#1b1420e0;color:#fff;border-radius:8px;padding:8px 10px;font:12px/1.5 system-ui;'+css;cv.parentElement.appendChild(d);return d};
+    box=mk('right:8px;top:56px;border:2px solid #f2b632');news=mk('left:8px;bottom:64px;max-width:75%;pointer-events:none')}
+  const u=Life.selected,h=Life.info();box.hidden=!h;if(h){box.innerHTML=h;cam.x+=(u.x-cam.x)*.15;cam.y+=(u.y-cam.y)*.15}
+  news.hidden=!Life.logs.length;news.innerHTML=Life.logs.join('<br>')}
 function hud(){document.getElementById('hud').textContent=`Dân ${mine.people.length} · Lương ${mine.food|0} · Gỗ ${mine.wood|0} · Đá ${mine.stone|0} · Nhà ${mine.houses.filter(h=>h.built).length}`}
 function draw(){raf=0;const w=cv.clientWidth,h=cv.clientHeight,S=N*T;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const min=Math.min(w,h)/S;cam.z=Math.min(8,Math.max(min,cam.z));
@@ -101,7 +106,7 @@ function draw(){raf=0;const w=cv.clientWidth,h=cv.clientHeight,S=N*T;if(cv.width
       cx.drawImage(chunk(i,j),sx(i*CP),sy(j*CP),sx((i+1)*CP)-sx(i*CP),sy((j+1)*CP)-sy(j*CP));
     for(const b of beasts){if(b.x<lx-20||b.x>hx+20||b.y<ly-20||b.y>hy+20)continue;const a=art[b.k];
       cx.save();cx.translate(sx(b.x),sy(b.y));cx.scale(b.f*cam.z,cam.z);cx.drawImage(a,-a.width/2,-a.height);cx.restore()}}
-  if(cam.z>=.6)Life.draw(cx,sx,sy,cam.z,w,h);
+  Life.land(cx,sx,sy,cam.z,w,h);if(cam.z>=.6)Life.draw(cx,sx,sy,cam.z,w,h,art);
   starts.forEach((p,i)=>{const u=list[i],x=p.x*T,y=p.y*T;
     if(cam.z<.6){cx.fillStyle=u.me?'#f2b632':'#fff';cx.strokeStyle='#000';cx.lineWidth=2;cx.beginPath();cx.arc(sx(x),sy(y),5,0,7);cx.fill();cx.stroke()}
     cx.font='bold 13px system-ui';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#000';cx.fillStyle=u.me?'#f2b632':'#fff';
@@ -111,7 +116,10 @@ function zoom(k,x,y){const w=cv.clientWidth/2,h=cv.clientHeight/2,z=Math.min(8,M
   cam.x+=(x-w)*(1/cam.z-1/z);cam.y+=(y-h)*(1/cam.z-1/z);cam.z=z;redraw()}
 function bind(){
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
-  cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+  let down;cv.addEventListener('pointerdown',e=>down=pts.size>1?null:[e.clientX,e.clientY]);
+  cv.onpointercancel=e=>pts.delete(e.pointerId);
+  cv.onpointerup=e=>{pts.delete(e.pointerId);if(!down||cam.z<.6||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+    const b=cv.getBoundingClientRect();Life.select(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z,Math.max(12,28/cam.z));panel();redraw()};
   cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
     const other=[...pts].find(([k])=>k!==e.pointerId);
     if(other){const q=other[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);
@@ -125,7 +133,7 @@ return{gen,
     if(!cv){cv=document.getElementById('worldc');cx=cv.getContext('2d');bind()}
     cv.parentElement.hidden=false;pts.clear();
     const seed=Math.random()*4294967296;M=gen(players.length,seed);M.seed=seed|0;starts=M.pos;
-    if(!art.oak)sprites();chunks.clear();over=mini();spawn();clearInterval(tick);tick=setInterval(live,100);
+    if(!art.oak)sprites();chunks.clear();over=mini();spawn();clearInterval(tick);tick=setInterval(live,60);
     list=players;Life.init(M,players,beasts,src);mine=Life.villages[players.findIndex(p=>p.me)];hud();
     const me=starts[players.findIndex(p=>p.me)];cam={x:me.x*T,y:me.y*T,z:3};
     document.getElementById('wall').onclick=()=>{cam={x:N*T/2,y:N*T/2,z:0};redraw()};
