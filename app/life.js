@@ -132,12 +132,15 @@ function brawl(F,dt){const hit=(L,E,v)=>{for(const u of L){if(u.hp<=0)continue;u
   F.t-=dt;const n=L=>L.filter(u=>u.hp>0&&!u.dead&&u.war).length;if(F.t>0&&n(F.A)&&n(F.B))return true;
   finish(F,n(F.A),n(F.B));return false}
 function go(u){if(u.war){u.x=u.war.x;u.y=u.war.y;u.war=null}}
+// phá công trình: lấy n cái trong danh sách của làng v
+function raze(v,n,why,near){const L=v.builds.filter(b=>!near||Math.hypot(b.x-near.x,b.y-near.y)<80);
+  for(let k=0;k<n&&L.length;k++){const b=L.splice(Math.random()*L.length|0,1)[0];v.builds.splice(v.builds.indexOf(b),1);for(let j=0;j<8;j++)pop(b.x+rand(-18,18),b.y-rand(0,26),'💥',2);announce(v,`🏚️ ${BUILD[b.k][1]} của ${v.me?'làng bạn':v.name} ${why}`)}}
 function finish(F,na,nb){const aw=na>=nb,w=aw?F.a:F.b,l=aw?F.b:F.a,fakeLost=F.clone&&aw,fakeWon=F.clone&&!aw,left=Math.max(na,nb);
   for(const u of[...F.A,...F.B]){if(u.war&&F.big&&u.hp>0)u.str=Math.min(15,u.str+1);go(u)}
-  if(!F.big){for(let i=0;i<own.length;i++)if(own[i]===l.i+1&&own[i+1]===w.i+1&&Math.random()<.4)own[i]=w.i+1;announce(w,`🚩 Thắng đụng độ với ${l.name}`);log(l,`🏳️ Thua đụng độ với ${w.name}`);return}
+  if(!F.big){for(let i=0;i<own.length;i++)if(own[i]===l.i+1&&own[i+1]===w.i+1&&Math.random()<.4)own[i]=w.i+1;if(!(F.clone&&!aw)&&Math.random()<.5)raze(l,1,'bị quân địch đốt');announce(w,`🚩 Thắng đụng độ với ${l.name}`);log(l,`🏳️ Thua đụng độ với ${w.name}`);return}
   if(!fakeWon)announce(w,`🏆 Thắng Thánh Chiến trước ${l.name}`);
   if(!fakeWon&&!F.clone){for(const u of l.people.filter(u=>!u.role&&!u.royal).slice(0,4)){l.people.splice(l.people.indexOf(u),1);u.x=w.x+rand(-40,40);u.y=w.y+rand(-40,40);u.t=u.mate=u.pray=u.foe=null;w.people.push(u)}}
-  if(!fakeLost){l.power=Math.max(0,l.power-(8+left+round*3));l.faith=Math.min(100,l.faith+10);announce(l,`💔 Thua Thánh Chiến, còn ${l.power} Thần Lực`);
+  if(!fakeLost){raze(l,2,'bị quân thắng trận đốt');l.power=Math.max(0,l.power-(8+left+round*3));l.faith=Math.min(100,l.faith+10);announce(l,`💔 Thua Thánh Chiến, còn ${l.power} Thần Lực`);
     if(!l.power){announce(l,`☠️ Làng ${l.name} bị loại`);l.people.length=0;for(let i=0;i<own.length;i++)if(own[i]===l.i+1)own[i]=0}}
   const s=alive();if(s.length===1)announce(s[0],`🌟 ${s[0].name} là vị thần cuối cùng!`)}
 function war(dt){fights=fights.filter(F=>brawl(F,dt));
@@ -161,7 +164,7 @@ const CARDS={
  courage:['Phước lành','🔥 Chiến ý',20,'Cả làng tăng 3 sức',v=>v.people.forEach(u=>u.str=Math.min(15,u.str+3))],
  cure:['Cứu nạn','💊 Thánh dược',15,'Dập dịch, hồi đầy máu',v=>v.people.forEach(u=>{u.hp=10;u.sick=0;u.immune=true})],
  peace:['Cứu nạn','🕊️ An dân',15,'Lòng dân và lòng tin tăng',v=>{v.loyal=Math.min(100,v.loyal+35);v.trust=Math.min(100,v.trust+20)}],
- meteor:['Thần phạt','☄️ Thiên thạch',30,'Giáng xuống làng địch',(v,e)=>{const q=hitAt(e);for(let k=0;k<10;k++)pop(q.x+rand(-30,30),q.y+rand(-25,25),'💥',2);for(const u of e.people.filter(u=>!u.war&&Math.hypot(u.x-q.x,u.y-q.y)<70).slice(0,8)){pop(u.x,u.y-20,'☄️',1.5);die(e,u,'thiên thạch')}}],
+ meteor:['Thần phạt','☄️ Thiên thạch',30,'Giáng xuống làng địch',(v,e)=>{const q=hitAt(e);raze(e,2,'bị thiên thạch đè nát',q);for(let k=0;k<10;k++)pop(q.x+rand(-30,30),q.y+rand(-25,25),'💥',2);for(const u of e.people.filter(u=>!u.war&&Math.hypot(u.x-q.x,u.y-q.y)<70).slice(0,8)){pop(u.x,u.y-20,'☄️',1.5);die(e,u,'thiên thạch')}}],
  curse:['Thần phạt','🤢 Gieo dịch',25,'Làng địch mắc dịch',(v,e)=>{const q=hitAt(e);[...e.people].sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y)).slice(0,6).forEach(u=>{infect(e,u);pop(u.x,u.y-20,'🤢',2)})}],
  plow:['Bản vẽ','🚜 Cày sắt',25,'Ruộng cho thêm lương mãi mãi',v=>v.plow=1.4,'plow'],
  wall:['Bản vẽ','🧱 Tường rào',25,'Sói không cắn được trong làng',v=>v.wall=1,'wall'],
@@ -171,7 +174,7 @@ Object.assign(CARDS,{
  blessrain:['Phước lành','🌈 Mưa phúc',25,'Mưa lành suốt 2 phút',v=>v.rain=120],
  relief:['Cứu nạn','🍞 Cứu đói',20,'Kho lương đầy lại',v=>v.food=Math.max(v.food,v.people.length*3)],
  ward:['Cứu nạn','🔔 Chuông trừ tà',15,'Đuổi sói trong 4 phút',v=>{v.ward=now+240;for(const w of foes)if(w.v===v)w.life=0}],
- tornado:['Thần phạt','🌪️ Lốc xoáy',30,'Cuốn bay một nhà địch',(v,e)=>{const h=pick(e.houses.filter(h=>h.built));if(!h){const q=hitAt(e);pop(q.x,q.y,'🌪️',3)}if(h){h.built=false;pop(h.x,h.y,'🌪️',3)}else e.food/=2}],
+ tornado:['Thần phạt','🌪️ Lốc xoáy',30,'Cuốn bay một nhà địch',(v,e)=>{const h=pick(e.houses.filter(h=>h.built));if(!h){const q=hitAt(e);pop(q.x,q.y,'🌪️',3)}raze(e,1,'bị lốc xoáy cuốn sập',h||e.hit);if(h){h.built=false;pop(h.x,h.y,'🌪️',3)}else e.food/=2}],
  pack:['Thần phạt','🐺 Gọi sói',20,'Bầy sói tràn vào làng địch',(v,e)=>{for(let k=0;k<5;k++)foes.push({v:e,x:(k?e.hit.x:hitAt(e).x)+40+k*10,y:e.hit.y,hp:22,cd:0,life:60,hit:0})}],
  discord:['Thần phạt','🗣️ Ly gián',25,'Dân địch muốn làm phản',(v,e)=>e.loyal=Math.max(0,e.loyal-50)],
  armor:['Quặng hiếm','🌋 Giáp dung nham',30,'Quân chịu đòn tốt hơn mãi mãi',v=>v.armor=.65,'armor']});
