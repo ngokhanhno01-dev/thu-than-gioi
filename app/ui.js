@@ -75,7 +75,7 @@ function dial(T,h){const P=(a,r)=>[50+r*Math.sin(a),50-r*Math.cos(a)].map(n=>n.t
   <div class="tags"><span>${m} ${mua.join(' ')}</span><span>${w} ${name.join(' ')}</span></div>
   <div>${T.night?'🌙 Ban đêm':T.f/T.dusk>.8?'🌇 Hoàng hôn':'🌞 Ban ngày'}${h===null?'':`<br>⚔️ Thánh Chiến <b>${h/60|0}:${String(h%60).padStart(2,'0')}</b>`}</div>`}
 function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
-  set('res',`<i>👥 <b>${v.people.length}</b></i><i>🍖 <b>${v.food|0}</b></i><i>🪵 <b>${v.wood|0}</b></i><i>🪨 <b>${v.stone|0}</b></i><i>🏠 <b>${v.houses.filter(h=>h.built).length}</b></i>`);
+  set('res',`<i>👥 <b>${v.people.length}</b></i><i>🍖 <b>${v.food|0}</b></i><i>🪵 <b>${v.wood|0}</b></i><i>🪨 <b>${v.stone|0}</b></i><i>🏠 <b>${v.houses.filter(h=>h.built).length}</b></i><i>⚒️ <b>${L.era(v).name}</b>${L.era(v).next?` ${v.ore|0}/${L.era(v).next}`:''}</i>`);
   const stats=[['power','⚡','Thần Lực',v.power],['faith','🔮','Tín ngưỡng',v.faith|0],['trust','🙏','Lòng tin',v.trust|0],['loyal','❤️','Lòng dân',v.loyal|0]];
   set('god',stats.map(([k,i,n,x])=>`<i data-s="${k}">${i} ${n} <b>${x}</b></i>`).join(''));for(const[k,,,x]of stats)change(k,x);
   const h=L.holy;set('clock',dial(L.time,h));
