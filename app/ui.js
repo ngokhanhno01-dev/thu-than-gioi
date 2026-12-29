@@ -8,17 +8,17 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 #world .u{position:absolute;z-index:5;color:#f5e6c4;font:600 11px/1.35 system-ui}
 #world button.u,#world .u button{font:700 11px system-ui;color:#f5e6c4;cursor:pointer}
 .top{top:4px;display:flex;gap:8px;white-space:nowrap;padding:0 2px;${frame('btn-toi','8px 14px','30 45')}}
-.tops{left:4px;right:4px;top:4px;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;pointer-events:none}
+.tops{left:4px;right:4px;top:4px;display:grid;grid-template-columns:1fr auto 1fr;justify-items:start;align-items:start;gap:4px;pointer-events:none}
 #world .tops .top{position:static}
-.dial{right:86px;top:36px;width:112px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
+.dial{right:2px;top:2px;width:112px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
 .dial svg{display:block;margin:0 auto;filter:drop-shadow(0 2px 3px #000a)}
 .dial .tags{display:flex;justify-content:center;gap:3px;margin:-2px 0 2px;white-space:nowrap}
 .dial .tags span{background:#2a1b14e6;border:1px solid #a9713f;border-radius:8px;padding:0 5px;font-size:9px}
 .dial .cap{margin-top:3px;white-space:nowrap}.dial b{color:#ffd84a}
 .top i{font-style:normal}.top b{color:#ffd84a}
-#world .wbar{right:6px;top:48px;bottom:auto;flex-direction:column;gap:4px;z-index:5}
+#world .wbar{right:6px;top:144px;bottom:auto;flex-direction:column;gap:4px;z-index:5}
 #world .wbar button,.side button{width:76px;padding:0;min-height:0;height:28px;margin:0;font:700 11px system-ui;color:#f5e6c4;${frame('btn-toi','6px 10px','30 45')}}
-.side{right:6px;top:150px;display:flex;flex-direction:column;gap:4px}
+.side{right:6px;top:242px;display:flex;flex-direction:column;gap:4px}
 .spells{left:6px;bottom:6px;display:flex;gap:4px}
 .spells button{width:56px;height:56px;padding:0;line-height:1.15;${frame('o-vuong','8px','28%')}}
 .spells button.ask{animation:ask .7s infinite alternate}@keyframes ask{to{filter:brightness(1.9) drop-shadow(0 0 8px #ffd84a)}}
@@ -28,7 +28,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .log div{animation:fade 8s forwards}@keyframes fade{75%{opacity:1}to{opacity:0}}
 .banner{left:50%;top:44px;transform:translateX(-50%);width:max-content;max-width:52%;text-align:center;pointer-events:none;font-size:13px!important;${frame('bang-ten','28px 24px 14px','90 80 50 80')}}
 .pray{left:50%;top:44%;transform:translate(-50%,-50%);z-index:7!important;width:min(52%,340px);text-align:center;font-size:15px!important;pointer-events:none;${frame('bang-nho','24px','60')}}
-.info{max-height:72%;overflow-y:auto;right:202px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
+.info{max-height:72%;overflow-y:auto;right:118px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
 .modal{inset:0;z-index:8!important;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .row{display:flex;gap:12px;align-items:center;justify-content:center}
 .big{width:min(300px,50vw);text-align:center;font-size:13px;${frame('bang-nho','22px','60')}}
