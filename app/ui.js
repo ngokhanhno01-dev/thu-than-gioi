@@ -10,10 +10,10 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .top{top:4px;display:flex;gap:8px;white-space:nowrap;padding:0 2px;${frame('btn-toi','8px 14px','30 45')}}
 .tops{left:4px;right:4px;top:4px;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;pointer-events:none}
 #world .tops .top{position:static}
-.dial{right:88px;top:36px;width:104px;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
-.dial .ring{position:relative;width:66px;height:66px;margin:0 auto;border-radius:50%;border:2px solid #7a4c28;box-shadow:0 2px 5px #000a}
-.dial .face{position:absolute;inset:10px;border-radius:50%;background:#2a1b14;font-size:8px;line-height:1.1;padding-top:6px}
-.dial .orb{position:absolute;width:0;height:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dial{right:86px;top:36px;width:112px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
+.dial svg{display:block;margin:0 auto;filter:drop-shadow(0 2px 3px #000a)}
+.dial .tags{display:flex;justify-content:center;gap:3px;margin:-2px 0 2px;white-space:nowrap}
+.dial .tags span{background:#2a1b14e6;border:1px solid #a9713f;border-radius:8px;padding:0 5px;font-size:9px}
 .dial .cap{margin-top:3px;white-space:nowrap}.dial b{color:#ffd84a}
 .top i{font-style:normal}.top b{color:#ffd84a}
 #world .wbar{right:6px;top:48px;bottom:auto;flex-direction:column;gap:4px;z-index:5}
@@ -28,7 +28,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .log div{animation:fade 8s forwards}@keyframes fade{75%{opacity:1}to{opacity:0}}
 .banner{left:50%;top:44px;transform:translateX(-50%);width:max-content;max-width:52%;text-align:center;pointer-events:none;font-size:13px!important;${frame('bang-ten','28px 24px 14px','90 80 50 80')}}
 .pray{left:50%;top:44%;transform:translate(-50%,-50%);z-index:7!important;width:min(52%,340px);text-align:center;font-size:15px!important;pointer-events:none;${frame('bang-nho','24px','60')}}
-.info{max-height:72%;overflow-y:auto;right:196px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
+.info{max-height:72%;overflow-y:auto;right:202px;top:48px;width:180px;${frame('bang-nho','18px','60')}}
 .modal{inset:0;z-index:8!important;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .row{display:flex;gap:12px;align-items:center;justify-content:center}
 .big{width:min(300px,50vw);text-align:center;font-size:13px;${frame('bang-nho','22px','60')}}
@@ -64,9 +64,16 @@ function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();p
 function change(key,val){const p=prev[key];prev[key]=val;const d=val-p;if(p===undefined||!d)return;
   const f=document.createElement('div');f.className='u float'+(d>0?' plus':'');f.textContent=(d>0?'+':'')+Math.round(d);
   const a=el.god.querySelector(`[data-s="${key}"]`);if(!a)return;f.style.cssText=`left:${a.getBoundingClientRect().left-W.getBoundingClientRect().left+14}px;top:30px;z-index:9`;W.appendChild(f);setTimeout(()=>f.remove(),1400)}
-function dial(T,h){const a=Math.round(T.f*72)*5,d=Math.round(T.dusk*360),r=a*Math.PI/180,[w,...name]=T.sky.split(' '),[m,...mua]=T.season.split(' ');
-  return`<div class="ring" style="background:conic-gradient(#7ec8f2 0 ${d-18}deg,#f29a4a ${d}deg,#1c2350 ${d+18}deg 342deg,#f2b96a 360deg)"><div class="face"><span style="font-size:20px">${w}</span><br>${name.join(' ')}</div>
-  <span class="orb" style="left:${33+28*Math.sin(r)}px;top:${33-28*Math.cos(r)}px">${T.night?'🌙':'🌞'}</span></div><div class="cap">Ngày ${T.day} · ${m} ${mua.join(' ')}<br>${T.night?'Ban đêm':'Ban ngày'}${h===null?'':`<br>⚔️ Thánh Chiến <b>${h/60|0}:${String(h%60).padStart(2,'0')}</b>`}</div>`}
+// đồng hồ kiểu Don't Starve: 16 múi (ngày, hoàng hôn, đêm), kim chỉ giờ, giữa là số ngày
+function dial(T,h){const P=(a,r)=>[50+r*Math.sin(a),50-r*Math.cos(a)].map(n=>n.toFixed(1)).join(' '),step=Math.PI/8,night=Math.round(T.dusk*16),
+    seg=[...Array(16)].map((_,k)=>`<path d="M50 50L${P(k*step,42)}A42 42 0 0 1 ${P((k+1)*step,42)}Z" fill="${k>=night?'#2b3a67':k>=night-2?'#c4573a':'#e8c15a'}" stroke="#2a1b14" stroke-width="1.4"/>`).join(''),
+    hand=Math.round(T.f*64)/64*Math.PI*2,[w,...name]=T.sky.split(' '),[m,...mua]=T.season.split(' ');
+  return`<svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="50" r="48" fill="#4a2f1b" stroke="#1b1420" stroke-width="3"/><circle cx="50" cy="50" r="45" fill="none" stroke="#a9713f" stroke-width="2"/>${seg}
+  <path d="M${P(hand,46)}L${P(hand-.16,22)}L${P(hand+.16,22)}Z" fill="#fff4d6" stroke="#1b1420" stroke-width="2"/>
+  <circle cx="50" cy="50" r="23" fill="#2a1b14" stroke="#a9713f" stroke-width="2"/>
+  <text x="50" y="43" text-anchor="middle" font-size="10" fill="#d8c49a">Ngày</text><text x="50" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff4d6">${T.day}</text></svg>
+  <div class="tags"><span>${m} ${mua.join(' ')}</span><span>${w} ${name.join(' ')}</span></div>
+  <div>${T.night?'🌙 Ban đêm':T.f/T.dusk>.8?'🌇 Hoàng hôn':'🌞 Ban ngày'}${h===null?'':`<br>⚔️ Thánh Chiến <b>${h/60|0}:${String(h%60).padStart(2,'0')}</b>`}</div>`}
 function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   set('res',`<i>👥 <b>${v.people.length}</b></i><i>🍖 <b>${v.food|0}</b></i><i>🪵 <b>${v.wood|0}</b></i><i>🪨 <b>${v.stone|0}</b></i><i>🏠 <b>${v.houses.filter(h=>h.built).length}</b></i>`);
   const stats=[['power','⚡','Thần Lực',v.power],['faith','🔮','Tín ngưỡng',v.faith|0],['trust','🙏','Lòng tin',v.trust|0],['loyal','❤️','Lòng dân',v.loyal|0]];
