@@ -90,7 +90,7 @@ function live(){if(cv.parentElement.hidden){clearInterval(tick);return}
   for(const[x,y]of Life.dirty)for(let j=(y-6)/C|0;j<=(y+6)/C|0;j++)for(let i=(x-6)/C|0;i<=(x+6)/C|0;i++)chunks.delete(i+','+j);
   if(beasts.length<1200&&Math.random()<.2){const b=beasts[Math.random()*beasts.length|0];beasts.push({...b,dx:0,dy:0})}
   if(++n%8===0)hud();if(cam.z>=.6||n%16===0)redraw()}
-let box,news,bar,stat,note='',noteT=0,top,ban,seen=0,banT=0,hb,hp,showH=false;
+let box,news,bar,stat,note='',noteT=0,top,ban,seen=0,banT=0,hb,hp,showH=false,wb;
 function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;z-index:5;color:#f5e6c4;padding:0 4px;font:12px/1.5 system-ui;'+css;cv.parentElement.appendChild(d);return d};
     box=mk('right:8px;top:56px;min-width:150px;border-style:solid;border-width:18px;border-image:url(art/bang-nho.png) 60 fill stretch;background:none;');news=mk('left:8px;bottom:100px;max-width:60%;pointer-events:none;border-style:solid;border-width:14px;border-image:url(art/bang-nho.png) 60 fill stretch;background:none;');
     top=mk('right:8px;top:6px;font-weight:bold;border-style:solid;border-width:10px 14px;border-image:url(art/btn-toi.png) 30 45 fill stretch;background:none;');ban=mk('left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:80%;text-align:center;font:bold 14px system-ui;pointer-events:none;border-style:solid;border-width:34px 30px 18px;border-image:url(art/bang-ten.png) 90 80 50 80 fill stretch;background:none;');
@@ -100,8 +100,10 @@ function panel(){if(!box){const mk=css=>{const d=document.createElement('div');d
       b.onclick=()=>{note=Life.cast(k);noteT=performance.now()+2500;panel();redraw()};bar.appendChild(b)}}
   if(!hb){hb=document.createElement('button');hb.type='button';hb.textContent='📜 Sử làng';hb.style.cssText='margin-top:6px;padding:7px 9px;border:2px solid #f2b632;border-radius:8px;background:#1b1420;color:#fff;font:bold 12px system-ui';
     hb.onclick=()=>{showH=!showH;panel()};bar.appendChild(hb);hp=document.createElement('div');hp.style.cssText='position:absolute;z-index:6;left:8px;top:52px;max-width:85%;max-height:55%;overflow:auto;background:#1b1420f2;border:2px solid #f2b632;border-radius:8px;padding:8px 12px;color:#f5e6c4;font:12px/1.6 system-ui';cv.parentElement.appendChild(hp)}
+  if(!wb){wb=hb.cloneNode();wb.textContent='⚔️ Xem trận';wb.onclick=()=>{const F=Life.front();if(F){Life.select(0,0,0);cam={x:F.x,y:F.y,z:2.5};redraw()}};bar.appendChild(wb)}
+  wb.hidden=!Life.front();
   hp.hidden=!showH;if(showH)hp.innerHTML=Life.history();
-  const m=Life.mine;top.textContent=Life.clock();const B=Life.banner;if(B&&B.id!==seen){seen=B.id;ban.textContent=B.s;banT=performance.now()+5000}ban.hidden=performance.now()>banT;stat.textContent=performance.now()<noteT?note:`Tín ngưỡng ${m.faith|0} · Lòng tin ${m.trust|0} · Lòng dân ${m.loyal|0}`;
+  const m=Life.mine;top.textContent=Life.clock();const B=Life.banner;if(B&&B.id!==seen){seen=B.id;ban.textContent=B.s;banT=performance.now()+5000}ban.hidden=performance.now()>banT;stat.textContent=performance.now()<noteT?note:`Tín ngưỡng ${m.faith|0} · Lòng tin ${m.trust|0} · Lòng dân ${m.loyal|0} · Thần Lực ${m.power}${Life.holy===null?'':' · ⚔️ '+(Life.holy/60|0)+':'+String(Life.holy%60).padStart(2,'0')}`;
   for(const b of bar.querySelectorAll('button[data-k]'))b.style.opacity=m.faith<Life.POWER[b.dataset.k].c?.5:1
   const u=Life.selected,h=Life.info();box.hidden=!h;if(h){box.innerHTML=h;cam.x+=(u.x-cam.x)*.15;cam.y+=(u.y-cam.y)*.15}
   news.hidden=!Life.logs.length;news.innerHTML=Life.logs.join('<br>')}
