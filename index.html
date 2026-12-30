@@ -60,6 +60,9 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #loss{position:absolute;left:-4px;top:100%;color:#ff5a4a;font:bold 18px sans-serif;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;white-space:nowrap;opacity:0;pointer-events:none}
 #loss.on{animation:loss 1.8s ease-out}
 @keyframes loss{0%{opacity:0;transform:translateY(-8px) scale(1.6)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(14px)}}
+#info{display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden}#info b{color:#ffd35c;font-size:15px}#info small{font-size:11px}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#140d1c;border:1px solid #a58a68}
+.dots i.pve{border-radius:1px;transform:rotate(45deg) scale(.9)}.dots i.win{background:#6fdc5a}.dots i.lose{background:#ff5a4a}.dots i.now{border-color:#ffd35c;box-shadow:0 0 0 2px #ffd35c}
 #sum{position:absolute;z-index:8;left:200px;top:50px;width:400px;padding:12px 16px;box-sizing:border-box;text-align:center;background:#2a1d33f2;border:3px solid #ffd35c;border-radius:10px;color:#fff;font-size:14px}
 #sum[hidden]{display:none}#sum h2{color:#ffd35c;margin:0}#sum button{font-size:16px;padding:8px 24px}
 </style></head><body>

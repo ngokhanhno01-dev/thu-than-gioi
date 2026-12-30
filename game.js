@@ -129,7 +129,7 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  anim=null;fx=[];drag=null;G={hist:{},round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
   $('sum').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
@@ -246,11 +246,18 @@ function step(dt){
 const STAGE_DMG=[0,2,6,7,10,12,17,150];
 const stage=r=>r<=3?1:Math.min(STAGE_DMG.length,2+((r-4)/5|0));
 const dmgOf=(r,left)=>STAGE_DMG[stage(r)-1]+left;
+// thanh trên kiểu TFT: giai đoạn-vòng + chấm từng vòng (xanh thắng, đỏ thua, thoi = vòng quái)
+function stageBar(){
+  const r=G.round,first=r<=3,s=first?1:2+((r-4)/5|0),len=first?3:5,start=first?1:4+(s-2)*5;
+  const dots=[...Array(len)].map((_,i)=>{const n=start+i,w=G.hist[n];return `<i class="${pve(n)?'pve ':''}${w===true?'win':w===false?'lose':''}${n===r?' now':''}"></i>`}).join('');
+  const note=G.foe.pve?G.foe.name:G.phase==='prep'?'Chuẩn bị':G.foe.name;
+  $('info').innerHTML=`<b>${s}-${r-start+1}</b><span class="dots">${dots}</span><small>${note}</small>`;
+}
 function showLoss(n){const e=$('loss');e.textContent='-'+n;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function end(){
   const alive=s=>G.sim.filter(u=>u.side===s&&u.hp>0),sum=s=>alive(s).reduce((a,u)=>a+u.hp,0);
   const m=G.foe.pve,win=m?!alive(1).length:sum(0)>=sum(1),loser=win?G.foe:G.me;
-  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1);if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=dmgOf(G.round,up.length);G.lostMe=!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
+  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1);if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:u.x,y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
   // các cặp máy còn lại: so sức mạnh đội hình
   if(m)for(const b of G.bots){const u=b.hp>0&&field(b)[0];if(u&&(u.it?.length||0)<3)u.it=[...(u.it||[]),R(4)]} // máy cũng được đồ
@@ -367,7 +374,7 @@ function draw(now){
     t.fillStyle='#ffd35c';t.fillText('+'+sellPrice(held)+' vàng',125,198);
     drawUnit(t,held,drag.x,drag.y+6,now,true);
   }
-  $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị':G.phase==='fight'?'Giao tranh':'Kết quả')+(G.foe.pve?' · Quái: '+G.foe.name:G.phase==='prep'?'':' · đấu '+G.foe.name);
+  stageBar();
   const prep=G.phase==='prep',left=Math.max(0,G.time);
   $('tfill').style.width=(prep?left/PREP*100:0)+'%';
   $('time').classList.toggle('lock',prep&&left<=5);
