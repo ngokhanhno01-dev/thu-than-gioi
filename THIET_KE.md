@@ -91,8 +91,12 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Có hoạt ảnh: cần gạc, cuộn dừng lần lượt, đường thắng, lính rơi xuống sân, đạn, lính chết.
 - Ảnh giao diện cắt bằng `tools/cat_ui.py`.
 - Chuẩn bị 30s, thanh đếm ngược trên khung sân, hết giờ tự vào trận (không có nút Vào trận). Sau giây 25 khoá quay và đẩy.
-- 5 độ hiếm ứng với bậc 1–5: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết. Cột trái hiện tỉ lệ cấp máy hiện tại và sau khi nâng. Đã bỏ danh sách tên quân (9 con mạnh nhất tự ra sân).
-- Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, khoảng 0,26 lính/lượt và 0,06 đường xu/lượt), nhịp trận, cỡ lính.
+- 5 độ hiếm ứng với bậc 1–5: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết. Cột trái hiện tỉ lệ cấp máy hiện tại và sau khi nâng.
+- Tỉ lệ trúng kiểu gacha (ODDS trong game.js): trượt 35, 1 đường lính 45, 2 đường lính 8, đường xu 12; trượt 2 lượt thì lượt sau chắc trúng.
+- Hàng chờ 8 ô kiểu TFT: kéo lên sân / cất / đổi chỗ; kéo sang cột máy quay để bán (bậc x 1/3/9 theo sao). Đầy thì khoá quay; con dư tự bán.
+- Ghép: kéo lên con giống hệt, đủ 3 con thì lên sao (con có thể ghép sáng viền). Không tự ghép (máy đối thủ vẫn tự ghép).
+- Số lính ra sân: 5 ở máy cấp 1, +1 mỗi cấp, tối đa 9. Hết giờ sân còn chỗ thì tự đưa con mạnh nhất lên.
+- Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, tỉ lệ trúng, thao tác kéo trên điện thoại), nhịp trận, cỡ lính.
 
 ## Prompt vẽ giao diện trận (30/12, đã có đủ 4 ảnh)
 Đính kèm `assets/ui/khung_bang.png` và `nut_chinh.png` làm mẫu phong cách. Nút, bảng, thanh tên dùng lại ảnh đã có.
