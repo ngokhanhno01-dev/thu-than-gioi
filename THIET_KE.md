@@ -1,4 +1,4 @@
-# Kế hoạch game (tên chưa đặt) — bản tóm tắt
+# Kế hoạch game Spin of Crowns — bản tóm tắt
 Cập nhật: 30/12/2026. Làm xong phần nào thì cập nhật file này.
 
 ## Ý tưởng (đã chốt)
@@ -47,7 +47,7 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 - Server giữ phòng, đồng hồ, kết quả quay, máu. Trận đánh gửi đội hình + seed, máy tự mô phỏng (tất định).
 
 ## Chưa chốt
-- Tên game.
+- (Đã chốt tên: Spin of Crowns. Logo, icon app: assets/ui/)
 - Công trình và phép trên máy quay.
 - Số lính tối đa trên sân, hàng chờ, bán lính.
 - Máu, sát thương từng lính.
