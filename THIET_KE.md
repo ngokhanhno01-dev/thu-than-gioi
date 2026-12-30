@@ -129,3 +129,19 @@ Lưu ý: tools/cat_sprite.py khử viền tím, lính có màu tím phải xử 
 1. Lên danh sách lính trước: mỗi tộc bao nhiêu Thường / Hiếm / Sử thi / Huyền thoại / Truyền thuyết. Người dùng duyệt xong mới vẽ (prompt bậc 1 ở trên tạm chờ).
 2. Sau đó soạn prompt vẽ theo danh sách, cắt sheet, thêm vào SPR; rồi cân số liệu, làm online.
 - Game đang hỗ trợ 1 lính mỗi tộc mỗi độ hiếm (NAME, RATE trong game.js); muốn nhiều hơn phải sửa dữ liệu lính.
+
+## Danh sách lính — BẢN NHÁP, CHỜ DUYỆT (30/12)
+Mỗi tộc 8 con: 2 Thường, 2 Hiếm, 2 Sử thi, 1 Huyền thoại, 1 Truyền thuyết (tổng 32). (*) = con mới. G = gần, X = xa.
+
+| Bậc | Nhân | Thú | Tinh linh | Vong linh |
+|---|---|---|---|---|
+| Thường | Dân binh (G): đông người +công | Sói con (G): đánh nhanh | Đom đóm (X): né 20% | Xương khô (G): sống lại 1 lần, 30% máu |
+| Thường | Lính ném đá* (X): 15% choáng | Khỉ ném đá* (X): ưu tiên địch yếu máu | Nấm con* (G): chết nhả độc | Đầu lâu lửa* (X): đốt cháy |
+| Hiếm | Cung thủ (X): phát thứ 3 x2 | Lợn chiến (G): húc choáng đầu trận | Cung lá (X): làm chậm | Xác sống (G): đòn đánh gây độc |
+| Hiếm | Lính giáo* (G): đâm xuyên 2 địch | Nhím gai* (X): bị đánh thì phản đòn | Vũ công kiếm* (G): né rồi phản công | Hồn ma* (X): giảm công địch |
+| Sử thi | Lính khiên (G): chắn đòn cho hàng sau | Người Sói (G): hút máu | Tư tế (X): hồi máu đồng đội yếu nhất | Cung thủ xương (X): tên xuyên giáp |
+| Sử thi | Mục sư* (X): tạo khiên cho đồng đội | Đại bàng* (X): bổ nhào hàng sau | Kỳ lân* (G): giải độc, choáng | Kỵ sĩ không đầu* (G): giết địch thì +công |
+| Huyền thoại | Kỵ sĩ (G): xung phong đầu trận | Gấu chiến (G): dưới nửa máu thì cuồng nộ | Vệ binh cây (G): trói địch xung quanh | Pháp sư tử linh (X): gọi 2 xương khô |
+| Truyền thuyết | Đại tướng (G): cả đội +công, +tốc đánh | Voi trưởng (G): giậm đất, choáng diện rộng | Nữ hoàng Rừng (X): hồi máu cả đội | Rồng xương (G): phun lửa lan 3 địch |
+
+Code: game.js đang 1 lính mỗi tộc mỗi bậc, duyệt xong phải sửa NAME, RANGED, SPR (tên file cho con thứ hai cùng bậc) và thêm kỹ năng.
