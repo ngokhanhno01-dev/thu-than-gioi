@@ -55,6 +55,7 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 
 ## Đã làm
 - Logo, icon; màn chờ % → đăng nhập/đăng ký (xác nhận mật khẩu, nút xem) → sảnh. Tài khoản tạm lưu trên máy.
+- 3 chế độ: đấu thường, xếp hạng (chờ online), đấu máy (bản thử game.js, 7 máy, tối đa 9 lính trên sân, hình khối tạm).
 
 ## Thứ tự làm
 1. [ ] Bản thử đấu bot: máy quay, lên sao, buff tộc, nâng máy (hình khối tạm)
