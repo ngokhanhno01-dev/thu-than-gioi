@@ -53,6 +53,9 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 - Máu, sát thương từng lính.
 - Công nghệ server.
 
+## Đã làm
+- Logo, icon; màn chờ % → đăng nhập/đăng ký (xác nhận mật khẩu, nút xem) → sảnh. Tài khoản tạm lưu trên máy.
+
 ## Thứ tự làm
 1. [ ] Bản thử đấu bot: máy quay, lên sao, buff tộc, nâng máy (hình khối tạm)
 2. [ ] Cân số liệu
