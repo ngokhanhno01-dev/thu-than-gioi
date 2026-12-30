@@ -24,7 +24,7 @@ function gen(n,seed){
   const a0=rnd()*6.283,pos=[];
   for(let p=0;p<n;p++){const a=a0+p*6.283/n;let far=160;
     for(let r=160;r<508;r++)if(m[(512+Math.sin(a)*r|0)*N+(512+Math.cos(a)*r|0)])far=r;
-    const r=Math.min(Math.max(far-R-2,200),380);pos.push({x:512+Math.cos(a)*r|0,y:512+Math.sin(a)*r|0,a})}
+    const r=Math.min(Math.max(far-R-2,120),135);pos.push({x:512+Math.cos(a)*r|0,y:512+Math.sin(a)*r|0,a})}
   for(let i=0;i<N*N;i++)if(m[i]){if([i-1,i+1,i-N,i+N].some(t=>m[t]===SEA))m[i]=SAND}
   // chia đều tài nguyên: mỗi nơi cùng diện tích đất, 90 ô rừng, 36 ô đá
   for(const p of pos){const disc=[];
@@ -129,7 +129,7 @@ function bind(){
   let down;cv.addEventListener('pointerdown',e=>down=pts.size>1?null:[e.clientX,e.clientY]);
   cv.onpointercancel=e=>pts.delete(e.pointerId);
   cv.onpointerup=e=>{pts.delete(e.pointerId);if(!down||cam.z<.6||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
-    const b=cv.getBoundingClientRect();if(Life.ghost){Life.aim(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z);redraw();return}Life.select(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z,Math.max(12,28/cam.z));panel();redraw()};
+    const b=cv.getBoundingClientRect();if(Life.aiming){Life.flag(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z);redraw();return}if(Life.ghost){Life.aim(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z);redraw();return}Life.select(cam.x+(e.clientX-b.left-b.width/2)/cam.z,cam.y+(e.clientY-b.top-b.height/2)/cam.z,Math.max(12,28/cam.z));panel();redraw()};
   cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
     const other=[...pts].find(([k])=>k!==e.pointerId);
     if(other){const q=other[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(e.clientX-q[0],e.clientY-q[1]);

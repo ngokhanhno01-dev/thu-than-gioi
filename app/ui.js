@@ -55,7 +55,7 @@ function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const 
   else if(a==='play'&&L.CAMP[open.k]){const m=L.place(open.k,open.hand);if(m)say(m);else C.go(L.ghost.x,L.ghost.y);open=null}
   else if(a==='play'||a==='aim'){const m=L.play(open.hand,a==='aim'?+v:undefined);if(m)say(m);open=null}
   else if(a==='back')open=null;else if(a==='later')later=true;else if(a==='offer')later=false;
-  else if(a==='meteor'){const m=L.meteor;if(m)C.go(m.x,m.y)}else if(a==='war2')showW=!showW;else if(a==='go'){const m=L.attack(+v);if(m)say(m);showW=false}else if(a==='menu')showB=!showB;else if(a==='build'){const m=L.place(v);if(m)say(m);else{showB=false;C.go(L.ghost.x,L.ghost.y)}}else if(a==='ok'){const m=L.confirm();if(m)say(m)}else if(a==='no')L.cancel();else if(a==='shield')L.shield();else if(a==='peril'){const d=L.peril;if(d)C.go(d.x,d.y)}else if(a==='hist')showH=!showH;else if(a==='ores')showO=!showO;else if(a==='war'){const F=L.front();if(F)C.go(F.x,F.y)}
+  else if(a==='meteor'){const m=L.meteor;if(m)C.go(m.x,m.y)}else if(a==='war2')L.toggleAim();else if(a==='menu')showB=!showB;else if(a==='build'){const m=L.place(v);if(m)say(m);else{showB=false;C.go(L.ghost.x,L.ghost.y)}}else if(a==='ok'){const m=L.confirm();if(m)say(m)}else if(a==='no')L.cancel();else if(a==='shield')L.shield();else if(a==='peril'){const d=L.peril;if(d)C.go(d.x,d.y)}else if(a==='hist')showH=!showH;else if(a==='ores')showO=!showO;else if(a==='war'){const F=L.front();if(F)C.go(F.x,F.y)}
   else if(a==='close')L.select(0,0,0);else if(a==='stay')skip=true;else if(a==='quit')document.getElementById('wx').click();
   update();C.redraw()}
 function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();prayT=bannerT=0;bannerId=0;open=null;later=showH=showO=showB=showW=skip=false;note='';
@@ -83,7 +83,7 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   const stats=[['power','⚡','Thần Lực',v.power],['faith','🔮','Tín ngưỡng',v.faith|0],['trust','🙏','Lòng tin',v.trust|0],['loyal','❤️','Lòng dân',v.loyal|0]];
   set('god',stats.map(([k,i,n,x])=>`<i data-s="${k}">${i} ${n} <b>${x}</b></i>`).join(''));for(const[k,,,x]of stats)change(k,x);
   const h=L.holy;set('clock',dial(L.time,null));
-  set('bbtn',`<button type="button" data-a="war2">⚔️ Xuất quân${L.march()?' '+L.march()+'s':''}</button>`);
+  set('bbtn',L.contact()?`<button type="button" data-a="war2">⚔️ Xuất chiến (${L.soldiers()} lính)</button>`:'');
   const T=el.tops,need=el.res.offsetWidth+el.god.offsetWidth+8;T.style.zoom=Math.min(1,(W.clientWidth-8)/need);
   // nhật ký: chữ nổi, tự mờ sau 8 giây
   for(const s of L.logs)if(!logAt.has(s))logAt.set(s,now);
@@ -95,7 +95,7 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   set('spells',Object.entries(L.POWER).map(([k,P])=>{const[i,...n]=P.n.split(' ');return`<button type="button" data-a="spell" data-v="${k}" class="${u?.pray?.k===k?'ask':''}" style="opacity:${v.faith<P.c?.5:1}"><span style="font-size:15px">${i}</span><br><span style="font-size:9px;white-space:nowrap">${n.join(" ")}</span><br><span style="font-size:9px">🔮${P.c}</span></button>`}).join(''));
   set('hand',L.hand.map((k,i)=>face(k,54,`data-a="card" data-v="${i}"`)).join(''));
   
-  const g=L.ghost;set('place',!L.placed&&!g?'<div><b>Chạm thẻ 🏛️ Thần điện rồi chọn ô để lập làng</b></div>':g?`<div>Chạm bản đồ để chọn chỗ đặt ${L.BUILD[g.k][1]}</div><button type="button" data-a="ok">✅ Đặt ở đây (🔮${L.price(g.k)})</button> <button type="button" data-a="no">✖ Hủy</button>`:'');
+  const g=L.ghost;set('place',L.aiming?`<div><b>Chạm ô đất địch để cắm cờ</b>${L.aimMsg?'<br>'+L.aimMsg:''}</div><button type="button" data-a="war2">✖ Hủy</button>`:!L.placed&&!g?'<div><b>Chạm thẻ 🏛️ Thần điện rồi chọn ô để lập làng</b></div>':g?`<div>Chạm bản đồ để chọn chỗ đặt ${L.BUILD[g.k][1]}</div><button type="button" data-a="ok">✅ Đặt ở đây (🔮${L.price(g.k)})</button> <button type="button" data-a="no">✖ Hủy</button>`:'');
   const D=L.peril;set('side',`${L.meteor?'<button type="button" data-a="meteor">☄️ Thiên thạch</button>':''}${D?`<button type="button" data-a="peril">${D.icon} ${D.name}${D.on?'':' '+Math.ceil(D.t)+'s'}</button>${D.on?'':D.k==='fire'?'<button type="button" data-a="peril">Dùng 🌧️ Mưa để dập</button>':D.safe?'<button type="button">✅ Đã che chở</button>':'<button type="button" data-a="shield">🛡️ Che chở 🔮20</button>'}`:''}<button type="button" data-a="hist">📜 Sử</button>${L.front()?'<button type="button" data-a="war">⚔️ Xem trận</button>':''}${L.offer&&later?'<button type="button" data-a="offer">🎴 Thẻ mới</button>':''}`);
   const info=L.info();set('info',info&&info+'<br><button type="button" class="no" data-a="close">Đóng</button>');
   const R=L.result();if(open&&(open.offer?!L.offer?.includes(open.k):L.hand[open.hand]!==open.k))open=null;if(!L.offer)later=false;
