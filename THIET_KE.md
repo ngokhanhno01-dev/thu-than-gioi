@@ -179,3 +179,13 @@ Vai: tầm xa, cận chiến, sát thủ, đỡ đòn, hỗ trợ; thêm buff ri
 - Hỗ trợ (cả đội hồi máu dần): Thầy thuốc (Hiếm), Mục sư (Sử thi)
 - Truyền thuyết Đại tướng: có trên sân thì cả đội +công, +tốc đánh.
 Bỏ Lính giáo. Prompt Nhân tộc ở trên chỉ còn đúng cho Dân binh, Ném đá, Cung thủ cho tới khi duyệt.
+
+## Nhân tộc 18 con — CHỜ DUYỆT (30/12; người dùng muốn 15-20 con mỗi tộc; thay các bản Nhân cũ)
+Buff vai: mốc 2 và 4 con khác nhau. (+) = đợt vẽ sau.
+| Vai | Thường | Hiếm | Sử thi | Huyền thoại | Truyền thuyết |
+|---|---|---|---|---|---|
+| Cận chiến | Dân binh | Lính giáo | Kiếm sĩ | | Đại tướng |
+| Tầm xa | Lính ném đá | Cung thủ | Lính nỏ (+) | Pháo thủ (+) | |
+| Sát thủ | Trinh sát | Đạo tặc (+) | Thích khách | | |
+| Đỡ đòn | Gác cổng (+) | Lính khiên | Vệ binh búa (+) | Kỵ sĩ | |
+| Hỗ trợ | Lính cờ (+) | Thầy thuốc | Mục sư | | |
