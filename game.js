@@ -18,17 +18,17 @@ const field=p=>p.units.filter(u=>!u.off).sort((a,b)=>power(b)-power(a)).slice(0,
 const count=f=>[0,1,2,3].map(r=>new Set(f.filter(u=>u.r===r).map(u=>u.t)).size);
 
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const WILD=-1;
-function roll(p,old){ // 9 ô: mỗi ô là 1 tộc (hoặc Wild)
+const WILD=-1,COIN=4,COIN_GOLD=10; // 0-3: tộc, 4: xu
+function roll(p,old){ // 9 ô: tộc, xu (hoặc Wild)
   const c=count(field(p)),me=p===G.me;
-  return [...Array(9)].map((_,i)=>me&&old&&G.lock===i%3&&c[0]>=3?old[i]:c[2]>=5&&R(100)<8?WILD:R(4));
+  return [...Array(9)].map((_,i)=>me&&old&&G.lock===i%3&&c[0]>=3?old[i]:c[2]>=5&&R(100)<8?WILD:R(5));
 }
 function lines(g){ // đường 3 ô giống nhau: {i:ô, r:tộc, key}
   return LINES.map((l,n)=>{const v=l.map(i=>g[i]).filter(x=>x!==WILD);
     if(v.some(x=>x!==v[0]))return null;const r=v.length?v[0]:R(4);return{i:l,r,key:n+'.'+(v.length?r:'w')}}).filter(Boolean);
 }
-function award(p,wins){ // mỗi đường ra 1 lính tộc đó, bậc theo cấp máy, +1 vàng
-  return wins.map(w=>{const c={r:w.r,t:cell(p.lv).t,s:0};add(p,c);p.gold++;return c});
+function award(p,wins){ // đường tộc: 1 lính (bậc theo cấp máy) +1 vàng; đường xu: +COIN_GOLD
+  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{r:COIN}}const c={r:w.r,t:cell(p.lv).t,s:0};add(p,c);p.gold++;return c});
 }
 const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%3)*3+col];return n}; // đẩy cột xuống 1 ô
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
@@ -131,6 +131,7 @@ function draw(now){
   for(const f of fx){const q=(now-f.t)/f.d;if(q<0)continue;
     if(f.k==='shot'){g.fillStyle='#fff';g.fillRect(f.x+(f.X-f.x)*q-3,f.y+(f.Y-f.y)*q-2,6,3);g.fillStyle=f.c;g.fillRect(f.x+(f.X-f.x)*q-6,f.y+(f.Y-f.y)*q-1,4,2)}
     if(f.k==='puff'){g.globalAlpha=1-q;g.fillStyle=f.c;for(let i=0;i<8;i++){const a=i*.8;g.fillRect(f.x+Math.cos(a)*q*24-2,f.y+Math.sin(a)*q*18-2,5*(1-q)+1,5*(1-q)+1)}g.globalAlpha=1}
+    if(f.k==='coin'&&ok(ART.vang)){const e=q*q;g.drawImage(ART.vang,f.x+(268-f.x)*e-8,f.y+(16-f.y)*e-8-Math.sin(q*Math.PI)*30,16,16)}
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
   }
   if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,484,130);g.fillStyle='#ffd35c';g.fillText(G.text,484,130)}
@@ -165,12 +166,17 @@ function payout(now){
   anim.paid=true;anim.pt=now;
   if(!anim.wins.length)return;
   const got=award(G.me,anim.wins);G.born=G.born||{};
-  got.forEach((c,i)=>{for(const u of G.me.units)if(u.r===c.r&&u.t===c.t)G.born[u.r+'.'+u.t+'.'+u.s]=now+i*90;
+  got.forEach((c,i)=>{
+    if(c.r===COIN){
+      fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#ffd35c',s:'+ '+COIN_GOLD+' vàng'});
+      for(let j=0;j<8;j++)fx.push({k:'coin',t:now+i*200+j*70,d:600,x:300+R(60),y:130+R(60)});return}
+    for(const u of G.me.units)if(u.r===c.r&&u.t===c.t)G.born[u.r+'.'+u.t+'.'+u.s]=now+i*90;
     fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:RARE[c.t][1],s:'+ '+NAME[c.r][c.t]+' · '+RARE[c.t][0]+'  (+1 vàng)'})});
   navigator.vibrate?.([40,40,60]);ui();
 }
 const sym=(g,v,x,y)=>{
   if(v===WILD){g.font='bold 150px sans-serif';g.fillStyle='#ffd35c';g.fillText('✦',x,y+52)}
+  else if(v===COIN){if(ok(ART.vang))g.drawImage(ART.vang,x-85,y-85,170,170)}
   else if(v!==undefined&&ok(ART.toc[v]))g.drawImage(ART.toc[v],x-95,y-95,190,190);
 };
 function drawMachine(now){
@@ -187,7 +193,7 @@ function drawMachine(now){
       if(el>STOP[col])pos=-Math.sin((el-STOP[col])/120*Math.PI)*.12; // nảy khi dừng
       const base=Math.floor(pos);
       for(let y=-2;y<4;y++){const j=y+base; // j = hàng trên dải cuộn
-        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*7+col*3)%4+4)%4;
+        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*7+col*3)%5+5)%5;
         sym(g,v,CX[col],CY[0]+(j-pos)*254)}
     }else if(a&&a.k==='push'&&a.col===col){
       const q=Math.min(1,el/PUSH_MS);

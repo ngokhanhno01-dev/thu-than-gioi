@@ -86,13 +86,13 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 
 ## Màn Đấu máy (làm 30/12)
 - Bố cục (người dùng chốt, kiểu chia khu): cột trái máy quay + buff + quân; thanh trên; sân đóng khung; cột phải bảng máu. Các khu không đè lên nhau.
-- Máy quay: 4 biểu tượng tộc, 8 đường; mỗi đường ra 1 lính tộc đó (bậc theo cấp máy) +1 vàng. Bấm cần gạc để quay (lượt đầu vòng miễn phí, sau 3 vàng).
+- Máy quay: 4 biểu tượng tộc + xu (mỗi loại 20%), 8 đường; đường xu +10 vàng; mỗi đường ra 1 lính tộc đó (bậc theo cấp máy) +1 vàng. Bấm cần gạc để quay (lượt đầu vòng miễn phí, sau 3 vàng).
 - Đẩy: 1 lần/vòng, cột trượt xuống 1 ô, ô dưới vòng lên trên; chỉ trả đường mới tạo.
 - Có hoạt ảnh: cần gạc, cuộn dừng lần lượt, đường thắng, lính rơi xuống sân, đạn, lính chết.
 - Ảnh giao diện cắt bằng `tools/cat_ui.py`.
 - Chuẩn bị 30s, thanh đếm ngược trên khung sân, hết giờ tự vào trận (không có nút Vào trận). Sau giây 25 khoá quay và đẩy.
 - 5 độ hiếm ứng với bậc 1–5: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết. Cột trái hiện tỉ lệ cấp máy hiện tại và sau khi nâng. Đã bỏ danh sách tên quân (9 con mạnh nhất tự ra sân).
-- Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, khoảng 0,5 lính/lượt), nhịp trận, cỡ lính.
+- Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, khoảng 0,26 lính/lượt và 0,06 đường xu/lượt), nhịp trận, cỡ lính.
 
 ## Prompt vẽ giao diện trận (30/12, đã có đủ 4 ảnh)
 Đính kèm `assets/ui/khung_bang.png` và `nut_chinh.png` làm mẫu phong cách. Nút, bảng, thanh tên dùng lại ảnh đã có.
