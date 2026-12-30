@@ -116,8 +116,8 @@ function draw(){raf=0;const w=cv.clientWidth,h=cv.clientHeight,S=N*T;if(cv.width
       cx.drawImage(chunk(i,j),sx(i*CP),sy(j*CP),sx((i+1)*CP)-sx(i*CP),sy((j+1)*CP)-sy(j*CP));
     for(const b of beasts){if(b.x<lx-20||b.x>hx+20||b.y<ly-20||b.y>hy+20)continue;const a=art[b.k];
       cx.save();cx.translate(sx(b.x),sy(b.y));cx.scale(b.f*cam.z,cam.z);cx.drawImage(a,-a.width/2,-a.height);cx.restore()}}
-  Life.land(cx,sx,sy,cam.z,w,h);if(cam.z>=.6)Life.draw(cx,sx,sy,cam.z,w,h,art);
-  starts.forEach((p,i)=>{const u=list[i],x=p.x*T,y=p.y*T;
+  Life.land(cx,sx,sy,cam.z,w,h);if(cam.z>=.6)Life.draw(cx,sx,sy,cam.z,w,h,art);Life.fog(cx,sx,sy,cam.z);
+  starts.forEach((p,i)=>{const u=list[i],x=p.x*T,y=p.y*T;if(!u.me&&!Life.known(x,y))return;
     if(cam.z<.6){cx.fillStyle=u.me?'#f2b632':'#fff';cx.strokeStyle='#000';cx.lineWidth=2;cx.beginPath();cx.arc(sx(x),sy(y),5,0,7);cx.fill();cx.stroke()}
     cx.font='bold 13px system-ui';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#000';cx.fillStyle=u.me?'#f2b632':'#fff';
     const ty=sy(y)-(cam.z<.6?10:34*cam.z+4),label=u.name+' ('+Life.villages[i].people.length+')';cx.strokeText(label,sx(x),ty);cx.fillText(label,sx(x),ty)})}

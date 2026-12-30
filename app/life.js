@@ -143,15 +143,15 @@ function finish(F,na,nb){const aw=na>=nb,w=aw?F.a:F.b,l=aw?F.b:F.a,fakeLost=F.cl
     if(!l.power){announce(l,`☠️ Làng ${l.name} bị loại`);l.people.length=0;for(let i=0;i<own.length;i++)if(own[i]===l.i+1)own[i]=0}}
   const s=alive();if(s.length===1)announce(s[0],`🌟 ${s[0].name} là vị thần cuối cùng!`)}
 function war(dt){fights=fights.filter(F=>brawl(F,dt));
-  const s=alive();if(s.length<2)return;holy-=dt;
-  if(!pairs&&holy<30){const q=[...s].sort((a,b)=>a.power-b.power);pairs=[];
-    while(q.length>1){const a=q.shift();pairs.push([a,q.splice(Math.random()*q.length|0,1)[0]])}
-    if(q.length)pairs.push([q[0],pick(s.filter(v=>v!==q[0])),true]);
-    const p=pairs.find(p=>p[0].me||p[1].me&&!p[2]);announce(mine(),p?`⚔️ Thánh Chiến sau 30 giây! Đối thủ: ${(p[0].me?p[1]:p[0]).name}`:'⚔️ Thánh Chiến sau 30 giây!')}
-  if(pairs&&holy<0){round++;pairs.forEach(([a,b,c],k)=>{if(a.people.length&&b.people.length){raid(a,b);if(!c)raid(b,a)}});pairs=null;holy=rand(240,360)}
+  if(alive().length<2)return;
+  for(const v of alive()){if(v.me||!v.placed||now<420||(v.atk-=dt)>0)continue;v.atk=rand(150,240);let e,bd=1e9;for(const q of alive()){const d=Math.hypot(q.x-v.x,q.y-v.y);if(q!==v&&q.placed&&d<bd){bd=d;e=q}}if(e)raid(v,e)}
   if((bTimer-=dt)<0){bTimer=rand(40,70);const meet=[];
     for(let i=0;i<own.length-1;i++){const a=own[i],b=own[i+1];if(a&&b&&a!==b)meet.push([a,b,i])}
-    if(meet.length&&!pairs){const[a,b,i]=pick(meet),A=V[a-1],B=V[b-1];if(!fights.some(F=>[F.a,F.b].some(v=>v===A||v===B))){battle(A,B,(i%G+1)*C,(i/G|0)*C+16,4,false);log(A,'😠 Đụng độ ở biên giới với '+B.name);log(B,'😠 Đụng độ ở biên giới với '+A.name)}}}}
+    if(meet.length){const[a,b,i]=pick(meet),A=V[a-1],B=V[b-1];if(!fights.some(F=>[F.a,F.b].some(v=>v===A||v===B))){battle(A,B,(i%G+1)*C,(i/G|0)*C+16,4,false);log(A,'😠 Đụng độ ở biên giới với '+B.name);log(B,'😠 Đụng độ ở biên giới với '+A.name)}}}}
+let atkAt=0;
+const march=()=>Math.max(0,Math.ceil(atkAt-now));
+function attack(i){const v=mine(),e=V[i];if(!e||!e.people.length)return'';if(march())return`Quân đang nghỉ, chờ ${march()} giây`;
+  if(v.people.filter(grown).length<8)return'Cần ít nhất 8 người lớn mới xuất quân';raid(v,e);atkAt=now+90;return''}
 const front=()=>fights.find(F=>F.a.me||F.b.me&&!F.clone)||fights[0];
 // thẻ: mỗi 2 phút chọn 1 trong 3 (Nhân tộc 4), giữ tối đa 3, dùng 1 lần
 const foe=v=>{const F=fights.find(F=>F.big&&(F.a===v||F.b===v&&!F.clone));return F?(F.a===v?F.b:F.a):pick(alive().filter(q=>q!==v&&!(q.safe>now)))};
@@ -310,7 +310,7 @@ function found(v,x,y){v.x=x;v.y=y;Object.assign(v,{spots:[],forest:[],rocks:[],s
   k.role='king';q.role='queen';k.job=q.job='chief';k.tough=3;q.tough=2;k.mate=q;q.mate=k;v.ruler=k;v.consort=q;v.dynasty=0;v.hist=[{n:'Vua '+k.name,how:'lập làng',from:1}];
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)addLand(v,x+a*TS,y+b*TS)}
 function raise(v,k,x,y){const[tx,ty]=tile(x,y);x=mid(tx);y=mid(ty);
-  if(k==='temple'&&!v.placed){found(v,x,y);if(v.me){hand.push('farm','house','fire','store');free={farm:1,house:1,fire:1,store:1}}}
+  if(k==='temple'&&!v.placed){found(v,x,y);if(v.me){free={farm:1,house:1,fire:1,store:1}}}
   let b=bAt(v,x,y);if(b)b.lv++;else v.builds.push(b={k,x,y,lv:1,next:0});b.hp=HPMAX(b);
   if(k==='house'){v.houses.push({x,y,built:true,b,hide:1});recruit(v,x,y,5)}
   if(k==='farm')for(const[a,c]of[[-12,-10],[12,-10],[-12,10],[12,10]])v.fields.push({x:x+a,y:y+c,b,hide:b.lv>1});
@@ -346,7 +346,7 @@ function raids(dt){const foe={};for(const v of V)for(const u of v.people){u.defe
       let t,td=260;for(const[w,q]of A){const d=Math.hypot(q.x-u.x,q.y-u.y);if(d<td&&w.people.includes(q)){td=d;t=[w,q]}}if(!t)continue;u.defend=true;u.inside=false;u.doing='fight';u.cd=(u.cd||0)-dt;
       if(move(u,t[1].x+8,t[1].y,40+u.spd,dt)&&u.cd<0){u.cd=1;hurt(t[0],t[1],u.str*.3,'tử trận')}}}}
 // vua mở đất: chỗ sạch thú thì vua tới cắm mốc, còn thú thì thợ săn, lính đi dọn trước
-function expand(v){if(v.land.size>=40||night()||v.ruler?.claim||v.people.some(u=>u.clear))return;
+function expand(v){if(v.land.size>=150||night()||v.ruler?.claim||v.people.some(u=>u.clear))return;
   const out=[];for(const s of v.land){const[a,b]=s.split(',').map(Number);for(const[x,y]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])if(!v.land.has(x+','+y)&&good(mid(x),mid(y))&&!own[(mid(y)/C|0)*G+(mid(x)/C|0)]|0||!v.land.has(x+','+y)&&good(mid(x),mid(y))&&own[(mid(y)/C|0)*G+(mid(x)/C|0)]===v.i+1)out.push({x:mid(x),y:mid(y)})}
   if(!out.length)return;out.sort((p,q)=>Math.hypot(p.x-v.x,p.y-v.y)-Math.hypot(q.x-v.x,q.y-v.y));const p=out[Math.random()*Math.min(4,out.length)|0];
   if(beasts.some(b=>Math.abs(b.x-p.x)<60&&Math.abs(b.y-p.y)<60)){const L=v.people.filter(u=>grown(u)&&!u.role&&!u.raid&&(u.job==='war'||u.job==='hunt')).slice(0,3);for(const u of L){u.clear={...p,t:25};u.inside=false}if(L.length)log(v,'🧹 Thợ săn đi dọn thú để mở đất')}
@@ -354,7 +354,7 @@ function expand(v){if(v.land.size>=40||night()||v.ruler?.claim||v.people.some(u=
 function works(dt){for(const w of foes)for(const b of w.v.builds)if(b.k==='fire'){const d=Math.hypot(w.x-b.x,w.y-b.y);if(d<90&&d>1){w.x+=(w.x-b.x)/d*30*dt;w.y+=(w.y-b.y)/d*30*dt}}
   raids(dt);if((bT-=dt)>0)return;bT=.5;
   for(const v of alive()){if(!v.placed)continue;
-    if(Math.random()<.04)expand(v);
+    if(Math.random()<.06)expand(v);
     if(!v.me&&(v.think-=.5)<=0){v.think=rand(18,32);const k=pick(['farm','farm','house','house','fire','store','temple','tower','spring','forge','statue','merc','archer','guard']);if(v.faith>=CARDS[k][2]){const n=v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0);autoBuild(v,k);if(n!==v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0))v.faith-=CARDS[k][2]}}
     for(const r of['food','wood','stone'])v[r]=Math.min(v[r],stock(v));
     for(const b of[...v.builds]){const R=BUILD[b.k][2]+(b.lv-1)*20,near=q=>Math.hypot(q.x-b.x,q.y-b.y)<R;
@@ -365,6 +365,14 @@ function works(dt){for(const w of foes)for(const b of w.v.builds)if(b.k==='fire'
       else if(b.k==='statue')v.faith=Math.min(100,v.faith+Math.min(10,v.people.filter(near).length)*.05*b.lv);
       if(SQUAD[b.k]&&(b.next-=.5)<=0&&v.people.filter(u=>u.home===b).length<SQUAD[b.k][b.lv-1]){b.next=b.k==='giant'?30:8;
         const c=CAMP[b.k]||[1,'Lính canh','🛡️',9,1.8];const at=Object.create(v);at.temple={x:b.x,y:b.y-12};summon(at,1,c[1],c[2],c[3]+b.lv*2,c[4],0,c[6]);const u=v.people[v.people.length-1];u.home=b;u.hp=10}}}}
+// sương mù: chỉ thấy lãnh thổ của mình và vài ô quanh đó (bản đồ 4096, mỗi điểm mặt nạ 16)
+let mask,fogN=-1;
+function fog(cx,sx,sy,z){const v=mine();if(!v?.land||typeof document==='undefined')return;const m=met?1:0,n=v.land.size*2+m;
+  if(!mask){mask=document.createElement('canvas');mask.width=mask.height=256}
+  if(n!==fogN){fogN=n;const g=mask.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#0b1018';g.fillRect(0,0,256,256);g.globalCompositeOperation='destination-out';
+    g.fillStyle='rgba(0,0,0,1)';for(const s of v.land){const[a,b]=s.split(',').map(Number);g.fillRect(a*3-6,b*3-6,15,15)}if(m)g.fillRect(met.x/16-7,met.y/16-7,14,14)}
+  const o=cx.imageSmoothingEnabled;cx.imageSmoothingEnabled=true;const x=sx(0),y=sy(0),w=sx(4096)-x,h=sy(4096)-y;cx.drawImage(mask,x,y,w,h);
+  cx.fillStyle='#0b1018';const W=cx.canvas.width,H=cx.canvas.height;if(x>0)cx.fillRect(0,0,x,H);if(y>0)cx.fillRect(0,0,W,y);if(x+w<W)cx.fillRect(x+w,0,W,H);if(y+h<H)cx.fillRect(0,y+h,W,H);cx.imageSmoothingEnabled=o}
 function init(map,players,wild,src){
   M=map;beasts=wild;foes=[];fx=[];logs=[];now=0;used=new Set();ecoT=0;sel=null;wolfIn=40;gone=[];dirty=[];fights=[];hand=[];offer=null;cardT=30;holy=450;pairs=null;round=0;bTimer=60;plagueT=300;sky='sun';skyT=40;banner=null;own=new Uint8Array(G*G);
   V=players.map((p,i)=>{const c=M.pos[i],r=RACE[p.race],v={...p,i,r,x:c.x*T,y:c.y*T,food:150,wood:30,stone:10,born:0,starve:0,houses:[],spots:[],fields:[],forest:[],rocks:[],shore:[],people:[]};
@@ -374,7 +382,7 @@ function init(map,players,wild,src){
     v.land=new Set();v.placed=false;v.houses=[];v.fields=[];v.fires=[{x:v.x,y:v.y}];
     for(const j of['child','teen','adult','old','chief','farm','hunt','smith','war','priest']){const k=p.race+'-'+j;if(!img[k]&&typeof Image!=='undefined'){img[k]=new Image();img[k].src=src(p.race,j)}}
     return v});
-  free={};hand=['temple'];for(const v of V)if(!v.me)raise(v,'temple',v.x,v.y),['farm','house','fire','store'].forEach(k=>autoBuild(v,k));
+  free={};hand=[];atkAt=0;fogN=-1;for(const v of V)v.atk=rand(0,120);for(const v of V)if(v.me){raise(v,'temple',v.x,v.y);hand=['farm','house','fire','store']}else raise(v,'temple',v.x,v.y),['farm','house','fire','store'].forEach(k=>autoBuild(v,k));
   bosses=[];huntT=45;ghost=null;met=null;metT=100;dis=null;disT=240;for(const v of V){v.again=0;spawnBoss(v)}}
 // tiểu sử: mỗi người nhớ vài chuyện đời mình
 const mem=(u,s)=>{(u.story||(u.story=[])).push(`Ngày ${dayNo()}: ${s}`);if(u.story.length>6)u.story.splice(1,1)};
@@ -649,4 +657,4 @@ function draw(cx,sx,sy,z,w,h,art){
 function select(x,y,r){sel=null;let bd=r;for(const v of V)for(const u of v.people){if(u.inside)continue;const d=Math.hypot(u.x-x,u.y-8-y);if(d<bd){bd=d;sel=u}}return sel}
 function info(){const v=sel&&V.find(v=>v.people.includes(sel));if(!v)return'';const u=sel,s=stage(v,u);
   return`${u.boss?`<b style="color:#ffd84a">🏅 Anh hùng · đã hạ ${u.boss} boss</b><br>`:''}<b>${u.name} ${u.g?'♀':'♂'}</b>${u.town?' · làng mới '+u.town.n:''} · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}❤️ Máu ${Math.round(u.hp*10*(u.tough||1))}/${Math.round(100*(u.tough||1))} · ⚔️ Công ${u.str*10}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate||u.spouse?' · Bạn đời: '+(u.mate||u.spouse).name:''}${u.pal?'<br>🤝 Bạn thân: '+u.pal.name:''}${u.hate?'<br>💢 Ghét: '+u.hate.name:''}${u.story?.length?'<br><small>📖 '+u.story.join('<br>')+'</small>':''}`}
-return{shield,BUILD,CAMP,price:k=>price(mine(),k),get placed(){return mine().placed},place,aim,confirm,cancel:()=>ghost=null,get ghost(){return ghost},lack:k=>lack(mine(),k),built:()=>count(mine(),false),get meteor(){return met},era:v=>({name:ERA[v.era].n,next:ERA[v.era+1],list:ORE.map(([n,c],k)=>({n,c,have:v.ores[k]|0,need:ERA[v.era+1]?.need[k]}))}),get peril(){return dis&&dis.v===mine()?{...dis,icon:DIS[dis.k][0],name:DIS[dis.k][1]}:null},get time(){return{day:dayNo(),f:(now%DAY)/DAY,dusk:(DAY-55)/DAY,night:night(),season:season().n,sky:SKY[sky]}},get bosses(){return bosses},init,step,draw,land,RARE,CARDS,take,play,targets,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
+return{shield,attack,march,fog,known:(x,y)=>[...mine().land].some(s=>{const[a,b]=s.split(",");return Math.abs(a*48+24-x)<120&&Math.abs(b*48+24-y)<120}),BUILD,CAMP,price:k=>price(mine(),k),get placed(){return mine().placed},place,aim,confirm,cancel:()=>ghost=null,get ghost(){return ghost},lack:k=>lack(mine(),k),built:()=>count(mine(),false),get meteor(){return met},era:v=>({name:ERA[v.era].n,next:ERA[v.era+1],list:ORE.map(([n,c],k)=>({n,c,have:v.ores[k]|0,need:ERA[v.era+1]?.need[k]}))}),get peril(){return dis&&dis.v===mine()?{...dis,icon:DIS[dis.k][0],name:DIS[dis.k][1]}:null},get time(){return{day:dayNo(),f:(now%DAY)/DAY,dusk:(DAY-55)/DAY,night:night(),season:season().n,sky:SKY[sky]}},get bosses(){return bosses},init,step,draw,land,RARE,CARDS,take,play,targets,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
