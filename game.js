@@ -4,6 +4,9 @@ const NAME=[['Dân binh','Cung thủ','Lính khiên','Kỵ sĩ','Đại tướng
 const RANGED=['0.1','2.0','2.1','2.2','2.4','3.2','3.3'];
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],FIELD=9;
 let G=null,loop=0,last=0;
+/* Sprite: khoá 'tộc.bậc' (đếm từ 0). Dải 8 khung 80x76: 0-3 đi, 4-7 đánh */
+const SPR={};
+if(typeof Image!=='undefined')for(const[k,f]of[['0.2','nhan_3']]){SPR[k]=new Image();SPR[k].src='assets/units/'+f+'.png'}
 const R=n=>Math.random()*n|0;
 const power=u=>(u.t+1)*[1,2.2,5][u.s];
 function cell(lv){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];return{r:R(4),t,s:0}}
@@ -54,6 +57,7 @@ function step(dt){
     if(u.c[2]>=2)u.hp=Math.min(u.max,u.hp+u.max*.015*dt);
     let e=null,d=1e9;for(const v of S)if(v.side!==u.side&&v.hp>0){const k=Math.abs(v.x-u.x);if(k<d){d=k;e=v}}
     if(!e)continue;u.cd-=dt;
+    u.walk=d>u.range;
     if(d>u.range)u.x+=Math.sign(e.x-u.x)*45*dt;
     else if(u.cd<=0){u.cd=u.as;const dmg=Math.max(1,u.atk-e.arm);e.hp-=dmg;u.hit=.12;
       if(u.r===1&&u.c[1]>=3)u.hp=Math.min(u.max,u.hp+dmg*.3);
@@ -90,8 +94,15 @@ function draw(){
   const list=G.sim||field(G.me).map((u,i)=>({...u,side:0,x:30+(i%3)*55,y:60+(i/3|0)*55,hp:1,max:1}));
   for(const u of list){if(u.hp<=0)continue;const r=8+u.t*2+u.s*2;
     g.fillStyle=u.hit>0?'#fff':COL[u.r];if(u.hit>0)u.hit-=.016;
-    g.fillRect(u.x-r/2,u.y-r,r,r*1.5);
-    g.fillStyle='#000';g.fillRect(u.x-10,u.y-r-6,20,3);g.fillStyle=u.side?'#f55':'#6e6';g.fillRect(u.x-10,u.y-r-6,20*u.hp/u.max,3);
+    const im=SPR[u.r+'.'+u.t];
+    if(im&&im.complete&&im.naturalWidth){
+      const k=.65+u.s*.1,w=80*k,h=76*k,since=u.as-u.cd;
+      const fr=G.phase!=='fight'?0:!u.walk&&u.cd>0&&since<.4?4+Math.min(3,since*10|0):u.walk?(performance.now()/130|0)%4:0;
+      g.save();g.imageSmoothingEnabled=false;g.translate(u.x,u.y+r/2);if(u.side)g.scale(-1,1);
+      if(u.hit>0)g.filter='brightness(2)';
+      g.drawImage(im,fr*80,0,80,76,-w/2,-h,w,h);g.restore();
+    }else g.fillRect(u.x-r/2,u.y-r,r,r*1.5);
+    g.fillStyle='#000';g.fillRect(u.x-10,u.y-r-(SPR[u.r+'.'+u.t]?30:6),20,3);g.fillStyle=u.side?'#f55':'#6e6';g.fillRect(u.x-10,u.y-r-(SPR[u.r+'.'+u.t]?30:6),20*u.hp/u.max,3);
     g.fillStyle='#fff';g.fillText(NAME[u.r][u.t]+'★'.repeat(u.s),u.x,u.y+r/2+10)}
   if(G.phase==='result'||G.phase==='over'){g.font='bold 30px serif';g.fillStyle='#ffd35c';g.fillText(G.text,225,35)}
   $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị '+Math.ceil(G.time)+'s':'Giao tranh')+' · đấu '+G.foe.name;

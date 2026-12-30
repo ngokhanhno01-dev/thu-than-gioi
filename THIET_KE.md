@@ -62,3 +62,24 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 2. [ ] Cân số liệu
 3. [ ] Online 8–10 người
 4. [ ] Asset pixel, hiệu ứng
+
+## Quy chuẩn vẽ lính (đã chốt 30/12: kiểu 16-bit)
+Gửi prompt cho GPT/Gemini, đổi phần Character cho từng con; đính kèm sheet `nhan_3` làm mẫu phong cách.
+```
+Pixel art sprite sheet for a side-view auto battler. Character: medieval human shield soldier, blue tabard, steel helmet, round shield, short sword. Chibi proportions, facing right.
+Low-resolution retro 16-bit pixel art, each character drawn as if 48x48 pixels then upscaled, large visible square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients, minimal details.
+Strict grid: 4 columns x 2 rows, all cells equal size, landscape image.
+Row 1: walk cycle with clearly different leg positions (left leg forward, passing, right leg forward, passing), slight body bobbing.
+Row 2: attack, 4 frames (ready, wind up, strike, recover).
+Same character, size and colors in every frame, feet on the same baseline, centered in each cell, generous empty space.
+Solid flat #FF00FF background, no grid lines, no shadows, no text.
+```
+- Gửi file gốc, không gửi ảnh chụp màn hình.
+- Tên file: `assets/units/<tộc>_<bậc>.png` (nhan, thu, linh, vong; bậc 1–5).
+- Cắt bằng `tools/cat_sprite.py`, rồi thêm vào danh sách `SPR` trong `game.js`.
+- Đã có: nhan_3 (Lính khiên). Còn 19 con.
+
+## Lưu ý cho phiên Claude sau
+- Người dùng làm trên điện thoại; trả lời tiếng Việt, ngắn gọn.
+- Làm xong việc gì thì cập nhật file này. Không ghi token vào repo.
+- Chạy: `index.html` (màn chờ, đăng nhập, sảnh) + `game.js` (đấu máy). Ảnh giao diện ở `assets/ui/`.
