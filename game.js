@@ -215,7 +215,7 @@ function draw(now){
     t.fillStyle='#ffd35c';t.fillText('+'+sellPrice(held)+' vàng',125,198);
     drawUnit(t,held,drag.x,drag.y+6,now,true);
   }
-  $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị':G.phase==='fight'?'Giao tranh':'Kết quả')+' · đấu '+G.foe.name;
+  $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị':G.phase==='fight'?'Giao tranh':'Kết quả')+(G.phase==='prep'?'':' · đấu '+G.foe.name);
   const prep=G.phase==='prep',left=Math.max(0,G.time);
   $('tfill').style.width=(prep?left/PREP*100:0)+'%';
   $('time').classList.toggle('lock',prep&&left<=LOCK);
@@ -345,7 +345,7 @@ function ui(){
   $('buff').innerHTML=c.map((n,r)=>`<div class="${n>=2?'on':''}" title="${RN[r]}"><img src="assets/ui/toc_${r}.png" alt="${RN[r]}">${n}${n>=5?'★★★':n>=3?'★★':n>=2?'★':''}</div>`).join('');
   // tỉ lệ bậc ở cấp máy hiện tại; số xanh = sau khi nâng
   $('rate').innerHTML=RARE.map(([n,col],t)=>`<div style="border-color:${col};color:${col}"><span>${n}</span><b>${RATE[p.lv][t]}%</b><small>${p.lv<5?'▸'+RATE[p.lv+1][t]+'%':'tối đa'}</small></div>`).join('');
-  $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe?'#ff8a75':'#fff'}">${x.name}<b>${x.hp}</b></div>`).join('');
+  $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe&&G.phase!=='prep'?'#ff8a75':'#fff'}">${x.name}<b>${x.hp}</b></div>`).join('');
 }
 $('mc').onpointerdown=e=>{
   if(!G)return;const b=$('mc').getBoundingClientRect();
