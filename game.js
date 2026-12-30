@@ -21,11 +21,27 @@ const sellPrice=u=>(u.t+1)*[1,3,9][u.s];
 let uid=0;
 const owned=()=>[...G.me.slots,...G.me.bench].filter(Boolean);
 const same=(a,b)=>a.r===b.r&&a.t===b.t&&a.s===b.s;
-const mergeable=u=>u.s<2&&owned().filter(v=>same(u,v)).length>=3;
-function give(c){ // lính mới vào hàng chờ; hết chỗ thì tự bán
+// đủ 3 con giống hệt thì tự lên sao; con mới đứng ở chỗ con trên sân (nếu có)
+const where=u=>G.me.slots.includes(u)?G.me.slots:G.me.bench;
+function fuse(three){
+  const t=three.find(u=>G.me.slots.includes(u))||three[0],a=where(t),k=a.indexOf(t);
+  for(const u of three){const w=where(u),j=w.indexOf(u);if(j>=0)w[j]=null}
+  const n={r:t.r,t:t.t,s:t.s+1,id:++uid};a[k]=n;G.born[n.id]=performance.now();
+  fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+NAME[n.r][n.t]+' lên '+n.s+' sao'});
+}
+function autoMerge(){
+  for(;;){
+    const all=owned(),u=all.find(u=>u.s<2&&all.filter(v=>same(u,v)).length>=3);
+    if(!u)return;
+    fuse(all.filter(v=>same(u,v)).slice(0,3));
+  }
+}
+function give(c){ // lính mới vào hàng chờ; hết chỗ thì ghép nếu được, không thì tự bán
   const p=G.me,i=p.bench.indexOf(null),u={r:c.r,t:c.t,s:0,id:++uid};
-  if(i<0){p.gold+=sellPrice(u);return{...c,sold:sellPrice(u)}}
-  p.bench[i]=u;return{...c,id:u.id};
+  if(i>=0){p.bench[i]=u;autoMerge();return{...c,id:u.id}}
+  const two=owned().filter(v=>same(u,v)).slice(0,2);
+  if(two.length===2){fuse([...two,u]);autoMerge();return{...c,id:u.id}}
+  p.gold+=sellPrice(u);return{...c,sold:sellPrice(u)};
 }
 function autoFill(){ // hết giờ: sân còn chỗ thì tự đưa con mạnh nhất lên (cận chiến đứng trước)
   const p=G.me;
@@ -42,13 +58,6 @@ function move(from,to){
   if(to.a==='sell'){p.gold+=sellPrice(u);p[from.a][from.i]=null;return}
   if(from.a===to.a&&from.i===to.i)return;
   const v=p[to.a][to.i];
-  if(v&&same(u,v)&&mergeable(u)){
-    const third=owned().find(w=>w!==u&&w!==v&&same(u,w));
-    for(const a of [p.slots,p.bench]){const k=a.indexOf(third);if(k>=0&&(prep||a===p.bench)){a[k]=null}}
-    if(owned().includes(third))return; // con thứ ba đang đứng trên sân lúc giao tranh
-    p[from.a][from.i]=null;p[to.a][to.i]={r:u.r,t:u.t,s:u.s+1,id:++uid};
-    G.born[p[to.a][to.i].id]=performance.now();return;
-  }
   if(!v&&to.a==='slots'&&from.a==='bench'&&field(p).length>=cap(p))return;
   p[from.a][from.i]=v;p[to.a][to.i]=u;
 }
@@ -90,7 +99,7 @@ function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.locked=false;G.sim=null;
   p.gold+=10+Math.min(5,p.gold/10|0);G.pushed=false;
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
-  G.free=true;const a=G.bots.filter(b=>b.hp>0);G.foe=a[R(a.length)];ui();
+  G.free=true;autoMerge();const a=G.bots.filter(b=>b.hp>0);G.foe=a[R(a.length)];ui();
 }
 function mk(u,side,i,c){
   const m=[1,1.8,3.2][u.s],hp=[40,60,95,140,220][u.t]*m;
@@ -162,7 +171,6 @@ function drawUnit(g,u,x,y,now,label){ // x,y = chân lính
   if(u.s){g.font='9px sans-serif';g.fillStyle='#ffd35c';g.fillText('★'.repeat(u.s),x,y-(spr?38:h)-2)}
   if(label){g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(NAME[u.r][u.t],x,y+9);g.fillStyle='#fff';g.fillText(NAME[u.r][u.t],x,y+9)}
 }
-const glow=(g,x,y,w,h,now)=>{g.strokeStyle='rgba(255,211,92,'+(.6+.4*Math.sin(now/120))+')';g.lineWidth=3;g.strokeRect(x,y,w,h)};
 function draw(now){
   const g=$('cv').getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,800,360);
   g.textAlign='center';
@@ -171,11 +179,11 @@ function draw(now){
   p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle=u?RARE[u.t][1]:'#6b4a30';g.lineWidth=1.5;g.strokeRect(x,BY,BW,BH);
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
-    drawUnit(g,u,x+BW/2,BY+BH-11-(1-q)*(1-q)*50,now,true);if(mergeable(u))glow(g,x+1,BY+1,BW-2,BH-2,now)});
+    drawUnit(g,u,x+BW/2,BY+BH-11-(1-q)*(1-q)*50,now,true)});
   if(!G.sim){ // chuẩn bị: các ô đứng trên sân
     for(let i=0;i<9;i++){const{x,y}=spot(0,i),u=p.slots[i];
       g.strokeStyle=drag?'#ffd35c':'#0004';g.lineWidth=1;g.strokeRect(x-26,y-24,52,33);
-      if(!u||u===held)continue;drawUnit(g,u,x,y,now,true);if(mergeable(u))glow(g,x-26,y-24,52,33,now)}
+      if(!u||u===held)continue;drawUnit(g,u,x,y,now,true)}
   }else for(const u of G.sim.filter(u=>u.hp>0).sort((a,b)=>a.y-b.y)){
     const h=20+u.t*3+u.s*3,w=h*.7,im=SPR[u.r+'.'+u.t],spr=im&&ok(im);
     g.fillStyle='#0005';g.beginPath();g.ellipse(u.x,u.y+1,w*.7,3,0,0,7);g.fill();

@@ -94,7 +94,7 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - 5 độ hiếm ứng với bậc 1–5: Thường, Hiếm, Sử thi, Huyền thoại, Truyền thuyết. Cột trái hiện tỉ lệ cấp máy hiện tại và sau khi nâng.
 - Tỉ lệ trúng kiểu gacha (ODDS trong game.js): trượt 35, 1 đường lính 45, 2 đường lính 8, đường xu 12; trượt 2 lượt thì lượt sau chắc trúng.
 - Hàng chờ 8 ô kiểu TFT: kéo lên sân / cất / đổi chỗ; kéo sang cột máy quay để bán (bậc x 1/3/9 theo sao). Đầy thì khoá quay; con dư tự bán.
-- Ghép: kéo lên con giống hệt, đủ 3 con thì lên sao (con có thể ghép sáng viền). Không tự ghép (máy đối thủ vẫn tự ghép).
+- Ghép: TỰ ghép khi đủ 3 con giống hệt (người dùng chốt, vì chỉ có 30s). Đầy hàng chờ mà con mới ghép được thì vẫn ghép, không bán.
 - Số lính ra sân: 5 ở máy cấp 1, +1 mỗi cấp, tối đa 9. Hết giờ sân còn chỗ thì tự đưa con mạnh nhất lên.
 - Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, tỉ lệ trúng, thao tác kéo trên điện thoại), nhịp trận, cỡ lính.
 
