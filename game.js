@@ -11,6 +11,9 @@ const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
 const GROUP=[0,1,2,3,4].map(v=>U.filter(u=>u.v===v)); // máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=30; // chuẩn bị 30s; quay được cả lúc giao tranh, ghép sau trận
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
+const pref=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
+const OFF={snd:pref('soc_nosnd'),vib:pref('soc_novib')};
+const buzz=p=>{if(!OFF.vib)navigator.vibrate?.(p)};
 let G=null,loop=0,last=0;
 const SWORDS='<svg viewBox="0 0 16 16" aria-label="Có thể gặp" shape-rendering="crispEdges"><path d="M2 2l9 9M14 2l-9 9" stroke="#e8e8f0" stroke-width="2.4"/><path d="M8 12l4-4M4 8l4 4M11 11l3 3M5 11l-3 3" stroke="#ffb83a" stroke-width="2"/></svg>';
 /* Sprite: dải 8 khung 224x176 (vẽ 2x): 0-3 đi, 4-7 đánh, chân ở (112,168) */
@@ -34,7 +37,7 @@ const where=u=>G.me.slots.includes(u)?G.me.slots:G.me.bench;
 function fuse(three){
   const t=three.find(u=>G.me.slots.includes(u))||three[0],a=where(t),k=a.indexOf(t);
   for(const u of three){const w=where(u),j=w.indexOf(u);if(j>=0)w[j]=null}
-  const n={k:t.k,t:t.t,s:t.s+1,id:++uid};a[k]=n;G.born[n.id]=performance.now();
+  const n={k:t.k,t:t.t,s:t.s+1,id:++uid};a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>1?[60,40,120]:40);if(n.s>1)G.shake=performance.now();
   fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+U[n.k].n+' lên '+n.s+' sao'});
 }
 function autoMerge(){
@@ -104,8 +107,8 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0},born:{},hold:[],lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
+  anim=null;fx=[];drag=null;G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  $('sum').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.sim=null;
@@ -131,7 +134,7 @@ function mk(u,side,i,c){
 }
 const spot=(side,i)=>({x:side?535+(i/3|0)*55:440-(i/3|0)*55,y:222+(i%3)*34});
 function fight(){
-  autoFill();G.phase='fight';G.time=40;G.sim=[];
+  autoFill();G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];
   [G.me,G.foe].forEach((p,side)=>{const f=field(p),c=count(f);
     const list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
     const team=list.map(([u,i])=>mk(u,side,i,c));
@@ -146,8 +149,9 @@ function damage(a,v,raw,pierce){ // gây sát thương, tính giáp và khiên
     if(v.range<=50&&G.sim.some(w=>w.side===v.side&&w.hp>0&&U[w.k].f==='linhkhien'))dmg*=.85;
     else if(v.range>50&&G.sim.some(w=>w.side===v.side&&w.hp>0&&U[w.k].f==='linhkhien'))dmg*=.75}
   add_fx('num',600,{x:v.x+R(11)-5,y:v.y-44,c:a.side?'#ff8a75':'#b6ff9a',s:Math.round(dmg)});
+  if(a.side===0)G.dmg[a.k]=(G.dmg[a.k]||0)+Math.min(dmg,Math.max(0,v.hp+v.shield));
   const block=Math.min(v.shield,dmg);v.shield-=block;v.hp-=dmg-block;v.hit=.12;
-  if(v.hp<=0&&!v.dead){v.dead=true;add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
+  if(v.hp<=0&&!v.dead){v.dead=true;sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
     if(U[a.k].f==='daotac'&&a.side===0){G.me.gold++;add_fx('text',800,{x:v.x,y:v.y-30,c:'#ffd35c',s:'+1 vàng'})}}
 }
 function attack(u,e){
@@ -155,6 +159,7 @@ function attack(u,e){
   const at={x:u.x,y:u.y-16,X:e.x,Y:e.y-16,dir},on={x:e.x,y:e.y-16,dir};
   let dmg=u.atk,pierce=false;u.n++;u.cd=u.as;u.hide=0;
   u.lunge=.2;u.aim=dir;
+  sfx(u.range>50?'shot':'hit');
   add_fx('link',320,{a:u,v:e,c:u.side?'#ff5a4a':'#5dff6a'});
   if(f==='danbinh')dmg*=1+.04*(G.sim.filter(w=>w.side===u.side&&w.hp>0).length-1);
   if(v===2&&u.n===1&&u.T[2])dmg*=u.T[2]+1;
@@ -208,20 +213,22 @@ function step(dt){
 function end(){
   const alive=s=>G.sim.filter(u=>u.side===s&&u.hp>0),sum=s=>alive(s).reduce((a,u)=>a+u.hp,0);
   const win=sum(0)>=sum(1),loser=win?G.foe:G.me;
-  const draw0=!G.sim.length;if(!draw0){loser.hp=Math.max(0,loser.hp-2-G.round-alive(win?0:1).length);if(win)G.me.gold+=2}
+  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1);G.lost=2+G.round+up.length;G.pend=performance.now()+800;sfx(win?'win':'lose');
+    up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:u.x,y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}
   // các cặp máy còn lại: so sức mạnh đội hình
   const rest=G.bots.filter(b=>b!==G.foe&&b.hp>0).sort(()=>Math.random()-.5);
   for(let i=0;i+1<rest.length;i+=2){const[a,b]=[rest[i],rest[i+1]],s=p=>field(p).reduce((n,u)=>n+power(u),0)*(.8+Math.random()*.4);const l=s(a)>s(b)?b:a;l.hp=Math.max(0,l.hp-4-G.round-R(4))}
-  G.phase='result';G.time=2.5;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';ui();
+  G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
 }
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G)return;G.time-=dt;
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
-  else if(G.phase==='fight'){step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
+  else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
+  else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);add_fx('boom',400,{x:760,y:60,r:30,c:'#ff5a4a'});fx.push({k:'text',t:now,d:1200,x:735,y:90,c:'#ff8a75',s:'-'+G.lost+' máu'});ui()}
   else if(G.phase==='result'&&G.time<=0){
     const left=G.bots.filter(b=>b.hp>0).length;
-    if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui()}else next()}
+    if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui();summary()}else next()}
   draw(now);drawMachine(now);loop=requestAnimationFrame(tick);
 }
 /* ---- Sân đấu ---- */
@@ -275,17 +282,18 @@ function drawFx(g,f,q){
 function draw(now){
   const g=$('cv').getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,800,360);
   g.textAlign='center';
+  const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
   const p=G.me,held=drag&&p[drag.from.a][drag.from.i];
   // hàng chờ
   p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
     if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
-    drawUnit(g,u,x+BW/2,BY+BH-15-(1-q)*(1-q)*50,now,true,true)});
+    pop(g,u,x+BW/2,BY+BH-15,now,()=>drawUnit(g,u,x+BW/2,BY+BH-15-(1-q)*(1-q)*50,now,true,true))});
   if(!G.sim){ // chuẩn bị: các ô đứng trên sân
     for(let i=0;i<9;i++){const{x,y}=spot(0,i),u=p.slots[i];
       g.strokeStyle=drag?'#ffd35c':'#0004';g.lineWidth=1;g.strokeRect(x-26,y-24,52,33);
-      if(!u||u===held)continue;drawUnit(g,u,x,y,now)}
+      if(!u||u===held)continue;pop(g,u,x,y,now,()=>drawUnit(g,u,x,y,now))}
   }else for(const u of G.sim.filter(u=>u.hp>0).sort((a,b)=>a.y-b.y)){
     const z=.92+u.s*.1,since=u.as-u.cd,fr=!u.walk&&u.cd>0&&u.n&&since<.4?4+Math.min(3,since*10|0):u.walk?(now/130|0)%4:0;
     ring(g,u.x,u.y,u.t,17+u.s*2);
@@ -300,10 +308,15 @@ function draw(now){
   }
   fx=fx.filter(f=>now-f.t<f.d);
   for(const f of fx){const q=(now-f.t)/f.d;if(q<0)continue;
-    if(f.k!=='coin'&&f.k!=='text')drawFx(g,f,q);
+    if(f.k!=='coin'&&f.k!=='text'&&f.k!=='orb')drawFx(g,f,q);
+    if(f.k==='orb'){const e=q*q;g.fillStyle=f.c;g.beginPath();g.arc(f.x+(760-f.x)*e,f.y+(60-f.y)*e-Math.sin(q*Math.PI)*40,5,0,7);g.fill()}
     if(f.k==='coin'&&ok(ART.vang)){const e=q*q;g.drawImage(ART.vang,f.x+(268-f.x)*e-8,f.y+(16-f.y)*e-8-Math.sin(q*Math.PI)*30,16,16)}
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
   }
+  if(G.phase==='fight'&&G.intro>0){g.fillStyle='#000c';g.fillRect(330,95,310,54);g.font='bold 24px serif';g.fillStyle='#ffd35c';g.fillText('Bạn  VS  '+G.foe.name,485,130)}
+  // vàng chạy dần, xu bay về ví
+  if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
+  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);
   if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,484,130);g.fillStyle='#ffd35c';g.fillText(G.text,484,130)}
   // lớp trên cùng: vùng bán + con đang kéo
   const t=$('top').getContext('2d');t.setTransform(2,0,0,2,0,0);t.clearRect(0,0,800,360);t.textAlign='center';
@@ -322,6 +335,23 @@ function draw(now){
   $('ttext').textContent=!prep?'':benchFull()?'Hàng chờ đầy, bán bớt lính! · '+Math.ceil(left)+'s':Math.ceil(left)+'s';
   
 }
+
+// loé sáng khi lên sao, viền nhấp nháy khi đã có 2 con giống nhau
+function pop(g,u,x,y,now,paint){
+  if(u.s<2&&owned().filter(v=>same(u,v)).length===2){g.strokeStyle='#7dfcff';g.globalAlpha=.5+.5*Math.sin(now/130);g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,24,8,0,0,7);g.stroke();g.globalAlpha=1}
+  const q=(now-(G.up[u.id]||-1e9))/700;if(q>=1)return paint();
+  g.save();g.fillStyle='#ffe27a';g.globalAlpha=.7*(1-q);g.beginPath();g.arc(x,y-20,15+q*30,0,7);g.fill();g.globalAlpha=1;
+  const z=1+.5*Math.sin(Math.max(0,q)*Math.PI);g.translate(x,y);g.scale(z,z);g.translate(-x,-y);paint();g.restore();
+}
+function summary(){
+  const p=G.me,best=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1])[0];
+  const team=field(p).map(u=>U[u.k].n+' '+'★'.repeat(u.s)).join(', ')||'Không có';
+  $('sum').innerHTML=`<h2>${G.text}</h2><p>Trụ được ${G.round} vòng</p><p>Đội hình: ${team}</p><p>Gây sát thương nhất: ${best?U[best[0]].n+' ('+Math.round(best[1])+')':'Không có'}</p><button id="again">Chơi lại</button>`;
+  $('sum').hidden=false;$('again').onclick=start;
+}
+const toggles=()=>{$('snd').textContent=OFF.snd?'🔇':'🔊';$('vib').textContent=OFF.vib?'📴':'📳'};
+for(const k of['snd','vib'])$(k).onclick=()=>{OFF[k]=!OFF[k];try{localStorage.setItem('soc_no'+k,OFF[k]?'1':'0')}catch(e){}toggles()};
+toggles();
 
 /* ---- Kéo thả ---- */
 let drag=null;
@@ -356,7 +386,18 @@ const canSpin=()=>canRoll()&&!benchFull()&&(G.free||G.me.gold>=3);
 const PATHS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]]; // đường chạy từ cột trái sang phải
 const waiting=g=>PATHS.filter(l=>g[l[0]]===g[l[1]]);
 let AC=null;
+let lastSfx={};
+function sfx(n){ // âm trong trận, chặn lặp quá dày
+  const t=performance.now();if(t-(lastSfx[n]||0)<110)return;lastSfx[n]=t;
+  if(n==='hit')beep(170,.05,.035,0,'sawtooth');
+  if(n==='shot')beep(720,.04,.02,0,'triangle');
+  if(n==='die')beep(90,.18,.05,0,'sine');
+  if(n==='up'){beep(1319,.12,.07,0,'sine');beep(1760,.25,.07,.09,'sine')}
+  if(n==='win')[523,659,784,1047,1319].forEach((f,i)=>beep(f,.18,.06,i*.1));
+  if(n==='lose')[392,330,262,196].forEach((f,i)=>beep(f,.24,.06,i*.14,'triangle'));
+}
 function beep(f,d=.06,v=.05,delay=0,type='square'){
+  if(OFF.snd)return;
   try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+delay;
     o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);
     o.connect(a);a.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
@@ -367,7 +408,7 @@ function pull(){
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
   const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
-  G.me.grid=grid;navigator.vibrate?.(30);beep(180,.12,.08);ui();
+  G.me.grid=grid;buzz(30);beep(180,.12,.08);ui();
 }
 function push(col){
   if(!canRoll()||benchFull()||G.pushed||!G.me.grid.length)return;
@@ -387,7 +428,7 @@ function payout(now){
     if(c.luck){fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#7dff6a',s:'May mắn cho lượt quay sau!'});return}
     if(c.id)G.born[c.id]=now+i*90;
     fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:RARE[c.t][1],s:'+ '+U[c.k].n+' · '+RARE[c.t][0]+(c.sold?'  · hết chỗ, bán +'+c.sold:c.held?'  · chờ ghép sau trận':'  (+1 vàng)')})});
-  navigator.vibrate?.([40,40,60]);ui();
+  buzz([40,40,60]);ui();
 }
 const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');
 const sym=(g,v,x,y)=>{const im=ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
@@ -412,7 +453,7 @@ function drawMachine(now){
   const a=anim,el=a?now-a.t:0,dur=a?(a.k==='spin'?a.stop[2]+120:PUSH_MS):0;
   const tense=a&&a.k==='spin'&&a.wait.length&&el>a.stop[1]&&el<a.stop[2];
   if(a&&a.k==='spin'){
-    for(let c=0;c<3;c++)if(!a.done[c]&&el>=a.stop[c]){a.done[c]=true;a.thud=now;beep(110+c*30,.1,.12,0,'triangle');navigator.vibrate?.(25)}
+    for(let c=0;c<3;c++)if(!a.done[c]&&el>=a.stop[c]){a.done[c]=true;a.thud=now;beep(110+c*30,.1,.12,0,'triangle');buzz(25)}
     if(el<a.stop[2]&&now>a.tick){const p=Math.max(0,(el-a.stop[1])/(a.stop[2]-a.stop[1]));a.tick=now+(tense?90+p*170:80);beep(tense?500+p*700:320,.035,tense?.06:.025)}
   }
   const thud=a&&a.thud?Math.max(0,1-(now-a.thud)/140):0;if(thud)g.translate(0,Math.sin(thud*Math.PI*2)*12);
@@ -480,7 +521,7 @@ function ui(){
   $('up').textContent=p.lv<5?'Nâng máy '+(p.lv+2)+' ('+COST[p.lv]+')'+(p.lv<4?' · +1 quân':''):'Máy tối đa';
   $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<COST[p.lv];
   $('ready').textContent='Chơi lại';$('ready').hidden=!over;$('up').hidden=over;
-  $('gold').textContent=p.gold;$('hp').textContent=p.hp;
+  $('hp').textContent=p.hp;
   $('cnt').textContent='Quân '+f.length+'/'+cap(p);
   $('buff').innerHTML=c.map((n,v)=>`<div class="${n>=2?'on':''}" title="${RN[v]}">${RS[v]} ${n}${'★'.repeat(tier(n,v))}</div>`).join('');
   // tỉ lệ bậc ở cấp máy hiện tại; số xanh = sau khi nâng

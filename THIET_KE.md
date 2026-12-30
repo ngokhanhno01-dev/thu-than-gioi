@@ -229,3 +229,6 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - Không còn khoá máy 5s cuối; quay/đẩy được cả lúc giao tranh. Lúc giao tranh không ghép, hết trận mới ghép.
 - Đẩy: mọi đường ngang/chéo sau khi đẩy đều được trả.
 - Sát thủ nhảy ra sau lưng địch. Đòn đánh có vệt nối, số sát thương; nhịp đánh chậm hơn 30%.
+
+## Hiệu ứng nhỏ (30/12)
+- Loé sáng khi lên sao (3 sao rung màn), viền nhấp nháy khi có 2 con giống nhau, âm thanh trận, quân thắng bay về bảng máu, màn "Bạn VS", xu bay về ví, bảng tổng kết cuối ván, nút tắt tiếng/rung. Không làm tạm dừng (người dùng chốt).
