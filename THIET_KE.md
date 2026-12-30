@@ -154,4 +154,17 @@ Code: game.js đang 1 lính mỗi tộc mỗi bậc, duyệt xong phải sửa N
   - Buff tộc: mốc 2/3/5 -> 3/5/7 loại lính khác nhau.
   - Cấm chọn (đấu hạng): mỗi người bỏ phiếu, tộc nhiều phiếu nhất bị cấm; bằng phiếu thì quay ngẫu nhiên trong các tộc đang hoà. Nhiều người được chọn trùng tộc.
 - Khi làm chỉ số: mỗi tộc có thế mạnh, thế yếu riêng và phải cân bằng.
-- Bảng 32 lính: chờ người dùng xác nhận rồi mới soạn prompt vẽ.
+- Làm Nhân tộc trước (30/12).
+
+## Nhân tộc (30/12)
+Buff (số loại lính khác nhau trên sân): 3 = +giáp cả đội; 5 = khoá 1 cột khi quay; 7 = cả đội +sát thương, +giáp mạnh.
+Có 8 loại; đạt 7 cần máy cấp 3 (sân 7 ô).
+File: nhan_1 Dân binh, nhan_1b Lính ném đá, nhan_2 Cung thủ, nhan_2b Lính giáo, nhan_3 Lính khiên (đã có), nhan_3b Mục sư, nhan_4 Kỵ sĩ, nhan_5 Đại tướng.
+Prompt: đính kèm sheet nhan_3, gửi prompt đầy đủ (Quy chuẩn vẽ lính) cho Dân binh, các con sau gửi tiếp trong cùng cuộc chat: "Same style, grid, size and #FF00FF background as before. New character: ... Row 2: ..."
+- nhan_1: peasant militia, straw hat, brown tunic with blue scarf, wooden pitchfork. Row 2: pitchfork thrust.
+- nhan_1b: young stone slinger, blue hood, leather vest, sling and stone pouch. Row 2: swings sling and releases.
+- nhan_2: archer, blue hooded tunic, wooden longbow, quiver. Row 2: draw and shoot, no flying arrow.
+- nhan_2b: spearman, blue tabard, kettle helmet, long spear, no shield. Row 2: long two-handed spear thrust.
+- nhan_3b: battle cleric, white and blue robe, golden staff. Row 2: raises staff, small golden glow.
+- nhan_4: knight on armored horse, blue plume, blue caparison, lance. Row 1: horse gallop. Row 2: lance charge.
+- nhan_5: grand general, gold trimmed plate armor, long blue cape, large greatsword, no helmet, grey beard, slightly bigger. Row 2: heavy overhead slash.
