@@ -283,19 +283,21 @@ const BUILD={tower:['🏹','Tháp tên',90,[30,20,10],'Bắn thú dữ và quân
  beacon:['🔥','Đài lửa',110,[35,10,10],'Thú dữ không dám lại gần','#ff7a2a']};
 // trại của thẻ viện binh: [quân mỗi đợt, tên, huy hiệu, sức, chịu đòn, giây ở lại, cỡ]
 const CAMP={merc:[5,'Lính thuê','💰',9,1.5,180],hero:[1,'Dũng sĩ','🦸',20,5,240,1.3],guard:[3,'Cận vệ','🛡️',11,3,300],
- giant:[1,'Khổng lồ','🗿',30,9,120,2.2],archer:[4,'Cung thủ','🏹',12,1,180],settlers:[3,'Di dân','',6,1,0]};
-const CAMPNAME={merc:['💰','Trại đánh thuê'],hero:['🦸','Võ đường dũng sĩ'],guard:['🛡️','Doanh cận vệ'],giant:['🗿','Hang khổng lồ'],archer:['🏹','Trại cung thủ'],settlers:['🧳','Nhà đón khách']};
+ giant:[1,'Khổng lồ','🗿',30,9,120,2.2],barracks:[5,'Bộ binh','⚔️',10,2,0],cavalry:[3,'Kỵ binh','🐎',12,2.2,0],catapult:[2,'Xe bắn đá','🪨',14,2.5,0],archer:[4,'Cung thủ','🏹',12,1,180],settlers:[3,'Di dân','',6,1,0]};
+const CAMPNAME={merc:['💰','Trại đánh thuê'],hero:['🦸','Võ đường dũng sĩ'],guard:['🛡️','Doanh cận vệ'],giant:['🗿','Hang khổng lồ'],archer:['🏹','Trại cung thủ'],settlers:['🧳','Nhà đón khách'],barracks:['⚔️','Trại lính'],cavalry:['🐎','Trại kỵ binh'],catapult:['🪨','Xưởng bắn đá']};
+for(const[k,c]of[['barracks',18],['cavalry',28],['catapult',35]])CARDS[k]=['Viện binh','',c,'',null];
 for(const k in CAMP){const[i,n]=CAMPNAME[k],c=CAMP[k];BUILD[k]=[i,n,45,[0,0,0],`Gọi ${c[0]} ${c[1].toLowerCase()} mỗi đợt, đủ 3 đợt thì trại dỡ`,'#c0392b'];
   CARDS[k][1]=i+' '+n;CARDS[k][3]=BUILD[k][4]+'. Bạn chọn chỗ đặt';CARDS[k][4]=v=>autoBuild(v,k)}
 let ghost=null,bT=0,free={};
-const TS=48,SQUAD={fire:[2,4,6],merc:[3,5,7],hero:[1,2,3],guard:[2,3,4],giant:[1,1,2],archer:[3,4,6]};
+const TS=48,SQUAD={fire:[2,4,6],merc:[3,5,7],hero:[1,2,3],guard:[2,3,4],giant:[1,1,2],archer:[3,4,6],barracks:[4,6,9],cavalry:[2,4,5],catapult:[1,2,3]};
 for(const[k,i,n,c,d,col]of[['temple','🏛️','Thần điện',0,'Sinh tín ngưỡng, có vua, hoàng hậu, tư tế; bắn kẻ địch. Mất là thua','#f0c850'],
  ['farm','🌾','Ruộng',10,'Sinh lương mỗi giây, dân ra làm','#c9a24a'],['house','🏠','Nhà',15,'Thêm 5 dân, sức chứa 10 mỗi cấp','#b5653a'],
  ['fire','🔥','Lửa trại',15,'Lính tuần canh, thú không dám gần','#ff7a2a'],['store','📦','Kho',12,'Chứa nhiều lương và tài nguyên hơn','#8a6a4a']]){
   BUILD[k]=[i,n,k==='temple'?110:k==='fire'?90:60,[0,0,0],d,col];CARDS[k]=['Công trình',i+' '+n,c,d,v=>autoBuild(v,k)]}
 for(const k of['tower','spring','granary','forge','statue']){const b=BUILD[k];CARDS[k]=['Công trình',b[0]+' '+b[1],b[3][2]+10,b[4],v=>autoBuild(v,k)]}
 delete BUILD.beacon;
-for(const k in CAMP){CARDS[k][0]='Công trình';CARDS[k][3]=BUILD[k][4]=k==='settlers'?'Đón thêm 3 di dân mỗi cấp':'Trại nuôi một đội lính giữ quanh trại, chết thì tuyển lại'}
+const INFO={barracks:'Bộ binh đông, đánh gần',cavalry:'Kỵ binh chạy rất nhanh',catapult:'Bắn công trình từ xa, rất mạnh; yếu khi bị áp sát',archer:'Cung thủ bắn người từ xa',settlers:'Đón thêm 3 di dân mỗi cấp'};
+for(const k in CAMP){CARDS[k][0]='Công trình';CARDS[k][3]=BUILD[k][4]=INFO[k]||'Trại nuôi một đội lính, chết thì tuyển lại'}
 const HPMAX=b=>(b.k==='temple'?[300,500,800]:[120,220,340])[b.lv-1];
 const tile=(x,y)=>[x/TS|0,y/TS|0],key=(x,y)=>tile(x,y).join(),mid=n=>n*TS+TS/2;
 const good=(x,y)=>M.m[(y/T|0)*N+(x/T|0)]===GRASS||M.m[(y/T|0)*N+(x/T|0)]===FOREST;
@@ -332,6 +334,9 @@ const cap=v=>Math.min(CAP,3+v.builds.reduce((s,b)=>s+(b.k==='house'?b.lv*10:0),0
 const stock=v=>150+v.builds.reduce((s,b)=>s+(b.k==='store'?[200,500,1000][b.lv-1]:0),0);
 // số máu, sát thương hiện ra cho dễ thấy
 const hurt=(v,q,d,why)=>{q.hp-=d/(q.tough||1);q.hit=.3;pop(q.x+rand(-6,6),q.y-18,'-'+Math.max(1,Math.round(d*10)),.7);if(q.hp<=0)die(v,q,why)};
+// đánh và làm việc được kinh nghiệm; lên cấp thì mạnh và trâu hơn (tối đa cấp 10)
+function gain(u,n){u.lv=u.lv||1;u.xp=(u.xp||0)+n;if(u.lv<10&&u.xp>=u.lv*6){u.xp-=u.lv*6;u.lv++;u.str+=1;u.tough=(u.tough||1)+.12;u.hp=10;pop(u.x,u.y-28,'⬆️ Cấp '+u.lv,1.4)}}
+const strike=(v,u,w,q,d)=>{hurt(w,q,d,'tử trận');gain(u,w.people.includes(q)?1:5)};
 // chỉ lính và quân do trại gọi ra mới được đi đánh
 const soldiers=v=>v.people.filter(u=>grown(u)&&!u.role&&!u.raid&&u.home?.k!=='fire'&&(u.home||u.job==='war'));
 const ownerAt=(k,not)=>alive().find(q=>q!==not&&q.land.has(k));
@@ -345,12 +350,14 @@ function campaign(v,x,y){const e=ownerAt(key(x,y),v);if(!e)return'Chạm vào m�
 function raids(dt){const foe={},held={};for(const v of V){const W=v.war;if(W&&(now>W.end||!W.e.people.length||!v.people.some(u=>u.raid===W))){for(const u of v.people)if(u.raid===W){u.raid=null;u.t=null}v.war=null}
     for(const u of v.people){u.defend=false;const R=u.raid;if(!R)continue;if(R!==v.war||u.hp<3){u.raid=null;u.t=null;continue}
       const e=R.e;u.doing='raid';u.cd=(u.cd||0)-dt;u.inside=false;
-      if(now<R.go){move(u,R.from.x+Math.cos(u.ph)*26,R.from.y+Math.sin(u.ph)*18,70,dt);continue}
+      const sp=u.kind==='cav'?100:u.kind==='cat'?38:55,reach=u.kind==='arc'?85:28;
+      if(now<R.go){move(u,R.from.x+Math.cos(u.ph)*26,R.from.y+Math.sin(u.ph)*18,sp+15,dt);continue}
       (foe[e.i]||(foe[e.i]=[])).push([v,u]);
-      const q=e.people.find(q=>!q.inside&&Math.abs(q.x-u.x)<28&&Math.abs(q.y-u.y)<28);
-      if(q){if(u.cd<0){u.cd=1;hurt(e,q,u.str*.25,'tử trận');pop(u.x,u.y-12,'⚔️',.4)}continue}
-      if(!move(u,R.x+Math.cos(u.ph)*16,R.y+Math.sin(u.ph)*11,55,dt))continue;
-      const b=bAt(e,R.x,R.y);if(b){if(u.cd<0){u.cd=1;wreck(e,b,u.str,'bị quân địch phá')}}else held[v.i]=(held[v.i]||0)+1}}
+      const q=e.people.find(q=>!q.inside&&Math.abs(q.x-u.x)<reach&&Math.abs(q.y-u.y)<reach);
+      if(q){if(u.cd<0){u.cd=1;strike(v,u,e,q,u.str*(u.kind==='cat'?.08:.25));pop(u.kind==='arc'?q.x:u.x,(u.kind==='arc'?q.y:u.y)-12,u.kind==='arc'?'➶':'⚔️',.4)}continue}
+      if(u.kind==='cat'){const c=bAt(e,R.x,R.y),d=Math.hypot(R.x-u.x,R.y-u.y);if(c&&d<130){if(u.cd<0){u.cd=2;pop((u.x+c.x)/2,(u.y+c.y)/2-30,'🪨',.5);wreck(e,c,u.str*4,'bị xe bắn đá phá');gain(u,1)}continue}}
+      if(!move(u,R.x+Math.cos(u.ph)*16,R.y+Math.sin(u.ph)*11,sp,dt))continue;
+      const b=bAt(e,R.x,R.y);if(b){if(u.cd<0){u.cd=1;wreck(e,b,u.str,'bị quân địch phá');gain(u,1)}}else held[v.i]=(held[v.i]||0)+1}}
   // đứng đủ lâu trên ô trống của địch thì ô đổi chủ, rồi tiến sang ô địch kế bên
   for(const v of V){const W=v.war;if(!W||!held[v.i])continue;const k=key(W.x,W.y);W.hold=(W.hold||0)+dt*Math.min(3,held[v.i]);if(W.hold<8&&W.e.land.has(k))continue;W.hold=0;
     if(W.e.land.has(k)){W.e.land.delete(k);own[(W.y/C|0)*G+(W.x/C|0)]=0;addLand(v,W.x,W.y);W.from={x:W.x,y:W.y};pop(W.x,W.y-20,'🚩',2);log(v,'🚩 Chiếm được một ô của '+W.e.name);log(W.e,'⚠️ Mất một ô đất')}
@@ -358,7 +365,7 @@ function raids(dt){const foe={},held={};for(const v of V){const W=v.war;if(W&&(n
     if(next){W.x=next.x;W.y=next.y;W.end=Math.max(W.end,now+40)}else W.end=now}
   for(const v of V){const A=foe[v.i];if(!A)continue;for(const u of v.people){if(u.raid||!(u.home||u.job==='war'||u.job==='hunt')||!grown(u))continue;
       let t,td=260;for(const[w,q]of A){const d=Math.hypot(q.x-u.x,q.y-u.y);if(d<td&&w.people.includes(q)){td=d;t=[w,q]}}if(!t)continue;u.defend=true;u.inside=false;u.doing='fight';u.cd=(u.cd||0)-dt;
-      if(move(u,t[1].x+8,t[1].y,40+u.spd,dt)&&u.cd<0){u.cd=1;hurt(t[0],t[1],u.str*.3,'tử trận')}}}}
+      if(move(u,t[1].x+8,t[1].y,40+u.spd,dt)&&u.cd<0){u.cd=1;strike(v,u,t[0],t[1],u.str*.3)}}}}
 // vua mở đất: chỗ sạch thú thì vua tới cắm mốc, còn thú thì thợ săn, lính đi dọn trước
 function expand(v){if(v.land.size>=150||night()||v.ruler?.claim||v.people.some(u=>u.clear))return;
   const out=[];for(const s of v.land){const[a,b]=s.split(',').map(Number);for(const[x,y]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])if(!v.land.has(x+','+y)&&good(mid(x),mid(y))&&!own[(mid(y)/C|0)*G+(mid(x)/C|0)]|0||!v.land.has(x+','+y)&&good(mid(x),mid(y))&&own[(mid(y)/C|0)*G+(mid(x)/C|0)]===v.i+1)out.push({x:mid(x),y:mid(y)})}
@@ -370,7 +377,7 @@ function works(dt){for(const w of foes)for(const b of w.v.builds)if(b.k==='fire'
   raids(dt);if((bT-=dt)>0)return;bT=.5;
   for(const v of alive()){if(!v.placed)continue;
     if(Math.random()<.1)expand(v);
-    if(!v.me&&(v.think-=.5)<=0){v.think=rand(12,22);const k=pick(['farm','farm','house','house','fire','store','temple','tower','spring','forge','statue','merc','archer','guard']);if(v.faith>=CARDS[k][2]){const n=v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0);autoBuild(v,k);if(n!==v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0))v.faith-=CARDS[k][2]}}
+    if(!v.me&&(v.think-=.5)<=0){v.think=rand(12,22);const k=pick(['barracks','cavalry','catapult','barracks','farm','farm','house','house','fire','store','temple','tower','spring','forge','statue','merc','archer','guard']);if(v.faith>=CARDS[k][2]){const n=v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0);autoBuild(v,k);if(n!==v.builds.length+v.builds.reduce((s,b)=>s+b.lv,0))v.faith-=CARDS[k][2]}}
     for(const r of['food','wood','stone'])v[r]=Math.min(v[r],stock(v));
     for(const b of[...v.builds]){const R=BUILD[b.k][2]+(b.lv-1)*20,near=q=>Math.hypot(q.x-b.x,q.y-b.y)<R;
       if(b.k==='temple'||b.k==='tower'){const d=(b.k==='temple'?[3,5,8]:[2.5,4,6])[b.lv-1];let t=foes.find(near),o;if(!t)for(const q of V)if(q!==v&&(t=q.people.find(u=>(u.raid?.e===v||u.war)&&near(u)))){o=q;break}
@@ -379,7 +386,7 @@ function works(dt){for(const w of foes)for(const b of w.v.builds)if(b.k==='fire'
       else if(b.k==='spring'){for(const q of v.people)if(near(q)){q.hp=Math.min(10,q.hp+b.lv*.6);if(q.sick){q.sick=0;pop(q.x,q.y-18,'💧',1)}}}
       else if(b.k==='statue')v.faith=Math.min(100,v.faith+Math.min(10,v.people.filter(near).length)*.05*b.lv);
       if(SQUAD[b.k]&&(b.next-=.5)<=0&&v.people.filter(u=>u.home===b).length<SQUAD[b.k][b.lv-1]){b.next=b.k==='giant'?30:8;
-        const c=CAMP[b.k]||[1,'Lính canh','🛡️',9,1.8];const at=Object.create(v);at.temple={x:b.x,y:b.y-12};summon(at,1,c[1],c[2],c[3]+b.lv*2,c[4],0,c[6]);const u=v.people[v.people.length-1];u.home=b;u.hp=10}}}}
+        const c=CAMP[b.k]||[1,'Lính canh','🛡️',9,1.8];const at=Object.create(v);at.temple={x:b.x,y:b.y-12};summon(at,1,c[1],c[2],c[3]+b.lv*2,c[4],0,c[6]);const u=v.people[v.people.length-1];u.home=b;u.hp=10;u.kind={archer:'arc',cavalry:'cav',catapult:'cat'}[b.k];u.str+=v.era*2+(Math.random()*3|0);u.tough+=v.era*.3}}}}
 // sương mù: chỉ thấy lãnh thổ của mình và vài ô quanh đó (bản đồ 4096, mỗi điểm mặt nạ 16)
 let mask,fogN=-1;
 function fog(cx,sx,sy,z){const v=mine();if(!v?.land||typeof document==='undefined')return;const m=met?1:0,n=v.land.size*2+m+v.builds.length*997;
@@ -506,7 +513,7 @@ function smelt(v,u){const stone=u.load[0]==='stone',n=u.job==='smith'?(stone?3:2
   if(k===4)v.faith=Math.min(100,v.faith+1);else if(k===5)v.loyal=Math.min(100,v.loyal+1);else if(k===6)v.faith=Math.min(100,v.faith+3);
   forge(v)}
 function forge(v){const E=ERA[v.era+1];if(!E||Object.entries(E.need).some(([o,c])=>v.ores[o]<c))return;
-  for(const[o,c]of Object.entries(E.need))v.ores[o]-=c;v.era++;for(const q of v.people)q.str+=2;announce(v,`⚒️ ${v.me?'Làng bạn':v.name} bước vào thời ${E.n}!`)}
+  for(const[o,c]of Object.entries(E.need))v.ores[o]-=c;v.era++;for(const q of v.people){q.str+=2;if(q.home||q.job==='war')q.tough=(q.tough||1)+.3}announce(v,`⚒️ ${v.me?'Làng bạn':v.name} bước vào thời ${E.n}!`)}
 const GAIN={farm:["food",2.2],water:["food",1.1],fruit:["food",1.6],wood:['wood',2],stone:['stone',1]};
 // tới nơi: làm việc một lúc rồi mới có đồ
 function arrive(v,u){const a=u.t.do;
@@ -521,7 +528,7 @@ function arrive(v,u){const a=u.t.do;
     if(u.work<360*v.r.work*(1.4-u.dil/15)*(u.trait==='Chăm chỉ'?.6:1))return;u.work=0;
     if(a==='hunt'){const i=beasts.indexOf(u.t.prey);if(i>=0){beasts.splice(i,1);u.load=["food",3.5]}}else {u.load=[...GAIN[a]];if(a==='wood'||a==='stone')u.bonus=nearBuild(v,'forge',u.x,u.y);if(a==='stone')u.orek=oreAt(u.t.ox,u.t.oy);if(a==='wood'||a==='stone')deplete(v,a,u.t.x,u.t.y);if(a==='farm')u.load[1]*=(nearBuild(v,'granary',u.x,u.y)?season().farm<1?1.9:1.3:1)*ERA[v.era].farm*season().farm*(v.plow||1)*(v.rain>0||sky==='rain'||sky==='storm'?2:v.drought?.4:1)}
     if(u.load)u.load[1]*=4.5}
-  else if(a==='drop'){if(u.load[0]==='meteor'){v.ores[7]++;forge(v);announce(v,`☄️ ${v.me?'Làng bạn':v.name} mang được mảnh thiên thạch về`)}else{v[u.load[0]]+=u.load[1];smelt(v,u)}u.load=null}
+  else if(a==='drop'){if(u.load[0]==='meteor'){v.ores[7]++;forge(v);announce(v,`☄️ ${v.me?'Làng bạn':v.name} mang được mảnh thiên thạch về`)}else{v[u.load[0]]+=u.load[1];smelt(v,u);gain(u,.5)}u.load=null}
   else if(a==='pray'){const g=(u.job==='priest'?3:1)*(.3+v.trust/100);if(v.me&&v.faith<100)pop(u.x,u.y-20,`🙏 +${Math.round(g)}🔮`,1.6);v.faith=Math.min(100,v.faith+g)}
   else if(a==='roam')claim(v.i,u.x,u.y);
   if(a==='wood'||a==='stone'||a==='farm'||a==='fruit')claim(v.i,u.x,u.y);
@@ -618,6 +625,9 @@ function draw(cx,sx,sy,z,w,h,art){
       const busy=u.moving||u.work||u.foe,k=busy?Math.sin(t*(u.foe?18:11)+u.ph):Math.sin(t*3+u.ph)*.25,hop=busy?Math.abs(k)*4:0;
       const x=sx(u.x+(u.foe?Math.max(0,k)*4:0)),y=sy(u.y-hop);
       if(u.hp<10){const x0=sx(u.x)-9*z,y0=sy(u.y)-25*z;cx.fillStyle='#000';cx.fillRect(x0,y0,18*z,3*z);cx.fillStyle='#5adc5a';cx.fillRect(x0,y0,18*z*Math.max(0,u.hp/10),3*z)}
+      if(u.kind==='cat'){const x=sx(u.x),y=sy(u.y),r=(a,b,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x+a*z,y+b*z,w*z,h*z)};r(-14,-8,28,6,'#6b4126');r(-12,-3,7,7,'#1b1420');r(5,-3,7,7,'#1b1420');r(-2,-22,3,15,'#8a6a4a');r(-9,-27,9,7,'#8d9298');continue}
+      if(u.kind==='cav'&&art.horse){const a=art.horse;cx.drawImage(a,sx(u.x)-a.width*z,sy(u.y)-a.height*z*2+4*z,a.width*z*2,a.height*z*2)}
+      if(u.kind==='arc'){cx.font=`${10*z}px system-ui`;cx.fillStyle='#fff';cx.fillText('🏹',sx(u.x)+9*z,sy(u.y)-8*z)}
       if(u.boss||u.summoned)rings(cx,u,sx(u.x),sy(u.y),z,t);
       sprite(cx,img[v.race+'-'+look(v,u)],x,y,z*(u.big||1),1-k*.1,1+k*.14,u.face||1,u.hit>0);
       if(v.era&&(u.job==='war'||u.job==='hunt')){cx.fillStyle='#1b1420';cx.fillRect(x+7*z,y-17*z,3*z,13*z);cx.fillStyle=ERA[v.era].c;cx.fillRect(x+7.5*z,y-18*z,2*z,9*z)}
@@ -626,7 +636,7 @@ function draw(cx,sx,sy,z,w,h,art){
       if(u.badge){cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(u.badge,x-8*z,y-17*z*(u.big||1))}
       if(u.sick){cx.font=`${7*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🤢',x+8*z,y-16*z)}
       if(u.pray){cx.font=`${11*z}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🙏',x,y-34*z)}
-      if(z>=2.5||u===sel)tags.push([`${u.boss?'🏅 ':''}${u.role||u.royal?'👑 ':''}${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.role||u.royal?'#ffd84a':u.g?'#ffc2dc':'#c6e4ff',u===sel?2:u.role?1:0])}}
+      if(z>=2.5||u===sel)tags.push([`${u.lv>1?'⭐'+u.lv+' ':''}${u.boss?'🏅 ':''}${u.role||u.royal?'👑 ':''}${u.name} ${u.g?'♀':'♂'} ${u.age/8|0}`,x,y-(u.load?26:20)*z,u.role||u.royal?'#ffd84a':u.g?'#ffc2dc':'#c6e4ff',u===sel?2:u.role?1:0])}}
   for(const v of V)if(v.rain>0){cx.strokeStyle='#bfe6ff';cx.lineWidth=Math.max(1,z/2);cx.beginPath();
     for(let k=0;k<110;k++){const x=sx(v.x+(k*73%280)-140),y=sy(v.y+(k*131+t*220)%240-130);cx.moveTo(x,y);cx.lineTo(x-2*z,y+7*z)}cx.stroke()}
   for(const F of fights)if(F.clone)for(const u of F.B)if(!u.dead&&seen(u.x,u.y))sprite(cx,img[F.b.race+'-war'],sx(u.x),sy(u.y),z,1,1,u.face||1,u.hit>0);
@@ -673,5 +683,5 @@ function draw(cx,sx,sy,z,w,h,art){
       cx.fillStyle='#5a3a22';cx.fillRect(x-6*z,y,12*z,3*z);cx.font=`${11*z*F}px system-ui`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('🔥',x,y)}}}
 function select(x,y,r){sel=null;let bd=r;for(const v of V)for(const u of v.people){if(u.inside)continue;const d=Math.hypot(u.x-x,u.y-8-y);if(d<bd){bd=d;sel=u}}return sel}
 function info(){const v=sel&&V.find(v=>v.people.includes(sel));if(!v)return'';const u=sel,s=stage(v,u);
-  return`${u.boss?`<b style="color:#ffd84a">🏅 Anh hùng · đã hạ ${u.boss} boss</b><br>`:''}<b>${u.name} ${u.g?'♀':'♂'}</b>${u.town?' · làng mới '+u.town.n:''} · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}❤️ Máu ${Math.round(u.hp*10*(u.tough||1))}/${Math.round(100*(u.tough||1))} · ⚔️ Công ${u.str*10}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate||u.spouse?' · Bạn đời: '+(u.mate||u.spouse).name:''}${u.pal?'<br>🤝 Bạn thân: '+u.pal.name:''}${u.hate?'<br>💢 Ghét: '+u.hate.name:''}${u.story?.length?'<br><small>📖 '+u.story.join('<br>')+'</small>':''}`}
+  return`${u.boss?`<b style="color:#ffd84a">🏅 Anh hùng · đã hạ ${u.boss} boss</b><br>`:''}<b>${u.name} ${u.g?'♀':'♂'}</b>${u.town?' · làng mới '+u.town.n:''} · ${u.age/8|0} tuổi<br>${u.role||u.royal?title(u):s==='child'?'Trẻ em':s==='teen'?'Thiếu niên':s==='old'?'Người già':title(u)} của làng ${v.name}<br>Đang ${DOING[u.foe?'fight':u.t?.do||u.doing||'idle']}<br>${u.sick?'🤢 Đang mắc dịch<br>':''}❤️ Máu ${Math.round(u.hp*10*(u.tough||1))}/${Math.round(100*(u.tough||1))} · ⚔️ Công ${u.str*10}<br>🎖️ Cấp ${u.lv||1} · kinh nghiệm ${u.xp|0}/${(u.lv||1)*6}<br>Nhanh ${u.spd} · Chăm ${u.dil}<br>Tính: ${u.trait}${u.avenge===v.dynasty?' · 😠 thù cho '+u.fallen:''}${u.kin?'<br>Con của '+u.kin:''}<br>Con: ${u.kids}${u.mate||u.spouse?' · Bạn đời: '+(u.mate||u.spouse).name:''}${u.pal?'<br>🤝 Bạn thân: '+u.pal.name:''}${u.hate?'<br>💢 Ghét: '+u.hate.name:''}${u.story?.length?'<br><small>📖 '+u.story.join('<br>')+'</small>':''}`}
 return{shield,contact:()=>contact(mine()),soldiers:()=>soldiers(mine()).length,flag,toggleAim:()=>{aiming=!aiming;aimMsg=''},get aiming(){return aiming},get aimMsg(){return aimMsg},fog,known:(x,y)=>[...mine().land].some(s=>{const[a,b]=s.split(",");return Math.abs(a*48+24-x)<120&&Math.abs(b*48+24-y)<120}),BUILD,CAMP,price:k=>price(mine(),k),get placed(){return mine().placed},place,aim,confirm,cancel:()=>ghost=null,get ghost(){return ghost},lack:k=>lack(mine(),k),built:()=>count(mine(),false),get meteor(){return met},era:v=>({name:ERA[v.era].n,next:ERA[v.era+1],list:ORE.map(([n,c],k)=>({n,c,have:v.ores[k]|0,need:ERA[v.era+1]?.need[k]}))}),get peril(){return dis&&dis.v===mine()?{...dis,icon:DIS[dis.k][0],name:DIS[dis.k][1]}:null},get time(){return{day:dayNo(),f:(now%DAY)/DAY,dusk:(DAY-55)/DAY,night:night(),season:season().n,sky:SKY[sky]}},get bosses(){return bosses},init,step,draw,land,RARE,CARDS,take,play,targets,result,get hand(){return hand},get offer(){return offer},front,get holy(){return alive().length>1?Math.max(0,holy|0):null},get dirty(){return dirty.splice(0)},clock,history:()=>history(mine()),get banner(){return banner},select,info,cast,POWER,get mine(){return mine()},get selected(){return sel},get logs(){return logs},get night(){return night()},get villages(){return V}}})();
