@@ -168,3 +168,14 @@ Prompt: đính kèm sheet nhan_3, gửi prompt đầy đủ (Quy chuẩn vẽ l�
 - nhan_3b: battle cleric, white and blue robe, golden staff. Row 2: raises staff, small golden glow.
 - nhan_4: knight on armored horse, blue plume, blue caparison, lance. Row 1: horse gallop. Row 2: lance charge.
 - nhan_5: grand general, gold trimmed plate armor, long blue cape, large greatsword, no helmet, grey beard, slightly bigger. Row 2: heavy overhead slash.
+
+## Buff theo vai (người dùng yêu cầu 30/12) — thay buff 3/5/7; CHỜ DUYỆT chi tiết
+Vai: tầm xa, cận chiến, sát thủ, đỡ đòn, hỗ trợ; thêm buff riêng của Truyền thuyết.
+Đề xuất: 10 lính mỗi tộc (3 Thường, 3 Hiếm, 2 Sử thi, 1 HT, 1 TT), mỗi vai 2 con, đủ 2 con khác nhau thì kích hoạt.
+- Cận chiến (+sát thương): Dân binh (Thường), Đại tướng (TT)
+- Tầm xa (+tốc đánh): Lính ném đá (Thường), Cung thủ (Hiếm)
+- Sát thủ (đầu trận nhảy ra hàng sau, đòn đầu x2): Trinh sát dao găm (Thường), Thích khách (Sử thi)
+- Đỡ đòn (+máu, giáp): Lính khiên (Hiếm), Kỵ sĩ (HT)
+- Hỗ trợ (cả đội hồi máu dần): Thầy thuốc (Hiếm), Mục sư (Sử thi)
+- Truyền thuyết Đại tướng: có trên sân thì cả đội +công, +tốc đánh.
+Bỏ Lính giáo. Prompt Nhân tộc ở trên chỉ còn đúng cho Dân binh, Ném đá, Cung thủ cho tới khi duyệt.
