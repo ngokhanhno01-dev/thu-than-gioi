@@ -224,3 +224,8 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - 7 biểu tượng: 5 vai + xu + may mắn. Ảnh `assets/ui/icon_*.png`, cắt bằng `tools/cat_icon.py`.
 - Đường vai: ra 1 lính đúng vai đó. Đường may mắn (8%): lượt sau chắc trúng, bậc lính theo máy cấp kế tiếp (số tạm). Hiệu ứng: chớp, rung, cỏ 4 lá rơi đến khi quay xong lượt may mắn.
 - Đã vẽ, chưa gắn: icon_vukhi, icon_trangbi, icon_the (thẻ hỗ trợ) — chờ chốt công dụng.
+
+## Sửa sau khi test (30/12, thay các ghi chú khoá máy cũ)
+- Không còn khoá máy 5s cuối; quay/đẩy được cả lúc giao tranh. Lúc giao tranh không ghép, hết trận mới ghép.
+- Đẩy: mọi đường ngang/chéo sau khi đẩy đều được trả.
+- Sát thủ nhảy ra sau lưng địch. Đòn đánh có vệt nối, số sát thương; nhịp đánh chậm hơn 30%.
