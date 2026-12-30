@@ -83,3 +83,8 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Người dùng làm trên điện thoại; trả lời tiếng Việt, ngắn gọn.
 - Làm xong việc gì thì cập nhật file này. Không ghi token vào repo.
 - Chạy: `index.html` (màn chờ, đăng nhập, sảnh) + `game.js` (đấu máy). Ảnh giao diện ở `assets/ui/`.
+
+## CẦN SỬA (người dùng phản hồi 30/12, làm trước mọi việc khác)
+1. Máy quay trong game.js SAI: đang cho mỗi ô ra 1 lính. Phải giống Slotbound: chỉ khi 3 biểu tượng giống nhau thẳng hàng (3 ngang, 3 dọc, 2 chéo = 8 đường) mới ra lính; được "đẩy" 1 cột 1 lần mỗi vòng. Lính hiện thẳng trên chiến trường.
+   - Đề xuất (CHƯA duyệt): biểu tượng là 4 tộc, mỗi đường ra 1 lính tộc đó, bậc theo cấp máy.
+2. Giao diện trận chỉ là bản tạm; người dùng chưa vẽ khung. Soạn prompt cho họ vẽ rồi mới dựng giao diện.
