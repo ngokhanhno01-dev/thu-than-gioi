@@ -162,11 +162,11 @@ let fx=[],anim=null;
 const img=f=>{const i=new Image();i.src='assets/ui/'+f;return i};
 const ART={may:img('khung_may.png'),can:img('can_gat.png'),de:img('de_gat.png'),day:img('ic_day.png'),vang:img('ic_vang.png'),toc:[0,1,2,3].map(r=>img('toc_'+r+'.png'))};
 const ok=i=>i.complete&&i.naturalWidth;
-const BX=i=>256+i*57.5,BY=316,BW=55,BH=42;
-function drawUnit(g,u,x,y,now,label){ // x,y = chân lính
-  const h=20+u.t*3+u.s*3,w=h*.7,im=SPR[u.r+'.'+u.t],spr=im&&ok(im);
+const BX=i=>253+i*58,BY=316,BW=55,BH=42;
+function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
+  const h=fit?22:20+u.t*3+u.s*3,w=h*.7,im=SPR[u.r+'.'+u.t],spr=im&&ok(im);
   g.fillStyle='#0005';g.beginPath();g.ellipse(x,y+1,w*.7,3,0,0,7);g.fill();
-  if(spr){const k=.62+u.s*.1;g.save();g.imageSmoothingEnabled=false;g.drawImage(im,0,0,80,76,x-40*k,y+4-76*k,80*k,76*k);g.restore()}
+  if(spr){const k=fit?.5:.62+u.s*.1;g.save();g.imageSmoothingEnabled=false;g.drawImage(im,0,0,80,76,x-40*k,y+4-76*k,80*k,76*k);g.restore()}
   else{g.fillStyle=COL[u.r];g.fillRect(x-w/2,y-h,w,h);g.strokeStyle=RARE[u.t][1];g.lineWidth=2;g.strokeRect(x-w/2,y-h,w,h)}
   if(u.s){g.font='9px sans-serif';g.fillStyle='#ffd35c';g.fillText('★'.repeat(u.s),x,y-(spr?38:h)-2)}
   if(label){g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(NAME[u.r][u.t],x,y+9);g.fillStyle='#fff';g.fillText(NAME[u.r][u.t],x,y+9)}
@@ -176,10 +176,11 @@ function draw(now){
   g.textAlign='center';
   const p=G.me,held=drag&&p[drag.from.a][drag.from.i];
   // hàng chờ
-  p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle=u?RARE[u.t][1]:'#6b4a30';g.lineWidth=1.5;g.strokeRect(x,BY,BW,BH);
+  p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
+    if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
-    drawUnit(g,u,x+BW/2,BY+BH-11-(1-q)*(1-q)*50,now,true)});
+    drawUnit(g,u,x+BW/2,BY+BH-15-(1-q)*(1-q)*50,now,true,true)});
   if(!G.sim){ // chuẩn bị: các ô đứng trên sân
     for(let i=0;i<9;i++){const{x,y}=spot(0,i),u=p.slots[i];
       g.strokeStyle=drag?'#ffd35c':'#0004';g.lineWidth=1;g.strokeRect(x-26,y-24,52,33);
@@ -226,7 +227,7 @@ function draw(now){
 let drag=null;
 const stagePos=e=>{const b=$('game').getBoundingClientRect();return{x:(e.clientX-b.left)*800/b.width,y:(e.clientY-b.top)*360/b.height}};
 function hit({x,y}){
-  if(y>=BY-4){const i=Math.floor((x-256+1)/57.5);if(i>=0&&i<BENCH)return{a:'bench',i}}
+  if(y>=BY-4){const i=Math.floor((x-253+1.5)/58);if(i>=0&&i<BENCH)return{a:'bench',i}}
   for(let i=0;i<9;i++){const s=spot(0,i);if(Math.abs(x-s.x)<=27&&y>=s.y-27&&y<s.y+7)return{a:'slots',i}}
   return null;
 }
