@@ -145,3 +145,11 @@ Mỗi tộc 8 con: 2 Thường, 2 Hiếm, 2 Sử thi, 1 Huyền thoại, 1 Truy�
 | Truyền thuyết | Đại tướng (G): cả đội +công, +tốc đánh | Voi trưởng (G): giậm đất, choáng diện rộng | Nữ hoàng Rừng (X): hồi máu cả đội | Rồng xương (G): phun lửa lan 3 địch |
 
 Code: game.js đang 1 lính mỗi tộc mỗi bậc, duyệt xong phải sửa NAME, RANGED, SPR (tên file cho con thứ hai cùng bậc) và thêm kỹ năng.
+
+## Chốt 30/12: mỗi người 1 tộc (thay cho "máy quay được lính mọi tộc")
+- Đầu trận mỗi người chọn 1 tộc, cả trận chỉ chơi tộc đó. Đấu hạng có cấm chọn.
+- Về sau máy quay thêm biểu tượng: vũ khí, trang bị, may mắn lượt quay sau, thẻ hỗ trợ...
+- Phần cũ cần làm lại (đề xuất, CHỜ DUYỆT):
+  - Biểu tượng máy quay: bỏ 4 biểu tượng tộc; đợt đầu dùng lính gần, lính xa, xu.
+  - Buff tộc: mốc 2/3/5 -> 3/5/7 loại lính khác nhau.
+  - Cấm chọn: mỗi trận hạng cả phòng bỏ phiếu cấm 1 tộc.
