@@ -204,3 +204,6 @@ File assets/units/: nhan_danbinh, nhan_nemda, nhan_trinhsat, nhan_giao, nhan_cun
 - mucsu: white and blue robe, golden staff; raise staff, golden glow
 - kysi: armored horse, blue plume, lance; gallop + lance charge
 - daituong: gold trimmed armor, blue cape, greatsword, grey beard, bigger; overhead slash
+
+## Đổi kiểu lính: TÍ HON (người dùng chốt 30/12)
+Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 heads tall, drawn as if 24x24 pixels then upscaled, limited palette of 10 colors, very few details". Prompt ngắn cho các con sau giữ nguyên. nhan_3 (kiểu cũ) cần vẽ lại theo Dân binh mới; không đính kèm nhan_3 làm mẫu nữa.
