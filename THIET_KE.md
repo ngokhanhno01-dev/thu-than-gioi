@@ -180,8 +180,8 @@ Vai: tầm xa, cận chiến, sát thủ, đỡ đòn, hỗ trợ; thêm buff ri
 - Truyền thuyết Đại tướng: có trên sân thì cả đội +công, +tốc đánh.
 Bỏ Lính giáo. Prompt Nhân tộc ở trên chỉ còn đúng cho Dân binh, Ném đá, Cung thủ cho tới khi duyệt.
 
-## Nhân tộc 18 con — CHỜ DUYỆT (30/12; người dùng muốn 15-20 con mỗi tộc; thay các bản Nhân cũ)
-Buff vai: mốc 2 và 4 con khác nhau. (+) = đợt vẽ sau.
+## Nhân tộc 18 con — ĐÃ DUYỆT 30/12 (thay mọi bản Nhân cũ). Làm xong Nhân để test trước
+Buff vai: mốc 2 và 4 con khác nhau (sát thủ, hỗ trợ chỉ 3 con: mốc 2 và 3). (+) = đợt vẽ sau.
 | Vai | Thường | Hiếm | Sử thi | Huyền thoại | Truyền thuyết |
 |---|---|---|---|---|---|
 | Cận chiến | Dân binh | Lính giáo | Kiếm sĩ | | Đại tướng |
@@ -189,3 +189,18 @@ Buff vai: mốc 2 và 4 con khác nhau. (+) = đợt vẽ sau.
 | Sát thủ | Trinh sát | Đạo tặc (+) | Thích khách | | |
 | Đỡ đòn | Gác cổng (+) | Lính khiên | Vệ binh búa (+) | Kỵ sĩ | |
 | Hỗ trợ | Lính cờ (+) | Thầy thuốc | Mục sư | | |
+
+### Prompt đợt 1 (11 con; Lính khiên = assets/units/nhan_3.png đã có)
+Đính kèm sheet nhan_3; prompt đầu đầy đủ theo "Quy chuẩn vẽ lính", sau đó "Same style, grid, size and #FF00FF background. New character: ... Row 2: ..."
+File assets/units/: nhan_danbinh, nhan_nemda, nhan_trinhsat, nhan_giao, nhan_cung, nhan_thaythuoc, nhan_kiemsi, nhan_thichkhach, nhan_mucsu, nhan_kysi, nhan_daituong (.png).
+- danbinh: straw hat, brown tunic, blue scarf, pitchfork; thrust
+- nemda: blue hood, leather vest, sling; sling release
+- trinhsat: light leather, blue bandana, two short daggers; quick double stab
+- giao: blue tabard, kettle helmet, long spear; spear thrust
+- cung: blue hooded tunic, longbow, quiver; draw and shoot
+- thaythuoc: white apron, blue dress, satchel, herb bottle; raise bottle, green glow
+- kiemsi: steel armor, blue sash, two-handed sword; wide slash
+- thichkhach: dark navy cloak, hood, face mask, curved blade; leaping strike
+- mucsu: white and blue robe, golden staff; raise staff, golden glow
+- kysi: armored horse, blue plume, lance; gallop + lance charge
+- daituong: gold trimmed armor, blue cape, greatsword, grey beard, bigger; overhead slash
