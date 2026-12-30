@@ -47,8 +47,9 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #buff{left:9px;top:267px;width:232px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 #buff div{display:flex;align-items:center;justify-content:center;gap:2px;height:27px;background:#140d1c;border:1px solid #6b4a30;white-space:nowrap;font-size:11px}
 #buff img{width:19px;height:19px}#buff .on{border-color:#ffd35c;color:#ffd35c}
-#roster{left:9px;top:297px;width:232px;height:54px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
-#roster button{border:1px solid #0008;color:#fff;padding:0 5px;height:25px;font-size:11px}
+#rate{left:9px;top:299px;width:232px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+#rate div{height:52px;background:#140d1c;border:1px solid;border-bottom-width:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0;text-align:center;font:9px/10px sans-serif}
+#rate b{font-size:13px;line-height:14px;color:#fff}#rate small{font-size:9px;color:#8f8}#rate span{height:20px;display:flex;align-items:center;justify-content:center}
 #res,#info,#quit,#hps{background:#2a1d33;border:2px solid #6b4a30}
 #res{left:253px;top:2px;height:29px;display:flex;align-items:center;gap:4px;padding:0 8px;font-weight:bold}
 #res img{width:17px;height:17px}#gold{color:#ffd35c;margin-right:6px}#hp{margin-right:6px}#cnt{color:#bfe3ff}
@@ -78,7 +79,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
   <div class="box" id="left"></div><div class="box" id="field"></div>
   <canvas id="cv" width="1600" height="720"></canvas><canvas id="mc" width="777" height="726" aria-label="Máy quay: bấm cần gạc để quay"></canvas>
   <button class="act" id="up"></button><button class="act" id="ready"></button>
-  <div id="buff"></div><div id="roster"></div>
+  <div id="buff"></div><div id="rate"></div>
   <div id="res"><img src="assets/ui/ic_vang.png" alt="Vàng"><span id="gold"></span><img src="assets/ui/ic_mau.png" alt="Máu"><span id="hp"></span><span id="cnt"></span></div>
   <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div>
  </section>

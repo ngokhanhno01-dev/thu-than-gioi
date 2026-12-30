@@ -3,6 +3,7 @@ const RN=['Nhân','Thú','Linh','Vong'],COL=['#4f8fe0','#d9772f','#45b36b','#9a6
 const NAME=[['Dân binh','Cung thủ','Lính khiên','Kỵ sĩ','Đại tướng'],['Sói con','Lợn chiến','Người Sói','Gấu chiến','Voi trưởng'],['Đom đóm','Cung lá','Tư tế','Vệ binh cây','Nữ hoàng'],['Xương khô','Xác sống','Cung xương','Pháp sư','Rồng xương']];
 const RANGED=['0.1','2.0','2.1','2.2','2.4','3.2','3.3'];
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],FIELD=9,PREP=30,LOCK=5; // chuẩn bị 30s, 5s cuối (sau giây 25) khoá máy
+const RARE=[['Thường','#c9c9c9'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 let G=null,loop=0,last=0;
 /* Sprite: khoá 'tộc.bậc' (đếm từ 0). Dải 8 khung 80x76: 0-3 đi, 4-7 đánh */
 const SPR={};
@@ -130,7 +131,7 @@ function draw(now){
   for(const f of fx){const q=(now-f.t)/f.d;if(q<0)continue;
     if(f.k==='shot'){g.fillStyle='#fff';g.fillRect(f.x+(f.X-f.x)*q-3,f.y+(f.Y-f.y)*q-2,6,3);g.fillStyle=f.c;g.fillRect(f.x+(f.X-f.x)*q-6,f.y+(f.Y-f.y)*q-1,4,2)}
     if(f.k==='puff'){g.globalAlpha=1-q;g.fillStyle=f.c;for(let i=0;i<8;i++){const a=i*.8;g.fillRect(f.x+Math.cos(a)*q*24-2,f.y+Math.sin(a)*q*18-2,5*(1-q)+1,5*(1-q)+1)}g.globalAlpha=1}
-    if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle='#ffd35c';g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
+    if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
   }
   if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,484,130);g.fillStyle='#ffd35c';g.fillText(G.text,484,130)}
   $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị':G.phase==='fight'?'Giao tranh':'Kết quả')+' · đấu '+G.foe.name;
@@ -165,7 +166,7 @@ function payout(now){
   if(!anim.wins.length)return;
   const got=award(G.me,anim.wins);G.born=G.born||{};
   got.forEach((c,i)=>{for(const u of G.me.units)if(u.r===c.r&&u.t===c.t)G.born[u.r+'.'+u.t+'.'+u.s]=now+i*90;
-    fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,s:'+ '+NAME[c.r][c.t]+'  (+1 vàng)'})});
+    fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:RARE[c.t][1],s:'+ '+NAME[c.r][c.t]+' · '+RARE[c.t][0]+'  (+1 vàng)'})});
   navigator.vibrate?.([40,40,60]);ui();
 }
 const sym=(g,v,x,y)=>{
@@ -232,7 +233,8 @@ function ui(){
   $('gold').textContent=p.gold;$('hp').textContent=p.hp;
   $('cnt').textContent='Quân '+f.length+'/'+FIELD;
   $('buff').innerHTML=c.map((n,r)=>`<div class="${n>=2?'on':''}" title="${RN[r]}"><img src="assets/ui/toc_${r}.png" alt="${RN[r]}">${n}${n>=5?'★★★':n>=3?'★★':n>=2?'★':''}</div>`).join('');
-  $('roster').innerHTML=p.units.map((u,i)=>`<button data-i="${i}" style="background:${COL[u.r]};opacity:${f.includes(u)?1:.4}">${NAME[u.r][u.t]}${'★'.repeat(u.s)}</button>`).join('');
+  // tỉ lệ bậc ở cấp máy hiện tại; số xanh = sau khi nâng
+  $('rate').innerHTML=RARE.map(([n,col],t)=>`<div style="border-color:${col};color:${col}"><span>${n}</span><b>${RATE[p.lv][t]}%</b><small>${p.lv<5?'▸'+RATE[p.lv+1][t]+'%':'tối đa'}</small></div>`).join('');
   $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe?'#ff8a75':'#fff'}">${x.name}<b>${x.hp}</b></div>`).join('');
 }
 $('mc').onpointerdown=e=>{
@@ -245,6 +247,5 @@ $('mc').onpointerdown=e=>{
 };
 $('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];ui()}};
 $('ready').onclick=()=>{if(G.phase==='over')start()};
-$('roster').onclick=e=>{const u=G.me.units[e.target.dataset.i];if(u&&free()){u.off=!u.off;ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
 $('bot').onclick=start;
