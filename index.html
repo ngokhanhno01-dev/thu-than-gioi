@@ -44,7 +44,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #tfill{position:absolute;left:0;top:0;height:100%;width:100%;background:url(assets/ui/thanh_day.png) 0 0/457px 100%}
 #time.lock #tfill{filter:hue-rotate(-35deg) saturate(1.6)}
 #ttext{position:absolute;width:100%;text-align:center;font:bold 10px/12px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
-#buff{left:9px;top:267px;width:232px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#buff{left:9px;top:267px;width:232px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 #buff div{display:flex;align-items:center;justify-content:center;gap:2px;height:27px;background:#140d1c;border:1px solid #6b4a30;white-space:nowrap;font-size:11px}
 #buff img{width:19px;height:19px}#buff .on{border-color:#ffd35c;color:#ffd35c}
 #rate{left:9px;top:299px;width:232px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
@@ -152,7 +152,7 @@ $('full').onclick=()=>{const d=document.documentElement;document.fullscreenEleme
 $('out').onclick=()=>{save('soc_me',null);$('close').onclick();show('login')};
 
 /* Màn chờ: % theo số ảnh đã tải */
-const files=['logo.png','bg_cho.jpg','bg_sanh.jpg','khung_bang.png','khung_nhap.png','nut_chinh.png','nut_phu.png','thanh_vien.png','thanh_day.png','bg_tran.jpg','khung_may.png','can_gat.png','de_gat.png','ic_day.png','ic_vang.png','ic_mau.png','toc_0.png','toc_1.png','toc_2.png','toc_3.png'];
+const files=['logo.png','bg_cho.jpg','bg_sanh.jpg','khung_bang.png','khung_nhap.png','nut_chinh.png','nut_phu.png','thanh_vien.png','thanh_day.png','bg_tran.jpg','khung_may.png','can_gat.png','de_gat.png','ic_day.png','ic_vang.png','ic_mau.png'];
 let n=0;
 files.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
   const v=Math.round(++n/files.length*100);$('fill').style.width=v+'%';$('pct').textContent=v+'%';

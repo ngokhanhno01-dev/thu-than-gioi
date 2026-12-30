@@ -211,3 +211,11 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 ## Sheet Nhân tộc (30/12)
 - Đủ 18 sheet tí hon (file gốc, 4x2, nền tím hồng) ở assets/units/nhan_toc/: danbinh, linhnemda, trinhsat, linhgiao, cungthu, linhkhien, thaythuoc, kiemsi, thichkhach, mucsu, kysi, daituong, linhno, phaothu, daotac, gaccong, vebinhbua, linhco.
 - Việc tiếp: cắt sheet (tools/cat_sprite.py), sửa game.js (1 tộc, 18 lính, buff vai), test.
+
+## Bản test Nhân tộc (30/12) — ĐÃ LÀM, chờ người dùng test
+- Cắt 18 sheet bằng `tools/cat_nhan.py` -> assets/units/nhan/ (thay cat_sprite.py cho lính mới).
+- game.js: 1 tộc, 18 lính (mảng U), cả máy cũng chơi Nhân. Buff vai 2/4 (sát thủ, hỗ trợ 2/3), kỹ năng từng con, hiệu ứng đánh vẽ bằng code.
+- Vòng chân theo độ hiếm: trắng, xanh lam, tím, cam, đỏ.
+- Máy quay: lính gần (cận/sát/đỡ), lính xa (xa/hỗ trợ), xu. Đường lính xa không có Truyền thuyết (ra bậc Huyền thoại).
+- Đã bỏ khoá cột (trước thuộc buff tộc Nhân) — chờ quyết định có thêm lại.
+- Chỉ số, % buff là số tạm.
