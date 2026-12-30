@@ -149,7 +149,9 @@ Code: game.js đang 1 lính mỗi tộc mỗi bậc, duyệt xong phải sửa N
 ## Chốt 30/12: mỗi người 1 tộc (thay cho "máy quay được lính mọi tộc")
 - Đầu trận mỗi người chọn 1 tộc, cả trận chỉ chơi tộc đó. Đấu hạng có cấm chọn.
 - Về sau máy quay thêm biểu tượng: vũ khí, trang bị, may mắn lượt quay sau, thẻ hỗ trợ...
-- Phần cũ cần làm lại (đề xuất, CHỜ DUYỆT):
+- Phần cũ cần làm lại (người dùng ĐÃ DUYỆT 30/12):
   - Biểu tượng máy quay: bỏ 4 biểu tượng tộc; đợt đầu dùng lính gần, lính xa, xu.
   - Buff tộc: mốc 2/3/5 -> 3/5/7 loại lính khác nhau.
-  - Cấm chọn: mỗi trận hạng cả phòng bỏ phiếu cấm 1 tộc.
+  - Cấm chọn (đấu hạng): mỗi người bỏ phiếu, tộc nhiều phiếu nhất bị cấm; bằng phiếu thì quay ngẫu nhiên trong các tộc đang hoà. Nhiều người được chọn trùng tộc.
+- Khi làm chỉ số: mỗi tộc có thế mạnh, thế yếu riêng và phải cân bằng.
+- Bảng 32 lính: chờ người dùng xác nhận rồi mới soạn prompt vẽ.
