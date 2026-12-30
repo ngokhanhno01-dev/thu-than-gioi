@@ -217,5 +217,5 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - game.js: 1 tộc, 18 lính (mảng U), cả máy cũng chơi Nhân. Buff vai 2/4 (sát thủ, hỗ trợ 2/3), kỹ năng từng con, hiệu ứng đánh vẽ bằng code.
 - Vòng chân theo độ hiếm: trắng, xanh lam, tím, cam, đỏ.
 - Máy quay: lính gần (cận/sát/đỡ), lính xa (xa/hỗ trợ), xu. Đường lính xa không có Truyền thuyết (ra bậc Huyền thoại).
-- Đã bỏ khoá cột (trước thuộc buff tộc Nhân) — chờ quyết định có thêm lại.
+- Khoá cột (người dùng chốt): mở khi có 2 con Hỗ trợ khác nhau trên sân. Nếu mở quá sớm thì nâng lên 3.
 - Chỉ số, % buff là số tạm.

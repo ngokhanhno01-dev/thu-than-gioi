@@ -73,16 +73,17 @@ const count=f=>[0,1,2,3,4].map(v=>new Set(f.filter(u=>U[u.k].v===v).map(u=>u.k))
 const tier=(n,v)=>n>=(v===2||v===4?3:4)?2:n>=2?1:0;
 
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const canLock=()=>count(field(G.me))[4]>=2; // khoá cột: 2 con Hỗ trợ khác nhau
 const COIN=2,COIN_GOLD=10; // 0: lính gần, 1: lính xa, 2: xu
 // [số đường lính, số đường xu, %]
 const ODDS=[[0,0,35],[1,0,45],[2,0,8],[0,1,12]];
-function roll(p){
+function roll(p,old){
   let x=R(100),k=0;while(x>=ODDS[k][2])x-=ODDS[k++][2];
   if(k===0&&p.miss>=2)k=1; // bảo hiểm: trượt 2 lượt thì lượt sau chắc trúng
   p.miss=k?0:(p.miss||0)+1;
   const[units,coins]=ODDS[k];let g;
   for(let n=0;n<5000;n++){
-    g=[...Array(9)].map(()=>R(3));
+    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(3));
     const w=lines(g),m=w.filter(l=>l.r===COIN).length;
     if(m===coins&&w.length-m===units)break;
   }
@@ -99,7 +100,7 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0},born:{},bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  anim=null;fx=[];drag=null;G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0},born:{},lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
   show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
@@ -297,6 +298,7 @@ function draw(now){
   const prep=G.phase==='prep',left=Math.max(0,G.time);
   $('tfill').style.width=(prep?left/PREP*100:0)+'%';
   $('time').classList.toggle('lock',prep&&left<=LOCK);
+  if(prep&&left<=LOCK)G.lock=-1; // hết giờ quay thì mở khoá
   $('ttext').textContent=!prep?'':left<=LOCK?'Khoá máy · vào trận sau '+Math.ceil(left)+'s':benchFull()?'Hàng chờ đầy, bán bớt lính! · '+Math.ceil(left)+'s':Math.ceil(left)+'s';
   
 }
@@ -333,8 +335,8 @@ const canSpin=()=>canRoll()&&!benchFull()&&(G.free||G.me.gold>=3);
 function pull(){
   if(!G||!canSpin())return;
   if(G.free)G.free=false;else G.me.gold-=3;
-  const old=G.me.grid,grid=roll(G.me);
-  anim={k:'spin',t:performance.now(),old,grid,wins:lines(grid),paid:false};
+  const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
+  anim={k:'spin',t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
   G.me.grid=grid;navigator.vibrate?.(30);ui();
 }
 function push(col){
@@ -372,7 +374,7 @@ function drawMachine(now){
   for(let col=0;col<3;col++){
     g.save();g.beginPath();g.rect(CX[col]-CW/2,CY[0]-CH/2,CW,CY[2]-CY[0]+CH);g.clip();
     const grid=G.me.grid;
-    if(a&&a.k==='spin'&&el<STOP[col]+120){
+    if(a&&a.k==='spin'&&!a.held[col]&&el<STOP[col]+120){
       const q=Math.min(1,el/STOP[col]),total=14+col*4;
       let pos=(1-q*(2-q))*total; // số ô còn phải chạy
       if(el>STOP[col])pos=-Math.sin((el-STOP[col])/120*Math.PI)*.12; // nảy khi dừng
@@ -388,6 +390,7 @@ function drawMachine(now){
       if(win){g.fillStyle='rgba(255,211,92,'+(.3+.3*Math.sin(now/80))+')';g.fillRect(CX[col]-CW/2,CY[y]-CH/2,CW,CH)}
       sym(g,grid[i],CX[col],CY[y]-(win?Math.abs(Math.sin(now/110))*14:0));
     }
+    if(G.lock===col&&canLock()){g.strokeStyle='#ffd35c';g.lineWidth=14;g.strokeRect(CX[col]-CW/2+7,CY[0]-CH/2+7,CW-14,CY[2]-CY[0]+CH-14)}
     g.restore();
   }
   if(a&&!a.paid&&el>=dur)payout(now);
@@ -433,6 +436,7 @@ $('mc').onpointerdown=e=>{
   if(x>1010)return pull();
   const col=CX.findIndex(cx=>Math.abs(x-cx)<129);if(col<0)return;
   if(y>1010)return push(col);
+  if(y>270&&free()&&G.me.grid.length&&canLock()){G.lock=G.lock===col?-1:col}
 };
 $('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];ui()}};
 $('ready').onclick=()=>{if(G.phase==='over')start()};
