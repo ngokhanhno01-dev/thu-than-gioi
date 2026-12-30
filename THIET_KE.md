@@ -124,3 +124,8 @@ Pixel art UI icon sheet, strict 4 columns x 1 row, all cells equal, wide image. 
 ## Prompt lính bậc 1 (gửi người dùng 30/12, chờ sheet)
 Dùng khung prompt ở "Quy chuẩn vẽ lính", đổi Character và Row 2: nhan_1 Dân binh (chĩa), thu_1 Sói con (cắn), linh_1 Đom đóm (bay, phóng đốm sáng), vong_1 Xương khô (kiếm gỉ, mắt xanh nhạt).
 Lưu ý: tools/cat_sprite.py khử viền tím, lính có màu tím phải xử lý riêng hoặc vẽ trên nền xanh lá.
+
+## VIỆC TIẾP (người dùng chốt 30/12)
+1. Lên danh sách lính trước: mỗi tộc bao nhiêu Thường / Hiếm / Sử thi / Huyền thoại / Truyền thuyết. Người dùng duyệt xong mới vẽ (prompt bậc 1 ở trên tạm chờ).
+2. Sau đó soạn prompt vẽ theo danh sách, cắt sheet, thêm vào SPR; rồi cân số liệu, làm online.
+- Game đang hỗ trợ 1 lính mỗi tộc mỗi độ hiếm (NAME, RATE trong game.js); muốn nhiều hơn phải sửa dữ liệu lính.
