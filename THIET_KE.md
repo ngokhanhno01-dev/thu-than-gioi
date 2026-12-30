@@ -90,6 +90,7 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Đẩy: 1 lần/vòng, cột trượt xuống 1 ô, ô dưới vòng lên trên; chỉ trả đường mới tạo.
 - Có hoạt ảnh: cần gạc, cuộn dừng lần lượt, đường thắng, lính rơi xuống sân, đạn, lính chết.
 - Ảnh giao diện cắt bằng `tools/cat_ui.py`.
+- Chuẩn bị 30s, thanh đếm ngược trên khung sân, hết giờ tự vào trận (không có nút Vào trận). Sau giây 25 khoá quay và đẩy.
 - Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, khoảng 0,5 lính/lượt), nhịp trận, cỡ lính.
 
 ## Prompt vẽ giao diện trận (30/12, đã có đủ 4 ảnh)

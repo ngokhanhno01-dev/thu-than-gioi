@@ -2,7 +2,7 @@
 const RN=['Nhân','Thú','Linh','Vong'],COL=['#4f8fe0','#d9772f','#45b36b','#9a6ad6'];
 const NAME=[['Dân binh','Cung thủ','Lính khiên','Kỵ sĩ','Đại tướng'],['Sói con','Lợn chiến','Người Sói','Gấu chiến','Voi trưởng'],['Đom đóm','Cung lá','Tư tế','Vệ binh cây','Nữ hoàng'],['Xương khô','Xác sống','Cung xương','Pháp sư','Rồng xương']];
 const RANGED=['0.1','2.0','2.1','2.2','2.4','3.2','3.3'];
-const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],FIELD=9;
+const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],FIELD=9,PREP=30,LOCK=5; // chuẩn bị 30s, 5s cuối (sau giây 25) khoá máy
 let G=null,loop=0,last=0;
 /* Sprite: khoá 'tộc.bậc' (đếm từ 0). Dải 8 khung 80x76: 0-3 đi, 4-7 đánh */
 const SPR={};
@@ -37,7 +37,7 @@ function start(){
   show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
-  const p=G.me;G.round++;G.phase='prep';G.time=30;G.sim=null;
+  const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.locked=false;G.sim=null;
   p.gold+=10+Math.min(5,p.gold/10|0);G.pushed=false;
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
   G.free=true;const a=G.bots.filter(b=>b.hp>0);G.foe=a[R(a.length)];ui();
@@ -133,13 +133,19 @@ function draw(now){
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle='#ffd35c';g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
   }
   if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,484,130);g.fillStyle='#ffd35c';g.fillText(G.text,484,130)}
-  $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị '+Math.max(0,Math.ceil(G.time))+'s':G.phase==='fight'?'Giao tranh':'Kết quả')+' · đấu '+G.foe.name;
+  $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị':G.phase==='fight'?'Giao tranh':'Kết quả')+' · đấu '+G.foe.name;
+  const prep=G.phase==='prep',left=Math.max(0,G.time);
+  $('tfill').style.width=(prep?left/PREP*100:0)+'%';
+  $('time').classList.toggle('lock',prep&&left<=LOCK);
+  $('ttext').textContent=!prep?'':left<=LOCK?'Khoá máy · vào trận sau '+Math.ceil(left)+'s':Math.ceil(left)+'s';
+  if(prep&&left<=LOCK&&!G.locked){G.locked=true;G.lock=-1}
 }
 
 /* ---- Máy quay: toạ độ theo ảnh gốc khung_may (1254x1254) ---- */
 const CX=[265,523,775],CY=[397,652,904],CW=232,CH=228,ARROW_Y=1080,MS=.215,STOP=[800,1100,1400],WIN_MS=900,PUSH_MS=260;
 const free=()=>G.phase==='prep'&&!anim;
-const canSpin=()=>free()&&(G.free||G.me.gold>=3);
+const canRoll=()=>free()&&G.time>LOCK;
+const canSpin=()=>canRoll()&&(G.free||G.me.gold>=3);
 function pull(){
   if(!G||!canSpin())return;
   if(G.free)G.free=false;else G.me.gold-=3;
@@ -149,7 +155,7 @@ function pull(){
   G.me.grid=grid;navigator.vibrate?.(30);ui();
 }
 function push(col){
-  if(!free()||G.pushed||!G.me.grid.length)return;
+  if(!canRoll()||G.pushed||!G.me.grid.length)return;
   const old=G.me.grid,grid=shift(old,col),had=new Set(lines(old).map(w=>w.key));
   G.pushed=true;anim={k:'push',t:performance.now(),col,old,grid,wins:lines(grid).filter(w=>!had.has(w.key)),paid:false};
   G.me.grid=grid;ui();
@@ -201,7 +207,7 @@ function drawMachine(now){
   }
   // mũi tên đẩy cột
   if(ok(ART.day))for(let c=0;c<3;c++){
-    const on=free()&&!G.pushed&&G.me.grid.length;g.globalAlpha=on?1:.35;
+    const on=canRoll()&&!G.pushed&&G.me.grid.length;g.globalAlpha=on?1:.35;
     g.drawImage(ART.day,CX[c]-60,ARROW_Y-60+(on?Math.sin(now/200)*8:0),120,120);g.globalAlpha=1}
   // cần gạc: kéo xuống rồi bật lại
   const t=a&&a.k==='spin'?el:9999,
@@ -213,16 +219,16 @@ function drawMachine(now){
   if(ok(ART.de))g.drawImage(ART.de,1025,640);
   if(sy<=0)arm();
   // giá quay
-  const label=G.phase==='over'?'':G.free?'FREE':'3';
+  const shut=G.phase==='prep'&&G.time<=LOCK,label=G.phase==='over'?'':shut?'KHOÁ':G.free?'FREE':'3';
   g.font='bold 62px sans-serif';g.lineWidth=12;g.strokeStyle='#000';g.fillStyle=canSpin()?'#ffd35c':'#999';
-  const lx=G.free?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
+  const lx=G.free||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
   if(label==='3'&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
 }
 function ui(){
   const p=G.me,f=field(p),c=count(f),prep=G.phase==='prep',over=G.phase==='over';
   $('up').textContent=p.lv<5?'Nâng máy '+(p.lv+2)+' ('+COST[p.lv]+')':'Máy tối đa';
   $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<COST[p.lv];
-  $('ready').textContent=over?'Chơi lại':'Vào trận';$('ready').disabled=!over&&(!prep||!!anim);
+  $('ready').textContent='Chơi lại';$('ready').hidden=!over;$('up').hidden=over;
   $('gold').textContent=p.gold;$('hp').textContent=p.hp;
   $('cnt').textContent='Quân '+f.length+'/'+FIELD;
   $('buff').innerHTML=c.map((n,r)=>`<div class="${n>=2?'on':''}" title="${RN[r]}"><img src="assets/ui/toc_${r}.png" alt="${RN[r]}">${n}${n>=5?'★★★':n>=3?'★★':n>=2?'★':''}</div>`).join('');
@@ -238,7 +244,7 @@ $('mc').onpointerdown=e=>{
   if(y>270&&free()&&count(field(G.me))[0]>=3){G.lock=G.lock===col?-1:col}
 };
 $('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];ui()}};
-$('ready').onclick=()=>{if(G.phase==='over')return start();if(free())fight()};
+$('ready').onclick=()=>{if(G.phase==='over')start()};
 $('roster').onclick=e=>{const u=G.me.units[e.target.dataset.i];if(u&&free()){u.off=!u.off;ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
 $('bot').onclick=start;
