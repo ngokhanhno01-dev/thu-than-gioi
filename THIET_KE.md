@@ -207,3 +207,7 @@ File assets/units/: nhan_danbinh, nhan_nemda, nhan_trinhsat, nhan_giao, nhan_cun
 
 ## Đổi kiểu lính: TÍ HON (người dùng chốt 30/12)
 Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 heads tall, drawn as if 24x24 pixels then upscaled, limited palette of 10 colors, very few details". Prompt ngắn cho các con sau giữ nguyên. nhan_3 (kiểu cũ) cần vẽ lại theo Dân binh mới; không đính kèm nhan_3 làm mẫu nữa.
+
+## Sheet Nhân tộc (30/12)
+- Đủ 18 sheet tí hon (file gốc, 4x2, nền tím hồng) ở assets/units/nhan_toc/: danbinh, linhnemda, trinhsat, linhgiao, cungthu, linhkhien, thaythuoc, kiemsi, thichkhach, mucsu, kysi, daituong, linhno, phaothu, daotac, gaccong, vebinhbua, linhco.
+- Việc tiếp: cắt sheet (tools/cat_sprite.py), sửa game.js (1 tộc, 18 lính, buff vai), test.
