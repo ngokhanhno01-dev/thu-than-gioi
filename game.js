@@ -335,7 +335,8 @@ const canRoll=()=>free()&&G.time>LOCK;
 const benchFull=()=>!G.me.bench.includes(null);
 const canSpin=()=>canRoll()&&!benchFull()&&(G.free||G.me.gold>=3);
 // ô cột 3 đang chờ: hai cột đầu đã giống nhau trên một đường
-const waiting=g=>LINES.filter(l=>l[0]%3===0&&l[2]%3===2&&g[l[0]]===g[l[1]]).map(l=>l[2]);
+const PATHS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]]; // đường chạy từ cột trái sang phải
+const waiting=g=>PATHS.filter(l=>g[l[0]]===g[l[1]]);
 let AC=null;
 function beep(f,d=.06,v=.05,delay=0,type='square'){
   try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+delay;
@@ -347,7 +348,7 @@ function pull(){
   if(G.free)G.free=false;else G.me.gold-=3;
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
-  const wait=waiting(grid);anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?1200:0)];anim.done=[...held];anim.tick=0;
+  const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
   G.me.grid=grid;navigator.vibrate?.(30);beep(180,.12,.08);ui();
 }
 function push(col){
@@ -423,7 +424,8 @@ function drawMachine(now){
   }
   if(tense){const p=.5+.5*Math.sin(now/70);g.strokeStyle='rgba(255,90,60,'+(.5+.5*p)+')';g.lineWidth=16;
     g.strokeRect(CX[2]-CW/2+4,CY[0]-CH/2+4,CW-8,CY[2]-CY[0]+CH-8);
-    for(const i of a.wait){g.strokeStyle='#ffd35c';g.lineWidth=10+p*14;for(const j of [i,...LINES.find(l=>l[2]===i&&l[0]%3===0&&a.grid[l[0]]===a.grid[l[1]]).slice(0,2)])g.strokeRect(CX[j%3]-CW/2+14,CY[j/3|0]-CH/2+14,CW-28,CH-28)}}
+    g.strokeStyle='#ffd35c';g.lineWidth=10+p*14;
+    for(const l of a.wait)for(const j of l)g.strokeRect(CX[j%3]-CW/2+14,CY[j/3|0]-CH/2+14,CW-28,CH-28)}
   if(a&&!a.paid&&el>=dur)payout(now);
   if(a&&a.paid&&a.wins.length){const q=(now-a.pt)/WIN_MS;if(q<1){
     for(const w of a.wins)for(const i of w.i)for(let n=0;n<10;n++){const r=40+q*(150+n%3*60),t=n*.63+i;
