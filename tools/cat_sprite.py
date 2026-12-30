@@ -6,6 +6,9 @@ a=np.array(Image.open(sys.argv[1]).convert('RGB').resize((1344,756))).astype(int
 a[668:730,1255:1320]=(255,0,255)  # xoá dấu sao watermark
 r,g,b=a[...,0],a[...,1],a[...,2]
 al=np.where((np.minimum(r,b)-g>90)&(r>150)&(b>150),0,255)
+m=np.minimum(r,b)-g
+e=m>35  # khử viền tím
+a[...,0]=np.where(e,r-m,r); a[...,2]=np.where(e,b-m,b)
 im=Image.fromarray(np.dstack([a,al]).astype(np.uint8),'RGBA')
 CX=[168,503,840,1175,168,510,828,1175]
 out=Image.new('RGBA',(640,76))
