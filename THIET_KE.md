@@ -88,3 +88,24 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 1. Máy quay trong game.js SAI: đang cho mỗi ô ra 1 lính. Phải giống Slotbound: chỉ khi 3 biểu tượng giống nhau thẳng hàng (3 ngang, 3 dọc, 2 chéo = 8 đường) mới ra lính; được "đẩy" 1 cột 1 lần mỗi vòng. Lính hiện thẳng trên chiến trường.
    - Đề xuất (CHƯA duyệt): biểu tượng là 4 tộc, mỗi đường ra 1 lính tộc đó, bậc theo cấp máy.
 2. Giao diện trận chỉ là bản tạm; người dùng chưa vẽ khung. Soạn prompt cho họ vẽ rồi mới dựng giao diện.
+
+## Prompt vẽ giao diện trận (soạn 30/12, chờ ảnh)
+Đính kèm `assets/ui/khung_bang.png` và `nut_chinh.png` làm mẫu phong cách. Nút, bảng, thanh tên dùng lại ảnh đã có.
+Thứ tự: nền sân -> khung máy quay -> 4 biểu tượng tộc (theo đề xuất 4 tộc, chưa duyệt) -> biểu tượng nhỏ.
+
+1. `assets/ui/bg_tran.jpg`
+```
+Pixel art battlefield background for a side-view auto battler mobile game, ultra-wide 20:9 landscape. Retro 16-bit style matching the attached UI frames. Flat open dirt and grass ground filling the lower 55% of the image, completely clear of objects so units can stand and fight there. Upper part: distant castle, mountains, a few war banners, calm sunset sky. Muted, low-contrast colors so small characters stand out. No characters, no UI, no text.
+```
+2. `assets/ui/khung_may.png`
+```
+Pixel art slot machine frame for a medieval fantasy mobile game, same wood and bronze style as the attached frames. Front view, perfectly straight, square image. A 3x3 grid of 9 equal square windows, each window a plain empty dark brown, separated by thin bronze bars. Small crown ornament on top. No symbols, no lever, no buttons, no text. Retro 16-bit, thick dark outline, flat shading. Solid flat #FF00FF background around the machine, no shadows.
+```
+3. `assets/ui/bieu_tuong_toc.png`
+```
+Pixel art icon sheet, 4 slot machine symbols in a strict 2x2 grid, all cells equal size, square image. Top left: Human, steel knight helmet with blue plume on a blue shield. Top right: Beast, orange wolf head. Bottom left: Elf spirit, green glowing leaf with a small light orb. Bottom right: Undead, white skull with purple glowing eyes. Each icon bold and readable at very small size, thick dark outline, flat cel shading, retro 16-bit, limited palette, same size, centered with generous empty space. Solid flat #FF00FF background, no grid lines, no shadows, no text.
+```
+4. `assets/ui/bieu_tuong_nho.png`
+```
+Pixel art UI icon sheet, strict 4 columns x 1 row, all cells equal, wide image. In order: gold coin with a crown stamp, red heart, bronze arrow button pointing down, hammer with an upward arrow (upgrade). Retro 16-bit, thick dark outline, flat shading, same size, centered. Solid flat #FF00FF background, no shadows, no text.
+```
