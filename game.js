@@ -34,7 +34,7 @@ function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
   anim=null;fx=[];G={round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[]},bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),lock:-1};
-  show('game');$('bg').style.backgroundImage='url(assets/ui/bg_tran.jpg)';fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
+  show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=30;G.sim=null;
@@ -50,7 +50,7 @@ function mk(u,side,i,c){
   if(c[2]>=3&&o.range>50)o.range+=50;
   return o;
 }
-const spot=(side,i)=>({x:side?575+(i/4|0)*38+(i%4)*5:405-(i/4|0)*38-(i%4)*5,y:222+(i%4)*27});
+const spot=(side,i)=>({x:side?515+(i/4|0)*40+(i%4)*5:452-(i/4|0)*40-(i%4)*5,y:244+(i%4)*29});
 function fight(){
   G.phase='fight';G.time=40;G.sim=[];
   [G.me,G.foe].forEach((p,side)=>{const f=field(p),c=count(f);
@@ -132,7 +132,7 @@ function draw(now){
     if(f.k==='puff'){g.globalAlpha=1-q;g.fillStyle=f.c;for(let i=0;i<8;i++){const a=i*.8;g.fillRect(f.x+Math.cos(a)*q*24-2,f.y+Math.sin(a)*q*18-2,5*(1-q)+1,5*(1-q)+1)}g.globalAlpha=1}
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle='#ffd35c';g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
   }
-  if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,490,150);g.fillStyle='#ffd35c';g.fillText(G.text,490,150)}
+  if(G.phase==='result'||G.phase==='over'){g.font='bold 32px serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText(G.text,484,130);g.fillStyle='#ffd35c';g.fillText(G.text,484,130)}
   $('info').textContent='Vòng '+G.round+' · '+(G.phase==='prep'?'Chuẩn bị '+Math.max(0,Math.ceil(G.time))+'s':G.phase==='fight'?'Giao tranh':'Kết quả')+' · đấu '+G.foe.name;
 }
 
@@ -159,7 +159,7 @@ function payout(now){
   if(!anim.wins.length)return;
   const got=award(G.me,anim.wins);G.born=G.born||{};
   got.forEach((c,i)=>{for(const u of G.me.units)if(u.r===c.r&&u.t===c.t)G.born[u.r+'.'+u.t+'.'+u.s]=now+i*90;
-    fx.push({k:'text',t:now+i*200,d:1100,x:470,y:170+(i%4)*18,s:'+ '+NAME[c.r][c.t]+'  (+1 vàng)'})});
+    fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,s:'+ '+NAME[c.r][c.t]+'  (+1 vàng)'})});
   navigator.vibrate?.([40,40,60]);ui();
 }
 const sym=(g,v,x,y)=>{
@@ -224,7 +224,8 @@ function ui(){
   $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<COST[p.lv];
   $('ready').textContent=over?'Chơi lại':'Vào trận';$('ready').disabled=!over&&(!prep||!!anim);
   $('gold').textContent=p.gold;$('hp').textContent=p.hp;
-  $('buff').textContent=RN.map((n,r)=>n+' '+c[r]+(c[r]>=5?' ★★★':c[r]>=3?' ★★':c[r]>=2?' ★':'')).join(' · ')+' · '+f.length+'/'+FIELD;
+  $('cnt').textContent='Quân '+f.length+'/'+FIELD;
+  $('buff').innerHTML=c.map((n,r)=>`<div class="${n>=2?'on':''}" title="${RN[r]}"><img src="assets/ui/toc_${r}.png" alt="${RN[r]}">${n}${n>=5?'★★★':n>=3?'★★':n>=2?'★':''}</div>`).join('');
   $('roster').innerHTML=p.units.map((u,i)=>`<button data-i="${i}" style="background:${COL[u.r]};opacity:${f.includes(u)?1:.4}">${NAME[u.r][u.t]}${'★'.repeat(u.s)}</button>`).join('');
   $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe?'#ff8a75':'#fff'}">${x.name}<b>${x.hp}</b></div>`).join('');
 }

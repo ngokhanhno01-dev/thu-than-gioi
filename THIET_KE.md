@@ -85,6 +85,7 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Chạy: `index.html` (màn chờ, đăng nhập, sảnh) + `game.js` (đấu máy). Ảnh giao diện ở `assets/ui/`.
 
 ## Màn Đấu máy (làm 30/12)
+- Bố cục (người dùng chốt, kiểu chia khu): cột trái máy quay + buff + quân; thanh trên; sân đóng khung; cột phải bảng máu. Các khu không đè lên nhau.
 - Máy quay: 4 biểu tượng tộc, 8 đường; mỗi đường ra 1 lính tộc đó (bậc theo cấp máy) +1 vàng. Bấm cần gạc để quay (lượt đầu vòng miễn phí, sau 3 vàng).
 - Đẩy: 1 lần/vòng, cột trượt xuống 1 ô, ô dưới vòng lên trên; chỉ trả đường mới tạo.
 - Có hoạt ảnh: cần gạc, cuộn dừng lần lượt, đường thắng, lính rơi xuống sân, đạn, lính chết.
