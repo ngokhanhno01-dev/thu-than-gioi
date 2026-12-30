@@ -148,7 +148,6 @@ function damage(a,v,raw,pierce){ // gây sát thương, tính giáp và khiên
   if(a.range>50){if(U[v.k].f==='gaccong')dmg*=.65;
     if(v.range<=50&&G.sim.some(w=>w.side===v.side&&w.hp>0&&U[w.k].f==='linhkhien'))dmg*=.85;
     else if(v.range>50&&G.sim.some(w=>w.side===v.side&&w.hp>0&&U[w.k].f==='linhkhien'))dmg*=.75}
-  add_fx('num',600,{x:v.x+R(11)-5,y:v.y-44,c:a.side?'#ff8a75':'#b6ff9a',s:Math.round(dmg)});
   if(a.side===0)G.dmg[a.k]=(G.dmg[a.k]||0)+Math.min(dmg,Math.max(0,v.hp+v.shield));
   const block=Math.min(v.shield,dmg);v.shield-=block;v.hp-=dmg-block;v.hit=.12;
   if(v.hp<=0&&!v.dead){v.dead=true;sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
@@ -160,7 +159,6 @@ function attack(u,e){
   let dmg=u.atk,pierce=false;u.n++;u.cd=u.as;u.hide=0;
   u.lunge=.2;u.aim=dir;
   sfx(u.range>50?'shot':'hit');
-  add_fx('link',320,{a:u,v:e,c:u.side?'#ff5a4a':'#5dff6a'});
   if(f==='danbinh')dmg*=1+.04*(G.sim.filter(w=>w.side===u.side&&w.hp>0).length-1);
   if(v===2&&u.n===1&&u.T[2])dmg*=u.T[2]+1;
   if(G.sim.some(w=>w.side===u.side&&w.hp>0&&U[w.k].f==='linhco'&&w!==u&&Math.abs(w.x-u.x)<70))dmg*=1.15;
@@ -206,6 +204,7 @@ function step(dt){
       if(q>=1){u.jump=null;u.z=0;u.cd=0;add_fx('boom',220,{x:u.x,y:u.y-10,r:14,c:'#c9a0ff'})}continue}
     const e=foes.sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
     if(!e)continue;u.cd-=dt;const d=Math.abs(e.x-u.x);
+    if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
     if(d>u.range){u.walk=true;u.x+=Math.sign(e.x-u.x)*Math.min(u.spd*dt,d-u.range+1)}
     else if(u.cd<=0)attack(u,e);
   }
@@ -256,13 +255,7 @@ function drawFx(g,f,q){
   const x=f.x+((f.X??f.x)-f.x)*q,y=f.y+((f.Y??f.y)-f.y)*q,d=f.dir||1;
   const line=(a,b,c,e,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.stroke()};
   g.save();g.lineCap='round';
-  if(f.k==='link'){ // vệt cong từ con đánh tới con bị đánh, mũi tên và vòng đỏ/xanh ở mục tiêu
-    const ax=f.a.x,ay=f.a.y-18,bx=f.v.x,by=f.v.y-18,mx=(ax+bx)/2,my=Math.min(ay,by)-18,t=Math.atan2(by-my,bx-mx);
-    g.globalAlpha=1-q;g.strokeStyle=f.c;g.lineWidth=2;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(mx,my,bx,by);g.stroke();
-    g.fillStyle=f.c;g.beginPath();g.moveTo(bx,by);g.lineTo(bx-9*Math.cos(t-.5),by-9*Math.sin(t-.5));g.lineTo(bx-9*Math.cos(t+.5),by-9*Math.sin(t+.5));g.fill();
-    g.beginPath();g.ellipse(f.v.x,f.v.y,20,7,0,0,7);g.stroke()}
-  else if(f.k==='num'){g.globalAlpha=1-q*q;g.font='bold 11px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*16);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-q*16)}
-  else if(f.k==='arrow'){line(x-11*d,y,x,y,f.c,2);line(x-3*d,y-3,x+d,y,'#fff',1.5);line(x-3*d,y+3,x+d,y,'#fff',1.5)}
+  if(f.k==='arrow'){line(x-11*d,y,x,y,f.c,2);line(x-3*d,y-3,x+d,y,'#fff',1.5);line(x-3*d,y+3,x+d,y,'#fff',1.5)}
   else if(f.k==='stone'||f.k==='ball'){const h=y-Math.sin(q*Math.PI)*(f.k==='ball'?10:28),r=f.k==='ball'?4:3;
     g.fillStyle=f.k==='ball'?'#222':'#aaa';g.beginPath();g.arc(x,h,r,0,7);g.fill()}
   else if(f.k==='bolt'){g.globalAlpha=.4;g.fillStyle=f.c;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.globalAlpha=1;g.fillRect(x-2,y-2,4,4)}
@@ -299,7 +292,7 @@ function draw(now){
     ring(g,u.x,u.y,u.t,17+u.s*2);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim:0; // chồm về phía mục tiêu
     if(U[u.k].f==='linhco'){g.strokeStyle='#ffe27a55';g.lineWidth=1.5;const r=20+(now/25%30);g.beginPath();g.ellipse(u.x,u.y,r,r*.32,0,0,7);g.stroke()}
-    g.globalAlpha=u.hide>0?.35:1;sprite(g,u.k,fr,u.x+dx,u.y-(u.z||0),z,u.side,u.hit>0);g.globalAlpha=1;
+    g.globalAlpha=u.hide>0?.35:1;sprite(g,u.k,fr,u.x+dx,u.y-(u.z||0),z,u.left??u.side,u.hit>0);g.globalAlpha=1;
     const top=u.y-40*z-4;
     g.fillStyle='#000';g.fillRect(u.x-11,top,22,4);g.fillStyle=u.side?'#f55':'#6e6';g.fillRect(u.x-10,top+1,20*Math.max(0,u.hp)/u.max,2);
     if(u.shield>0){g.fillStyle='#ffe27a';g.fillRect(u.x-10,top-2,20*Math.min(1,u.shield/u.max),2)}
