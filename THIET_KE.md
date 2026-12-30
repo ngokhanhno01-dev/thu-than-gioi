@@ -43,7 +43,7 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 
 ## Trận đấu và kỹ thuật (đề xuất)
 - Mỗi vòng khoảng 30 giây quay, sau đó đánh tự động. Lẻ người: đấu bản sao đội hình.
-- Thua mất máu theo số vòng + số quân địch còn sống.
+- Thua mất máu kiểu Đấu Trường Chân Lý: sát thương giai đoạn + số quân địch còn sống.
 - Server giữ phòng, đồng hồ, kết quả quay, máu. Trận đánh gửi đội hình + seed, máy tự mô phỏng (tất định).
 
 ## Chưa chốt
@@ -232,12 +232,12 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - Sát thủ nhảy ra sau lưng địch. Đòn đánh có vệt nối, số sát thương; nhịp đánh chậm hơn 30%.
 
 ## Hiệu ứng nhỏ (30/12)
-- Loé sáng khi lên sao (3 sao rung màn), viền nhấp nháy khi có 2 con giống nhau, âm thanh trận, quân thắng bay về bảng máu, màn "Bạn VS", xu bay về ví, bảng tổng kết cuối ván, nút tắt tiếng/rung. Không làm tạm dừng (người dùng chốt).
+- Loé sáng khi lên sao (3 sao rung màn), viền nhấp nháy khi có 2 con giống nhau, âm thanh trận, quân thắng bay về bảng máu, màn "Bạn VS", xu bay về ví, bảng tổng kết cuối ván. Không làm tạm dừng (người dùng chốt).
 
 ## Vòng quái, đồ, máu (30/12) — chờ người dùng test
 - Vòng quái: 1-3 slime, 8 người đá, 13 đàn sói, 18 chim (bổ xuống hàng sau), 23 gấu + 2 lợn rừng, rồng ở 28, 33, 38... Còn lại đấu người/máy. Chỉ số trong `MOB`, lịch trong `pve()`.
 - Đồ: kiếm +25% sát thương, cung +20% tốc đánh, giáp +4 giáp, ngọc +30% máu. Kéo từ kho (góc trên trái sân) vào tướng, tối đa 3 món. Bán tướng thì trả đồ; ghép sao giữ tối đa 3, dư về kho.
 - Quái chết thì rơi đồ (loại ngẫu nhiên). Máy được 1 món ngẫu nhiên sau mỗi vòng quái.
-- Máu mất khi thua người: 2 + vòng/8 + (quân địch còn sống)/3. Thua quái: 2 + quái còn sống/2. Mô phỏng tự động: ván dài giữa khoảng 25-30 vòng.
+- Máu mất khi thua (người hoặc quái): sát thương giai đoạn (0/2/6/7/10/12/17/150) + 1 mỗi quân còn sống. Giai đoạn 1 = vòng 1-3, sau đó 5 vòng/giai đoạn (kết thúc bằng vòng quái); giai đoạn 8 từ vòng 34.
 - Sprite: ảnh gốc `assets/units/quai_goc/`, cắt bằng `tools/cat_quai.py` -> `assets/units/quai/`, `assets/items/`.
 - Mũi tên đẩy vẫn 1 lần/vòng.

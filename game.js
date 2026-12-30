@@ -29,9 +29,7 @@ const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
 const GROUP=[0,1,2,3,4].map(v=>U.filter(u=>u.v===v)); // máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=30; // chuẩn bị 30s; quay được cả lúc giao tranh, ghép sau trận
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
-const pref=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
-const OFF={snd:pref('soc_nosnd'),vib:pref('soc_novib')};
-const buzz=p=>{if(!OFF.vib)navigator.vibrate?.(p)};
+const buzz=p=>navigator.vibrate?.(p);
 let G=null,loop=0,last=0;
 const SWORDS='<svg viewBox="0 0 16 16" aria-label="Có thể gặp" shape-rendering="crispEdges"><path d="M2 2l9 9M14 2l-9 9" stroke="#e8e8f0" stroke-width="2.4"/><path d="M8 12l4-4M4 8l4 4M11 11l3 3M5 11l-3 3" stroke="#ffb83a" stroke-width="2"/></svg>';
 /* Sprite: dải 8 khung 224x176 (vẽ 2x): 0-3 đi, 4-7 đánh, chân ở (112,168) */
@@ -244,15 +242,20 @@ function step(dt){
     else if(u.cd<=0)attack(u,e);
   }
 }
+// máu mất kiểu TFT: sát thương giai đoạn + 1 mỗi quân thắng còn sống. Vòng 1-3 là giai đoạn 1, sau đó 5 vòng/giai đoạn, kết thúc bằng vòng quái
+const STAGE_DMG=[0,2,6,7,10,12,17,150];
+const stage=r=>r<=3?1:Math.min(STAGE_DMG.length,2+((r-4)/5|0));
+const dmgOf=(r,left)=>STAGE_DMG[stage(r)-1]+left;
+function showLoss(n){const e=$('loss');e.textContent='-'+n;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function end(){
   const alive=s=>G.sim.filter(u=>u.side===s&&u.hp>0),sum=s=>alive(s).reduce((a,u)=>a+u.hp,0);
   const m=G.foe.pve,win=m?!alive(1).length:sum(0)>=sum(1),loser=win?G.foe:G.me;
-  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1);if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=m?2+Math.ceil(up.length/2):2+(G.round/8|0)+Math.ceil(up.length/3);G.pend=performance.now()+800;sfx(win?'win':'lose');
+  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1);if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=dmgOf(G.round,up.length);G.lostMe=!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:u.x,y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
   // các cặp máy còn lại: so sức mạnh đội hình
   if(m)for(const b of G.bots){const u=b.hp>0&&field(b)[0];if(u&&(u.it?.length||0)<3)u.it=[...(u.it||[]),R(4)]} // máy cũng được đồ
   const rest=m?[]:G.bots.filter(b=>b!==G.foe&&b.hp>0).sort(()=>Math.random()-.5);
-  for(let i=0;i+1<rest.length;i+=2){const[a,b]=[rest[i],rest[i+1]],s=p=>field(p).reduce((n,u)=>n+power(u),0)*(.8+Math.random()*.4);const l=s(a)>s(b)?b:a;l.hp=Math.max(0,l.hp-2-(G.round/8|0)-R(4))}
+  for(let i=0;i+1<rest.length;i+=2){const[a,b]=[rest[i],rest[i+1]],s=p=>field(p).reduce((n,u)=>n+power(u),0)*(.8+Math.random()*.4);const l=s(a)>s(b)?b:a,w=l===a?b:a;l.hp=Math.max(0,l.hp-dmgOf(G.round,1+R(Math.max(1,field(w).length))))}
   G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
 }
 function tick(now){
@@ -260,7 +263,7 @@ function tick(now){
   if(!G)return;G.time-=dt;
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
   else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
-  else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);add_fx('boom',400,{x:760,y:60,r:30,c:'#ff5a4a'});fx.push({k:'text',t:now,d:1200,x:735,y:90,c:'#ff8a75',s:'-'+G.lost+' máu'});ui()}
+  else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);add_fx('boom',400,{x:760,y:60,r:30,c:'#ff5a4a'});if(G.lostMe)showLoss(G.lost);else fx.push({k:'text',t:now,d:1200,x:735,y:90,c:'#ff8a75',s:'-'+G.lost+' máu'});ui()}
   else if(G.phase==='result'&&G.time<=0){
     const left=G.bots.filter(b=>b.hp>0).length;
     if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui();summary()}else next()}
@@ -386,9 +389,7 @@ function summary(){
   $('sum').innerHTML=`<h2>${G.text}</h2><p>Trụ được ${G.round} vòng</p><p>Đội hình: ${team}</p><p>Gây sát thương nhất: ${best?U[best[0]].n+' ('+Math.round(best[1])+')':'Không có'}</p><button id="again">Chơi lại</button>`;
   $('sum').hidden=false;$('again').onclick=start;
 }
-const toggles=()=>{$('snd').textContent=OFF.snd?'🔇':'🔊';$('vib').textContent=OFF.vib?'📴':'📳'};
-for(const k of['snd','vib'])$(k).onclick=()=>{OFF[k]=!OFF[k];try{localStorage.setItem('soc_no'+k,OFF[k]?'1':'0')}catch(e){}toggles()};
-toggles();
+
 
 /* ---- Kéo thả ---- */
 let drag=null;
@@ -435,7 +436,6 @@ function sfx(n){ // âm trong trận, chặn lặp quá dày
   if(n==='lose')[392,330,262,196].forEach((f,i)=>beep(f,.24,.06,i*.14,'triangle'));
 }
 function beep(f,d=.06,v=.05,delay=0,type='square'){
-  if(OFF.snd)return;
   try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+delay;
     o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);
     o.connect(a);a.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
