@@ -32,18 +32,19 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:6px 18px;background:#221630ee;display:none;white-space:nowrap}
 #rot{position:fixed;inset:0;background:#221630;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px}
 @media(orientation:portrait){#rot{display:flex}}
-#game{background:#170f22ee;font:12px sans-serif}#game>*{position:absolute}
-#info{left:8px;top:6px}#gold{right:125px;top:6px;color:#ffd35c}
-#grid{left:8px;top:28px;width:216px;display:grid;grid-template-columns:repeat(3,70px);gap:3px}
-#grid div{height:62px;border:2px solid;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
-#game .act{left:8px;width:216px;height:32px;background:#8b1010;border:2px solid #d9a85c;color:#ffe9b0;font:14px 'Alegreya SC',serif}
-#game button:disabled{opacity:.45}#spin{top:228px}#up{top:264px}#ready{top:300px}
-#cv{left:232px;top:28px;width:450px;height:220px;background:#4a3b2c;border:2px solid #d9a85c}
-#buff{left:232px;top:253px;width:450px}
-#roster{left:232px;top:272px;width:450px;height:84px;overflow:auto;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
-#roster button{border:0;color:#fff;padding:5px 6px;font-size:11px}
-#hps{right:6px;top:28px;width:106px}#hps div{display:flex;justify-content:space-between;padding:5px 0}
-#quit{right:8px;bottom:8px;background:none;border:1px solid #d9a85c;color:#ffe9b0;padding:5px 14px}
+#game{font:12px sans-serif;text-shadow:0 1px 2px #000;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#game>*{position:absolute}
+#cv{left:0;top:0;width:800px;height:360px;pointer-events:none}
+#mc{left:4px;top:24px;width:259px;height:242px;touch-action:manipulation;cursor:pointer}
+#info{left:8px;top:5px;padding:3px 8px;background:#221630cc}
+#res{left:280px;top:5px;display:flex;align-items:center;gap:5px;padding:2px 10px;background:#221630cc;font:bold 14px sans-serif}
+#res img{width:18px;height:18px}#gold{color:#ffd35c;margin-right:8px}
+#game .act{top:270px;width:126px;height:34px;border:solid transparent;border-width:8px 12px;border-image:url(assets/ui/nut_chinh.png) 30 fill;background:none;color:#ffe9b0;font:13px/18px 'Alegreya SC',serif;white-space:nowrap}
+#game button:disabled{opacity:.5}#up{left:6px}#ready{left:136px}
+#buff{left:8px;top:308px;padding:1px 6px;background:#221630cc;white-space:nowrap}
+#roster{left:8px;top:328px;width:700px;height:28px;overflow-x:auto;display:flex;gap:3px}
+#roster button{flex:none;border:1px solid #0008;color:#fff;padding:4px 7px;font-size:11px}
+#hps{right:6px;top:4px;width:92px;padding:2px 7px;background:#221630cc;font-size:11px}#hps div{display:flex;justify-content:space-between;line-height:14px}
+#quit{right:8px;bottom:6px;background:#221630cc;border:1px solid #d9a85c;color:#ffe9b0;padding:5px 14px}
 </style></head><body>
 <div id="bg"></div>
 <div id="stage">
@@ -63,9 +64,10 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
   </div>
  </section>
  <section class="scr" id="game">
-  <div id="info"></div><div id="gold"></div><div id="grid"></div>
-  <button class="act" id="spin"></button><button class="act" id="up"></button><button class="act" id="ready">Vào trận ngay</button>
-  <canvas id="cv" width="450" height="220"></canvas><div id="buff"></div><div id="roster"></div><div id="hps"></div><button id="quit">Thoát</button>
+  <canvas id="cv" width="1600" height="720"></canvas><canvas id="mc" width="777" height="726" aria-label="Máy quay: bấm cần gạc để quay"></canvas>
+  <div id="info"></div><div id="res"><img src="assets/ui/ic_vang.png" alt="Vàng"><span id="gold"></span><img src="assets/ui/ic_mau.png" alt="Máu"><span id="hp"></span></div>
+  <button class="act" id="up"></button><button class="act" id="ready"></button>
+  <div id="buff"></div><div id="roster"></div><div id="hps"></div><button id="quit">Thoát</button>
  </section>
  <section class="scr" id="lobby">
   <img id="logo" src="assets/ui/logo.png" alt="">
@@ -136,7 +138,7 @@ $('full').onclick=()=>{const d=document.documentElement;document.fullscreenEleme
 $('out').onclick=()=>{save('soc_me',null);$('close').onclick();show('login')};
 
 /* Màn chờ: % theo số ảnh đã tải */
-const files=['logo.png','bg_cho.jpg','bg_sanh.jpg','khung_bang.png','khung_nhap.png','nut_chinh.png','nut_phu.png','thanh_vien.png','thanh_day.png'];
+const files=['logo.png','bg_cho.jpg','bg_sanh.jpg','khung_bang.png','khung_nhap.png','nut_chinh.png','nut_phu.png','thanh_vien.png','thanh_day.png','bg_tran.jpg','khung_may.png','can_gat.png','de_gat.png','ic_day.png','ic_vang.png','ic_mau.png','toc_0.png','toc_1.png','toc_2.png','toc_3.png'];
 let n=0;
 files.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
   const v=Math.round(++n/files.length*100);$('fill').style.width=v+'%';$('pct').textContent=v+'%';
