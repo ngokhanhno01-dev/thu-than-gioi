@@ -145,7 +145,7 @@ return{gen,
     cv.parentElement.hidden=false;pts.clear();
     const seed=Math.random()*4294967296;M=gen(players.length,seed);M.seed=seed|0;starts=M.pos;
     if(!art.oak)sprites();chunks.clear();over=mini();spawn();clearInterval(tick);tick=setInterval(live,60);
-    list=players;Life.init(M,players,beasts,src);mine=Life.villages[players.findIndex(p=>p.me)];UI.reset({Life,world:cv.parentElement,redraw,go:(x,y)=>{Life.select(0,0,0);cam={x,y,z:2.5};redraw()}});hud();
+    list=players;Life.init(M,players,beasts,src);mine=Life.villages[players.findIndex(p=>p.me)];UI.reset({at:(px,py)=>{const b=cv.getBoundingClientRect();return[cam.x+(px-b.left-b.width/2)/cam.z,cam.y+(py-b.top-b.height/2)/cam.z]},Life,world:cv.parentElement,redraw,go:(x,y)=>{Life.select(0,0,0);cam={x,y,z:2.5};redraw()}});hud();
     const me=starts[players.findIndex(p=>p.me)];cam={x:me.x*T,y:me.y*T,z:3};
     document.getElementById('wall').onclick=()=>{cam={x:N*T/2,y:N*T/2,z:0};redraw()};
     let at=0;document.getElementById('wme').onclick=()=>{const L=[{x:me.x*T,y:me.y*T},...(mine.towns||[])],c=L[at++%L.length];cam={x:c.x,y:c.y,z:3};redraw()};

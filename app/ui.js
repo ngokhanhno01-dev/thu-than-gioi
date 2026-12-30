@@ -1,7 +1,7 @@
 // Giao diện trong trận: mỗi loại thông tin có một chỗ cố định
 const UI=(()=>{
 const DESC={harvest:'Thêm ngay lương = 2 × số dân. Dùng khi sắp đói hoặc hạn hán.',fertile:'Thêm 8 lượt nên duyên, làng đông lên nhanh. Cần đủ lương và còn chỗ ở.',courage:'Mọi người +3 sức (tối đa 15). Dùng ngay trước Thánh Chiến.',cure:'Cả làng hồi đầy máu, hết dịch và không mắc lại.',peace:'Lòng dân +35, lòng tin +20. Chặn làm phản.',meteor:'Thiên thạch rơi giữa làng đối thủ, giết tối đa 8 người.',curse:'6 người làng đối thủ mắc dịch, có thể lây ra.',plow:'Ruộng cho thêm 40% lương đến hết trận.',wall:'Dựng tường quanh làng: sói không cắn được người ở trong.',blade:'Quân của bạn đánh đau hơn 50% đến hết trận.',festival:'Lòng dân đầy 100, thêm 4 đôi nên duyên.',blessrain:'Mưa 2 phút: ruộng cho gấp đôi lương.',relief:'Kho lương đầy lên bằng 3 × số dân.',ward:'Đuổi sói đang có, 4 phút sau sói không quay lại.',tornado:'Phá một ngôi nhà đối thủ. Họ chưa có nhà thì mất nửa lương.',pack:'5 con sói tràn vào làng đối thủ.',discord:'Lòng dân đối thủ -50, dễ nổ ra làm phản.',armor:'Quân của bạn chịu đòn tốt hơn đến hết trận.',merc:'Gọi 5 lính thuê (sức 9), ở lại 3 phút.',hero:'Gọi 1 dũng sĩ (sức 20, rất trâu), ở lại 4 phút.',guard:'Gọi 3 cận vệ (sức 11, trâu), ở lại 5 phút.',giant:'Gọi 1 người khổng lồ (sức 30), ở lại 2 phút.',archer:'Gọi 4 cung thủ (sức 12), ở lại 3 phút.',settlers:'6 người đến ở hẳn trong làng.',merchant:'Nhận 60 gỗ, 30 đá và thêm lương.',hymn:'Miễn phí. Nhận 35 tín ngưỡng.',forest:'Mọi khu rừng đã chặt mọc lại ngay.',fire:'Đốt mất nửa kho lương đối thủ.',blight:'Ruộng đối thủ cho ít lương trong 2 phút.'};
-const TYPE={'Phước lành':['phuoc','#f2c14e'],'Cứu nạn':['cuu','#63d68a'],'Thần phạt':['phat','#f0605a'],'Bản vẽ':['banve','#62b4f0'],'Quặng hiếm':['quang','#c17cf2'],'Viện binh':['vien','#ff9d45']};
+const TYPE={'Phước lành':['phuoc','#f2c14e'],'Cứu nạn':['cuu','#63d68a'],'Thần phạt':['phat','#f0605a'],'Bản vẽ':['banve','#62b4f0'],'Quặng hiếm':['quang','#c17cf2'],'Viện binh':['vien','#ff9d45'],'Công trình':['vien','#e8b86a']};
 const TIER=[['Thường','#cfcfcf'],['Hiếm','#62b4f0'],['Sử thi','#c17cf2'],['Huyền thoại','#ffd84a']];
 const frame=(img,w,slice)=>`border-style:solid;border-width:${w};border-image:url(art/${img}.png) ${slice} fill stretch;background:none`;
 const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
@@ -10,7 +10,7 @@ const CSS=`#hud{display:none}#world{-webkit-user-select:none;user-select:none}
 .top{top:4px;display:flex;gap:8px;white-space:nowrap;padding:0 2px;${frame('btn-toi','8px 14px','30 45')}}
 .tops{left:4px;right:4px;top:4px;display:grid;grid-template-columns:1fr auto 1fr;justify-items:start;align-items:start;gap:4px;pointer-events:none}
 #world .tops .top{position:static}
-.bbtn{left:200px;bottom:8px}.place{left:50%;top:40px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.hand{touch-action:none}.bbtn{left:200px;bottom:8px}.place{left:50%;top:40px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .dial{right:2px;top:2px;width:112px;white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #000}
 .dial svg{display:block;margin:0 auto;filter:drop-shadow(0 2px 3px #000a)}
 .dial .tags{display:flex;justify-content:center;gap:3px;margin:-2px 0 2px;white-space:nowrap}
@@ -44,13 +44,13 @@ function set(name,html){const d=el[name];d.hidden=!html;if(last[name]!==html){la
 function face(k,w,attr){const c=C.Life.CARDS[k],r=C.Life.RARE[k]|0,t=TYPE[c[0]],[icon,...name]=c[1].split(' ');
   return`<button type="button" ${attr} style="position:relative;width:${w}px;height:${w*1.5}px;padding:0;border:0;border-radius:6px;background:url(art/the-${t[0]}.png) center/100% 100%;image-rendering:pixelated;${r?`box-shadow:0 0 ${r*5}px ${r}px ${TIER[r][1]}`:''}">
   <span style="position:absolute;left:0;right:0;top:15%;font-size:${w*.24}px">${icon}</span><span style="position:absolute;left:9%;right:9%;top:51%;font-size:${Math.max(8,w*.095)}px;white-space:nowrap">${name.join(' ')}</span>
-  <span style="position:absolute;left:10%;right:10%;top:67%;font-size:${Math.max(9,w*.1)}px;color:${t[1]}">🔮 ${c[2]}${w>80?`<br><span style="color:${TIER[r][1]}">${TIER[r][0]}</span>`:''}</span></button>`}
+  <span style="position:absolute;left:10%;right:10%;top:67%;font-size:${Math.max(9,w*.1)}px;color:${t[1]}">🔮 ${C.Life.BUILD[k]?C.Life.price(k):c[2]}${w>80?`<br><span style="color:${TIER[r][1]}">${TIER[r][0]}</span>`:''}</span></button>`}
 function detail(k,action){const c=C.Life.CARDS[k],r=C.Life.RARE[k]|0;
-  return`<div class="row">${face(k,116,'')}<div class="big"><b style="font-size:17px">${c[1]}</b><br><span style="color:${TYPE[c[0]][1]}">${c[0]}</span> · <span style="color:${TIER[r][1]}">${TIER[r][0]}</span><br><br>${DESC[k]}<br><br>Giá: 🔮 ${c[2]} tín ngưỡng (đang có ${C.Life.mine.faith|0})<br>
+  return`<div class="row">${face(k,116,'')}<div class="big"><b style="font-size:17px">${c[1]}</b><br><span style="color:${TYPE[c[0]][1]}">${c[0]}</span> · <span style="color:${TIER[r][1]}">${TIER[r][0]}</span><br><br>${DESC[k]||c[3]}<br><br>Giá: 🔮 ${c[2]} tín ngưỡng (đang có ${C.Life.mine.faith|0})<br>
   <button type="button" class="go" data-a="${action}">${action==='take'?'Chọn thẻ này':'Dùng thẻ'}</button><button type="button" class="no" data-a="back">Quay lại</button></div></div>`}
 function say(s){note=s;noteT=performance.now()+2500}
 function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const L=C.Life,a=b.dataset.a,v=b.dataset.v;
-  if(a==='spell')say(L.cast(v));else if(a==='card')open={hand:+v,k:L.hand[v]};else if(a==='pick')open={offer:true,k:v};
+  if(a==='spell')say(L.cast(v));else if(a==='card'){const k=L.hand[v];if(L.BUILD[k]){const m=L.place(k,+v);if(m)say(m)}else open={hand:+v,k}}else if(a==='pick')open={offer:true,k:v};
   else if(a==='take'){L.take(open.k);open=null}else if(a==='play'&&L.CARDS[open.k][0]==='Thần phạt')open.aim=true;
   else if(a==='play'&&L.CAMP[open.k]){const m=L.place(open.k,open.hand);if(m)say(m);else C.go(L.ghost.x,L.ghost.y);open=null}
   else if(a==='play'||a==='aim'){const m=L.play(open.hand,a==='aim'?+v:undefined);if(m)say(m);open=null}
@@ -59,7 +59,9 @@ function click(e){const b=e.target.closest('button[data-a]');if(!b)return;const 
   else if(a==='close')L.select(0,0,0);else if(a==='stay')skip=true;else if(a==='quit')document.getElementById('wx').click();
   update();C.redraw()}
 function reset(ctx){C=ctx;W=ctx.world;prev={};seen=new WeakSet;logAt=new Map();prayT=bannerT=0;bannerId=0;open=null;later=showH=showO=showB=skip=false;note='';
-  if(!el.res){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);W.addEventListener('click',click);
+  if(!el.res){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);W.addEventListener('click',click);let drag=null;
+    W.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=card]');drag=b&&C.Life.BUILD[C.Life.hand[b.dataset.v]]?{i:+b.dataset.v,x:e.clientX,y:e.clientY}:null});
+    W.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)<40)return;const L=C.Life,m=L.place(L.hand[d.i],d.i);if(m)return say(m);L.aim(...C.at(e.clientX,e.clientY));const n=L.confirm();if(n)say(n)});
     box('bbtn','bbtn');box('place','place');const T=box('tops','tops');for(const n of['res','god'])T.appendChild(box(n,'top'));box('clock','dial');
     for(const[n,c]of[['log','log'],['banner','banner'],['pray','pray'],['info','info'],['side','side'],['spells','spells'],['hand','hand'],['modal','modal']])box(n,c)}
   for(const k in el){if(k==='tops')continue;last[k]=null;el[k].innerHTML=''}}
@@ -91,8 +93,8 @@ function update(){const L=C.Life,v=L.mine,now=performance.now();if(!v)return;
   set('pray',now<noteT&&note?note:now<prayT?prev.pray:'');
   set('spells',Object.entries(L.POWER).map(([k,P])=>{const[i,...n]=P.n.split(' ');return`<button type="button" data-a="spell" data-v="${k}" class="${u?.pray?.k===k?'ask':''}" style="opacity:${v.faith<P.c?.5:1}"><span style="font-size:15px">${i}</span><br><span style="font-size:9px;white-space:nowrap">${n.join(" ")}</span><br><span style="font-size:9px">🔮${P.c}</span></button>`}).join(''));
   set('hand',L.hand.map((k,i)=>face(k,54,`data-a="card" data-v="${i}"`)).join(''));
-  set('bbtn',`<button type="button" data-a="menu">🏗️ Xây ${L.built()}/4</button>`);
-  const g=L.ghost;set('place',g?`<div>Chạm bản đồ để chọn chỗ đặt ${L.BUILD[g.k][1]}</div><button type="button" data-a="ok">✅ Xây ở đây</button> <button type="button" data-a="no">✖ Hủy</button>`:'');
+  
+  const g=L.ghost;set('place',!L.placed&&!g?'<div><b>Chạm thẻ 🏛️ Thần điện rồi chọn ô để lập làng</b></div>':g?`<div>Chạm bản đồ để chọn chỗ đặt ${L.BUILD[g.k][1]}</div><button type="button" data-a="ok">✅ Đặt ở đây (🔮${L.price(g.k)})</button> <button type="button" data-a="no">✖ Hủy</button>`:'');
   const D=L.peril;set('side',`${L.meteor?'<button type="button" data-a="meteor">☄️ Thiên thạch</button>':''}${D?`<button type="button" data-a="peril">${D.icon} ${D.name}${D.on?'':' '+Math.ceil(D.t)+'s'}</button>${D.on?'':D.k==='fire'?'<button type="button" data-a="peril">Dùng 🌧️ Mưa để dập</button>':D.safe?'<button type="button">✅ Đã che chở</button>':'<button type="button" data-a="shield">🛡️ Che chở 🔮20</button>'}`:''}<button type="button" data-a="hist">📜 Sử</button>${L.front()?'<button type="button" data-a="war">⚔️ Xem trận</button>':''}${L.offer&&later?'<button type="button" data-a="offer">🎴 Thẻ mới</button>':''}`);
   const info=L.info();set('info',info&&info+'<br><button type="button" class="no" data-a="close">Đóng</button>');
   const R=L.result();if(open&&(open.offer?!L.offer?.includes(open.k):L.hand[open.hand]!==open.k))open=null;if(!L.offer)later=false;
