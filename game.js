@@ -5,6 +5,7 @@ const RANGED=['0.1','2.0','2.1','2.2','2.4','3.2','3.3'];
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=30,LOCK=5; // chuẩn bị 30s, 5s cuối (sau giây 25) khoá máy
 const RARE=[['Thường','#c9c9c9'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 let G=null,loop=0,last=0;
+const SWORDS='<svg viewBox="0 0 16 16" aria-label="Có thể gặp" shape-rendering="crispEdges"><path d="M2 2l9 9M14 2l-9 9" stroke="#e8e8f0" stroke-width="2.4"/><path d="M8 12l4-4M4 8l4 4M11 11l3 3M5 11l-3 3" stroke="#ffb83a" stroke-width="2"/></svg>';
 /* Sprite: khoá 'tộc.bậc' (đếm từ 0). Dải 8 khung 80x76: 0-3 đi, 4-7 đánh */
 const SPR={};
 if(typeof Image!=='undefined')for(const[k,f]of[['0.2','nhan_3']]){SPR[k]=new Image();SPR[k].src='assets/units/'+f+'.png'}
@@ -99,7 +100,11 @@ function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.locked=false;G.sim=null;
   p.gold+=10+Math.min(5,p.gold/10|0);G.pushed=false;
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
-  G.free=true;autoMerge();const a=G.bots.filter(b=>b.hp>0);G.foe=a[R(a.length)];ui();
+  G.free=true;autoMerge();// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
+  const alive=G.bots.filter(b=>b.hp>0);let pool=alive;
+  for(let n=3;n>0;n--){pool=alive.filter(b=>!(G.recent||[]).slice(-n).includes(b));if(pool.length)break}
+  if(!pool.length)pool=alive;
+  G.pool=pool;G.foe=pool[R(pool.length)];G.recent=[...(G.recent||[]),G.foe].slice(-3);ui();
 }
 function mk(u,side,i,c){
   const m=[1,1.8,3.2][u.s],hp=[40,60,95,140,220][u.t]*m;
@@ -345,7 +350,7 @@ function ui(){
   $('buff').innerHTML=c.map((n,r)=>`<div class="${n>=2?'on':''}" title="${RN[r]}"><img src="assets/ui/toc_${r}.png" alt="${RN[r]}">${n}${n>=5?'★★★':n>=3?'★★':n>=2?'★':''}</div>`).join('');
   // tỉ lệ bậc ở cấp máy hiện tại; số xanh = sau khi nâng
   $('rate').innerHTML=RARE.map(([n,col],t)=>`<div style="border-color:${col};color:${col}"><span>${n}</span><b>${RATE[p.lv][t]}%</b><small>${p.lv<5?'▸'+RATE[p.lv+1][t]+'%':'tối đa'}</small></div>`).join('');
-  $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe&&G.phase!=='prep'?'#ff8a75':'#fff'}">${x.name}<b>${x.hp}</b></div>`).join('');
+  $('hps').innerHTML=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div style="color:${x===p?'#ffd35c':x===G.foe&&G.phase!=='prep'?'#ff8a75':'#fff'}">${G.phase==='prep'&&G.pool.includes(x)?SWORDS:''}${x.name}<b>${x.hp}</b></div>`).join('');
 }
 $('mc').onpointerdown=e=>{
   if(!G)return;const b=$('mc').getBoundingClientRect();

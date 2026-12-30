@@ -97,6 +97,7 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Ghép: TỰ ghép khi đủ 3 con giống hệt (người dùng chốt, vì chỉ có 30s). Đầy hàng chờ mà con mới ghép được thì vẫn ghép, không bán.
 - Số lính ra sân: 5 ở máy cấp 1, +1 mỗi cấp, tối đa 9. Hết giờ sân còn chỗ thì tự đưa con mạnh nhất lên.
 - Lúc chuẩn bị không hiện đối thủ tiếp theo (tên, tô đỏ trên bảng máu); vào trận mới hiện.
+- Icon kiếm trên bảng máu (lúc chuẩn bị): những đối thủ có thể gặp vòng này (trừ 3 người gặp gần nhất), như TFT.
 - Chờ người dùng test: tỉ lệ ra lính (ngẫu nhiên đều, tỉ lệ trúng, thao tác kéo trên điện thoại), nhịp trận, cỡ lính.
 
 ## Prompt vẽ giao diện trận (30/12, đã có đủ 4 ảnh)
