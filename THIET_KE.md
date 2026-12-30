@@ -219,3 +219,8 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - Máy quay: lính gần (cận/sát/đỡ), lính xa (xa/hỗ trợ), xu. Đường lính xa không có Truyền thuyết (ra bậc Huyền thoại).
 - Khoá cột (người dùng chốt): mở khi có 2 con Hỗ trợ khác nhau trên sân. Nếu mở quá sớm thì nâng lên 3.
 - Chỉ số, % buff là số tạm.
+
+## Biểu tượng máy quay (30/12)
+- 7 biểu tượng: 5 vai + xu + may mắn. Ảnh `assets/ui/icon_*.png`, cắt bằng `tools/cat_icon.py`.
+- Đường vai: ra 1 lính đúng vai đó. Đường may mắn (8%): lượt sau chắc trúng, bậc lính theo máy cấp kế tiếp (số tạm).
+- Đã vẽ, chưa gắn: icon_vukhi, icon_trangbi, icon_the (thẻ hỗ trợ) — chờ chốt công dụng.

@@ -8,7 +8,7 @@ const U=[['danbinh','Dân binh',0,0,24],['linhgiao','Lính giáo',1,0,40],['kiem
 ['gaccong','Gác cổng',0,3,22],['linhkhien','Lính khiên',1,3,22],['vebinhbua','Vệ binh búa',2,3,24],['kysi','Kỵ sĩ',3,3,32],
 ['linhco','Lính cờ',0,4,45],['thaythuoc','Thầy thuốc',1,4,90],['mucsu','Mục sư',2,4,100]].map(([f,n,t,v,rg],k)=>({f,n,t,v,rg,k}));
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
-const GROUP=[U.filter(u=>[0,2,3].includes(u.v)),U.filter(u=>[1,4].includes(u.v))]; // máy: đường gần / đường xa
+const GROUP=[0,1,2,3,4].map(v=>U.filter(u=>u.v===v)); // máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=30,LOCK=5; // chuẩn bị 30s, 5s cuối (sau giây 25) khoá máy
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 let G=null,loop=0,last=0;
@@ -17,7 +17,7 @@ const SWORDS='<svg viewBox="0 0 16 16" aria-label="Có thể gặp" shape-render
 const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/nhan/'+u.f+'.png';return i});
 const R=n=>Math.random()*n|0;
 const power=u=>(u.t+1)*[1,2.2,5][u.s];
-function cell(lv,group=R(2)){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];
+function cell(lv,group=R(5)){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];
   let m;while(!(m=GROUP[group].filter(u=>u.t===t)).length)t--;return{k:m[R(m.length)].k,t,s:0}}
 function add(p,c){p.units.push({k:c.k,t:c.t,s:0});
   for(let s=0;s<2;s++){const m=p.units.filter(u=>u.k===c.k&&u.s===s);
@@ -74,18 +74,19 @@ const tier=(n,v)=>n>=(v===2||v===4?3:4)?2:n>=2?1:0;
 
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const canLock=()=>count(field(G.me))[4]>=2; // khoá cột: 2 con Hỗ trợ khác nhau
-const COIN=2,COIN_GOLD=10; // 0: lính gần, 1: lính xa, 2: xu
-// [số đường lính, số đường xu, %]
-const ODDS=[[0,0,35],[1,0,45],[2,0,8],[0,1,12]];
+const COIN=5,LUCK=6,COIN_GOLD=10; // 0-4: vai, 5: xu, 6: may mắn lượt sau
+// [số đường lính, số đường xu, số đường may mắn, %]
+const ODDS=[[0,0,0,30],[1,0,0,45],[2,0,0,8],[0,1,0,9],[0,0,1,8]];
 function roll(p,old){
-  let x=R(100),k=0;while(x>=ODDS[k][2])x-=ODDS[k++][2];
-  if(k===0&&p.miss>=2)k=1; // bảo hiểm: trượt 2 lượt thì lượt sau chắc trúng
+  let x=R(100),k=0;while(x>=ODDS[k][3])x-=ODDS[k++][3];
+  if(k===0&&(p.luck||p.miss>=2))k=1; // may mắn hoặc trượt 2 lượt: chắc trúng
+  p.boost=p.luck;p.luck=false; // lượt được may mắn: lính ra theo bậc của máy cấp kế tiếp
   p.miss=k?0:(p.miss||0)+1;
-  const[units,coins]=ODDS[k];let g;
+  const[units,coins,lucks]=ODDS[k];let g;
   for(let n=0;n<5000;n++){
-    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(3));
-    const w=lines(g),m=w.filter(l=>l.r===COIN).length;
-    if(m===coins&&w.length-m===units)break;
+    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(7));
+    const w=lines(g),m=w.filter(l=>l.r===COIN).length,q=w.filter(l=>l.r===LUCK).length;
+    if(m===coins&&q===lucks&&w.length-m-q===units)break;
   }
   return g;
 }
@@ -94,7 +95,8 @@ function lines(g){ // đường 3 ô giống nhau: {i:ô, r:biểu tượng, key
 }
 function award(p,wins){ // đường lính: 1 lính (bậc theo cấp máy) +1 vàng; đường xu: +COIN_GOLD
   const take=c=>p.slots?give(c):(add(p,c),c);
-  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}p.gold++;return take(cell(p.lv,w.r))});
+  const lv=p.boost?Math.min(RATE.length-1,p.lv+1):p.lv;
+  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;return{luck:true}}p.gold++;return take(cell(lv,w.r))});
 }
 const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%3)*3+col];return n}; // đẩy cột xuống 1 ô
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
@@ -353,19 +355,13 @@ function payout(now){
     if(c.coin){
       fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#ffd35c',s:'+ '+COIN_GOLD+' vàng'});
       for(let j=0;j<8;j++)fx.push({k:'coin',t:now+i*200+j*70,d:600,x:300+R(60),y:130+R(60)});return}
+    if(c.luck){fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#7dff6a',s:'May mắn cho lượt quay sau!'});return}
     if(!c.sold)G.born[c.id]=now+i*90;
     fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:RARE[c.t][1],s:'+ '+U[c.k].n+' · '+RARE[c.t][0]+(c.sold?'  · hết chỗ, bán +'+c.sold:'  (+1 vàng)')})});
   navigator.vibrate?.([40,40,60]);ui();
 }
-const sym=(g,v,x,y)=>{
-  if(v===COIN){if(ok(ART.vang))g.drawImage(ART.vang,x-85,y-85,170,170);return}
-  if(v!==0&&v!==1)return;
-  g.save();g.translate(x,y);g.lineCap='round';
-  const path=(pts,c,w)=>{for(const[col,lw]of[['#111',w+14],[c,w]]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}};
-  if(v===0){path([[-15,15],[65,-65]],'#dfe8f5',24);path([[-50,0],[0,50]],'#ffb83a',18);path([[-30,30],[-62,62]],'#9a5a2a',18)}
-  else{path([[-20,-70],[35,-35],[35,35],[-20,70]],'#c98a45',18);path([[-20,-70],[-20,70]],'#eee',4);path([[-70,0],[72,0]],'#e8c58a',10);path([[48,-22],[72,0],[48,22]],'#dfe8f5',10)}
-  g.restore();
-};
+const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');
+const sym=(g,v,x,y)=>{const im=ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
 function drawMachine(now){
   const g=$('mc').getContext('2d'),k=MS*3;
   g.setTransform(k,0,0,k,-40*k,-25*k);g.clearRect(40,25,1220,1140);g.textAlign='center';
@@ -380,7 +376,7 @@ function drawMachine(now){
       if(el>STOP[col])pos=-Math.sin((el-STOP[col])/120*Math.PI)*.12; // nảy khi dừng
       const base=Math.floor(pos);
       for(let y=-2;y<4;y++){const j=y+base; // j = hàng trên dải cuộn
-        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*7+col*3)%3+3)%3;
+        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*3+col*2)%7+7)%7;
         sym(g,v,CX[col],CY[0]+(j-pos)*254)}
     }else if(a&&a.k==='push'&&a.col===col){
       const q=Math.min(1,el/PUSH_MS);
