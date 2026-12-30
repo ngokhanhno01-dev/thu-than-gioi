@@ -96,7 +96,7 @@ function lines(g){ // đường 3 ô giống nhau: {i:ô, r:biểu tượng, key
 function award(p,wins){ // đường lính: 1 lính (bậc theo cấp máy) +1 vàng; đường xu: +COIN_GOLD
   const take=c=>p.slots?give(c):(add(p,c),c);
   const lv=p.boost?Math.min(RATE.length-1,p.lv+1):p.lv;
-  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;return{luck:true}}p.gold++;return take(cell(lv,w.r))});
+  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;if(!p.slots)return{luck:true};G.luckAt=performance.now();return{luck:true}}p.gold++;return take(cell(lv,w.r))});
 }
 const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%3)*3+col];return n}; // đẩy cột xuống 1 ô
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
@@ -338,13 +338,13 @@ function pull(){
   if(!G||!canSpin())return;
   if(G.free)G.free=false;else G.me.gold-=3;
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
-  anim={k:'spin',t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
+  anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
   G.me.grid=grid;navigator.vibrate?.(30);ui();
 }
 function push(col){
   if(!canRoll()||benchFull()||G.pushed||!G.me.grid.length)return;
   const old=G.me.grid,grid=shift(old,col),had=new Set(lines(old).map(w=>w.key));
-  G.pushed=true;anim={k:'push',t:performance.now(),col,old,grid,wins:lines(grid).filter(w=>!had.has(w.key)),paid:false};
+  G.me.boost=false;G.pushed=true;anim={k:'push',t:performance.now(),col,old,grid,wins:lines(grid).filter(w=>!had.has(w.key)),paid:false};
   G.me.grid=grid;ui();
 }
 function payout(now){
@@ -362,9 +362,23 @@ function payout(now){
 }
 const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');
 const sym=(g,v,x,y)=>{const im=ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
+function luckFx(g,now,burst){
+  g.save();g.beginPath();g.rect(40,25,1220,1140);g.clip();
+  g.strokeStyle='rgba(125,255,106,'+(.45+.3*Math.sin(now/160))+')';g.lineWidth=24;g.strokeRect(62,47,1176,1096);
+  if(burst){g.fillStyle='rgba(235,255,200,'+(.6*burst*Math.abs(Math.sin((1-burst)*Math.PI*3)))+')';g.fillRect(40,25,1220,1140)}
+  const im=ICON[LUCK];
+  if(ok(im))for(let n=0;n<14;n++){
+    const size=70+n%3*18,y=(now*(.28+n%4*.05)+n*397)%1300-100,x=90+(n*367)%1080+Math.sin(now/300+n)*25;
+    g.globalAlpha=.85;g.drawImage(im,x,y,size,size);
+  }
+  g.restore();
+}
 function drawMachine(now){
   const g=$('mc').getContext('2d'),k=MS*3;
+  // may mắn: chớp + rung lúc trúng, icon rơi đến khi quay xong lượt may mắn
+  const lucky=G.me.luck||(anim&&anim.lucky&&!anim.paid),lt=now-(G.luckAt||0),burst=lucky&&lt<900?1-lt/900:0;
   g.setTransform(k,0,0,k,-40*k,-25*k);g.clearRect(40,25,1220,1140);g.textAlign='center';
+  g.save();if(burst)g.translate(Math.sin(now/18)*22*burst,Math.cos(now/23)*16*burst);
   if(ok(ART.may))g.drawImage(ART.may,40,25);
   const a=anim,el=a?now-a.t:0,dur=a?(a.k==='spin'?STOP[2]+120:PUSH_MS):0;
   for(let col=0;col<3;col++){
@@ -413,6 +427,8 @@ function drawMachine(now){
   g.font='bold 62px sans-serif';g.lineWidth=12;g.strokeStyle='#000';g.fillStyle=canSpin()?'#ffd35c':'#999';
   const lx=G.free||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
   if(label==='3'&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
+  g.restore();
+  if(lucky)luckFx(g,now,burst);
 }
 function ui(){
   const p=G.me,f=field(p),c=count(f),prep=G.phase==='prep',over=G.phase==='over';
