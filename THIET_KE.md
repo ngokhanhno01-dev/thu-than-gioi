@@ -120,3 +120,7 @@ Pixel art icon sheet, 4 slot machine symbols in a strict 2x2 grid, all cells equ
 ```
 Pixel art UI icon sheet, strict 4 columns x 1 row, all cells equal, wide image. In order: gold coin with a crown stamp, red heart, bronze arrow button pointing down, hammer with an upward arrow (upgrade). Retro 16-bit, thick dark outline, flat shading, same size, centered. Solid flat #FF00FF background, no shadows, no text.
 ```
+
+## Prompt lính bậc 1 (gửi người dùng 30/12, chờ sheet)
+Dùng khung prompt ở "Quy chuẩn vẽ lính", đổi Character và Row 2: nhan_1 Dân binh (chĩa), thu_1 Sói con (cắn), linh_1 Đom đóm (bay, phóng đốm sáng), vong_1 Xương khô (kiếm gỉ, mắt xanh nhạt).
+Lưu ý: tools/cat_sprite.py khử viền tím, lính có màu tím phải xử lý riêng hoặc vẽ trên nền xanh lá.
