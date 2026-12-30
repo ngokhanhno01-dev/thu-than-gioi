@@ -95,6 +95,7 @@ Solid flat #FF00FF background, no grid lines, no shadows, no text.
 - Tỉ lệ trúng kiểu gacha (ODDS trong game.js): trượt 35, 1 đường lính 45, 2 đường lính 8, đường xu 12; trượt 2 lượt thì lượt sau chắc trúng.
 - Hàng chờ 8 ô kiểu TFT: kéo lên sân / cất / đổi chỗ; kéo sang cột máy quay để bán (bậc x 1/3/9 theo sao). Đầy thì khoá quay; con dư tự bán.
 - Ghép: TỰ ghép khi đủ 3 con giống hệt (người dùng chốt, vì chỉ có 30s). Đầy hàng chờ mà con mới ghép được thì vẫn ghép, không bán.
+- Tối đa 3 sao (★★★ = 27 con gốc): chỉ số x5,8, sức mạnh x11, giá bán hệ số x27. Chỉ lên 3 sao mới rung màn.
 - Số lính ra sân: 5 ở máy cấp 1, +1 mỗi cấp, tối đa 9. Hết giờ sân còn chỗ thì tự đưa con mạnh nhất lên.
 - Lúc chuẩn bị không hiện đối thủ tiếp theo (tên, tô đỏ trên bảng máu); vào trận mới hiện.
 - Icon kiếm trên bảng máu (lúc chuẩn bị): những đối thủ có thể gặp vòng này (trừ 3 người gặp gần nhất), như TFT.
