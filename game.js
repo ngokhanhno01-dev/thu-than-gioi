@@ -334,12 +334,21 @@ const free=()=>G.phase==='prep'&&!anim;
 const canRoll=()=>free()&&G.time>LOCK;
 const benchFull=()=>!G.me.bench.includes(null);
 const canSpin=()=>canRoll()&&!benchFull()&&(G.free||G.me.gold>=3);
+// ô cột 3 đang chờ: hai cột đầu đã giống nhau trên một đường
+const waiting=g=>LINES.filter(l=>l[0]%3===0&&l[2]%3===2&&g[l[0]]===g[l[1]]).map(l=>l[2]);
+let AC=null;
+function beep(f,d=.06,v=.05,delay=0,type='square'){
+  try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+delay;
+    o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(a);a.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
 function pull(){
   if(!G||!canSpin())return;
   if(G.free)G.free=false;else G.me.gold-=3;
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
-  G.me.grid=grid;navigator.vibrate?.(30);ui();
+  const wait=waiting(grid);anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?1200:0)];anim.done=[...held];anim.tick=0;
+  G.me.grid=grid;navigator.vibrate?.(30);beep(180,.12,.08);ui();
 }
 function push(col){
   if(!canRoll()||benchFull()||G.pushed||!G.me.grid.length)return;
@@ -349,7 +358,8 @@ function push(col){
 }
 function payout(now){
   anim.paid=true;anim.pt=now;
-  if(!anim.wins.length)return;
+  if(!anim.wins.length){if(anim.wait?.length)beep(140,.3,.08,0,'sawtooth');return}
+  [523,659,784,1047].forEach((f,i)=>beep(f,.16,.07,i*.09));
   const got=award(G.me,anim.wins);
   got.forEach((c,i)=>{
     if(c.coin){
@@ -380,18 +390,26 @@ function drawMachine(now){
   g.setTransform(k,0,0,k,-40*k,-25*k);g.clearRect(40,25,1220,1140);g.textAlign='center';
   g.save();if(burst)g.translate(Math.sin(now/18)*22*burst,Math.cos(now/23)*16*burst);
   if(ok(ART.may))g.drawImage(ART.may,40,25);
-  const a=anim,el=a?now-a.t:0,dur=a?(a.k==='spin'?STOP[2]+120:PUSH_MS):0;
+  const a=anim,el=a?now-a.t:0,dur=a?(a.k==='spin'?a.stop[2]+120:PUSH_MS):0;
+  const tense=a&&a.k==='spin'&&a.wait.length&&el>a.stop[1]&&el<a.stop[2];
+  if(a&&a.k==='spin'){
+    for(let c=0;c<3;c++)if(!a.done[c]&&el>=a.stop[c]){a.done[c]=true;a.thud=now;beep(110+c*30,.1,.12,0,'triangle');navigator.vibrate?.(25)}
+    if(el<a.stop[2]&&now>a.tick){const p=Math.max(0,(el-a.stop[1])/(a.stop[2]-a.stop[1]));a.tick=now+(tense?90+p*170:80);beep(tense?500+p*700:320,.035,tense?.06:.025)}
+  }
+  const thud=a&&a.thud?Math.max(0,1-(now-a.thud)/140):0;if(thud)g.translate(0,Math.sin(thud*Math.PI*2)*12);
   for(let col=0;col<3;col++){
     g.save();g.beginPath();g.rect(CX[col]-CW/2,CY[0]-CH/2,CW,CY[2]-CY[0]+CH);g.clip();
     const grid=G.me.grid;
-    if(a&&a.k==='spin'&&!a.held[col]&&el<STOP[col]+120){
-      const q=Math.min(1,el/STOP[col]),total=14+col*4;
+    if(a&&a.k==='spin'&&!a.held[col]&&el<a.stop[col]+120){
+      const q=Math.min(1,el/a.stop[col]),total=14+col*4+(col===2&&a.wait.length?8:0);
       let pos=(1-q*(2-q))*total; // số ô còn phải chạy
-      if(el>STOP[col])pos=-Math.sin((el-STOP[col])/120*Math.PI)*.12; // nảy khi dừng
+      if(el>a.stop[col])pos=-Math.sin((el-a.stop[col])/120*Math.PI)*.12; // nảy khi dừng
       const base=Math.floor(pos);
       for(let y=-2;y<4;y++){const j=y+base; // j = hàng trên dải cuộn
         const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*3+col*2)%7+7)%7;
-        sym(g,v,CX[col],CY[0]+(j-pos)*254)}
+        const sy=CY[0]+(j-pos)*254;
+        if(q<.6){g.globalAlpha=.3;sym(g,v,CX[col],sy-70);g.globalAlpha=1} // vệt mờ khi quay nhanh
+        sym(g,v,CX[col],sy)}
     }else if(a&&a.k==='push'&&a.col===col){
       const q=Math.min(1,el/PUSH_MS);
       for(let y=-1;y<3;y++)sym(g,a.old[((y+3)%3)*3+col],CX[col],CY[0]+(y+q)*254);
@@ -403,7 +421,14 @@ function drawMachine(now){
     if(G.lock===col&&canLock()){g.strokeStyle='#ffd35c';g.lineWidth=14;g.strokeRect(CX[col]-CW/2+7,CY[0]-CH/2+7,CW-14,CY[2]-CY[0]+CH-14)}
     g.restore();
   }
+  if(tense){const p=.5+.5*Math.sin(now/70);g.strokeStyle='rgba(255,90,60,'+(.5+.5*p)+')';g.lineWidth=16;
+    g.strokeRect(CX[2]-CW/2+4,CY[0]-CH/2+4,CW-8,CY[2]-CY[0]+CH-8);
+    for(const i of a.wait){g.strokeStyle='#ffd35c';g.lineWidth=10+p*14;for(const j of [i,...LINES.find(l=>l[2]===i&&l[0]%3===0&&a.grid[l[0]]===a.grid[l[1]]).slice(0,2)])g.strokeRect(CX[j%3]-CW/2+14,CY[j/3|0]-CH/2+14,CW-28,CH-28)}}
   if(a&&!a.paid&&el>=dur)payout(now);
+  if(a&&a.paid&&a.wins.length){const q=(now-a.pt)/WIN_MS;if(q<1){
+    for(const w of a.wins)for(const i of w.i)for(let n=0;n<10;n++){const r=40+q*(150+n%3*60),t=n*.63+i;
+      g.fillStyle=n%2?'#ffd35c':'#fff';const z=22*(1-q);g.fillRect(CX[i%3]+Math.cos(t)*r-z/2,CY[i/3|0]+Math.sin(t)*r-z/2,z,z)}
+    g.fillStyle='rgba(255,240,180,'+.45*Math.max(0,1-q*3)+')';g.fillRect(40,25,1220,1140)}}
   if(a&&a.paid){
     if(a.wins.length){g.lineCap='round';for(const w of a.wins){const p=i=>[CX[i%3],CY[i/3|0]];
       for(const[c,lw]of[['#000',26],['#ffd35c',14]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(...p(w.i[0]));g.lineTo(...p(w.i[2]));g.stroke()}}}
