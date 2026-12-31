@@ -13,6 +13,7 @@
 
 ## Chất riêng và cân bằng
 - Mỗi tộc một lối đánh, buff nhìn thấy được trên sân, không chỉ cộng chỉ số. Không chép tên/hiệu ứng tộc khác.
+- Lính phải là người hoặc dạng người (đứng hai chân, giáp, vũ khí), nhìn khác hẳn quái trong vòng đánh quái.
 - Mỗi buff có cách khắc chế bằng xếp đội hình hoặc đồ.
 - Ngẫu nhiên không quyết định trận; mục tiêu chọn theo luật đoán được. Không lấy mất đồ/công sức đối thủ, không khống chế lâu.
 - Mỗi tộc ít nhất 3–4 lối chơi; mỗi con hợp ít nhất 2 lối. Cách xếp quan trọng như chọn quân.

@@ -1,4 +1,6 @@
-# Thú tộc (31/12) — tộc nhỏ đã duyệt; kỹ năng và số là NHÁP, chưa code, chưa giả lập
+# Thú nhân (31/12) — tộc nhỏ đã duyệt; kỹ năng và số là NHÁP, chưa code, chưa giả lập
+
+Người dùng chốt 31/12: là THÚ NHÂN (đứng hai chân, mặc giáp, cầm vũ khí), không phải thú bốn chân vì giống quái. Tộc làm sau cũng phải nhìn khác hẳn quái.
 
 ## Tộc nhỏ
 | Tộc nhỏ | Mốc | Trò | Khắc chế |
@@ -14,24 +16,24 @@
 ## 18 lính (BĐ = bị động, CĐ = chủ động; "mẫu" = lấy chỉ số con Nhân này)
 | Tên (file) | Vai, bậc | Mẫu | Tộc nhỏ | Kỹ năng |
 |---|---|---|---|---|
-| Sói con (soicon) | cận T | danbinh | Ăn thịt | BĐ: đánh mạnh hơn khi cùng mục tiêu với đồng đội |
-| Khỉ đột (khidot) | cận H | linhgiao | Cõng, Bắt chước | BĐ: đòn thứ 3 ném địch ra sau |
-| Người sói (nguoisoi) | cận S | kiemsi | Ăn thịt | BĐ: vồ sang địch yếu máu gần đó |
-| Voi trưởng (voi) | cận TT | daituong | Giẫm, Chúa đàn | CĐ: quật vòi hất cả cụm địch |
-| Khỉ ném đá (khinem) | xa T | linhnemda | Bắt chước | CĐ: ném dừa, choáng ngắn |
-| Nhím gai (nhim) | xa H | cungthu | Ký sinh | BĐ: đòn thứ 4 xả gai độc quanh mình |
-| Rắn hổ mang (ran) | xa S | linhno | Ăn thịt, Ký sinh | BĐ: độc cộng dồn |
-| Đại bàng (daibang) | xa HT | phaothu | Quắp | CĐ: đập cánh đẩy lùi một hàng |
-| Dơi (doi) | sát T | trinhsat | Quắp | BĐ: mỗi đòn hút một ít máu |
-| Bọ cạp (bocap) | sát H | daotac | Ký sinh | BĐ: đòn đầu chích tê, độc đậm |
-| Báo gấm (bao) | sát S | thichkhach | Ăn thịt | CĐ: rình rồi vồ; hạ được thì vồ tiếp 1 lần |
-| Rùa đá (rua) | đỡ T | gaccong | Cõng | BĐ: thu mai khi yếu, đỡ tốt đòn xa |
-| Lợn chiến (lon) | đỡ H | linhkhien | Giẫm | CĐ: húc lùi địch trước mặt |
-| Tê giác (tegiac) | đỡ S | vebinhbua | Giẫm, Cõng | CĐ: xuyên sừng một đường thẳng |
-| Gấu chiến (gau) | đỡ HT | kysi | Ăn thịt, Giẫm | CĐ: ôm ghì một địch, chịu đòn thay đồng đội |
-| Cóc tía (coc) | hỗ T | linhco | Bắt chước, Ký sinh | CĐ: lè lưỡi kéo một địch lại, dính độc |
-| Cú già (cu) | hỗ H | thaythuoc | Quắp | CĐ: gắp đồng đội yếu nhất về sau, hồi máu |
-| Sói tư tế (soitute) | hỗ S | mucsu | Ăn thịt | BĐ: đồng đội hạ địch thì cả bầy hồi máu |
+| Trinh binh sói (soicon) | cận T | danbinh | Ăn thịt | BĐ: đánh mạnh hơn khi cùng mục tiêu với đồng đội |
+| Đấu sĩ khỉ đột (khidot) | cận H | linhgiao | Cõng, Bắt chước | BĐ: đòn thứ 3 ném địch ra sau |
+| Kiếm sĩ sói (nguoisoi) | cận S | kiemsi | Ăn thịt | BĐ: vồ sang địch yếu máu gần đó |
+| Tù trưởng Voi (voi) | cận TT | daituong | Giẫm, Chúa đàn | CĐ: quật vòi hất cả cụm địch |
+| Khỉ ném dừa (khinem) | xa T | linhnemda | Bắt chước | CĐ: ném dừa, choáng ngắn |
+| Thợ săn nhím (nhim) | xa H | cungthu | Ký sinh | BĐ: đòn thứ 4 xả gai độc quanh mình |
+| Xà nhân cung thủ (ran) | xa S | linhno | Ăn thịt, Ký sinh | BĐ: độc cộng dồn |
+| Chiến binh đại bàng (daibang) | xa HT | phaothu | Quắp | CĐ: đập cánh đẩy lùi một hàng |
+| Thích khách dơi (doi) | sát T | trinhsat | Quắp | BĐ: mỗi đòn hút một ít máu |
+| Du kích bọ cạp (bocap) | sát H | daotac | Ký sinh | BĐ: đòn đầu chích tê, độc đậm |
+| Sát thủ báo (bao) | sát S | thichkhach | Ăn thịt | CĐ: rình rồi vồ; hạ được thì vồ tiếp 1 lần |
+| Lính mai rùa (rua) | đỡ T | gaccong | Cõng | BĐ: thu mai khi yếu, đỡ tốt đòn xa |
+| Chiến binh lợn (lon) | đỡ H | linhkhien | Giẫm | CĐ: húc lùi địch trước mặt |
+| Vệ binh tê giác (tegiac) | đỡ S | vebinhbua | Giẫm, Cõng | CĐ: xuyên sừng một đường thẳng |
+| Đại lực sĩ gấu (gau) | đỡ HT | kysi | Ăn thịt, Giẫm | CĐ: ôm ghì một địch, chịu đòn thay đồng đội |
+| Trống thủ cóc (coc) | hỗ T | linhco | Bắt chước, Ký sinh | CĐ: lè lưỡi kéo một địch lại, dính độc |
+| Lão y cú (cu) | hỗ H | thaythuoc | Quắp | CĐ: gắp đồng đội yếu nhất về sau, hồi máu |
+| Tư tế sói (soitute) | hỗ S | mucsu | Ăn thịt | BĐ: đồng đội hạ địch thì cả bầy hồi máu |
 
 ## Lối chơi
 - Thú cưỡi: Cõng + Ăn thịt. Gom rồi giẫm: Quắp + Chúa đàn. Ổ trứng: Ký sinh + Cõng. Khỉ làm trò: Bắt chước + Cõng.
