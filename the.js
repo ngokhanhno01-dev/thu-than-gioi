@@ -72,32 +72,39 @@ const skipPick=()=>{G.me.gold+=2;closePick('+2 vàng')};
 function settle(){if(!G.pick)return;const id=G.pick.find(ready);id===undefined?skipPick():take(id)}
 
 /* ---- Giao diện ---- */
-// Thẻ đã lấy: thu nhỏ ở góc dưới phải sân, chạm để xem lại (chỉ xem). 2 thẻ một hàng, xếp dần lên,
-// chỉ chiếm dải trống bên phải cột địch ngoài cùng. Khe giữa các thẻ không bắt chạm.
+// Thẻ đã lấy: gộp thành 1 chồng bài ở góc dưới phải sân (tranh thẻ mới nhất + số lượng).
+// Chạm để xem tất cả thẻ của vòng, chạm lần nữa hoặc chạm chỗ khác để đóng. Chỉ để xem.
 document.head.insertAdjacentHTML('beforeend',`<style>
-#mini{right:96px;bottom:57px;width:37px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:1px;pointer-events:none}
-#mini button{width:18px;height:25px;padding:0;border:0;background:none;pointer-events:auto}
-#mini canvas,#big canvas{display:block;width:100%;height:100%}
-#big{left:408px;top:77px;width:150px;height:209px;z-index:6;padding:0;border:0;background:none}#big[hidden]{display:none}#big canvas{image-rendering:pixelated}
+#mini{right:97px;bottom:58px;width:32px;height:34px}#mini:empty{display:none}
+#mini button{position:relative;width:100%;height:100%;padding:2px;background:#2a1a26;border:2px solid;box-shadow:0 0 0 2px #140a18}
+#mini button.many{box-shadow:0 0 0 2px #140a18,-3px -3px 0 1px #5a3418,-3px -3px 0 3px #140a18}
+#mini img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#mini b{position:absolute;right:-3px;bottom:-3px;padding:0 2px;background:#7a1f22;color:#fff;font:bold 10px/12px sans-serif}
+#big{left:256px;top:56px;width:455px;max-height:256px;overflow-y:auto;touch-action:pan-y;z-index:6;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px;padding:6px 2px;background:#140d1cee;border:2px solid #d9a85c}
+#big[hidden]{display:none}#big canvas{width:84px;height:117px;image-rendering:pixelated}#big.few canvas{width:120px;height:168px}
 </style>`);
-$('pick').insertAdjacentHTML('afterend','<div id="mini"></div><button id="big" aria-label="Đóng thẻ" hidden></button>');
-let miniGame=null,miniKey='',bigAt=-1;
-const picture=id=>{const c=CARDS[id];return cardArt(c[1],c[2],RARE[c[0]][1],c[3])};
-function closeBig(){bigAt=-1;$('big').hidden=true}
-function showBig(i){
-  if(bigAt===i)return closeBig();
-  bigAt=i;$('big').innerHTML='';$('big').append(picture(G.used[i]));$('big').hidden=false;$('card').hidden=true;
+$('pick').insertAdjacentHTML('afterend','<div id="mini"></div><div id="big" hidden></div>');
+let miniGame=null,miniKey='';
+const closeBig=()=>{$('big').hidden=true};
+function toggleBig(){
+  const e=$('big');if(!e.hidden)return closeBig();
+  e.className=G.used.length<4?'few':'';e.innerHTML='';
+  for(const id of G.used){const c=CARDS[id];e.append(cardArt(c[1],c[2],RARE[c[0]][1],c[3]))}
+  e.hidden=false;e.scrollTop=0;$('card').hidden=true;
 }
 $('big').onclick=closeBig;
-$('game').addEventListener('pointerdown',e=>{if(!e.target.closest('#mini,#big'))closeBig()}); // chạm chỗ khác thì đóng
+$('big').onpointerdown=e=>e.stopPropagation(); // không kéo lính nằm dưới bảng
+$('game').addEventListener('pointerdown',e=>{if(!e.target.closest('#mini'))closeBig()}); // chạm chỗ khác thì đóng
 function renderMini(){
   const list=G.usedRound===G.round?G.used:[],key=G.round+':'+list.join();
   if(G===miniGame&&key===miniKey)return;
-  if(G!==miniGame||!list.length)closeBig(); // ván mới hoặc vòng mới
-  miniGame=G;miniKey=key;$('mini').innerHTML='';
-  list.forEach((id,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',CARDS[id][1]);b.append(picture(id));b.onclick=()=>showBig(i);$('mini').append(b)});
-  // quá 5 hàng thì các hàng chồng lên nhau, để không chui sau bảng sát thương (cao tối đa 120px)
-  const rows=Math.ceil(list.length/2);if(rows>5)for(const b of $('mini').children)b.style.marginTop=(120-rows*25)/(rows-1)+'px';
+  miniGame=G;miniKey=key;closeBig();$('mini').innerHTML='';
+  if(!list.length)return;
+  const c=CARDS[list.at(-1)],b=document.createElement('button');
+  b.setAttribute('aria-label','Xem '+list.length+' thẻ đã lấy');b.style.borderColor=RARE[c[0]][1];
+  b.innerHTML=`<img src="assets/${c[3]}.png" alt="">${list.length>1?`<b>×${list.length}</b>`:''}`;
+  if(list.length>1)b.className='many';
+  b.onclick=toggleBig;$('mini').append(b);
 }
 let cardKey='';
 function renderCards(){

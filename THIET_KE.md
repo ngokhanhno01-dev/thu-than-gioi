@@ -357,11 +357,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
   - Tự chọn mục tiêu: Đột kích (lính gần mạnh nhất, trừ sát thủ); Hộ mệnh (lính mạnh nhất); Quân lương (hàng đông nhất); Bản sao (ngẫu nhiên 1 lính bậc 1–3).
 - Không đưa ra thẻ vô dụng hoặc buff đã có. Hàng chờ đầy: thẻ cho lính bị mờ, không tự bán.
 - Sửa lỗi có sẵn ở `roll`: kết quả 2 đường hiếm hay ra sai (tới 37%), nay thử tối đa 100000 lần.
-- Thẻ chọn tay hoặc tự chọn khi hết giờ hiện ở góc dưới phải sân, giữ đến hết vòng. Lấy +2 vàng thì không hiện.
-- Chạm để phóng to; chạm lần nữa hoặc chạm chỗ khác để đóng. Chỉ để xem.
-- 2 thẻ một hàng, xếp dần lên. Quá 10 thẻ thì các hàng chồng nhẹ.
-- Lính nhảy ra sau địch có thể bị thẻ che một phần.
-- Code và CSS của thẻ bé nằm trong the.js.
+- Thẻ đã lấy (chọn tay hoặc tự chọn khi hết giờ) gộp thành 1 chồng bài ở góc dưới phải sân: tranh thẻ mới nhất + số lượng. Giữ đến hết vòng. Lấy +2 vàng thì không tính.
+- Chạm chồng bài: hiện tất cả thẻ của vòng (nhiều quá thì vuốt). Chạm lần nữa hoặc chạm chỗ khác để đóng. Chỉ để xem.
+- Lính nhảy ra sau địch có thể bị chồng bài che một phần. Code và CSS nằm trong the.js.
 - Máy (bot) chưa dùng thẻ.
 
 ### Khi làm online
