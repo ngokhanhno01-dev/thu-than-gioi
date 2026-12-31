@@ -449,6 +449,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Tộc lá và đầu lâu chưa có quân: khoá, ghi "Sắp ra mắt".
 - Hàng 8 người dưới màn chọn: khung tròn ảnh đại diện (`assets/ui/px/avatar.png`, chưa có ảnh thật) + tên, chọn xong thì hiện icon tộc ở góc. Đủ 8 người mới vào trận, ai chọn rồi không đổi được. Máy giả vờ chọn sau 2–12 giây; hết 30 giây ai chưa chọn thì ngẫu nhiên. Khi làm online: server quyết.
 
-## Nút "Về sảnh", thẻ buff Ăn thịt (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ duyệt
+## Nút "Về sảnh", thẻ buff Ăn thịt (31/12, người dùng yêu cầu) — ĐÃ LÀM, người dùng duyệt (31/12)
 - Bảng kết quả: "Chơi lại" đổi thành "Về sảnh".
 - Thẻ buff Ăn thịt ghi số thịt, % máu/công đang có, tiến hoá Nanh/Gai của cả bầy, mốc kế (`thitInfo` trong tocnho.js; đổi số ở `thuRaTran` thì đổi cả đây).
