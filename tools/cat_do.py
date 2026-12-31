@@ -1,9 +1,10 @@
-"""Cắt 2 tấm trang bị (assets/items/goc/, nền tím hồng) -> assets/items/<tên>.png 64x64. Chạy từ gốc repo."""
+"""Cắt 3 tấm trang bị (assets/items/goc/, nền tím hồng) -> assets/items/<tên>.png 64x64. Chạy từ gốc repo."""
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 TAM={'nho':(2,2,['kiemlon','cunggio','giapsat','phale']),
-     'lon':(3,2,['huyetkiem','giaphoisinh','songkiem','kiemhove','cungsinhmenh','giapgai'])}
+     'lon':(3,2,['huyetkiem','giaphoisinh','songkiem','kiemhove','cungsinhmenh','giapgai']),
+     'them':(3,2,['dolong','thanphong','thanhgiap','timcothu','chepnho','cheplon'])}
 for tam,(cot,hang,ten) in TAM.items():
     a=np.array(Image.open(f'assets/items/goc/{tam}.png').convert('RGBA'))
     r,g,b=(a[...,i].astype(int) for i in range(3))

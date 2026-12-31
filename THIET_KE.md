@@ -509,4 +509,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Rơi: thắng vòng 13, 23 được ngọc nhỏ; vòng rồng (28+) được ngọc lớn. Máy được chép con mạnh nhất hợp bậc.
 - Thẻ hỗ trợ có thêm 2 thẻ ngọc: nhỏ (bậc Huyền thoại), lớn (bậc Truyền thuyết).
 - Vàng quái rơi khi hạ (ngoài +2 khi thắng): slime 2/3/4, người đá 6, sói 10, chim 10, gấu-lợn 12, rồng 15 (số tạm).
-- Icon (đang dùng tạm, chờ người dùng vẽ bằng GPT): `tools/ve_do_moi.py` (vẽ từ icon cũ).
+- Icon 6 món mới: người dùng đã vẽ bằng GPT (31/12), ảnh gốc `assets/items/goc/them.png`, cắt bằng `tools/cat_do.py`. Đã thay icon tạm.
