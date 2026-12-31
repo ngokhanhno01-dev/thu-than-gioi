@@ -635,12 +635,12 @@ function renderMeter(){
   if(h!==meterHtml)$('meter').innerHTML=meterHtml=h;
 }
 $('meter').onpointerdown=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!G||!a)return;if(a==='fold')folded=!folded;else metric=(metric+1)%3;renderMeter()};
-/* ---- Kho đồ: ô cuộn dưới máy quay; kéo vào lính, hoặc chạm món rồi chạm lính ---- */
+/* ---- Kho đồ: 18 ô dưới máy quay; kéo vào lính, hoặc chạm món rồi chạm lính ---- */
 let invHtml='';
 function renderInv(){
-  const items=G.me.items,n=Math.max(18,Math.ceil(items.length/6)*6);
-  const h=[...Array(n)].map((_,i)=>{const it=items[i];return it?`<div data-i="${i}" class="${it===G.sel?'sel':''}" title="${ITEM[it.i][1]} ${ITEM[it.i][2]}"><img src="assets/items/${ITEM[it.i][0]}.png" alt="${ITEM[it.i][1]}" draggable="false"></div>`:'<div></div>'}).join('');
-  if(h!==invHtml){$('inv').innerHTML=invHtml=h;$('inv').classList.toggle('scroll',items.length>18)}
+  const items=G.me.items,more=items.length-18; // dư quá 18 (ván rất dài): ô cuối ghi +N, dùng bớt thì hiện ra
+  const h=[...Array(18)].map((_,i)=>{const it=items[i];return it?`<div data-i="${i}" class="${it===G.sel?'sel':''}" title="${ITEM[it.i][1]} ${ITEM[it.i][2]}"><img src="assets/items/${ITEM[it.i][0]}.png" alt="${ITEM[it.i][1]}" draggable="false">${i===17&&more>0?`<b>+${more}</b>`:''}</div>`:'<div></div>'}).join('');
+  if(h!==invHtml)$('inv').innerHTML=invHtml=h;
 }
 $('inv').onpointerdown=e=>{
   const c=e.target.closest('[data-i]');if(!G||drag||!c)return;

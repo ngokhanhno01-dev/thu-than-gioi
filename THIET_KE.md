@@ -292,4 +292,4 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - Xếp hạng sát thương: góc trên phải sân, gọn (top 6), gồm quân mình (xanh) và đối thủ đang đánh (đỏ), tính theo từng trận; bấm tên để đổi Gây ra / Chịu đòn / Hồi+khiên, bấm mũi tên để thu gọn. Cột phải chỉ còn bảng máu.
 - Nút nâng máy: ô vuông góc trên phải khu máy, trên cần gạc (▲ cấp mới + giá).
 - Tỉ lệ: chỉ còn số %, màu theo độ hiếm, ngay dưới máy (bỏ tên và tỉ lệ cấp kế).
-- Kho đồ: ô cuộn 6 cột dưới tỉ lệ. Kéo đồ vào lính, hoặc chạm đồ rồi chạm lính (dùng khi kho đang cuộn).
+- Kho đồ: 18 ô cố định (6x3), KHÔNG cuộn (người dùng chốt). Quá 18 món thì ô cuối ghi +N. Kéo đồ vào lính, hoặc chạm đồ rồi chạm lính.
