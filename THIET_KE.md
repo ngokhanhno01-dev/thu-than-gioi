@@ -248,7 +248,7 @@ Thay các số tạm và nội tại cũ của bản test 30/12.
 - Mana: +10 mỗi đòn đánh, bị đánh cũng hồi; đầy thì tung chiêu, khoá mana 1 giây.
 - Buff vai mốc 2 / 4 (sát thủ, hỗ trợ 2 / 3): Máu lửa (hút máu), Mưa tên (tốc đánh cộng dồn), Ám sát (chí mạng), Thành đồng (máu, giáp), Tiếp tế (mana mỗi giây cho cả đội).
 - Ý riêng của game: THẾ TRẬN — 3 lính cùng vai thẳng hàng trên sân 3x3 (như máy quay) được +30 mana đầu trận; hiện nét đứt lúc xếp.
-- TỬ CHIẾN: trận quá 25 giây thì mọi sát thương x2.
+- TỬ CHIẾN (đổi 31/12, người dùng duyệt, học ý Overtime của ĐTCL): từ giây 25 đến hết trận (giây 40), mỗi giây cộng +10% sát thương và tốc đánh, -10% hồi máu và khiên (tối đa -70%). Thanh thời gian đỏ, hiện mức cộng dồn.
 - Cột phải có 2 tab: Máu / Dame. Dame xếp hạng lính của mình theo Gây ra (cam vật lý, xanh phép), Chịu đòn, Hồi+khiên. Tổng kết cuối ván cộng dồn cả ván.
 - Chạm lính (hàng chờ, sân, cả lúc đánh) để xem chỉ số và chiêu; chạm ô buff để xem mốc và lính.
 - Giáp (đồ) thành +40 giáp, kháng phép. Quái và rồng chỉnh theo thang số mới.

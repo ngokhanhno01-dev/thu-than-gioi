@@ -166,7 +166,7 @@ function mobs({list,loot,m}){
   return out;
 }
 function fight(){
-  autoFill();$('card').hidden=true;G.bounty=0;G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];G.el=0;G.sudden=false;
+  autoFill();$('card').hidden=true;G.bounty=0;G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];G.el=0;G.ot=0;
   (G.foe.pve?[G.me]:[G.me,G.foe]).forEach((p,side)=>{const f=field(p),T=tiers(f);
     const list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
     const team=list.map(([u,i])=>mk(u,side,i,T,list.length));
@@ -179,12 +179,13 @@ function fight(){
   ui();
 }
 const add_fx=(k,d,o)=>fx.push({k,d,t:performance.now(),...o});
-function heal(src,v,n){const got=Math.min(n,v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
-function addShield(src,v,n){v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
+const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khiên
+function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
+function addShield(src,v,n){n*=cut();v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
 function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép (trừ kháng phép)
   if(v.hp<=0)return 0;
   let def=type==='m'?v.mr:v.arm*(v.shred>0?.6:1);
-  let dmg=raw*100/(100+Math.max(0,def))*(G.el>25?2:1); // tử chiến: sau 25s sát thương x2
+  let dmg=raw*100/(100+Math.max(0,def))*(1+.1*G.ot); // tử chiến: cộng dồn mỗi giây
   if(a.range>50&&U[v.k].f==='gaccong')dmg*=.7;
   if(v.mark>0&&v.markBy===a.side)dmg*=1.2;
   const block=Math.min(v.shield,dmg);v.shield-=block;
@@ -221,7 +222,7 @@ function cast(u,e){
 function attack(u,e){
   const f=U[u.k].f,v=U[u.k].v,dir=Math.sign(e.x-u.x)||(u.side?-1:1);
   const at={x:u.x,y:u.y-16,X:e.x,Y:e.y-16,dir},on={x:e.x,y:e.y-16,dir};
-  let dmg=u.atk;u.n++;u.cd=u.as/(1+(u.hasteT>0?u.haste:0));u.hide=0;
+  let dmg=u.atk;u.n++;u.cd=u.as/(1+(u.hasteT>0?u.haste:0)+.1*G.ot);u.hide=0;
   u.lunge=.2;u.aim=dir;
   sfx(u.range>50?'shot':'hit');
   if(u.charge){u.charge=false;u.spd=45;dmg*=2;e.stun=1;add_fx('boom',300,{...on,r:20,c:'#cfe6ff'})}
@@ -245,7 +246,9 @@ function attack(u,e){
 }
 function step(dt){
   const S=G.sim;G.el+=dt;
-  if(G.el>25&&!G.sudden){G.sudden=true;add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN! Sát thương x2'})}
+  const ot=G.el>25?1+(G.el-25|0):0; // TỬ CHIẾN từ giây 25: mỗi giây +10% sát thương, tốc đánh; -10% hồi máu, khiên (tối đa -70%)
+  if(ot&&!G.ot)add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN!'});
+  G.ot=ot;
   for(const u of S){
     if(u.hp<=0)continue;
     u.age+=dt;u.lunge-=dt;u.hit-=dt;u.hide-=dt;u.lock-=dt;u.hasteT-=dt;u.shred-=dt;u.tauntT-=dt;u.casting-=dt;u.mark-=dt;u.walk=false;
@@ -406,7 +409,9 @@ function draw(now){
   $('tfill').style.width=(prep?left/PREP*100:0)+'%';
   $('time').classList.toggle('lock',prep&&left<=5);
   if(G.phase==='result')G.lock=-1;
-  $('ttext').textContent=!prep?'':benchFull()?'Hàng chờ đầy, bán bớt lính! · '+Math.ceil(left)+'s':Math.ceil(left)+'s';
+  const ot=G.phase==='fight'&&G.ot;
+  $('time').classList.toggle('ot',!!ot);
+  $('ttext').textContent=ot?'TỬ CHIẾN · sát thương, tốc đánh +'+G.ot*10+'%':!prep?'':benchFull()?'Hàng chờ đầy, bán bớt lính! · '+Math.ceil(left)+'s':Math.ceil(left)+'s';
   
 }
 
