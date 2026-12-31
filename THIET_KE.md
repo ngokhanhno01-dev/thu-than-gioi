@@ -484,3 +484,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Lần đo đầu (150 đội, hạt 1): TL thắng Nhân 8%, TL thắng Thú 25%, Thú thắng Nhân 52% (từng đội 35–75%). Tinh linh yếu thật; CHƯA chỉnh số.
 - **Đã cân (31/12, chờ người dùng chơi thử):** `TL_K` = +8% máu, công (tinhlinh.js). Đội mạnh TL thắng Nhân 42% / 56% (hạt 1 / 2, 60 đội thử). Người dùng chốt: tộc mới chỉ cần cân với Nhân ~50%. Đã chụp Cổ thụ trong trận (844x390).
 - Chưa làm: kiểm từng lối chơi, đo có sao/đồ. Hệ số rất nhạy (1,0 → 8%, 1,2 → 80%).
+
+## Lên sao theo bậc (31/12, người dùng duyệt) — ĐÃ LÀM, chờ test
+- `SAO_BAC` (nhan.js), máu/công/kỹ năng theo ★, ★★, ★★★: Thường→Sử thi 1,8/3,2/5,8; Huyền thoại 1,8/4,8/15; Truyền thuyết 2/6,5/30.
+- Hiệu ứng: Huyền thoại, Truyền thuyết từ ★★ có hào quang; ★★★ hào quang lớn, tên chiêu to, nổ sáng khi tung chiêu.
+- CHƯA làm: chiêu riêng ở ★★★ (liệt kê cho người dùng duyệt trước).

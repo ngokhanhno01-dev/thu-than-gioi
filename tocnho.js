@@ -57,7 +57,7 @@ function thuBuoc(u,foes){
     if(!u.hang){u.hang=foes.map(w=>({y:w.y,n:foes.filter(v=>Math.abs(v.y-w.y)<20).length})).sort((a,b)=>b.n-a.n)[0];u.bao=u.age;add_fx('text',1500,{x:484,y:u.hang.y-30,c:'#ff9a3a',s:'ĐÀN THÚ ĐANG TỚI!'})}
     else if(u.age-u.bao>1.5){u.dan=true;G.shake=performance.now();
       for(let x=300;x<=680;x+=95)add_fx('boom',450,{x,y:u.hang.y-8,r:30,c:'#ff9a3a'});
-      for(const w of foes)if(Math.abs(w.y-u.hang.y)<20){damage(u,w,200*STAR_SK[u.s],'m');w.stun=Math.max(w.stun,.5)}}}
+      for(const w of foes)if(Math.abs(w.y-u.hang.y)<20){damage(u,w,200*sao(u),'m');w.stun=Math.max(w.stun,.5)}}}
 }
 function thuHa(a,v){ // a vừa hạ v
   if(a.side===v.side)return;

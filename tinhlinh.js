@@ -75,7 +75,7 @@ function noHoa(s){
 function goiCay(u){
   const foes=foesOf(u).filter(w=>!w.summon);if(!foes.length)return;u.daGoi=true;
   const r=[0,1,2].map(r=>({r,n:foes.filter(w=>hangCua(w)===r).length})).sort((a,b)=>b.n-a.n||a.r-b.r)[0].r;
-  const ds=foes.filter(w=>hangCua(w)===r),truoc=ds.sort((a,b)=>u.side?b.x-a.x:a.x-b.x)[0],hp=CAY_MAU*STAR_HP[u.s],y=222+r*34;
+  const ds=foes.filter(w=>hangCua(w)===r),truoc=ds.sort((a,b)=>u.side?b.x-a.x:a.x-b.x)[0],hp=CAY_MAU*sao(u),y=222+r*34;
   const cay={k:KEY.cothu,t:4,s:u.s,side:u.side,summon:true,hp,max:hp,atk:0,range:0,cd:0,as:9,arm:40,mr:40,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:999,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},sc:.85,h:88,x:giu(truoc.x+(u.side?30:-30)),y:y+1};
   G.sim.push(cay);for(const w of ds){w.taunt=cay;w.tauntT=CAY_LAU}
   G.shake=performance.now();khoe(u,'nuhoang',cay,110);add_fx('text',1500,{x:cay.x,y:y-70,c:'#9dff6a',s:'CỔ THỤ!'});add_fx('boom',350,{x:cay.x,y:y-6,r:16,c:'#8a5a32'});
@@ -115,7 +115,7 @@ function tlInfo(p,k,t){
     suongmu:()=>`Đang phủ hàng ${hangSuong(ds.map(o=>o.slot),SUONG_HANG[t]).map(r=>HANG[r]).join(' và ')}: đòn xa thứ 3 bắn vào đó bị trượt`,
     gieomam:()=>`${q} lính Gieo mầm: mỗi đòn cắm 1 mầm, mầm nở hồi ${MAM_HOI[t]} máu (nhân theo sao)`,
     diemlanh:()=>`Lượt quay miễn phí mỗi vòng có 1 ô hoang`,
-    cothu:()=>`1 cây ${Math.round(CAY_MAU*STAR_HP[Math.max(0,...ds.filter(o=>o.f==='nuhoang').map(o=>o.u.s))])} máu, mọc sau ${CAY_CHO} giây, đứng ${CAY_LAU} giây`,
+    cothu:()=>`1 cây ${Math.round(CAY_MAU*sao({t:4,s:Math.max(0,...ds.filter(o=>o.f==='nuhoang').map(o=>o.u.s))}))} máu, mọc sau ${CAY_CHO} giây, đứng ${CAY_LAU} giây`,
   }[k]();
   return `<p class="on">Đang được: ${s}</p>`;
 }

@@ -1,5 +1,7 @@
-/* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo STAR_HP / STAR_ATK / STAR_SK */
-const STAR_HP=[1,1.8,3.2,5.8],STAR_ATK=[1,1.8,3.2,5.8],STAR_SK=[1,1.8,3.2,5.8];
+/* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo SAO_BAC */
+// hệ số sao theo bậc (người dùng duyệt 31/12): [Thường→Sử thi, Huyền thoại, Truyền thuyết]
+const SAO_BAC=[[1,1.8,3.2,5.8],[1,1.8,4.8,15],[1,2,6.5,30]];
+const sao=u=>SAO_BAC[Math.max(0,u.t-2)][u.s]; // máu, công, kỹ năng dùng chung
 // máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy (mana đầy = 0: lính bị động)
 const STATS={
   danbinh:  [540,50,.75,25,20, 24, 0,  0],
@@ -23,7 +25,7 @@ const STATS={
 };
 const SOAI_CONG=[.25,.35,.5,.7],SOAI_KHIEN=[.1,.15,.2,.3]; // buff Thống soái theo sao Đại tướng
 const pct=(u,x)=>Math.round(u.atk*x);
-const flat=(u,x)=>Math.round(x*STAR_SK[u.s]);
+const flat=(u,x)=>Math.round(x*sao(u));
 /* Kỹ năng: passive = nội tại (không có mana, xử lý trong attack/mk ở game.js); còn lại là chủ động.
    n = tên, d = mô tả (số đã tính theo lính), cast(u, mục tiêu, c)
    c = {allies, foes, hit(địch,lượng,loại), heal(bạn,lượng), shield(bạn,lượng), stun(địch,giây), fx} */
