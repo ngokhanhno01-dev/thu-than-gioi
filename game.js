@@ -729,13 +729,13 @@ function ui(){
 // huy hiệu tộc nhỏ: viền đồng/bạc/vàng theo mốc đạt được, chưa đủ thì xám
 const badge=(tr,t)=>{const k=!t?'xam':t===tr.need.length?'vang':tr.need.length===3&&t===2?'bac':'dong';
   return `<span class="huy"><img src="assets/ui/toc/huy_${k}.png" alt=""><img src="assets/ui/toc/${tr.k}${t?'':'_mo'}.png" alt=""></span>`};
-/* ---- Cột phải: bảng máu kiểu ĐTCL: chân dung + máu + thanh máu, xếp theo máu, mất máu thì hiện số bay ---- */
-let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiện, face: lính trên chân dung}
+/* ---- Cột phải: bảng máu kiểu ĐTCL: tên + máu + thanh máu (chân dung để sau, khi có ảnh đại diện tài khoản), xếp theo máu, mất máu thì hiện số bay ---- */
+let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiện}
 function side(){
   const list=[G.me,...G.bots],box=$('hps');
   if(!hpRows.has(G.me)){box.innerHTML='';hpRows=new Map(list.map(x=>{const e=document.createElement('div');
-    e.innerHTML=`<span class="ten">${x.name}</span><b></b><u><i></i></u><canvas width="96" height="96"></canvas>${SWORDS}`;
-    box.append(e);return[x,{e,hp:x.hp,face:null}]}))}
+    e.innerHTML=`<span class="ten">${x.name}</span><b></b><u><i></i></u>${SWORDS}`;
+    box.append(e);return[x,{e,hp:x.hp}]}))}
   list.slice().sort((a,b)=>b.hp-a.hp).forEach((x,n)=>{
     const r=hpRows.get(x),e=r.e,lost=r.hp-x.hp;
     e.className='hp'+(x===G.me?' me':'')+(x===G.foe&&G.phase!=='prep'?' foe':'')+(x.hp<=0?' out':'')+(G.phase==='prep'&&G.pool.includes(x)?' gap':'');
@@ -744,11 +744,6 @@ function side(){
     const bar=e.querySelector('i');bar.style.width=Math.max(0,Math.min(100,x.hp))+'%';bar.style.background=x.hp>60?'#4cc23c':x.hp>30?'#f0b32c':'#e8403a';
     if(lost>0){const t=document.createElement('em');t.textContent='-'+lost;t.onanimationend=()=>t.remove();e.append(t)}
     r.hp=x.hp;
-    // chân dung = con mạnh nhất của người đó
-    const top=field(x).slice().sort((a,b)=>power(b)-power(a))[0],k=top?top.k:-1,im=SPR[k];
-    if(k!==r.face&&(!top||ok(im))){r.face=k;const g=e.querySelector('canvas').getContext('2d');g.clearRect(0,0,96,96);g.imageSmoothingEnabled=false;
-      if(top)g.drawImage(im,64,66,96,96,0,0,96,96);
-      else{g.fillStyle='#8a7a9a';g.font='bold 48px sans-serif';g.textAlign='center';g.fillText('?',48,66)}}
   });
 }
 /* ---- Xếp hạng sát thương của trận: quân mình (xanh) và đối thủ (đỏ) ---- */
