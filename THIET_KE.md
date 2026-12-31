@@ -336,3 +336,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Giữ tối đa 3 (thẻ mới đẩy thẻ cũ nhất). Kéo vào lính / hàng / đồ; thẻ không cần đích thì chạm là dùng. Chỉ dùng lúc chuẩn bị.
 - Tỉ lệ trúng đường thẻ khoảng 8% mỗi lượt, trượt giảm còn 24% (số tạm). Máy (bot) CHƯA dùng thẻ.
 - Nút nâng máy: to hơn, chữ NÂNG MÁY, nhấp nháy vàng khi đủ tiền.
+
+## Thẻ hỗ trợ sửa theo người dùng (31/12) — thay phần "giữ tối đa 3" ở trên
+- Chọn là DÙNG NGAY, không giữ (kiểu giữ để dành cho LÕI). Thẻ cần mục tiêu: chọn xong chạm mục tiêu; hết giờ tự dùng lên con mạnh nhất. Quay trúng lúc giao tranh thì chọn ở lượt chuẩn bị sau.
+- Thẻ vẽ pixel bằng canvas (`cardArt` trong the.js), font VT323 có dấu ở `assets/fonts/`, tranh mượn icon sẵn có.

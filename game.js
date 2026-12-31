@@ -114,7 +114,6 @@ function unequip(u,n){ // tháo món thứ n về kho: chỉ lúc chuẩn bị, 
 }
 // kéo thả: from/to = {a:'slots'|'bench',i} hoặc {a:'sell'}
 function move(from,to){
-  if(from.a==='the')return useCard(from.i,to);
   const p=G.me,u=p[from.a][from.i],prep=G.phase==='prep';
   if(from.a==='items'){ // thả đồ vào tướng, tối đa 3 món
     const c=to&&to.a!=='sell'&&to.a!=='items'&&p[to.a][to.i];
@@ -203,7 +202,7 @@ function mobs({list,loot,m}){
   return out;
 }
 function fight(){
-  if(choosing){$('pick').querySelector('button').click()}while(G.picks.length){nextPick();$('pick').querySelector('button').click()}
+  settle();
   autoFill();$('card').hidden=true;G.bounty=0;G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];G.el=0;G.ot=0;
   (G.foe.pve?[G.me]:[G.me,G.foe]).forEach((p,side)=>{const f=field(p),T=tiers(f);
     const list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
@@ -346,7 +345,7 @@ function tick(now){
   else if(G.phase==='result'&&G.time<=0){
     const left=G.bots.filter(b=>b.hp>0).length;
     if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui();summary()}else next()}
-  draw(now);drawMachine(now);if(!anim)nextPick();renderHand();loop=requestAnimationFrame(tick);
+  draw(now);drawMachine(now);if(!anim)nextPick();renderAim();loop=requestAnimationFrame(tick);
 }
 /* ---- Sân đấu ---- */
 let fx=[],anim=null;
@@ -401,7 +400,7 @@ function draw(now){
   const g=$('cv').getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,800,360);
   g.textAlign='center';
   const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
-  const p=G.me,held=drag&&drag.from.a!=='the'&&p[drag.from.a][drag.from.i];
+  const p=G.me,held=drag&&p[drag.from.a][drag.from.i];
   // hàng chờ
   p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
     if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
@@ -507,7 +506,6 @@ $('game').addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)Obje
 $('game').addEventListener('pointerup',e=>{
   if(!G||!drag||e.pointerId!==drag.id)return;
   const at=stagePos(e),d=drag;drag=null;
-  if(d.from.a==='the'){const j=invAt(at);useCard(d.from.i,j>=0?{a:'items',i:j}:hit(at));return}
   if(G.me[d.from.a][d.from.i]!==d.unit)return;
   if(Math.hypot(at.x-d.start.x,at.y-d.start.y)<6){
     if(d.from.a!=='items')return unitCard(d.unit);
@@ -714,11 +712,6 @@ $('inv').onpointerdown=e=>{
   const c=e.target.closest('[data-i]');if(!G||drag||!c)return;
   const i=+c.dataset.i,at=stagePos(e);$('card').hidden=true;
   drag={from:{a:'items',i},id:e.pointerId,unit:G.me.items[i],start:at,...at};$('game').setPointerCapture(e.pointerId);
-};
-$('hand').onpointerdown=e=>{
-  const c=e.target.closest('[data-h]');if(!G||drag||!c)return;
-  const i=+c.dataset.h,at=stagePos(e);$('card').hidden=true;note(CARDS[G.hand[i]][1]+': '+CARDS[G.hand[i]][2]);
-  drag={from:{a:'the',i},id:e.pointerId,start:at,...at};$('game').setPointerCapture(e.pointerId);
 };
 /* ---- Thẻ xem chỉ số / buff (chạm vào lính hoặc ô buff) ---- */
 const icon=i=>`<img src="assets/items/${ITEM[i][0]}.png" alt="${ITEM[i][1]}">`;
