@@ -1,4 +1,4 @@
-# Tinh linh — tộc nhỏ đã duyệt (31/12); 18 lính là NHÁP, chờ duyệt. Chưa code, chưa giả lập
+# Tinh linh — tộc nhỏ đã duyệt (31/12); 18 lính đã duyệt (31/12); số chưa đặt. Chưa code, chưa giả lập
 
 Chất chung: trận càng kéo dài càng mạnh. Lính dạng người (đứng hai chân, giáp, vũ khí), khác hẳn quái.
 
@@ -13,7 +13,7 @@ Chất chung: trận càng kéo dài càng mạnh. Lính dạng người (đứn
 | Điềm lành | 3 | Mỗi vòng máy quay có 1 ô hoang, thay được mọi biểu tượng | Đánh mạnh đầu ván |
 | Cổ thụ | 1 | Riêng Truyền thuyết: 1 lần mỗi trận, gọi cây khổng lồ chắn một hàng | Đánh hàng khác |
 
-## 18 lính (NHÁP; BĐ = bị động, CĐ = chủ động; "mẫu" = lấy chỉ số con Nhân này)
+## 18 lính (đã duyệt; BĐ = bị động, CĐ = chủ động; "mẫu" = lấy chỉ số con Nhân này)
 | Tên (file) | Vai, bậc | Mẫu | Tộc nhỏ | Kỹ năng |
 |---|---|---|---|---|
 | Chiến binh chồi (choi) | cận T | danbinh | Rễ, Nở | BĐ: đánh cùng một địch càng lâu càng đau |
