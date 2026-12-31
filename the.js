@@ -20,9 +20,9 @@ const CARDS=[
  [2,'Cờ mượn','1 lính thêm 1 tộc nhỏ tự chọn','u',(p,u,done)=>{choose('Chọn tộc nhỏ',TRAITS.filter(t=>t.k!=='thongsoai'&&!t.u.includes(U[u.k].f)).map(t=>[t.n,t.buff,'#c77dff',()=>{u.flag=t.k;done()}]));return 'wait'}],
  [2,'Quân lương','1 hàng ngang +15% máu, công','r',(p,u,i)=>{G.row=i%3}],
  [2,'Trống trận','Cả đội +10% tốc đánh','',team('trong')],[2,'Lãi đậm','Lãi vòng sau x2 (tối đa 10)','',()=>{G.dbl=true}],
- [2,'Hạ giá','Giá quay không tăng trong vòng này','',()=>{G.flat=G.spins}],[2,'Chiêu mộ','Nhận 1 lính Sử thi','',()=>{gain(2)}],
+ [2,'Hạ giá','Vòng này giá quay không tăng','',()=>{G.flat=G.spins}],[2,'Chiêu mộ','Nhận 1 lính Sử thi','',()=>{gain(2)}],
  [2,'Búa rèn','Đổi 1 đồ gốc sang đồ gốc khác','i',(p,it,done)=>{if(it.i>3)return false;choose('Đổi thành',[0,1,2,3].filter(i=>i!==it.i).map(i=>[ITEM[i][1],ITEM[i][2],'#c77dff',()=>{it.i=i;done()}]));return 'wait'}],
- [3,'Bản sao','Thêm 1 bản sao 1 sao (lính bậc 1–3)','u',(p,u)=>{if(u.t>2)return false;give({k:u.k,t:u.t,s:0})}],
+ [3,'Bản sao','Sao chép 1 lính bậc 1–3 (ra 1 sao)','u',(p,u)=>{if(u.t>2)return false;give({k:u.k,t:u.t,s:0})}],
  [3,'Vận đỏ','Lượt kế ra bậc như máy cấp kế','',p=>{p.luck=true}],
  [3,'Hộ mệnh','1 lính chết lần đầu còn 30% máu','u',flag('song')],[3,'Khiên vương','Thua trận này không mất máu','',()=>{G.noLoss=true}],
  [4,'Hịch xuất trận','Cả đội đầy mana đầu trận','',team('hich')]];
@@ -39,7 +39,7 @@ function choose(title,opts){choosing=true;const e=$('pick');e.hidden=false;e.inn
 const ARTS={};const art=f=>ARTS[f]||(ARTS[f]=Object.assign(new Image(),{src:'assets/'+f+'.png'}));
 const PIC='ui/ic_mau items/kiem ui/icon_do items/cunggio items/giap ui/ic_vang ui/icon_the ui/ic_day ui/icon_can items/phale ui/icon_xa ui/icon_sat items/huyetkiem items/kiemlon ui/ic_vang ui/ic_vang ui/ic_mau ui/ic_nang ui/icon_mayman ui/icon_trangbi ui/ic_mau ui/toc/trieudinh ui/ic_mau ui/toc/thongsoai ui/ic_vang ui/ic_nang ui/icon_ho ui/icon_vukhi ui/icon_can ui/icon_mayman items/giaphoisinh items/giapsat items/ngoc'.split(' ');
 // tranh riêng cho thẻ (người dùng vẽ): chỉ số thẻ -> tên file trong assets/ui/the/
-for(const[i,f]of Object.entries({0:'banh',1:'damai',2:'khien',3:'giay',4:'giap',9:'nuoc',12:'rang',13:'ten',14:'heo',18:'co',22:'banh',23:'trong',29:'co',32:'chieu'}))PIC[i]='ui/the/'+f;
+for(const[i,f]of Object.entries({0:'banh',1:'damai',2:'khien',3:'giay',4:'giap',9:'nuoc',12:'rang',13:'ten',14:'heo',18:'co',23:'trong',32:'chieu',5:'tui',6:'ve',7:'day',8:'dubi',10:'doi',11:'dotkich',15:'chienloi',16:'baohiem',17:'phieu',20:'cuuthuong',21:'comuon',22:'quanluong',24:'lai',25:'hagia',26:'chieumo',27:'bua',28:'bansao',29:'vando',30:'homenh',31:'khienvuong'}))PIC[i]='ui/the/'+f;
 CARDS.forEach((c,i)=>{c[5]=PIC[i];art('ui/'+'icon_the');art(PIC[i])});
 const FONT=s=>s+'px VT323,monospace';
 function wrap(g,t,w){const out=[''];for(const word of t.split(' ')){const n=(out.at(-1)+' '+word).trim();
