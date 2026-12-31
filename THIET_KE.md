@@ -254,3 +254,26 @@ Thay các số tạm và nội tại cũ của bản test 30/12.
 - Giáp (đồ) thành +40 giáp, kháng phép. Quái và rồng chỉnh theo thang số mới.
 - Mô phỏng 4000 trận 6 lính ngẫu nhiên 0 sao: đa số lính thắng 40-60%, Đại tướng khoảng 74% (Truyền thuyết, cần chơi thử xem có quá mạnh không).
 - Chưa làm: lính 1-2-3 sao trong mô phỏng, đồ và buff mốc 4 chưa cân riêng.
+
+## TỘC NHỎ (người dùng DUYỆT 31/12) — thay toàn bộ buff vai ở trên. CHƯA LÀM VÀO GAME
+Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy quay và cách đánh, không có buff.
+
+### Luật chung, mọi tộc làm sau đều theo
+- Mỗi tộc lớn có MỘT lối đánh riêng (Nhân: đội hình, phối hợp; Thú: bầy đàn, càng đánh càng hăng; Tinh linh: thiên nhiên, hồi phục, né; Vong linh: chết vẫn có ích).
+- Mỗi tộc lớn chia thành nhiều tộc nhỏ; MỖI TỘC NHỎ CÓ MỐC RIÊNG (không dùng chung 2/4).
+- Mỗi lính thuộc 1 hoặc 2 tộc nhỏ; có 1 tộc nhỏ độc nhất cho Truyền thuyết.
+- Không dùng lại tên hay hiệu ứng buff của tộc khác. Học ý của Đấu Trường Chân Lý, không chép.
+
+### Nhân tộc
+| Tộc nhỏ | Mốc | Buff | Lính |
+|---|---|---|---|
+| Dân làng | 3/5 | Đông tay: (3) mỗi quân trên sân cho Dân làng thêm máu; (5) thêm cả công | danbinh, linhnemda, gaccong, thaythuoc, linhco, daotac |
+| Triều đình | 2/4/6 | Quân lệnh: (2) hàng đầu thêm giáp; (4) khoá cột máy quay (thay luật 2 Hỗ trợ); (6) 3 quân Triều đình thẳng hàng được thêm mana (thay thế trận theo vai) | linhgiao, cungthu, linhkhien, linhco, trinhsat, daituong |
+| Thánh điện | 2/4 | Lời thề: (2) dưới nửa máu được khiên; (4) khiên vỡ nổ ánh sáng | kiemsi, kysi, mucsu, thaythuoc |
+| Công binh | 2/3 | Thuốc súng: (2) đòn đánh nổ lan; (3) đầu trận dựng ụ nỏ | linhno, phaothu, vebinhbua, gaccong |
+| Bóng đêm | 3 | Đánh lén: địch bị đánh trúng nhận thêm sát thương từ cả đội, hạ được có thể rơi vàng | trinhsat, daotac, thichkhach |
+| Thống soái | 1 | Cả đội thêm công và tốc đánh | daituong |
+
+### Icon tộc nhỏ (làm trước, chờ người dùng gửi sheet)
+- Icon chỉ là hình biểu tượng; khung huy hiệu vẽ bằng code, đổi màu theo mốc đạt được.
+- Sheet 3x2, cắt thành `assets/ui/toc_{danlang,trieudinh,thanhdien,congbinh,bongdem,thongsoai}.png`.
