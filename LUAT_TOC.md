@@ -9,6 +9,7 @@
 - 18 lính: 5 Thường, 5 Hiếm, 5 Sử thi, 2 Huyền thoại, 1 Truyền thuyết.
 - Vai x độ hiếm: cận T,H,S,TT; xa T,H,S,HT; sát T,H,S; đỡ T,H,S,HT; hỗ T,H,S (máy quay dựa vào đây).
 - Chỉ số, mana của mỗi con = con Nhân cùng vai, cùng độ hiếm (`STATS` trong nhan.js). 9 bị động, 9 chủ động, cùng vị trí như Nhân.
+- Ngoại lệ (người dùng duyệt 31/12): Thú nhân được +20% máu, công (`THU_K` trong tocnho.js).
 - Tộc nhỏ: mốc riêng từng tộc; mỗi lính 1–2 tộc nhỏ; 1 tộc nhỏ độc nhất cho Truyền thuyết.
 
 ## Chất riêng và cân bằng
