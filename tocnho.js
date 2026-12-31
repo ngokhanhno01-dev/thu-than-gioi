@@ -8,7 +8,7 @@ const MOC_THIT=[10,25,45];
 ['kysinh','Ký sinh','Ổ trứng',[2,3],'casau xanu thanlan',['Địch chết khi dính độc thì nở rắn con (tối đa 2)','Tối đa 4 rắn con']],
 ['quap','Quắp mồi','Thả bom',[2,3],'daibang qua hac',['Quắp địch đứng xa nhất thả vào đám trước, cả hai choáng','Quắp 2 lần']],
 ['chuadan','Chúa đàn','Đàn thú chạy',[1],'sutu',['1 lần mỗi trận, sau 5 giây: đàn thú chạy qua hàng đông địch nhất, có báo trước']]
-].forEach(([k,n,buff,need,u,d])=>TRAITS.push({k,n,buff,need,u:u.split(' '),d}));
+].forEach(([k,n,buff,need,u,d])=>TRAITS.push({k,n,buff,need,thu:1,u:u.split(' '),d}));
 
 const soMoc=p=>MOC_THIT.filter(x=>(p.thit||0)>=x).length;
 function thuRaTran(team,p,T){

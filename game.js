@@ -823,7 +823,7 @@ function ui(){
 }
 // huy hiệu tộc nhỏ: viền đồng/bạc/vàng theo mốc đạt được, chưa đủ thì xám
 const badge=(tr,t)=>{const k=!t?'xam':t===tr.need.length?'vang':tr.need.length===3&&t===2?'bac':'dong';
-  return `<span class="huy"><img src="assets/ui/toc/huy_${k}.png" alt=""><img src="assets/ui/toc/${tr.k}${t?'':'_mo'}.png" alt=""></span>`};
+  return `<span class="huy"><img src="assets/ui/toc/huy_${tr.thu?'thu_':''}${k}.png" alt=""><img src="assets/ui/toc/${tr.k}${t?'':'_mo'}.png" alt=""></span>`};
 /* ---- Cột phải: bảng máu kiểu ĐTCL: tên + máu + thanh máu (chân dung để sau, khi có ảnh đại diện tài khoản), xếp theo máu, mất máu thì hiện số bay ---- */
 let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiện}
 /* Qua nhà người khác: G.view = máy đang xem (chỉ xem, không đụng được). Trận của mình vẫn chạy phía sau */

@@ -438,3 +438,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Cõng: con được cõng không bị nhắm (đòn lan vẫn trúng) — chờ duyệt. Rắn con tạm dùng hình Xà nhân thu nhỏ.
 - Giả lập 2000 trận: Thú thắng 49% (không đồ, không thẻ, thịt ngẫu nhiên 0–30). Tỉ lệ thắng khi có tộc nhỏ: 43–54%.
 - Thẻ thông tin lính chưa cộng phần thịt/tiến hoá.
+
+## Huy hiệu tộc nhỏ Thú nhân (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ duyệt hình
+- Cờ da thú màu cam, mép dưới 3 răng nanh, hai góc trên có sừng: `huy_thu_{xam,dong,bac,vang}.png`, vẽ bằng `huythu` trong `tools/ve_toc.py`. Nhân tộc giữ cờ xanh đuôi nheo.
+- Tộc Thú có cờ `thu:1` trong `tocnho.js`; `badge` (game.js) chọn khung theo đó. Biểu tượng giữ nguyên, CSS hạ xuống 2px để lộ mép trên.
+- Bậc xám thì ruột cũng xám. Chưa tộc Thú nào có 3 mốc nên khung bạc chưa dùng tới.

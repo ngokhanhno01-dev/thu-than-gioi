@@ -1,4 +1,4 @@
-"""Vẽ icon tộc nhỏ kiểu pixel art: ký hiệu 17x17 + huy hiệu cờ đuôi nheo 25x29. Chạy từ gốc repo."""
+"""Vẽ icon tộc nhỏ kiểu pixel art: ký hiệu 17x17 + huy hiệu 25x29 (Nhân: cờ đuôi nheo, Thú: cờ da thú). Chạy từ gốc repo."""
 from PIL import Image
 G={
 'danlang':"""
@@ -245,10 +245,37 @@ def huyhieu(k):
             else: c=rs if y<8 else r
             im.putpixel((x,y),c)
     return im
+# cờ Thú nhân: tấm da cam, mép dưới 3 răng nanh, hai góc trên có sừng (khác cờ đuôi nheo xanh của Nhân tộc)
+KHUNG_THU={k:v[:3]+(('34384f','2b2f45','22263a') if k=='xam' else ('ff9a2e','e8670f','7c2c06')) for k,v in KHUNG.items()}
+def huythu(k):
+    W,H=25,29; s,g,t,rs,r,rt=map(rgb,KHUNG_THU[k]); im=Image.new('RGBA',(W,H))
+    day=[22,23,25,27,28,26,24,22,21,23,25,27,28,27,25,23,21,22,24,26,28,27,25,23,22] # đáy mỗi cột
+    khuyet={(0,13),(0,14),(1,14),(24,16),(24,17),(23,17)} # vết rách hai bên tấm da
+    inside=lambda x,y: 0<=x<W and 3<=y<=day[x] and (x,y) not in khuyet
+    near=lambda x,y,d: all(inside(x+a,y+b) for a in range(-d,d+1) for b in range(-d,d+1) if abs(a)+abs(b)<=d)
+    for y in range(H):
+        for x in range(W):
+            if not inside(x,y): continue
+            d=0
+            while d<4 and near(x,y,d+1): d+=1
+            if d==0: c=TOI
+            elif d<=2: c=s if (y==4 or x==1) else t if (x==W-2 or (d==1 and y>H//2)) else g
+            elif d==3: c=rt
+            else: c=rs if y<10 else r
+            im.putpixel((x,y),c)
+    # (CSS hạ biểu tượng 2px cho cờ Thú để lộ mép trên)
+    # sừng trái (sừng phải lật gương): o viền, a sáng, b tối
+    sung=['.o.....','oao....','oao....','oaao...','oaaaoo.','.obaaao','..obbbo','...ooo.']
+    mau={'o':TOI,'a':rgb('9a9cae' if k=='xam' else 'fff6dc'),'b':rgb('6a6c80' if k=='xam' else 'c9a56a')}
+    for y,row in enumerate(sung):
+        for x,c in enumerate(row):
+            if c!='.': im.putpixel((x,y),mau[c]); im.putpixel((W-1-x,y),mau[c])
+    return im
 def main():
     for n,a in G.items():
         kyhieu(a).save(f'assets/ui/toc/{n}.png'); kyhieu(a,True).save(f'assets/ui/toc/{n}_mo.png')
     for k in KHUNG: huyhieu(k).save(f'assets/ui/toc/huy_{k}.png')
+    for k in KHUNG_THU: huythu(k).save(f'assets/ui/toc/huy_thu_{k}.png')
     ve_ung_no()
 
 def ve_ung_no(): # ụ nỏ của Công binh: dải 8 khung 224x176, chân ở (112,168); 0-3 đứng, 4-7 bắn
