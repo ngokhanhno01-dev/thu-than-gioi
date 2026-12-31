@@ -551,3 +551,12 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Đề xuất trang bị, xem món trong công thức (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Thẻ tướng: dưới 3 ô đồ có chữ "Đề xuất" và 3 món kèm tên lối đánh (`LOI_DO` trong game.js, chọn tay theo cận/xa, lối đánh và cách tính đòn, CHƯA đo giả lập). Thêm tướng mới thì thêm tên vào một lối.
 - Chạm món đề xuất: thông tin + công thức. Chạm hình (hoặc tên kết quả) trong công thức: chỉ thông tin món đó. Có nút "‹ Quay lại".
+
+## Lõi (01/01/2027, người dùng duyệt bảng) — ĐÃ LÀM, chờ test. Phần này do một phiên Claude làm riêng
+- `loi.js` (luật, giao diện), icon `assets/ui/loi/` cắt bằng `tools/cat_loi.py` từ `assets/ui/goc/loi_{bac,vang,kc}.png`.
+- Chọn ở vòng 4, 10, 15 (2-1, 3-2, 4-2). Cả 8 người cùng bậc: Bạc/Vàng/Kim cương 60/35/5, 30/55/15, 20/50/30. 3 chọn 1, mỗi ô đổi 1 lần, thêm 15 giây, hết giờ lấy ô đầu. Đang chọn thì khoá quay.
+- 24 lõi, mỗi bậc 8, tác dụng cả trận; tên và số trong `LOI`. Lõi KHÁC thẻ hỗ trợ (thẻ: may rủi, ngắn hạn), giữ cả hai.
+- Máy cũng chọn (ngẫu nhiên 1/3); lõi kinh tế của máy đổi thành lượt quay thêm (`MAY_QUAY`), đồ thì đeo thẳng.
+- Hiển thị: hàng ngang góc dưới trái sân (người dùng chốt, không xếp chồng); chạm để xem; xem nhà đối thủ thì thấy lõi của họ.
+- Ghép với phần mới: Máy thần +3 vàng khi máy cấp 10; Lãi kép cứ 8 vàng +1, trần +3 (cộng được với kỳ ngộ Lãi khủng); có Đôi cánh thì không ra thẻ Hộ mệnh.
+- Số tạm, CHƯA cân bằng.

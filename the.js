@@ -42,7 +42,7 @@ const CARDS=[
  now(3,'Bản sao','Sao chép 1 lính bậc 1–3 bất kỳ','bansao',()=>{const m=copyNow(),u=m[R(m.length)];give({k:u.k,t:u.t,s:0})},
    {live:()=>copyable().length>0,ready:()=>copyNow().length>0}),
  now(3,'Vận đỏ','Lượt kế ra bậc như máy cấp kế','vando',p=>{p.luck=true},{live:()=>!G.me.luck&&G.me.lv<LV_MAX}),
- team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh'),
+ team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh',()=>owned().length>0&&!coLoi(G.me,'doicanh')),
  now(3,'Khiên vương','Thua trận này không mất máu','khienvuong',()=>{G.noLoss=true},{live:()=>!G.noLoss}),
  now(3,'Ngọc sao chép nhỏ','Nhận ngọc, chép tướng Sử thi trở xuống','items/chepnho',p=>{p.items.push({i:18})}),
  now(4,'Ngọc sao chép lớn','Nhận ngọc, chép tướng bất kỳ','items/cheplon',p=>{p.items.push({i:19})}),
