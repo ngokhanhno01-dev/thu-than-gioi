@@ -490,10 +490,6 @@ function hit({x,y}){
 $('game').addEventListener('pointerdown',e=>{
   if(!G||drag||e.target.closest('button,#mc,#card,#hps,#buff,#meter,#inv'))return;
   const at=stagePos(e),from=hit(at);$('card').hidden=true;
-  if(G.sel){ // đang chọn đồ: chạm lính để đeo
-    const i=G.me.items.indexOf(G.sel);G.sel=null;
-    if(i>=0&&(from?.a==='slots'||from?.a==='bench')&&G.me[from.a][from.i]){move({a:'items',i},from);ui();return}
-  }
   if(G.sim&&from?.a!=='bench'&&from?.a!=='items'){ // đang đánh: chạm lính trên sân để xem
     const u=G.sim.filter(u=>u.hp>0&&Math.abs(at.x-u.x)<18&&at.y>u.y-40&&at.y<u.y+8).sort((a,b)=>b.y-a.y)[0];
     if(u)unitCard(u,u);return}
@@ -507,11 +503,7 @@ $('game').addEventListener('pointerup',e=>{
   if(G.me[d.from.a][d.from.i]!==d.unit)return;
   if(Math.hypot(at.x-d.start.x,at.y-d.start.y)<6){
     if(d.from.a!=='items')return unitCard(d.unit);
-    if(mixItems(G.sel,d.unit)){G.sel=null;return ui()}
-    const it=ITEM[d.unit.i];G.sel=G.sel===d.unit?null:d.unit;
-    if(G.sel)note(it[1]+': '+it[2]);
-    return}
-  G.sel=null;
+    return openCard(itemInfo(d.unit.i),258,240)} // chạm món đồ: chỉ xem thông tin, công thức
   if(d.from.a==='items'){const j=invAt(at);if(j>=0){mixItems(d.unit,G.me.items[j]);return ui()}}
   move(d.from,at.x<250?{a:'sell'}:hit(at));ui();
 });
@@ -694,7 +686,7 @@ $('meter').onpointerdown=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(
 let invHtml='';
 function renderInv(){
   const items=G.me.items,more=items.length-18; // dư quá 18 (ván rất dài): ô cuối ghi +N, dùng bớt thì hiện ra
-  const h=[...Array(18)].map((_,i)=>{const it=items[i];return it?`<div data-i="${i}" class="${it===G.sel?'sel':G.sel&&combine(G.sel.i,it.i)>=0?'mix':''}" title="${ITEM[it.i][1]} ${ITEM[it.i][2]}"><img src="assets/items/${ITEM[it.i][0]}.png" alt="${ITEM[it.i][1]}" draggable="false">${i===17&&more>0?`<b>+${more}</b>`:''}</div>`:'<div></div>'}).join('');
+  const h=[...Array(18)].map((_,i)=>{const it=items[i];return it?`<div data-i="${i}" title="${ITEM[it.i][1]} ${ITEM[it.i][2]}"><img src="assets/items/${ITEM[it.i][0]}.png" alt="${ITEM[it.i][1]}" draggable="false">${i===17&&more>0?`<b>+${more}</b>`:''}</div>`:'<div></div>'}).join('');
   if(h!==invHtml)$('inv').innerHTML=invHtml=h;
 }
 $('inv').onpointerdown=e=>{
@@ -703,6 +695,15 @@ $('inv').onpointerdown=e=>{
   drag={from:{a:'items',i},id:e.pointerId,unit:G.me.items[i],start:at,...at};$('game').setPointerCapture(e.pointerId);
 };
 /* ---- Thẻ xem chỉ số / buff (chạm vào lính hoặc ô buff) ---- */
+const icon=i=>`<img src="assets/items/${ITEM[i][0]}.png" alt="${ITEM[i][1]}">`;
+function itemInfo(i){ // tên, chỉ số, ghép từ đâu, ghép được gì
+  const all=Object.entries(RECIPE).map(([k,r])=>[...k.split(',').map(Number),r]);
+  const row=(a,b,r)=>`<div class="rc">${icon(a)}+${icon(b)}=${icon(r)}<span>${ITEM[r][1]}</span></div>`;
+  const from=all.filter(x=>x[2]===i),to=all.filter(x=>x[0]===i||x[1]===i);
+  return `<div class="it">${icon(i)}<div><h3>${ITEM[i][1]}</h3>${ITEM[i][2]}</div></div>`+
+    (from.length?'<small>Ghép từ</small>'+from.map(x=>row(...x)).join(''):'')+
+    (to.length?'<small>Ghép được</small>'+to.map(([a,b,r])=>row(i,a===i?b:a,r)).join(''):'');
+}
 let cardArg=null,cardSlot=-1; // thẻ đang mở và ô đồ đang chọn
 function openCard(h,x=300,w=300){const c=$('card');c.innerHTML=h;c.style.left=x+'px';c.style.width=w+'px';c.hidden=false}
 function unitCard(u,live,keep){
@@ -714,11 +715,10 @@ function unitCard(u,live,keep){
     can=!live&&G.phase==='prep'&&owned().includes(u);
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
   openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(u.s)}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="do">${slots}</div></header>
-    ${sel===undefined?'':`<div class="ct"><span><b>${ITEM[sel][1]}</b> ${ITEM[sel][2]}</span>${can?'<button id="un">Tháo</button>':''}</div>`}
-    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
+    ${sel===undefined?`    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     <div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>
-    <p><b>${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>`,x,242);
+    <p><b>${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.me))[i],t=tr.need.filter(x=>n>=x).length;

@@ -301,7 +301,7 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 
 ## Việc 2: ghép và tháo trang bị (31/12) — người dùng DUYỆT bảng, ĐÃ LÀM, chờ test
 - Công thức và số: `ITEM`, `RECIPE` trong game.js. 4 gốc -> 4 món nhỏ (2 gốc giống nhau) -> 6 món lớn (2 nhỏ khác nhau). Không ghép 2 món nhỏ giống nhau.
-- Ghép: kéo đồ lên đồ trong kho, chạm 2 món lần lượt, hoặc thả lên lính đang giữ món ghép được.
+- Ghép và mặc CHỈ BẰNG KÉO (người dùng chốt 31/12, chạm dễ nhầm): kéo lên đồ trong kho, hoặc lên lính. Chạm món đồ chỉ mở thẻ thông tin + công thức có icon (trong kho và trong thẻ lính).
 - Tháo (người dùng chốt 31/12): thẻ lính gọn, có 3 ô đồ; chạm món > "Tháo" (lúc chuẩn bị, miễn phí, không tách lại). Thẻ hiện phía đối diện con lính.
 - Đồ rơi gấp đôi (30 món đến vòng 28). Máy được 2 món mỗi vòng quái và biết ghép.
 - Giả lập (6 lính, 1 bên thêm đồ, 600 trận): không đồ 53%, gốc ~70%, nhỏ ~85%, lớn 89-98%. Số còn cần cân khi chơi thử.
