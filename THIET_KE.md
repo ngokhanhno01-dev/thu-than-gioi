@@ -390,3 +390,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Cột máu kiểu ĐTCL (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Mỗi hàng: tên, số máu, thanh máu (xanh > 60, vàng > 30, đỏ). Chưa dùng chân dung: để khi làm thông tin tài khoản, ảnh đại diện (người dùng chốt). Xếp theo máu, đổi hạng thì trượt; hàng mình viền vàng, đối thủ viền đỏ, có icon kiếm khi có thể gặp, bị loại thì xám.
 - Mất máu: số `-N` hiện ngay trên hàng đó (sửa lỗi số cũ vẽ trên sân bị cột máu che). Code `side()` trong `game.js`, CSS `#hps` trong `index.html`.
+
+## Qua nhà người khác (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Chạm một hàng ở cột máu: xem sân người đó (lính, sao, đồ, huy hiệu tộc; chạm lính để xem chỉ số). Chạm lại hàng đó, hàng "Bạn" hoặc nút "Về nhà" để về. Vào trận thì tự về.
+- Chỉ xem. Máy quay và hàng chờ của mình vẫn dùng được; không thả lính lên sân khi đang xem.
+- Hiện máy chưa có trận riêng nên lúc nào cũng thấy đội hình đứng yên, không có hàng chờ của họ. Khi làm online: xem được trận đang đánh của người khác.
