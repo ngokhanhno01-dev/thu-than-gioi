@@ -69,8 +69,16 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #res img{width:17px;height:17px}#gold{color:#ffd35c;margin-right:6px}#cnt{color:#bfe3ff}
 #info{left:440px;top:2px;width:274px;height:29px;line-height:25px;text-align:center;white-space:nowrap}
 #quit{left:718px;top:2px;width:80px;height:29px;color:#ffe9b0}
-#hps{left:718px;top:34px;width:80px;height:322px;padding:4px 5px;font-size:11px}
-#hps .hp{position:relative;text-align:center;height:39px;line-height:17px;border-bottom:1px solid #6b4a30}#hps .hp:last-child{border:0}#hps .hp b{display:block;font-size:14px}#hps svg{position:absolute;left:0;top:11px;width:16px;height:16px}
+#hps{left:718px;top:34px;width:80px;height:322px}
+#hps .hp{position:absolute;left:0;right:0;height:39px;border-bottom:1px solid #4a3040;transition:top .5s;color:#fff}
+#hps .ten{position:absolute;left:3px;top:3px;font-size:8px;line-height:9px;white-space:nowrap}
+#hps .hp b{position:absolute;left:3px;top:13px;font-size:15px;line-height:16px}
+#hps u{position:absolute;left:3px;width:37px;bottom:3px;height:4px;background:#140b1c;text-decoration:none}#hps u i{display:block;height:100%;transition:width .6s}
+#hps canvas{position:absolute;right:2px;top:3px;width:31px;height:31px;border-radius:50%;background:#140d1c;border:1.5px solid #8a6a48}
+#hps .me{background:#5a4320aa}#hps .me .ten,#hps .me b{color:#ffd35c}#hps .me canvas{border-color:#ffd35c;box-shadow:0 0 5px #ffd35c}
+#hps .foe{background:#6a1f2aaa}#hps .foe canvas{border-color:#ff5a4a}
+#hps .out{filter:grayscale(1);opacity:.45}
+#hps em{position:absolute;right:1px;top:8px;z-index:2;font:normal bold 20px sans-serif;color:#ff4a3a;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 0 #000;animation:loss 2s ease-out forwards;pointer-events:none}
 #card{top:55px;max-height:256px;overflow-y:auto;z-index:6;background:#1b1226f5;border:2px solid #d9a85c;border-radius:6px;color:#fff;font:12px/16px sans-serif}
 #card[hidden]{display:none}#card h3{font:15px/19px 'Alegreya SC',serif;color:#ffd35c}#card small{color:#bfae92}#card p{margin-top:4px}#card p.on{color:#ffd35c}
 #card .st{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin:4px 0}#card .st b{color:#ffd35c}
@@ -91,7 +99,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #meter button{border-width:4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;line-height:9px}
 #meter div{border-width:0 4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;padding:0}
 #meter span{height:8px;border:2px solid #0c0712;background:#3a2b45}#meter em{box-shadow:inset 0 2px #fff6,inset 0 -2px #0004}
-#hps img{position:absolute;left:0;top:20px;width:11px;height:11px;image-rendering:pixelated}
+#hps img{display:none;position:absolute;right:26px;bottom:1px;width:13px;height:13px;image-rendering:pixelated}#hps .gap img{display:block}
 #card .mana{border:2px solid #4aa8ff;box-shadow:0 0 0 2px #0c0712}#card .mana i{box-shadow:inset 0 2px #fff4,inset 0 -2px #0005}
 .dots i,.dots i.pve{width:10px;height:10px;border:0;border-radius:0;transform:none;background:#140d1c;box-shadow:inset 0 0 0 2px #a58a68;clip-path:polygon(2px 0,8px 0,8px 2px,10px 2px,10px 8px,8px 8px,8px 10px,2px 10px,2px 8px,0 8px,0 2px,2px 2px)}
 .dots i.pve{clip-path:polygon(4px 0,6px 0,6px 2px,8px 2px,8px 4px,10px 4px,10px 6px,8px 6px,8px 8px,6px 8px,6px 10px,4px 10px,4px 8px,2px 8px,2px 6px,0 6px,0 4px,2px 4px,2px 2px,4px 2px)}

@@ -168,7 +168,7 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;sideHtml=meterHtml=invHtml='';$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
   $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
@@ -386,7 +386,7 @@ function tick(now){
   if(!G)return;G.time-=dt;
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
   else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
-  else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);add_fx('boom',400,{x:760,y:60,r:30,c:'#ff5a4a'});if(G.lostMe)showLoss(G.lost);else fx.push({k:'text',t:now,d:1200,x:735,y:90,c:'#ff8a75',s:'-'+G.lost+' máu'});ui()}
+  else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);if(G.lostMe)showLoss(G.lost);ui()}
   else if(G.phase==='result'&&G.time<=0){
     const left=G.bots.filter(b=>b.hp>0).length;
     if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui();summary()}else next()}
@@ -729,11 +729,27 @@ function ui(){
 // huy hiệu tộc nhỏ: viền đồng/bạc/vàng theo mốc đạt được, chưa đủ thì xám
 const badge=(tr,t)=>{const k=!t?'xam':t===tr.need.length?'vang':tr.need.length===3&&t===2?'bac':'dong';
   return `<span class="huy"><img src="assets/ui/toc/huy_${k}.png" alt=""><img src="assets/ui/toc/${tr.k}${t?'':'_mo'}.png" alt=""></span>`};
-/* ---- Cột phải: bảng máu ---- */
-let sideHtml='';
+/* ---- Cột phải: bảng máu kiểu ĐTCL: chân dung + máu + thanh máu, xếp theo máu, mất máu thì hiện số bay ---- */
+let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiện, face: lính trên chân dung}
 function side(){
-  const p=G.me,h=[p,...G.bots].sort((a,b)=>b.hp-a.hp).map(x=>`<div class="hp" style="color:${x===p?'#ffd35c':x===G.foe&&G.phase!=='prep'?'#ff8a75':'#fff'}">${G.phase==='prep'&&G.pool.includes(x)?SWORDS:''}${x.name}<b>${x.hp}</b></div>`).join('');
-  if(h!==sideHtml)$('hps').innerHTML=sideHtml=h;
+  const list=[G.me,...G.bots],box=$('hps');
+  if(!hpRows.has(G.me)){box.innerHTML='';hpRows=new Map(list.map(x=>{const e=document.createElement('div');
+    e.innerHTML=`<span class="ten">${x.name}</span><b></b><u><i></i></u><canvas width="96" height="96"></canvas>${SWORDS}`;
+    box.append(e);return[x,{e,hp:x.hp,face:null}]}))}
+  list.slice().sort((a,b)=>b.hp-a.hp).forEach((x,n)=>{
+    const r=hpRows.get(x),e=r.e,lost=r.hp-x.hp;
+    e.className='hp'+(x===G.me?' me':'')+(x===G.foe&&G.phase!=='prep'?' foe':'')+(x.hp<=0?' out':'')+(G.phase==='prep'&&G.pool.includes(x)?' gap':'');
+    e.style.top=n*39.5+'px';
+    e.querySelector('b').textContent=x.hp;
+    const bar=e.querySelector('i');bar.style.width=Math.max(0,Math.min(100,x.hp))+'%';bar.style.background=x.hp>60?'#4cc23c':x.hp>30?'#f0b32c':'#e8403a';
+    if(lost>0){const t=document.createElement('em');t.textContent='-'+lost;t.onanimationend=()=>t.remove();e.append(t)}
+    r.hp=x.hp;
+    // chân dung = con mạnh nhất của người đó
+    const top=field(x).slice().sort((a,b)=>power(b)-power(a))[0],k=top?top.k:-1,im=SPR[k];
+    if(k!==r.face&&(!top||ok(im))){r.face=k;const g=e.querySelector('canvas').getContext('2d');g.clearRect(0,0,96,96);g.imageSmoothingEnabled=false;
+      if(top)g.drawImage(im,64,66,96,96,0,0,96,96);
+      else{g.fillStyle='#8a7a9a';g.font='bold 48px sans-serif';g.textAlign='center';g.fillText('?',48,66)}}
+  });
 }
 /* ---- Xếp hạng sát thương của trận: quân mình (xanh) và đối thủ (đỏ) ---- */
 const METRIC=[['Gây ra',u=>u.stat.p+u.stat.m],['Chịu đòn',u=>u.stat.taken],['Hồi+khiên',u=>u.stat.heal]];

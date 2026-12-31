@@ -386,3 +386,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Huyền thoại, Truyền thuyết tung chiêu: rung sân, tên chiêu in hoa theo màu bậc, hiệu ứng pixelfx lớn (`assets/fx`): Đại tướng holy-pillar (`cot`) + smite (`set`) + ground-slam (`dia`); Pháo thủ big-explosion (`bung`); Kỵ sĩ ground-slam + sunburst (`sang`).
 - Ụ nỏ: máu, công x (1 + 0,4 mỗi sao của Công binh trên sân), tối đa x5,8; hiện sao.
 - Thống soái theo sao Đại tướng 0/1/2/3: công, tốc đánh +25/35/50/70% (cũ +10%), khiên đầu trận 10/15/20/30% máu. Giả lập 0 sao: Đại tướng thắng khoảng 78% (trước 73%).
+
+## Cột máu kiểu ĐTCL (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Mỗi hàng: tên, số máu, thanh máu (xanh > 60, vàng > 30, đỏ), chân dung con mạnh nhất. Xếp theo máu, đổi hạng thì trượt; hàng mình viền vàng, đối thủ viền đỏ, có icon kiếm khi có thể gặp, bị loại thì xám.
+- Mất máu: số `-N` hiện ngay trên hàng đó (sửa lỗi số cũ vẽ trên sân bị cột máu che). Code `side()` trong `game.js`, CSS `#hps` trong `index.html`.
