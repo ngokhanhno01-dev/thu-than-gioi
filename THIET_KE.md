@@ -315,10 +315,11 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - Ô cửa khớp CX/CY nhờ nắn từng đoạn; cấp 6 bị kéo dọc/nén ngang nhiều nhất.
 - Lên cấp: loé sáng + tia vàng (`G.upAt`).
 
-## Thẻ hỗ trợ — DANH SÁCH NHÁP, CHỜ DUYỆT (chưa code)
-Đợt chọn vòng 4, 10, 15; 3 chọn 1; đổi 1 lần; đường 3 biểu tượng thẻ cho thêm 1 lần chọn; tối đa 5 thẻ.
-- Thường: Lương khô (+8% máu toàn quân); Đá mài (+8% công toàn quân); Túi xu (+12 vàng); Vé quay (3 lượt miễn phí, dùng dần); Nhặt nhạnh (1 đồ gốc).
-- Hiếm: Tay quen (giá quay +1 sau mỗi 2 lượt); Thợ máy (nâng máy rẻ 30%); Lò rèn (2 đồ gốc); Tân binh (3 lính Hiếm); Tường thép (Đỡ đòn +20% máu).
-- Sử thi: Tộc huy (1 tộc nhỏ +1 đếm); Cho vay (lãi tối đa 8); Mở hàng (mỗi vòng 2 lượt miễn phí); Mưa tên (Tầm xa +20% tốc đánh); Quân nhu (1 đồ nhỏ + 1 gốc).
-- Huyền thoại: Vận đỏ (tỉ lệ bậc như máy cấp +1); Mở rộng doanh trại (+1 chỗ ra sân); Thép tôi (+15% công, máu); Xưởng đúc (1 đồ lớn); Nhân đôi (thêm bản sao 1 lính bậc 1–3 mạnh nhất).
-- Truyền thuyết: Máy hoàng gia (mỗi đường lính ra 2 con); Vương ấn (1 tộc nhỏ +2 đếm); Khai trận (đầu trận cả đội đầy mana); Quốc khố (+40 vàng, lãi tối đa 8); Chiếu chỉ (nhận 1 lính Truyền thuyết).
+## Thẻ hỗ trợ — NHÁP 2, CHỜ DUYỆT (chưa code)
+Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ trợ NHỎ, phụ thêm, cho người chơi thêm lựa chọn chiến thuật. Chọn theo đợt kiểu ĐTCL là "lõi", một thứ khác, chưa làm.
+Đề xuất: đường 3 biểu tượng thẻ -> chọn 1 trong 2 thẻ; giữ tối đa 3; dùng 1 lần, kéo vào lính lúc chuẩn bị.
+- Thường: Bánh mì (1 lính +15% máu trận này); Đá mài (1 lính +15% công trận này); Khiên gỗ (1 lính có khiên 20% máu đầu trận).
+- Hiếm: Nước tăng lực (1 lính đầy mana đầu trận); Đổi quân (đổi 1 lính lấy lính khác cùng bậc); Lệnh đột kích (1 lính cận chiến nhảy ra hàng sau địch).
+- Sử thi: Cờ mượn (1 lính thêm 1 tộc nhỏ tự chọn trong trận này); Quân lương (1 hàng +15% máu và công trận này).
+- Huyền thoại: Bản sao (thêm 1 bản sao 1 sao của lính bậc 1–3 đang có).
+- Truyền thuyết: Hịch xuất trận (cả đội đầy mana đầu trận).
