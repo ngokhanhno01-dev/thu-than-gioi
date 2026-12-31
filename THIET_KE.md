@@ -347,7 +347,10 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Hết giờ chưa chọn: áp dụng thẻ đầu tiên dùng được; không có thì +2 vàng.
 - Số lựa chọn = 2 + số đường trúng (mọi loại đường), tối đa 5.
 - Thẻ chiến đấu có tác dụng 1 trận (trận ngay sau đó), chỉ cho lính trên sân. Vàng, lính, đồ, máu, lượt quay nhận ngay.
-- 30 thẻ, số tạm (xem `CARDS` và `cardStats` trong the.js). Đã bỏ Đổi quân, Cờ mượn, Búa rèn.
+- 33 thẻ, số tạm (xem `CARDS` và `cardStats` trong the.js).
+  - Đổi quân (Hiếm): lính lẻ, 0 sao, bậc 1–2 ở hàng chờ (con yếu nhất) đổi thành lính ngẫu nhiên cao hơn 1 bậc.
+  - Cờ mượn (Sử thi): 1 trận, tộc nhỏ đang thiếu đúng 1 để lên mốc được +1 (nhiều tộc thì tộc đông nhất).
+  - Búa rèn (Sử thi): món gốc đầu tiên trong kho thành món nhỏ cùng loại.
   - Cả đội: Bánh mì +8% máu; Đá mài +8% công; Nước tăng lực +30 mana; Trống trận +10% tốc đánh; Hịch đầy mana.
   - Hàng đầu: Khiên gỗ (khiên 20% máu); Giáp vá (+20 giáp, kháng).
   - Lính xa: Giày nhẹ (+12% tốc đánh); Tên lửa (đòn đầu x2). Lính gần: Răng sói (hút máu 12%).

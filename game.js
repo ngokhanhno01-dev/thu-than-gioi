@@ -127,7 +127,11 @@ function move(from,to){
   if(!v&&to.a==='slots'&&from.a==='bench'&&field(p).length>=cap(p))return;
   p[from.a][from.i]=v;p[to.a][to.i]=u;
 }
-const count=f=>TRAITS.map(t=>new Set(f.filter(u=>t.u.includes(U[u.k].f)).map(u=>u.k)).size); // số con khác nhau mỗi tộc nhỏ
+function count(f){ // số con khác nhau mỗi tộc nhỏ
+  const n=TRAITS.map(t=>new Set(f.filter(u=>t.u.includes(U[u.k].f)).map(u=>u.k)).size);
+  if(G?.team.includes('comuon')&&f.some(u=>G.me.slots.includes(u))){const i=flagTrait(n);if(i>=0)n[i]++} // thẻ Cờ mượn, chỉ đội mình
+  return n;
+}
 const tiers=f=>Object.fromEntries(count(f).map((n,i)=>[TRAITS[i].k,TRAITS[i].need.filter(x=>n>=x).length]));
 const traitsOf=k=>TRAITS.filter(t=>t.u.includes(U[k].f));
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];

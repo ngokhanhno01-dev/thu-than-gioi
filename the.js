@@ -11,6 +11,12 @@ const someRanged=()=>owned().some(ranged),someMelee=()=>owned().some(u=>!ranged(
 const copyable=()=>owned().filter(u=>u.t<=2);
 // hàng chờ đầy vẫn sao chép được nếu bản sao ghép ngay
 const copyNow=()=>copyable().filter(u=>benchRoom()||owned().filter(v=>v.k===u.k&&v.s===0).length>=2);
+// Đổi quân: lính lẻ (không có con giống), 0 sao, bậc 1–2, đang ở hàng chờ
+const swappable=()=>G.me.bench.filter(u=>u&&u.s===0&&u.t<=1&&owned().filter(v=>v.k===u.k).length===1).sort((a,b)=>a.t-b.t);
+function swapUp(){const u=swappable()[0],m=U.filter(v=>v.v<5&&v.t===u.t+1);
+  G.me.bench[G.me.bench.indexOf(u)]={k:m[R(m.length)].k,t:u.t+1,s:0,id:++uid,it:u.it};autoMerge()}
+// Cờ mượn: tộc nhỏ đang thiếu đúng 1 lính để lên mốc (nhiều tộc thì lấy tộc đông nhất), không có thì -1
+const flagTrait=n=>n.reduce((best,v,i)=>v&&TRAITS[i].need.includes(v+1)&&(best<0||v>n[best])?i:best,-1);
 const CARDS=[
  team(0,'Bánh mì','Cả đội +8% máu','banh'),team(0,'Đá mài','Cả đội +8% công','damai'),
  team(0,'Khiên gỗ','Hàng đầu có khiên 20% máu','khien'),team(0,'Giày nhẹ','Lính xa +12% tốc đánh','giay',someRanged),
@@ -24,8 +30,11 @@ const CARDS=[
  now(1,'Bảo hiểm','Thua trận này +8 vàng','baohiem',()=>{G.loseG+=8}),
  now(1,'Phiếu thợ','Lần nâng máy kế rẻ 8 vàng','phieu',()=>{G.disc+=8},{live:()=>G.me.lv<5&&G.disc<COST[G.me.lv]}),
  now(1,'Cỏ bốn lá','Lượt quay kế chắc trúng','co',p=>{p.miss=2},{live:()=>!G.me.luck&&G.me.miss<2}),
+ now(1,'Đổi quân','Lính lẻ ở hàng chờ lên 1 bậc','doi',swapUp,{live:()=>swappable().length>0}),
  now(1,'Đồ nhặt','Nhận 1 đồ gốc','ui/icon_trangbi',p=>{p.items.push({i:R(4)})}),
  now(1,'Cứu thương','+5 máu (tối đa 100)','cuuthuong',p=>{p.hp=Math.min(100,p.hp+5)},{live:()=>G.me.hp<100}),
+ team(2,'Cờ mượn','Tộc nhỏ sắp đủ mốc được +1','comuon',()=>flagTrait(count(field(G.me)))>=0),
+ now(2,'Búa rèn','Đồ gốc đầu kho thành món nhỏ','bua',p=>{p.items.find(v=>v.i<4).i+=4},{live:()=>G.me.items.some(v=>v.i<4)}),
  team(2,'Quân lương','Hàng đông nhất +15% máu, công','quanluong'),
  team(2,'Trống trận','Cả đội +10% tốc đánh','trong'),now(2,'Lãi đậm','Lãi vòng sau x2 (tối đa 10)','lai',()=>{G.dbl=true},{live:()=>!G.dbl}),
  now(2,'Hạ giá','Vòng này giá quay không tăng','hagia',()=>{G.flat=G.spins},{live:()=>G.flat===99}),gains(2,'Chiêu mộ','Nhận 1 lính Sử thi','chieumo',2),
