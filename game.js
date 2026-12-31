@@ -54,14 +54,26 @@ const ITEM=[
 ['nophaodai','Nỏ pháo đài','+40% tốc đánh, +110 giáp, +60% máu, phản 15% sát thương',{as:.4,arm:110,hp:.6,thorns:.15}],
 ['cungphuong','Cung phượng hoàng','+60% công, +40% tốc đánh, +40% máu, 20% chí mạng, +10 mana/đòn',{atk:.6,as:.4,hp:.4,crit:.2,mp:10}],
 ['vuonggiap','Vương giáp ngọc','+55% công, +90 giáp, +60% máu, 15% chí mạng, hồi 2%/giây',{atk:.55,arm:90,hp:.6,crit:.15,regen:.02}]];
-// 3 món đề xuất cho từng tướng (chọn theo kỹ năng và vị trí đứng), hiện trong thẻ tướng
-const DE_XUAT={
-  danbinh:[28,11,10],linhgiao:[26,8,10],kiemsi:[28,8,31],daituong:[31,27,28],linhnemda:[30,15,12],cungthu:[10,14,30],linhno:[10,14,15],phaothu:[30,14,15],
-  trinhsat:[10,28,8],daotac:[14,8,28],thichkhach:[14,8,30],gaccong:[13,16,9],linhkhien:[12,9,16],vebinhbua:[31,9,12],kysi:[31,9,11],linhco:[12,15,9],thaythuoc:[12,15,9],mucsu:[15,10,12],
-  linhcau:[28,10,8],soikiem:[28,26,8],ho:[28,8,31],sutu:[31,28,27],khino:[30,14,15],casau:[10,14,30],xanu:[10,15,29],daibang:[30,14,15],
-  qua:[28,8,10],cao:[14,8,28],bao:[14,8,30],trau:[13,16,17],lon:[12,9,31],khidot:[31,12,9],voi:[9,31,12],thanlan:[12,15,9],hac:[12,15,9],soitute:[9,17,12],
-  choi:[10,28,26],kiemla:[28,11,26],vucong:[31,28,9],trang:[30,14,28],nemqua:[15,30,12],cungla:[10,29,14],xagai:[14,10,30],nuhoang:[12,15,9],
-  suong:[14,8,28],nam:[28,10,8],buom:[14,8,30],canhgo:[13,16,9],hsday:[12,9,16],reu:[31,12,9],thancay:[9,31,12],nhaccong:[12,15,9],thaolang:[12,15,9],tute:[9,17,16]};
+// đề xuất đồ theo lối đánh: [tên lối, 3 món, các tướng]. Chí mạng chỉ tính đòn thường; chiêu ăn theo công; hồi máu, khiên của chiêu không ăn đồ (cần mana, sống lâu)
+const LOI_DO=[
+  ['Cận chiến đỡ đòn',[13,9,17],'gaccong trau canhgo'],
+  ['Đỡ đòn hồi chiêu',[12,9,16],'linhkhien lon hsday reu'],
+  ['Đỡ đòn khống chế',[12,31,9],'vebinhbua khidot kysi voi thancay'],
+  ['Cận chiến đấu sĩ',[28,31,11],'danbinh linhgiao kiemsi ho soikiem kiemla vucong'],
+  ['Cận chiến đánh nhanh',[10,28,26],'linhcau choi'],
+  ['Đánh nhanh hút máu',[28,8,11],'trinhsat qua'],
+  ['Sát thủ kết liễu',[14,8,28],'daotac cao suong nam'],
+  ['Sát thủ dồn chiêu',[30,8,14],'thichkhach bao buom'],
+  ['Chủ tướng',[12,31,28],'daituong sutu'],
+  ['Cận chiến dồn chiêu',[30,8,31],'trang'],
+  ['Tầm xa cấu rỉa',[10,14,30],'cungthu linhno xagai'],
+  ['Tầm xa đánh nhanh',[10,15,29],'casau xanu cungla'],
+  ['Tầm xa dồn chiêu',[30,14,15],'phaothu daibang khino'],
+  ['Tầm xa khống chế',[15,30,12],'linhnemda nemqua'],
+  ['Hỗ trợ hồi chiêu',[15,12,9],'linhco thanlan thaythuoc hac nhaccong thaolang nuhoang'],
+  ['Hỗ trợ đánh nhanh',[10,29,12],'mucsu'],
+  ['Hỗ trợ sống lâu',[9,17,16],'soitute tute']];
+const DE_XUAT=Object.fromEntries(LOI_DO.flatMap(([ten,do3,ds])=>ds.split(' ').map(f=>[f,{ten,do3}])));
 const COPY={18:2,19:4}; // ngọc sao chép -> bậc tướng cao nhất chép được
 const RECIPE={'0,0':4,'1,1':5,'2,2':6,'3,3':7,'4,7':8,'6,7':9,'4,5':10,'4,6':11,'5,7':12,'5,6':13,'4,4':14,'5,5':15,'6,6':16,'7,7':17,'18,18':19,
   '0,1':20,'0,2':21,'0,3':22,'1,2':23,'1,3':24,'2,3':25,
@@ -1033,7 +1045,7 @@ function unitCard(u,live,keep){
   const theirs=G.view&&!live&&slot<0&&bench<0,f=field(theirs?G.view:G.me),s=live||mk(u,theirs?1:0,slot<0?8:slot,tiers(f),f.length),it=u.it||u.items||[],sel=it[cardSlot],
     can=!live&&G.phase==='prep'&&owned().includes(u);
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
-  openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(soSao(u))}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div></div></header>
+  openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(soSao(u))}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}

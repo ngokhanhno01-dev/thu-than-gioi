@@ -549,5 +549,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Chiêu (`SAO_CHIEU`): Thường→Sử thi theo công; Huyền thoại x1/2,25/11; Truyền thuyết x1/3/18 (số chiêu tự đề xuất, CHƯA cân bằng).
 
 ## Đề xuất trang bị, xem món trong công thức (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
-- Thẻ tướng: dưới 3 ô đồ có chữ "Đề xuất" và 3 món (`DE_XUAT` trong game.js, chọn tay theo kỹ năng, CHƯA đo giả lập). Thêm tướng mới thì thêm vào đây.
+- Thẻ tướng: dưới 3 ô đồ có chữ "Đề xuất" và 3 món kèm tên lối đánh (`LOI_DO` trong game.js, chọn tay theo cận/xa, lối đánh và cách tính đòn, CHƯA đo giả lập). Thêm tướng mới thì thêm tên vào một lối.
 - Chạm món đề xuất: thông tin + công thức. Chạm hình (hoặc tên kết quả) trong công thức: chỉ thông tin món đó. Có nút "‹ Quay lại".
