@@ -108,7 +108,7 @@ const where=u=>G.me.slots.includes(u)?G.me.slots:G.me.bench;
 function fuse(three){
   const t=three.find(u=>G.me.slots.includes(u))||three[0],a=where(t),k=a.indexOf(t);
   for(const u of three){const w=where(u),j=w.indexOf(u);if(j>=0)w[j]=null}
-  const all=itemsOf(three),n={k:t.k,t:t.t,s:t.s+1,id:++uid,it:all.slice(0,3)};G.me.items.push(...all.slice(3).map(i=>({i})));a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>1?[60,40,120]:40);if(n.s>1)G.shake=performance.now();
+  const all=itemsOf(three),n={k:t.k,t:t.t,s:t.s+1,id:++uid,it:all.slice(0,3)};G.me.items.push(...all.slice(3).map(i=>({i})));a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>1?[60,40,120]:40);if(n.s>1||n.t>2)G.shake=performance.now();
   fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+U[n.k].n+' lên '+soSao(n)+' sao'});
 }
 function autoMerge(){
@@ -410,8 +410,8 @@ function cast(u,e){
   anh('chieu',u.x,u.y+4,.5,600); // vòng mana lúc tung chiêu
   const hiem=U[u.k].t>2; // Huyền thoại, Truyền thuyết: rung sân, tên chiêu theo màu bậc
   if(hiem){G.shake=performance.now();buzz(U[u.k].t>3?60:30)}
-  add_fx('text',hiem?1500:900,{x:u.x,y:u.y-(48+u.s*4),c:hiem?RARE[U[u.k].t][1]:'#8fd0ff',s:hiem?k.n.toUpperCase()+'!':k.n,to:hiem&&u.s>1});
-  if(hiem&&u.s>1)add_fx('boom',350,{x:u.x,y:u.y-10,r:46,c:RARE[U[u.k].t][1]}); // ★★★: nổ sáng quanh tướng
+  add_fx('text',hiem?1500:900,{x:u.x,y:u.y-(48+u.s*4),c:hiem?RARE[U[u.k].t][1]:'#8fd0ff',s:hiem?k.n.toUpperCase()+'!':k.n,to:hiem&&u.s>0});
+  if(hiem&&u.s>0)add_fx('boom',350,{x:u.x,y:u.y-10,r:u.s>1?46:30,c:RARE[U[u.k].t][1]}); // ★★, ★★★: nổ sáng quanh tướng
   k.cast(u,e,c);
   const v=moi&&CAST_VFX[f];
   if(v){const[noi,size,d,tre]=v,t=noi==='self'?u:noi==='dong'?c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length)[0]:f==='thichkhach'?weakest(c.foes.filter(w=>Math.abs(w.x-u.x)<20),1)[0]||e:e;vfx(f,t,size,d,tre,dir<0)}
@@ -571,7 +571,7 @@ function sprite(g,k,fr,x,y,z,flip,flash){
 }
 const cao=k=>S4(U[k].f)?.h||38; // chiều cao thân (để đặt sao, thanh máu)
 // cỡ quân (người dùng chốt 31/12: thu còn 80%, lên sao to ít hơn, bậc cao nhỉnh hơn)
-const co=u=>.74+u.s*.05+(u.t>2?(u.t-2)*.04:0);
+const co=u=>.74+u.s*.05+(u.t>2?(u.t-2)*.04+(u.s?.08:0):0);
 const idle=(u,now)=>S4(U[u.k].f)?((now/180|0)+(u.id|0)+(u.slot|0))%4:0;
 function frameOf(u,now,run){
   const move=u.walk||run;

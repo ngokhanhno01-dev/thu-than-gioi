@@ -542,3 +542,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Trong code `u.s` là 0..2 (số lần lên sao), hiển thị `u.s+1` (`soSao`).
 - Bỏ cấp sao thứ 4 cũ. Huyền thoại, Truyền thuyết ★★★ lấy chỉ số của cấp đó (x15, x30), buff Đại tướng ★★★ cũng vậy (+70%, khiên 30%); Thường đến Sử thi ★★★ giữ x3,2. Chiêu riêng mở ở ★★★; hào quang Huyền thoại, Truyền thuyết từ ★★, to hơn ở ★★★.
 - Các mục ở trên ghi số sao, hệ số theo cách cũ: mục này thay thế.
+- ★★ Huyền thoại, Truyền thuyết nổi bật hơn (người dùng muốn giống Đấu Trường Chân Lý, số tự đề xuất): x3, x4 (trước x1,8, x2); buff Đại tướng ★★ +50%, khiên 20%; thân to hơn, tên chiêu to, nổ sáng khi tung chiêu, rung màn khi lên sao.
