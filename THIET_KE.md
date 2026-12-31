@@ -478,3 +478,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Với `THU_K`=1,2 (số thật hiện tại) CHƯA đo lại: TL thắng Thú chắc chắn thấp hơn, phải chỉnh tiếp.
 - Công cụ: `node tools/giala.js [trận] [hạt] [js thử] [cặp 20,21,10,loi2]`. Theo công cụ này Thú thắng Nhân ~75% (có từ trước Tinh linh, khác cách đo cũ 49%): chỉ báo người dùng, không tự sửa. Vì vậy TL khó đạt 45–55% với cả hai cùng lúc, cần người dùng chọn mục tiêu.
 - Ảnh Cổ thụ đã gắn, CHƯA chụp thử trong trận.
+
+### Đo theo đội hình mạnh (31/12, người dùng đồng ý)
+- `node tools/giala_doi.js [số đội thử] [hạt] [js thử]`: tự tìm 5 đội mạnh mỗi tộc rồi đấu chéo (0 sao, không đồ, cùng ngân sách bậc).
+- Lần đo đầu (150 đội, hạt 1): TL thắng Nhân 8%, TL thắng Thú 25%, Thú thắng Nhân 52% (từng đội 35–75%). Tinh linh yếu thật; CHƯA chỉnh số.
