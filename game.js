@@ -23,7 +23,7 @@ function pve(r){ // vòng quái: trả về đội quái, không phải thì nul
   if(r>=28&&(r-28)%5===0)return g('Rồng',['rong'],6,15,1+(r-28)*.08);
   return null;
 }
-// trang bị: [file, tên, mô tả, chỉ số]. 0-3 gốc (quái rơi), 4-7 món nhỏ (2 món gốc giống nhau), 8-17 món lớn (2 món nhỏ; 14-17 là 2 món giống nhau), 18-19 ngọc sao chép (không đeo, thả vào tướng), 20-25 món nhỏ lai (2 món gốc khác nhau)
+// trang bị: [file, tên, mô tả, chỉ số]. 0-3 gốc (quái rơi), 4-7 món nhỏ (2 món gốc giống nhau), 8-17 món lớn (2 món nhỏ; 14-17 là 2 món giống nhau), 18-19 ngọc sao chép (không đeo, thả vào tướng), 20-25 món nhỏ lai (2 món gốc khác nhau), 26-31 món lớn (1 lai + 1 nhỏ cũ)
 // atk/as/hp: % cộng thêm; arm: giáp + kháng phép; crit: tỉ lệ chí mạng x1,5; ls: hút máu; regen: % máu/giây; mp: mana thêm mỗi đòn
 // ramp: tốc đánh cộng dồn mỗi đòn; shield: khiên đầu trận theo % máu; thorns: phản sát thương
 const ITEM=[
@@ -47,13 +47,20 @@ const ITEM=[
 ['nanhmau','Nanh máu','+30% công, +35% máu, hút máu 12%',{atk:.3,hp:.35,ls:.12}],
 ['cungthiet','Cung thiết','+25% tốc đánh, +55 giáp, kháng phép',{as:.25,arm:55}],
 ['cunglinh','Cung linh','+25% tốc đánh, +35% máu, +4 mana/đòn',{as:.25,hp:.35,mp:4}],
-['khienngoc','Khiên ngọc','+55 giáp, kháng phép, +35% máu',{arm:55,hp:.35}]];
+['khienngoc','Khiên ngọc','+55 giáp, kháng phép, +35% máu',{arm:55,hp:.35}],
+['phongdao','Phong giáp đao','+60% công, +40% tốc đánh, +80 giáp, mỗi đòn nhanh thêm 3%',{atk:.6,as:.4,arm:80,ramp:.03}],
+['chienkydao','Chiến kỳ đao','+55% công, +45% tốc đánh, +80 giáp, khiên đầu trận 15% máu',{atk:.55,as:.45,arm:80,shield:.15}],
+['huyetphong','Huyết phong trảo','+60% công, +45% tốc đánh, +40% máu, hút máu 20%',{atk:.6,as:.45,hp:.4,ls:.2}],
+['nophaodai','Nỏ pháo đài','+40% tốc đánh, +110 giáp, +60% máu, phản 15% sát thương',{as:.4,arm:110,hp:.6,thorns:.15}],
+['cungphuong','Cung phượng hoàng','+60% công, +40% tốc đánh, +40% máu, 20% chí mạng, +10 mana/đòn',{atk:.6,as:.4,hp:.4,crit:.2,mp:10}],
+['vuonggiap','Vương giáp ngọc','+55% công, +90 giáp, +60% máu, 15% chí mạng, hồi 2%/giây',{atk:.55,arm:90,hp:.6,crit:.15,regen:.02}]];
 const COPY={18:2,19:4}; // ngọc sao chép -> bậc tướng cao nhất chép được
 const RECIPE={'0,0':4,'1,1':5,'2,2':6,'3,3':7,'4,7':8,'6,7':9,'4,5':10,'4,6':11,'5,7':12,'5,6':13,'4,4':14,'5,5':15,'6,6':16,'7,7':17,'18,18':19,
-  '0,1':20,'0,2':21,'0,3':22,'1,2':23,'1,3':24,'2,3':25, // lai + 1 trong 2 món lớn cùng gốc -> món lớn của cặp đó
-  '4,20':10,'5,20':10,'4,21':11,'6,21':11,'4,22':8,'7,22':8,'5,23':13,'6,23':13,'5,24':12,'7,24':12,'6,25':9,'7,25':9};
+  '0,1':20,'0,2':21,'0,3':22,'1,2':23,'1,3':24,'2,3':25,
+  // lai + món nhỏ cũ -> món lớn mới
+  '6,20':26,'5,21':27,'5,22':28,'7,23':29,'4,24':30,'4,25':31};
 const combine=(a,b)=>RECIPE[Math.min(a,b)+','+Math.max(a,b)]??-1;
-const itemTier=i=>i<4?0:i<8||i>=20?1:2;
+const itemTier=i=>i<4?0:i<8||i>=20&&i<26?1:2;
 function putItem(u,i){ // đeo đồ: ghép được với món đang giữ thì ghép, không thì vào ô trống (tối đa 3)
   if(i in COPY)return -1;
   const it=u.it||[],j=it.findIndex(x=>combine(x,i)>=0);

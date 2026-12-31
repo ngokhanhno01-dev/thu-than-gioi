@@ -306,7 +306,7 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - Đồ rơi gấp đôi (30 món đến vòng 28). Máy được 2 món mỗi vòng quái và biết ghép.
 - Giả lập (6 lính, 1 bên thêm đồ, 600 trận): không đồ 53%, gốc ~70%, nhỏ ~85%, lớn 89-98%. Số còn cần cân khi chơi thử.
 - Ảnh 10 món mới: người dùng đã vẽ (31/12), ảnh gốc `assets/items/goc/`, cắt bằng `tools/cat_do.py`.
-- 6 món nhỏ lai (31/12, người dùng yêu cầu): 2 gốc KHÁC nhau -> Kiếm phong, Kiếm khiên, Nanh máu, Cung thiết, Cung linh, Khiên ngọc (số 20-25, số đề xuất, chưa cân). Lai + món nhỏ Kiếm lớn/Cung gió/Giáp sắt/Pha lê cùng gốc -> món lớn đã có của cặp đó. Hệ quả: 2 gốc khác nhau mặc chung 1 lính giờ tự ghép. Icon đang tạm (ghép từ 2 icon gốc), chờ người dùng vẽ.
+- 6 món nhỏ lai (31/12, người dùng yêu cầu): 2 gốc KHÁC nhau -> Kiếm phong, Kiếm khiên, Nanh máu, Cung thiết, Cung linh, Khiên ngọc (số 20-25, số đề xuất, chưa cân). Lai + món nhỏ cũ -> 6 món lớn MỚI (số 26-31, người dùng chỉnh: không trỏ về món lớn cũ): công thức trong `RECIPE`. Hệ quả: 2 gốc khác nhau mặc chung 1 lính giờ tự ghép. Icon đang tạm (ghép từ 2 icon gốc), chờ người dùng vẽ.
 
 ## Giá quay tăng dần (31/12, người dùng yêu cầu)
 - Mỗi vòng: lượt đầu miễn phí, rồi 3, 4, 5... vàng (`SPIN_BASE`, `SPIN_STEP` trong game.js, mức tăng +1 là số tạm). Qua vòng mới tính lại từ đầu. Thay cho giá cố định 3 vàng.
