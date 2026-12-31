@@ -172,28 +172,28 @@ Keep the same character, size and colors in every frame, feet on the same baseli
 Background: solid flat #FF00FF, no grid lines, no shadows, no ground, no text, no effects detached from the character.
 ```
 
-## Vệ binh tê giác (tegiac.png)
+## Đao phủ hổ (ho.png)
 ```
-Pixel art sprite sheet for a side-view auto battler mobile game. Character: rhino man heavy guard, iron horn armor, thick plate belt, large halberd, facing right.
+Pixel art sprite sheet for a side-view auto battler mobile game. Character: tiger man berserker, orange fur with bold black stripes, bare chest, red sash, huge single-edged great axe, facing right.
 It is a beastman (anthropomorphic animal person): stands upright like a human, has arms and hands, wears clothes or armor. It must NOT look like a wild four-legged animal.
 Use the attached sheet only as a style reference; draw the new character described here, not the one in the sheet.
 Style: tiny chibi unit, very big head, tiny body, about 2 heads tall, drawn as if 24x24 pixels then upscaled, large visible square pixels, limited palette of 10 colors, very few details, thick dark outline, flat cel shading, retro 16-bit, no anti-aliasing, no gradients.
 Layout: strict grid of 4 columns x 2 rows, all cells equal size, landscape image.
 Row 1: upright walk cycle with clearly different leg positions, slight body bobbing, 4 frames.
-Row 2: attack, 4 frames (ready, wind up, strike, recover): lowers the horn and charges.
+Row 2: attack, 4 frames (ready, wind up, strike, recover): heavy sweeping axe slash.
 Keep the same character, size and colors in every frame, feet on the same baseline, centered in each cell, generous empty space around it, nothing crossing into another cell.
 Background: solid flat #FF00FF, no grid lines, no shadows, no ground, no text, no effects detached from the character.
 ```
 
-## Đại lực sĩ gấu (gau.png)
+## Vua Sư tử (sutu.png)
 ```
-Pixel art sprite sheet for a side-view auto battler mobile game. Character: bear man champion, iron shoulder plate, fur collar, chains around both arms, very broad, facing right.
+Pixel art sprite sheet for a side-view auto battler mobile game. Character: lion man king, huge golden-brown mane, small gold crown, royal red cape, gold plate armor, broad greatsword, bigger than others, facing right.
 It is a beastman (anthropomorphic animal person): stands upright like a human, has arms and hands, wears clothes or armor. It must NOT look like a wild four-legged animal.
 Use the attached sheet only as a style reference; draw the new character described here, not the one in the sheet.
 Style: tiny chibi unit, very big head, tiny body, about 2 heads tall, drawn as if 24x24 pixels then upscaled, large visible square pixels, limited palette of 10 colors, very few details, thick dark outline, flat cel shading, retro 16-bit, no anti-aliasing, no gradients.
 Layout: strict grid of 4 columns x 2 rows, all cells equal size, landscape image.
 Row 1: upright walk cycle with clearly different leg positions, slight body bobbing, 4 frames.
-Row 2: attack, 4 frames (ready, wind up, strike, recover): big bear hug grab.
+Row 2: attack, 4 frames (ready, wind up, strike, recover): raises the greatsword, roars and slashes down.
 Keep the same character, size and colors in every frame, feet on the same baseline, centered in each cell, generous empty space around it, nothing crossing into another cell.
 Background: solid flat #FF00FF, no grid lines, no shadows, no ground, no text, no effects detached from the character.
 ```
