@@ -50,7 +50,7 @@ const CHIEU3={
       for(const w of c.foes){w.troi=2.5;c.stun(w,2.5);hut+=c.hit(w,u.atk*1.5,'m')}
       const doi=c.allies.filter(a=>a.hp>0&&!a.summon);for(const a of doi)c.heal(a,hut/doi.length)}},
 };
-const chieuCua=u=>(u.s>2&&CHIEU3[U[u.k].f])||SKILL[U[u.k].f];
+const chieuCua=u=>(u.s>1&&CHIEU3[U[u.k].f])||SKILL[U[u.k].f];
 
 /* Màn ra chiêu riêng của Truyền thuyết ★★★: trận đứng hình, sân tối, tướng hiện to, rồi chiêu nổ khắp sân. */
 const CANH_LAU=1.3,MAU_CANH={daituong:'#ffd35c',sutu:'#ff7a2a',nuhoang:'#7dff7a'};
@@ -78,6 +78,6 @@ function veCanh(g,sim){const c=sim.canh;if(!c||c.t<=0)return;
   sprite(g,c.u.k,8+Math.min(3,q*5|0),0,95,2.2+1.4*vao+q*.3,!!c.u.side);
   g.textAlign='center';g.lineJoin='round';g.font=`bold ${Math.round(34+40*Math.max(0,1-q*3))}px sans-serif`;g.lineWidth=7;g.strokeStyle='#000';
   g.strokeText(c.n.toUpperCase(),0,128);g.fillStyle=mau;g.fillText(c.n.toUpperCase(),0,128);
-  g.font='bold 15px sans-serif';g.lineWidth=4;g.strokeText('★★★★ TRUYỀN THUYẾT',0,-150);g.fillStyle='#fff';g.fillText('★★★★ TRUYỀN THUYẾT',0,-150);
+  g.font='bold 15px sans-serif';g.lineWidth=4;g.strokeText('★★★ TRUYỀN THUYẾT',0,-150);g.fillStyle='#fff';g.fillText('★★★ TRUYỀN THUYẾT',0,-150);
   if(q>.88){g.globalAlpha=(q-.88)/.12;g.fillStyle='#fff';g.fillRect(-1500,-800,3000,1600)} // chớp trắng rồi trận chạy tiếp
   g.restore()}

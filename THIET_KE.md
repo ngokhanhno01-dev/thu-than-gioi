@@ -537,7 +537,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 - Khung giới thiệu kỳ ngộ: thẻ bật lên trên vòng phù văn vàng (pixelfx `arcane/rune-circle`, `assets/fx/vongphu.png`, CSS trong index.html).
 
-## Đánh số sao từ 1 (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
-- Quân mới là ★; gom 3 con cùng sao lên 1 sao, tối đa ★★★★ (27 con). Mọi bậc gom 3, kể cả Huyền thoại, Truyền thuyết (thay luật gom 2 con).
-- Trong code `u.s` vẫn là 0..3 (số lần lên sao), chỉ hiển thị `u.s+1` (`soSao`). Chỉ số giữ nguyên.
-- Các mục ở trên ghi 0–3 sao theo cách đếm cũ: cộng thêm 1. Chiêu riêng "★★★" nay là ★★★★.
+## Đánh số sao từ 1, tối đa 3 sao (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Quân mới là ★; gom 3 con cùng sao lên 1 sao, tối đa ★★★ (9 con). Mọi bậc gom 3, kể cả Huyền thoại, Truyền thuyết (thay luật gom 2 con).
+- Trong code `u.s` là 0..2 (số lần lên sao), hiển thị `u.s+1` (`soSao`).
+- Bỏ cấp sao thứ 4 cũ và chỉ số của nó. Chiêu riêng mở ở ★★★; hào quang Huyền thoại, Truyền thuyết từ ★★, to hơn ở ★★★.
+- Các mục ở trên ghi số sao, hệ số theo cách cũ: mục này thay thế.

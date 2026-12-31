@@ -87,14 +87,14 @@ const SWORDS='<img src="assets/ui/px/kiem_gap.png" alt="Có thể gặp">';
 const S4=f=>typeof SHEET4!=='undefined'&&SHEET4[f];
 const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/'+(u.v===5?'quai/':S4(u.f)?'sheet4/':'nhan/')+u.f+'.png';return i});
 const R=n=>Math.random()*n|0;
-const power=u=>(u.t+1)*[1,2.2,5,11][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][itemTier(i)],1);
+const power=u=>(u.t+1)*[1,2.2,5][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][itemTier(i)],1);
 const itemsOf=list=>list.flatMap(u=>u.it||[]);
 function cell(lv,group=R(5),toc=0){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];
   let m;while(!(m=GROUP[toc][group].filter(u=>u.t===t)).length)t--;return{k:m[R(m.length)].k,t,s:0}}
 const canGom=u=>3; // mọi bậc gom 3 con lên sao
-const soSao=u=>u.s+1; // u.s = số lần lên sao (0..3), hiện ra 1..4 sao
+const soSao=u=>u.s+1; // u.s = số lần lên sao (0..2), hiện ra 1..3 sao
 function add(p,c){p.units.push({k:c.k,t:c.t,s:0});
-  for(let s=0;s<3;s++){const m=p.units.filter(u=>u.k===c.k&&u.s===s);
+  for(let s=0;s<2;s++){const m=p.units.filter(u=>u.k===c.k&&u.s===s);
     const n=canGom(c);if(m.length>=n){p.units=p.units.filter(u=>!m.slice(0,n).includes(u));p.units.push({k:c.k,t:c.t,s:s+1,it:itemsOf(m.slice(0,n)).slice(0,3)})}}}
 const cap=p=>Math.min(9,5+p.lv); // số lính ra sân theo cấp máy
 const field=p=>p.slots?p.slots.filter(Boolean):p.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,cap(p));
@@ -108,13 +108,13 @@ const where=u=>G.me.slots.includes(u)?G.me.slots:G.me.bench;
 function fuse(three){
   const t=three.find(u=>G.me.slots.includes(u))||three[0],a=where(t),k=a.indexOf(t);
   for(const u of three){const w=where(u),j=w.indexOf(u);if(j>=0)w[j]=null}
-  const all=itemsOf(three),n={k:t.k,t:t.t,s:t.s+1,id:++uid,it:all.slice(0,3)};G.me.items.push(...all.slice(3).map(i=>({i})));a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>2?[60,40,120]:40);if(n.s>2)G.shake=performance.now();
+  const all=itemsOf(three),n={k:t.k,t:t.t,s:t.s+1,id:++uid,it:all.slice(0,3)};G.me.items.push(...all.slice(3).map(i=>({i})));a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>1?[60,40,120]:40);if(n.s>1)G.shake=performance.now();
   fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+U[n.k].n+' lên '+soSao(n)+' sao'});
 }
 function autoMerge(){
   if(G.phase==='fight')return; // hết trận mới ghép
   for(;;){
-    const all=owned(),u=all.find(u=>u.s<3&&all.filter(v=>same(u,v)).length>=canGom(u));
+    const all=owned(),u=all.find(u=>u.s<2&&all.filter(v=>same(u,v)).length>=canGom(u));
     if(!u)return;
     fuse(all.filter(v=>same(u,v)).slice(0,canGom(u)));
   }
@@ -410,8 +410,8 @@ function cast(u,e){
   anh('chieu',u.x,u.y+4,.5,600); // vòng mana lúc tung chiêu
   const hiem=U[u.k].t>2; // Huyền thoại, Truyền thuyết: rung sân, tên chiêu theo màu bậc
   if(hiem){G.shake=performance.now();buzz(U[u.k].t>3?60:30)}
-  add_fx('text',hiem?1500:900,{x:u.x,y:u.y-(48+u.s*4),c:hiem?RARE[U[u.k].t][1]:'#8fd0ff',s:hiem?k.n.toUpperCase()+'!':k.n,to:hiem&&u.s>2});
-  if(hiem&&u.s>2)add_fx('boom',350,{x:u.x,y:u.y-10,r:46,c:RARE[U[u.k].t][1]}); // ★★★: nổ sáng quanh tướng
+  add_fx('text',hiem?1500:900,{x:u.x,y:u.y-(48+u.s*4),c:hiem?RARE[U[u.k].t][1]:'#8fd0ff',s:hiem?k.n.toUpperCase()+'!':k.n,to:hiem&&u.s>1});
+  if(hiem&&u.s>1)add_fx('boom',350,{x:u.x,y:u.y-10,r:46,c:RARE[U[u.k].t][1]}); // ★★★: nổ sáng quanh tướng
   k.cast(u,e,c);
   const v=moi&&CAST_VFX[f];
   if(v){const[noi,size,d,tre]=v,t=noi==='self'?u:noi==='dong'?c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length)[0]:f==='thichkhach'?weakest(c.foes.filter(w=>Math.abs(w.x-u.x)<20),1)[0]||e:e;vfx(f,t,size,d,tre,dir<0)}
@@ -648,7 +648,7 @@ function draw(now){
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
     if(u.re||u.troi>0)veRe(g,ux,u.y);
     if(u.battu>0)pring(g,ux,u.y-16,18,22,'#ffe27a');
-    if(u.t>2&&u.s>1&&!u.summon)for(let i=0;i<(u.s>2?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>2?20:10),6+p*(u.s>2?8:4),RARE[u.t][1])} // hào quang ★★, ★★★
+    if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),RARE[u.t][1])} // hào quang ★★, ★★★
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
@@ -708,7 +708,7 @@ function draw(now){
 
 // loé sáng khi lên sao, viền nhấp nháy khi đã có 2 con giống nhau
 function pop(g,u,x,y,now,paint){
-  if(u.s<3&&owned().filter(v=>same(u,v)).length===canGom(u)-1){g.globalAlpha=.5+.5*Math.sin(now/130);pring(g,x,y,24,8,'#7dfcff');g.globalAlpha=1}
+  if(u.s<2&&owned().filter(v=>same(u,v)).length===canGom(u)-1){g.globalAlpha=.5+.5*Math.sin(now/130);pring(g,x,y,24,8,'#7dfcff');g.globalAlpha=1}
   const q=(now-(G.up[u.id]||-1e9))/700;if(q>=1)return paint();
   if(u.fxUp!==G.up[u.id]){u.fxUp=G.up[u.id];anh('lensao',x,y+4,.5,1100)} // vừa lên sao
   g.save();g.globalAlpha=.7*(1-q);pdisc(g,x,y-20,15+q*30,'#ffe27a');g.globalAlpha=1;
@@ -1025,7 +1025,7 @@ function unitCard(u,live,keep){
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
-    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
+    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;

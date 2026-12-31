@@ -1,6 +1,6 @@
 /* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo SAO_BAC */
 // hệ số sao theo bậc (người dùng duyệt 31/12): [Thường→Sử thi, Huyền thoại, Truyền thuyết]
-const SAO_BAC=[[1,1.8,3.2,5.8],[1,1.8,4.8,15],[1,2,6.5,30]];
+const SAO_BAC=[[1,1.8,3.2],[1,1.8,4.8],[1,2,6.5]];
 const sao=u=>SAO_BAC[Math.max(0,u.t-2)][u.s]; // máu, công, kỹ năng dùng chung
 // máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy (mana đầy = 0: lính bị động)
 const STATS={
@@ -23,7 +23,7 @@ const STATS={
   thaythuoc:[530,36,.70,20,25, 90,30, 70],
   mucsu:    [620,46,.70,25,35,100, 0,  0],
 };
-const SOAI_CONG=[.25,.35,.5,.7],SOAI_KHIEN=[.1,.15,.2,.3]; // buff Thống soái theo sao Đại tướng
+const SOAI_CONG=[.25,.35,.5],SOAI_KHIEN=[.1,.15,.2]; // buff Thống soái theo sao Đại tướng
 const pct=(u,x)=>Math.round(u.atk*x);
 const flat=(u,x)=>Math.round(x*sao(u));
 /* Kỹ năng: passive = nội tại (không có mana, xử lý trong attack/mk ở game.js); còn lại là chủ động.
@@ -73,5 +73,5 @@ const TRAITS=[
    d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng thêm một ụ nỏ, mạnh thêm 40% cho mỗi lần lên sao của lính Công binh']},
   {k:'danhthue',n:'Lính đánh thuê',buff:'Treo thưởng',need:[3],u:['trinhsat','daotac','thichkhach'],
    d:['Địch bị họ đánh trúng nhận thêm 20% sát thương từ cả đội; hạ được có 35% rơi 1 vàng (tối đa 2 mỗi trận)']},
-  {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội tăng công, tốc đánh và có khiên đầu trận. Đại tướng 1/2/3/4 sao: công, tốc đánh +25/35/50/70%, khiên 10/15/20/30% máu']},
+  {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội tăng công, tốc đánh và có khiên đầu trận. Đại tướng 1/2/3 sao: công, tốc đánh +25/35/50%, khiên 10/15/20% máu']},
 ];
