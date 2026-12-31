@@ -431,3 +431,10 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - 18 lính + kỹ năng nháp ở `thu.js`; chỉ số lấy theo con Nhân mẫu. Nội tại xử lý trong `attack`/`damage`/`step` của game.js.
 - CHƯA làm: 7 tộc nhỏ, thịt tiến hoá (Nanh/Gai).
 - Đấu thử 600 trận (7 quân, 0 sao, cùng vai/bậc): Thú thắng ~4%; tắt buff tộc hai bên thì ~39%. Cân bằng sau khi có tộc nhỏ.
+
+## Thú nhân đợt 2: tộc nhỏ + thịt tiến hoá (31/12) — ĐÃ LÀM, chờ người dùng test và duyệt
+- Code ở `tocnho.js`. Số trong đó là Claude đặt, chỉnh được.
+- Cân bằng: `THU_K` = +20% máu, công cho Thú. **Lệch luật "chỉ số = con Nhân mẫu" của LUAT_TOC, chờ người dùng duyệt.**
+- Cõng: con được cõng không bị nhắm (đòn lan vẫn trúng) — chờ duyệt. Rắn con tạm dùng hình Xà nhân thu nhỏ.
+- Giả lập 2000 trận: Thú thắng 49% (không đồ, không thẻ, thịt ngẫu nhiên 0–30). Tỉ lệ thắng khi có tộc nhỏ: 43–54%.
+- Thẻ thông tin lính chưa cộng phần thịt/tiến hoá.
