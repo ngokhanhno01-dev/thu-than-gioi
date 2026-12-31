@@ -179,15 +179,16 @@ const COIN=5,LUCK=6,THE=7,HOANG=8,COIN_GOLD=10; // 0-4: vai, 5: xu, 6: may mắn
 // [số đường lính, số đường xu, số đường may mắn, %]
 const ODDS=[[0,0,0,24],[1,0,0,42],[2,0,0,8],[0,1,0,9],[0,0,1,8],[0,0,0,7,1],[0,0,0,1,2],[1,0,0,1,1]]; // phần tử 5: số đường thẻ
 function roll(p,old,dau){ // dau: lượt miễn phí đầu vòng
-  let x=R(100),k=0;while(x>=ODDS[k][3])x-=ODDS[k++][3];
+  const O=oddsKN();let x=R(O.reduce((n,r)=>n+r[3],0)),k=0;while(x>=O[k][3])x-=O[k++][3];
   if(k===0&&(p.luck||p.miss>=2))k=1; // may mắn hoặc trượt 2 lượt: chắc trúng
+  if(k===0&&dau&&G.kn==='vanmay')k=1;
   p.boost=p.luck;p.luck=false; // lượt được may mắn: lính ra theo bậc của máy cấp kế tiếp
   p.miss=k?0:(p.miss||0)+1;
-  const[units,coins,lucks,,cards=0]=ODDS[k];let g;
+  const[units,coins,lucks,,cards=0,dos=0]=O[k];let g;
   for(let n=0;n<100000;n++){ // đường hiếm (2 đường) cần nhiều lần thử mới ra đúng
-    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(8));
-    const w=lines(g),m=w.filter(l=>l.r===COIN).length,q=w.filter(l=>l.r===LUCK).length,h=w.filter(l=>l.r===THE).length;
-    if(m===coins&&q===lucks&&h===cards&&w.length-m-q-h===units)break;
+    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:(v=>v===8?DO:v)(R(G.kn==='khodo'?9:8)));
+    const w=lines(g),m=w.filter(l=>l.r===COIN).length,q=w.filter(l=>l.r===LUCK).length,h=w.filter(l=>l.r===THE).length,d=w.filter(l=>l.r===DO).length;
+    if(m===coins&&q===lucks&&h===cards&&d===dos&&w.length-m-q-h-d===units)break;
   }
   if(dau&&tiers(field(p)).diemlanh){const o=[0,1,2,3,4,5,6,7,8].filter(i=>!(old&&G.lock===i%3));g[o[R(o.length)]]=HOANG}
   return g;
@@ -198,7 +199,7 @@ function lines(g){ // đường 3 ô giống nhau: {i:ô, r:biểu tượng, key
 function award(p,wins){ // đường lính: 1 lính (bậc theo cấp máy) +1 vàng; đường xu: +COIN_GOLD
   const take=c=>p.slots?give(c):(add(p,c),c);
   const lv=p.boost?Math.min(RATE.length-1,p.lv+1):p.lv;
-  const got=wins.map(w=>{if(w.r===THE)return{card:true};if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;if(!p.slots)return{luck:true};G.luckAt=performance.now();return{luck:true}}p.gold++;return take(cell(lv,w.r,p.toc))});
+  const got=wins.map(w=>{if(w.r===THE)return{card:true};if(w.r===DO){const i=R(4);knDo(p,i);return{item:i}}if(w.r===COIN){p.gold+=vangXu();return{coin:true}}if(w.r===LUCK){p.luck=true;if(!p.slots)return{luck:true};G.luckAt=performance.now();return{luck:true}}p.gold++;const c=cell(lv,w.r,p.toc),ra=take(c);if(G.kn==='songsinh'&&p.sinh!==G.round){p.sinh=G.round;take(c)}return ra});
   // có đường thẻ: 3 chọn 1, mỗi đường trúng thêm thì thêm 1 lựa chọn (tạo sau khi lính đã vào hàng chờ)
   if(p.slots&&wins.some(w=>w.r===THE))G.pick=offer(Math.min(5,2+wins.length),lv);
   return got;
@@ -208,6 +209,8 @@ function botSpin(p,i){p.grid=roll(p,undefined,!i);award(p,lines(p.grid))}
 
 function start(){
   anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(3),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').textContent='✦ '+KN[G.kn][0];$('giai').hidden=true;
+  if(G.kn==='sinhtu')for(const x of[G.me,...G.bots])x.hp=70;
   $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }
 // vào trận mới chọn tộc: đủ 8 người chọn xong mới bắt đầu; hết 30 giây ai chưa chọn thì ngẫu nhiên
@@ -234,10 +237,11 @@ const ghiChuoi=(x,thang)=>x.chuoi=thang?Math.max(0,x.chuoi|0)+1:Math.min(0,x.chu
 const vangChuoi=x=>{const n=Math.abs(x.chuoi|0);return n>=6?3:n>=5?2:n>=3?1:0};
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
-  const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;
-  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note(['Lương 10',lai&&'Tiền lãi '+lai,vc&&`Chuỗi ${p.chuoi>0?'thắng':'thua'} ${vc}`].filter(Boolean).join(' + ')+' vàng');G.extra=0;G.pushed=false;
+  const lai=Math.min(laiTran(),p.gold/10|0),them=G.kn==='muavang'?5:0;p.gold+=10+them+(G.dbl?Math.min(laiTran()*2,lai*2):lai);G.dbl=false;G.flat=99;
+  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note(['Lương 10',them&&'Mưa vàng '+them,lai&&'Tiền lãi '+lai,vc&&`Chuỗi ${p.chuoi>0?'thắng':'thua'} ${vc}`].filter(Boolean).join(' + ')+' vàng');G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
-  G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b,i)});
+  G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0);for(let i=0;i<4+(G.round>3)+(G.kn==='thantoc');i++)botSpin(b,i)});
+  knDauVong();
   G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
   const m=pve(G.round);if(m){G.pool=[];G.foe={name:m.name,pve:m,hp:1,units:[]};ui();return}
   const alive=G.bots.filter(b=>b.hp>0);let pool=alive;
@@ -512,7 +516,7 @@ function showLoss(n){const e=$('loss');e.textContent='-'+n;e.classList.remove('o
 function end(){
   const alive=s=>G.sim.filter(u=>u.side===s&&u.hp>0),sum=s=>alive(s).reduce((a,u)=>a+u.hp,0);
   const m=G.foe.pve,win=m?!alive(1).length:sum(0)>=sum(1),loser=win?G.foe:G.me;
-  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1).filter(u=>!u.summon);if(win)G.me.gold+=G.winG;else{G.me.gold+=G.loseG}if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=!win&&G.noLoss?0:dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
+  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1).filter(u=>!u.summon);if(win)G.me.gold+=G.winG;else{G.me.gold+=G.loseG}if(m&&win){G.me.gold+=2;if(G.kn==='khobau')G.me.items.push({i:R(4)});sfx('win')}else{G.lost=!win&&G.noLoss?0:dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:mx(u.x),y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
   if(!m&&!draw0){ghiChuoi(G.me,win);ghiChuoi(G.foe,!win)}
   // các cặp máy còn lại: so sức mạnh đội hình
@@ -673,7 +677,7 @@ function draw(now){
   if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
   if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
-  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);$('lai').textContent=p.gold>=10?'Lãi +'+Math.min(5,p.gold/10|0):'';
+  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);$('lai').textContent=p.gold>=10?'Lãi +'+Math.min(laiTran(),p.gold/10|0):'';
   if((G.phase==='result'||G.phase==='over')&&(!sc||sc.mine))ptext(g,G.text,484,134,G.text.length>8?14:22);
   // lớp trên cùng: vùng bán + con đang kéo
   const t=$('top').getContext('2d');t.setTransform(2,0,0,2,0,0);t.clearRect(0,0,800,360);t.textAlign='center';
@@ -791,7 +795,7 @@ function pull(){
   const dau=G.free;if(G.free)G.free=false;else if(G.tickets)G.tickets--;else{G.me.gold-=spinCost();G.spins++}
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null,dau);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
-  const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
+  const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];if(G.kn==='thantoc')anim.stop=anim.stop.map(t=>t/2);anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
   G.me.grid=grid;buzz(30);beep(180,.12,.08);ui();
 }
 function push(col){
@@ -806,8 +810,9 @@ function payout(now){
   [523,659,784,1047].forEach((f,i)=>beep(f,.16,.07,i*.09));
   const got=award(G.me,anim.wins);
   got.forEach((c,i)=>{
+    if(c.item!==undefined){fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#7dfcff',s:'+ '+ITEM[c.item][1]});return}
     if(c.coin){
-      fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#ffd35c',s:'+ '+COIN_GOLD+' vàng'});
+      fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#ffd35c',s:'+ '+vangXu()+' vàng'});
       for(let j=0;j<8;j++)fx.push({k:'coin',t:now+i*200+j*70,d:600,x:300+R(60),y:130+R(60)});return}
     if(c.luck){fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#7dff6a',s:'May mắn cho lượt quay sau!'});return}
     if(c.card)return;
@@ -816,7 +821,8 @@ function payout(now){
   buzz([40,40,60]);ui();
 }
 const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');ICON[THE]=img('icon_the.png');ICON[HOANG]=img('icon_hoang.png');
-const sym=(g,v,x,y)=>{const im=ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
+const DO_ICON=ITEM.slice(0,4).map(i=>{const m=new Image();m.src='assets/items/'+i[0]+'.png';return m});
+const sym=(g,v,x,y)=>{const im=v===DO?DO_ICON[performance.now()/350%4|0]:ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
 function luckFx(g,now,burst){
   g.save();g.beginPath();g.rect(40,25,1220,1140);g.clip();
   pframe(g,50,40,1200,1110,'rgba(125,255,106,'+(.45+.3*Math.sin(now/160))+')',2,10);
@@ -947,8 +953,9 @@ $('hps').onpointerdown=e=>{const row=e.target.closest('.hp');if(!G||!row)return;
 $('visit').onclick=()=>visit(null);
 // chạm ô vàng: giải thích lãi và chuỗi
 $('res').onpointerdown=()=>{if(!G)return;const e=$('giai'),p=G.me,c=p.chuoi|0;if(!e.hidden)return void(e.hidden=true);
-  e.innerHTML=`<b>Tiền lãi: +${Math.min(5,p.gold/10|0)} vàng</b><br>Giữ mỗi 10 vàng được thêm 1, tối đa 5<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3`;
+  e.innerHTML=`<b>Tiền lãi: +${Math.min(laiTran(),p.gold/10|0)} vàng</b><br>Giữ mỗi 10 vàng được thêm 1, tối đa ${laiTran()}<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3`;
   e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)};
+$('kn').onpointerdown=()=>G&&knXem();
 $('giai').onpointerdown=()=>$('giai').hidden=true;
 function side(){
   const list=[G.me,...G.bots],box=$('hps');

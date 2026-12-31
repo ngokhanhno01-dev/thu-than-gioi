@@ -528,3 +528,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - 01/01/2027: tỉ lệ máy cấp 8/9/10 (tăng lần 2): [5,8,20,40,27] [2,5,15,40,38] [0,2,8,42,48].
 
 - 01/01/2027 (người dùng chọn): Huyền thoại, Truyền thuyết gom 2 con lên sao (★★★ = 8 con); giá bán theo số con đã gom.
+
+## Kỳ ngộ (01/01/2027, người dùng duyệt 8 cái đầu) — ĐÃ LÀM, chờ test
+- `kyngo.js`: mỗi ván bốc 1, áp cho cả người lẫn máy; chạm nút ✦ trên sân để xem lại.
+- 8 cái duyệt: Mưa vàng, Máy quay thần tốc, Vận may, Song sinh, Khởi đầu quý tộc, Kho báu, Đại hội thẻ, Sinh tử chiến.
+- Thêm theo yêu cầu (vàng, sao chép, trang bị trong máy quay): Lãi khủng, Xu vàng gấp đôi, Máy sao chép, Kho đồ nghề.
+- Thử 1 kỳ ngộ: đặt `window.KN_THU='khodo'` trước khi bắt đầu ván.
