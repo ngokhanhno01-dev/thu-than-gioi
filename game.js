@@ -961,7 +961,7 @@ function side(){
     e.querySelector('b').textContent=x.hp;
     const bar=e.querySelector('i');bar.style.width=Math.max(0,Math.min(100,x.hp))+'%';bar.style.background=x.hp>60?'#4cc23c':x.hp>30?'#f0b32c':'#e8403a';
     if(lost>0){const t=document.createElement('em');t.textContent='-'+lost;t.onanimationend=()=>t.remove();e.append(t)}
-    e.querySelector('s').textContent=Math.abs(x.chuoi|0)>=3&&x.hp>0?(x.chuoi>0?'Thắng ':'Thua ')+Math.abs(x.chuoi):'';
+    e.querySelector('s').textContent=Math.abs(x.chuoi|0)>=3&&x.hp>0?Math.abs(x.chuoi):'';
     r.hp=x.hp;
   });
 }
