@@ -38,6 +38,8 @@ function choose(title,opts){choosing=true;const e=$('pick');e.hidden=false;e.inn
 // hình thẻ pixel art: viền màu theo bậc, ô tranh, dải tên, công dụng
 const ARTS={};const art=f=>ARTS[f]||(ARTS[f]=Object.assign(new Image(),{src:'assets/'+f+'.png'}));
 const PIC='ui/ic_mau items/kiem ui/icon_do items/cunggio items/giap ui/ic_vang ui/icon_the ui/ic_day ui/icon_can items/phale ui/icon_xa ui/icon_sat items/huyetkiem items/kiemlon ui/ic_vang ui/ic_vang ui/ic_mau ui/ic_nang ui/icon_mayman ui/icon_trangbi ui/ic_mau ui/toc/trieudinh ui/ic_mau ui/toc/thongsoai ui/ic_vang ui/ic_nang ui/icon_ho ui/icon_vukhi ui/icon_can ui/icon_mayman items/giaphoisinh items/giapsat items/ngoc'.split(' ');
+// tranh riêng cho thẻ (người dùng vẽ): chỉ số thẻ -> tên file trong assets/ui/the/
+for(const[i,f]of Object.entries({0:'banh',1:'damai',2:'khien',3:'giay',4:'giap',9:'nuoc',12:'rang',13:'ten',14:'heo',18:'co',22:'banh',23:'trong',29:'co',32:'chieu'}))PIC[i]='ui/the/'+f;
 CARDS.forEach((c,i)=>{c[5]=PIC[i];art('ui/'+'icon_the');art(PIC[i])});
 const FONT=s=>s+'px VT323,monospace';
 function wrap(g,t,w){const out=[''];for(const word of t.split(' ')){const n=(out.at(-1)+' '+word).trim();
