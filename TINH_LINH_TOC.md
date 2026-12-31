@@ -1,4 +1,4 @@
-# Tinh linh — tộc nhỏ đã duyệt (31/12); 18 lính đã duyệt (31/12); số chưa đặt. Đã code 18 lính (đợt 1), chưa có tộc nhỏ, chưa cân bằng
+# Tinh linh — tộc nhỏ đã duyệt (31/12); 18 lính đã duyệt (31/12); số chưa đặt. Đã code 18 lính (đợt 1) và 7 tộc nhỏ (đợt 2, chờ duyệt), chưa cân bằng
 
 Chất chung: trận càng kéo dài càng mạnh. Lính dạng người (đứng hai chân, giáp, vũ khí), khác hẳn quái.
 

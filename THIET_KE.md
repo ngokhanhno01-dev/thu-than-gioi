@@ -458,3 +458,16 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Cơ chế nền tạm để kỹ năng chạy trước khi có tộc nhỏ: mầm (3 mầm thì nở, hồi đồng đội yếu nhất), đợt nở mỗi 6 giây cho lính Nở hoa, "đứng cạnh" tính như nối dây. Đợt 2 đưa vào mốc tộc nhỏ.
 - `cat_sheet4.py`: tự đổi nền trắng (`nemqua`), khử quầng hồng (`thaolang`, `nuhoang`), thay khung kỹ năng cuối của `xagai`.
 - Chưa cân bằng: giả lập 600 trận mỗi cặp, Tinh linh thắng Nhân 24%, thắng Thú 9%.
+
+## Tinh linh — đợt 2: 7 tộc nhỏ (31/12, chờ duyệt)
+- Code và số (NHÁP) ở đầu `tinhlinh.js`; thẻ buff ghi đang được gì, bao nhiêu (`tlInfo`).
+- Claude tự chốt chỗ bảng chưa nói rõ, người dùng duyệt lại:
+  - Đợt nở vẫn chạy khi chưa đủ mốc (cho kỹ năng Kiếm sĩ lá); chỉ đủ mốc mới hồi máu, tăng công.
+  - Dây leo mốc 2 nối 1 cặp, mốc 3 mỗi lính Dây leo 1 cặp; xét theo thứ tự ô.
+  - Sương mù phủ hàng đông quân mình nhất; mốc 3 phủ 2 hàng.
+  - Điềm lành: ô hoang chỉ ở lượt quay miễn phí đầu mỗi vòng.
+  - Cổ thụ: sau 5 giây, chắn hàng đông địch nhất, đứng 8 giây, 1500 máu (nhân theo sao).
+- Icon, huy hiệu khiên lá xanh, ô hoang (`assets/ui/icon_hoang.png`): `tools/ve_toc.py`.
+- Cây Cổ thụ đang là hình TẠM vẽ bằng code (`veCay`); prompt ở cuối `PROMPT_TINH_LINH.md`, chờ ảnh.
+- Sửa lỗi đợt 1: Lính canh gỗ tăng giáp cả khi đang đi; đòn bị né không còn gây sát thương lan.
+- Thử nhanh 300 trận mỗi cặp (đội ngẫu nhiên 9 quân, không đồ, Thú 0 thịt): TL thắng Nhân ~45–52%, Thú ~55–61%. CHƯA cân bằng (đợt 3).

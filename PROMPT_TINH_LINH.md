@@ -272,3 +272,15 @@ Row 4: skill visual effect only, no character, 4 frames (appear, expand, peak, f
 Same character, size and colors in rows 1 to 3, same baseline, centered, nothing crossing into another cell, leave space around each frame.
 Solid flat #FF00FF background, no grid lines, no shadows, no text, no pink or purple in the artwork.
 ```
+
+## Cổ thụ (cothu.png) — sheet 4x2, KHÁC 18 con trên
+Để ở `assets/units/goc/cothu.png` (KHÔNG để trong `goc4/tinhlinh/`, tool cắt lính sẽ cắt nhầm).
+```
+Pixel art sprite sheet for a side-view auto battler mobile game. Object: a giant ancient guardian tree that blocks the way, very thick twisted trunk, wide spreading roots, broad dense green canopy, a few glowing golden fruits and hanging vines, carved rune glowing soft green on the trunk. It is a tree, not a creature: no face, no arms, no legs.
+Style: retro 16-bit, drawn as if 64x72 pixels then upscaled, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
+Layout: strict grid of 4 columns x 2 rows, 8 equal cells, landscape image.
+Row 1: growing out of the ground, 4 frames (cracked soil with a sprout, young thick trunk, half grown, full size).
+Row 2: full grown tree idle, 4 frames: canopy and vines sway gently, rune pulses, trunk and roots stay still.
+Same tree size and colors in row 2, same baseline, centered, nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no shadows, no text, no pink or purple in the artwork.
+```
