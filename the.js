@@ -44,7 +44,7 @@ const CARDS=[
  team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh'),
  now(3,'Khiên vương','Thua trận này không mất máu','khienvuong',()=>{G.noLoss=true},{live:()=>!G.noLoss}),
  team(4,'Hịch xuất trận','Cả đội đầy mana đầu trận','chieu')];
-const cardState=()=>({pick:null,team:[],tickets:0,extra:0,pig:[],winG:0,loseG:0,noLoss:false,disc:0,dbl:false,flat:99});
+const cardState=()=>({pick:null,team:[],tickets:0,extra:0,pig:[],winG:0,loseG:0,noLoss:false,disc:0,dbl:false,flat:99,used:[],usedRound:0}); // used: thẻ đã lấy trong vòng usedRound
 function clearBattle(){Object.assign(G,{team:[],winG:0,loseG:0,noLoss:false})}
 
 /* ---- Luật (sau này online: server chạy phần này) ---- */
@@ -65,15 +65,43 @@ function closePick(msg){G.pick=null;sfx('up');note(msg);ui()}
 function take(id){
   if(G.phase!=='prep'||!G.pick?.includes(id))return;
   if(!ready(id))return note('Hàng chờ đầy, bán bớt lính');
-  CARDS[id][4](G.me);closePick('Dùng: '+CARDS[id][1]);
+  CARDS[id][4](G.me);if(G.usedRound!==G.round){G.used=[];G.usedRound=G.round}G.used.push(id);closePick('Dùng: '+CARDS[id][1]);
 }
 const skipPick=()=>{G.me.gold+=2;closePick('+2 vàng')};
 // hết giờ mà chưa chọn: áp dụng thẻ đầu tiên dùng được
 function settle(){if(!G.pick)return;const id=G.pick.find(ready);id===undefined?skipPick():take(id)}
 
 /* ---- Giao diện ---- */
+// Thẻ đã lấy: thu nhỏ ở góc dưới phải sân, chạm để xem lại (chỉ xem). 2 thẻ một hàng, xếp dần lên,
+// chỉ chiếm dải trống bên phải cột địch ngoài cùng. Khe giữa các thẻ không bắt chạm.
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mini{right:96px;bottom:57px;width:37px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:1px;pointer-events:none}
+#mini button{width:18px;height:25px;padding:0;border:0;background:none;pointer-events:auto}
+#mini canvas,#big canvas{display:block;width:100%;height:100%}
+#big{left:408px;top:77px;width:150px;height:209px;z-index:6;padding:0;border:0;background:none}#big[hidden]{display:none}#big canvas{image-rendering:pixelated}
+</style>`);
+$('pick').insertAdjacentHTML('afterend','<div id="mini"></div><button id="big" aria-label="Đóng thẻ" hidden></button>');
+let miniGame=null,miniKey='',bigAt=-1;
+const picture=id=>{const c=CARDS[id];return cardArt(c[1],c[2],RARE[c[0]][1],c[3])};
+function closeBig(){bigAt=-1;$('big').hidden=true}
+function showBig(i){
+  if(bigAt===i)return closeBig();
+  bigAt=i;$('big').innerHTML='';$('big').append(picture(G.used[i]));$('big').hidden=false;$('card').hidden=true;
+}
+$('big').onclick=closeBig;
+$('game').addEventListener('pointerdown',e=>{if(!e.target.closest('#mini,#big'))closeBig()}); // chạm chỗ khác thì đóng
+function renderMini(){
+  const list=G.usedRound===G.round?G.used:[],key=G.round+':'+list.join();
+  if(G===miniGame&&key===miniKey)return;
+  if(G!==miniGame||!list.length)closeBig(); // ván mới hoặc vòng mới
+  miniGame=G;miniKey=key;$('mini').innerHTML='';
+  list.forEach((id,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',CARDS[id][1]);b.append(picture(id));b.onclick=()=>showBig(i);$('mini').append(b)});
+  // quá 5 hàng thì các hàng chồng lên nhau, để không chui sau bảng sát thương (cao tối đa 120px)
+  const rows=Math.ceil(list.length/2);if(rows>5)for(const b of $('mini').children)b.style.marginTop=(120-rows*25)/(rows-1)+'px';
+}
 let cardKey='';
 function renderCards(){
+  renderMini();
   const e=$('pick'),list=G.phase==='prep'?G.pick:null,key=list?list.map(i=>i+':'+ready(i)).join():'';
   if(key===cardKey)return;cardKey=key;e.hidden=!list;e.innerHTML='';
   if(!list)return;
