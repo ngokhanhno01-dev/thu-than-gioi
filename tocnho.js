@@ -24,7 +24,7 @@ function thitInfo(p,t){
   return h+`<p><small>${ke?`Mốc tiến hoá kế: ${ke} thịt`:'Đã đủ 3 mốc tiến hoá'}</small></p>`;
 }
 function thuRaTran(team,p,T){
-  for(const o of team){o.owner=p;if(!U[o.k].toc)continue;
+  for(const o of team){o.owner=p;if(U[o.k].toc!==1)continue;
     o.hp*=THU_K.hp;o.atk*=THU_K.atk;
     if(T.anthit){
       if(o.tr.includes('anthit')){const m=1+(p.thit||0)*(T.anthit>1?.008:.005);o.hp*=m;o.atk*=m}
@@ -70,7 +70,7 @@ function thuHa(a,v){ // a vừa hạ v
 }
 function thuHoi(){ // người chơi chọn hướng tiến hoá
   const p=G.me;$('tienhoa')?.remove();
-  if(!p.toc||(p.evo||(p.evo=[])).length>=soMoc(p))return;
+  if(p.toc!==1||(p.evo||(p.evo=[])).length>=soMoc(p))return;
   const d=document.createElement('div');d.id='tienhoa';d.style.cssText='position:absolute;left:300px;top:90px;width:370px;padding:10px;z-index:9;background:#140d1cf2;border:2px solid #d9a85c;text-align:center';
   d.innerHTML=`<p style="margin-bottom:8px">Đủ ${MOC_THIT[p.evo.length]} thịt: cả bầy tiến hoá!</p>`;
   ['Nanh: +10% công, +6% hút máu','Gai: +10% máu, +8% phản đòn'].forEach((t,h)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{p.evo.push(h);thuHoi()};d.append(b)});

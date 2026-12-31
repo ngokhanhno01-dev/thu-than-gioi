@@ -189,7 +189,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
   <button id="up"></button>
   <div id="buff"></div><div id="rate"></div><div id="inv"></div><div id="meter"></div>
   <div id="res"><img src="assets/ui/ic_vang.png" alt="Vàng"><span id="gold"></span><img src="assets/ui/ic_mau.png" alt="Máu"><span style="position:relative;margin-right:6px"><span id="hp"></span><b id="loss"></b></span><span id="cnt"></span></div>
-  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div><button id="visit" hidden></button><div id="card" hidden></div><div id="toc" hidden><h2>Chọn tộc <b id="tocgio"></b></h2><div><button data-toc="0"><img src="assets/ui/toc_0.png" alt=""><span>Nhân tộc</span></button><button data-toc="1"><img src="assets/ui/toc_1.png" alt=""><span>Thú nhân</span></button><button disabled><img src="assets/ui/toc_2.png" alt="Tộc chưa mở"><span>Sắp ra mắt</span></button><button disabled><img src="assets/ui/toc_3.png" alt="Tộc chưa mở"><span>Sắp ra mắt</span></button></div><small id="tocnote"></small><div id="tocds"></div></div><div id="pick" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
+  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div><button id="visit" hidden></button><div id="card" hidden></div><div id="toc" hidden><h2>Chọn tộc <b id="tocgio"></b></h2><div><button data-toc="0"><img src="assets/ui/toc_0.png" alt=""><span>Nhân tộc</span></button><button data-toc="1"><img src="assets/ui/toc_1.png" alt=""><span>Thú nhân</span></button><button data-toc="2"><img src="assets/ui/toc_2.png" alt=""><span>Tinh linh</span></button><button disabled><img src="assets/ui/toc_3.png" alt="Tộc chưa mở"><span>Sắp ra mắt</span></button></div><small id="tocnote"></small><div id="tocds"></div></div><div id="pick" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
  </section>
  <section class="scr" id="lobby">
   <img id="logo" src="assets/ui/logo.png" alt="">
@@ -266,4 +266,4 @@ files.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
   const v=Math.round(++n/files.length*100);$('fill').style.width=v+'%';$('pct').textContent=v+'%';
   if(n===files.length)setTimeout(()=>{const me=read('soc_me',null);me?enter(me):show('login')},600);
 };i.src='assets/ui/'+f});
-</script><script src="nhan.js"></script><script src="thu.js"></script><script src="tocnho.js"></script><script src="sheet4.js"></script><script src="px.js"></script><script src="the.js"></script><script src="game.js"></script></body></html>
+</script><script src="nhan.js"></script><script src="thu.js"></script><script src="tocnho.js"></script><script src="tinhlinh.js"></script><script src="sheet4.js"></script><script src="px.js"></script><script src="the.js"></script><script src="game.js"></script></body></html>

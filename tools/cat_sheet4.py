@@ -11,7 +11,14 @@ from scipy import ndimage as nd
 W,H,FX,FY,VS=224,176,112,168,192
 CAO=76/(215/1145)   # cùng một tỉ lệ cho mọi sheet: lính thường cao ~76px
 # VFX mọc từ mặt đất (neo đáy), còn lại neo giữa
-DAT={'voi','khidot','khino','casau','thanlan','trau','lon','ho','sutu','daituong','phaothu','linhnemda','vebinhbua','linhkhien','kysi','mucsu','thaythuoc','gaccong'}
+DAT={'voi','khidot','khino','casau','thanlan','trau','lon','ho','sutu','daituong','phaothu','linhnemda','vebinhbua','linhkhien','kysi','mucsu','thaythuoc','gaccong',
+     'thancay','reu','hsday','canhgo','nam','xagai'}
+
+def nen_trang(a):   # sheet vẽ nhầm nền trắng: đổi phần trắng nối với mép thành hồng
+    lab,n=nd.label(a.min(2)>232)
+    mep=np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]])
+    a[np.isin(lab,mep[mep>0])]=(255,0,255)
+    return a
 
 def khu_nen(a):
     r,g,b=a[...,0],a[...,1],a[...,2];m=np.minimum(r,b)-g
@@ -87,9 +94,14 @@ def luu(out,path,cung):
 def cat(toc,ten,loi):
     a=np.array(Image.open(f'assets/units/goc4/{toc}/{ten}.png').convert('RGB')).astype(int)
     hh,ww=a.shape[:2]
+    if a[:4,:4].min()>232: a=nen_trang(a)
     if abs(hh-ww)>4: loi.append(f'{ten}: ảnh không vuông {ww}x{hh}')
-    rgb,fg=khu_nen(a);vrgb,val=khu_vfx(a,110 if ten=='thichkhach' else 40)
+    rgb,fg=khu_nen(a);vrgb,val=khu_vfx(a,110 if ten in ('thichkhach','thaolang','nuhoang') else 40)
     fg[hh*3//4:]=val[hh*3//4:]>0
+    if ten in ('thaolang','nuhoang'):   # quầng sáng vẽ bị ngả hồng: đổi về xanh lá / vàng
+        r,g,b=vrgb[...,0],vrgb[...,1],vrgb[...,2];h=(np.minimum(r,b)-g>15)
+        moi=(g,np.maximum(r,b),g) if ten=='thaolang' else (r,np.maximum(g,r*4//5),np.minimum(b,r//3))
+        vrgb=np.where(h[...,None],np.dstack(moi),vrgb)
     o=chia_o(fg,loi,ten);k=CAO/ww
     for i in range(16):
         if (o==i).sum()<200: loi.append(f'{ten}: ô {i+1} trống')
@@ -110,6 +122,7 @@ def cat(toc,ten,loi):
             bb=f.getchannel('A').getbbox()
             if bb and (bb[0]==0 or bb[2]==W or bb[1]==0): loi.append(f'{ten}: khung {i+1} bị cắt mép')
             out.paste(f,((i)*W,0))
+    if ten=='xagai': out.paste(out.crop((7*W,0,8*W,H)),(11*W,0))  # khung kỹ năng cuối dính đầu mũi tên: dùng khung đánh cuối
     luu(out,f'assets/units/sheet4/{ten}.png',True)
     hop=[]
     for c in range(4):

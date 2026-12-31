@@ -452,3 +452,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Nút "Về sảnh", thẻ buff Ăn thịt (31/12, người dùng yêu cầu) — ĐÃ LÀM, người dùng duyệt (31/12)
 - Bảng kết quả: "Chơi lại" đổi thành "Về sảnh".
 - Thẻ buff Ăn thịt ghi số thịt, % máu/công đang có, tiến hoá Nanh/Gai của cả bầy, mốc kế (`thitInfo` trong tocnho.js; đổi số ở `thuRaTran` thì đổi cả đây).
+
+## Tinh linh — đợt 1 (31/12, chờ duyệt)
+- 18 lính chơi được: ảnh `assets/units/goc4/tinhlinh/`, kỹ năng và số (NHÁP) trong `tinhlinh.js`; chọn được ở màn Chọn tộc.
+- Cơ chế nền tạm để kỹ năng chạy trước khi có tộc nhỏ: mầm (3 mầm thì nở, hồi đồng đội yếu nhất), đợt nở mỗi 6 giây cho lính Nở hoa, "đứng cạnh" tính như nối dây. Đợt 2 đưa vào mốc tộc nhỏ.
+- `cat_sheet4.py`: tự đổi nền trắng (`nemqua`), khử quầng hồng (`thaolang`, `nuhoang`), thay khung kỹ năng cuối của `xagai`.
+- Chưa cân bằng: giả lập 600 trận mỗi cặp, Tinh linh thắng Nhân 24%, thắng Thú 9%.
