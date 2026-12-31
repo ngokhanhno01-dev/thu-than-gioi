@@ -7,7 +7,9 @@ Nếu push bị chặn 403 thì dùng `add_repo` với quyền push. Làm xong t
 
 ## Việc 1: đổi khung máy quay theo cấp máy (người dùng tự vẽ, Claude chỉ thay vào)
 - Máy có 6 cấp (`p.lv` 0..5). Cấp 1 dùng `assets/ui/khung_may.png`; người dùng gửi thêm ảnh cấp 2..6 -> `assets/ui/khung_may_2.png` .. `_6.png`.
-- Ảnh gốc 1254x1254 nền #FF00FF. Cắt đúng vùng (40,25)-(1005,1150) như `tools/cat_ui.py` (khử nền bằng hàm `key`), ra 965x1125.
+- Cần gạc cũng đổi theo cấp: người dùng gửi tấm 2 ô (trái: tay gạc, phải: đế) nền #FF00FF mỗi cấp 2..6 -> `can_gat_2.png`.., `de_gat_2.png`.. Khử nền, cắt sát, đưa về cùng cỡ ảnh cấp 1 (tay 155x310, đế 190x295) để hoạt ảnh trong `drawMachine` (`ART.can`, `ART.de`) giữ nguyên vị trí.
+- Khung máy:
+ nền #FF00FF. Cắt đúng vùng (40,25)-(1005,1150) như `tools/cat_ui.py` (khử nền bằng hàm `key`), ra 965x1125.
 - 9 ô cửa phải khớp toạ độ `CX`, `CY`, `CW`, `CH` trong game.js. Ảnh lệch thì co/dời cho khớp ô, không sửa toạ độ. Gửi ảnh chụp từng cấp cho người dùng duyệt.
 - Code: `drawMachine` vẽ `ART.may` -> chọn ảnh theo `G.me.lv`; thiếu ảnh cấp nào thì dùng cấp gần nhất bên dưới. Thêm hiệu ứng nhỏ khi vừa lên cấp.
 
