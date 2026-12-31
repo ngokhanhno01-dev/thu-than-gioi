@@ -109,6 +109,7 @@ function renderMini(){
 let cardKey='';
 function renderCards(){
   renderMini();
+  if(G.phase==='prep'&&G.pick&&!G.pick.some(ready))skipPick(); // không thẻ nào dùng được: tự nhận +2 vàng
   const e=$('pick'),list=G.phase==='prep'?G.pick:null,key=list?list.map(i=>i+':'+ready(i)).join():'';
   if(key===cardKey)return;cardKey=key;e.hidden=!list;e.innerHTML='';
   if(!list)return;
@@ -116,7 +117,6 @@ function renderCards(){
   el('h3',e,'Chọn 1 thẻ, dùng ngay');
   const row=el('div',e);
   for(const id of list){const c=CARDS[id],b=el('button',row,'',()=>take(id));b.append(cardArt(c[1],c[2],RARE[c[0]][1],c[3]));if(!ready(id))b.className='dim'}
-  if(!list.some(ready))el('button',e,'Bỏ, lấy +2 vàng',skipPick).className='txt';
 }
 // hiệu lực thẻ lên chỉ số lúc vào trận (và thẻ xem lính); i = ô trên sân
 function cardStats(o,u,i){
