@@ -114,6 +114,7 @@ function unequip(u,n){ // tháo món thứ n về kho: chỉ lúc chuẩn bị, 
 }
 // kéo thả: from/to = {a:'slots'|'bench',i} hoặc {a:'sell'}
 function move(from,to){
+  if(from.a==='the')return useCard(from.i,to);
   const p=G.me,u=p[from.a][from.i],prep=G.phase==='prep';
   if(from.a==='items'){ // thả đồ vào tướng, tối đa 3 món
     const c=to&&to.a!=='sell'&&to.a!=='items'&&p[to.a][to.i];
@@ -127,24 +128,24 @@ function move(from,to){
   if(!v&&to.a==='slots'&&from.a==='bench'&&field(p).length>=cap(p))return;
   p[from.a][from.i]=v;p[to.a][to.i]=u;
 }
-const count=f=>TRAITS.map(t=>new Set(f.filter(u=>t.u.includes(U[u.k].f)).map(u=>u.k)).size); // số con khác nhau mỗi tộc nhỏ
+const count=f=>TRAITS.map(t=>new Set(f.filter(u=>t.u.includes(U[u.k].f)||u.flag===t.k).map(u=>u.k)).size); // số con khác nhau mỗi tộc nhỏ
 const tiers=f=>Object.fromEntries(count(f).map((n,i)=>[TRAITS[i].k,TRAITS[i].need.filter(x=>n>=x).length]));
 const traitsOf=k=>TRAITS.filter(t=>t.u.includes(U[k].f));
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const canLock=()=>tiers(field(G.me)).trieudinh>=2; // khoá cột: Triều đình mốc 4
-const COIN=5,LUCK=6,COIN_GOLD=10; // 0-4: vai, 5: xu, 6: may mắn lượt sau
+const COIN=5,LUCK=6,THE=7,COIN_GOLD=10; // 0-4: vai, 5: xu, 6: may mắn lượt sau
 // [số đường lính, số đường xu, số đường may mắn, %]
-const ODDS=[[0,0,0,30],[1,0,0,45],[2,0,0,8],[0,1,0,9],[0,0,1,8]];
+const ODDS=[[0,0,0,24],[1,0,0,42],[2,0,0,8],[0,1,0,9],[0,0,1,8],[0,0,0,7,1],[0,0,0,1,2],[1,0,0,1,1]]; // phần tử 5: số đường thẻ
 function roll(p,old){
   let x=R(100),k=0;while(x>=ODDS[k][3])x-=ODDS[k++][3];
   if(k===0&&(p.luck||p.miss>=2))k=1; // may mắn hoặc trượt 2 lượt: chắc trúng
   p.boost=p.luck;p.luck=false; // lượt được may mắn: lính ra theo bậc của máy cấp kế tiếp
   p.miss=k?0:(p.miss||0)+1;
-  const[units,coins,lucks]=ODDS[k];let g;
+  const[units,coins,lucks,,cards=0]=ODDS[k];let g;
   for(let n=0;n<5000;n++){
-    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(7));
-    const w=lines(g),m=w.filter(l=>l.r===COIN).length,q=w.filter(l=>l.r===LUCK).length;
-    if(m===coins&&q===lucks&&w.length-m-q===units)break;
+    g=[...Array(9)].map((_,i)=>old&&G.lock===i%3?old[i]:R(8));
+    const w=lines(g),m=w.filter(l=>l.r===COIN).length,q=w.filter(l=>l.r===LUCK).length,h=w.filter(l=>l.r===THE).length;
+    if(m===coins&&q===lucks&&h===cards&&w.length-m-q-h===units)break;
   }
   return g;
 }
@@ -154,18 +155,21 @@ function lines(g){ // đường 3 ô giống nhau: {i:ô, r:biểu tượng, key
 function award(p,wins){ // đường lính: 1 lính (bậc theo cấp máy) +1 vàng; đường xu: +COIN_GOLD
   const take=c=>p.slots?give(c):(add(p,c),c);
   const lv=p.boost?Math.min(RATE.length-1,p.lv+1):p.lv;
-  return wins.map(w=>{if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;if(!p.slots)return{luck:true};G.luckAt=performance.now();return{luck:true}}p.gold++;return take(cell(lv,w.r))});
+  // có đường thẻ: 3 chọn 1, mỗi đường trúng thêm thì thêm 1 lựa chọn
+  if(p.slots&&wins.some(w=>w.r===THE))G.picks.push(offer(Math.min(5,2+wins.length),lv));
+  return wins.map(w=>{if(w.r===THE)return{card:true};if(w.r===COIN){p.gold+=COIN_GOLD;return{coin:true}}if(w.r===LUCK){p.luck=true;if(!p.slots)return{luck:true};G.luckAt=performance.now();return{luck:true}}p.gold++;return take(cell(lv,w.r))});
 }
 const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%3)*3+col];return n}; // đẩy cột xuống 1 ô
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;sideHtml=meterHtml=invHtml='';$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  $('sum').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
+  anim=null;fx=[];drag=null;sideHtml=meterHtml=invHtml='';$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  $('sum').hidden=true;$('pick').hidden=true;choosing=false;show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.sim=null;$('card').hidden=true;
-  p.gold+=10+Math.min(5,p.gold/10|0);G.pushed=false;
+  const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
+  p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
   G.free=true;G.spins=0;autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
   const m=pve(G.round);if(m){G.pool=[];G.foe={name:m.name,pve:m,hp:1,units:[]};ui();return}
@@ -185,6 +189,7 @@ function mk(u,side,i,T,size){
   Object.assign(o,{crit:0,ls:0,regen:0,mp:0,ramp:0,rampT:0,ward:0,thorns:0});
   for(const i of o.items){const s=ITEM[i][3];o.atk*=1+(s.atk||0);o.as/=1+(s.as||0);o.arm+=s.arm||0;o.mr+=s.arm||0;o.hp*=1+(s.hp||0);
     for(const k of['crit','ls','regen','mp','ramp','thorns'])o[k]+=s[k]||0;o.ward+=s.shield||0}
+  if(!side){if(u.flag){o.tr.push(u.flag)}cardStats(o,u,i)}
   o.max=o.hp;return o;
 }
 function turret(side,T){const k=KEY.unno;return{k,t:0,s:0,side,summon:true,hp:500,max:500,atk:42,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
@@ -198,6 +203,7 @@ function mobs({list,loot,m}){
   return out;
 }
 function fight(){
+  if(choosing){$('pick').querySelector('button').click()}while(G.picks.length){nextPick();$('pick').querySelector('button').click()}
   autoFill();$('card').hidden=true;G.bounty=0;G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];G.el=0;G.ot=0;
   (G.foe.pve?[G.me]:[G.me,G.foe]).forEach((p,side)=>{const f=field(p),T=tiers(f);
     const list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
@@ -232,6 +238,7 @@ function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép
       for(const w of foesOf(v))if(Math.abs(w.x-v.x)<70&&Math.abs(w.y-v.y)<40)damage(v,w,150*STAR_SK[v.s],'m')}
   }
   if(v.maxMana&&v.lock<=0)v.mana=Math.min(v.maxMana,v.mana+Math.min(12,dmg/v.max*70)); // bị đánh cũng hồi mana
+  if(v.hp<=0&&v.revive){v.revive=false;v.hp=v.max*.3;add_fx('shield',600,{u:v})}
   if(v.hp<=0&&!v.dead){v.dead=true;
     if(v.mark>0&&v.markBy===0&&(G.bounty||0)<2&&R(100)<35){G.bounty=(G.bounty||0)+1;G.me.gold++;add_fx('text',900,{x:v.x,y:v.y-34,c:'#ffd35c',s:'Thưởng +1 vàng'})}sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
     for(let n=0;n<(v.loot||0);n++){const i=R(4);G.me.items.push({i});add_fx('text',1400,{x:v.x,y:v.y-28-n*14,c:'#7dfcff',s:'+ '+ITEM[i][1]})}}
@@ -256,7 +263,7 @@ function cast(u,e){
 function attack(u,e){
   const f=U[u.k].f,v=U[u.k].v,dir=Math.sign(e.x-u.x)||(u.side?-1:1);
   const at={x:u.x,y:u.y-16,X:e.x,Y:e.y-16,dir},on={x:e.x,y:e.y-16,dir};
-  let dmg=u.atk;u.n++;u.cd=u.as/(1+(u.hasteT>0?u.haste:0)+(u.rampT||0)+.1*G.ot);
+  let dmg=u.atk*(u.first?2:1);u.first=false;u.n++;u.cd=u.as/(1+(u.hasteT>0?u.haste:0)+(u.rampT||0)+.1*G.ot);
   if(u.ramp)u.rampT=Math.min(1,u.rampT+u.ramp);u.hide=0;
   u.lunge=.2;u.aim=dir;
   sfx(u.range>50?'shot':'hit');
@@ -321,14 +328,14 @@ function showLoss(n){const e=$('loss');e.textContent='-'+n;e.classList.remove('o
 function end(){
   const alive=s=>G.sim.filter(u=>u.side===s&&u.hp>0),sum=s=>alive(s).reduce((a,u)=>a+u.hp,0);
   const m=G.foe.pve,win=m?!alive(1).length:sum(0)>=sum(1),loser=win?G.foe:G.me;
-  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1).filter(u=>!u.summon);if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
+  const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1).filter(u=>!u.summon);if(win)G.me.gold+=G.winG;else{G.me.gold+=G.loseG}if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=!win&&G.noLoss?0:dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:u.x,y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
   // các cặp máy còn lại: so sức mạnh đội hình
   if(m)for(const b of G.bots.filter(b=>b.hp>0))for(let n=0;n<2;n++){const i=R(4);field(b).some(u=>putItem(u,i)>=0)} // máy cũng được đồ, biết ghép
   const rest=m?[]:G.bots.filter(b=>b!==G.foe&&b.hp>0).sort(()=>Math.random()-.5);
   for(let i=0;i+1<rest.length;i+=2){const[a,b]=[rest[i],rest[i+1]],s=p=>field(p).reduce((n,u)=>n+power(u),0)*(.8+Math.random()*.4);const l=s(a)>s(b)?b:a,w=l===a?b:a;l.hp=Math.max(0,l.hp-dmgOf(G.round,1+R(Math.max(1,field(w).length))))}
   for(const u of (G.meter||[]).filter(u=>!u.side)){const t=u.stat.p+u.stat.m;if(t)G.dmg[u.k]=(G.dmg[u.k]||0)+t}
-  G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
+  clearBattle();G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
 }
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -339,7 +346,7 @@ function tick(now){
   else if(G.phase==='result'&&G.time<=0){
     const left=G.bots.filter(b=>b.hp>0).length;
     if(G.me.hp<=0||!left){G.phase='over';G.text=G.me.hp>0?'BẠN VÔ ĐỊCH!':'Bạn hạng '+(left+1)+'/8';ui();summary()}else next()}
-  draw(now);drawMachine(now);loop=requestAnimationFrame(tick);
+  draw(now);drawMachine(now);if(!anim)nextPick();renderHand();loop=requestAnimationFrame(tick);
 }
 /* ---- Sân đấu ---- */
 let fx=[],anim=null;
@@ -394,7 +401,7 @@ function draw(now){
   const g=$('cv').getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,800,360);
   g.textAlign='center';
   const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
-  const p=G.me,held=drag&&p[drag.from.a][drag.from.i];
+  const p=G.me,held=drag&&drag.from.a!=='the'&&p[drag.from.a][drag.from.i];
   // hàng chờ
   p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
     if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
@@ -500,6 +507,7 @@ $('game').addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)Obje
 $('game').addEventListener('pointerup',e=>{
   if(!G||!drag||e.pointerId!==drag.id)return;
   const at=stagePos(e),d=drag;drag=null;
+  if(d.from.a==='the'){const j=invAt(at);useCard(d.from.i,j>=0?{a:'items',i:j}:hit(at));return}
   if(G.me[d.from.a][d.from.i]!==d.unit)return;
   if(Math.hypot(at.x-d.start.x,at.y-d.start.y)<6){
     if(d.from.a!=='items')return unitCard(d.unit);
@@ -519,7 +527,7 @@ const canRoll=free;
 const benchFull=()=>!G.me.bench.includes(null);
 // giá quay: lượt đầu vòng miễn phí, sau đó 3, 4, 5... mỗi lần quay đắt thêm 1; qua vòng mới tính lại
 const SPIN_BASE=3,SPIN_STEP=1;
-const spinCost=()=>G.free?0:SPIN_BASE+SPIN_STEP*G.spins;
+const spinCost=()=>G.free||G.tickets?0:SPIN_BASE+SPIN_STEP*Math.min(G.spins,G.flat);
 const canSpin=()=>canRoll()&&!benchFull()&&G.me.gold>=spinCost();
 // ô cột 3 đang chờ: hai cột đầu đã giống nhau trên một đường
 const PATHS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]]; // đường chạy từ cột trái sang phải
@@ -542,7 +550,7 @@ function beep(f,d=.06,v=.05,delay=0,type='square'){
 }
 function pull(){
   if(!G||!canSpin())return;
-  if(G.free)G.free=false;else{G.me.gold-=spinCost();G.spins++}
+  if(G.free)G.free=false;else if(G.tickets)G.tickets--;else{G.me.gold-=spinCost();G.spins++}
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
   const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
@@ -551,7 +559,7 @@ function pull(){
 function push(col){
   if(!canRoll()||benchFull()||G.pushed||!G.me.grid.length)return;
   const old=G.me.grid,grid=shift(old,col),wins=lines(grid).filter(w=>w.i[1]-w.i[0]!==3); // đường dọc chỉ xoay vòng nên không tính
-  G.me.boost=false;G.pushed=true;anim={k:'push',t:performance.now(),col,old,grid,wins,paid:false};
+  G.me.boost=false;if(G.extra)G.extra--;else G.pushed=true;anim={k:'push',t:performance.now(),col,old,grid,wins,paid:false};
   G.me.grid=grid;ui();
 }
 function payout(now){
@@ -564,11 +572,12 @@ function payout(now){
       fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#ffd35c',s:'+ '+COIN_GOLD+' vàng'});
       for(let j=0;j<8;j++)fx.push({k:'coin',t:now+i*200+j*70,d:600,x:300+R(60),y:130+R(60)});return}
     if(c.luck){fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:'#7dff6a',s:'May mắn cho lượt quay sau!'});return}
+    if(c.card)return;
     if(c.id)G.born[c.id]=now+i*90;
     fx.push({k:'text',t:now+i*200,d:1100,x:484,y:100+(i%4)*19,c:RARE[c.t][1],s:'+ '+U[c.k].n+' · '+RARE[c.t][0]+(c.sold?'  · hết chỗ, bán +'+c.sold:c.held?'  · chờ ghép sau trận':'  (+1 vàng)')})});
   buzz([40,40,60]);ui();
 }
-const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');
+const ICON=['can','xa','sat','do','ho'].map(n=>img('icon_'+n+'.png'));ICON[COIN]=ART.vang;ICON[LUCK]=img('icon_mayman.png');ICON[THE]=img('icon_the.png');
 const sym=(g,v,x,y)=>{const im=ICON[v];if(im&&ok(im))g.drawImage(im,x-90,y-90,180,180)};
 function luckFx(g,now,burst){
   g.save();g.beginPath();g.rect(40,25,1220,1140);g.clip();
@@ -605,7 +614,7 @@ function drawMachine(now){
       if(el>a.stop[col])pos=-Math.sin((el-a.stop[col])/120*Math.PI)*.12; // nảy khi dừng
       const base=Math.floor(pos);
       for(let y=-2;y<4;y++){const j=y+base; // j = hàng trên dải cuộn
-        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*3+col*2)%7+7)%7;
+        const v=j>=0&&j<3?grid[j*3+col]:j>=total&&j<total+3&&a.old.length?a.old[(j-total)*3+col]:((j*3+col*2)%8+8)%8;
         const sy=CY[0]+(j-pos)*254;
         if(q<.6){g.globalAlpha=.3;sym(g,v,CX[col],sy-70);g.globalAlpha=1} // vệt mờ khi quay nhanh
         sym(g,v,CX[col],sy)}
@@ -647,9 +656,9 @@ function drawMachine(now){
   if(de)g.drawImage(de.im,1025,640);
   if(sy<=0)arm();
   // giá quay
-  const full=G.phase!=='over'&&benchFull(),shut=full,label=G.phase==='over'?'':full?'ĐẦY':G.free?'FREE':String(spinCost());
+  const full=G.phase!=='over'&&benchFull(),shut=full,label=G.phase==='over'?'':full?'ĐẦY':G.free||G.tickets?'FREE':String(spinCost());
   g.font='bold 62px sans-serif';g.lineWidth=12;g.strokeStyle='#000';g.fillStyle=canSpin()?'#ffd35c':'#999';
-  const lx=G.free||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
+  const lx=G.free||G.tickets||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
   if(+label&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
   g.restore();
   // vừa nâng cấp máy: loé sáng + tia vàng
@@ -659,9 +668,10 @@ function drawMachine(now){
   if(lucky)luckFx(g,now,burst);
 }
 function ui(){
-  const p=G.me,f=field(p),c=count(f),prep=G.phase==='prep',over=G.phase==='over';
-  $('up').innerHTML=p.lv<5?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${COST[p.lv]}</span>`:'<b>MAX</b>';
-  $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<COST[p.lv];
+  const p=G.me,f=field(p),c=count(f),price=p.lv<5?Math.max(0,COST[p.lv]-G.disc):0,prep=G.phase==='prep',over=G.phase==='over';
+  $('up').innerHTML=p.lv<5?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:'<b>MAX</b>';
+  $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<price;
+  $('up').classList.toggle('ready',!$('up').disabled);
   $('up').hidden=over;
   $('hp').textContent=p.hp;
   $('cnt').textContent='Quân '+f.length+'/'+cap(p);
@@ -704,6 +714,11 @@ $('inv').onpointerdown=e=>{
   const c=e.target.closest('[data-i]');if(!G||drag||!c)return;
   const i=+c.dataset.i,at=stagePos(e);$('card').hidden=true;
   drag={from:{a:'items',i},id:e.pointerId,unit:G.me.items[i],start:at,...at};$('game').setPointerCapture(e.pointerId);
+};
+$('hand').onpointerdown=e=>{
+  const c=e.target.closest('[data-h]');if(!G||drag||!c)return;
+  const i=+c.dataset.h,at=stagePos(e);$('card').hidden=true;note(CARDS[G.hand[i]][1]+': '+CARDS[G.hand[i]][2]);
+  drag={from:{a:'the',i},id:e.pointerId,start:at,...at};$('game').setPointerCapture(e.pointerId);
 };
 /* ---- Thẻ xem chỉ số / buff (chạm vào lính hoặc ô buff) ---- */
 const icon=i=>`<img src="assets/items/${ITEM[i][0]}.png" alt="${ITEM[i][1]}">`;
@@ -751,6 +766,6 @@ $('mc').onpointerdown=e=>{
   if(y>1010)return push(col);
   if(y>270&&free()&&G.me.grid.length&&canLock()){G.lock=G.lock===col?-1:col}
 };
-$('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];G.upAt=performance.now();sfx('up');ui()}};
+$('up').onclick=()=>{const p=G.me;const price=Math.max(0,COST[p.lv]-G.disc);if(free()&&p.lv<5&&p.gold>=price){p.gold-=price;p.lv++;G.disc=0;G.upAt=performance.now();sfx('up');ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
 $('bot').onclick=start;

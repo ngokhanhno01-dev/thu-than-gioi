@@ -104,6 +104,14 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #card .tags{margin-top:2px;gap:6px;flex-wrap:wrap}#card .tags .huy{width:16px;height:19px}
 #card .st{gap:0 4px;margin:2px 0 3px;white-space:nowrap}#card .mana{height:13px}#card .mana b{font-size:9px;line-height:9px}#card p{margin-top:3px}
 #card #un{display:block;margin:4px 0 2px auto;padding:3px 8px;border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font:12px 'Alegreya SC',serif}
+#game #up{left:194px;top:5px;width:54px;height:56px;z-index:3}#up b{font-size:16px}#up small{font:bold 8px sans-serif;color:#fff}
+#game #up:disabled{filter:saturate(.5) brightness(.75)}#game #up.ready{animation:upglow .8s infinite alternate}
+@keyframes upglow{to{transform:scale(1.1);filter:brightness(1.5) drop-shadow(0 0 6px #ffd35c)}}
+#hand{left:598px;top:266px;width:111px;height:44px;display:flex;justify-content:flex-end;gap:2px;z-index:5;touch-action:none}
+#hand button{width:35px;height:44px;padding:1px;background:#140d1ce6;border:2px solid;color:#fff;font:7px/8px sans-serif;overflow:hidden}#hand img{width:22px;height:22px;display:block;margin:auto;pointer-events:none}
+#pick{left:258px;top:80px;width:451px;z-index:8;text-align:center;background:#1b1226f2;border:2px solid #d9a85c;padding:6px;color:#fff}#pick[hidden]{display:none}
+#pick h3{font-size:13px;color:#ffd35c;margin:0 0 5px}#pick div{display:flex;gap:4px;justify-content:center}
+#pick button{flex:1;max-width:100px;min-height:84px;background:#2a1d33;border:3px solid;color:#fff;font:10px/13px sans-serif;padding:3px}#pick b{display:block;font-size:11px;margin-bottom:4px}
 </style></head><body>
 <div id="bg"></div>
 <div id="stage">
@@ -128,7 +136,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
   <button id="up"></button>
   <div id="buff"></div><div id="rate"></div><div id="inv"></div><div id="meter"></div>
   <div id="res"><img src="assets/ui/ic_vang.png" alt="Vàng"><span id="gold"></span><img src="assets/ui/ic_mau.png" alt="Máu"><span style="position:relative;margin-right:6px"><span id="hp"></span><b id="loss"></b></span><span id="cnt"></span></div>
-  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div><div id="card" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
+  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div><div id="card" hidden></div><div id="hand"></div><div id="pick" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
  </section>
  <section class="scr" id="lobby">
   <img id="logo" src="assets/ui/logo.png" alt="">
@@ -205,4 +213,4 @@ files.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
   const v=Math.round(++n/files.length*100);$('fill').style.width=v+'%';$('pct').textContent=v+'%';
   if(n===files.length)setTimeout(()=>{const me=read('soc_me',null);me?enter(me):show('login')},600);
 };i.src='assets/ui/'+f});
-</script><script src="nhan.js"></script><script src="px.js"></script><script src="game.js"></script></body></html>
+</script><script src="nhan.js"></script><script src="px.js"></script><script src="the.js"></script><script src="game.js"></script></body></html>

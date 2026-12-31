@@ -330,3 +330,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Máy quay / tiến độ: Vé quay T (1 lượt miễn phí); Đẩy thêm T (thêm 1 lần đẩy vòng này); Phiếu thợ H (lần nâng máy kế -8 vàng); Cỏ bốn lá H (lượt kế chắc trúng); Hạ giá S (giá quay không tăng trong vòng này); Vận đỏ HT (lượt kế ra bậc như máy cấp kế tiếp).
 - Sức mạnh: Giày nhẹ T (1 lính +15% tốc đánh); Giáp vá T (1 lính +20 giáp, kháng phép); Răng sói H (1 lính hút máu 15%); Tên lửa H (1 lính đòn đầu x2); Trống trận S (cả đội +10% tốc đánh); Thần hộ mệnh HT (1 lính chết lần đầu còn 30% máu).
 - Đội hình / đồ / máu: Lính dự bị T (nhận 1 lính Thường); Chiêu mộ S (nhận 1 lính Sử thi); Đồ nhặt H (1 đồ gốc); Búa rèn S (biến 1 đồ gốc thành đồ gốc khác tuỳ chọn); Băng cứu thương H (+5 máu người chơi); Khiên vương HT (thua trận kế không mất máu).
+
+## Thẻ hỗ trợ — NGƯỜI DÙNG DUYỆT, ĐÃ LÀM (chờ test). Thay các ghi chú "nháp" ở trên
+- Code ở `the.js` (33 thẻ). Đường thẻ (icon_the) trên máy quay, 3 chọn 1; mỗi đường trúng thêm +1 lựa chọn (tối đa 5). Bậc theo tỉ lệ cấp máy (`RATE`).
+- Giữ tối đa 3 (thẻ mới đẩy thẻ cũ nhất). Kéo vào lính / hàng / đồ; thẻ không cần đích thì chạm là dùng. Chỉ dùng lúc chuẩn bị.
+- Tỉ lệ trúng đường thẻ khoảng 8% mỗi lượt, trượt giảm còn 24% (số tạm). Máy (bot) CHƯA dùng thẻ.
+- Nút nâng máy: to hơn, chữ NÂNG MÁY, nhấp nháy vàng khi đủ tiền.
