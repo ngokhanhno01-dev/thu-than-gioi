@@ -490,7 +490,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Hiệu ứng: Huyền thoại, Truyền thuyết từ ★★ có hào quang; ★★★ hào quang lớn, tên chiêu to, nổ sáng khi tung chiêu.
 - CHƯA làm: chiêu riêng ở ★★★ (liệt kê cho người dùng duyệt trước).
 
-## Chiêu riêng ★★★ (31/12, người dùng bảo làm; không cần cân bằng) — ĐANG LÀM
+## Chiêu riêng ★★★ (31/12, người dùng bảo làm; không cần cân bằng) — ĐÃ LÀM, chờ test
+- Code ở `sao3.js` (`CHIEU3`, đòn nhiều nhịp dùng `hen()`). Đã chạy thử 9 chiêu bằng Playwright, không lỗi. Chưa đo cân bằng (theo ý người dùng).
 - Đại tướng: cả đội bất tử 3 giây, mưa tên khắp sân.
 - Vua Sư tử: đàn thú giẫm cả 3 hàng, địch bị hất tung.
 - Nữ hoàng Rừng: mỗi hàng địch mọc 1 Cổ thụ, đồng đội ngã được hồi sinh 1 lần.
