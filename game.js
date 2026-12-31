@@ -172,7 +172,7 @@ function start(){
   $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
 }
 function next(){
-  const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];G.away=false;$('card').hidden=true;
+  const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
   const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
@@ -253,7 +253,7 @@ const finishBattles=()=>{for(const B of G.battles||[])for(B.intro=0;!B.done;)run
 function fight(){
   settle();
   autoFill();if(G.view!==G.foe)G.view=null;$('card').hidden=true; // vào trận thì về nhà, trừ khi đang ở nhà đối thủ sắp đánh
-  G.bounty=0;G.phase='fight';G.time=40;G.el=0;G.ot=0;G.away=!G.foe.pve&&Math.random()<.5;G.intro=G.foe.pve?1.1:1.4; // away: mình sang sân đối thủ
+  G.bounty=0;G.phase='fight';G.time=40;G.el=0;G.ot=0;G.intro=G.foe.pve?1.1:1.4;
   G.sim=(G.foe.pve?[G.me]:[G.me,G.foe]).flatMap(lineup);
   pairBots();
   if(G.foe.pve)G.sim.push(...mobs(G.foe.pve));
@@ -518,8 +518,7 @@ function draw(now){
     if(f.k==='coin'&&ok(ART.vang)){const e=q*q;g.drawImage(ART.vang,f.x+(268-f.x)*e-8,f.y+(16-f.y)*e-8-Math.sin(q*Math.PI)*30,16,16)}
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';const tx=f.note?f.x:mx(f.x);g.strokeText(f.s,tx,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,tx,f.y-q*22);g.globalAlpha=1}
   }
-  if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,G.foe.pve?130:122,13);
-    if(!G.foe.pve)ptext(g,G.away?'Sân khách':'Sân nhà',485,142,11)}
+  if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
   if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
   G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);
@@ -780,10 +779,11 @@ let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiệ
 const viewTeam=()=>field(G.view).slice().sort((a,b)=>ranged(a)-ranged(b)); // xếp như lúc ra trận: cận chiến đứng trước
 // máy không có hàng chờ riêng: lính dư ngoài sân coi như hàng chờ, hiện tối đa 8 con mạnh nhất
 const viewBench=()=>{const f=field(G.view);return G.view.units.filter(u=>!f.includes(u)).sort((a,b)=>power(b)-power(a)).slice(0,BENCH)};
-// trận đang hiện trên sân: của mình, hoặc của người đang xem. flip = lật gương (mình ở sân khách); green = phe của người đang theo dõi
+// trận đang hiện trên sân: của mình, hoặc của người đang xem. Ở nhà thì quân mình luôn bên trái;
+// flip = đang qua nhà đối thủ nên lật gương; away = phe chạy sang lúc đầu trận; green = phe của người đang theo dõi
 function scene(){
   const v=G.view;
-  if(!v||v===G.foe)return G.sim?{sim:G.sim,flip:G.away,green:0,mine:true,intro:G.intro,away:G.foe.pve?-1:G.away?0:1}:null;
+  if(!v||v===G.foe){const qua=!!v;return G.sim?{sim:G.sim,flip:qua,green:0,mine:true,intro:G.intro,away:G.foe.pve?-1:qua?0:1}:null}
   const B=G.battles?.find(b=>b.a===v)||G.battles?.find(b=>b.b===v&&!b.ghost);
   return B?{sim:B.sim,fx:B.fx,flip:false,green:v===B.b?1:0,mine:false,intro:B.intro,away:1,waiting:!B.done}:null;
 }

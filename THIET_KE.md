@@ -405,3 +405,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 ## Khung viền 16-bit (31/12)
 - Mọi khung chứa chữ (ô vàng/máu, vòng, Thoát, bảng máu, tỉ lệ, buff, ô đồ, hàng chờ, thẻ, VS, bảng kết quả) dùng sprite 9 mảnh trong `assets/ui/px`, vẽ bằng `tools/ve_pixel.py` (`khung16`, `khung_nho`); trên canvas dùng `khung9` trong `px.js`. Khung thẻ hỗ trợ vẽ trong `cardArt` (the.js). Khung mới phải dùng kiểu này, không dùng `border` CSS trơn.
+
+## Bỏ sân khách ngẫu nhiên (31/12, người dùng báo lỗi) — thay phần 50/50 ở trên
+- Ở nhà mình thì quân mình luôn bên trái, địch chạy sang. Chỉ lật gương khi tự qua xem nhà đối thủ đang đánh.
