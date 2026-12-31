@@ -217,7 +217,7 @@ function mobs({list,loot,m}){
 }
 function fight(){
   settle();
-  autoFill();G.view=null;$('card').hidden=true; // vào trận thì tự về nhà
+  autoFill();if(G.view!==G.foe)G.view=null;$('card').hidden=true; // vào trận thì về nhà, trừ khi đang ở nhà đối thủ sắp đánh
   G.bounty=0;G.intro=1.1;G.phase='fight';G.time=40;G.sim=[];G.el=0;G.ot=0;
   (G.foe.pve?[G.me]:[G.me,G.foe]).forEach((p,side)=>{const f=field(p),T=tiers(f);
     const list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
@@ -453,36 +453,37 @@ function draw(now){
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
     pop(g,u,x+BW/2,BY+BH-15,now,()=>drawUnit(g,u,x+BW/2,BY+BH-15-(1-q)*(1-q)*50,now,true,true))});
-  if(G.view)viewTeam().forEach((u,i)=>{const{x,y}=spot(0,i);drawUnit(g,u,x,y,now)});
+  if(G.view&&!watching())viewTeam().forEach((u,i)=>{const{x,y}=spot(0,i);drawUnit(g,u,x,y,now)});
   else if(!G.sim){ // chuẩn bị: các ô đứng trên sân
     for(let i=0;i<9;i++){const{x,y}=spot(0,i),u=p.slots[i];
       g.strokeStyle=drag?'#ffd35c':'#0004';g.lineWidth=1;g.strokeRect(x-26,y-24,52,33);
       if(!u||u===held)continue;pop(g,u,x,y,now,()=>drawUnit(g,u,x,y,now))}
     for(const l of tiers(field(p)).trieudinh>2?formations(p.slots):[]){const a=spot(0,l[0]),b=spot(0,l[2]);const step=now/400%1;cells(g,2,'#8fd0ff',lineCells(a.x,a.y,b.x,b.y,2).filter((c,i)=>((i>>2)/5+1-step)%1<.6))}
   }else for(const u of G.sim.filter(u=>u.hp>0).sort((a,b)=>a.y-b.y)){
+    const ux=mx(u.x);
     const z=u.sc||.92+u.s*.1,since=u.as-u.cd,fr=!u.walk&&u.cd>0&&u.n&&since<.4?4+Math.min(3,since*10|0):u.walk?(now/130|0)%4:0;
-    ring(g,u.x,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2);
-    const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim:0; // chồm về phía mục tiêu
-    g.globalAlpha=u.hide>0?.35:1;sprite(g,u.k,fr,u.x+dx,u.y-(u.z||0),z,u.left??u.side,u.hit>0);g.globalAlpha=1;
+    ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2);
+    const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(watching()?-1:1):0; // chồm về phía mục tiêu
+    g.globalAlpha=u.hide>0?.35:1;sprite(g,u.k,fr,ux+dx,u.y-(u.z||0),z,!!(u.left??u.side)!==watching(),u.hit>0);g.globalAlpha=1;
     const top=u.y-(u.h||40*z)-4;
-    const bx=Math.round(u.x/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);
+    const bx=Math.round(ux/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);
       g.fillStyle='#3a2b45';g.fillRect(bx+2,y,20,h);const w=Math.ceil(10*Math.max(0,Math.min(1,v)))*2;g.fillStyle=col;g.fillRect(bx+2,y,w,h);if(h>2){g.fillStyle=hi;g.fillRect(bx+2,y,w,2)}};
     bar(by,4,u.hp/u.max,u.side?'#e8403a':'#4cc23c',u.side?'#ff8a75':'#b6ff9a');
     if(u.maxMana)bar(by+6,2,u.mana/u.maxMana,'#4aa8ff','#4aa8ff'); // vẽ sau thanh máu để không bị đè
-    if(u.casting>0)pring(g,u.x,u.y,26*(1-u.casting),9*(1-u.casting),'#8fd0ff');
+    if(u.casting>0)pring(g,ux,u.y,26*(1-u.casting),9*(1-u.casting),'#8fd0ff');
     if(u.shield>0){g.fillStyle='#ffe27a';g.fillRect(bx+2,by-4,Math.ceil(10*Math.min(1,u.shield/u.max))*2,2)}
-    if(u.mark>0)bits(g,DOWN,u.x,top-10,{k:'#3a0c0c',o:'#ff5a4a'});
-    if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,u.x+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
-    if(u.s)pstars(g,u.s,u.x,top-5);
+    if(u.mark>0)bits(g,DOWN,ux,top-10,{k:'#3a0c0c',o:'#ff5a4a'});
+    if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,ux+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
+    if(u.s)pstars(g,u.s,ux,top-5);
   }
   renderInv();
   fx=fx.filter(f=>now-f.t<f.d);
-  for(const f of fx){const q=(now-f.t)/f.d;if(q<0||(G.view&&!f.note))continue;
-    if(f.k!=='coin'&&f.k!=='text'&&f.k!=='orb')drawFx(g,f,q);
+  for(const f of fx){const q=(now-f.t)/f.d,w=watching();if(q<0||(G.view&&!w&&!f.note)||(w&&(f.k==='coin'||f.k==='orb')))continue;
+    if(f.k!=='coin'&&f.k!=='text'&&f.k!=='orb'){g.save();if(w){g.translate(975,0);g.scale(-1,1)}drawFx(g,f,q);g.restore()}
     if(f.k==='orb')for(let n=3;n>=0;n--){const t=Math.max(0,q-n*.05),e=t*t,ox=f.x+(760-f.x)*e,oy=f.y+(60-f.y)*e-Math.sin(t*Math.PI)*40; // đuôi nhỏ dần
       if(n)pdisc(g,ox,oy,4-n,f.c);else bits(g,['...a...','..aaa..','.aawaa.','aawwwaa','.aawaa.','..aaa..','...a...'],ox,oy,{a:f.c,w:'#fff'})}
     if(f.k==='coin'&&ok(ART.vang)){const e=q*q;g.drawImage(ART.vang,f.x+(268-f.x)*e-8,f.y+(16-f.y)*e-8-Math.sin(q*Math.PI)*30,16,16)}
-    if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,f.x,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-q*22);g.globalAlpha=1}
+    if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font='bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';const tx=f.note?f.x:mx(f.x);g.strokeText(f.s,tx,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,tx,f.y-q*22);g.globalAlpha=1}
   }
   if(G.phase==='fight'&&G.intro>0){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
@@ -544,11 +545,11 @@ function hit({x,y}){
 $('game').addEventListener('pointerdown',e=>{
   if(!G||drag||e.target.closest('button,#mc,#card,#hps,#buff,#meter,#inv,#pick,#visit'))return;
   const at=stagePos(e),from=hit(at);$('card').hidden=true;
-  if(G.view){ // đang xem nhà người khác: chỉ chạm lính (sân, hàng chờ) để xem chỉ số, không kéo được
+  if(G.view&&!(watching()&&from?.a!=='bench')){ // đang xem nhà người khác: chỉ chạm lính (sân, hàng chờ) để xem chỉ số, không kéo được
     const u=from?.a==='bench'?viewBench()[from.i]:viewTeam().find((u,i)=>{const s=spot(0,i);return Math.abs(at.x-s.x)<=27&&at.y>=s.y-30&&at.y<s.y+8});
     if(u)unitCard(u);return}
   if(G.sim&&from?.a!=='bench'&&from?.a!=='items'){ // đang đánh: chạm lính trên sân để xem
-    const u=G.sim.filter(u=>u.hp>0&&Math.abs(at.x-u.x)<18&&at.y>u.y-40&&at.y<u.y+8).sort((a,b)=>b.y-a.y)[0];
+    const u=G.sim.filter(u=>u.hp>0&&Math.abs(at.x-mx(u.x))<18&&at.y>u.y-40&&at.y<u.y+8).sort((a,b)=>b.y-a.y)[0];
     if(u)unitCard(u,u);return}
   if(!from||!G.me[from.a][from.i]||(from.a==='slots'&&G.phase!=='prep'))return;
   drag={from,id:e.pointerId,unit:G.me[from.a][from.i],start:at,...at};$('game').setPointerCapture(e.pointerId);
@@ -720,7 +721,7 @@ function drawMachine(now){
 }
 function ui(){
   if(G.view&&G.view.hp<=0)G.view=null;
-  $('visit').hidden=!G.view;$('meter').hidden=!!G.view;
+  $('visit').hidden=!G.view;$('meter').hidden=!!G.view&&!watching();
   if(G.view)$('visit').innerHTML=`Nhà ${G.view.name}${field(G.view).length?'':' (chưa có quân)'} · <b>Về nhà</b>`;
   const p=G.me,f=field(p),c=count(G.view?field(G.view):f),price=p.lv<5?Math.max(0,COST[p.lv]-G.disc):0,prep=G.phase==='prep',over=G.phase==='over';
   $('up').innerHTML=p.lv<5?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:'<b>MAX</b>';
@@ -744,6 +745,8 @@ let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiệ
 const viewTeam=()=>field(G.view).slice().sort((a,b)=>ranged(a)-ranged(b)); // xếp như lúc ra trận: cận chiến đứng trước
 // máy không có hàng chờ riêng: lính dư ngoài sân coi như hàng chờ, hiện tối đa 8 con mạnh nhất
 const viewBench=()=>{const f=field(G.view);return G.view.units.filter(u=>!f.includes(u)).sort((a,b)=>power(b)-power(a)).slice(0,BENCH)};
+// xem đúng đối thủ lúc đang đánh: thấy trận từ phía nhà họ (lật gương, quân mình sang đánh bên phải)
+const watching=()=>!!(G.view&&G.view===G.foe&&G.sim),mx=x=>watching()?975-x:x; // 975 = hai lần trục giữa sân
 function visit(x){
   G.view=x&&x!==G.me&&x!==G.view&&x.hp>0?x:null;drag=null;$('card').hidden=true;ui();
 }
@@ -804,7 +807,7 @@ function openCard(h,x=300,w=300){const c=$('card');c.innerHTML=h;c.style.left=x+
 function unitCard(u,live,keep){
   const d=U[u.k];if(!keep)cardSlot=-1;cardArg=[u,live];
   // thẻ nằm phía đối diện con lính để không che nó
-  const slot=G.me.slots.indexOf(u),bench=G.me.bench.indexOf(u),ux=live?live.x:slot>=0?spot(0,slot).x:BX(bench),x=ux<=484?470:258;
+  const slot=G.me.slots.indexOf(u),bench=G.me.bench.indexOf(u),ux=live?mx(live.x):slot>=0?spot(0,slot).x:BX(bench),x=ux<=484?470:258;
   if(d.v===5){const m=live;return openCard(`<h3>${d.n}</h3><div class="st"><span>Máu <b>${Math.max(0,Math.ceil(m.hp))}/${Math.round(m.max)}</b></span><span>Công <b>${Math.round(m.atk)}</b></span><span>Giáp <b>${m.arm}</b></span></div>`,x,242)}
   // lính nhà người khác: tính theo buff của họ, không dính thẻ của mình
   const theirs=G.view&&!live&&slot<0&&bench<0,f=field(theirs?G.view:G.me),s=live||mk(u,theirs?1:0,slot<0?8:slot,tiers(f),f.length),it=u.it||u.items||[],sel=it[cardSlot],

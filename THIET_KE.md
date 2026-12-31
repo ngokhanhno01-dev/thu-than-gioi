@@ -395,3 +395,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Chạm một hàng ở cột máu: xem sân người đó (lính, sao, đồ, huy hiệu tộc; chạm lính để xem chỉ số). Chạm lại hàng đó, hàng "Bạn" hoặc nút "Về nhà" để về. Vào trận thì tự về.
 - Chỉ xem. Hàng chờ cũng đổi sang của họ (lính dư ngoài sân, tối đa 8 con mạnh nhất). Máy quay của mình vẫn quay được; muốn xếp quân thì về nhà.
 - Hiện máy chưa có trận riêng nên lúc nào cũng thấy đội hình đứng yên. Khi làm online: xem được trận đang đánh của người khác.
+- (31/12, người dùng yêu cầu) Nút "Về nhà" nằm giữa phía trên sân. Đang đánh mà xem đúng đối thủ: thấy trận từ phía nhà họ như ĐTCL (lật gương, quân mình ở bên phải); đang ở nhà họ lúc vào trận thì không bị kéo về. Người khác không phải đối thủ: vẫn đứng yên vì máy chưa đấu trận thật với nhau.
