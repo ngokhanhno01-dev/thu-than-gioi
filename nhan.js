@@ -1,59 +1,51 @@
 /* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo STAR_HP / STAR_ATK / STAR_SK */
 const STAR_HP=[1,1.8,3.2,5.8],STAR_ATK=[1,1.8,3.2,5.8],STAR_SK=[1,1.8,3.2,5.8];
-// máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy
+// máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy (mana đầy = 0: lính bị động)
 const STATS={
-  danbinh:  [540,50,.75,25,20, 24, 0, 50],
-  linhgiao: [600,55,.70,30,20, 40, 0, 60],
-  kiemsi:   [720,66,.70,35,25, 28, 0, 60],
+  danbinh:  [540,50,.75,25,20, 24, 0,  0],
+  linhgiao: [600,55,.70,30,20, 40, 0,  0],
+  kiemsi:   [720,66,.70,35,25, 28, 0,  0],
   daituong: [1050,88,.75,45,35,28,20, 80],
   linhnemda:[420,42,.70,15,15,110, 0, 50],
-  cungthu:  [460,52,.75,15,15,135, 0, 60],
-  linhno:   [540,70,.65,20,20,125, 0, 60],
+  cungthu:  [460,52,.75,15,15,135, 0,  0],
+  linhno:   [540,70,.65,20,20,125, 0,  0],
   phaothu:  [640,92,.55,25,25,150, 0, 70],
-  trinhsat: [500,54,.85,20,20, 22, 0, 40],
-  daotac:   [580,66,.85,25,20, 22, 0, 50],
+  trinhsat: [500,54,.85,20,20, 22, 0,  0],
+  daotac:   [580,66,.85,25,20, 22, 0,  0],
   thichkhach:[640,78,.85,30,25,24, 0, 60],
-  gaccong:  [650,36,.60,40,35, 22,30, 80],
+  gaccong:  [650,36,.60,40,35, 22, 0,  0],
   linhkhien:[780,42,.60,45,40, 22,40, 90],
   vebinhbua:[920,54,.60,50,45, 24,40, 90],
   kysi:     [1150,72,.65,55,50,32,50,100],
   linhco:   [500,34,.70,20,25, 45,20, 70],
   thaythuoc:[530,36,.70,20,25, 90,30, 70],
-  mucsu:    [620,46,.70,25,35,100,30, 80],
+  mucsu:    [620,46,.70,25,35,100, 0,  0],
 };
 const pct=(u,x)=>Math.round(u.atk*x);
 const flat=(u,x)=>Math.round(x*STAR_SK[u.s]);
-/* Kỹ năng: n = tên, d = mô tả (số đã tính theo lính), cast(u, mục tiêu, c)
+/* Kỹ năng: passive = nội tại (không có mana, xử lý trong attack/mk ở game.js); còn lại là chủ động.
+   n = tên, d = mô tả (số đã tính theo lính), cast(u, mục tiêu, c)
    c = {allies, foes, hit(địch,lượng,loại), heal(bạn,lượng), shield(bạn,lượng), stun(địch,giây), fx} */
 const near=(list,p,r)=>list.filter(w=>Math.abs(w.x-p.x)<r&&Math.abs(w.y-p.y)<40);
 const weakest=(list,n)=>list.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,n);
 const SKILL={
-  danbinh:{n:'Hợp sức',d:u=>`Đâm mạnh ${pct(u,1.8)} sát thương, thêm 10% cho mỗi đồng đội còn sống.`,
-    cast(u,e,c){c.fx('thrust',e);c.hit(e,u.atk*1.8*(1+.1*(c.allies.length-1)))}},
-  linhgiao:{n:'Xuyên hàng',d:u=>`Đâm xuyên: ${pct(u,2)} sát thương lên mục tiêu và mọi địch phía sau.`,
-    cast(u,e,c){const d=Math.sign(e.x-u.x)||1;for(const w of c.foes)if(w===e||((w.x-e.x)*d>=0&&Math.abs(w.x-e.x)<100&&Math.abs(w.y-e.y)<30)){c.fx('thrust',w);c.hit(w,u.atk*2)}}},
-  kiemsi:{n:'Vòng kiếm',d:u=>`Quét mọi địch xung quanh ${pct(u,1.7)} sát thương, hồi 8% máu cho mỗi địch trúng.`,
-    cast(u,e,c){for(const w of near(c.foes,u,60)){c.fx('slash',w,{r:22,c:'#e8f4ff'});c.hit(w,u.atk*1.7);c.heal(u,u.max*.08)}}},
+  danbinh:{n:'Hợp sức',passive:true,d:u=>`+8% sát thương đòn đánh cho mỗi Dân làng khác còn sống.`},
+  linhgiao:{n:'Xuyên hàng',passive:true,d:u=>`Mỗi đòn thứ 3 đâm xuyên: ${pct(u,1.8)} sát thương lên mục tiêu và mọi địch phía sau.`},
+  kiemsi:{n:'Khát chiến',passive:true,d:u=>`Hút máu 15%. Dưới nửa máu thì đòn đánh +40% sát thương.`},
   daituong:{n:'Quân lệnh',d:u=>`Chém ${pct(u,2.5)} sát thương, cả đội +25% tốc đánh trong 4 giây.`,
     cast(u,e,c){c.fx('slash',e,{r:30,c:'#ffe27a'});c.hit(e,u.atk*2.5);for(const a of c.allies){a.haste=.25;a.hasteT=4;c.fx('buff',a)}}},
   linhnemda:{n:'Đá tảng',d:u=>`Ném đá to: ${pct(u,2)} sát thương, choáng 1,2 giây.`,
     cast(u,e,c){c.shot('ball',e,'#999');c.hit(e,u.atk*2);c.stun(e,1.2)}},
-  cungthu:{n:'Ba mũi tên',d:u=>`Bắn 3 địch gần nhất, mỗi mũi ${pct(u,1.3)} sát thương.`,
-    cast(u,e,c){const t=c.foes.slice().sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x)).slice(0,3);
-      for(let i=0;i<3;i++){const w=t[i%t.length];c.shot('arrow',w,'#ffe27a');c.hit(w,u.atk*1.3)}}},
-  linhno:{n:'Tên phá giáp',d:u=>`Bắn ${pct(u,2.3)} sát thương, mục tiêu mất 40% giáp trong 6 giây.`,
-    cast(u,e,c){c.shot('arrow',e,'#9fe8ff');e.shred=6;c.hit(e,u.atk*2.3)}},
+  cungthu:{n:'Ba mũi tên',passive:true,d:u=>`Mỗi đòn thứ 4 bắn 3 mũi vào 3 địch gần nhất, mỗi mũi ${pct(u,1.2)} sát thương.`},
+  linhno:{n:'Tên phá giáp',passive:true,d:u=>`Mỗi đòn làm mục tiêu mất thêm 8% giáp, tối đa 40%.`},
   phaothu:{n:'Đại bác',d:u=>`Nã pháo vào chỗ đông địch nhất: ${pct(u,2.2)} sát thương lan, choáng 0,5 giây.`,
     cast(u,e,c){const t=c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length)[0];
       c.shot('ball',t,'#222');c.fx('boom',t,{r:40,c:'#ff9a3a'});for(const w of near(c.foes,t,60)){c.hit(w,u.atk*2.2);c.stun(w,.5)}}},
-  trinhsat:{n:'Đâm liên hoàn',d:u=>`Đâm liền 3 nhát, mỗi nhát ${pct(u,.9)} sát thương.`,
-    cast(u,e,c){for(let i=0;i<3;i++){c.fx('stab',e);c.hit(e,u.atk*.9)}}},
-  daotac:{n:'Móc túi',d:u=>`Đâm ${pct(u,2.2)} sát thương. Hạ gục được thì +1 vàng (tối đa 2 mỗi trận).`,
-    cast(u,e,c){c.fx('stab',e);c.hit(e,u.atk*2.2);if(e.hp<=0&&(u.stole||0)<2){u.stole=(u.stole||0)+1;c.gold(e)}}},
+  trinhsat:{n:'Càng đánh càng nhanh',passive:true,d:u=>`Mỗi đòn đánh +8% tốc đánh, cộng dồn tối đa +100%.`},
+  daotac:{n:'Móc túi',passive:true,d:u=>`Đòn đánh kết liễu địch thì +1 vàng (tối đa 2 mỗi trận).`},
   thichkhach:{n:'Bóng tối',d:u=>`Tàng hình, nhảy tới địch yếu nhất chém ${pct(u,3)} sát thương.`,
     cast(u,e,c){const t=weakest(c.foes,1)[0];c.fx('puff',u,{c:'#c9a0ff'});u.x=t.x+(u.side?16:-16);u.y=t.y;u.hide=1;c.fx('stab',t);c.hit(t,u.atk*3)}},
-  gaccong:{n:'Đóng cổng',d:u=>`Tạo khiên ${flat(u,220)}. Nội tại: giảm 30% sát thương đòn đánh xa.`,
-    cast(u,e,c){c.shield(u,flat(u,220))}},
+  gaccong:{n:'Đóng cổng',passive:true,d:u=>`Giảm 30% sát thương đòn đánh xa, phản lại 20% sát thương đòn đánh.`},
   linhkhien:{n:'Tường khiên',d:u=>`Tạo khiên ${flat(u,170)} cho bản thân và đồng đội đứng gần.`,
     cast(u,e,c){for(const a of near(c.allies,u,75))c.shield(a,flat(u,170))}},
   vebinhbua:{n:'Giáng búa',d:u=>`Đập đất: ${pct(u,1.6)} sát thương và choáng 1,5 giây địch xung quanh.`,
@@ -64,8 +56,7 @@ const SKILL={
     cast(u,e,c){for(const a of near(c.allies,u,110)){a.haste=.3;a.hasteT=4;if(a!==u)a.mana=Math.min(a.maxMana,a.mana+10);c.fx('buff',a)}}},
   thaythuoc:{n:'Bó thuốc',d:u=>`Hồi ${flat(u,180)} máu cho 2 đồng đội yếu nhất.`,
     cast(u,e,c){for(const a of weakest(c.allies,2))c.heal(a,flat(u,180))}},
-  mucsu:{n:'Thánh khiên',d:u=>`Tạo khiên ${flat(u,240)} cho 3 đồng đội yếu nhất.`,
-    cast(u,e,c){for(const a of weakest(c.allies,3))c.shield(a,flat(u,240))}},
+  mucsu:{n:'Thánh quang',passive:true,d:u=>`Mỗi đòn đánh hồi ${flat(u,35)} máu cho đồng đội yếu nhất.`},
 };
 /* Tộc nhỏ: k = tên file icon, need = mốc (tính theo số lính KHÁC NHAU trên sân), d = mô tả từng mốc, u = lính */
 const TRAITS=[

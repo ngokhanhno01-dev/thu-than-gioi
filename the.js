@@ -6,6 +6,7 @@ const now=(t,name,desc,pic,fn,rule={})=>[t,name,desc,pic.includes('/')?pic:'ui/t
 const benchRoom=()=>G.me.bench.includes(null);
 const gain=t=>{const m=U.filter(u=>u.v<5&&u.t===t);give({k:m[R(m.length)].k,t,s:0})};
 const gains=(t,name,desc,pic,tier)=>now(t,name,desc,pic,()=>gain(tier),{ready:benchRoom});
+const hasMana=()=>field(G.me).some(u=>!SKILL[U[u.k].f].passive); // thẻ mana chỉ hiện khi có lính chủ động trên sân
 const isAssassin=u=>U[u.k].v===2;
 const someRanged=()=>owned().some(ranged),someMelee=()=>owned().some(u=>!ranged(u));
 const copyable=()=>owned().filter(u=>u.t<=2);
@@ -23,7 +24,7 @@ const CARDS=[
  team(0,'Giáp vá','Hàng đầu +20 giáp, kháng','giap'),now(0,'Túi xu','+4 vàng','tui',p=>{p.gold+=4}),
  now(0,'Vé quay','1 lượt quay miễn phí','ve',()=>{G.tickets++}),now(0,'Đẩy thêm','Thêm 1 lần đẩy vòng này','day',()=>{G.pushed?G.pushed=false:G.extra++}),
  gains(0,'Lính dự bị','Nhận 1 lính Thường','dubi',0),
- team(1,'Nước tăng lực','Cả đội +30 mana đầu trận','nuoc',()=>owned().length>0&&!G.team.includes('chieu')),
+ team(1,'Nước tăng lực','Cả đội +30 mana đầu trận','nuoc',()=>hasMana()&&!G.team.includes('chieu')),
  team(1,'Lệnh đột kích','Lính gần mạnh nhất nhảy ra sau','dotkich',()=>owned().some(u=>!ranged(u)&&!isAssassin(u))),
  team(1,'Răng sói','Lính gần hút máu 12%','rang',someMelee),team(1,'Tên lửa','Lính xa đòn đầu x2','ten',someRanged),
  now(1,'Heo đất','Sau 2 vòng nhận 12 vàng','heo',()=>{G.pig.push(G.round+2)}),now(1,'Chiến lợi phẩm','Thắng trận này +6 vàng','chienloi',()=>{G.winG+=6}),
@@ -43,7 +44,7 @@ const CARDS=[
  now(3,'Vận đỏ','Lượt kế ra bậc như máy cấp kế','vando',p=>{p.luck=true},{live:()=>!G.me.luck&&G.me.lv<5}),
  team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh'),
  now(3,'Khiên vương','Thua trận này không mất máu','khienvuong',()=>{G.noLoss=true},{live:()=>!G.noLoss}),
- team(4,'Hịch xuất trận','Cả đội đầy mana đầu trận','chieu')];
+ team(4,'Hịch xuất trận','Cả đội đầy mana đầu trận','chieu',hasMana)];
 const cardState=()=>({pick:null,team:[],tickets:0,extra:0,pig:[],winG:0,loseG:0,noLoss:false,disc:0,dbl:false,flat:99,used:[],usedRound:0}); // used: thẻ đã lấy trong vòng usedRound
 function clearBattle(){Object.assign(G,{team:[],winG:0,loseG:0,noLoss:false})}
 

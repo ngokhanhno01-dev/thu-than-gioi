@@ -372,3 +372,11 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Nổ lửa/vàng: small-explosion. Lính chết, sát thủ nhảy: poof. Lên sao: level-up (bỏ chữ). Chọn thẻ: collect-burst ở chồng bài. Thắng trận: confetti.
 - Kỹ năng: vòng mana khi tung chiêu; chém, đâm, xiên, dậm đất dùng ảnh pixelfx (`CHIEU_FX`).
 - Giao diện (CSS trong index.html): thẻ bật lên lần lượt, thẻ Huyền thoại trở lên phát sáng, nút lún khi bấm, bảng kết quả bung ra. Tắt khi máy bật giảm chuyển động.
+
+## Kỹ năng chủ động / bị động (31/12, người dùng đề xuất) — ĐÃ LÀM, chờ test. Thay phần kỹ năng của 9 con dưới đây
+- 9 bị động (không có thanh mana): danbinh, linhgiao, cungthu, trinhsat, daotac, gaccong, kiemsi, linhno, mucsu. 9 con còn lại giữ chủ động.
+- Mô tả và số: `SKILL` (cờ `passive`) trong `nhan.js`; hiệu lực trong `mk()` và `attack()` trong `game.js`. `STATS` mana đầy = 0 là bị động.
+- Thẻ Nước tăng lực, Hịch xuất trận chỉ hiện khi có lính chủ động trên sân. Cộng mana từ đồ, thế trận không tác dụng lên lính bị động.
+- Giả lập 6000 trận (6 lính, 0 sao, không đồ, không thẻ): các con thắng 38–64%, riêng Đại tướng khoảng 73% (như trước khi sửa).
+- Lính mới sau này: tộc nhỏ nên có cả chủ động lẫn bị động.
+- Hiệu ứng: xem `CLAUDE.md`.

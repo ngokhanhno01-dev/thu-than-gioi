@@ -194,6 +194,9 @@ function mk(u,side,i,T,size){
   for(const i of o.items){const s=ITEM[i][3];o.atk*=1+(s.atk||0);o.as/=1+(s.as||0);o.arm+=s.arm||0;o.mr+=s.arm||0;o.hp*=1+(s.hp||0);
     for(const k of['crit','ls','regen','mp','ramp','thorns'])o[k]+=s[k]||0;o.ward+=s.shield||0}
   if(!side)cardStats(o,u,i);
+  if(d.f==='trinhsat')o.ramp+=.08;
+  if(d.f==='gaccong')o.thorns+=.2;
+  if(d.f==='kiemsi')o.ls+=.15;
   o.max=o.hp;return o;
 }
 function turret(side,T){const k=KEY.unno;return{k,t:0,s:0,side,summon:true,hp:500,max:500,atk:42,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
@@ -239,7 +242,7 @@ function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0
 function addShield(src,v,n){n*=cut();v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
 function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép (trừ kháng phép)
   if(v.hp<=0)return 0;
-  let def=type==='m'?v.mr:v.arm*(v.shred>0?.6:1);
+  let def=type==='m'?v.mr:v.arm*(1-v.shred);
   let dmg=raw*100/(100+Math.max(0,def))*(1+.1*G.ot); // tử chiến: cộng dồn mỗi giây
   if(a.range>50&&U[v.k].f==='gaccong')dmg*=.7;
   if(v.mark>0&&v.markBy===a.side)dmg*=1.2;
@@ -299,7 +302,19 @@ function attack(u,e){
   else add_fx('slash',220,{...on,r:f==='daituong'||f==='gau'?24:17,c:f==='daituong'?'#ffe27a':'#e8f4ff'});
   if(u.tr.includes('danhthue')&&u.T.danhthue){e.mark=4;e.markBy=u.side}
   if(u.crit&&R(100)<u.crit*100){dmg*=1.5;add_fx('bash',220,{x:e.x,y:e.y-26})}
+  // nội tại của lính bị động
+  if(f==='danbinh')dmg*=1+.08*G.sim.filter(w=>w!==u&&w.side===u.side&&w.hp>0&&w.tr.includes('danlang')).length;
+  if(f==='kiemsi'&&u.hp<u.max/2)dmg*=1.4;
+  if(f==='linhno')e.shred=Math.min(.4,e.shred+.08);
+  if(f==='linhgiao'&&u.n%3===0){dmg*=1.8;
+    for(const w of foesOf(u))if((w.x-e.x)*dir>=0&&Math.abs(w.x-e.x)<100&&Math.abs(w.y-e.y)<30){anh('xien',w.x-30*dir,w.y,.5,400,undefined,dir<0);if(w!==e)damage(u,w,dmg)}}
+  if(f==='cungthu'&&u.n%4===0){dmg*=1.2;const t=foesOf(u).filter(w=>w!==e).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));
+    for(let i=0;i<2;i++){const w=t[i]||e;add_fx('arrow',220,{x:u.x,y:u.y-16,X:w.x,Y:w.y-16,dir,c:'#ffe27a'});damage(u,w,dmg)}}
+  const alive=e.hp>0;
   const done=damage(u,e,dmg,f==='mucsu'||f==='thaythuoc'?'m':'p');
+  if(f==='daotac'&&alive&&e.hp<=0&&!u.side&&(u.stole||0)<2){u.stole=(u.stole||0)+1;G.me.gold++;add_fx('text',800,{x:e.x,y:e.y-30,c:'#ffd35c',s:'+1 vàng'})}
+  if(f==='mucsu'){const a=weakest(G.sim.filter(w=>w.side===u.side&&w.hp>0&&w.hp<w.max),1)[0];
+    if(a){heal(u,a,flat(u,35));add_fx('heal',600,{x:a.x,y:a.y-16})}}
   if(e.thorns)damage(e,u,done*e.thorns,'m');
   if(u.tr.includes('congbinh')&&u.T.congbinh){add_fx('boom',250,{x:e.x,y:e.y-12,r:18,c:'#ff9a3a'});
     for(const w of foesOf(u))if(w!==e&&Math.abs(w.x-e.x)<45&&Math.abs(w.y-e.y)<40)damage(u,w,dmg*.3)}
@@ -314,7 +329,7 @@ function step(dt){
   G.ot=ot;
   for(const u of S){
     if(u.hp<=0)continue;
-    u.age+=dt;u.lunge-=dt;u.hit-=dt;u.hide-=dt;u.lock-=dt;u.hasteT-=dt;u.shred-=dt;u.tauntT-=dt;u.casting-=dt;u.mark-=dt;u.walk=false;
+    u.age+=dt;u.lunge-=dt;u.hit-=dt;u.hide-=dt;u.lock-=dt;u.hasteT-=dt;u.tauntT-=dt;u.casting-=dt;u.mark-=dt;u.walk=false;
     if(u.regen)heal(u,u,u.max*u.regen*dt);
     if(u.stun>0){u.stun-=dt;continue}
     const foes=S.filter(v=>v.side!==u.side&&v.hp>0&&v.hide<=0);
@@ -759,8 +774,8 @@ function unitCard(u,live,keep){
   openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(u.s)}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="do">${slots}</div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
-    <div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>
-    <p><b>${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
+    ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
+    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.me))[i],t=tr.need.filter(x=>n>=x).length;
