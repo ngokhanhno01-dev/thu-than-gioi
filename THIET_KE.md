@@ -306,3 +306,6 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - Đồ rơi gấp đôi (30 món đến vòng 28). Máy được 2 món mỗi vòng quái và biết ghép.
 - Giả lập (6 lính, 1 bên thêm đồ, 600 trận): không đồ 53%, gốc ~70%, nhỏ ~85%, lớn 89-98%. Số còn cần cân khi chơi thử.
 - Ảnh 10 món mới: người dùng đã vẽ (31/12), ảnh gốc `assets/items/goc/`, cắt bằng `tools/cat_do.py`.
+
+## Giá quay tăng dần (31/12, người dùng yêu cầu)
+- Mỗi vòng: lượt đầu miễn phí, rồi 3, 4, 5... vàng (`SPIN_BASE`, `SPIN_STEP` trong game.js, mức tăng +1 là số tạm). Qua vòng mới tính lại từ đầu. Thay cho giá cố định 3 vàng.

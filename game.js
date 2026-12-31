@@ -167,7 +167,7 @@ function next(){
   const p=G.me;G.round++;G.phase='prep';G.time=PREP;G.sim=null;$('card').hidden=true;
   p.gold+=10+Math.min(5,p.gold/10|0);G.pushed=false;
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b)});
-  G.free=true;autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
+  G.free=true;G.spins=0;autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
   const m=pve(G.round);if(m){G.pool=[];G.foe={name:m.name,pve:m,hp:1,units:[]};ui();return}
   const alive=G.bots.filter(b=>b.hp>0);let pool=alive;
   for(let n=3;n>0;n--){pool=alive.filter(b=>!(G.recent||[]).slice(-n).includes(b));if(pool.length)break}
@@ -514,7 +514,10 @@ const CX=[265,523,775],CY=[397,652,904],CW=232,CH=228,ARROW_Y=1080,MS=.215,STOP=
 const free=()=>(G.phase==='prep'||G.phase==='fight')&&!anim;
 const canRoll=free;
 const benchFull=()=>!G.me.bench.includes(null);
-const canSpin=()=>canRoll()&&!benchFull()&&(G.free||G.me.gold>=3);
+// giá quay: lượt đầu vòng miễn phí, sau đó 3, 4, 5... mỗi lần quay đắt thêm 1; qua vòng mới tính lại
+const SPIN_BASE=3,SPIN_STEP=1;
+const spinCost=()=>G.free?0:SPIN_BASE+SPIN_STEP*G.spins;
+const canSpin=()=>canRoll()&&!benchFull()&&G.me.gold>=spinCost();
 // ô cột 3 đang chờ: hai cột đầu đã giống nhau trên một đường
 const PATHS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]]; // đường chạy từ cột trái sang phải
 const waiting=g=>PATHS.filter(l=>g[l[0]]===g[l[1]]);
@@ -536,7 +539,7 @@ function beep(f,d=.06,v=.05,delay=0,type='square'){
 }
 function pull(){
   if(!G||!canSpin())return;
-  if(G.free)G.free=false;else G.me.gold-=3;
+  if(G.free)G.free=false;else{G.me.gold-=spinCost();G.spins++}
   const old=G.me.grid,held=[0,1,2].map(c=>old.length>0&&G.lock===c&&canLock()),grid=roll(G.me,held.includes(true)?old:null);
   anim={k:'spin',lucky:G.me.boost,t:performance.now(),old,grid,held,wins:lines(grid),paid:false};
   const wait=R(100)<40?waiting(grid):[];anim.wait=wait;anim.stop=[STOP[0],STOP[1],STOP[2]+(wait.length?900:0)];anim.done=[...held];anim.tick=0; // hồi hộp chỉ thỉnh thoảng, đỡ tốn giờ chuẩn bị
@@ -640,10 +643,10 @@ function drawMachine(now){
   if(ok(ART.de))g.drawImage(ART.de,1025,640);
   if(sy<=0)arm();
   // giá quay
-  const full=G.phase!=='over'&&benchFull(),shut=full,label=G.phase==='over'?'':full?'ĐẦY':G.free?'FREE':'3';
+  const full=G.phase!=='over'&&benchFull(),shut=full,label=G.phase==='over'?'':full?'ĐẦY':G.free?'FREE':String(spinCost());
   g.font='bold 62px sans-serif';g.lineWidth=12;g.strokeStyle='#000';g.fillStyle=canSpin()?'#ffd35c':'#999';
   const lx=G.free||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
-  if(label==='3'&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
+  if(+label&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
   g.restore();
   if(lucky)luckFx(g,now,burst);
 }
