@@ -75,7 +75,7 @@ for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.
 for(const[f,n,t,v]of TINH)U.push({f,n,t,v,rg:STATS[f][5],toc:2,k:U.length});
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
 const GROUP=[0,1,2].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
-const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8],[12,17,28,31,12],[7,12,23,37,21],[4,8,20,39,29],[2,5,15,40,38]],COST=[10,20,36,56,80,108,140,176,216],LV_MAX=COST.length, // p.lv 0..9 = máy cấp 1..10
+const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8],[12,17,28,31,12],[5,8,20,40,27],[2,5,15,40,38],[0,2,8,42,48]],COST=[10,20,36,56,80,108,140,176,216],LV_MAX=COST.length, // p.lv 0..9 = máy cấp 1..10
  BENCH=8,PREP=35,LOCK=5; // chuẩn bị 35s = 30s quay + 5s cuối khoá máy; vào trận cũng khoá
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 const buzz=p=>!G?.q&&navigator.vibrate?.(p);
