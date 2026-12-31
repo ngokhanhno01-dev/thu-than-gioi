@@ -22,3 +22,9 @@
 
 ## Quy trình
 Đề xuất tộc nhỏ -> người dùng duyệt -> kỹ năng -> prompt vẽ -> cắt ảnh -> code -> giả lập -> người dùng chơi thử.
+
+## Chuẩn sheet lính (người dùng chốt 31/12) — thay chuẩn 4x2 tí hon
+- Ảnh vuông 4x4: hàng 1 idle, 2 đánh thường, 3 kỹ năng, 4 VFX kỹ năng (không có nhân vật). KHÔNG vẽ hàng đi bộ: di chuyển = idle nhún bằng code.
+- Chibi 2.5 đầu, vẽ như 48x48, 16 màu, nền #FF00FF. Mẫu: `assets/units/goc4/thu/sutu.png`.
+- Mỗi con phải nổi bật, ngầu; lính từ Hiếm trở lên càng rõ. Prompt soạn đầy đủ từng con.
+- Vẽ lại cả Nhân tộc lẫn Thú nhân (`PROMPT_NHAN.md`, `PROMPT_THU.md`).
