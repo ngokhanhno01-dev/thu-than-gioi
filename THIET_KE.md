@@ -557,6 +557,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Chọn ở vòng 4, 10, 15 (2-1, 3-2, 4-2). Cả 8 người cùng bậc: Bạc/Vàng/Kim cương 60/35/5, 30/55/15, 20/50/30. 3 chọn 1, mỗi ô đổi 1 lần, thêm 15 giây, hết giờ lấy ô đầu. Đang chọn thì khoá quay.
 - 24 lõi, mỗi bậc 8, tác dụng cả trận; tên và số trong `LOI`. Lõi KHÁC thẻ hỗ trợ (thẻ: may rủi, ngắn hạn), giữ cả hai.
 - Máy cũng chọn (ngẫu nhiên 1/3); lõi kinh tế của máy đổi thành lượt quay thêm (`MAY_QUAY`), đồ thì đeo thẳng.
-- Hiển thị: hàng ngang góc dưới trái sân (người dùng chốt, không xếp chồng); chạm để xem; xem nhà đối thủ thì thấy lõi của họ.
+- Hiển thị (người dùng đổi 01/01): 1 chồng ở góc dưới trái sân như chồng thẻ, trên đề chữ "Lõi"; chạm để xem tất cả, chạm lần nữa đóng; xem nhà đối thủ thì thấy lõi của họ.
 - Ghép với phần mới: Máy thần +3 vàng khi máy cấp 10; Lãi kép cứ 8 vàng +1, trần +3 (cộng được với kỳ ngộ Lãi khủng); có Đôi cánh thì không ra thẻ Hộ mệnh.
 - Số tạm, CHƯA cân bằng.

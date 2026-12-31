@@ -122,9 +122,12 @@ function loiChiSo(o,p,T,top){ // chỉ số 1 lính lúc ra trận (và trên th
 
 /* ---- Giao diện ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-#loiho{left:260px;top:292px;z-index:4;display:flex;gap:1px}
-#loiho button{width:21px;height:21px;padding:0;border:0;background:none}
-#loiho img,#loi img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#loiho{left:264px;bottom:58px;width:32px;z-index:4}#loiho:empty{display:none}
+#loiho button{position:relative;display:block;width:32px;height:34px;padding:1px;background:#2a1a26;border:2px solid;box-shadow:0 0 0 2px #140a18}
+#loiho button.many{box-shadow:0 0 0 2px #140a18,3px -3px 0 1px #5a3418,3px -3px 0 3px #140a18}
+#loiho span{display:block;margin-bottom:6px;text-align:center;font:16px/14px VT323,monospace;color:#ffe9b0;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 0 #000;pointer-events:none}
+#loiho b{position:absolute;right:-3px;bottom:-3px;padding:0 2px;background:#7a1f22;color:#fff;font:bold 10px/12px sans-serif}
+#loiho img,#loi img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #loi{left:256px;top:56px;width:455px;z-index:8;text-align:center;background:#140d1cf2;border:2px solid #d9a85c;padding:5px 6px 6px;font:15px/15px VT323,monospace;color:#fff}
 #loi[hidden]{display:none}#loi h3{font:19px/20px VT323,monospace;margin-bottom:4px}
 #loi .hang{display:flex;gap:6px;align-items:stretch}#loi .o{flex:1;display:flex;flex-direction:column;gap:4px}
@@ -144,14 +147,21 @@ function loiVe(){ // bảng chọn lõi
 }
 $('loi').onclick=e=>{const b=e.target.closest('button');if(!G||!b)return;if(b.dataset.lay)loiLay(+b.dataset.lay);else loiDoi(+b.dataset.doi)};
 $('loi').onpointerdown=e=>e.stopPropagation();
+// chồng lõi ở góc dưới trái sân (như chồng thẻ), trên đề chữ Lõi: lõi của mình, hoặc của người đang xem. Chạm để xem tất cả
 let loiKhoa='';
-function loiHang(){ // hàng ngang góc dưới trái sân: lõi của mình, hoặc của người đang xem
+function loiHang(){
   const p=G.view||G.me,ds=p.loi||[],khoa=ds.map(x=>x.k+x.tr).join();
-  if(khoa===loiKhoa&&$('loiho').childElementCount===ds.length)return;loiKhoa=khoa;
-  $('loiho').innerHTML=ds.map((x,n)=>`<button data-n="${n}" aria-label="Lõi ${loiTen(x)}"><img src="${loiAnh(x.k)}" alt=""></button>`).join('');
+  if(khoa===loiKhoa&&!!$('loiho').childElementCount===!!ds.length)return;loiKhoa=khoa;
+  if(!ds.length){$('loiho').innerHTML='';return}
+  const x=ds.at(-1);
+  $('loiho').innerHTML=`<span>Lõi</span><button class="${ds.length>1?'many':''}" style="border-color:${LOI_BAC[LOI[x.k][0]][1]}" aria-label="Xem ${ds.length} lõi"><img src="${loiAnh(x.k)}" alt="">${ds.length>1?`<b>×${ds.length}</b>`:''}</button>`;
 }
+let loiMo=null; // nội dung thẻ lõi đang mở, để chạm lần nữa thì đóng
 $('loiho').onclick=e=>{
-  const b=e.target.closest('[data-n]');if(!G||!b)return;const p=G.view||G.me,x=p.loi[+b.dataset.n],[ten,mau]=LOI_BAC[LOI[x.k][0]];
-  openCard(`<div class="it"><img src="${loiAnh(x.k)}" alt=""><div><h3 style="color:${mau}">${loiTen(x)}</h3><small>Lõi ${ten}${p===G.me?'':' của '+p.name}</small></div></div><p>${loiMoTa(x)}</p>`,263,230);
+  if(!G||!e.target.closest('button'))return;const p=G.view||G.me,c=$('card');
+  if(!c.hidden&&c.innerHTML===loiMo)return c.hidden=true;
+  openCard((p===G.me?'':`<small>Lõi của ${p.name}</small>`)+p.loi.map(x=>{const[ten,mau]=LOI_BAC[LOI[x.k][0]];
+    return `<div class="it"><img src="${loiAnh(x.k)}" alt=""><div><h3 style="color:${mau}">${loiTen(x)} <small>${ten}</small></h3>${loiMoTa(x)}</div></div>`}).join(''),263,250);
+  loiMo=c.innerHTML;
 };
 Object.keys(LOI).forEach(k=>{new Image().src=loiAnh(k)}); // tải trước
