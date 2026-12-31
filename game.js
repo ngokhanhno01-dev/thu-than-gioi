@@ -228,9 +228,13 @@ function tocTick(now){
   G.vao??=now+1200; // chừa chút để thấy người cuối chọn gì
   if(now>=G.vao){$('toc').hidden=true;next()}
 }
+// chuỗi thắng (+) / thua (-) như ĐTCL: 3-4 trận +1 vàng, 5 trận +2, từ 6 trận +3. Đánh quái không tính
+const ghiChuoi=(x,thang)=>x.chuoi=thang?Math.max(0,x.chuoi|0)+1:Math.min(0,x.chuoi|0)-1;
+const vangChuoi=x=>{const n=Math.abs(x.chuoi|0);return n>=6?3:n>=5?2:n>=3?1:0};
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
-  const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
+  const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;
+  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note([lai&&'Lãi +'+lai,vc&&'Chuỗi +'+vc].filter(Boolean).join(' · ')+' vàng');G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b,i)});
   G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
@@ -307,6 +311,7 @@ function runBattle(B,dt){
   if(B.el<40&&alive(0).length&&alive(1).length)return;
   B.done=true;const w=sum(0)>=sum(1)?0:1,loser=w?B.a:B.b;
   if(!(B.ghost&&loser===B.b))loser.hp=Math.max(0,loser.hp-dmgOf(G.round,alive(w).filter(u=>!u.summon).length)); // bản sao thua không mất máu
+  ghiChuoi(loser,false);const thang=loser===B.a?B.b:B.a;if(!(B.ghost&&thang===B.b))ghiChuoi(thang,true);
   side();
 }
 const finishBattles=()=>{for(const B of G.battles||[])for(B.intro=0;!B.done;)runBattle(B,.05)};
@@ -508,6 +513,7 @@ function end(){
   const m=G.foe.pve,win=m?!alive(1).length:sum(0)>=sum(1),loser=win?G.foe:G.me;
   const draw0=!G.sim.length;if(!draw0){const up=alive(win?0:1).filter(u=>!u.summon);if(win)G.me.gold+=G.winG;else{G.me.gold+=G.loseG}if(m&&win){G.me.gold+=2;sfx('win')}else{G.lost=!win&&G.noLoss?0:dmgOf(G.round,up.length);G.lostMe=!win;G.hist[G.round]=!!win;G.pend=performance.now()+800;sfx(win?'win':'lose');
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:mx(u.x),y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
+  if(!m&&!draw0){ghiChuoi(G.me,win);ghiChuoi(G.foe,!win)}
   // các cặp máy còn lại: so sức mạnh đội hình
   if(m)for(const b of G.bots.filter(b=>b.hp>0))for(let n=0;n<2;n++){const i=R(4);field(b).some(u=>putItem(u,i)>=0)} // máy cũng được đồ, biết ghép
   const ngoc=!m?-1:G.round===13||G.round===23?18:G.round>=28?19:-1; // quái sói, gấu rơi ngọc nhỏ; rồng rơi ngọc lớn
@@ -666,7 +672,7 @@ function draw(now){
   if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
   if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
-  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);
+  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);$('lai').textContent=p.gold>=10?'+'+Math.min(5,p.gold/10|0):'';
   if((G.phase==='result'||G.phase==='over')&&(!sc||sc.mine))ptext(g,G.text,484,134,G.text.length>8?14:22);
   // lớp trên cùng: vùng bán + con đang kéo
   const t=$('top').getContext('2d');t.setTransform(2,0,0,2,0,0);t.clearRect(0,0,800,360);t.textAlign='center';
@@ -941,15 +947,16 @@ $('visit').onclick=()=>visit(null);
 function side(){
   const list=[G.me,...G.bots],box=$('hps');
   if(!hpRows.has(G.me)){box.innerHTML='';hpRows=new Map(list.map(x=>{const e=document.createElement('div');
-    e.innerHTML=`<span class="ten">${x.name}</span><b></b><u><i></i></u>${SWORDS}`;
+    e.innerHTML=`<span class="ten">${x.name}</span><b></b><s></s><u><i></i></u>${SWORDS}`;
     box.append(e);return[x,{e,hp:x.hp}]}))}
   list.slice().sort((a,b)=>b.hp-a.hp).forEach((x,n)=>{
     const r=hpRows.get(x),e=r.e,lost=r.hp-x.hp;
-    e.className='hp'+(x===G.me?' me':'')+(x===G.foe&&G.phase!=='prep'?' foe':'')+(x.hp<=0?' out':'')+(x===G.view?' xem':'')+(G.phase==='prep'&&G.pool.includes(x)?' gap':'');
+    e.className='hp'+(x===G.me?' me':'')+(x===G.foe&&G.phase!=='prep'?' foe':'')+(x.hp<=0?' out':'')+(x===G.view?' xem':'')+(x.hp>0&&Math.abs(x.chuoi|0)>=3?x.chuoi>0?' lua do':' lua xanh':'')+(G.phase==='prep'&&G.pool.includes(x)?' gap':'');
     e.style.top=n*39.5+'px';
     e.querySelector('b').textContent=x.hp;
     const bar=e.querySelector('i');bar.style.width=Math.max(0,Math.min(100,x.hp))+'%';bar.style.background=x.hp>60?'#4cc23c':x.hp>30?'#f0b32c':'#e8403a';
     if(lost>0){const t=document.createElement('em');t.textContent='-'+lost;t.onanimationend=()=>t.remove();e.append(t)}
+    e.querySelector('s').textContent=Math.abs(x.chuoi|0)>=3&&x.hp>0?Math.abs(x.chuoi):'';
     r.hp=x.hp;
   });
 }
