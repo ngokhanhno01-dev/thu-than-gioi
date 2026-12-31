@@ -31,9 +31,23 @@ function knDauVong(){
   }
   if(G.kn==='saochep'){const i=G.round===20?19:G.round%5===2?18:-1;
     if(i>=0)for(const p of song){if(p.slots)p.items.push({i});else{const u=field(p).find(u=>u.t<=COPY[i]);if(u)add(p,u)}}}
-  if(G.round===1)knXem();
+  if(G.round===1)knXem(true);
 }
-// khung giới thiệu: thẻ bật lên trên vòng phù văn (pixelfx arcane/rune-circle, MIT). Chạm để đóng
-function knXem(){const e=$('kngt'),[n,d]=KN[G.kn];
-  e.innerHTML=`<i></i><div><small>✦ KỲ NGỘ VÁN NÀY ✦</small><b>${n}</b><p>${d}</p></div>`;
-  e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)}
+// màn giới thiệu. Đầu ván (modau): cả màn hình cháy rụi (pixelfx transitions/burn-away, MIT) rồi cháy mở ra thẻ kỳ ngộ
+// trên vòng phù văn (arcane/rune-circle). Bấm nút ✦ xem lại thì chỉ hiện thẻ. Chạm để đóng
+const CHAY={n:61,cot:8,w:400,h:180,fps:20,mo:1.45}; // mo: lúc màn đen phủ kín, thay cảnh bên dưới
+const chayAnh=typeof Image==='undefined'?null:Object.assign(new Image(),{src:'assets/fx/chayrui.png'});
+function knXem(modau){const e=$('kngt'),[n,d]=KN[G.kn],chay=modau&&chayAnh.complete&&chayAnh.naturalWidth&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  e.innerHTML=`<s></s><i></i><div><small>✦ KỲ NGỘ VÁN NÀY ✦</small><b>${n}</b><p>${d}</p></div>${chay?`<canvas width="${CHAY.w}" height="${CHAY.h}"></canvas>`:''}`;
+  e.className=chay?'chay':'';e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,chay?8000:6000);
+  if(!chay)return;
+  G.time+=3;G.prepMax=G.time; // bù giờ xem mở màn
+  const c=e.querySelector('canvas'),g=c.getContext('2d'),t0=performance.now(),van=G;let no=false;
+  beep(70,1.2,.09,0,'sawtooth');buzz([30,60,30]);
+  (function ve(now){
+    if(G!==van||e.hidden||!c.isConnected)return;
+    const t=Math.max(0,now-t0)/1000,k=t*CHAY.fps|0;
+    if(!no&&t>1.8){no=true;sfx('win');buzz(80)}
+    g.clearRect(0,0,CHAY.w,CHAY.h);if(k>=CHAY.n)return c.remove();
+    g.drawImage(chayAnh,k%CHAY.cot*CHAY.w,(k/CHAY.cot|0)*CHAY.h,CHAY.w,CHAY.h,0,0,CHAY.w,CHAY.h);
+    requestAnimationFrame(ve)})(t0)}

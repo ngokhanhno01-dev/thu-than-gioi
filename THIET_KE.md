@@ -560,3 +560,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Hiển thị (người dùng đổi 01/01): 1 chồng icon (không khung ngoài) ở góc dưới trái sân, trên đề chữ "Lõi"; chạm để xem tất cả, chạm lần nữa đóng; xem nhà đối thủ thì thấy lõi của họ.
 - Ghép với phần mới: Máy thần +3 vàng khi máy cấp 10; Lãi kép cứ 8 vàng +1, trần +3 (cộng được với kỳ ngộ Lãi khủng); thẻ Hộ mệnh vẫn ra và CỘNG DỒN với Đôi cánh (người dùng chốt): thêm 1 lính mạnh nhất chưa có cánh; MỖI CON CHỈ SỐNG LẠI 1 LẦN, nên dưới 4 lính thì thẻ không thêm gì (và không được đưa ra nếu chỉ có tối đa 3 lính).
 - Số tạm, CHƯA cân bằng.
+
+## Mở màn kỳ ngộ cháy rụi (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Đầu ván: cả màn hình cháy rụi (pixelfx `transitions/burn-away`, 400x180 vẽ 2x) rồi cháy mở ra thẻ kỳ ngộ trên vòng phù văn; bù 3 giây chuẩn bị. Chạm để bỏ qua. Nút ✦ xem lại thì không cháy.
+- Dải ảnh `assets/fx/chayrui.png`: 61 khung, lưới 8 cột, 20 hình/giây.
+- Đang chờ người dùng gửi khung và 12 icon kỳ ngộ (prompt ở `PROMPT_KY_NGO.md`).
