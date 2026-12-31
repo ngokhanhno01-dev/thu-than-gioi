@@ -35,3 +35,8 @@
 
 ## Lối chơi
 - Thú cưỡi: Cõng + Ăn thịt. Gom rồi giẫm: Quắp + Chúa đàn. Ổ trứng: Ký sinh + Cõng. Khỉ làm trò: Bắt chước + Cõng.
+
+## Ăn thịt: cộng dồn (người dùng duyệt 31/12) — thay dòng "Ăn thịt" ở bảng trên
+- Mỗi lần thành viên Ăn thịt hạ địch: +1 miếng thịt, giữ đến hết ván, có trần.
+- Mốc 10 / 25 / 45 miếng: cả bầy tiến hoá (đổi hình: nanh dài, gai, con đầu đàn to hẳn); mỗi mốc người chơi chọn 1 trong 2 hướng.
+- Đối thủ nhìn thấy số thịt đang có. Số là tạm, cân bằng giả lập.
