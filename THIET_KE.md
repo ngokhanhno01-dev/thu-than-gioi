@@ -274,6 +274,8 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 | Bóng đêm | 3 | Đánh lén: địch bị đánh trúng nhận thêm sát thương từ cả đội, hạ được có thể rơi vàng | trinhsat, daotac, thichkhach |
 | Thống soái | 1 | Cả đội thêm công và tốc đánh | daituong |
 
-### Icon tộc nhỏ (làm trước, chờ người dùng gửi sheet)
-- Icon chỉ là hình biểu tượng; khung huy hiệu vẽ bằng code, đổi màu theo mốc đạt được.
-- Sheet 3x2, cắt thành `assets/ui/toc_{danlang,trieudinh,thanhdien,congbinh,bongdem,thongsoai}.png`.
+### Icon tộc nhỏ (31/12) — đã vẽ, chờ người dùng duyệt
+- KÝ HIỆU PHẲNG một màu trắng, không dùng kiểu pixel nhiều màu để không lẫn icon máy quay, đồ, tiền. Không dùng hình đã có: kiếm, khiên, gậy, cỏ 4 lá, dao, thẻ sao, giáp, rìu, cung, xu vương miện, tim, mũi tên.
+- File `assets/ui/toc/*.svg`: danlang (bông lúa), trieudinh (hoa bách hợp), thanhdien (mặt trời), congbinh (bánh răng), bongdem (trăng và mắt), thongsoai (tù và).
+- Huy hiệu vẽ bằng code: hình cờ đuôi nheo, ruột MÀU CỦA TỘC LỚN (Nhân: xanh lam #2463c4), viền theo mốc đồng #c07a45 / bạc #d5dde8 / vàng #ffcf4a, chưa đủ thì xám.
+- Tộc làm sau: cùng kiểu ký hiệu và khung, đổi màu ruột theo tộc.
