@@ -408,3 +408,10 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 ## Bỏ sân khách ngẫu nhiên (31/12, người dùng báo lỗi) — thay phần 50/50 ở trên
 - Ở nhà mình thì quân mình luôn bên trái, địch chạy sang. Chỉ lật gương khi tự qua xem nhà đối thủ đang đánh.
+
+## Sheet 4x4 Nhân tộc (31/12) — ĐÃ ĐƯA VÀO GAME, chờ người dùng duyệt
+- 18 sheet gốc ở `assets/units/goc4/nhan/`, đều đạt, không phải vẽ lại.
+- Cắt: `python3 tools/cat_sheet4.py <nhan|thu> [tên...]` -> `assets/units/sheet4/` (12 khung 224x176 + `_vfx` 4 khung 192) và `sheet4.js`. Tự tìm khe giữa các ô, cùng một tỉ lệ cho mọi sheet, giữ đường chân.
+- Con có trong `SHEET4` dùng hình mới, chưa có thì giữ hình cũ.
+- Di chuyển = idle nhún bằng code; hàng 2 đánh thường; hàng 3 kỹ năng; hàng 4 VFX (thay hiệu ứng pixelfx của chiêu, giữ đạn bay, khiên, dấu buff, rung sân).
+- 9 con bị động diễn hàng 3 + VFX khi nội tại phát huy (xem `khoe` trong `game.js`); không đổi lối chơi, không đổi số.

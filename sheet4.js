@@ -1,0 +1,2 @@
+/* sinh bởi tools/cat_sheet4.py */
+const SHEET4={"cungthu":{"h":41,"vy":96},"daituong":{"h":42,"vy":186},"danbinh":{"h":43,"vy":96},"daotac":{"h":39,"vy":96},"gaccong":{"h":37,"vy":186},"kiemsi":{"h":40,"vy":96},"kysi":{"h":42,"vy":186},"linhco":{"h":47,"vy":96},"linhgiao":{"h":39,"vy":96},"linhkhien":{"h":40,"vy":186},"linhnemda":{"h":43,"vy":186},"linhno":{"h":40,"vy":96},"mucsu":{"h":40,"vy":186},"phaothu":{"h":40,"vy":186},"thaythuoc":{"h":40,"vy":186},"thichkhach":{"h":39,"vy":96},"trinhsat":{"h":42,"vy":96},"vebinhbua":{"h":40,"vy":186}};
