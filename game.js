@@ -91,7 +91,8 @@ const power=u=>(u.t+1)*[1,2.2,5,11][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][i
 const itemsOf=list=>list.flatMap(u=>u.it||[]);
 function cell(lv,group=R(5),toc=0){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];
   let m;while(!(m=GROUP[toc][group].filter(u=>u.t===t)).length)t--;return{k:m[R(m.length)].k,t,s:0}}
-const canGom=u=>u.t>2?2:3; // Huyền thoại, Truyền thuyết gom 2 con lên sao (máy quay chậm), còn lại 3
+const canGom=u=>3; // mọi bậc gom 3 con lên sao
+const soSao=u=>u.s+1; // u.s = số lần lên sao (0..3), hiện ra 1..4 sao
 function add(p,c){p.units.push({k:c.k,t:c.t,s:0});
   for(let s=0;s<3;s++){const m=p.units.filter(u=>u.k===c.k&&u.s===s);
     const n=canGom(c);if(m.length>=n){p.units=p.units.filter(u=>!m.slice(0,n).includes(u));p.units.push({k:c.k,t:c.t,s:s+1,it:itemsOf(m.slice(0,n)).slice(0,3)})}}}
@@ -108,7 +109,7 @@ function fuse(three){
   const t=three.find(u=>G.me.slots.includes(u))||three[0],a=where(t),k=a.indexOf(t);
   for(const u of three){const w=where(u),j=w.indexOf(u);if(j>=0)w[j]=null}
   const all=itemsOf(three),n={k:t.k,t:t.t,s:t.s+1,id:++uid,it:all.slice(0,3)};G.me.items.push(...all.slice(3).map(i=>({i})));a[k]=n;G.born[n.id]=G.up[n.id]=performance.now();sfx('up');buzz(n.s>2?[60,40,120]:40);if(n.s>2)G.shake=performance.now();
-  fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+U[n.k].n+' lên '+n.s+' sao'});
+  fx.push({k:'text',t:performance.now(),d:1200,x:484,y:82,c:'#ffd35c',s:'★ '+U[n.k].n+' lên '+soSao(n)+' sao'});
 }
 function autoMerge(){
   if(G.phase==='fight')return; // hết trận mới ghép
@@ -582,7 +583,7 @@ function frameOf(u,now,run){
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
   const z=fit?.68:co(u);
   ring(g,x,y,u.t,fit?14:17+u.s*2);sprite(g,u.k,idle(u,now),x,y,z);
-  if(u.s)pstars(g,u.s,x,y-cao(u.k)*z-2);
+  pstars(g,soSao(u),x,y-cao(u.k)*z-2);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
   if(label){const n=U[u.k].n;g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(n,x,y+9);g.fillStyle='#fff';g.fillText(n,x,y+9)}
 }
@@ -662,7 +663,7 @@ function draw(now){
     for(let i=0;i<(u.mam||0);i++)bits(g,['.a.','aoa','.a.'],ux-6+i*6,top-9,{a:'#4cc23c',o:'#e8ff9a'}); // mầm đang cắm
     if(u.mark>0)bits(g,DOWN,ux,top-10,{k:'#3a0c0c',o:'#ff5a4a'});
     if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,ux+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
-    if(u.s)pstars(g,u.s,ux,top-5);
+    if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-5); // quái không có sao
   }}
   renderInv();
   fx=fx.filter(f=>now-f.t<f.d);
@@ -715,7 +716,7 @@ function pop(g,u,x,y,now,paint){
 }
 function summary(){
   const p=G.me,best=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1])[0];
-  const team=field(p).map(u=>U[u.k].n+' '+'★'.repeat(u.s)).join(', ')||'Không có';
+  const team=field(p).map(u=>U[u.k].n+' '+'★'.repeat(soSao(u))).join(', ')||'Không có';
   $('sum').innerHTML=`<h2>${G.text}</h2><p>Trụ được ${G.round} vòng</p><p>Đội hình: ${team}</p><p>Gây sát thương nhất: ${best?U[best[0]].n+' ('+Math.round(best[1])+')':'Không có'}</p><button id="again">Về sảnh</button>`;
   $('sum').hidden=false;$('again').onclick=$('quit').onclick;
 }
@@ -1020,11 +1021,11 @@ function unitCard(u,live,keep){
   const theirs=G.view&&!live&&slot<0&&bench<0,f=field(theirs?G.view:G.me),s=live||mk(u,theirs?1:0,slot<0?8:slot,tiers(f),f.length),it=u.it||u.items||[],sel=it[cardSlot],
     can=!live&&G.phase==='prep'&&owned().includes(u);
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
-  openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(u.s)}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="do">${slots}</div></header>
+  openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(soSao(u))}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="do">${slots}</div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
-    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
+    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;
