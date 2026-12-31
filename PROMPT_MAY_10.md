@@ -1,63 +1,99 @@
-# Prompt vẽ máy quay cấp 7–10 (đưa GPT)
+# Prompts for slot machine tiers 7-10 (give to GPT)
 
-Mỗi lần gửi 1 prompt, đính kèm ảnh máy cấp 6 (máy + cần gạt chung ảnh). Vẽ xong gửi lại cho Claude; Claude tự cắt khung, tay gạt, đế và canh ô.
+Send one prompt at a time with the tier 6 image (machine + lever) attached. Send the result back to Claude for cutting and alignment.
 
-## Cấp 7
-
-```
-Vẽ một máy quay (slot machine) pixel art cho game fantasy, là bản nâng cấp của ảnh đính kèm.
-BẮT BUỘC:
-- Ảnh vuông, nền một màu hồng tím phẳng #FF00FF, không bóng đổ, không quầng sáng mờ lan ra nền.
-- Giữ y nguyên bố cục ảnh đính kèm: lưới 3x3 ô đúng vị trí và kích thước, cần gạt nằm bên phải đúng chỗ cũ.
-- Lòng 9 ô màu nâu đen phẳng, trống, không chi tiết nào che vào.
-- Máy và cần gạt vẽ chung một ảnh. Cần gạt gồm tay gạt thẳng đứng (đầu có ngọc) gắn trên đế. Giữa đế cần gạt và khung máy chừa một khe nền hồng nhỏ, không chi tiết nào đè lên cần gạt.
-- Không chữ, không số, không nhân vật, không mũi tên. Không cắt mất chi tiết ở mép ảnh.
-- Pixel art sắc nét, viền đen đậm, nhìn chính diện, khung đối xứng.
-CHỦ ĐỀ: HOẢ LONG: vàng sẫm và đỏ lửa. Hai đầu rồng ở góc trên, cánh rồng xoè rộng, hồng ngọc đỏ, lửa chạy dọc hai cột. Đầu cần gạt là viên ngọc lửa trong móng rồng.
-Cần gạt và đế trang trí cùng chủ đề với khung. Phải hoành tráng hơn ảnh đính kèm.
-```
-
-## Cấp 8
+## Tier 7: Fire Dragon
 
 ```
-Vẽ một máy quay (slot machine) pixel art cho game fantasy, là bản nâng cấp của ảnh đính kèm.
-BẮT BUỘC:
-- Ảnh vuông, nền một màu hồng tím phẳng #FF00FF, không bóng đổ, không quầng sáng mờ lan ra nền.
-- Giữ y nguyên bố cục ảnh đính kèm: lưới 3x3 ô đúng vị trí và kích thước, cần gạt nằm bên phải đúng chỗ cũ.
-- Lòng 9 ô màu nâu đen phẳng, trống, không chi tiết nào che vào.
-- Máy và cần gạt vẽ chung một ảnh. Cần gạt gồm tay gạt thẳng đứng (đầu có ngọc) gắn trên đế. Giữa đế cần gạt và khung máy chừa một khe nền hồng nhỏ, không chi tiết nào đè lên cần gạt.
-- Không chữ, không số, không nhân vật, không mũi tên. Không cắt mất chi tiết ở mép ảnh.
-- Pixel art sắc nét, viền đen đậm, nhìn chính diện, khung đối xứng.
-CHỦ ĐỀ: BĂNG LÔI: bạch kim và xanh băng. Pha lê băng nhọn ở đỉnh và đáy, tia sét quấn quanh cột, phượng hoàng băng trên đỉnh. Đầu cần gạt là quả cầu băng có sét bên trong.
-Cần gạt và đế trang trí cùng chủ đề với khung. Phải hoành tráng hơn ảnh đính kèm.
+Create a pixel art sprite sheet of a fantasy slot machine, an upgraded version of the attached image.
+
+CANVAS: landscape 3:2 (1536x1024), flat solid #FF00FF background everywhere. No shadows, no soft glow or particles on the background.
+
+THREE SEPARATE OBJECTS, side by side, NOT touching each other:
+1. LEFT: the machine frame only, with NO lever and NO lever base attached to it.
+2. MIDDLE: the lever handle only: one straight vertical rod with an orb on top, complete from the orb to the bottom end of the rod, with no base.
+3. RIGHT: the lever base only (the mounting block that attaches to the right side of the machine), with no handle in it.
+
+SPACING (very important, I will cut these apart): leave at least 100 px of empty #FF00FF between the frame and the handle, and between the handle and the base. Nothing (wings, flames, chains, sparks, ribbons) may cross these gaps or overlap another object. Do not crop anything at the edges.
+
+FRAME RULES: keep the same 3x3 window grid, proportions and spacing as the attached image. All 9 windows are flat dark brown, completely empty, nothing overlapping them. Front view, symmetrical.
+
+KEEP the handle and base shapes and proportions similar to the lever in the attached image.
+
+No text, numbers, characters or arrows. Crisp pixel art, thick dark outlines.
+
+THEME: FIRE DRAGON: deep gold and blazing red. Dragon heads on the top corners, wide dragon wings, red rubies, flames running along the side pillars. The handle orb is a fire gem held by a dragon claw.
+The handle and base use the same theme as the frame. It must look clearly more epic than the attached image.
 ```
 
-## Cấp 9
+## Tier 8: Frost Thunder
 
 ```
-Vẽ một máy quay (slot machine) pixel art cho game fantasy, là bản nâng cấp của ảnh đính kèm.
-BẮT BUỘC:
-- Ảnh vuông, nền một màu hồng tím phẳng #FF00FF, không bóng đổ, không quầng sáng mờ lan ra nền.
-- Giữ y nguyên bố cục ảnh đính kèm: lưới 3x3 ô đúng vị trí và kích thước, cần gạt nằm bên phải đúng chỗ cũ.
-- Lòng 9 ô màu nâu đen phẳng, trống, không chi tiết nào che vào.
-- Máy và cần gạt vẽ chung một ảnh. Cần gạt gồm tay gạt thẳng đứng (đầu có ngọc) gắn trên đế. Giữa đế cần gạt và khung máy chừa một khe nền hồng nhỏ, không chi tiết nào đè lên cần gạt.
-- Không chữ, không số, không nhân vật, không mũi tên. Không cắt mất chi tiết ở mép ảnh.
-- Pixel art sắc nét, viền đen đậm, nhìn chính diện, khung đối xứng.
-CHỦ ĐỀ: HƯ KHÔNG: đen, tím than sẫm và vàng (không dùng màu hồng tím giống nền). Nhật thực sau đỉnh khung, tinh thể tím đậm, dải ngân hà chảy dọc cột. Đầu cần gạt là hố đen có vòng vàng.
-Cần gạt và đế trang trí cùng chủ đề với khung. Phải hoành tráng hơn ảnh đính kèm.
+Create a pixel art sprite sheet of a fantasy slot machine, an upgraded version of the attached image.
+
+CANVAS: landscape 3:2 (1536x1024), flat solid #FF00FF background everywhere. No shadows, no soft glow or particles on the background.
+
+THREE SEPARATE OBJECTS, side by side, NOT touching each other:
+1. LEFT: the machine frame only, with NO lever and NO lever base attached to it.
+2. MIDDLE: the lever handle only: one straight vertical rod with an orb on top, complete from the orb to the bottom end of the rod, with no base.
+3. RIGHT: the lever base only (the mounting block that attaches to the right side of the machine), with no handle in it.
+
+SPACING (very important, I will cut these apart): leave at least 100 px of empty #FF00FF between the frame and the handle, and between the handle and the base. Nothing (wings, flames, chains, sparks, ribbons) may cross these gaps or overlap another object. Do not crop anything at the edges.
+
+FRAME RULES: keep the same 3x3 window grid, proportions and spacing as the attached image. All 9 windows are flat dark brown, completely empty, nothing overlapping them. Front view, symmetrical.
+
+KEEP the handle and base shapes and proportions similar to the lever in the attached image.
+
+No text, numbers, characters or arrows. Crisp pixel art, thick dark outlines.
+
+THEME: FROST THUNDER: platinum and ice blue. Sharp ice crystals at top and bottom, lightning wrapped around the pillars, an ice phoenix on top. The handle orb is an ice sphere with lightning inside.
+The handle and base use the same theme as the frame. It must look clearly more epic than the attached image.
 ```
 
-## Cấp 10
+## Tier 9: Void
 
 ```
-Vẽ một máy quay (slot machine) pixel art cho game fantasy, là bản nâng cấp của ảnh đính kèm.
-BẮT BUỘC:
-- Ảnh vuông, nền một màu hồng tím phẳng #FF00FF, không bóng đổ, không quầng sáng mờ lan ra nền.
-- Giữ y nguyên bố cục ảnh đính kèm: lưới 3x3 ô đúng vị trí và kích thước, cần gạt nằm bên phải đúng chỗ cũ.
-- Lòng 9 ô màu nâu đen phẳng, trống, không chi tiết nào che vào.
-- Máy và cần gạt vẽ chung một ảnh. Cần gạt gồm tay gạt thẳng đứng (đầu có ngọc) gắn trên đế. Giữa đế cần gạt và khung máy chừa một khe nền hồng nhỏ, không chi tiết nào đè lên cần gạt.
-- Không chữ, không số, không nhân vật, không mũi tên. Không cắt mất chi tiết ở mép ảnh.
-- Pixel art sắc nét, viền đen đậm, nhìn chính diện, khung đối xứng.
-CHỦ ĐỀ: THẦN GIỚI, cấp tối thượng: vàng trắng rực rỡ. Đĩa mặt trời lớn sau đỉnh, ba đôi cánh thiên thần, vương miện thần với ngọc ngũ sắc. Đầu cần gạt là ngọc ngũ sắc có đôi cánh nhỏ. Sang trọng hơn hẳn mọi cấp trước.
-Cần gạt và đế trang trí cùng chủ đề với khung. Phải hoành tráng hơn ảnh đính kèm.
+Create a pixel art sprite sheet of a fantasy slot machine, an upgraded version of the attached image.
+
+CANVAS: landscape 3:2 (1536x1024), flat solid #FF00FF background everywhere. No shadows, no soft glow or particles on the background.
+
+THREE SEPARATE OBJECTS, side by side, NOT touching each other:
+1. LEFT: the machine frame only, with NO lever and NO lever base attached to it.
+2. MIDDLE: the lever handle only: one straight vertical rod with an orb on top, complete from the orb to the bottom end of the rod, with no base.
+3. RIGHT: the lever base only (the mounting block that attaches to the right side of the machine), with no handle in it.
+
+SPACING (very important, I will cut these apart): leave at least 100 px of empty #FF00FF between the frame and the handle, and between the handle and the base. Nothing (wings, flames, chains, sparks, ribbons) may cross these gaps or overlap another object. Do not crop anything at the edges.
+
+FRAME RULES: keep the same 3x3 window grid, proportions and spacing as the attached image. All 9 windows are flat dark brown, completely empty, nothing overlapping them. Front view, symmetrical.
+
+KEEP the handle and base shapes and proportions similar to the lever in the attached image.
+
+No text, numbers, characters or arrows. Crisp pixel art, thick dark outlines.
+
+THEME: COSMIC VOID: black, very dark indigo and gold (no magenta or pink anywhere on the objects). A solar eclipse behind the top, dark violet crystals, a galaxy flowing along the pillars. The handle orb is a black hole with a golden ring.
+The handle and base use the same theme as the frame. It must look clearly more epic than the attached image.
+```
+
+## Tier 10: Divine Realm
+
+```
+Create a pixel art sprite sheet of a fantasy slot machine, an upgraded version of the attached image.
+
+CANVAS: landscape 3:2 (1536x1024), flat solid #FF00FF background everywhere. No shadows, no soft glow or particles on the background.
+
+THREE SEPARATE OBJECTS, side by side, NOT touching each other:
+1. LEFT: the machine frame only, with NO lever and NO lever base attached to it.
+2. MIDDLE: the lever handle only: one straight vertical rod with an orb on top, complete from the orb to the bottom end of the rod, with no base.
+3. RIGHT: the lever base only (the mounting block that attaches to the right side of the machine), with no handle in it.
+
+SPACING (very important, I will cut these apart): leave at least 100 px of empty #FF00FF between the frame and the handle, and between the handle and the base. Nothing (wings, flames, chains, sparks, ribbons) may cross these gaps or overlap another object. Do not crop anything at the edges.
+
+FRAME RULES: keep the same 3x3 window grid, proportions and spacing as the attached image. All 9 windows are flat dark brown, completely empty, nothing overlapping them. Front view, symmetrical.
+
+KEEP the handle and base shapes and proportions similar to the lever in the attached image.
+
+No text, numbers, characters or arrows. Crisp pixel art, thick dark outlines.
+
+THEME: DIVINE REALM, the ultimate tier: radiant white and gold. A large sun disc behind the top, three pairs of angel wings, a divine crown with a rainbow gem. The handle orb is a rainbow gem with small wings. Far more majestic than all previous tiers.
+The handle and base use the same theme as the frame. It must look clearly more epic than the attached image.
 ```
