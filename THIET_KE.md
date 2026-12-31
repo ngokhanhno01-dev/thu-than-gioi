@@ -526,3 +526,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Bảng máu: icon lửa nhỏ phập phồng (đỏ = thắng, xanh = thua, từ 3 trận) kèm số trận (người dùng chọn kiểu 2).
 
 - 01/01/2027: tỉ lệ máy cấp 8/9/10 (tăng lần 2): [5,8,20,40,27] [2,5,15,40,38] [0,2,8,42,48].
+
+- 01/01/2027 (người dùng chọn): Huyền thoại, Truyền thuyết gom 2 con lên sao (★★★ = 8 con); giá bán theo số con đã gom.

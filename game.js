@@ -91,13 +91,14 @@ const power=u=>(u.t+1)*[1,2.2,5,11][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][i
 const itemsOf=list=>list.flatMap(u=>u.it||[]);
 function cell(lv,group=R(5),toc=0){let x=R(100),t=0;while(x>=RATE[lv][t])x-=RATE[lv][t++];
   let m;while(!(m=GROUP[toc][group].filter(u=>u.t===t)).length)t--;return{k:m[R(m.length)].k,t,s:0}}
+const canGom=u=>u.t>2?2:3; // Huyền thoại, Truyền thuyết gom 2 con lên sao (máy quay chậm), còn lại 3
 function add(p,c){p.units.push({k:c.k,t:c.t,s:0});
   for(let s=0;s<3;s++){const m=p.units.filter(u=>u.k===c.k&&u.s===s);
-    if(m.length>=3){p.units=p.units.filter(u=>!m.slice(0,3).includes(u));p.units.push({k:c.k,t:c.t,s:s+1,it:itemsOf(m.slice(0,3)).slice(0,3)})}}}
+    const n=canGom(c);if(m.length>=n){p.units=p.units.filter(u=>!m.slice(0,n).includes(u));p.units.push({k:c.k,t:c.t,s:s+1,it:itemsOf(m.slice(0,n)).slice(0,3)})}}}
 const cap=p=>Math.min(9,5+p.lv); // số lính ra sân theo cấp máy
 const field=p=>p.slots?p.slots.filter(Boolean):p.units.slice().sort((a,b)=>power(b)-power(a)).slice(0,cap(p));
 const ranged=u=>U[u.k].rg>50;
-const sellPrice=u=>(u.t+1)*[1,3,9,27][u.s];
+const sellPrice=u=>(u.t+1)*canGom(u)**u.s; // bán = đúng số con đã gom
 let uid=0;
 const owned=()=>[...G.me.slots,...G.me.bench].filter(Boolean);
 const same=(a,b)=>a.k===b.k&&a.s===b.s;
@@ -112,17 +113,17 @@ function fuse(three){
 function autoMerge(){
   if(G.phase==='fight')return; // hết trận mới ghép
   for(;;){
-    const all=owned(),u=all.find(u=>u.s<3&&all.filter(v=>same(u,v)).length>=3);
+    const all=owned(),u=all.find(u=>u.s<3&&all.filter(v=>same(u,v)).length>=canGom(u));
     if(!u)return;
-    fuse(all.filter(v=>same(u,v)).slice(0,3));
+    fuse(all.filter(v=>same(u,v)).slice(0,canGom(u)));
   }
 }
 function give(c){ // lính mới vào hàng chờ; hết chỗ thì ghép nếu được, không thì tự bán
   const p=G.me,i=p.bench.indexOf(null),u={k:c.k,t:c.t,s:0,id:++uid};
   if(i>=0){p.bench[i]=u;autoMerge();return{...c,id:u.id}}
-  const two=owned().filter(v=>same(u,v)).slice(0,2);
-  if(two.length===2&&G.phase==='fight'){G.hold.push(u);return{...c,held:true}}
-  if(two.length===2){fuse([...two,u]);autoMerge();return{...c,id:u.id}}
+  const can=canGom(u)-1,cu=owned().filter(v=>same(u,v)).slice(0,can);
+  if(cu.length===can&&G.phase==='fight'){G.hold.push(u);return{...c,held:true}}
+  if(cu.length===can){fuse([...cu,u]);autoMerge();return{...c,id:u.id}}
   p.gold+=sellPrice(u);return{...c,sold:sellPrice(u)};
 }
 function autoFill(){ // hết giờ: sân còn chỗ thì tự đưa con mạnh nhất lên (cận chiến đứng trước)
@@ -702,7 +703,7 @@ function draw(now){
 
 // loé sáng khi lên sao, viền nhấp nháy khi đã có 2 con giống nhau
 function pop(g,u,x,y,now,paint){
-  if(u.s<3&&owned().filter(v=>same(u,v)).length===2){g.globalAlpha=.5+.5*Math.sin(now/130);pring(g,x,y,24,8,'#7dfcff');g.globalAlpha=1}
+  if(u.s<3&&owned().filter(v=>same(u,v)).length===canGom(u)-1){g.globalAlpha=.5+.5*Math.sin(now/130);pring(g,x,y,24,8,'#7dfcff');g.globalAlpha=1}
   const q=(now-(G.up[u.id]||-1e9))/700;if(q>=1)return paint();
   if(u.fxUp!==G.up[u.id]){u.fxUp=G.up[u.id];anh('lensao',x,y+4,.5,1100)} // vừa lên sao
   g.save();g.globalAlpha=.7*(1-q);pdisc(g,x,y-20,15+q*30,'#ffe27a');g.globalAlpha=1;
