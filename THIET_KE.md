@@ -558,5 +558,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - 24 lõi, mỗi bậc 8, tác dụng cả trận; tên và số trong `LOI`. Lõi KHÁC thẻ hỗ trợ (thẻ: may rủi, ngắn hạn), giữ cả hai.
 - Máy cũng chọn (ngẫu nhiên 1/3); lõi kinh tế của máy đổi thành lượt quay thêm (`MAY_QUAY`), đồ thì đeo thẳng.
 - Hiển thị (người dùng đổi 01/01): 1 chồng icon (không khung ngoài) ở góc dưới trái sân, trên đề chữ "Lõi"; chạm để xem tất cả, chạm lần nữa đóng; xem nhà đối thủ thì thấy lõi của họ.
-- Ghép với phần mới: Máy thần +3 vàng khi máy cấp 10; Lãi kép cứ 8 vàng +1, trần +3 (cộng được với kỳ ngộ Lãi khủng); thẻ Hộ mệnh vẫn ra và CỘNG DỒN với Đôi cánh (người dùng chốt): thêm 1 lính mạnh nhất chưa có cánh; không còn con nào thì con mạnh nhất sống lại 2 lần.
+- Ghép với phần mới: Máy thần +3 vàng khi máy cấp 10; Lãi kép cứ 8 vàng +1, trần +3 (cộng được với kỳ ngộ Lãi khủng); thẻ Hộ mệnh vẫn ra và CỘNG DỒN với Đôi cánh (người dùng chốt): thêm 1 lính mạnh nhất chưa có cánh; MỖI CON CHỈ SỐNG LẠI 1 LẦN, nên dưới 4 lính thì thẻ không thêm gì (và không được đưa ra nếu chỉ có tối đa 3 lính).
 - Số tạm, CHƯA cân bằng.

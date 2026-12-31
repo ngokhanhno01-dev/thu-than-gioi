@@ -116,7 +116,7 @@ function loiChiSo(o,p,T,top){ // chỉ số 1 lính lúc ra trận (và trên th
   if(co('huyetthong')&&bat.some(t=>o.tr.includes(t.k)))them(.12,.12);
   if(co('cuongchien')){them(0,.2);o.as/=1.2}
   if(co('thanhluy')){them(.2);o.ward+=.15}
-  if(co('doicanh')&&top.has(o.slot)){if(o.revive)o.revive2=.3;o.revive=.4} // trùng thẻ Hộ mệnh: sống lại 2 lần
+  if(co('doicanh')&&top.has(o.slot))o.revive=.4; // mỗi con chỉ sống lại 1 lần
   o.max=o.hp;
 }
 
