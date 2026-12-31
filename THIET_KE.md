@@ -380,3 +380,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Giả lập 6000 trận (6 lính, 0 sao, không đồ, không thẻ): các con thắng 38–64%, riêng Đại tướng khoảng 73% (như trước khi sửa).
 - Lính mới sau này: tộc nhỏ nên có cả chủ động lẫn bị động.
 - Hiệu ứng: xem `CLAUDE.md`.
+
+## Hiệu ứng bậc hiếm, thanh mana, buff mạnh theo sao (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Sửa lỗi: thanh mana bị thanh máu vẽ đè nên không thấy.
+- Huyền thoại, Truyền thuyết tung chiêu: rung sân, tên chiêu in hoa theo màu bậc, hiệu ứng pixelfx lớn (`assets/fx`): Đại tướng holy-pillar (`cot`) + smite (`set`) + ground-slam (`dia`); Pháo thủ big-explosion (`bung`); Kỵ sĩ ground-slam + sunburst (`sang`).
+- Ụ nỏ: máu, công x (1 + 0,4 mỗi sao của Công binh trên sân), tối đa x5,8; hiện sao.
+- Thống soái theo sao Đại tướng 0/1/2/3: công, tốc đánh +25/35/50/70% (cũ +10%), khiên đầu trận 10/15/20/30% máu. Giả lập 0 sao: Đại tướng thắng khoảng 78% (trước 73%).

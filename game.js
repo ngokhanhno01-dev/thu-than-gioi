@@ -132,7 +132,8 @@ function count(f){ // số con khác nhau mỗi tộc nhỏ
   if(G?.team.includes('comuon')&&f.some(u=>G.me.slots.includes(u))){const i=flagTrait(n);if(i>=0)n[i]++} // thẻ Cờ mượn, chỉ đội mình
   return n;
 }
-const tiers=f=>Object.fromEntries(count(f).map((n,i)=>[TRAITS[i].k,TRAITS[i].need.filter(x=>n>=x).length]));
+const tiers=f=>({...Object.fromEntries(count(f).map((n,i)=>[TRAITS[i].k,TRAITS[i].need.filter(x=>n>=x).length])),
+  soai:Math.max(0,...f.filter(u=>U[u.k].f==='daituong').map(u=>u.s))}); // soai = số sao của Đại tướng
 const traitsOf=k=>TRAITS.filter(t=>t.u.includes(U[k].f));
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const canLock=()=>tiers(field(G.me)).trieudinh>=2; // khoá cột: Triều đình mốc 4
@@ -188,9 +189,10 @@ function mk(u,side,i,T,size){
   if(d.v===2){o.spd=90;if(d.f==='thichkhach')o.hide=2}
   if(d.f==='kysi'){o.spd=130;o.charge=true}
   if(tr.includes('danlang')&&T.danlang){o.hp*=1+[0,.04,.06][T.danlang]*size;if(T.danlang>1)o.atk*=1+.03*size}
-  if(T.thongsoai){o.atk*=1.1;o.as/=1.1}
+  if(T.thongsoai){const s=T.soai||0,b=1+SOAI_CONG[s];o.atk*=b;o.as/=b}
   if(T.trieudinh&&i<3){o.arm+=25;o.mr+=25} // ô 0-2 là hàng đầu
   Object.assign(o,{crit:0,ls:0,regen:0,mp:0,ramp:0,rampT:0,ward:0,thorns:0});
+  if(T.thongsoai)o.ward+=SOAI_KHIEN[T.soai||0];
   for(const i of o.items){const s=ITEM[i][3];o.atk*=1+(s.atk||0);o.as/=1+(s.as||0);o.arm+=s.arm||0;o.mr+=s.arm||0;o.hp*=1+(s.hp||0);
     for(const k of['crit','ls','regen','mp','ramp','thorns'])o[k]+=s[k]||0;o.ward+=s.shield||0}
   if(!side)cardStats(o,u,i);
@@ -199,7 +201,11 @@ function mk(u,side,i,T,size){
   if(d.f==='kiemsi')o.ls+=.15;
   o.max=o.hp;return o;
 }
-function turret(side,T){const k=KEY.unno;return{k,t:0,s:0,side,summon:true,hp:500,max:500,atk:42,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
+// ụ nỏ mạnh theo tổng sao của Công binh trên sân (mỗi loại lính lấy con cao sao nhất)
+function turret(side,T,list){const k=KEY.unno,best={};
+  for(const[u]of list)if(TRAITS[3].u.includes(U[u.k].f))best[u.k]=Math.max(best[u.k]||0,u.s);
+  const sao=Object.values(best),m=Math.min(5.8,1+.4*sao.reduce((a,b)=>a+b,0));
+  return{k,t:0,s:Math.max(0,...sao),side,summon:true,hp:500*m,max:500*m,atk:42*m,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
 // 3 lính Triều đình thẳng hàng trên lưới 3x3 (chỉ số ô)
 const formations=slots=>LINES.filter(l=>l.every(i=>slots[i]&&TRAITS[1].u.includes(U[slots[i].k].f)));
 const spot=(side,i)=>({x:side?535+(i/3|0)*55:440-(i/3|0)*55,y:222+(i%3)*34});
@@ -217,7 +223,7 @@ function fight(){
     const team=list.map(([u,i])=>mk(u,side,i,T,list.length));
     if(T.trieudinh>2){const slots=Array(9).fill(null);for(const u of team)slots[u.slot]=u;
       for(const u of new Set(formations(slots).flat().map(i=>slots[i])))u.mana=Math.min(u.maxMana,u.mana+30)}
-    if(T.congbinh>1)team.push(turret(side,T));
+    if(T.congbinh>1)team.push(turret(side,T,list));
     for(const u of team)if(u.ward)addShield(u,u,u.max*u.ward);
     G.sim.push(...team)});
   if(G.foe.pve)G.sim.push(...mobs(G.foe.pve));
@@ -226,7 +232,7 @@ function fight(){
 }
 // hiệu ứng ảnh động cắt từ pixelfx (MIT, assets/fx): [số khung, rộng, cao, tâm x, tâm y] mỗi khung
 const FXA={no:[10,183,148,99,105],khoi:[12,84,75,39,64],lensao:[12,154,136,77,113],thuong:[12,77,83,35,79],phaohoa:[20,198,93,99,80],
-  chieu:[10,164,145,82,120],chem:[10,183,101,79,82],dam:[10,119,96,13,81],xien:[8,142,71,8,58],datnut:[10,242,145,121,102]};
+  chieu:[10,164,145,82,120],set:[14,178,174,89,146],cot:[16,192,224,96,204],dia:[14,242,158,121,115],bung:[18,301,270,154,238],sang:[12,110,110,55,55],chem:[10,183,101,79,82],dam:[10,119,96,13,81],xien:[8,142,71,8,58],datnut:[10,242,145,121,102]};
 for(const n in FXA){const i=new Image();i.src='assets/fx/'+n+'.png';FXA[n].im=i}
 const anh=(n,x,y,z,d,t=performance.now(),lat=false)=>fx.push({k:'anh',n,x,y,z,d,t,lat});
 // kỹ năng cận chiến: [ảnh, lùi về phía người đánh, thời gian]
@@ -276,10 +282,13 @@ function cast(u,e){
     fx:(kind,w,o={})=>{const a=CHIEU_FX[kind];if(a)anh(a[0],w.x-a[1]*dir,w.y,.5,a[2],undefined,dir<0);
       else if(kind==='boom'&&(o.c==='#d9a85c'||o.c==='#cfe6ff'))anh('datnut',w.x,w.y,.5,700);
       else if(kind==='buff')add_fx('buff',500,{x:w.x,y:w.y-16});else add_fx(kind,kind==='boom'?350:260,{x:w.x,y:w.y-16,dir,r:18,...o})},
+    anh:(n,w,z,d,tre=0)=>anh(n,w.x,w.y+4,z,d,performance.now()+tre),
     shot:(kind,w,col)=>add_fx(kind,260,{x:u.x,y:u.y-16,X:w.x,Y:w.y-16,dir,c:col})};
   sfx('up');
   anh('chieu',u.x,u.y+4,.5,600); // vòng mana lúc tung chiêu
-  add_fx('text',900,{x:u.x,y:u.y-(48+u.s*4),c:'#8fd0ff',s:k.n});
+  const hiem=U[u.k].t>2; // Huyền thoại, Truyền thuyết: rung sân, tên chiêu theo màu bậc
+  if(hiem){G.shake=performance.now();buzz(U[u.k].t>3?60:30)}
+  add_fx('text',hiem?1500:900,{x:u.x,y:u.y-(48+u.s*4),c:hiem?RARE[U[u.k].t][1]:'#8fd0ff',s:hiem?k.n.toUpperCase()+'!':k.n});
   k.cast(u,e,c);
 }
 function attack(u,e){
@@ -456,8 +465,8 @@ function draw(now){
     const top=u.y-(u.h||40*z)-4;
     const bx=Math.round(u.x/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);
       g.fillStyle='#3a2b45';g.fillRect(bx+2,y,20,h);const w=Math.ceil(10*Math.max(0,Math.min(1,v)))*2;g.fillStyle=col;g.fillRect(bx+2,y,w,h);if(h>2){g.fillStyle=hi;g.fillRect(bx+2,y,w,2)}};
-    if(u.maxMana)bar(by+4,2,u.mana/u.maxMana,'#4aa8ff','#4aa8ff');
     bar(by,4,u.hp/u.max,u.side?'#e8403a':'#4cc23c',u.side?'#ff8a75':'#b6ff9a');
+    if(u.maxMana)bar(by+6,2,u.mana/u.maxMana,'#4aa8ff','#4aa8ff'); // vẽ sau thanh máu để không bị đè
     if(u.casting>0)pring(g,u.x,u.y,26*(1-u.casting),9*(1-u.casting),'#8fd0ff');
     if(u.shield>0){g.fillStyle='#ffe27a';g.fillRect(bx+2,by-4,Math.ceil(10*Math.min(1,u.shield/u.max))*2,2)}
     if(u.mark>0)bits(g,DOWN,u.x,top-10,{k:'#3a0c0c',o:'#ff5a4a'});

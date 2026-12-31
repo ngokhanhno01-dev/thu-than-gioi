@@ -21,6 +21,7 @@ const STATS={
   thaythuoc:[530,36,.70,20,25, 90,30, 70],
   mucsu:    [620,46,.70,25,35,100, 0,  0],
 };
+const SOAI_CONG=[.25,.35,.5,.7],SOAI_KHIEN=[.1,.15,.2,.3]; // buff Thống soái theo sao Đại tướng
 const pct=(u,x)=>Math.round(u.atk*x);
 const flat=(u,x)=>Math.round(x*STAR_SK[u.s]);
 /* Kỹ năng: passive = nội tại (không có mana, xử lý trong attack/mk ở game.js); còn lại là chủ động.
@@ -33,14 +34,14 @@ const SKILL={
   linhgiao:{n:'Xuyên hàng',passive:true,d:u=>`Mỗi đòn thứ 3 đâm xuyên: ${pct(u,1.8)} sát thương lên mục tiêu và mọi địch phía sau.`},
   kiemsi:{n:'Khát chiến',passive:true,d:u=>`Hút máu 15%. Dưới nửa máu thì đòn đánh +40% sát thương.`},
   daituong:{n:'Quân lệnh',d:u=>`Chém ${pct(u,2.5)} sát thương, cả đội +25% tốc đánh trong 4 giây.`,
-    cast(u,e,c){c.fx('slash',e,{r:30,c:'#ffe27a'});c.hit(e,u.atk*2.5);for(const a of c.allies){a.haste=.25;a.hasteT=4;c.fx('buff',a)}}},
+    cast(u,e,c){c.anh('cot',u,1,1400);c.anh('set',e,1.3,1100);c.anh('dia',e,1,900,150);c.hit(e,u.atk*2.5);for(const a of c.allies){a.haste=.25;a.hasteT=4;c.anh('sang',{x:a.x,y:a.y-22},.45,800,250)}}},
   linhnemda:{n:'Đá tảng',d:u=>`Ném đá to: ${pct(u,2)} sát thương, choáng 1,2 giây.`,
     cast(u,e,c){c.shot('ball',e,'#999');c.hit(e,u.atk*2);c.stun(e,1.2)}},
   cungthu:{n:'Ba mũi tên',passive:true,d:u=>`Mỗi đòn thứ 4 bắn 3 mũi vào 3 địch gần nhất, mỗi mũi ${pct(u,1.2)} sát thương.`},
   linhno:{n:'Tên phá giáp',passive:true,d:u=>`Mỗi đòn làm mục tiêu mất thêm 8% giáp, tối đa 40%.`},
   phaothu:{n:'Đại bác',d:u=>`Nã pháo vào chỗ đông địch nhất: ${pct(u,2.2)} sát thương lan, choáng 0,5 giây.`,
     cast(u,e,c){const t=c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length)[0];
-      c.shot('ball',t,'#222');c.fx('boom',t,{r:40,c:'#ff9a3a'});for(const w of near(c.foes,t,60)){c.hit(w,u.atk*2.2);c.stun(w,.5)}}},
+      c.shot('ball',t,'#222');c.anh('bung',t,.9,1500,220);for(const w of near(c.foes,t,60)){c.hit(w,u.atk*2.2);c.stun(w,.5)}}},
   trinhsat:{n:'Càng đánh càng nhanh',passive:true,d:u=>`Mỗi đòn đánh +8% tốc đánh, cộng dồn tối đa +100%.`},
   daotac:{n:'Móc túi',passive:true,d:u=>`Đòn đánh kết liễu địch thì +1 vàng (tối đa 2 mỗi trận).`},
   thichkhach:{n:'Bóng tối',d:u=>`Tàng hình, nhảy tới địch yếu nhất chém ${pct(u,3)} sát thương.`,
@@ -51,7 +52,7 @@ const SKILL={
   vebinhbua:{n:'Giáng búa',d:u=>`Đập đất: ${pct(u,1.6)} sát thương và choáng 1,5 giây địch xung quanh.`,
     cast(u,e,c){c.fx('boom',u,{r:45,c:'#d9a85c'});for(const w of near(c.foes,u,65)){c.hit(w,u.atk*1.6);c.stun(w,1.5)}}},
   kysi:{n:'Thách đấu',d:u=>`Khiên ${flat(u,300)}, ép địch xung quanh đánh mình 3 giây. Nội tại: đòn đầu xung phong x2 và choáng.`,
-    cast(u,e,c){c.shield(u,flat(u,300));c.fx('boom',u,{r:40,c:'#cfe6ff'});for(const w of near(c.foes,u,110)){w.taunt=u;w.tauntT=3}}},
+    cast(u,e,c){c.shield(u,flat(u,300));c.anh('dia',u,1.1,900);c.anh('sang',{x:u.x,y:u.y-24},1,800);for(const w of near(c.foes,u,110)){w.taunt=u;w.tauntT=3}}},
   linhco:{n:'Phất cờ',d:u=>`Đồng đội đứng gần +30% tốc đánh trong 4 giây và +10 mana.`,
     cast(u,e,c){for(const a of near(c.allies,u,110)){a.haste=.3;a.hasteT=4;if(a!==u)a.mana=Math.min(a.maxMana,a.mana+10);c.fx('buff',a)}}},
   thaythuoc:{n:'Bó thuốc',d:u=>`Hồi ${flat(u,180)} máu cho 2 đồng đội yếu nhất.`,
@@ -67,8 +68,8 @@ const TRAITS=[
   {k:'thanhdien',n:'Thánh điện',buff:'Lời thề',need:[2,4],u:['kiemsi','kysi','mucsu','thaythuoc'],
    d:['Lần đầu xuống dưới nửa máu được khiên 25% máu','Khiên 35% máu, vỡ thì nổ ánh sáng gây sát thương phép']},
   {k:'congbinh',n:'Công binh',buff:'Thuốc súng',need:[2,3],u:['linhno','phaothu','vebinhbua','gaccong'],
-   d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng thêm một ụ nỏ']},
+   d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng thêm một ụ nỏ, mạnh thêm 40% cho mỗi sao của lính Công binh']},
   {k:'danhthue',n:'Lính đánh thuê',buff:'Treo thưởng',need:[3],u:['trinhsat','daotac','thichkhach'],
    d:['Địch bị họ đánh trúng nhận thêm 20% sát thương từ cả đội; hạ được có 35% rơi 1 vàng (tối đa 2 mỗi trận)']},
-  {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội +10% công và tốc đánh']},
+  {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội tăng công, tốc đánh và có khiên đầu trận. Đại tướng 0/1/2/3 sao: công, tốc đánh +25/35/50/70%, khiên 10/15/20/30% máu']},
 ];
