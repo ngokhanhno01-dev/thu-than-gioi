@@ -415,3 +415,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Con có trong `SHEET4` dùng hình mới, chưa có thì giữ hình cũ.
 - Di chuyển = idle nhún bằng code; hàng 2 đánh thường; hàng 3 kỹ năng; hàng 4 VFX (thay hiệu ứng pixelfx của chiêu, giữ đạn bay, khiên, dấu buff, rung sân).
 - 9 con bị động diễn hàng 3 + VFX khi nội tại phát huy (xem `khoe` trong `game.js`); không đổi lối chơi, không đổi số.
+
+## Sheet 4x4 Thú nhân (31/12) — ĐÃ CẮT, chờ người dùng duyệt hình
+- 18 sheet gốc ở `assets/units/goc4/thu/`, đều dùng được. Cắt: `python3 tools/cat_sheet4.py thu`.
+- Tool: VFX mọc từ đất của Thú thêm vào `DAT`; đầu vũ khí/vệt chém tràn mép trái ô được trả về khung trước (đại bàng).
+- Lỗi vẽ nhỏ, chưa sửa: linhcau khung kỹ năng 4 có đốm hồng ở vai.
+- CHƯA code Thú nhân (màn chọn tộc, 18 con, tộc nhỏ), chưa giả lập.

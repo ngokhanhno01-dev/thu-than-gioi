@@ -11,7 +11,7 @@ from scipy import ndimage as nd
 W,H,FX,FY,VS=224,176,112,168,192
 CAO=76/(215/1145)   # cùng một tỉ lệ cho mọi sheet: lính thường cao ~76px
 # VFX mọc từ mặt đất (neo đáy), còn lại neo giữa
-DAT={'daituong','phaothu','linhnemda','vebinhbua','linhkhien','kysi','mucsu','thaythuoc','gaccong'}
+DAT={'voi','khidot','khino','casau','thanlan','trau','lon','ho','sutu','daituong','phaothu','linhnemda','vebinhbua','linhkhien','kysi','mucsu','thaythuoc','gaccong'}
 
 def khu_nen(a):
     r,g,b=a[...,0],a[...,1],a[...,2];m=np.minimum(r,b)-g
@@ -50,6 +50,13 @@ def chia_o(fg,loi,ten):
         dem=np.bincount(o[s][m],minlength=16)
         ra[s]=np.where(m,dem.argmax() if dem.max()>=.85*size else o[s],ra[s])
     # hàng 1-3: mảnh rời (đá ném, đạn) thuộc về thân gần nhất; thân bên phải tính xa gấp nhiều lần vì lính quay phải
+    # đầu vũ khí / vệt chém tràn qua vạch: mảnh rời dính mép trái ô thì trả về khung bên trái
+    for c in (1,2,3,5,6,7,9,10,11):
+        l,m=nd.label(ra==c,np.ones((3,3)))
+        if m<2: continue
+        chinh=np.bincount(l.ravel())[1:].argmax()+1;mep=np.where(o==c)[1].min()
+        for i,s in enumerate(nd.find_objects(l),1):
+            if i!=chinh and s[1].start<=mep+1: ra[s]=np.where(l[s]==i,c-1,ra[s])
     than={}
     for c in range(12):
         l,m=nd.label(ra==c,np.ones((3,3)))
