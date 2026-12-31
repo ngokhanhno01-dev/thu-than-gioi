@@ -517,3 +517,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Tỉ lệ (Thường/Hiếm/Sử thi/Huyền thoại/Truyền thuyết) cấp 7: 12/17/28/31/12; 8: 9/14/26/34/17; 9: 6/11/23/36/24; 10: 3/8/19/38/32.
 - Số lính ra sân vẫn tối đa 9. Bot cũng lên tới cấp 10 (cấp = vòng/2).
 - Ảnh cấp 7–10: prompt ở `PROMPT_MAY_10.md`; chưa có ảnh thì dùng ảnh cấp 6.
+- Khung cấp 5, 6 bị lệch ô (ô giữa to hơn): đã nắn lại bằng `tools/nan_o.py` (chỉ chạy 1 lần), khớp lưới cấp 2. Ảnh cấp 7–10 gửi về cũng phải đo và nắn theo lưới này.

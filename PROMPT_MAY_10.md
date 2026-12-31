@@ -1,6 +1,6 @@
 # Prompts for slot machine tiers 7-10 (give to GPT)
 
-Send one prompt at a time with the tier 6 image (machine + lever) attached. Send the result back to Claude for cutting and alignment.
+Send one prompt at a time with cap6_chuan.png (tier 6 with even windows, machine + lever) attached. Send the result back to Claude for cutting and alignment.
 
 ## Tier 7: Fire Dragon
 
