@@ -234,7 +234,7 @@ const vangChuoi=x=>{const n=Math.abs(x.chuoi|0);return n>=6?3:n>=5?2:n>=3?1:0};
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
   const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;
-  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note([lai&&'Lãi +'+lai,vc&&'Chuỗi +'+vc].filter(Boolean).join(' · ')+' vàng');G.extra=0;G.pushed=false;
+  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note(['Lương 10',lai&&'Tiền lãi '+lai,vc&&`Chuỗi ${p.chuoi>0?'thắng':'thua'} ${vc}`].filter(Boolean).join(' + ')+' vàng');G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b,i)});
   G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
@@ -672,7 +672,7 @@ function draw(now){
   if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
   if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
-  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);$('lai').textContent=p.gold>=10?'+'+Math.min(5,p.gold/10|0):'';
+  G.seen=p.gold;G.gshow+=(p.gold-G.gshow)*.15;if(Math.abs(p.gold-G.gshow)<.5)G.gshow=p.gold;$('gold').textContent=Math.round(G.gshow);$('lai').textContent=p.gold>=10?'Lãi +'+Math.min(5,p.gold/10|0):'';
   if((G.phase==='result'||G.phase==='over')&&(!sc||sc.mine))ptext(g,G.text,484,134,G.text.length>8?14:22);
   // lớp trên cùng: vùng bán + con đang kéo
   const t=$('top').getContext('2d');t.setTransform(2,0,0,2,0,0);t.clearRect(0,0,800,360);t.textAlign='center';
@@ -944,6 +944,11 @@ function visit(x){
 }
 $('hps').onpointerdown=e=>{const row=e.target.closest('.hp');if(!G||!row)return;for(const[x,r]of hpRows)if(r.e===row)return visit(x)};
 $('visit').onclick=()=>visit(null);
+// chạm ô vàng: giải thích lãi và chuỗi
+$('res').onpointerdown=()=>{if(!G)return;const e=$('giai'),p=G.me,c=p.chuoi|0;if(!e.hidden)return void(e.hidden=true);
+  e.innerHTML=`<b>Tiền lãi: +${Math.min(5,p.gold/10|0)} vàng</b><br>Giữ mỗi 10 vàng được thêm 1, tối đa 5<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3`;
+  e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)};
+$('giai').onpointerdown=()=>$('giai').hidden=true;
 function side(){
   const list=[G.me,...G.bots],box=$('hps');
   if(!hpRows.has(G.me)){box.innerHTML='';hpRows=new Map(list.map(x=>{const e=document.createElement('div');
@@ -956,7 +961,7 @@ function side(){
     e.querySelector('b').textContent=x.hp;
     const bar=e.querySelector('i');bar.style.width=Math.max(0,Math.min(100,x.hp))+'%';bar.style.background=x.hp>60?'#4cc23c':x.hp>30?'#f0b32c':'#e8403a';
     if(lost>0){const t=document.createElement('em');t.textContent='-'+lost;t.onanimationend=()=>t.remove();e.append(t)}
-    e.querySelector('s').textContent=Math.abs(x.chuoi|0)>=3&&x.hp>0?Math.abs(x.chuoi):'';
+    e.querySelector('s').textContent=Math.abs(x.chuoi|0)>=3&&x.hp>0?(x.chuoi>0?'Thắng ':'Thua ')+Math.abs(x.chuoi):'';
     r.hp=x.hp;
   });
 }
