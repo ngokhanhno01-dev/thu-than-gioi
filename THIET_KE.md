@@ -524,3 +524,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Lãi: mỗi 10 vàng +1, tối đa +5 (có sẵn); nay hiện `+n` cạnh vàng.
 - Chuỗi (chỉ trận đấu người/máy, không tính quái): 3-4 trận +1, 5 trận +2, 6+ trận +3 vàng mỗi vòng.
 - Bảng máu: icon lửa nhỏ phập phồng (đỏ = thắng, xanh = thua, từ 3 trận) kèm số trận (người dùng chọn kiểu 2).
+
+- 01/01/2027: tỉ lệ máy cấp 8/9/10 tăng Huyền thoại, Truyền thuyết: [7,12,23,37,21] [4,8,20,39,29] [2,5,15,40,38].
