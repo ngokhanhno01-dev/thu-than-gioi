@@ -221,7 +221,16 @@ function fight(){
   G.meter=G.sim.slice();
   ui();
 }
-const add_fx=(k,d,o)=>fx.push({k,d,t:performance.now(),...o});
+// hiệu ứng ảnh động cắt từ pixelfx (MIT, assets/fx): [số khung, rộng, cao, tâm x, tâm y] mỗi khung
+const FXA={no:[10,183,148,99,105],khoi:[12,84,75,39,64],lensao:[12,154,136,77,113],thuong:[12,77,83,35,79],phaohoa:[20,198,93,99,80]};
+for(const n in FXA){const i=new Image();i.src='assets/fx/'+n+'.png';FXA[n].im=i}
+const anh=(n,x,y,z,d,t=performance.now())=>fx.push({k:'anh',n,x,y,z,d,t});
+const NONG=['#ffe27a','#ff9a3a','#ff5a4a']; // nổ màu lửa thì dùng ảnh, màu khác giữ kiểu cũ
+const add_fx=(k,d,o)=>{
+  if(k==='puff')return anh('khoi',o.x,o.y+12,.5,650,o.t);
+  if(k==='boom'&&o.r>=18&&NONG.includes(o.c))return anh('no',o.x,o.y+8,o.r>30?1:.5,600,o.t);
+  fx.push({k,d,t:performance.now(),...o});
+};
 const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khiên
 function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
 function addShield(src,v,n){n*=cut();v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
@@ -339,6 +348,7 @@ function end(){
   const rest=m?[]:G.bots.filter(b=>b!==G.foe&&b.hp>0).sort(()=>Math.random()-.5);
   for(let i=0;i+1<rest.length;i+=2){const[a,b]=[rest[i],rest[i+1]],s=p=>field(p).reduce((n,u)=>n+power(u),0)*(.8+Math.random()*.4);const l=s(a)>s(b)?b:a,w=l===a?b:a;l.hp=Math.max(0,l.hp-dmgOf(G.round,1+R(Math.max(1,field(w).length))))}
   for(const u of (G.meter||[]).filter(u=>!u.side)){const t=u.stat.p+u.stat.m;if(t)G.dmg[u.k]=(G.dmg[u.k]||0)+t}
+  if(win&&!draw0)anh('phaohoa',484,215,1.5,2200);
   clearBattle();G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
 }
 function tick(now){
@@ -378,7 +388,8 @@ function drawFx(g,f,q){
   const x=f.x+((f.X??f.x)-f.x)*q,y=f.y+((f.Y??f.y)-f.y)*q,d=f.dir||1;
   const line=(a,b,c,e,col,w=1)=>pline(g,a,b,c,e,col,w);
   g.save();
-  if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
+  if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,f.x-px*f.z,f.y-py*f.z,w*f.z,h*f.z)}}
+  else if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
     bits(g,d>0?['a..','aa.','aaa','aa.','a..']:['..a','.aa','aaa','.aa','..a'],x+d,y,{a:'#fff'})}
   else if(f.k==='stone'||f.k==='ball'){const h=y-Math.sin(q*Math.PI)*(f.k==='ball'?10:28);
     if(f.k==='ball')bits(g,['.kkk.','kwkkk','kkkkk','kkkkk','.kkk.'],x,h,{k:'#231a2e',w:'#8a82a0'});
@@ -397,7 +408,6 @@ function drawFx(g,f,q){
     else if(f.k==='buff')for(const a of[-10,0,10])bits(g,['..k..','.kak.','kaaak','kkakk','.kkk.'],f.x+a,f.y+4-q*22,{k:'#123a66',a:'#8fd0ff'});
     else if(f.k==='shield'){const o=oval(f.u.x,f.u.y-18,18,23);cells(g,2,'#ffe27a30',o.fill);cells(g,2,'#ffe27a',o.edge);
       parc(g,f.u.x,f.u.y-18,14,3.5,4.4,'#fff')}
-    else if(f.k==='puff')for(let i=0;i<8;i++){const a=i*.8;pdisc(g,f.x+Math.cos(a)*q*24,f.y+Math.sin(a)*q*18,4*(1-q),f.c)}
   }
   g.restore();
 }
@@ -477,6 +487,7 @@ function draw(now){
 function pop(g,u,x,y,now,paint){
   if(u.s<3&&owned().filter(v=>same(u,v)).length===2){g.globalAlpha=.5+.5*Math.sin(now/130);pring(g,x,y,24,8,'#7dfcff');g.globalAlpha=1}
   const q=(now-(G.up[u.id]||-1e9))/700;if(q>=1)return paint();
+  if(u.fxUp!==G.up[u.id]){u.fxUp=G.up[u.id];anh('lensao',x,y+4,.5,1100)} // vừa lên sao
   g.save();g.globalAlpha=.7*(1-q);pdisc(g,x,y-20,15+q*30,'#ffe27a');g.globalAlpha=1;
   const z=1+.5*Math.sin(Math.max(0,q)*Math.PI);g.translate(x,y);g.scale(z,z);g.translate(-x,-y);paint();g.restore();
 }

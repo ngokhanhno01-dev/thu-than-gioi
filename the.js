@@ -65,7 +65,7 @@ function closePick(msg){G.pick=null;sfx('up');note(msg);ui()}
 function take(id){
   if(G.phase!=='prep'||!G.pick?.includes(id))return;
   if(!ready(id))return note('Hàng chờ đầy, bán bớt lính');
-  CARDS[id][4](G.me);if(G.usedRound!==G.round){G.used=[];G.usedRound=G.round}G.used.push(id);closePick('Dùng: '+CARDS[id][1]);
+  CARDS[id][4](G.me);if(G.usedRound!==G.round){G.used=[];G.usedRound=G.round}G.used.push(id);anh('thuong',686,286,1.5,900);closePick('Dùng: '+CARDS[id][1]);
 }
 const skipPick=()=>{G.me.gold+=2;closePick('+2 vàng')};
 // hết giờ mà chưa chọn: áp dụng thẻ đầu tiên dùng được

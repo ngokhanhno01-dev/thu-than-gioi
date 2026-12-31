@@ -366,3 +366,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ### Khi làm online
 - Server quyết: kết quả quay, danh sách thẻ, thẻ được chọn, lính/đồ ngẫu nhiên, vàng, máu, đồng hồ.
 - Trận đánh còn dùng `Math.random` và bước thời gian theo khung hình: phải đổi sang seed và bước cố định thì mới tất định.
+
+## HIỆU ỨNG (31/12) — pixelfx (MIT) https://github.com/patch-gg/pixelfx
+- Xuất thành dải ảnh trong `assets/fx` (kèm giấy phép), không chạy code thư viện lúc chơi. Vẽ bằng `anh()` trong game.js.
+- Nổ lửa/vàng: small-explosion. Lính chết, sát thủ nhảy: poof. Lên sao: level-up (bỏ chữ). Chọn thẻ: collect-burst ở chồng bài. Thắng trận: confetti.
