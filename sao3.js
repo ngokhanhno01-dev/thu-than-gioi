@@ -51,3 +51,33 @@ const CHIEU3={
       const doi=c.allies.filter(a=>a.hp>0&&!a.summon);for(const a of doi)c.heal(a,hut/doi.length)}},
 };
 const chieuCua=u=>(u.s>2&&CHIEU3[U[u.k].f])||SKILL[U[u.k].f];
+
+/* Màn ra chiêu riêng của Truyền thuyết ★★★: trận đứng hình, sân tối, tướng hiện to, rồi chiêu nổ khắp sân. */
+const CANH_LAU=1.3,MAU_CANH={daituong:'#ffd35c',sutu:'#ff7a2a',nuhoang:'#7dff7a'};
+for(const f in MAU_CANH){const goc=CHIEU3[f].cast;
+  CHIEU3[f].cast=(u,e,c)=>{G.sim.canh={t:CANH_LAU,u,f,n:CHIEU3[f].n};rung();buzz([80,50,200]);
+    hen(.01,()=>{ // chạy ngay khi trận chạy lại
+      rung();const t=performance.now();
+      if(f==='daituong')for(let i=0;i<12;i++)anh(i%2?'set':'cot',300+i*34,hangY(i%3)+6,1.1,1100,t+i*90);
+      if(f==='nuhoang')for(let i=0;i<9;i++){const x=320+(i/3|0)*165,y=hangY(i%3)+8;anh('lensao',x,y,1.1,1200,t+i*70);anh('dia',x,y,.7,1000,t+i*70)}
+      if(f==='sutu'){G.sim.bay={t,phai:!u.side,k:u.k};for(let i=0;i<10;i++)anh('datnut',300+i*42,hangY(i%3)+4,.9,900,t+i*110)}
+      goc(u,e,{...c,allies:c.allies.filter(a=>a.hp>0),foes:foesOf(u)})})}}
+function canhBuoc(dt){const c=G.sim.canh;if(!c||c.t<=0)return false;c.t-=dt;rungNhe();return true} // true = trận đang đứng hình
+const rungNhe=()=>{if(G.sim.canh.t<.25)rung()};
+// bầy thú khổng lồ chạy ngang sân (Vạn thú giẫm đạp)
+function veBay(g,sim,flip){const b=sim.bay;if(!b)return;const q=(performance.now()-b.t)/1500;if(q>1){sim.bay=null;return}
+  const phai=b.phai!==!!flip,thu=['ho','voi','soikiem','lon','khidot','bao','sutu','trau','linhcau'];
+  thu.forEach((f,i)=>{const d=-150+q*1100-(i%3)*55-(i/3|0)*90,x=phai?d:970-d;
+    sprite(g,KEY[f],(performance.now()/90|0)%4,x,hangY(i%3)+14,f==='voi'||f==='sutu'?2.2:1.7,!phai)})}
+function veCanh(g,sim){const c=sim.canh;if(!c||c.t<=0)return;
+  const q=1-c.t/CANH_LAU,vao=Math.min(1,q*4),mau=MAU_CANH[c.f];
+  g.save();g.fillStyle=`rgba(8,2,14,${.82*vao})`;g.fillRect(0,0,2000,1000);
+  g.translate(484,215);
+  g.globalAlpha=.35*vao;g.fillStyle=mau;for(let i=0;i<14;i++){const a=i*Math.PI/7+q*1.2;g.beginPath();g.moveTo(0,0);g.arc(0,0,620,a,a+.16);g.fill()}
+  g.globalAlpha=1;
+  sprite(g,c.u.k,8+Math.min(3,q*5|0),0,95,2.2+1.4*vao+q*.3,!!c.u.side);
+  g.textAlign='center';g.lineJoin='round';g.font=`bold ${Math.round(34+40*Math.max(0,1-q*3))}px sans-serif`;g.lineWidth=7;g.strokeStyle='#000';
+  g.strokeText(c.n.toUpperCase(),0,128);g.fillStyle=mau;g.fillText(c.n.toUpperCase(),0,128);
+  g.font='bold 15px sans-serif';g.lineWidth=4;g.strokeText('★★★ TRUYỀN THUYẾT',0,-150);g.fillStyle='#fff';g.fillText('★★★ TRUYỀN THUYẾT',0,-150);
+  if(q>.88){g.globalAlpha=(q-.88)/.12;g.fillStyle='#fff';g.fillRect(-1500,-800,3000,1600)} // chớp trắng rồi trận chạy tiếp
+  g.restore()}

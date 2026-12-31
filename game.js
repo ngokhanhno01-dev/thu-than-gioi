@@ -429,7 +429,7 @@ function attack(u,e){
     for(const w of foesOf(u))if(w!==e&&Math.abs(w.x-e.x)<45&&Math.abs(w.y-e.y)<40)damage(u,w,dmg*.6,f==='rong'?'m':'p')}
 }
 function step(dt){
-  const S=G.sim;G.el+=dt;
+  const S=G.sim;if(canhBuoc(dt))return;G.el+=dt;
   const ot=G.el>25?1+(G.el-25|0):0; // TỬ CHIẾN từ giây 25: mỗi giây +10% sát thương, tốc đánh; -10% hồi máu, khiên (tối đa -70%)
   if(ot&&!G.ot)add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN!'});
   G.ot=ot;tlTran(dt);henBuoc(dt);
@@ -487,7 +487,7 @@ function tick(now){
   if(G.phase==='chon'){tocTick(now);loop=requestAnimationFrame(tick);return}
   if(G.phase==='fight'||G.phase==='result')for(const B of G.battles||[])runBattle(B,dt);
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
-  else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
+  else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else{if(G.sim.canh?.t>0)G.time+=dt;step(dt)}if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
   else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);if(G.lostMe)showLoss(G.lost);ui()}
   else if(G.phase==='result'&&G.time<=0&&!scene()?.waiting){ // đang xem trận máy chưa xong thì đợi
     finishBattles();
@@ -626,6 +626,7 @@ function draw(now){
     if(f.k==='coin'&&ok(ART.vang)){const e=q*q;g.drawImage(ART.vang,f.x+(268-f.x)*e-8,f.y+(16-f.y)*e-8-Math.sin(q*Math.PI)*30,16,16)}
     if(f.k==='text'){g.globalAlpha=Math.min(1,3-3*q);g.font=f.to?'bold 24px sans-serif':'bold 13px sans-serif';g.lineWidth=3;g.strokeStyle='#000';const tx=f.note?f.x:mx(f.x);g.strokeText(f.s,tx,f.y-q*22);g.fillStyle=f.c;g.fillText(f.s,tx,f.y-q*22);g.globalAlpha=1}
   }
+  if(sc?.sim){veBay(g,sc.sim,sc.flip);veCanh(g,sc.sim)}
   if(G.phase==='fight'&&G.intro>0&&(!sc||sc.mine)){panel(g,330,94,310,56);ptext(g,'Bạn  VS  '+G.foe.name,485,130,13)}
   // vàng chạy dần, xu bay về ví
   if(p.gold>G.seen)for(let j=0;j<Math.min(6,p.gold-G.seen);j++)fx.push({k:'coin',t:now+j*60,d:550,x:420+R(100),y:150+R(50)});
