@@ -309,3 +309,16 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 
 ## Giá quay tăng dần (31/12, người dùng yêu cầu)
 - Mỗi vòng: lượt đầu miễn phí, rồi 3, 4, 5... vàng (`SPIN_BASE`, `SPIN_STEP` trong game.js, mức tăng +1 là số tạm). Qua vòng mới tính lại từ đầu. Thay cho giá cố định 3 vàng.
+
+## Khung máy quay theo cấp (31/12) — ĐÃ LÀM, chờ người dùng duyệt
+- Ảnh gốc `assets/ui/goc/may_2..6.png`, cắt bằng `tools/cat_may.py` -> `khung_may_N.png` (đủ khung 1254, vẽ tại 0,0), `can_gat_N.png`, `de_gat_N.png`.
+- Ô cửa khớp CX/CY nhờ nắn từng đoạn; cấp 6 bị kéo dọc/nén ngang nhiều nhất.
+- Lên cấp: loé sáng + tia vàng (`G.upAt`).
+
+## Thẻ hỗ trợ — DANH SÁCH NHÁP, CHỜ DUYỆT (chưa code)
+Đợt chọn vòng 4, 10, 15; 3 chọn 1; đổi 1 lần; đường 3 biểu tượng thẻ cho thêm 1 lần chọn; tối đa 5 thẻ.
+- Thường: Lương khô (+8% máu toàn quân); Đá mài (+8% công toàn quân); Túi xu (+12 vàng); Vé quay (3 lượt miễn phí, dùng dần); Nhặt nhạnh (1 đồ gốc).
+- Hiếm: Tay quen (giá quay +1 sau mỗi 2 lượt); Thợ máy (nâng máy rẻ 30%); Lò rèn (2 đồ gốc); Tân binh (3 lính Hiếm); Tường thép (Đỡ đòn +20% máu).
+- Sử thi: Tộc huy (1 tộc nhỏ +1 đếm); Cho vay (lãi tối đa 8); Mở hàng (mỗi vòng 2 lượt miễn phí); Mưa tên (Tầm xa +20% tốc đánh); Quân nhu (1 đồ nhỏ + 1 gốc).
+- Huyền thoại: Vận đỏ (tỉ lệ bậc như máy cấp +1); Mở rộng doanh trại (+1 chỗ ra sân); Thép tôi (+15% công, máu); Xưởng đúc (1 đồ lớn); Nhân đôi (thêm bản sao 1 lính bậc 1–3 mạnh nhất).
+- Truyền thuyết: Máy hoàng gia (mỗi đường lính ra 2 con); Vương ấn (1 tộc nhỏ +2 đếm); Khai trận (đầu trận cả đội đầy mana); Quốc khố (+40 vàng, lãi tối đa 8); Chiếu chỉ (nhận 1 lính Truyền thuyết).

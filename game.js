@@ -344,7 +344,7 @@ function tick(now){
 /* ---- Sân đấu ---- */
 let fx=[],anim=null;
 const img=f=>{const i=new Image();i.src='assets/ui/'+f;return i};
-const ART={may:img('khung_may.png'),can:img('can_gat.png'),de:img('de_gat.png'),day:img('ic_day.png'),vang:img('ic_vang.png')};
+const ART={day:img('ic_day.png'),vang:img('ic_vang.png')};
 const ok=i=>i.complete&&i.naturalWidth;
 const BX=i=>253+i*58,BY=316,BW=55,BH=42;
 function ring(g,x,y,t,w){ // vòng dưới chân theo độ hiếm
@@ -511,6 +511,9 @@ $('game').addEventListener('pointercancel',()=>drag=null);
 
 /* ---- Máy quay: toạ độ theo ảnh gốc khung_may (1254x1254) ---- */
 const CX=[265,523,775],CY=[397,652,904],CW=232,CH=228,ARROW_Y=1080,MS=.215,STOP=[800,1100,1400],WIN_MS=900,PUSH_MS=260;
+// khung máy + cần gạc theo cấp (p.lv 0..5); thiếu ảnh thì dùng cấp gần nhất bên dưới
+const SKIN=[0,1,2,3,4,5].map(l=>{const s=l?'_'+(l+1):'';return{may:img('khung_may'+s+'.png'),can:img('can_gat'+s+'.png'),de:img('de_gat'+s+'.png')}});
+const skin=(k,lv)=>{for(let l=lv;l>=0;l--)if(ok(SKIN[l][k]))return{im:SKIN[l][k],l}};
 const free=()=>(G.phase==='prep'||G.phase==='fight')&&!anim;
 const canRoll=free;
 const benchFull=()=>!G.me.bench.includes(null);
@@ -584,7 +587,8 @@ function drawMachine(now){
   const lucky=G.me.luck||(anim&&anim.lucky&&!anim.paid),lt=now-(G.luckAt||0),burst=lucky&&lt<900?1-lt/900:0;
   g.setTransform(k,0,0,k,-40*k,-25*k);g.clearRect(40,25,1220,1140);g.textAlign='center';
   g.save();if(burst)g.translate(Math.sin(now/18)*22*burst,Math.cos(now/23)*16*burst);
-  if(ok(ART.may))g.drawImage(ART.may,40,25);
+  const may=skin('may',G.me.lv),can=skin('can',G.me.lv),de=skin('de',G.me.lv);
+  if(may)g.drawImage(may.im,may.l?0:40,may.l?0:25); // ảnh cấp 1 đã cắt sát, cấp 2..6 đủ khung 1254
   const a=anim,el=a?now-a.t:0,dur=a?(a.k==='spin'?a.stop[2]+120:PUSH_MS):0;
   const tense=a&&a.k==='spin'&&a.wait.length&&el>a.stop[1]&&el<a.stop[2];
   if(a&&a.k==='spin'){
@@ -638,9 +642,9 @@ function drawMachine(now){
     q=t<180?t/180:t<420?1:t<760?1-(t-420)/340:0,
     over=t>760&&t<960?Math.sin((t-760)/200*Math.PI)*.08:0,
     sy=1-1.65*q*q+over,PY=765;
-  const arm=()=>{if(!ok(ART.can))return;g.save();g.translate(1160,PY);g.scale(1+q*.18,sy);g.drawImage(ART.can,1085-1160,395-PY);g.restore()};
+  const arm=()=>{if(!can)return;g.save();g.translate(1160,PY);g.scale(1+q*.18,sy);g.drawImage(can.im,1085-1160,395-PY);g.restore()};
   if(sy>0)arm();
-  if(ok(ART.de))g.drawImage(ART.de,1025,640);
+  if(de)g.drawImage(de.im,1025,640);
   if(sy<=0)arm();
   // giá quay
   const full=G.phase!=='over'&&benchFull(),shut=full,label=G.phase==='over'?'':full?'ĐẦY':G.free?'FREE':String(spinCost());
@@ -648,6 +652,10 @@ function drawMachine(now){
   const lx=G.free||shut?1125:1100;g.strokeText(label,lx,1010);g.fillText(label,lx,1010);
   if(+label&&ok(ART.vang))g.drawImage(ART.vang,1130,955,70,70);
   g.restore();
+  // vừa nâng cấp máy: loé sáng + tia vàng
+  const uq=(now-(G.upAt??-1e4))/700;
+  if(uq>=0&&uq<1){g.fillStyle='rgba(255,240,180,'+.6*(1-uq)*(1-uq)+')';g.fillRect(40,25,1220,1140);
+    for(let n=0;n<36;n++){const r=150+uq*(330+n%4*60),t=n*.7,z=34*(1-uq);g.fillStyle=n%2?'#ffd35c':'#fff';g.fillRect(523+Math.cos(t)*r-z/2,652+Math.sin(t)*r-z/2,z,z)}}
   if(lucky)luckFx(g,now,burst);
 }
 function ui(){
@@ -743,6 +751,6 @@ $('mc').onpointerdown=e=>{
   if(y>1010)return push(col);
   if(y>270&&free()&&G.me.grid.length&&canLock()){G.lock=G.lock===col?-1:col}
 };
-$('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];ui()}};
+$('up').onclick=()=>{const p=G.me;if(free()&&p.gold>=COST[p.lv]){p.gold-=COST[p.lv++];G.upAt=performance.now();sfx('up');ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
 $('bot').onclick=start;
