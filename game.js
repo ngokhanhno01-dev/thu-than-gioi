@@ -455,6 +455,8 @@ function sprite(g,k,fr,x,y,z,flip,flash){
   g.drawImage(im,fr*224,0,224,176,-56*z,-84*z,112*z,88*z);g.restore();
 }
 const cao=k=>S4(U[k].f)?.h||38; // chiều cao thân (để đặt sao, thanh máu)
+// cỡ quân (người dùng chốt 31/12: thu còn 80%, lên sao to ít hơn, bậc cao nhỉnh hơn)
+const co=u=>.74+u.s*.05+(u.t>2?(u.t-2)*.04:0);
 const idle=(u,now)=>S4(U[u.k].f)?((now/180|0)+(u.id|0)+(u.slot|0))%4:0;
 function frameOf(u,now,run){
   const move=u.walk||run;
@@ -464,7 +466,7 @@ function frameOf(u,now,run){
   return move?((now/110|0)+(u.slot|0))%4:idle(u,now);
 }
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
-  const z=fit?.8:.92+u.s*.1;
+  const z=fit?.68:co(u);
   ring(g,x,y,u.t,fit?14:17+u.s*2);sprite(g,u.k,idle(u,now),x,y,z);
   if(u.s)pstars(g,u.s,x,y-cao(u.k)*z-2);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
@@ -521,7 +523,7 @@ function draw(now){
       const k=Math.min(1,(1.4-sc.intro)/1.1);
       if(u.side===sc.away&&k<1){const from=sc.flip&&!u.side?u.x:ux+420;face=from>ux;ux=from+(ux-from)*k;run=true}
     }
-    const z=u.sc||.92+u.s*.1,fr=frameOf(u,now,run),
+    const z=u.sc||co(u),fr=frameOf(u,now,run),
       nhun=(u.walk||run)&&S4(U[u.k].f)?Math.abs(Math.sin(now/95+(u.slot|0)))*4:0; // đi = idle nhún
     ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu

@@ -421,3 +421,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Tool: VFX mọc từ đất của Thú thêm vào `DAT`; đầu vũ khí/vệt chém tràn mép trái ô được trả về khung trước (đại bàng).
 - Lỗi vẽ nhỏ, chưa sửa: linhcau khung kỹ năng 4 có đốm hồng ở vai.
 - CHƯA code Thú nhân (màn chọn tộc, 18 con, tộc nhỏ), chưa giả lập.
+
+## Cỡ quân (31/12, người dùng chốt) — ĐÃ LÀM, chờ test
+- Lính còn khoảng 80%: hệ số `co(u)` trong game.js = 0,74 + 0,05 mỗi sao (cũ 0,92 + 0,1), Huyền thoại +0,04, Truyền thuyết +0,08; hàng chờ 0,68.
+- Tiến hoá Thú nhân (người dùng duyệt, chưa code): mỗi mốc thịt chọn Nanh (công, hút máu) hoặc Gai (máu, phản đòn); đổi hình tạm bằng to lên.
