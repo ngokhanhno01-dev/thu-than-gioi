@@ -501,3 +501,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Tù trưởng Voi: dậm đất choáng toàn bộ địch 2 giây.
 - Kiếm thánh trăng: trăng rơi, chém cả sân 3 nhát.
 - Trưởng lão thân cây: rễ trói toàn bộ địch, hút máu chia cho đội.
+- Truyền thuyết ★★★ (người dùng thấy chưa đủ wow): thêm màn ra chiêu `veCanh` (đứng hình 1,3 giây, tướng hiện to) + hiệu ứng khắp sân; Vua Sư tử có bầy thú khổng lồ chạy ngang. Chờ người dùng test.
