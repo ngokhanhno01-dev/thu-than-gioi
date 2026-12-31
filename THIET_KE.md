@@ -402,3 +402,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Mỗi cặp một sân: chủ nhà bên trái, khách bên phải. Mình ngẫu nhiên 50/50 sân nhà hoặc sân khách; đầu trận phe khách chạy sang.
 - Chạm ai ở cột máu thì xem đúng trận của người đó (phe người đó thanh máu xanh). Đang xem trận chưa xong thì game đợi xong mới qua vòng.
 - Vòng quái: máy không đánh quái thật, qua xem thấy đội hình đứng yên.
+
+## Khung viền 16-bit (31/12)
+- Mọi khung chứa chữ (ô vàng/máu, vòng, Thoát, bảng máu, tỉ lệ, buff, ô đồ, hàng chờ, thẻ, VS, bảng kết quả) dùng sprite 9 mảnh trong `assets/ui/px`, vẽ bằng `tools/ve_pixel.py` (`khung16`, `khung_nho`); trên canvas dùng `khung9` trong `px.js`. Khung thẻ hỗ trợ vẽ trong `cardArt` (the.js). Khung mới phải dùng kiểu này, không dùng `border` CSS trơn.

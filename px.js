@@ -60,4 +60,12 @@ function ptext(g,s,x,y,size,col='#ffd35c',P=2){ // (x,y) = giữa đáy chữ
   const im=textImg(s,size,col),sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
   g.drawImage(im,Math.round((x-im.width*P/2)/P)*P,Math.round((y-(size*1.25+2)*P)/P)*P,im.width*P,im.height*P);g.imageSmoothingEnabled=sm;
 }
-function panel(g,x,y,w,h){g.fillStyle='#1b1226e6';g.fillRect(x+2,y+2,w-4,h-4);pframe(g,x,y,w,h,'#d9a85c',2);pframe(g,x+6,y+6,w-12,h-12,'#6b4a30',1)}
+const KHUNG={};for(const n of['the','lom']){KHUNG[n]=new Image();KHUNG[n].src='assets/ui/px/'+n+'.png'}
+function khung9(g,n,x,y,w,h,c){ // vẽ khung 9 mảnh, phóng 2 lần; c = cỡ góc trong ảnh
+  const im=KHUNG[n];if(!im.complete||!im.width)return;
+  const S=im.width,sm=g.imageSmoothingEnabled,d=c*2,sx=[0,c,S-c],sw=[c,S-2*c,c],dx=[x,x+d,x+w-d],dw=[d,w-2*d,d],dy=[y,y+d,y+h-d],dh=[d,h-2*d,d];
+  g.imageSmoothingEnabled=false;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.drawImage(im,sx[i],sx[j],sw[i],sw[j],dx[i],dy[j],dw[i],dh[j]);
+  g.imageSmoothingEnabled=sm;
+}
+const panel=(g,x,y,w,h)=>khung9(g,'the',x,y,w,h,5);

@@ -477,8 +477,8 @@ function draw(now){
   const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
   const p=G.me,held=drag&&p[drag.from.a][drag.from.i],sc=scene();
   // hàng chờ
-  (G.view?[...Array(BENCH).keys()].map((i,_,a,l=viewBench())=>l[i]):p.bench).forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
-    if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
+  (G.view?[...Array(BENCH).keys()].map((i,_,a,l=viewBench())=>l[i]):p.bench).forEach((u,i)=>{const x=BX(i);khung9(g,'lom',x,BY,BW,BH,4);
+    if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+6,BY+BH-6,BW-12,2)} // vạch màu = độ hiếm
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
     pop(g,u,x+BW/2,BY+BH-15,now,()=>drawUnit(g,u,x+BW/2,BY+BH-15-(1-q)*(1-q)*50,now,true,true))});

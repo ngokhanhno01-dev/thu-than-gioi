@@ -94,9 +94,9 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #sum[hidden]{display:none}#sum h2{color:#ffd35c;margin:0}#sum button{font-size:16px;padding:8px 24px}
 /* khung pixel (tools/ve_pixel.py) */
 #up,#card,#sum,#meter button,#meter div{border-style:solid;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated}
-#up,#card,#sum{border-width:8px;border-image:url(assets/ui/px/the.png) 4 fill/8px}
+#up,#card,#sum{border-width:8px;border-image:url(assets/ui/px/the.png) 5 fill/10px}
 #up{border-image-source:url(assets/ui/px/nut.png);line-height:12px;gap:0}#up b,#up span{white-space:nowrap}
-#card{padding:0 2px;font:11px/13px sans-serif}#sum{padding:6px 10px}#sum button{border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font-family:inherit}
+#card{padding:0 2px;font:11px/13px sans-serif}#sum{padding:6px 10px}#sum button{border:4px solid;border-image:url(assets/ui/px/nut.png) 5 fill/10px;background:none;color:#ffe9b0;font-family:inherit}
 #meter button{border-width:4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;line-height:9px}
 #meter div{border-width:0 4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;padding:0}
 #meter span{height:8px;border:2px solid #0c0712;background:#3a2b45}#meter em{box-shadow:inset 0 2px #fff6,inset 0 -2px #0004}
@@ -112,7 +112,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 .rc{display:flex;align-items:center;gap:4px;margin-top:2px;color:#ffd35c;font-weight:bold}.rc img{width:22px;height:22px;image-rendering:pixelated;background:#0c0712;border:1px solid #6b4a30}.rc span{color:#fff;font-weight:normal}
 #card .tags{margin-top:2px;gap:6px;flex-wrap:wrap}#card .tags .huy{width:16px;height:19px}
 #card .st{gap:0 4px;margin:2px 0 3px;white-space:nowrap}#card .mana{height:13px}#card .mana b{font-size:9px;line-height:9px}#card p{margin-top:3px}
-#card #un{display:block;margin:4px 0 2px auto;padding:3px 8px;border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font:12px 'Alegreya SC',serif}
+#card #un{display:block;margin:4px 0 2px auto;padding:3px 8px;border:4px solid;border-image:url(assets/ui/px/nut.png) 5 fill/10px;background:none;color:#ffe9b0;font:12px 'Alegreya SC',serif}
 #game #up{left:194px;top:5px;width:54px;height:56px;z-index:3}#up b{font-size:16px}#up small{font:bold 8px sans-serif;color:#fff}
 #game #up:disabled{filter:saturate(.5) brightness(.75)}#game #up.ready{animation:upglow .8s infinite alternate}
 @keyframes upglow{to{transform:scale(1.1);filter:brightness(1.5) drop-shadow(0 0 6px #ffd35c)}}
@@ -134,6 +134,29 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #pick button.hiem{animation:anhsang 1.1s .4s infinite}
 #pick button:active,#up:active:enabled,#quit:active,#sum button:active,#mini button:active{transform:scale(.92);filter:brightness(1.3)}
 @media(prefers-reduced-motion:reduce){#pick canvas,#big canvas,#mini button,#sum,#pick button.hiem{animation:none}}
+/* khung chữ 16-bit (tools/ve_pixel.py) */
+#res,#info,#who,#toast{border-style:solid;border-width:2px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/bang.png) 5 fill/10px;}
+#game #quit{border-style:solid;border-width:2px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/nut.png) 5 fill/10px;}
+#game #visit,#pick,#big{border-style:solid;border-width:6px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/bang.png) 5 fill/10px;}
+#hps{background:none;border:0}
+#hps .hp{border-style:solid;border-width:0;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/h.png) 4 fill/6px;}
+#hps .hp.me{background:none;box-shadow:none;border-image-source:url(assets/ui/px/h_me.png)}
+#hps .hp.xem{background:none;box-shadow:none;border-image-source:url(assets/ui/px/h_xem.png)}
+#hps .hp.foe{background:none;box-shadow:none;border-image-source:url(assets/ui/px/h_foe.png)}
+#time{border-style:solid;border-width:4px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/lom.png) 4 fill/6px;}
+#time{top:32px;height:18px}
+#time.ot{background:#8a1c1c}
+#rate b{border-style:solid;border-width:2px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/r0.png) 4 fill/6px;line-height:14px;}
+#rate b:nth-child(2){border-image-source:url(assets/ui/px/r1.png)}
+#rate b:nth-child(3){border-image-source:url(assets/ui/px/r2.png)}
+#rate b:nth-child(4){border-image-source:url(assets/ui/px/r3.png)}
+#rate b:nth-child(5){border-image-source:url(assets/ui/px/r4.png)}
+#inv div{border-style:solid;border-width:1px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/lom.png) 4 fill/6px;}
+#inv div.sel{border-style:solid;border-width:1px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/chon.png) 4 fill/6px;}
+#buff div{border-style:solid;border-width:1px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/o.png) 4 fill/6px;}
+#buff div.on{border-style:solid;border-width:1px;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/vang.png) 4 fill/6px;}
+#hps .hp .ten{left:6px;top:5px}#hps .hp b{left:6px;top:14px}#hps .hp u{left:5px;right:5px;bottom:5px}#game #up{padding-top:2px}
+#card .do i{border-style:solid;border-width:2px;background:none;image-rendering:pixelated;border-image:url(assets/ui/px/lom.png) 4 fill/6px}#card .do i.sel{border-image-source:url(assets/ui/px/chon.png)}
 </style></head><body>
 <div id="bg"></div>
 <div id="stage">

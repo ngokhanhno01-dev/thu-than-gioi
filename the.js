@@ -77,7 +77,7 @@ function settle(){if(!G.pick)return;const id=G.pick.find(ready);id===undefined?s
 // Chạm để xem tất cả thẻ của vòng, chạm lần nữa hoặc chạm chỗ khác để đóng. Chỉ để xem.
 document.head.insertAdjacentHTML('beforeend',`<style>
 #mini{right:97px;bottom:58px;width:32px;height:34px}#mini:empty{display:none}
-#mini button{position:relative;width:100%;height:100%;padding:2px;background:#2a1a26;border:2px solid;box-shadow:0 0 0 2px #140a18}
+#mini button{position:relative;width:100%;height:100%;padding:2px;background:#2a1a26;border:2px solid;box-shadow:inset 2px 2px #0008,inset -2px -2px #5a3418,0 0 0 2px #140a18;clip-path:none}
 #mini button.many{box-shadow:0 0 0 2px #140a18,-3px -3px 0 1px #5a3418,-3px -3px 0 3px #140a18}
 #mini img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #mini b{position:absolute;right:-3px;bottom:-3px;padding:0 2px;background:#7a1f22;color:#fff;font:bold 10px/12px sans-serif}
@@ -144,9 +144,13 @@ function write(g,t,y,z,col){g.font=FONT(z);g.textAlign='center';g.fillStyle='#0c
 function cardArt(name,desc,col,pic){
   const c=document.createElement('canvas');c.width=192;c.height=268;const g=c.getContext('2d'),P=4;
   const box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x*P,y*P,w*P,h*P)};
-  box(1,0,46,67,'#140a18');box(0,1,48,65,'#140a18');box(1,1,46,65,col);box(3,3,42,61,'#5a3418');box(4,4,40,59,'#2a1a26');
+  // viền 16-bit: gờ sáng trên/trái, tối dưới/phải theo màu bậc, rãnh tối, gờ đồng bên trong
+  const S='#ffffffa0',T='#00000070';
+  box(2,0,44,67,'#140a18');box(1,1,46,65,'#140a18');box(0,2,48,63,'#140a18');box(2,1,44,65,col);box(1,2,46,63,col);
+  box(2,1,44,1,S);box(1,2,1,63,S);box(2,65,44,1,T);box(46,2,1,63,T);box(3,64,42,1,T);box(45,3,1,61,T);
+  box(3,3,42,61,'#140a18');box(4,4,40,59,'#d9a85c');box(5,5,39,58,'#5a3418');box(5,5,38,57,'#2a1a26');box(5,5,38,1,'#1a0f18');
   box(7,6,34,28,'#d9a85c');box(8,7,32,26,'#140d1c');box(9,8,30,12,'#3b2850');box(9,20,30,12,'#241734');
-  for(const[x,y]of[[2,2],[43,2],[2,62],[43,62]]){box(x,y,3,3,'#ffd35c');box(x+1,y+1,1,1,'#fff')}
+  for(const[x,y]of[[2,2],[42,2],[2,61],[42,61]]){box(x+1,y,2,4,'#140a18');box(x,y+1,4,2,'#140a18');box(x+1,y+1,2,2,'#ffd35c');box(x+1,y+1,1,1,'#fff');box(x+2,y+2,1,1,'#8a5a2c')}
   box(5,35,38,9,'#7a1f22');box(5,35,38,1,'#d9a85c');box(5,43,38,1,'#d9a85c');
   const draw=()=>{const im=art(pic);g.imageSmoothingEnabled=false;if(im.naturalWidth)g.drawImage(im,54,35,84,84);else im.addEventListener('load',draw,{once:true});
     document.fonts.load(FONT(32),name+desc).finally(()=>{let z=34;g.font=FONT(z);while(g.measureText(name).width>150&&z>22){g.font=FONT(--z)}
