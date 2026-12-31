@@ -489,3 +489,14 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - `SAO_BAC` (nhan.js), máu/công/kỹ năng theo ★, ★★, ★★★: Thường→Sử thi 1,8/3,2/5,8; Huyền thoại 1,8/4,8/15; Truyền thuyết 2/6,5/30.
 - Hiệu ứng: Huyền thoại, Truyền thuyết từ ★★ có hào quang; ★★★ hào quang lớn, tên chiêu to, nổ sáng khi tung chiêu.
 - CHƯA làm: chiêu riêng ở ★★★ (liệt kê cho người dùng duyệt trước).
+
+## Chiêu riêng ★★★ (31/12, người dùng bảo làm; không cần cân bằng) — ĐANG LÀM
+- Đại tướng: cả đội bất tử 3 giây, mưa tên khắp sân.
+- Vua Sư tử: đàn thú giẫm cả 3 hàng, địch bị hất tung.
+- Nữ hoàng Rừng: mỗi hàng địch mọc 1 Cổ thụ, đồng đội ngã được hồi sinh 1 lần.
+- Pháo thủ: nã 3 quả liên tiếp, để lại biển lửa.
+- Kỵ sĩ: xung phong xuyên cả hàng, hất văng địch.
+- Chiến thần đại bàng: lốc xoáy quét cả sân.
+- Tù trưởng Voi: dậm đất choáng toàn bộ địch 2 giây.
+- Kiếm thánh trăng: trăng rơi, chém cả sân 3 nhát.
+- Trưởng lão thân cây: rễ trói toàn bộ địch, hút máu chia cho đội.
