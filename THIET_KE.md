@@ -511,3 +511,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Thẻ hỗ trợ có thêm 2 thẻ ngọc: nhỏ (bậc Huyền thoại), lớn (bậc Truyền thuyết).
 - Vàng quái rơi khi hạ (ngoài +2 khi thắng): slime 2/3/4, người đá 6, sói 10, chim 10, gấu-lợn 12, rồng 15 (số tạm).
 - Icon 6 món mới: người dùng đã vẽ bằng GPT (31/12), ảnh gốc `assets/items/goc/them.png`, cắt bằng `tools/cat_do.py`. Đã thay icon tạm.
+
+## Máy quay 10 cấp (người dùng chốt: thêm 4 cấp)
+- Giá nâng: 10, 20, 36, 56, 80, 108, 140, 176, 216.
+- Tỉ lệ (Thường/Hiếm/Sử thi/Huyền thoại/Truyền thuyết) cấp 7: 12/17/28/31/12; 8: 9/14/26/34/17; 9: 6/11/23/36/24; 10: 3/8/19/38/32.
+- Số lính ra sân vẫn tối đa 9. Bot cũng lên tới cấp 10 (cấp = vòng/2).
+- Ảnh cấp 7–10: prompt ở `PROMPT_MAY_10.md`; chưa có ảnh thì dùng ảnh cấp 6.

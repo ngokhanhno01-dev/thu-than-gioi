@@ -75,7 +75,8 @@ for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.
 for(const[f,n,t,v]of TINH)U.push({f,n,t,v,rg:STATS[f][5],toc:2,k:U.length});
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
 const GROUP=[0,1,2].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
-const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=35,LOCK=5; // chuẩn bị 35s = 30s quay + 5s cuối khoá máy; vào trận cũng khoá
+const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8],[12,17,28,31,12],[9,14,26,34,17],[6,11,23,36,24],[3,8,19,38,32]],COST=[10,20,36,56,80,108,140,176,216],LV_MAX=COST.length, // p.lv 0..9 = máy cấp 1..10
+ BENCH=8,PREP=35,LOCK=5; // chuẩn bị 35s = 30s quay + 5s cuối khoá máy; vào trận cũng khoá
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 const buzz=p=>!G?.q&&navigator.vibrate?.(p);
 let G=null,loop=0,last=0;
@@ -231,7 +232,7 @@ function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
   const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
-  G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(5,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b,i)});
+  G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0);for(let i=0;i<4+(G.round>3);i++)botSpin(b,i)});
   G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
   const m=pve(G.round);if(m){G.pool=[];G.foe={name:m.name,pve:m,hp:1,units:[]};ui();return}
   const alive=G.bots.filter(b=>b.hp>0);let pool=alive;
@@ -748,8 +749,8 @@ $('game').addEventListener('pointercancel',()=>drag=null);
 
 /* ---- Máy quay: toạ độ theo ảnh gốc khung_may (1254x1254) ---- */
 const CX=[265,523,775],CY=[397,652,904],CW=232,CH=228,ARROW_Y=1080,MS=.215,STOP=[800,1100,1400],WIN_MS=900,PUSH_MS=260;
-// khung máy + cần gạc theo cấp (p.lv 0..5); thiếu ảnh thì dùng cấp gần nhất bên dưới
-const SKIN=[0,1,2,3,4,5].map(l=>{const s=l?'_'+(l+1):'';return{may:img('khung_may'+s+'.png'),can:img('can_gat'+s+'.png'),de:img('de_gat'+s+'.png')}});
+// khung máy + cần gạc theo cấp (p.lv 0..9); thiếu ảnh thì dùng cấp gần nhất bên dưới
+const SKIN=[...Array(LV_MAX+1).keys()].map(l=>{const s=l?'_'+(l+1):'';return{may:img('khung_may'+s+'.png'),can:img('can_gat'+s+'.png'),de:img('de_gat'+s+'.png')}});
 const skin=(k,lv)=>{for(let l=lv;l>=0;l--)if(ok(SKIN[l][k]))return{im:SKIN[l][k],l}};
 const free=()=>G.phase==='prep'&&!anim;
 const locked=()=>G.phase!=='prep'||G.time<=LOCK; // khoá quay và đẩy
@@ -901,9 +902,9 @@ function ui(){
   if(G.view&&G.view.hp<=0)G.view=null;
   $('visit').hidden=!G.view;$('meter').hidden=!!G.view&&G.view!==G.foe;
   if(G.view)$('visit').innerHTML=`${G.sim?'Xem':'Nhà'} ${G.view.name}${field(G.view).length?'':' (chưa có quân)'} · <b>Về nhà</b>`;
-  const p=G.me,f=field(p),c=count(G.view?field(G.view):f),price=p.lv<5?Math.max(0,COST[p.lv]-G.disc):0,prep=G.phase==='prep',over=G.phase==='over';
-  $('up').innerHTML=p.lv<5?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:'<b>MAX</b>';
-  $('up').disabled=!prep||!!anim||p.lv>=5||p.gold<price;
+  const p=G.me,f=field(p),c=count(G.view?field(G.view):f),price=p.lv<LV_MAX?Math.max(0,COST[p.lv]-G.disc):0,prep=G.phase==='prep',over=G.phase==='over';
+  $('up').innerHTML=p.lv<LV_MAX?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:'<b>MAX</b>';
+  $('up').disabled=!prep||!!anim||p.lv>=LV_MAX||p.gold<price;
   $('up').classList.toggle('ready',!$('up').disabled);
   $('up').hidden=over;
   $('hp').textContent=p.hp;
@@ -1024,7 +1025,7 @@ $('mc').onpointerdown=e=>{
   if(y>1010)return push(col);
   if(y>270&&free()&&G.me.grid.length&&canLock()){G.lock=G.lock===col?-1:col}
 };
-$('up').onclick=()=>{const p=G.me;const price=Math.max(0,COST[p.lv]-G.disc);if(free()&&p.lv<5&&p.gold>=price){p.gold-=price;p.lv++;G.disc=0;G.upAt=performance.now();sfx('up');ui()}};
+$('up').onclick=()=>{const p=G.me;const price=Math.max(0,COST[p.lv]-G.disc);if(free()&&p.lv<LV_MAX&&p.gold>=price){p.gold-=price;p.lv++;G.disc=0;G.upAt=performance.now();sfx('up');ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
 $('bot').onclick=()=>start();
 for(const b of document.querySelectorAll('[data-toc]'))b.onclick=()=>chonToc(+b.dataset.toc);
