@@ -1,46 +1,42 @@
-"""Cắt khung máy + cần gạc cấp 2..6 từ assets/ui/goc/may_N.png (nền hồng).
-Nắn từng đoạn để 9 ô cửa trùng CX/CY trong game.js, phần trang trí không tràn khỏi khung vẽ."""
-import numpy as np
+"""Cắt ảnh GPT (khung | tay gạt | đế, nền #FF00FF) cho 1 cấp máy. Dùng: python3 tools/cat_may.py 7 anh.png
+Khung được nắn để 9 ô khớp CX, CY trong game.js."""
+import sys
 from PIL import Image
+import numpy as np
 from scipy import ndimage
-src=open('tools/cat_ui.py').read()
-exec(src[:src.index('nho,toc,may,nen')])
-CX,CY=[265,523,775],[397,652,904]
-def box(al):
-    ys,xs=np.nonzero(al>0); return xs.min(),ys.min(),xs.max()+1,ys.max()+1
-# hộp bao cần gạc cấp 1 (toạ độ 1254)
-ref=np.zeros((1254,1254),np.uint8)
-for f,x,y in (('can_gat',1085,395),('de_gat',1025,640)):
-    a=np.array(Image.open(f'assets/ui/{f}.png'))[...,3]; h,w=a.shape
-    ref[y:y+h,x:x+w]|=a
-rx0,ry0,rx1,ry1=box(ref)
-# mép trái của đế cần trong từng ảnh gốc
-CUT={2:1018,3:1018,4:1018,5:1030,6:1070}
-for n,cut in CUT.items():
-    a=np.array(key(f'assets/ui/goc/may_{n}.png'))
-    rgb=a[...,:3].astype(int)
-    d=(abs(rgb[...,0]-40)<14)&(abs(rgb[...,1]-25)<12)&(abs(rgb[...,2]-14)<12)
-    lab,_=ndimage.label(d); w=[o for i,o in enumerate(ndimage.find_objects(lab)) if (lab[o]==i+1).sum()>15000]
-    assert len(w)==9
-    xs=np.sort([(o[1].start+o[1].stop)/2 for o in w]).reshape(3,3).mean(1)
-    ys=np.sort([(o[0].start+o[0].stop)/2 for o in w]).reshape(3,3).mean(1)
-    mask=np.zeros((1254,1254),bool); mask[360:960,cut:]=True
-    lev=a.copy(); lev[~mask]=0
-    fr=a.copy(); fr[mask]=0
-    for part in (fr,lev): # xoá điểm hồng còn sót
-        part[(part[...,0]>150)&(part[...,2]>150)&(part[...,1]<110)]=0
-    x0,y0,x1,y1=box(fr[...,3])
-    sx=(CX[2]-CX[0])/(xs[2]-xs[0]); sy=(CY[2]-CY[0])/(ys[2]-ys[0])
-    ox=[x0,*xs,x1]; tx=[max(45,CX[0]+(x0-xs[0])*sx),*CX,min(1065,CX[2]+(x1-xs[2])*sx)]
-    oy=[y0,*ys,y1]; ty=[max(32,CY[0]+(y0-ys[0])*sy),*CY,min(1150,CY[2]+(y1-ys[2])*sy)]
-    X,Y=np.meshgrid(np.arange(1254),np.arange(1254))
-    mx=np.interp(X,tx,ox,left=-9,right=-9); my=np.interp(Y,ty,oy,left=-9,right=-9)
-    out=np.dstack([ndimage.map_coordinates(fr[...,c].astype(float),[my,mx],order=0,cval=0) for c in range(4)]).astype(np.uint8)
-    Image.fromarray(out,'RGBA').save(f'assets/ui/khung_may_{n}.png',optimize=True)
-    lx0,ly0,lx1,ly1=box(lev[...,3])
-    part=Image.fromarray(lev[ly0:ly1,lx0:lx1]).resize((rx1-rx0,ry1-ry0),Image.NEAREST)
-    full=Image.new('RGBA',(1254,1254)); full.paste(part,(int(rx0),int(ry0))); L=np.array(full)
-    arm=L.copy(); arm[705:]=0; arm[:,:1088]=0; arm[600:,:1102]=0
-    Image.fromarray(arm).crop((1085,395,1240,705)).save(f'assets/ui/can_gat_{n}.png')
-    b=L.copy(); b[:700,1097:]=0; b[:645]=0
-    Image.fromarray(b).crop((1025,640,1215,935)).save(f'assets/ui/de_gat_{n}.png')
+n=int(sys.argv[1]); a=np.array(Image.open(sys.argv[2]).convert('RGBA')).astype(int)
+r,g,b=a[...,0],a[...,1],a[...,2]
+nen=(r>190)&(b>190)&(g<90)
+ria=ndimage.binary_dilation(nen,iterations=2)&(r>120)&(b>120)&(g<r*.6)&(g<b*.6)&(abs(r-b)<50)  # viền hồng còn sót
+a[...,3]=np.where(nen|ria,0,255); im=Image.fromarray(a.astype(np.uint8))
+# 3 vật: nhãn liền khối, chia theo tâm
+lb,k=ndimage.label(a[...,3]>0); W=a.shape[1]
+vat=[np.zeros(lb.shape,bool) for _ in range(3)]
+for i,s in enumerate(ndimage.find_objects(lb),1):
+    cx=(s[1].start+s[1].stop)/2/W
+    vat[0 if cx<.66 else 1 if cx<.84 else 2][s]|=lb[s]==i
+def cat(i):
+    c=np.array(im); c[...,3]=np.where(vat[i],c[...,3],0); c=Image.fromarray(c); return c.crop(c.getbbox()),c.getbbox()
+# 9 ô cửa: vùng nâu đen lớn
+toi=ndimage.binary_opening((r<80)&(g<55)&(b<50)&(r>g)&(r>25)&vat[0],np.ones((9,9)))
+l2,_=ndimage.label(toi)
+o=[s for s in ndimage.find_objects(l2) if s[1].stop-s[1].start>110 and s[0].stop-s[0].start>100]
+assert len(o)==9,len(o)
+o.sort(key=lambda s:s[0].start); hang=[sorted(o[i:i+3],key=lambda s:s[1].start) for i in (0,3,6)]
+med=lambda v:int(np.median(v))
+sx=[med([h[c][1].start for h in hang]) if e==0 else med([h[c][1].stop for h in hang]) for c in range(3) for e in (0,1)]
+sy=[med([s[0].start for s in h]) if e==0 else med([s[0].stop for s in h]) for h in hang for e in (0,1)]
+_,(L,T,R,B)=cat(0)
+DX=[40,162,378,415,628,664,887,1009]; DY=[28,294,503,544,760,799,1002,1160]
+sx=[L]+sx+[R]; sy=[T]+sy+[B]
+c0=np.array(im); c0[...,3]=np.where(vat[0],c0[...,3],0)
+X,Y=np.meshgrid(np.arange(1254)+.5,np.arange(1254)+.5)
+xs=np.interp(X,DX,sx).astype(int); ys=np.interp(Y,DY,sy).astype(int)
+out=c0[np.clip(ys,0,c0.shape[0]-1),np.clip(xs,0,W-1)]
+out[...,3]=np.where((X<DX[0])|(X>DX[-1])|(Y<DY[0])|(Y>DY[-1]),0,out[...,3])
+Image.fromarray(out).save(f'assets/ui/khung_may_{n}.png')
+# tay gạt 155x310, đế 190x295 (cùng khung với các cấp cũ)
+t,_=cat(1); w=180; t=t.resize((w,round(t.height*w/t.width)),Image.NEAREST)  # rộng 180 cho ngọc to; đuôi thân khuất sau đế nên cắt ở 310
+c=Image.new('RGBA',(w,310)); c.paste(t,(0,0)); c.save(f'assets/ui/can_gat_{n}.png')
+d,_=cat(2); c=Image.new('RGBA',(190,295)); c.paste(d.resize((184,290),Image.NEAREST),(3,5)); c.save(f'assets/ui/de_gat_{n}.png')
+print(n,'ok',sx,sy)

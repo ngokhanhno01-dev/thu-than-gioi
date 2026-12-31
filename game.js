@@ -882,7 +882,7 @@ function drawMachine(now){
     q=t<180?t/180:t<420?1:t<760?1-(t-420)/340:0,
     over=t>760&&t<960?Math.sin((t-760)/200*Math.PI)*.08:0,
     sy=1-1.65*q*q+over,PY=765;
-  const arm=()=>{if(!can)return;g.save();g.translate(1160,PY);g.scale(1+q*.18,sy);g.drawImage(can.im,1085-1160,395-PY);g.restore()};
+  const arm=()=>{if(!can)return;g.save();g.translate(1160,PY);g.scale(1+q*.18,sy);g.drawImage(can.im,2-can.im.width/2,395-PY);g.restore()};
   if(sy>0)arm();
   if(de)g.drawImage(de.im,1025,640);
   if(sy<=0)arm();

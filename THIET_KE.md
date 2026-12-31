@@ -518,3 +518,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Số lính ra sân vẫn tối đa 9. Bot cũng lên tới cấp 10 (cấp = vòng/2).
 - Ảnh cấp 7–10: prompt ở `PROMPT_MAY_10.md`; chưa có ảnh thì dùng ảnh cấp 6.
 - Khung cấp 5, 6 bị lệch ô (ô giữa to hơn): đã nắn lại bằng `tools/nan_o.py` (chỉ chạy 1 lần), khớp lưới cấp 2. Ảnh cấp 7–10 gửi về cũng phải đo và nắn theo lưới này.
+- Đã có ảnh khung + cần gạt cấp 7–10 (cắt bằng `tools/cat_may.py <cấp> <ảnh>`). Đã sửa mép phải khung cấp 5, 6 bị cắt lẹm khi tách cần gạt (lật nửa trái sang).
