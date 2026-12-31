@@ -14,13 +14,13 @@ for(const[f,n,rg,hp,atk,as,arm,spd,sc,loot]of[
 ['chim','Chim săn mồi',24,2200,160,1.3,20,80,.65,2],['gau','Gấu',32,11000,380,1.9,60,40,.95,3],['heo','Lợn rừng',26,4800,220,1.5,45,75,.75,0],
 ['rong','Rồng',105,26000,800,2,70,35,1.25,3]]){MOB[f]={k:U.length,f,n,rg,hp,atk,as,arm,spd,sc,loot};U.push({f,n,t:0,v:5,rg,k:U.length})}
 function pve(r){ // vòng quái: trả về đội quái, không phải thì null
-  const g=(name,list,loot,m=1)=>({name,list,loot,m});
-  if(r<=3)return g('Slime',Array(r+1).fill('slime'),2,1+(r-1)*.2);
-  if(r===8)return g('Người đá',['golem','golem'],4);
-  if(r===13)return g('Đàn sói',Array(5).fill('soi'),4);
-  if(r===18)return g('Chim săn mồi',Array(5).fill('chim'),4);
-  if(r===23)return g('Gấu và lợn rừng',['heo','gau','heo'],6);
-  if(r>=28&&(r-28)%5===0)return g('Rồng',['rong'],6,1+(r-28)*.08);
+  const g=(name,list,loot,gold,m=1)=>({name,list,loot,gold,m});
+  if(r<=3)return g('Slime',Array(r+1).fill('slime'),2,r+1,1+(r-1)*.2);
+  if(r===8)return g('Người đá',['golem','golem'],4,6);
+  if(r===13)return g('Đàn sói',Array(5).fill('soi'),4,10);
+  if(r===18)return g('Chim săn mồi',Array(5).fill('chim'),4,10);
+  if(r===23)return g('Gấu và lợn rừng',['heo','gau','heo'],6,12);
+  if(r>=28&&(r-28)%5===0)return g('Rồng',['rong'],6,15,1+(r-28)*.08);
   return null;
 }
 // trang bị: [file, tên, mô tả, chỉ số]. 0-3 gốc (quái rơi), 4-7 món nhỏ (2 món gốc giống nhau), 8-17 món lớn (2 món nhỏ; 14-17 là 2 món giống nhau), 18-19 ngọc sao chép (không đeo, thả vào tướng)
@@ -251,10 +251,11 @@ function turret(side,T,list){const k=KEY.unno,best={};
 // 3 lính Triều đình thẳng hàng trên lưới 3x3 (chỉ số ô)
 const formations=slots=>LINES.filter(l=>l.every(i=>slots[i]&&TRAITS[1].u.includes(U[slots[i].k].f)));
 const spot=(side,i)=>({x:side?535+(i/3|0)*55:440-(i/3|0)*55,y:222+(i%3)*34});
-function mobs({list,loot,m}){
+function mobs({list,loot,gold,m}){
   const out=list.map((f,i)=>{const d=MOB[f],j=list.length===1?1:i;
     return{k:d.k,t:0,s:0,side:1,hp:d.hp*m,max:d.hp*m,atk:d.atk*m,range:d.rg,cd:0,as:d.as,arm:d.arm,mr:d.arm,mana:0,maxMana:0,spd:d.spd,sc:d.sc,h:65*d.sc,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},loot:0,dive:f==='chim',x:545+(j/3|0)*65,y:222+(j%3)*34}});
   for(let i=0;i<loot;i++)out[out.length-1-i%out.length].loot++;
+  for(let i=0;i<gold;i++){const v=out[i%out.length];v.vang=(v.vang||0)+1}
   return out;
 }
 // đội hình ra trận của một người ở phía side (0 bên trái, 1 bên phải)
@@ -358,6 +359,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
   if(v.hp<=0&&!v.dead){v.dead=true;thuHa(a,v);
     for(const s of G.sim)if(s.hp>0&&s.side===a.side&&s.side!==v.side&&U[s.k].f==='soitute'){khoe(s,'soitute',s,80);for(const w of G.sim)if(w.side===s.side&&w.hp>0)heal(s,w,flat(s,90))}
     if(!G.q&&v.mark>0&&v.markBy===0&&(G.bounty||0)<2&&R(100)<35){G.bounty=(G.bounty||0)+1;G.me.gold++;add_fx('text',900,{x:v.x,y:v.y-34,c:'#ffd35c',s:'Thưởng +1 vàng'})}sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
+    if(v.vang){G.me.gold+=v.vang;add_fx('text',1400,{x:v.x,y:v.y-44,c:'#ffd35c',s:'+'+v.vang+' vàng'})}
     for(let n=0;n<(v.loot||0);n++){const i=R(4);G.me.items.push({i});add_fx('text',1400,{x:v.x,y:v.y-28-n*14,c:'#7dfcff',s:'+ '+ITEM[i][1]})}}
   return done;
 }

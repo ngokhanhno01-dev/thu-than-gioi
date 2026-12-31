@@ -44,6 +44,8 @@ const CARDS=[
  now(3,'Vận đỏ','Lượt kế ra bậc như máy cấp kế','vando',p=>{p.luck=true},{live:()=>!G.me.luck&&G.me.lv<5}),
  team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh'),
  now(3,'Khiên vương','Thua trận này không mất máu','khienvuong',()=>{G.noLoss=true},{live:()=>!G.noLoss}),
+ now(3,'Ngọc sao chép nhỏ','Nhận ngọc, chép tướng Sử thi trở xuống','items/chepnho',p=>{p.items.push({i:18})}),
+ now(4,'Ngọc sao chép lớn','Nhận ngọc, chép tướng bất kỳ','items/cheplon',p=>{p.items.push({i:19})}),
  team(4,'Hịch xuất trận','Cả đội đầy mana đầu trận','chieu',hasMana)];
 const cardState=()=>({pick:null,team:[],tickets:0,extra:0,pig:[],winG:0,loseG:0,noLoss:false,disc:0,dbl:false,flat:99,used:[],usedRound:0}); // used: thẻ đã lấy trong vòng usedRound
 function clearBattle(){Object.assign(G,{team:[],winG:0,loseG:0,noLoss:false})}
