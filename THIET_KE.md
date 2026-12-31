@@ -274,8 +274,9 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 | Bóng đêm | 3 | Đánh lén: địch bị đánh trúng nhận thêm sát thương từ cả đội, hạ được có thể rơi vàng | trinhsat, daotac, thichkhach |
 | Thống soái | 1 | Cả đội thêm công và tốc đánh | daituong |
 
-### Icon tộc nhỏ (31/12) — đã vẽ, chờ người dùng duyệt
-- KÝ HIỆU PHẲNG một màu trắng, không dùng kiểu pixel nhiều màu để không lẫn icon máy quay, đồ, tiền. Không dùng hình đã có: kiếm, khiên, gậy, cỏ 4 lá, dao, thẻ sao, giáp, rìu, cung, xu vương miện, tim, mũi tên.
-- File `assets/ui/toc/*.svg`: danlang (bông lúa), trieudinh (hoa bách hợp), thanhdien (mặt trời), congbinh (bánh răng), bongdem (trăng và mắt), thongsoai (tù và).
-- Huy hiệu vẽ bằng code: hình cờ đuôi nheo, ruột MÀU CỦA TỘC LỚN (Nhân: xanh lam #2463c4), viền theo mốc đồng #c07a45 / bạc #d5dde8 / vàng #ffcf4a, chưa đủ thì xám.
-- Tộc làm sau: cùng kiểu ký hiệu và khung, đổi màu ruột theo tộc.
+### Icon tộc nhỏ (31/12) — đã vẽ pixel art, chờ người dùng duyệt
+- Người dùng yêu cầu: ĐÚNG PHONG CÁCH PIXEL ART của game (bản vector trơn bị loại), dạng ký hiệu để không trùng icon khác, Nhân tộc màu xanh lam.
+- Ký hiệu một màu ngà, viền tối, bóng vàng: danlang (bông lúa), trieudinh (hoa bách hợp), thanhdien (chén thánh), congbinh (bánh răng), bongdem (mũ trùm mắt đỏ), thongsoai (vòng nguyệt quế).
+- Huy hiệu cờ đuôi nheo, ruột màu tộc lớn (Nhân xanh lam), viền xám / đồng / bạc / vàng.
+- Vẽ bằng `tools/ve_toc.py` -> `assets/ui/toc/` (ký hiệu 17x17, `_mo` khi chưa đủ, `huy_*` 25x29; phóng to bằng image-rendering:pixelated, ký hiệu đặt ở x=4, y=3).
+- Tộc làm sau: cùng kiểu, đổi màu ruột theo tộc.
