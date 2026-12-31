@@ -631,8 +631,8 @@ function pop(g,u,x,y,now,paint){
 function summary(){
   const p=G.me,best=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1])[0];
   const team=field(p).map(u=>U[u.k].n+' '+'★'.repeat(u.s)).join(', ')||'Không có';
-  $('sum').innerHTML=`<h2>${G.text}</h2><p>Trụ được ${G.round} vòng</p><p>Đội hình: ${team}</p><p>Gây sát thương nhất: ${best?U[best[0]].n+' ('+Math.round(best[1])+')':'Không có'}</p><button id="again">Chơi lại</button>`;
-  $('sum').hidden=false;$('again').onclick=start;
+  $('sum').innerHTML=`<h2>${G.text}</h2><p>Trụ được ${G.round} vòng</p><p>Đội hình: ${team}</p><p>Gây sát thương nhất: ${best?U[best[0]].n+' ('+Math.round(best[1])+')':'Không có'}</p><button id="again">Về sảnh</button>`;
+  $('sum').hidden=false;$('again').onclick=$('quit').onclick;
 }
 
 
@@ -933,7 +933,7 @@ function unitCard(u,live,keep){
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;
-  openCard(`<div class="tags"><span>${badge(tr,t)}</span><h3>${tr.n}: ${tr.buff}</h3></div><small>Đang có ${n} loại trên sân</small>
+  openCard(`<div class="tags"><span>${badge(tr,t)}</span><h3>${tr.n}: ${tr.buff}</h3></div><small>Đang có ${n} loại trên sân</small>${tr.k==='anthit'?thitInfo(G.view||G.me,t):''}
     ${tr.d.map((d,j)=>`<p class="${t===j+1||(tr.k==='trieudinh'&&t>j)?'on':''}">(${tr.need[j]}) ${d}</p>`).join('')}
     <p><small>Lính: ${tr.u.map(f=>U[KEY[f]]).map(u=>`<span style="color:${RARE[u.t][1]}">${u.n}</span>`).join(', ')}</small></p>`);
 }

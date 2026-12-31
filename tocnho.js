@@ -11,6 +11,18 @@ const MOC_THIT=[10,25,45];
 ].forEach(([k,n,buff,need,u,d])=>TRAITS.push({k,n,buff,need,thu:1,u:u.split(' '),d}));
 
 const soMoc=p=>MOC_THIT.filter(x=>(p.thit||0)>=x).length;
+// dòng "đang được buff gì" trên thẻ Ăn thịt; số phải khớp thuRaTran
+function thitInfo(p,t){
+  const thit=p.thit||0,ev=(p.evo||[]).slice(0,soMoc(p)),g=ev.filter(h=>h).length,nanh=ev.length-g,ke=MOC_THIT.find(x=>thit<x),
+    pt=x=>String(Math.round(x*10)/10).replace('.',',');
+  if(!t)return `<p>Đang có <b>${thit} thịt</b>. Chưa kích hoạt nên chưa được buff.</p>`;
+  let h=`<p class="on">Đang có ${thit} thịt: quân Ăn thịt +${pt(thit*(t>1?.8:.5))}% máu, công</p>`;
+  const c=[];
+  if(nanh)c.push(`Nanh x${nanh}: +${pt((1.1**nanh-1)*100)}% công, +${nanh*6}% hút máu`);
+  if(g)c.push(`Gai x${g}: +${pt((1.1**g-1)*100)}% máu, +${g*8}% phản đòn`);
+  if(c.length)h+=`<p class="on">Cả bầy: ${c.join(' · ')}</p>`;
+  return h+`<p><small>${ke?`Mốc tiến hoá kế: ${ke} thịt`:'Đã đủ 3 mốc tiến hoá'}</small></p>`;
+}
 function thuRaTran(team,p,T){
   for(const o of team){o.owner=p;if(!U[o.k].toc)continue;
     o.hp*=THU_K.hp;o.atk*=THU_K.atk;
