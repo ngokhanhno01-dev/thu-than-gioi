@@ -393,5 +393,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 ## Qua nhà người khác (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Chạm một hàng ở cột máu: xem sân người đó (lính, sao, đồ, huy hiệu tộc; chạm lính để xem chỉ số). Chạm lại hàng đó, hàng "Bạn" hoặc nút "Về nhà" để về. Vào trận thì tự về.
-- Chỉ xem. Máy quay và hàng chờ của mình vẫn dùng được; không thả lính lên sân khi đang xem.
-- Hiện máy chưa có trận riêng nên lúc nào cũng thấy đội hình đứng yên, không có hàng chờ của họ. Khi làm online: xem được trận đang đánh của người khác.
+- Chỉ xem. Hàng chờ cũng đổi sang của họ (lính dư ngoài sân, tối đa 8 con mạnh nhất). Máy quay của mình vẫn quay được; muốn xếp quân thì về nhà.
+- Hiện máy chưa có trận riêng nên lúc nào cũng thấy đội hình đứng yên. Khi làm online: xem được trận đang đánh của người khác.

@@ -448,7 +448,7 @@ function draw(now){
   const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
   const p=G.me,held=drag&&p[drag.from.a][drag.from.i];
   // hàng chờ
-  p.bench.forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
+  (G.view?[...Array(BENCH).keys()].map((i,_,a,l=viewBench())=>l[i]):p.bench).forEach((u,i)=>{const x=BX(i);g.fillStyle='#2a1d33';g.fillRect(x,BY,BW,BH);g.strokeStyle='#6b4a30';g.lineWidth=2;g.strokeRect(x+1,BY+1,BW-2,BH-2);
     if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+2,BY+BH-4,BW-4,2)} // vạch màu = độ hiếm
     if(!u||u===held)return;
     const q=G.born[u.id]?Math.max(0,Math.min(1,(now-G.born[u.id])/350)):1;
@@ -544,9 +544,9 @@ function hit({x,y}){
 $('game').addEventListener('pointerdown',e=>{
   if(!G||drag||e.target.closest('button,#mc,#card,#hps,#buff,#meter,#inv,#pick,#visit'))return;
   const at=stagePos(e),from=hit(at);$('card').hidden=true;
-  if(G.view&&from?.a!=='bench'){ // đang xem nhà người khác: chạm lính để xem chỉ số
-    const i=viewTeam().findIndex((u,i)=>{const s=spot(0,i);return Math.abs(at.x-s.x)<=27&&at.y>=s.y-30&&at.y<s.y+8});
-    if(i>=0)unitCard(viewTeam()[i]);return}
+  if(G.view){ // đang xem nhà người khác: chỉ chạm lính (sân, hàng chờ) để xem chỉ số, không kéo được
+    const u=from?.a==='bench'?viewBench()[from.i]:viewTeam().find((u,i)=>{const s=spot(0,i);return Math.abs(at.x-s.x)<=27&&at.y>=s.y-30&&at.y<s.y+8});
+    if(u)unitCard(u);return}
   if(G.sim&&from?.a!=='bench'&&from?.a!=='items'){ // đang đánh: chạm lính trên sân để xem
     const u=G.sim.filter(u=>u.hp>0&&Math.abs(at.x-u.x)<18&&at.y>u.y-40&&at.y<u.y+8).sort((a,b)=>b.y-a.y)[0];
     if(u)unitCard(u,u);return}
@@ -563,7 +563,7 @@ $('game').addEventListener('pointerup',e=>{
     return openCard(itemInfo(d.unit.i),258,240)} // chạm món đồ: chỉ xem thông tin, công thức
   if(d.from.a==='items'){const j=invAt(at);if(j>=0){mixItems(d.unit,G.me.items[j]);return ui()}}
   const to=at.x<250?{a:'sell'}:hit(at);
-  if(!(G.view&&to?.a==='slots'))move(d.from,to);ui(); // không thả lính vào sân khi đang ở nhà người khác
+  if(!G.view)move(d.from,to);ui(); // đang ở nhà người khác thì không thả đồ lên lính của mình (đang bị ẩn)
 });
 $('game').addEventListener('pointercancel',()=>drag=null);
 
@@ -742,6 +742,8 @@ const badge=(tr,t)=>{const k=!t?'xam':t===tr.need.length?'vang':tr.need.length==
 let hpRows=new Map(); // người chơi -> {e: phần tử, hp: máu đang hiện}
 /* Qua nhà người khác: G.view = máy đang xem (chỉ xem, không đụng được). Trận của mình vẫn chạy phía sau */
 const viewTeam=()=>field(G.view).slice().sort((a,b)=>ranged(a)-ranged(b)); // xếp như lúc ra trận: cận chiến đứng trước
+// máy không có hàng chờ riêng: lính dư ngoài sân coi như hàng chờ, hiện tối đa 8 con mạnh nhất
+const viewBench=()=>{const f=field(G.view);return G.view.units.filter(u=>!f.includes(u)).sort((a,b)=>power(b)-power(a)).slice(0,BENCH)};
 function visit(x){
   G.view=x&&x!==G.me&&x!==G.view&&x.hp>0?x:null;drag=null;$('card').hidden=true;ui();
 }
