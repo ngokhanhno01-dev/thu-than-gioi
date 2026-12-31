@@ -50,7 +50,6 @@ Kinh tế (số tạm, chơi thử rồi cân): 10 vàng/vòng, thắng +2; quay
 - (Đã chốt tên: Spin of Crowns. Logo, icon app: assets/ui/)
 - Công trình và phép trên máy quay.
 - Số lính tối đa trên sân, hàng chờ, bán lính.
-- Máu, sát thương từng lính.
 - Công nghệ server.
 
 ## Đã làm
@@ -241,3 +240,17 @@ Thay "48x48, Chibi" bằng: "tiny chibi unit, very big head, tiny body, about 2 
 - Máu mất khi thua (người hoặc quái): sát thương giai đoạn (0/2/6/7/10/12/17/150) + 1 mỗi quân còn sống. Giai đoạn 1 = vòng 1-3, sau đó 5 vòng/giai đoạn (kết thúc bằng vòng quái); giai đoạn 8 từ vòng 34.
 - Sprite: ảnh gốc `assets/units/quai_goc/`, cắt bằng `tools/cat_quai.py` -> `assets/units/quai/`, `assets/items/`.
 - Mũi tên đẩy vẫn 1 lần/vòng.
+
+## Chỉ số Nhân tộc, mana, kỹ năng (31/12) — chờ người dùng test
+Thay các số tạm và nội tại cũ của bản test 30/12.
+- Số liệu ở `nhan.js`: STATS (máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu/đầy), SKILL (18 chiêu), BUFF. Lên sao: máu, công, lượng hồi/khiên x1 / 1,8 / 3,2 / 5,8.
+- Giáp/kháng phép: sát thương x 100/(100+giáp). Đòn của Mục sư, Thầy thuốc là phép.
+- Mana: +10 mỗi đòn đánh, bị đánh cũng hồi; đầy thì tung chiêu, khoá mana 1 giây.
+- Buff vai mốc 2 / 4 (sát thủ, hỗ trợ 2 / 3): Máu lửa (hút máu), Mưa tên (tốc đánh cộng dồn), Ám sát (chí mạng), Thành đồng (máu, giáp), Tiếp tế (mana mỗi giây cho cả đội).
+- Ý riêng của game: THẾ TRẬN — 3 lính cùng vai thẳng hàng trên sân 3x3 (như máy quay) được +30 mana đầu trận; hiện nét đứt lúc xếp.
+- TỬ CHIẾN: trận quá 25 giây thì mọi sát thương x2.
+- Cột phải có 2 tab: Máu / Dame. Dame xếp hạng lính của mình theo Gây ra (cam vật lý, xanh phép), Chịu đòn, Hồi+khiên. Tổng kết cuối ván cộng dồn cả ván.
+- Chạm lính (hàng chờ, sân, cả lúc đánh) để xem chỉ số và chiêu; chạm ô buff để xem mốc và lính.
+- Giáp (đồ) thành +40 giáp, kháng phép. Quái và rồng chỉnh theo thang số mới.
+- Mô phỏng 4000 trận 6 lính ngẫu nhiên 0 sao: đa số lính thắng 40-60%, Đại tướng khoảng 74% (Truyền thuyết, cần chơi thử xem có quá mạnh không).
+- Chưa làm: lính 1-2-3 sao trong mô phỏng, đồ và buff mốc 4 chưa cân riêng.
