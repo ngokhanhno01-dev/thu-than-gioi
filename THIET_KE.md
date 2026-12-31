@@ -293,3 +293,10 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - Nút nâng máy: ô vuông góc trên phải khu máy, trên cần gạc (▲ cấp mới + giá).
 - Tỉ lệ: chỉ còn số %, màu theo độ hiếm, ngay dưới máy (bỏ tên và tỉ lệ cấp kế).
 - Kho đồ: 18 ô cố định (6x3), KHÔNG cuộn (người dùng chốt). Quá 18 món thì ô cuối ghi +N. Kéo đồ vào lính, hoặc chạm đồ rồi chạm lính.
+
+## Việc 1: pixel hoá phần vẽ bằng code (31/12) — ĐÃ LÀM, chờ người dùng duyệt
+- `px.js`: hàm vẽ bám lưới ô (sân 2, máy quay 10, sao 1,5), chữ pixel giữ dấu tiếng Việt (VS, THẮNG/THUA). Hiệu ứng mới nên dùng các hàm này.
+- `tools/ve_pixel.py` -> `assets/ui/px/`: khung thẻ, nút nâng máy, bảng sát thương, icon kiếm, thanh thời gian.
+- Icon tộc giữ nguyên. Chữ sát thương/tên lính chưa đổi.
+
+## Việc 2: trang bị — CHỜ người dùng duyệt bảng công thức (chưa code, chưa soạn prompt)
