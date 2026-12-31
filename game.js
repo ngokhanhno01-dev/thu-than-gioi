@@ -23,7 +23,7 @@ function pve(r){ // vòng quái: trả về đội quái, không phải thì nul
   if(r>=28&&(r-28)%5===0)return g('Rồng',['rong'],6,1+(r-28)*.08);
   return null;
 }
-// trang bị: [file, tên, mô tả, chỉ số]. 0-3 gốc (quái rơi), 4-7 món nhỏ (2 món gốc giống nhau), 8-13 món lớn (2 món nhỏ khác nhau)
+// trang bị: [file, tên, mô tả, chỉ số]. 0-3 gốc (quái rơi), 4-7 món nhỏ (2 món gốc giống nhau), 8-17 món lớn (2 món nhỏ; 14-17 là 2 món giống nhau), 18-19 ngọc sao chép (không đeo, thả vào tướng)
 // atk/as/hp: % cộng thêm; arm: giáp + kháng phép; crit: tỉ lệ chí mạng x1,5; ls: hút máu; regen: % máu/giây; mp: mana thêm mỗi đòn
 // ramp: tốc đánh cộng dồn mỗi đòn; shield: khiên đầu trận theo % máu; thorns: phản sát thương
 const ITEM=[
@@ -35,11 +35,19 @@ const ITEM=[
 ['songkiem','Song kiếm bão','+60% công, +50% tốc đánh, mỗi đòn nhanh thêm 5%',{atk:.6,as:.5,ramp:.05}],
 ['kiemhove','Kiếm hộ vệ','+60% công, +100 giáp, khiên đầu trận 30% máu',{atk:.6,arm:100,shield:.3}],
 ['cungsinhmenh','Cung sinh mệnh','+45% tốc đánh, +70% máu, +10 mana/đòn',{as:.45,hp:.7,mp:10}],
-['giapgai','Giáp gai','+150 giáp, phản 20% sát thương',{arm:150,thorns:.2}]];
-const RECIPE={'0,0':4,'1,1':5,'2,2':6,'3,3':7,'4,7':8,'6,7':9,'4,5':10,'4,6':11,'5,7':12,'5,6':13};
+['giapgai','Giáp gai','+150 giáp, phản 20% sát thương',{arm:150,thorns:.2}],
+['dolong','Đao đồ long','+140% công, 50% chí mạng',{atk:1.4,crit:.5}],
+['thanphong','Cung thần phong','+100% tốc đánh, +12 mana/đòn',{as:1,mp:12}],
+['thanhgiap','Thành giáp','+240 giáp, kháng phép, khiên đầu trận 20% máu',{arm:240,shield:.2}],
+['timcothu','Tim cổ thụ','+170% máu, hồi 3%/giây',{hp:1.7,regen:.03}],
+['chepnho','Ngọc sao chép nhỏ','Thả vào tướng Sử thi trở xuống: nhận 1 bản sao 1 sao',{}],
+['cheplon','Ngọc sao chép lớn','Thả vào tướng Truyền thuyết trở xuống: nhận 1 bản sao 1 sao',{}]];
+const COPY={18:2,19:4}; // ngọc sao chép -> bậc tướng cao nhất chép được
+const RECIPE={'0,0':4,'1,1':5,'2,2':6,'3,3':7,'4,7':8,'6,7':9,'4,5':10,'4,6':11,'5,7':12,'5,6':13,'4,4':14,'5,5':15,'6,6':16,'7,7':17,'18,18':19};
 const combine=(a,b)=>RECIPE[Math.min(a,b)+','+Math.max(a,b)]??-1;
 const itemTier=i=>i<4?0:i<8?1:2;
 function putItem(u,i){ // đeo đồ: ghép được với món đang giữ thì ghép, không thì vào ô trống (tối đa 3)
+  if(i in COPY)return -1;
   const it=u.it||[],j=it.findIndex(x=>combine(x,i)>=0);
   if(j>=0){u.it=it.map((x,n)=>n===j?combine(x,i):x);return u.it[j]}
   if(it.length>=3)return -1;
@@ -110,6 +118,12 @@ function autoFill(){ // hết giờ: sân còn chỗ thì tự đưa con mạnh 
   }
 }
 const note=s=>{fx=fx.filter(f=>!f.note);fx.push({k:'text',note:1,t:performance.now(),d:1800,x:484,y:120,c:'#7dfcff',s})};
+function chep(c,i){ // ngọc sao chép: thêm 1 bản 1 sao của tướng c vào hàng chờ
+  if(c.t>COPY[i]){note('Ngọc nhỏ chỉ chép được Sử thi trở xuống');return false}
+  const du=G.phase!=='fight'&&owned().filter(v=>same(v,{k:c.k,s:0})).length>=2; // đủ ghép sao thì không cần chỗ
+  if(!G.me.bench.includes(null)&&!du){note('Hàng chờ đầy');return false}
+  give(c);sfx('up');buzz(40);note('Đã sao chép '+U[c.k].n+'!');return true;
+}
 function mixItems(a,b){ // ghép 2 món trong kho, món mới nằm ở ô của b
   const items=G.me.items,r=a&&b&&a!==b?combine(a.i,b.i):-1;if(r<0)return false;
   items[items.indexOf(b)]={i:r};items.splice(items.indexOf(a),1);sfx('up');buzz(40);note('Ghép được '+ITEM[r][1]+'!');return true;
@@ -123,7 +137,8 @@ function move(from,to){
   const p=G.me,u=p[from.a][from.i],prep=G.phase==='prep';
   if(from.a==='items'){ // thả đồ vào tướng, tối đa 3 món
     const c=to&&to.a!=='sell'&&to.a!=='items'&&p[to.a][to.i];
-    if(u&&c){const got=putItem(c,u.i);if(got>=0){p.items.splice(from.i,1);sfx('up');if(got!==u.i)note('Ghép được '+ITEM[got][1]+'!')}}
+    if(u&&c&&u.i in COPY){if(chep(c,u.i))p.items.splice(p.items.indexOf(u),1)}
+    else if(u&&c){const got=putItem(c,u.i);if(got>=0){p.items.splice(from.i,1);sfx('up');if(got!==u.i)note('Ghép được '+ITEM[got][1]+'!')}}
     return}
   if(to?.a==='items')return;
   if(!u||!to||(!prep&&(from.a==='slots'||to.a==='slots')))return;
@@ -477,6 +492,9 @@ function end(){
     up.forEach((u,i)=>fx.push({k:'orb',t:performance.now()+i*60,d:600,x:mx(u.x),y:u.y-20,c:win?'#b6ff9a':'#ff8a75'}));loser.hp=Math.max(0,loser.hp-G.lost);if(win)G.me.gold+=2}}
   // các cặp máy còn lại: so sức mạnh đội hình
   if(m)for(const b of G.bots.filter(b=>b.hp>0))for(let n=0;n<2;n++){const i=R(4);field(b).some(u=>putItem(u,i)>=0)} // máy cũng được đồ, biết ghép
+  const ngoc=!m?-1:G.round===13||G.round===23?18:G.round>=28?19:-1; // quái sói, gấu rơi ngọc nhỏ; rồng rơi ngọc lớn
+  if(ngoc>=0){if(win){G.me.items.push({i:ngoc});note('+ '+ITEM[ngoc][1])}
+    for(const b of G.bots.filter(b=>b.hp>0)){const u=field(b).find(u=>u.t<=COPY[ngoc]);if(u)add(b,u)}}
   for(const u of (G.meter||[]).filter(u=>!u.side)){const t=u.stat.p+u.stat.m;if(t)G.dmg[u.k]=(G.dmg[u.k]||0)+t}
   if(win&&!draw0)anh('phaohoa',484,215,1.5,2200);
   clearBattle();G.phase='result';G.time=2.8;G.text=draw0?'HOÀ':win?'THẮNG':'THUA';if(!G.pend)ui();
@@ -638,7 +656,7 @@ function draw(now){
     itemIcon(t,held.i,drag.x-16,drag.y-16,32);
     t.font='bold 12px sans-serif';t.lineWidth=3;t.strokeStyle='#000';const j=invAt(drag),other=j>=0?G.me.items[j]:(a=>a&&a.a!=='items'&&G.me[a.a][a.i])(hit(drag)),
       r=!other||other===held?-1:j>=0?combine(held.i,other.i):(other.it||[]).map(x=>combine(x,held.i)).find(x=>x>=0)??-1;
-    const s=r>=0?'Ghép: '+ITEM[r][1]:ITEM[held.i][1];t.strokeText(s,drag.x,drag.y-22);t.fillStyle='#fff';t.fillText(s,drag.x,drag.y-22);
+    const s=r>=0?'Ghép: '+ITEM[r][1]:held.i in COPY&&j<0&&other?(other.t<=COPY[held.i]?'Sao chép '+U[other.k].n:'Bậc quá cao'):ITEM[held.i][1];t.strokeText(s,drag.x,drag.y-22);t.fillStyle='#fff';t.fillText(s,drag.x,drag.y-22);
   }else if(held){
     t.fillStyle=drag.x<250?'rgba(190,30,30,.92)':'rgba(120,20,20,.8)';t.fillRect(8,8,234,344);
     t.strokeStyle='#ffd35c';t.lineWidth=2;t.strokeRect(8,8,234,344);

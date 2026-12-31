@@ -502,3 +502,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Kiếm thánh trăng: trăng rơi, chém cả sân 3 nhát.
 - Trưởng lão thân cây: rễ trói toàn bộ địch, hút máu chia cho đội.
 - Truyền thuyết ★★★ (người dùng thấy chưa đủ wow): thêm màn ra chiêu `veCanh` (đứng hình 1,3 giây, tướng hiện to) + hiệu ứng khắp sân; Vua Sư tử có bầy thú khổng lồ chạy ngang. Chờ người dùng test.
+
+## Đồ mới và ngọc sao chép (31/12) — đã làm, chờ test; số là đề xuất, CHƯA cân bằng
+- 4 món lớn ghép từ 2 món nhỏ GIỐNG nhau (thay luật "không ghép 2 món nhỏ giống nhau"): Đao đồ long (Kiếm lớn x2), Cung thần phong (Cung gió x2), Thành giáp (Giáp sắt x2), Tim cổ thụ (Pha lê x2).
+- Ngọc sao chép nhỏ (tướng Sử thi trở xuống), lớn (Truyền thuyết trở xuống): kéo từ kho vào tướng, nhận bản 1 sao vào hàng chờ; hàng đầy mà không ghép được thì giữ ngọc. Ghép 2 ngọc nhỏ = 1 ngọc lớn.
+- Rơi: thắng vòng 13, 23 được ngọc nhỏ; vòng rồng (28+) được ngọc lớn. Máy được chép con mạnh nhất hợp bậc.
+- Icon: `tools/ve_do_moi.py` (vẽ từ icon cũ).
