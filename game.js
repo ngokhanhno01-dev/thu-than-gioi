@@ -61,7 +61,7 @@ const SWORDS='<img src="assets/ui/px/kiem_gap.png" alt="Có thể gặp">';
    Hình mới (có trong SHEET4, cắt bằng tools/cat_sheet4.py): 12 khung = 0-3 idle, 4-7 đánh, 8-11 kỹ năng; VFX riêng.
    Hình cũ: 8 khung = 0-3 đi, 4-7 đánh. */
 const S4=f=>typeof SHEET4!=='undefined'&&SHEET4[f];
-const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();if(u.f!=='cothu')i.src='assets/units/'+(u.v===5?'quai/':S4(u.f)?'sheet4/':'nhan/')+u.f+'.png';return i});
+const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/'+(u.v===5?'quai/':S4(u.f)?'sheet4/':'nhan/')+u.f+'.png';return i});
 const R=n=>Math.random()*n|0;
 const power=u=>(u.t+1)*[1,2.2,5,11][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][itemTier(i)],1);
 const itemsOf=list=>list.flatMap(u=>u.it||[]);
@@ -497,12 +497,6 @@ function tick(now){
 const veRe=(g,x,y)=>bits(g,['....a..a....','..aaa..aaa..','.a.a....a.a.','a..b....b..a'],x,y+3,{a:'#8a5a32',b:'#5a3a22'});
 const veNoi=(g,x,y,X,Y,now)=>{pline(g,x,y,X,Y,'#2f7a2a',1);pline(g,x,y-2,X,Y-2,'#8dff6a',1);const q=now/700%1;bits(g,['.a.','aoa','.a.'],x+(X-x)*q,y+(Y-y)*q-1,{a:'#4cc23c',o:'#e8ff9a'})};
 function veSuong(g,x,y,now){g.globalAlpha=.42;for(let i=0;i<3;i++){const a=now/600+i*2+x/40;pdisc(g,x-14+i*14+Math.sin(a)*4,y-3+Math.cos(a)*2,7,'#dfe8ff')}g.globalAlpha=1}
-function veCay(g,x,y,tuoi,sang){ // hình tạm, chờ ảnh người dùng vẽ
-  const k=Math.min(1,.2+tuoi*2),h=v=>y-v*k,c=sang?['#fff','#fff','#fff','#fff']:['#140b1c','#6b4a30','#2f7a2a','#4cc23c'];
-  g.fillStyle=c[0];g.fillRect(x-11,h(34),22,34*k+2);g.fillStyle=c[1];g.fillRect(x-9,h(34),18,34*k);g.fillRect(x-15,y-4,30,4);
-  for(const[a,b,r]of[[-16,38,15],[16,38,15],[0,52,18],[0,36,14]]){pdisc(g,x+a*k,h(b),(r+1)*k,c[0])}
-  for(const[a,b,r]of[[-16,38,15],[16,38,15],[0,52,18],[0,36,14]]){pdisc(g,x+a*k,h(b),(r-1)*k,c[2]);pdisc(g,x+a*k-3,h(b+3),r*.55*k,c[3])}
-}
 function veDay(g,sc){const now=performance.now(),X=u=>sc.flip?975-u.x:u.x;
   if(sc.intro>0)return;
   for(const u of sc.sim)if(u.noi&&u.hp>0&&u.noi.hp>0&&u.slot<u.noi.slot)veNoi(g,X(u),u.y-12,X(u.noi),u.noi.y-12,now)}
@@ -603,7 +597,8 @@ function draw(now){
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
     if(u.re)veRe(g,ux,u.y);
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
-    if(U[u.k].f==='cothu')veCay(g,ux,u.y,u.age,u.hit>0);else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
+    if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
+    else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
     if(u.T.suong?.includes(hangCua(u)))veSuong(g,ux,u.y,now);
     const top=u.y-(u.h||(cao(u.k)+2)*z)-4;
     const bx=Math.round(ux/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);

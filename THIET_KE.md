@@ -459,7 +459,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - `cat_sheet4.py`: tự đổi nền trắng (`nemqua`), khử quầng hồng (`thaolang`, `nuhoang`), thay khung kỹ năng cuối của `xagai`.
 - Chưa cân bằng: giả lập 600 trận mỗi cặp, Tinh linh thắng Nhân 24%, thắng Thú 9%.
 
-## Tinh linh — đợt 2: 7 tộc nhỏ (31/12, chờ duyệt)
+## Tinh linh — đợt 2: 7 tộc nhỏ (31/12, người dùng duyệt)
 - Code và số (NHÁP) ở đầu `tinhlinh.js`; thẻ buff ghi đang được gì, bao nhiêu (`tlInfo`).
 - Claude tự chốt chỗ bảng chưa nói rõ, người dùng duyệt lại:
   - Đợt nở vẫn chạy khi chưa đủ mốc (cho kỹ năng Kiếm sĩ lá); chỉ đủ mốc mới hồi máu, tăng công.
@@ -468,6 +468,13 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
   - Điềm lành: ô hoang chỉ ở lượt quay miễn phí đầu mỗi vòng.
   - Cổ thụ: sau 5 giây, chắn hàng đông địch nhất, đứng 8 giây, 1500 máu (nhân theo sao).
 - Icon, huy hiệu khiên lá xanh, ô hoang (`assets/ui/icon_hoang.png`): `tools/ve_toc.py`.
-- Cây Cổ thụ đang là hình TẠM vẽ bằng code (`veCay`); prompt ở cuối `PROMPT_TINH_LINH.md`, chờ ảnh.
+- Ảnh Cổ thụ người dùng vẽ: `assets/units/goc/cothu.png`, cắt bằng `tools/cat_cay.py`. Người dùng DUYỆT đợt 2 (31/12).
 - Sửa lỗi đợt 1: Lính canh gỗ tăng giáp cả khi đang đi; đòn bị né không còn gây sát thương lan.
 - Thử nhanh 300 trận mỗi cặp (đội ngẫu nhiên 9 quân, không đồ, Thú 0 thịt): TL thắng Nhân ~45–52%, Thú ~55–61%. CHƯA cân bằng (đợt 3).
+
+## Tinh linh — đợt 3: cân bằng (31/12, DỞ DANG, chưa duyệt)
+- Người dùng chốt: **Thú và Nhân đã ổn, KHÔNG chỉnh.** Chỉ chỉnh Tinh linh. `THU_K` giữ 1,2.
+- Đã chỉnh số Tinh linh trong `tinhlinh.js` (`TL_SO`, `RE_*`, `NO_*`, `MAM_HOI`). Các số này đo lúc thử `THU_K`=1,08: TL thắng Nhân 53%, Thú 50% (2000 trận); lối chơi 43–64%.
+- Với `THU_K`=1,2 (số thật hiện tại) CHƯA đo lại: TL thắng Thú chắc chắn thấp hơn, phải chỉnh tiếp.
+- Công cụ: `node tools/giala.js [trận] [hạt] [js thử] [cặp 20,21,10,loi2]`. Theo công cụ này Thú thắng Nhân ~75% (có từ trước Tinh linh, khác cách đo cũ 49%): chỉ báo người dùng, không tự sửa. Vì vậy TL khó đạt 45–55% với cả hai cùng lúc, cần người dùng chọn mục tiêu.
+- Ảnh Cổ thụ đã gắn, CHƯA chụp thử trong trận.
