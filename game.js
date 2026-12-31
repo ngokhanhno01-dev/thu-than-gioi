@@ -409,7 +409,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
       for(const w of foesOf(v))if(Math.abs(w.x-v.x)<70&&Math.abs(w.y-v.y)<40)damage(v,w,150*sao(v),'m')}
   }
   if(v.maxMana&&v.lock<=0)v.mana=Math.min(v.maxMana,v.mana+Math.min(12,dmg/v.max*70)); // bị đánh cũng hồi mana
-  if(v.hp<=0&&v.revive){const hs=v.revive===true?.3:v.revive;v.revive=false;v.hp=v.max*hs;add_fx('shield',600,{u:v})}
+  if(v.hp<=0&&v.revive){const hs=v.revive===true?.3:v.revive;v.revive=v.revive2;v.revive2=0;v.hp=v.max*hs;add_fx('shield',600,{u:v})}
   if(v.hp<=0&&!v.dead){v.dead=true;thuHa(a,v);
     for(const s of G.sim)if(s.hp>0&&s.side===a.side&&s.side!==v.side&&U[s.k].f==='soitute'){khoe(s,'soitute',s,80);for(const w of G.sim)if(w.side===s.side&&w.hp>0)heal(s,w,flat(s,90))}
     if(!G.q&&v.mark>0&&v.markBy===0&&(G.bounty||0)<2&&R(100)<35){G.bounty=(G.bounty||0)+1;G.me.gold++;add_fx('text',900,{x:v.x,y:v.y-34,c:'#ffd35c',s:'Thưởng +1 vàng'})}sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});

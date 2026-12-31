@@ -42,7 +42,7 @@ const CARDS=[
  now(3,'Bản sao','Sao chép 1 lính bậc 1–3 bất kỳ','bansao',()=>{const m=copyNow(),u=m[R(m.length)];give({k:u.k,t:u.t,s:0})},
    {live:()=>copyable().length>0,ready:()=>copyNow().length>0}),
  now(3,'Vận đỏ','Lượt kế ra bậc như máy cấp kế','vando',p=>{p.luck=true},{live:()=>!G.me.luck&&G.me.lv<LV_MAX}),
- team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh',()=>owned().length>0&&!coLoi(G.me,'doicanh')),
+ team(3,'Hộ mệnh','Lính mạnh nhất sống lại 1 lần','homenh'),
  now(3,'Khiên vương','Thua trận này không mất máu','khienvuong',()=>{G.noLoss=true},{live:()=>!G.noLoss}),
  now(3,'Ngọc sao chép nhỏ','Nhận ngọc, chép tướng Sử thi trở xuống','items/chepnho',p=>{p.items.push({i:18})}),
  now(4,'Ngọc sao chép lớn','Nhận ngọc, chép tướng bất kỳ','items/cheplon',p=>{p.items.push({i:19})}),
@@ -131,7 +131,8 @@ function cardStats(o,u,i){
   on('banh',true,()=>o.hp*=1.08);on('damai',true,()=>o.atk*=1.08);
   on('khien',i<3,()=>o.ward+=.2);on('giap',i<3,()=>{o.arm+=20;o.mr+=20});
   on('giay',ranged(u),()=>o.as/=1.12);on('ten',ranged(u),()=>o.first=true);on('rang',!ranged(u),()=>o.ls+=.12);
-  on('dotkich',u===best(v=>!ranged(v)&&!isAssassin(v)),()=>o.dive=true);on('homenh',u===best(()=>true),()=>o.revive=true);
+  on('dotkich',u===best(v=>!ranged(v)&&!isAssassin(v)),()=>o.dive=true);const canh=coLoi(G.me,'doicanh')?s.filter(Boolean).sort((a,b)=>power(b)-power(a)).slice(0,3):[];
+  on('homenh',u===(best(v=>!canh.includes(v))||best(()=>true)),()=>o.revive=true);
   on('quanluong',i%3===rows[0],()=>{o.hp*=1.15;o.atk*=1.15});on('trong',true,()=>o.as/=1.1);
   on('nuoc',true,()=>o.mana=Math.min(o.maxMana,o.mana+30));on('chieu',true,()=>o.mana=o.maxMana);
 }

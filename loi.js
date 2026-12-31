@@ -116,15 +116,15 @@ function loiChiSo(o,p,T,top){ // chỉ số 1 lính lúc ra trận (và trên th
   if(co('huyetthong')&&bat.some(t=>o.tr.includes(t.k)))them(.12,.12);
   if(co('cuongchien')){them(0,.2);o.as/=1.2}
   if(co('thanhluy')){them(.2);o.ward+=.15}
-  if(co('doicanh')&&top.has(o.slot))o.revive=.4;
+  if(co('doicanh')&&top.has(o.slot)){if(o.revive)o.revive2=.3;o.revive=.4} // trùng thẻ Hộ mệnh: sống lại 2 lần
   o.max=o.hp;
 }
 
 /* ---- Giao diện ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #loiho{left:264px;bottom:58px;width:32px;z-index:4}#loiho:empty{display:none}
-#loiho button{position:relative;display:block;width:32px;height:34px;padding:1px;background:#2a1a26;border:2px solid;box-shadow:0 0 0 2px #140a18}
-#loiho button.many{box-shadow:0 0 0 2px #140a18,3px -3px 0 1px #5a3418,3px -3px 0 3px #140a18}
+#loiho button{position:relative;display:block;width:32px;height:32px;padding:0;border:0;background:none}
+#loiho button img{position:absolute;left:0;top:0}
 #loiho span{display:block;margin-bottom:6px;text-align:center;font:16px/14px VT323,monospace;color:#ffe9b0;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 0 #000;pointer-events:none}
 #loiho b{position:absolute;right:-3px;bottom:-3px;padding:0 2px;background:#7a1f22;color:#fff;font:bold 10px/12px sans-serif}
 #loiho img,#loi img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
@@ -153,8 +153,8 @@ function loiHang(){
   const p=G.view||G.me,ds=p.loi||[],khoa=ds.map(x=>x.k+x.tr).join();
   if(khoa===loiKhoa&&!!$('loiho').childElementCount===!!ds.length)return;loiKhoa=khoa;
   if(!ds.length){$('loiho').innerHTML='';return}
-  const x=ds.at(-1);
-  $('loiho').innerHTML=`<span>Lõi</span><button class="${ds.length>1?'many':''}" style="border-color:${LOI_BAC[LOI[x.k][0]][1]}" aria-label="Xem ${ds.length} lõi"><img src="${loiAnh(x.k)}" alt="">${ds.length>1?`<b>×${ds.length}</b>`:''}</button>`;
+    // không khung ngoài: các icon xếp lệch nhau, lõi mới nhất nằm trên
+  $('loiho').innerHTML=`<span>Lõi</span><button aria-label="Xem ${ds.length} lõi">${ds.map((x,n)=>{const d=(ds.length-1-n)*3;return `<img src="${loiAnh(x.k)}" alt="" style="left:${d}px;top:${-d}px">`}).join('')}${ds.length>1?`<b>×${ds.length}</b>`:''}</button>`;
 }
 let loiMo=null; // nội dung thẻ lõi đang mở, để chạm lần nữa thì đóng
 $('loiho').onclick=e=>{
