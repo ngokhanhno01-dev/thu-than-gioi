@@ -38,33 +38,38 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #field{left:253px;top:51px;width:461px;height:262px;background:url(assets/ui/bg_tran.jpg) center/cover;background-origin:border-box;border-image:url(assets/ui/khung_bang.png) 57}
 #cv,#top{left:0;top:0;width:800px;height:360px;pointer-events:none}
 #mc{left:7px;top:6px;width:236px;height:220px;touch-action:manipulation;cursor:pointer}
-#game .act{left:7px;top:229px;width:236px;height:34px;border:solid transparent;border-width:8px 12px;border-image:url(assets/ui/nut_chinh.png) 30 fill;background:none;color:#ffe9b0;font:12px/18px 'Alegreya SC',serif;white-space:nowrap}
-#game button:disabled{opacity:.5}#game .act[hidden]{display:none}
+#up{left:200px;top:9px;width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2px solid #d9a85c;border-radius:4px;background:#7a1f22;color:#ffe9b0;font:11px/13px sans-serif;box-shadow:inset 0 0 0 2px #3d0f14}
+#up[hidden]{display:none}#up b{font-size:13px}#up span{display:flex;align-items:center;gap:2px}#up img{width:11px;height:11px}
+#game button:disabled{opacity:.5}
 #time{left:253px;top:33px;width:461px;height:16px;background:#140d1c;border:2px solid #d9a85c;overflow:hidden}
 #tfill{position:absolute;left:0;top:0;height:100%;width:100%;background:url(assets/ui/thanh_day.png) 0 0/457px 100%}
 #time.lock #tfill{filter:hue-rotate(-35deg) saturate(1.6)}
 #ttext{position:absolute;width:100%;text-align:center;font:bold 10px/12px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
-#buff{left:9px;top:266px;width:232px;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
-#buff div{display:flex;align-items:center;justify-content:center;gap:1px;height:30px;background:#140d1c;border:1px solid #6b4a30;white-space:nowrap;font:9px sans-serif;color:#a58a68}
-#buff .on{border-color:#ffd35c;color:#ffd35c}
+#buff{left:257px;top:55px;z-index:4;display:flex;flex-direction:column;gap:1px}
+#buff div{display:flex;align-items:center;gap:2px;width:42px;height:26px;padding-left:1px;background:#140d1ccc;border:1px solid #6b4a30;font:9px sans-serif;color:#a58a68;cursor:pointer}
+#buff .on{border-color:#ffd35c;color:#ffd35c}#buff .huy{width:20px;height:23px}
 .huy{position:relative;display:inline-block;width:22px;height:26px;flex:none}.huy img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}.huy img+img{left:16%;top:10.3%;width:68%;height:auto}
 #card .tags{display:flex;align-items:center;gap:8px;margin-top:3px}#card .tags span{display:flex;align-items:center;gap:3px}
-#rate{left:9px;top:299px;width:232px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
-#rate div{height:52px;background:#140d1c;border:1px solid;border-bottom-width:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0;text-align:center;font:9px/10px sans-serif}
-#rate b{font-size:13px;line-height:14px;color:#fff}#rate small{font-size:9px;color:#8f8}#rate span{height:20px;display:flex;align-items:center;justify-content:center}
+#rate{left:9px;top:228px;width:232px;height:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+#rate b{background:#140d1c;border:1px solid;border-bottom-width:3px;text-align:center;font:bold 11px/13px sans-serif}
+#inv{left:9px;top:249px;width:232px;height:104px;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:33px;gap:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a85c #140d1c;touch-action:none}
+#inv.scroll{touch-action:pan-y}
+#inv div{display:flex;align-items:center;justify-content:center;background:#140d1c;border:1px solid #6b4a30}#inv div.sel{border:2px solid #7dfcff;background:#1d3a48}
+#inv img{width:26px;height:26px;image-rendering:pixelated;pointer-events:none}
+#meter{left:608px;top:55px;width:103px;z-index:4;color:#fff;font:9px sans-serif}
+#meter:empty{display:none}
+#meter nav{display:flex;gap:1px}#meter button{height:17px;background:#140d1ce6;border:1px solid #6b4a30;color:#ffe9b0;font:9px sans-serif;padding:0 5px}#meter nav button:first-child{flex:1}#meter>button{display:block;margin-left:auto}
+#meter div{display:flex;align-items:center;gap:2px;height:17px;padding:0 2px;background:#140d1cd9}
+#meter i{width:17px;height:17px;flex:none;background:no-repeat -16px -18px/400px 39px;image-rendering:pixelated}
+#meter span{flex:1;height:5px;background:#3a2b45}#meter em{display:block;height:100%;background:#6fdc5a}#meter .foe em{background:#ff6a55}
+#meter b{width:28px;text-align:right}
 #res,#info,#quit,#hps{background:#2a1d33;border:2px solid #6b4a30}
 #res{z-index:5;left:253px;top:2px;height:29px;display:flex;align-items:center;gap:4px;padding:0 8px;font-weight:bold}
 #res img{width:17px;height:17px}#gold{color:#ffd35c;margin-right:6px}#cnt{color:#bfe3ff}
 #info{left:440px;top:2px;width:274px;height:29px;line-height:25px;text-align:center;white-space:nowrap}
 #quit{left:718px;top:2px;width:80px;height:29px;color:#ffe9b0}
-#hps{left:718px;top:34px;width:80px;height:322px;font-size:11px}
-#hps nav{display:flex;height:22px}#hps nav button{flex:1;background:#140d1c;border:0;border-bottom:1px solid #6b4a30;color:#a58a68;font:11px sans-serif}#hps nav button.on{background:#2a1d33;color:#ffd35c;border-bottom-color:#ffd35c}
-#hpl{height:296px;padding:2px 4px;overflow-y:auto}
-#hpl .hp{position:relative;text-align:center;height:36px;line-height:16px;border-bottom:1px solid #6b4a30}#hpl .hp:last-child{border:0}#hpl .hp b{display:block;font-size:14px}#hpl svg{position:absolute;left:0;top:10px;width:16px;height:16px}
-.metric{width:100%;height:20px;margin-bottom:1px;background:#140d1c;border:1px solid #6b4a30;color:#ffe9b0;font:10px sans-serif}
-.row{position:relative;height:30px;text-align:right;color:#fff}.row i{position:absolute;left:-3px;top:0;width:26px;height:26px;background:no-repeat -15px -17px/448px 44px;image-rendering:pixelated}
-.row b{display:block;font:bold 11px/18px sans-serif}.row span{position:absolute;left:24px;right:0;top:19px;height:6px;display:flex;background:#140d1c}.row em{height:100%}
-#hpl p{text-align:center;padding-top:8px}
+#hps{left:718px;top:34px;width:80px;height:322px;padding:4px 5px;font-size:11px}
+#hps .hp{position:relative;text-align:center;height:39px;line-height:17px;border-bottom:1px solid #6b4a30}#hps .hp:last-child{border:0}#hps .hp b{display:block;font-size:14px}#hps svg{position:absolute;left:0;top:11px;width:16px;height:16px}
 #card{left:300px;top:56px;width:366px;max-height:256px;overflow-y:auto;z-index:6;padding:8px 12px;background:#1b1226f5;border:2px solid #d9a85c;border-radius:6px;color:#fff;font:12px/16px sans-serif}
 #card[hidden]{display:none}#card h3{font:15px/19px 'Alegreya SC',serif;color:#ffd35c}#card small{color:#bfae92}#card p{margin-top:4px}#card p.on{color:#ffd35c}
 #card .st{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin:4px 0}#card .st b{color:#ffd35c}
@@ -98,10 +103,10 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
  <section class="scr" id="game">
   <div class="box" id="left"></div><div class="box" id="field"></div>
   <canvas id="cv" width="1600" height="720"></canvas><canvas id="mc" width="777" height="726" aria-label="Máy quay: bấm cần gạc để quay"></canvas>
-  <button class="act" id="up"></button><button class="act" id="ready"></button>
-  <div id="buff"></div><div id="rate"></div>
+  <button id="up"></button>
+  <div id="buff"></div><div id="rate"></div><div id="inv"></div><div id="meter"></div>
   <div id="res"><img src="assets/ui/ic_vang.png" alt="Vàng"><span id="gold"></span><img src="assets/ui/ic_mau.png" alt="Máu"><span style="position:relative;margin-right:6px"><span id="hp"></span><b id="loss"></b></span><span id="cnt"></span></div>
-  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"><nav><button id="tabhp" class="on">Máu</button><button id="tabdm">Dame</button></nav><div id="hpl"></div></div><div id="card" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
+  <div id="info"></div><div id="time"><div id="tfill"></div><div id="ttext"></div></div><button id="quit">Thoát</button><div id="hps"></div><div id="card" hidden></div><div id="sum" hidden></div><canvas id="top" width="1600" height="720"></canvas>
  </section>
  <section class="scr" id="lobby">
   <img id="logo" src="assets/ui/logo.png" alt="">
