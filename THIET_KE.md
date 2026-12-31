@@ -443,3 +443,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Cờ da thú màu cam, mép dưới 3 răng nanh, hai góc trên có sừng: `huy_thu_{xam,dong,bac,vang}.png`, vẽ bằng `huythu` trong `tools/ve_toc.py`. Nhân tộc giữ cờ xanh đuôi nheo.
 - Tộc Thú có cờ `thu:1` trong `tocnho.js`; `badge` (game.js) chọn khung theo đó. Biểu tượng giữ nguyên, CSS hạ xuống 2px để lộ mép trên.
 - Bậc xám thì ruột cũng xám. Chưa tộc Thú nào có 3 mốc nên khung bạc chưa dùng tới.
+
+## Chọn tộc trong trận (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ duyệt
+- "Đấu máy" vào thẳng trận; màn chọn 4 icon (`assets/ui/toc_0..3.png`), đếm 30 giây (`CHON`), hết giờ chọn ngẫu nhiên Nhân hoặc Thú. Giai đoạn `G.phase='chon'`, hàm `chonToc` trong game.js.
+- Tộc lá và đầu lâu chưa có quân: khoá, ghi "Sắp ra mắt".

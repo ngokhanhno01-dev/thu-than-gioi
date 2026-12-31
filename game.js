@@ -49,7 +49,7 @@ const ITIMG=ITEM.map(([f])=>{if(typeof Image==='undefined')return null;const i=n
 U.push({f:'unno',n:'Ụ nỏ',t:0,v:5,rg:320,k:U.length});
 for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.rg,toc:1,k:U.length})}
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
-const GROUP=[0,1].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));let TOC=0; // máy: mỗi vai 1 biểu tượng
+const GROUP=[0,1].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8]],COST=[10,20,36,56,80],BENCH=8,PREP=35,LOCK=5; // chuẩn bị 35s = 30s quay + 5s cuối khoá máy; vào trận cũng khoá
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
 const buzz=p=>!G?.q&&navigator.vibrate?.(p);
@@ -172,9 +172,12 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:TOC,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(2),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();next();loop=requestAnimationFrame(tick);
+  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:0,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(2),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }
+// vào trận mới chọn tộc: 30 giây, hết giờ chọn ngẫu nhiên
+const CHON=30;
+function chonToc(t){if(G?.phase!=='chon')return;G.me.toc=t;$('toc').hidden=true;next()}
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
   const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
@@ -449,6 +452,7 @@ function end(){
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G)return;G.time-=dt;
+  if(G.phase==='chon'){$('tocgio').textContent=Math.max(0,Math.ceil(G.time));if(G.time<=0)chonToc(R(2));loop=requestAnimationFrame(tick);return}
   if(G.phase==='fight'||G.phase==='result')for(const B of G.battles||[])runBattle(B,dt);
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
   else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
@@ -933,5 +937,5 @@ $('mc').onpointerdown=e=>{
 };
 $('up').onclick=()=>{const p=G.me;const price=Math.max(0,COST[p.lv]-G.disc);if(free()&&p.lv<5&&p.gold>=price){p.gold-=price;p.lv++;G.disc=0;G.upAt=performance.now();sfx('up');ui()}};
 $('quit').onclick=()=>{G=null;anim=null;cancelAnimationFrame(loop);show('lobby')};
-$('bot').onclick=()=>{$('toc').hidden=false;$('menu').hidden=true};
-for(const b of document.querySelectorAll('[data-toc]'))b.onclick=()=>{TOC=+b.dataset.toc;$('toc').hidden=true;$('menu').hidden=false;start()};
+$('bot').onclick=()=>start();
+for(const b of document.querySelectorAll('[data-toc]'))b.onclick=()=>chonToc(+b.dataset.toc);
