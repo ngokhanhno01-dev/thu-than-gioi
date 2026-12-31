@@ -71,7 +71,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #quit{left:718px;top:2px;width:80px;height:29px;color:#ffe9b0}
 #hps{left:718px;top:34px;width:80px;height:322px;padding:4px 5px;font-size:11px}
 #hps .hp{position:relative;text-align:center;height:39px;line-height:17px;border-bottom:1px solid #6b4a30}#hps .hp:last-child{border:0}#hps .hp b{display:block;font-size:14px}#hps svg{position:absolute;left:0;top:11px;width:16px;height:16px}
-#card{left:300px;top:56px;width:366px;max-height:256px;overflow-y:auto;z-index:6;padding:8px 12px;background:#1b1226f5;border:2px solid #d9a85c;border-radius:6px;color:#fff;font:12px/16px sans-serif}
+#card{top:55px;max-height:256px;overflow-y:auto;z-index:6;background:#1b1226f5;border:2px solid #d9a85c;border-radius:6px;color:#fff;font:12px/16px sans-serif}
 #card[hidden]{display:none}#card h3{font:15px/19px 'Alegreya SC',serif;color:#ffd35c}#card small{color:#bfae92}#card p{margin-top:4px}#card p.on{color:#ffd35c}
 #card .st{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin:4px 0}#card .st b{color:#ffd35c}
 #card .mana{position:relative;height:14px;background:#140d1c;border:1px solid #4aa8ff}#card .mana i{position:absolute;left:0;top:0;bottom:0;background:#2f6fd0}#card .mana b{position:relative;display:block;text-align:center;font-size:10px;line-height:12px}
@@ -87,7 +87,7 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 #up,#card,#sum,#meter button,#meter div{border-style:solid;border-radius:0;box-shadow:none;background:none;image-rendering:pixelated}
 #up,#card,#sum{border-width:8px;border-image:url(assets/ui/px/the.png) 4 fill/8px}
 #up{border-image-source:url(assets/ui/px/nut.png);line-height:12px;gap:0}#up b,#up span{white-space:nowrap}
-#card{padding:3px 6px}#sum{padding:6px 10px}#sum button{border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font-family:inherit}
+#card{padding:0 2px;font:11px/13px sans-serif}#sum{padding:6px 10px}#sum button{border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font-family:inherit}
 #meter button{border-width:4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;line-height:9px}
 #meter div{border-width:0 4px;border-image:url(assets/ui/px/o.png) 4 fill/4px;padding:0}
 #meter span{height:8px;border:2px solid #0c0712;background:#3a2b45}#meter em{box-shadow:inset 0 2px #fff6,inset 0 -2px #0004}
@@ -96,6 +96,14 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 .dots i,.dots i.pve{width:10px;height:10px;border:0;border-radius:0;transform:none;background:#140d1c;box-shadow:inset 0 0 0 2px #a58a68;clip-path:polygon(2px 0,8px 0,8px 2px,10px 2px,10px 8px,8px 8px,8px 10px,2px 10px,2px 8px,0 8px,0 2px,2px 2px)}
 .dots i.pve{clip-path:polygon(4px 0,6px 0,6px 2px,8px 2px,8px 4px,10px 4px,10px 6px,8px 6px,8px 8px,6px 8px,6px 10px,4px 10px,4px 8px,2px 8px,2px 6px,0 6px,0 4px,2px 4px,2px 2px,4px 2px)}
 .dots i.win{background:#6fdc5a}.dots i.lose{background:#ff5a4a}.dots i.now{width:14px;height:14px;background:#ffd35c;box-shadow:inset 0 0 0 4px #ffd35c;clip-path:polygon(2px 0,12px 0,12px 2px,14px 2px,14px 12px,12px 12px,12px 14px,2px 14px,2px 12px,0 12px,0 2px,2px 2px)}
+#inv div.mix{border:2px solid #7dff6a;background:#1c3a20}
+#card header{display:flex;justify-content:space-between;align-items:center;gap:4px}#card h3{font-size:13px;line-height:15px}#card small{font-size:9px}
+#card .do{display:flex;gap:2px}#card .do i{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#0c0712;border:2px solid #6b4a30}
+#card .do i.sel{border-color:#7dfcff;background:#1d3a48}#card .do img{width:22px;height:22px;image-rendering:pixelated}
+#card .ct{display:flex;align-items:center;gap:4px;margin-top:3px;padding:2px 4px;background:#1d3a48;border:1px solid #7dfcff}#card .ct span{flex:1}#card .ct b{color:#ffd35c}
+#card .tags{margin-top:2px;gap:6px;flex-wrap:wrap}#card .tags .huy{width:16px;height:19px}
+#card .st{gap:0 4px;margin:2px 0 3px;white-space:nowrap}#card .mana{height:13px}#card .mana b{font-size:9px;line-height:9px}#card p{margin-top:3px}
+#card #un{padding:3px 8px;border:4px solid;border-image:url(assets/ui/px/nut.png) 4 fill/8px;background:none;color:#ffe9b0;font:12px 'Alegreya SC',serif}
 </style></head><body>
 <div id="bg"></div>
 <div id="stage">

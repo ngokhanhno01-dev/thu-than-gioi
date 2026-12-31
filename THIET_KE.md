@@ -299,4 +299,10 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 - `tools/ve_pixel.py` -> `assets/ui/px/`: khung thẻ, nút nâng máy, bảng sát thương, icon kiếm, thanh thời gian.
 - Icon tộc giữ nguyên. Chữ sát thương/tên lính chưa đổi.
 
-## Việc 2: trang bị — CHỜ người dùng duyệt bảng công thức (chưa code, chưa soạn prompt)
+## Việc 2: ghép và tháo trang bị (31/12) — người dùng DUYỆT bảng, ĐÃ LÀM, chờ test
+- Công thức và số: `ITEM`, `RECIPE` trong game.js. 4 gốc -> 4 món nhỏ (2 gốc giống nhau) -> 6 món lớn (2 nhỏ khác nhau). Không ghép 2 món nhỏ giống nhau.
+- Ghép: kéo đồ lên đồ trong kho, chạm 2 món lần lượt, hoặc thả lên lính đang giữ món ghép được.
+- Tháo (người dùng chốt 31/12): thẻ lính gọn, có 3 ô đồ; chạm món > "Tháo" (lúc chuẩn bị, miễn phí, không tách lại). Thẻ hiện phía đối diện con lính.
+- Đồ rơi gấp đôi (30 món đến vòng 28). Máy được 2 món mỗi vòng quái và biết ghép.
+- Giả lập (6 lính, 1 bên thêm đồ, 600 trận): không đồ 53%, gốc ~70%, nhỏ ~85%, lớn 89-98%. Số còn cần cân khi chơi thử.
+- Ảnh 10 món mới đang là ảnh TẠM (`tools/do_tam.py`), chờ người dùng gửi 2 tấm vẽ: nhỏ 2x2 (Kiếm lớn, Cung gió / Giáp sắt, Pha lê), lớn 3x2 (Huyết kiếm, Giáp hồi sinh, Song kiếm bão / Kiếm hộ vệ, Cung sinh mệnh, Giáp gai). Cắt vào `assets/items/<tên file trong ITEM>.png` 64x64.
