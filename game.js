@@ -209,9 +209,9 @@ function botSpin(p,i){p.grid=roll(p,undefined,!i);award(p,lines(p.grid))}
 
 function start(){
   anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(3),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').textContent='✦ '+KN[G.kn][0];$('giai').hidden=true;
+  G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').textContent='✦ '+KN[G.kn][0];$('giai').hidden=true;$('kngt').hidden=true;
   if(G.kn==='sinhtu')for(const x of[G.me,...G.bots])x.hp=70;
-  $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
+  $('sum').hidden=true;$('pick').hidden=true;cardKey='';$('kngt').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }
 // vào trận mới chọn tộc: đủ 8 người chọn xong mới bắt đầu; hết 30 giây ai chưa chọn thì ngẫu nhiên
 // máy giả vờ nghĩ b.cho giây (b.toc đã bốc sẵn, chỉ chưa lộ)
@@ -956,6 +956,7 @@ $('res').onpointerdown=()=>{if(!G)return;const e=$('giai'),p=G.me,c=p.chuoi|0;if
   e.innerHTML=`<b>Tiền lãi: +${Math.min(laiTran(),p.gold/10|0)} vàng</b><br>Giữ mỗi 10 vàng được thêm 1, tối đa ${laiTran()}<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3`;
   e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)};
 $('kn').onpointerdown=()=>G&&knXem();
+$('kngt').onpointerdown=()=>$('kngt').hidden=true;
 $('giai').onpointerdown=()=>$('giai').hidden=true;
 function side(){
   const list=[G.me,...G.bots],box=$('hps');

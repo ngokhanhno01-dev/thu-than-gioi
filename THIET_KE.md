@@ -534,3 +534,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - 8 cái duyệt: Mưa vàng, Máy quay thần tốc, Vận may, Song sinh, Khởi đầu quý tộc, Kho báu, Đại hội thẻ, Sinh tử chiến.
 - Thêm theo yêu cầu (vàng, sao chép, trang bị trong máy quay): Lãi khủng, Xu vàng gấp đôi, Máy sao chép, Kho đồ nghề.
 - Thử 1 kỳ ngộ: đặt `window.KN_THU='khodo'` trước khi bắt đầu ván.
+
+- Khung giới thiệu kỳ ngộ: thẻ bật lên trên vòng phù văn vàng (pixelfx `arcane/rune-circle`, `assets/fx/vongphu.png`, CSS trong index.html).

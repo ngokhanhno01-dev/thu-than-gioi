@@ -33,4 +33,7 @@ function knDauVong(){
     if(i>=0)for(const p of song){if(p.slots)p.items.push({i});else{const u=field(p).find(u=>u.t<=COPY[i]);if(u)add(p,u)}}}
   if(G.round===1)knXem();
 }
-function knXem(){const e=$('giai'),[n,d]=KN[G.kn];e.innerHTML=`<b>Kỳ ngộ ván này: ${n}</b><br>${d}`;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,7000)}
+// khung giới thiệu: thẻ bật lên trên vòng phù văn (pixelfx arcane/rune-circle, MIT). Chạm để đóng
+function knXem(){const e=$('kngt'),[n,d]=KN[G.kn];
+  e.innerHTML=`<i></i><div><small>✦ KỲ NGỘ VÁN NÀY ✦</small><b>${n}</b><p>${d}</p></div>`;
+  e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)}
