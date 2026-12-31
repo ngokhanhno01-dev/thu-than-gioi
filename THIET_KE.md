@@ -255,7 +255,7 @@ Thay các số tạm và nội tại cũ của bản test 30/12.
 - Mô phỏng 4000 trận 6 lính ngẫu nhiên 0 sao: đa số lính thắng 40-60%, Đại tướng khoảng 74% (Truyền thuyết, cần chơi thử xem có quá mạnh không).
 - Chưa làm: lính 1-2-3 sao trong mô phỏng, đồ và buff mốc 4 chưa cân riêng.
 
-## TỘC NHỎ (người dùng DUYỆT 31/12) — thay toàn bộ buff vai ở trên. CHƯA LÀM VÀO GAME
+## TỘC NHỎ (người dùng DUYỆT 31/12) — thay toàn bộ buff vai và thế trận theo vai ở trên. ĐÃ LÀM, chờ test
 Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy quay và cách đánh, không có buff.
 
 ### Luật chung, mọi tộc làm sau đều theo
@@ -271,12 +271,18 @@ Vai (cận, xa, sát, đỡ, hỗ) chỉ còn dùng cho biểu tượng máy qua
 | Triều đình | 2/4/6 | Quân lệnh: (2) hàng đầu thêm giáp; (4) khoá cột máy quay (thay luật 2 Hỗ trợ); (6) 3 quân Triều đình thẳng hàng được thêm mana (thay thế trận theo vai) | linhgiao, cungthu, linhkhien, linhco, trinhsat, daituong |
 | Thánh điện | 2/4 | Lời thề: (2) dưới nửa máu được khiên; (4) khiên vỡ nổ ánh sáng | kiemsi, kysi, mucsu, thaythuoc |
 | Công binh | 2/3 | Thuốc súng: (2) đòn đánh nổ lan; (3) đầu trận dựng ụ nỏ | linhno, phaothu, vebinhbua, gaccong |
-| Bóng đêm | 3 | Đánh lén: địch bị đánh trúng nhận thêm sát thương từ cả đội, hạ được có thể rơi vàng | trinhsat, daotac, thichkhach |
+| Lính đánh thuê | 3 | Treo thưởng: địch bị đánh trúng nhận thêm 20% sát thương từ cả đội; hạ được 35% rơi 1 vàng (tối đa 2/trận) | trinhsat, daotac, thichkhach |
 | Thống soái | 1 | Cả đội thêm công và tốc đánh | daituong |
 
-### Icon tộc nhỏ (31/12) — đã vẽ pixel art, chờ người dùng duyệt
-- Người dùng yêu cầu: ĐÚNG PHONG CÁCH PIXEL ART của game (bản vector trơn bị loại), dạng ký hiệu để không trùng icon khác, Nhân tộc màu xanh lam.
-- Ký hiệu một màu ngà, viền tối, bóng vàng: danlang (bông lúa), trieudinh (hoa bách hợp), thanhdien (chén thánh), congbinh (bánh răng), bongdem (mũ trùm mắt đỏ), thongsoai (vòng nguyệt quế).
-- Huy hiệu cờ đuôi nheo, ruột màu tộc lớn (Nhân xanh lam), viền xám / đồng / bạc / vàng.
-- Vẽ bằng `tools/ve_toc.py` -> `assets/ui/toc/` (ký hiệu 17x17, `_mo` khi chưa đủ, `huy_*` 25x29; phóng to bằng image-rendering:pixelated, ký hiệu đặt ở x=4, y=3).
-- Tộc làm sau: cùng kiểu, đổi màu ruột theo tộc.
+- Tên "Bóng đêm" đổi thành "Lính đánh thuê" (người dùng): để dành bóng đêm cho tộc sau. Đặt tên tộc nhỏ phải tránh đụng chủ đề của tộc lớn khác.
+
+### Số đang dùng (xem TRAITS trong nhan.js, mk() trong game.js)
+- Dân làng 3: +4% máu mỗi quân trên sân; 5: +6% máu, +3% công. Triều đình 2: hàng đầu +25 giáp/kháng; 6: +30 mana. Thánh điện: khiên 25% / 35% máu, nổ 150 phép (nhân theo sao).
+- Công binh: nổ lan 30%; ụ nỏ 500 máu, 42 công (không tính vào máu mất). Thống soái +10% công, tốc đánh.
+- Giả lập: buff nào cũng tăng tỉ lệ thắng; Công binh 3 và Thống soái mạnh nhất, theo dõi khi chơi thử.
+
+### Icon tộc nhỏ (31/12) — người dùng DUYỆT, đã gắn vào game
+- Phải ĐÚNG PIXEL ART của game, dạng ký hiệu để không trùng icon khác, Nhân tộc màu xanh lam.
+- Ký hiệu: danlang (bông lúa), trieudinh (hoa bách hợp), thanhdien (chén thánh), congbinh (bánh răng), danhthue (túi tiền), thongsoai (nguyệt quế).
+- Huy hiệu cờ đuôi nheo, ruột màu tộc lớn, viền xám / đồng / bạc / vàng.
+- Vẽ bằng `tools/ve_toc.py` -> `assets/ui/toc/` và ụ nỏ `assets/units/quai/unno.png`. Tộc làm sau: cùng kiểu, đổi màu ruột.

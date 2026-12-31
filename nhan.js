@@ -34,7 +34,7 @@ const SKILL={
     cast(u,e,c){const d=Math.sign(e.x-u.x)||1;for(const w of c.foes)if(w===e||((w.x-e.x)*d>=0&&Math.abs(w.x-e.x)<100&&Math.abs(w.y-e.y)<30)){c.fx('thrust',w);c.hit(w,u.atk*2)}}},
   kiemsi:{n:'Vòng kiếm',d:u=>`Quét mọi địch xung quanh ${pct(u,1.7)} sát thương, hồi 8% máu cho mỗi địch trúng.`,
     cast(u,e,c){for(const w of near(c.foes,u,60)){c.fx('slash',w,{r:22,c:'#e8f4ff'});c.hit(w,u.atk*1.7);c.heal(u,u.max*.08)}}},
-  daituong:{n:'Quân lệnh',d:u=>`Chém ${pct(u,2.5)} sát thương, cả đội +25% tốc đánh trong 4 giây. Nội tại: có mặt thì cả đội +10% công và tốc đánh.`,
+  daituong:{n:'Quân lệnh',d:u=>`Chém ${pct(u,2.5)} sát thương, cả đội +25% tốc đánh trong 4 giây.`,
     cast(u,e,c){c.fx('slash',e,{r:30,c:'#ffe27a'});c.hit(e,u.atk*2.5);for(const a of c.allies){a.haste=.25;a.hasteT=4;c.fx('buff',a)}}},
   linhnemda:{n:'Đá tảng',d:u=>`Ném đá to: ${pct(u,2)} sát thương, choáng 1,2 giây.`,
     cast(u,e,c){c.shot('ball',e,'#999');c.hit(e,u.atk*2);c.stun(e,1.2)}},
@@ -67,12 +67,17 @@ const SKILL={
   mucsu:{n:'Thánh khiên',d:u=>`Tạo khiên ${flat(u,240)} cho 3 đồng đội yếu nhất.`,
     cast(u,e,c){for(const a of weakest(c.allies,3))c.shield(a,flat(u,240))}},
 };
-/* Buff vai: [tên, mốc 1, mốc 2] */
-const BUFF=[
-  ['Máu lửa','Cận chiến hút máu 15%','Cận chiến hút máu 25%, +20% sát thương'],
-  ['Mưa tên','Tầm xa: mỗi đòn +4% tốc đánh (tối đa 10 lần)','Tầm xa: mỗi đòn +8% tốc đánh (tối đa 10 lần)'],
-  ['Ám sát','Sát thủ 25% chí mạng (x1,6)','Sát thủ 50% chí mạng (x1,8)'],
-  ['Thành đồng','Đỡ đòn +15% máu, +20 giáp và kháng phép','Đỡ đòn +30% máu, +45 giáp và kháng phép'],
-  ['Tiếp tế','Cả đội +2 mana mỗi giây','Cả đội +4 mana mỗi giây'],
+/* Tộc nhỏ: k = tên file icon, need = mốc (tính theo số lính KHÁC NHAU trên sân), d = mô tả từng mốc, u = lính */
+const TRAITS=[
+  {k:'danlang',n:'Dân làng',buff:'Đông tay',need:[3,5],u:['danbinh','linhnemda','gaccong','thaythuoc','linhco','daotac'],
+   d:['Dân làng +4% máu cho mỗi quân mình trên sân','Dân làng +6% máu và +3% công cho mỗi quân mình trên sân']},
+  {k:'trieudinh',n:'Triều đình',buff:'Quân lệnh',need:[2,4,6],u:['linhgiao','cungthu','linhkhien','linhco','trinhsat','daituong'],
+   d:['Quân đứng hàng đầu +25 giáp và kháng phép','Mở khoá 1 cột máy quay','3 lính Triều đình thẳng hàng được +30 mana đầu trận']},
+  {k:'thanhdien',n:'Thánh điện',buff:'Lời thề',need:[2,4],u:['kiemsi','kysi','mucsu','thaythuoc'],
+   d:['Lần đầu xuống dưới nửa máu được khiên 25% máu','Khiên 35% máu, vỡ thì nổ ánh sáng gây sát thương phép']},
+  {k:'congbinh',n:'Công binh',buff:'Thuốc súng',need:[2,3],u:['linhno','phaothu','vebinhbua','gaccong'],
+   d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng thêm một ụ nỏ']},
+  {k:'danhthue',n:'Lính đánh thuê',buff:'Treo thưởng',need:[3],u:['trinhsat','daotac','thichkhach'],
+   d:['Địch bị họ đánh trúng nhận thêm 20% sát thương từ cả đội; hạ được có 35% rơi 1 vàng (tối đa 2 mỗi trận)']},
+  {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội +10% công và tốc đánh']},
 ];
-const FORM_MANA=30; // 3 lính cùng vai thẳng hàng trên sân

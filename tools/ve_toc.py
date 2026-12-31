@@ -65,22 +65,22 @@ G={
 ..###########..
 ..##..###..##..
 ......###......""",
-'bongdem':"""
-.......#.......
+'danhthue':"""
+.....##.##.....
 .....#####.....
+......###......
+.....ooooo.....
+......###......
 ....#######....
 ...#########...
-..###.....###..
-..##.......##..
-.##.........##.
-.##..o...o..##.
-.##..oo.oo..##.
-.##.........##.
-.###.......###.
-..####...####..
-.######.######.
-###############
-###############""",
+..###########..
+.####.....####.
+.####.########.
+.####.....####.
+.#########.###.
+.####.....####.
+..###########..
+...#########...""",
 'thongsoai':"""
 ...............
 ..##.......##..
@@ -133,7 +133,32 @@ def huyhieu(k):
             else: c=rs if y<8 else r
             im.putpixel((x,y),c)
     return im
-if __name__=='__main__':
+def main():
     for n,a in G.items():
         kyhieu(a).save(f'assets/ui/toc/{n}.png'); kyhieu(a,True).save(f'assets/ui/toc/{n}_mo.png')
     for k in KHUNG: huyhieu(k).save(f'assets/ui/toc/huy_{k}.png')
+    ve_ung_no()
+
+def ve_ung_no(): # ụ nỏ của Công binh: dải 8 khung 224x176, chân ở (112,168); 0-3 đứng, 4-7 bắn
+    P={'w':'8a5a32','W':'b9804a','m':'8b93a8','M':'dfe4f0','b':'2463c4','s':'f4e3b0'}
+    out=Image.new('RGBA',(224*8,176))
+    for f in range(8):
+        a=Image.new('RGBA',(30,24)); r=[0,0,0,0,0,-1,-2,-1][f]
+        def box(x,y,w,h,c):
+            for i in range(x,x+w):
+                for j in range(y,y+h): a.putpixel((i,j),rgb(P[c]))
+        box(12,13,5,8,'w');box(12,13,2,8,'W')                      # trụ
+        box(6,21,17,2,'w');box(8,19,3,2,'w');box(18,19,3,2,'w')    # chân đế
+        box(9,15,11,3,'b')                                          # khăn xanh Nhân tộc
+        box(5+r,9,20,4,'W');box(5+r,12,20,1,'w')                    # thân nỏ
+        for i,(x,y) in enumerate([(19,3),(21,4),(22,5),(23,7),(23,13),(22,15),(21,17),(19,18)]): box(x+r,y,2,2,'m')
+        for y in range(5,18):
+            if y<9 or y>12: a.putpixel(((19 if f in(6,7) else 13)+r,y),rgb(P['s']))
+        if f!=6: box(9+r,8,17,1,'s');box(25+r,7,2,3,'M')            # mũi tên
+        o=a.copy()
+        for x in range(30):
+            for y in range(24):
+                if not a.getpixel((x,y))[3] and any(0<=x+i<30 and 0<=y+j<24 and a.getpixel((x+i,y+j))[3] for i,j in((1,0),(-1,0),(0,1),(0,-1))): o.putpixel((x,y),TOI)
+        big=o.resize((90,72),Image.NEAREST); out.alpha_composite(big,(224*f+112-45,168-69))
+    out.save('assets/units/quai/unno.png')
+if __name__=='__main__': main()
