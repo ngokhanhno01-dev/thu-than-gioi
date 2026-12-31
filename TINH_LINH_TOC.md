@@ -19,11 +19,11 @@ Chất chung: trận càng kéo dài càng mạnh. Lính dạng người (đứn
 | Chiến binh chồi (choi) | cận T | danbinh | Rễ, Nở | BĐ: đánh cùng một địch càng lâu càng đau |
 | Kiếm sĩ lá (kiemla) | cận H | linhgiao | Nở | BĐ: sau mỗi đợt nở, đòn kế chém hai lần |
 | Vũ công kiếm hoa (vucong) | cận S | kiemsi | Nở, Sương | BĐ: cứ đòn thứ 4 nhận vào thì né và chém trả |
-| Nữ hoàng Rừng (nuhoang) | cận TT | daituong | Cổ thụ, Nở | CĐ: hồi máu cả đội, ép nở ngay một đợt |
+| Kiếm thánh trăng (trang) | cận HT | đặt riêng | Sương, Điềm | CĐ: chém ánh trăng quét một hàng |
 | Tiểu tiên ném quả (nemqua) | xa T | linhnemda | Gieo | CĐ: ném quả nổ, cắm mầm cả cụm địch |
 | Cung thủ lá (cungla) | xa H | cungthu | Sương, Gieo | BĐ: đòn thứ 4 làm địch đánh chậm |
 | Xạ thủ gai (xagai) | xa S | linhno | Gieo, Dây | BĐ: tên xuyên thêm địch phía sau |
-| Thần xạ trăng (trang) | xa HT | phaothu | Sương, Điềm | CĐ: mưa tên ánh trăng xuống một hàng |
+| Nữ hoàng Rừng (nuhoang) | xa TT | đặt riêng | Cổ thụ, Nở | CĐ: hồi máu cả đội, ép nở ngay một đợt |
 | Trinh sát sương (suong) | sát T | trinhsat | Sương | BĐ: đánh mạnh hơn lên địch đứng lẻ |
 | Thích khách nấm (nam) | sát H | daotac | Gieo, Điềm | BĐ: đòn đầu cắm luôn 2 mầm |
 | Sát thủ bướm đêm (buom) | sát S | thichkhach | Sương, Điềm | CĐ: bay ra sau, đâm địch nhiều mầm nhất, không có thì địch yếu nhất |
