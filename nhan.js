@@ -1,7 +1,9 @@
-/* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo SAO_BAC */
-// hệ số sao theo bậc (người dùng duyệt 31/12): [Thường→Sử thi, Huyền thoại, Truyền thuyết]
-const SAO_BAC=[[1,1.8,3.2],[1,3,15],[1,4,30]];
-const sao=u=>SAO_BAC[Math.max(0,u.t-2)][u.s]; // máu, công, kỹ năng dùng chung
+/* Nhân tộc: chỉ số, kỹ năng, buff vai. Số ở 0 sao; lên sao thì nhân theo SAO_MAU, SAO_CONG, SAO_CHIEU */
+// hệ số sao kiểu Đấu Trường Chân Lý: máu, công mọi bậc như nhau; chiêu của Huyền thoại, Truyền thuyết tăng vọt
+const SAO_MAU=[1,1.8,3.24],SAO_CONG=[1,1.5,2.25];
+const SAO_CHIEU=[SAO_CONG,[1,2.25,11],[1,3,18]]; // [Thường→Sử thi, Huyền thoại, Truyền thuyết]
+const sao=u=>SAO_CHIEU[Math.max(0,u.t-2)][u.s]; // tổng hệ số chiêu (máu hồi, khiên, sát thương chiêu)
+const phep=u=>sao(u)/SAO_CONG[u.s]; // phần chiêu được thêm ngoài công đã tăng
 // máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy (mana đầy = 0: lính bị động)
 const STATS={
   danbinh:  [540,50,.75,25,20, 24, 0,  0],
@@ -24,7 +26,7 @@ const STATS={
   mucsu:    [620,46,.70,25,35,100, 0,  0],
 };
 const SOAI_CONG=[.25,.5,.7],SOAI_KHIEN=[.1,.2,.3]; // buff Thống soái theo sao Đại tướng
-const pct=(u,x)=>Math.round(u.atk*x);
+const pct=(u,x)=>Math.round(u.atk*phep(u)*x);
 const flat=(u,x)=>Math.round(x*sao(u));
 /* Kỹ năng: passive = nội tại (không có mana, xử lý trong attack/mk ở game.js); còn lại là chủ động.
    n = tên, d = mô tả (số đã tính theo lính), cast(u, mục tiêu, c)

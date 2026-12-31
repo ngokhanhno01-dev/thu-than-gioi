@@ -254,7 +254,7 @@ function macDo(o,i){const s=ITEM[i][3];o.atk*=1+(s.atk||0);o.as/=1+(s.as||0);o.a
     for(const k of['crit','ls','regen','mp','ramp','thorns'])o[k]+=s[k]||0;o.ward+=s.shield||0}
 function mk(u,side,i,T,size){
   const d=U[u.k],[hp,atk,as,arm,mr,range,mana,maxMana]=STATS[d.f],tr=traitsOf(u.k).map(t=>t.k);
-  const o={k:u.k,t:u.t,s:u.s,side,slot:i,id:u.id,hp:hp*sao(u),atk:atk*sao(u),range,cd:0,as:1/as,arm,mr,mana,maxMana,spd:45,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr,T,items:[...(u.it||[])],stat:{p:0,m:0,taken:0,heal:0},...spot(side,i)};
+  const o={k:u.k,t:u.t,s:u.s,side,slot:i,id:u.id,hp:hp*SAO_MAU[u.s],atk:atk*SAO_CONG[u.s],range,cd:0,as:1/as,arm,mr,mana,maxMana,spd:45,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr,T,items:[...(u.it||[])],stat:{p:0,m:0,taken:0,heal:0},...spot(side,i)};
   if(d.v===2){o.spd=90;if(d.f==='thichkhach'||d.f==='bao')o.hide=2}
   if(d.f==='kysi'){o.spd=130;o.charge=true}
   if(tr.includes('danlang')&&T.danlang){o.hp*=1+[0,.04,.06][T.danlang]*size;if(T.danlang>1)o.atk*=1+.03*size}
@@ -396,7 +396,7 @@ function cast(u,e){
   u.mana=0;u.lock=1;u.cd=u.as;u.hide=0;u.lunge=.2;u.aim=dir;u.casting=.5;u.sk=SK;u.atkT=0;
   const f=U[u.k].f,moi=S4(f); // có hình mới: VFX của sheet thay hiệu ứng cũ (giữ đạn bay, khiên, dấu buff)
   const c={allies:G.sim.filter(w=>w.side===u.side&&w.hp>0),foes:foesOf(u),
-    hit:(w,n,type)=>damage(u,w,n,type),
+    hit:(w,n,type)=>damage(u,w,n*phep(u),type),
     heal:(a,n)=>{heal(u,a,n);if(moi)vfx(f,a,60,700,120);else add_fx('heal',600,{x:a.x,y:a.y-16})},
     shield:(a,n)=>{addShield(u,a,n);add_fx('shield',600,{u:a})},
     stun:(w,t)=>w.stun=Math.max(w.stun,t),
