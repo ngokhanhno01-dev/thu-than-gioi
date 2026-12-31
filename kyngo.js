@@ -34,11 +34,12 @@ function knDauVong(){
   if(G.round===1)knXem(true);
 }
 // màn giới thiệu. Đầu ván (modau): cả màn hình cháy rụi (pixelfx transitions/burn-away, MIT) rồi cháy mở ra thẻ kỳ ngộ
-// trên vòng phù văn (arcane/rune-circle). Bấm nút ✦ xem lại thì chỉ hiện thẻ. Chạm để đóng
+// trong khung rồng vàng có icon riêng từng kỳ ngộ (tools/cat_kyngo.py), sau lưng là quầng sáng vàng. Bấm nút ✦ xem lại thì chỉ hiện thẻ. Chạm để đóng
 const CHAY={n:61,cot:8,w:400,h:180,fps:20,mo:1.45}; // mo: lúc màn đen phủ kín, thay cảnh bên dưới
+Object.keys(KN).concat('khung').forEach(k=>{if(typeof Image!=='undefined')new Image().src='assets/ui/kyngo/'+k+'.png'}); // tải trước
 const chayAnh=typeof Image==='undefined'?null:Object.assign(new Image(),{src:'assets/fx/chayrui.png'});
 function knXem(modau){const e=$('kngt'),[n,d]=KN[G.kn],chay=modau&&chayAnh.complete&&chayAnh.naturalWidth&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-  e.innerHTML=`<s></s><i></i><div><small>✦ KỲ NGỘ VÁN NÀY ✦</small><b>${n}</b><p>${d}</p></div>${chay?`<canvas width="${CHAY.w}" height="${CHAY.h}"></canvas>`:''}`;
+  e.innerHTML=`<s></s><i></i><div><img src="assets/ui/kyngo/${G.kn}.png" alt=""><b>${n}</b><p><small>✦ KỲ NGỘ VÁN NÀY ✦</small>${d}</p></div>${chay?`<canvas width="${CHAY.w}" height="${CHAY.h}"></canvas>`:''}`;
   e.className=chay?'chay':'';e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,chay?8000:6000);
   if(!chay)return;
   G.time+=3;G.prepMax=G.time; // bù giờ xem mở màn

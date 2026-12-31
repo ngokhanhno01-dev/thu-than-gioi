@@ -562,6 +562,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Số tạm, CHƯA cân bằng.
 
 ## Mở màn kỳ ngộ cháy rụi (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
-- Đầu ván: cả màn hình cháy rụi (pixelfx `transitions/burn-away`, 400x180 vẽ 2x) rồi cháy mở ra thẻ kỳ ngộ trên vòng phù văn; bù 3 giây chuẩn bị. Chạm để bỏ qua. Nút ✦ xem lại thì không cháy.
+- Đầu ván: cả màn hình cháy rụi (pixelfx `transitions/burn-away`, 400x180 vẽ 2x) rồi cháy mở ra thẻ kỳ ngộ trên quầng sáng; bù 3 giây chuẩn bị. Chạm để bỏ qua. Nút ✦ xem lại thì không cháy.
 - Dải ảnh `assets/fx/chayrui.png`: 61 khung, lưới 8 cột, 20 hình/giây.
-- Đang chờ người dùng gửi khung và 12 icon kỳ ngộ (prompt ở `PROMPT_KY_NGO.md`).
+- Khung rồng vàng và 12 icon (người dùng vẽ, ảnh gốc `assets/ui/goc/kn_*.png`, cắt bằng `tools/cat_kyngo.py` -> `assets/ui/kyngo/`). Icon cũng hiện ở nút xem lại trên sân.

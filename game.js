@@ -235,7 +235,7 @@ function botSpin(p,i){p.grid=roll(p,undefined,!i);award(p,lines(p.grid))}
 
 function start(){
   anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(3),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').textContent='✦ '+KN[G.kn][0];$('giai').hidden=true;$('kngt').hidden=true;
+  G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').innerHTML=`<img src="assets/ui/kyngo/${G.kn}.png" alt="">${KN[G.kn][0]}`;$('giai').hidden=true;$('kngt').hidden=true;
   if(G.kn==='sinhtu')for(const x of[G.me,...G.bots])x.hp=70;
   $('sum').hidden=true;$('pick').hidden=true;cardKey='';$('kngt').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }

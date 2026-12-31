@@ -175,12 +175,17 @@ h2{text-align:center;font-size:20px;margin-bottom:6px}
 @keyframes phap{from{transform:scale(.85);filter:drop-shadow(0 0 1px var(--l))}to{transform:scale(1.15,1.25);filter:drop-shadow(0 0 4px var(--l))}}
 #kngt{position:absolute;left:0;top:0;width:800px;height:360px;z-index:31;overflow:hidden}#kngt[hidden]{display:none}
 #kngt s{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#3a1f2eee,#0b0a10f2 70%)}
-#kngt i{position:absolute;left:264px;bottom:44px;width:272px;height:200px;image-rendering:pixelated;background:url(assets/fx/vongphu.png) 0 0/6528px 200px;animation:vongphu 4s steps(24) infinite,knhien .5s ease-out}
-#kngt div{position:absolute;left:250px;top:96px;width:300px;box-sizing:border-box;padding:12px 14px 14px;text-align:center;color:#fff;background:#2a1d33;border:2px solid #ffd35c;box-shadow:0 0 0 3px #3a2008,0 0 22px #ffb12a88;animation:knbat .55s cubic-bezier(.2,1.6,.4,1) both .15s}
+#kngt i{position:absolute;left:100px;top:-30px;width:600px;height:420px;background:radial-gradient(closest-side,#ffb12a66,#8a2bd044 55%,transparent);animation:knsang 1.6s ease-in-out infinite alternate}
+@keyframes knsang{to{transform:scale(1.12);opacity:.65}}
+#kngt div{position:absolute;left:170px;top:19px;width:460px;height:322px;background:url(assets/ui/kyngo/khung.png) 0 0/100% 100%;image-rendering:pixelated;color:#fff;text-align:center;font-family:VT323,monospace;animation:knbat .55s cubic-bezier(.2,1.6,.4,1) both .15s}
+#kngt div img{position:absolute;left:196px;top:30px;width:68px;height:68px;image-rendering:pixelated;animation:knnhun 1.4s ease-in-out infinite alternate}
+@keyframes knnhun{to{transform:translateY(-4px) scale(1.08);filter:drop-shadow(0 0 8px #ffd35c)}}
 #kngt canvas{position:absolute;inset:0;width:800px;height:360px;image-rendering:pixelated;pointer-events:none}
-#kngt.chay s{animation:knhien .01s 1.45s both}#kngt.chay i{animation:vongphu 4s steps(24) infinite,knhien .5s ease-out 1.6s both}#kngt.chay div{animation:knbat .65s cubic-bezier(.2,1.8,.4,1) both 1.85s}
-#kngt small{display:block;color:#ffb12a;font:bold 10px/13px sans-serif;letter-spacing:2px}#kngt b{display:block;margin:6px 0 5px;color:#ffd35c;font:bold 25px/29px sans-serif;text-shadow:0 2px 0 #3a2008}#kngt p{margin:0;font:12px/16px sans-serif}
-@keyframes vongphu{to{background-position:-6528px 0}}
+#kngt.chay s{animation:knhien .01s 1.45s both}#kngt.chay i{animation:knhien .5s ease-out 1.6s both,knsang 1.6s ease-in-out 2.1s infinite alternate}#kngt.chay div{animation:knbat .65s cubic-bezier(.2,1.8,.4,1) both 1.85s}
+#kngt b{position:absolute;left:94px;top:121px;width:273px;height:31px;line-height:30px;white-space:nowrap;font-weight:400;font-size:28px;color:#ffe27a;text-shadow:2px 2px 0 #3a0808}
+#kngt p{position:absolute;left:80px;top:166px;width:301px;height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:22px;line-height:23px}
+#kngt small{display:block;color:#ffb12a;font-size:16px;line-height:16px;letter-spacing:1px}
+#kn img{width:14px;height:14px;vertical-align:-3px;margin-right:4px;image-rendering:pixelated}
 @keyframes knbat{from{transform:translateY(40px) scale(.2);opacity:0}}
 @keyframes knhien{from{opacity:0}}
 #kn{position:absolute;left:420px;top:60px;z-index:5;padding:2px 8px;background:#2a1d33cc;border:1px solid #ffd35c;color:#ffd35c;font:bold 10px/14px sans-serif}
