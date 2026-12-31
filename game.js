@@ -327,7 +327,7 @@ function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép
   return chiu(a,v,dmg,type);
 }
 function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
-  if(v.hp<=0)return 0;
+  if(v.hp<=0||v.battu>0)return 0; // bất tử (★★★ Đại tướng)
   const block=Math.min(v.shield,dmg);v.shield-=block;
   let b=block;while(b>0&&v.shieldBy?.length){const sh=v.shieldBy[0],t=Math.min(b,sh.n);sh.n-=t;b-=t;sh.src.stat.heal+=t;if(sh.n<=0)v.shieldBy.shift()} // khiên đỡ được tính cho người tạo
   const done=block+Math.min(dmg-block,v.hp);v.hp-=dmg-block;v.hit=.12;
@@ -348,7 +348,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
 }
 const foesOf=u=>G.sim.filter(w=>w.side!==u.side&&w.hp>0);
 function cast(u,e){
-  const k=SKILL[U[u.k].f],dir=Math.sign(e.x-u.x)||(u.side?-1:1);
+  const k=chieuCua(u),dir=Math.sign(e.x-u.x)||(u.side?-1:1);
   u.mana=0;u.lock=1;u.cd=u.as;u.hide=0;u.lunge=.2;u.aim=dir;u.casting=.5;u.sk=SK;u.atkT=0;
   const f=U[u.k].f,moi=S4(f); // có hình mới: VFX của sheet thay hiệu ứng cũ (giữ đạn bay, khiên, dấu buff)
   const c={allies:G.sim.filter(w=>w.side===u.side&&w.hp>0),foes:foesOf(u),
@@ -432,10 +432,11 @@ function step(dt){
   const S=G.sim;G.el+=dt;
   const ot=G.el>25?1+(G.el-25|0):0; // TỬ CHIẾN từ giây 25: mỗi giây +10% sát thương, tốc đánh; -10% hồi máu, khiên (tối đa -70%)
   if(ot&&!G.ot)add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN!'});
-  G.ot=ot;tlTran(dt);
+  G.ot=ot;tlTran(dt);henBuoc(dt);
   for(const u of S){
     if(u.hp<=0)continue;
-    u.age+=dt;u.lunge-=dt;u.hit-=dt;u.hide-=dt;u.lock-=dt;u.hasteT-=dt;u.tauntT-=dt;u.casting-=dt;u.mark-=dt;u.sk-=dt;u.atkT-=dt;u.walk=false;
+    u.age+=dt;u.lunge-=dt;u.hit-=dt;u.hide-=dt;u.lock-=dt;u.hasteT-=dt;u.tauntT-=dt;u.casting-=dt;u.mark-=dt;u.sk-=dt;u.atkT-=dt;u.walk=false;u.battu-=dt;u.troi-=dt;
+    if(u.tung>0){u.tung-=dt;u.z=u.tung>0?Math.sin(u.tung/u.tungD*Math.PI)*55:0}
     if(u.regen)heal(u,u,u.max*u.regen*dt);
     u.slow-=dt;const dc=u.doc;
     if(dc&&dc.t>0){dc.t-=dt;if((dc.tick-=dt)<=0){dc.tick+=.5;damage(dc.src,u,dc.dps*dc.n*.5,'m')}if(dc.t<=0)dc.n=0;if(u.hp<=0)continue}
@@ -556,6 +557,7 @@ function drawFx(g,f,q){
     else if(f.k==='thrust')for(const o of[-4,0,4])line(f.x-(22-18*q)*d,f.y+o,f.x-(4-8*q)*d,f.y+o,'#fff',o?1:2);
     else if(f.k==='stab'){line(f.x-8,f.y-8+q*6,f.x+8,f.y+8-q*6,'#fff');line(f.x+8,f.y-8+q*6,f.x-8,f.y+8-q*6,'#ff8a75')}
     else if(f.k==='bash')for(let i=0;i<6;i++){const a=i*1.05,r=4+q*11;line(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,f.x+Math.cos(a)*(r+5),f.y+Math.sin(a)*(r+5),'#ffe27a')}
+    else if(f.k==='mua')for(let i=0;i<28;i++){const ax=285+(i*97)%400,ay=90+q*170+(i*53)%70;line(ax-5,ay-16,ax,ay,'#ffe27a',2)}
     else if(f.k==='boom'){const r=f.r*(.3+q*.7); // lõi sáng + tia lửa văng
       pdisc(g,f.x,f.y,r,f.c);pdisc(g,f.x,f.y,r*.65*(1-q*.6),'#ffe9a0');if(q<.6)pdisc(g,f.x,f.y,f.r*.35*(1-q),'#fff');
       for(let i=0;i<8;i++){const a=i*Math.PI/4+.3;bits(g,SPARK,f.x+Math.cos(a)*(r+5),f.y+Math.sin(a)*(r+5),{a:f.c,o:'#fff'})}}
@@ -596,7 +598,8 @@ function draw(now){
       nhun=(u.walk||run)&&S4(U[u.k].f)?Math.abs(Math.sin(now/95+(u.slot|0)))*4:0; // đi = idle nhún
     ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
-    if(u.re)veRe(g,ux,u.y);
+    if(u.re||u.troi>0)veRe(g,ux,u.y);
+    if(u.battu>0)pring(g,ux,u.y-16,18,22,'#ffe27a');
     if(u.t>2&&u.s>1&&!u.summon)for(let i=0;i<(u.s>2?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>2?20:10),6+p*(u.s>2?8:4),RARE[u.t][1])} // hào quang ★★, ★★★
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
@@ -963,7 +966,7 @@ function unitCard(u,live,keep){
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
-    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
+    <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;
