@@ -19,7 +19,7 @@
 - Ngẫu nhiên không quyết định trận; mục tiêu chọn theo luật đoán được. Không lấy mất đồ/công sức đối thủ, không khống chế lâu.
 - Mỗi tộc ít nhất 3–4 lối chơi; mỗi con hợp ít nhất 2 lối. Cách xếp quan trọng như chọn quân.
 - Tổng kết trận chỉ ghi sự việc, không mách đáp án.
-- Giả lập hàng nghìn trận: tộc đấu tộc thắng 45–55%; lối chơi nào quá mạnh hoặc không bao giờ thắng thì sửa.
+- **Người dùng chốt 31/12:** tộc mới chỉ cần cân với Nhân tộc (thước chuẩn) đạt khoảng 50/50 (45–55%), đo bằng `node tools/giala_doi.js` (đội hình mạnh). Không cần cân từng cặp tộc. Mỗi tộc có nút chung kiểu `THU_K`, `TL_K`. Lối chơi nào quá mạnh hoặc không bao giờ thắng thì sửa.
 
 ## Quy trình
 Đề xuất tộc nhỏ -> người dùng duyệt -> kỹ năng -> prompt vẽ -> cắt ảnh -> code -> giả lập -> người dùng chơi thử.

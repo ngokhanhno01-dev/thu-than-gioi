@@ -482,3 +482,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ### Đo theo đội hình mạnh (31/12, người dùng đồng ý)
 - `node tools/giala_doi.js [số đội thử] [hạt] [js thử]`: tự tìm 5 đội mạnh mỗi tộc rồi đấu chéo (0 sao, không đồ, cùng ngân sách bậc).
 - Lần đo đầu (150 đội, hạt 1): TL thắng Nhân 8%, TL thắng Thú 25%, Thú thắng Nhân 52% (từng đội 35–75%). Tinh linh yếu thật; CHƯA chỉnh số.
+- **Đã cân (31/12, chờ người dùng chơi thử):** `TL_K` = +8% máu, công (tinhlinh.js). Đội mạnh TL thắng Nhân 42% / 56% (hạt 1 / 2, 60 đội thử). Người dùng chốt: tộc mới chỉ cần cân với Nhân ~50%. Đã chụp Cổ thụ trong trận (844x390).
+- Chưa làm: kiểm từng lối chơi, đo có sao/đồ. Hệ số rất nhạy (1,0 → 8%, 1,2 → 80%).

@@ -50,7 +50,9 @@ function capNoi(list,max){ // list: [{f,slot}]
 // hàng được phủ sương: đông quân nhất trước, bằng nhau thì hàng trên
 const hangSuong=(slots,n)=>[0,1,2].map(r=>({r,n:slots.filter(i=>i%3===r).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.r-b.r).slice(0,n).map(x=>x.r);
 const hangCua=u=>Math.max(0,Math.min(2,Math.round((u.y-222)/34)));
+const TL_K={hp:1.08,atk:1.08}; // nút cân bằng chung của Tinh linh (cân với Nhân ~50%, tools/giala_doi.js)
 function tlRaTran(team,T){ // gọi 1 lần lúc ra trận cho mỗi đội
+  for(const o of team)if(U[o.k].toc===2){o.hp*=TL_K.hp;o.atk*=TL_K.atk;o.max=o.hp}
   if(T.dayleo)for(const[a,b]of capNoi(team.map(o=>({f:U[o.k].f,slot:o.slot,o})),DAY_CAP[T.dayleo])){a.o.noi=b.o;b.o.noi=a.o}
   if(T.suongmu){T.suong=hangSuong(team.map(o=>o.slot),SUONG_HANG[T.suongmu]);T.suongDem=0}
 }
