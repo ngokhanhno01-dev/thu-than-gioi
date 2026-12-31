@@ -425,3 +425,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Cỡ quân (31/12, người dùng chốt) — ĐÃ LÀM, chờ test
 - Lính còn khoảng 80%: hệ số `co(u)` trong game.js = 0,74 + 0,05 mỗi sao (cũ 0,92 + 0,1), Huyền thoại +0,04, Truyền thuyết +0,08; hàng chờ 0,68.
 - Tiến hoá Thú nhân (người dùng duyệt, chưa code): mỗi mốc thịt chọn Nanh (công, hút máu) hoặc Gai (máu, phản đòn); đổi hình tạm bằng to lên.
+
+## Thú nhân chơi được, đợt 1 (31/12) — ĐÃ LÀM, chờ test
+- Nút "Đấu máy" -> bảng Chọn tộc. Máy mỗi con ngẫu nhiên 1 tộc. Vòng quay, thẻ tặng/đổi lính chỉ ra lính đúng tộc.
+- 18 lính + kỹ năng nháp ở `thu.js`; chỉ số lấy theo con Nhân mẫu. Nội tại xử lý trong `attack`/`damage`/`step` của game.js.
+- CHƯA làm: 7 tộc nhỏ, thịt tiến hoá (Nanh/Gai).
+- Đấu thử 600 trận (7 quân, 0 sao, cùng vai/bậc): Thú thắng ~4%; tắt buff tộc hai bên thì ~39%. Cân bằng sau khi có tộc nhỏ.

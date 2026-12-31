@@ -4,7 +4,7 @@
 const team=(t,name,desc,pic,live=()=>owned().length>0)=>[t,name,desc,'ui/the/'+pic,()=>{G.team.push(pic)},{key:pic,live:()=>!G.team.includes(pic)&&live()}];
 const now=(t,name,desc,pic,fn,rule={})=>[t,name,desc,pic.includes('/')?pic:'ui/the/'+pic,fn,rule];
 const benchRoom=()=>G.me.bench.includes(null);
-const gain=t=>{const m=U.filter(u=>u.v<5&&u.t===t);give({k:m[R(m.length)].k,t,s:0})};
+const gain=t=>{const m=U.filter(u=>u.v<5&&u.t===t&&(u.toc|0)===G.me.toc);give({k:m[R(m.length)].k,t,s:0})};
 const gains=(t,name,desc,pic,tier)=>now(t,name,desc,pic,()=>gain(tier),{ready:benchRoom});
 const hasMana=()=>field(G.me).some(u=>!SKILL[U[u.k].f].passive); // thẻ mana chỉ hiện khi có lính chủ động trên sân
 const isAssassin=u=>U[u.k].v===2;
@@ -14,7 +14,7 @@ const copyable=()=>owned().filter(u=>u.t<=2);
 const copyNow=()=>copyable().filter(u=>benchRoom()||owned().filter(v=>v.k===u.k&&v.s===0).length>=2);
 // Đổi quân: lính lẻ (không có con giống), 0 sao, bậc 1–2, đang ở hàng chờ
 const swappable=()=>G.me.bench.filter(u=>u&&u.s===0&&u.t<=1&&owned().filter(v=>v.k===u.k).length===1).sort((a,b)=>a.t-b.t);
-function swapUp(){const u=swappable()[0],m=U.filter(v=>v.v<5&&v.t===u.t+1);
+function swapUp(){const u=swappable()[0],m=U.filter(v=>v.v<5&&v.t===u.t+1&&(v.toc|0)===G.me.toc);
   G.me.bench[G.me.bench.indexOf(u)]={k:m[R(m.length)].k,t:u.t+1,s:0,id:++uid,it:u.it};autoMerge()}
 // Cờ mượn: tộc nhỏ đang thiếu đúng 1 lính để lên mốc (nhiều tộc thì lấy tộc đông nhất), không có thì -1
 const flagTrait=n=>n.reduce((best,v,i)=>v&&TRAITS[i].need.includes(v+1)&&(best<0||v>n[best])?i:best,-1);
