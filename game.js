@@ -222,9 +222,12 @@ function fight(){
   ui();
 }
 // hiệu ứng ảnh động cắt từ pixelfx (MIT, assets/fx): [số khung, rộng, cao, tâm x, tâm y] mỗi khung
-const FXA={no:[10,183,148,99,105],khoi:[12,84,75,39,64],lensao:[12,154,136,77,113],thuong:[12,77,83,35,79],phaohoa:[20,198,93,99,80]};
+const FXA={no:[10,183,148,99,105],khoi:[12,84,75,39,64],lensao:[12,154,136,77,113],thuong:[12,77,83,35,79],phaohoa:[20,198,93,99,80],
+  chieu:[10,164,145,82,120],chem:[10,183,101,79,82],dam:[10,119,96,13,81],xien:[8,142,71,8,58],datnut:[10,242,145,121,102]};
 for(const n in FXA){const i=new Image();i.src='assets/fx/'+n+'.png';FXA[n].im=i}
-const anh=(n,x,y,z,d,t=performance.now())=>fx.push({k:'anh',n,x,y,z,d,t});
+const anh=(n,x,y,z,d,t=performance.now(),lat=false)=>fx.push({k:'anh',n,x,y,z,d,t,lat});
+// kỹ năng cận chiến: [ảnh, lùi về phía người đánh, thời gian]
+const CHIEU_FX={slash:['chem',0,450],stab:['dam',24,450],thrust:['xien',30,400]};
 const NONG=['#ffe27a','#ff9a3a','#ff5a4a']; // nổ màu lửa thì dùng ảnh, màu khác giữ kiểu cũ
 const add_fx=(k,d,o)=>{
   if(k==='puff')return anh('khoi',o.x,o.y+12,.5,650,o.t);
@@ -267,9 +270,12 @@ function cast(u,e){
     shield:(a,n)=>{addShield(u,a,n);add_fx('shield',600,{u:a})},
     stun:(w,t)=>w.stun=Math.max(w.stun,t),
     gold:w=>{if(u.side===0){G.me.gold++;add_fx('text',800,{x:w.x,y:w.y-30,c:'#ffd35c',s:'+1 vàng'})}},
-    fx:(kind,w,o={})=>{if(kind==='buff')add_fx('buff',500,{x:w.x,y:w.y-16});else add_fx(kind,kind==='boom'?350:260,{x:w.x,y:w.y-16,dir,r:18,...o})},
+    fx:(kind,w,o={})=>{const a=CHIEU_FX[kind];if(a)anh(a[0],w.x-a[1]*dir,w.y,.5,a[2],undefined,dir<0);
+      else if(kind==='boom'&&(o.c==='#d9a85c'||o.c==='#cfe6ff'))anh('datnut',w.x,w.y,.5,700);
+      else if(kind==='buff')add_fx('buff',500,{x:w.x,y:w.y-16});else add_fx(kind,kind==='boom'?350:260,{x:w.x,y:w.y-16,dir,r:18,...o})},
     shot:(kind,w,col)=>add_fx(kind,260,{x:u.x,y:u.y-16,X:w.x,Y:w.y-16,dir,c:col})};
   sfx('up');
+  anh('chieu',u.x,u.y+4,.5,600); // vòng mana lúc tung chiêu
   add_fx('text',900,{x:u.x,y:u.y-(48+u.s*4),c:'#8fd0ff',s:k.n});
   k.cast(u,e,c);
 }
@@ -388,7 +394,7 @@ function drawFx(g,f,q){
   const x=f.x+((f.X??f.x)-f.x)*q,y=f.y+((f.Y??f.y)-f.y)*q,d=f.dir||1;
   const line=(a,b,c,e,col,w=1)=>pline(g,a,b,c,e,col,w);
   g.save();
-  if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,f.x-px*f.z,f.y-py*f.z,w*f.z,h*f.z)}}
+  if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.translate(f.x,f.y);if(f.lat)g.scale(-1,1);g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,-px*f.z,-py*f.z,w*f.z,h*f.z)}}
   else if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
     bits(g,d>0?['a..','aa.','aaa','aa.','a..']:['..a','.aa','aaa','.aa','..a'],x+d,y,{a:'#fff'})}
   else if(f.k==='stone'||f.k==='ball'){const h=y-Math.sin(q*Math.PI)*(f.k==='ball'?10:28);

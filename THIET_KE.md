@@ -370,3 +370,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## HIỆU ỨNG (31/12) — pixelfx (MIT) https://github.com/patch-gg/pixelfx
 - Xuất thành dải ảnh trong `assets/fx` (kèm giấy phép), không chạy code thư viện lúc chơi. Vẽ bằng `anh()` trong game.js.
 - Nổ lửa/vàng: small-explosion. Lính chết, sát thủ nhảy: poof. Lên sao: level-up (bỏ chữ). Chọn thẻ: collect-burst ở chồng bài. Thắng trận: confetti.
+- Kỹ năng: vòng mana khi tung chiêu; chém, đâm, xiên, dậm đất dùng ảnh pixelfx (`CHIEU_FX`).
+- Giao diện (CSS trong index.html): thẻ bật lên lần lượt, thẻ Huyền thoại trở lên phát sáng, nút lún khi bấm, bảng kết quả bung ra. Tắt khi máy bật giảm chuyển động.

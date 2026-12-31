@@ -116,7 +116,7 @@ function renderCards(){
   const el=(tag,parent,text,onclick)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(onclick)x.onclick=onclick;parent.append(x);return x};
   el('h3',e,'Chọn 1 thẻ, dùng ngay');
   const row=el('div',e);
-  for(const id of list){const c=CARDS[id],b=el('button',row,'',()=>take(id));b.append(cardArt(c[1],c[2],RARE[c[0]][1],c[3]));if(!ready(id))b.className='dim'}
+  for(const id of list){const c=CARDS[id],b=el('button',row,'',()=>take(id));b.append(cardArt(c[1],c[2],RARE[c[0]][1],c[3]));if(!ready(id))b.className='dim';else if(c[0]>2)b.className='hiem'} // thẻ Huyền thoại trở lên thì phát sáng
 }
 // hiệu lực thẻ lên chỉ số lúc vào trận (và thẻ xem lính); i = ô trên sân
 function cardStats(o,u,i){
