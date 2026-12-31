@@ -447,3 +447,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Chọn tộc trong trận (31/12, người dùng yêu cầu) — ĐÃ LÀM, chờ duyệt
 - "Đấu máy" vào thẳng trận; màn chọn 4 icon (`assets/ui/toc_0..3.png`), đếm 30 giây (`CHON`), hết giờ chọn ngẫu nhiên Nhân hoặc Thú. Giai đoạn `G.phase='chon'`, hàm `chonToc` trong game.js.
 - Tộc lá và đầu lâu chưa có quân: khoá, ghi "Sắp ra mắt".
+- Hàng 8 người dưới màn chọn: khung tròn ảnh đại diện (`assets/ui/px/avatar.png`, chưa có ảnh thật) + tên, chọn xong thì hiện icon tộc ở góc. Đủ 8 người mới vào trận, ai chọn rồi không đổi được. Máy giả vờ chọn sau 2–12 giây; hết 30 giây ai chưa chọn thì ngẫu nhiên. Khi làm online: server quyết.

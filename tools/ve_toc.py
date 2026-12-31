@@ -271,7 +271,22 @@ def huythu(k):
         for x,c in enumerate(row):
             if c!='.': im.putpixel((x,y),mau[c]); im.putpixel((W-1-x,y),mau[c])
     return im
+# khung tròn ảnh đại diện (chưa có ảnh: hình bóng người)
+def avatar():
+    im=Image.new('RGBA',(32,32))
+    for y in range(32):
+        for x in range(32):
+            r=((x-15.5)**2+(y-15.5)**2)**.5
+            if r>16: continue
+            if r>15 or 11.8<r<=12.8: c=TOI
+            elif r>12.8: c=rgb('fff2a0' if x+y<22 else 'b57418' if x+y>40 else 'ffc53a')
+            else:
+                nguoi=(x-15.5)**2+(y-12.5)**2<=20 or (y>=19 and ((x-15.5)/8.5)**2+((y-26)/7.5)**2<=1)
+                c=rgb('6a6c80' if nguoi else '2b2f45')
+            im.putpixel((x,y),c)
+    return im
 def main():
+    avatar().save('assets/ui/px/avatar.png')
     for n,a in G.items():
         kyhieu(a).save(f'assets/ui/toc/{n}.png'); kyhieu(a,True).save(f'assets/ui/toc/{n}_mo.png')
     for k in KHUNG: huyhieu(k).save(f'assets/ui/toc/huy_{k}.png')

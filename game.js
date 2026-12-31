@@ -172,12 +172,28 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p){p.grid=roll(p);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:0,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(2),hp:100,gold:0,lv:0,units:[],grid:[]})),};
-  $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;$('toc').hidden=false;loop=requestAnimationFrame(tick);
+  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(2),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  $('sum').hidden=true;$('pick').hidden=true;cardKey='';show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }
-// vào trận mới chọn tộc: 30 giây, hết giờ chọn ngẫu nhiên
+// vào trận mới chọn tộc: đủ 8 người chọn xong mới bắt đầu; hết 30 giây ai chưa chọn thì ngẫu nhiên
+// máy giả vờ nghĩ b.cho giây (b.toc đã bốc sẵn, chỉ chưa lộ)
 const CHON=30;
-function chonToc(t){if(G?.phase!=='chon')return;G.me.toc=t;$('toc').hidden=true;next()}
+function tocVe(){
+  const toi=G.me.toc;
+  $('tocds').innerHTML=[G.me,...G.bots].map(x=>{const xong=x===G.me?toi!==null:x.xong;
+    return `<div class="${x===G.me?'me':''}"><i>${xong?`<img src="assets/ui/toc_${x.toc}.png" alt="${x.toc?'Thú nhân':'Nhân tộc'}">`:''}</i><span>${x.name}</span></div>`}).join('');
+  for(const b of document.querySelectorAll('[data-toc]')){b.disabled=toi!==null;b.classList.toggle('chon',+b.dataset.toc===toi)}
+  $('tocnote').textContent=toi===null?'Hết giờ sẽ chọn ngẫu nhiên':'Đang đợi người khác chọn…';
+}
+function chonToc(t){if(G?.phase!=='chon'||G.me.toc!==null)return;G.me.toc=t;tocVe()}
+function tocTick(now){
+  const het=G.time<=0;$('tocgio').textContent=Math.max(0,Math.ceil(G.time));
+  if(het&&G.me.toc===null){G.me.toc=R(2);tocVe()}
+  for(const b of G.bots)if(!b.xong&&(het||CHON-G.time>=b.cho)){b.xong=true;tocVe()}
+  if(G.me.toc===null||!G.bots.every(b=>b.xong))return;
+  G.vao??=now+1200; // chừa chút để thấy người cuối chọn gì
+  if(now>=G.vao){$('toc').hidden=true;next()}
+}
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
   const lai=Math.min(5,p.gold/10|0);p.gold+=10+(G.dbl?Math.min(10,lai*2):lai);G.dbl=false;G.flat=99;G.extra=0;G.pushed=false;
@@ -452,7 +468,7 @@ function end(){
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G)return;G.time-=dt;
-  if(G.phase==='chon'){$('tocgio').textContent=Math.max(0,Math.ceil(G.time));if(G.time<=0)chonToc(R(2));loop=requestAnimationFrame(tick);return}
+  if(G.phase==='chon'){tocTick(now);loop=requestAnimationFrame(tick);return}
   if(G.phase==='fight'||G.phase==='result')for(const B of G.battles||[])runBattle(B,dt);
   if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
   else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else step(dt);if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
