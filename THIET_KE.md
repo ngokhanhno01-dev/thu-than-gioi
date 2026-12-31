@@ -340,3 +340,19 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Thẻ hỗ trợ sửa theo người dùng (31/12) — thay phần "giữ tối đa 3" ở trên
 - Chọn là DÙNG NGAY, không giữ (kiểu giữ để dành cho LÕI). Thẻ cần mục tiêu: chọn xong chạm mục tiêu; hết giờ tự dùng lên con mạnh nhất. Quay trúng lúc giao tranh thì chọn ở lượt chuẩn bị sau.
 - Thẻ vẽ pixel bằng canvas (`cardArt` trong the.js), font VT323 có dấu ở `assets/fonts/`, tranh mượn icon sẵn có.
+
+## Luồng thẻ hỗ trợ, bản chốt (31/12, người dùng DUYỆT) — ĐÃ LÀM, chờ người dùng test. Thay các ghi chú thẻ ở trên
+- Chuẩn bị 35s (`PREP`). 5s cuối (`LOCK`) khoá quay và đẩy cột; lúc giao tranh vẫn quay, đẩy được.
+- Trúng lúc giao tranh: hiện chip "THẺ ×N", chọn ở lượt chuẩn bị sau, thẻ tính cho trận ngay sau đó.
+- Nhiều bảng: hiện lần lượt (1/3). Lựa chọn tạo lúc bảng mở. Số lựa chọn = 2 + số đường trúng (mọi loại đường), tối đa 5.
+- Nút "Ẩn" thu bảng thành chip. Thẻ cần mục tiêu: KÉO thẻ vào lính / hàng / đồ (không chạm), có "Đổi thẻ"; cần gạc và kéo lính vẫn dùng được.
+- Hết giờ: xếp đủ quân lên sân rồi tự xử các bảng đến trước 5s cuối (hoặc đã chọn thẻ): lấy thẻ dùng được đầu tiên, lên lính mạnh nhất trên sân. Không tự dùng Đổi quân, Búa rèn. Không có thẻ nào dùng được: +2 vàng. Bảng đến muộn để lượt sau.
+- Buff trên lính: ghép sao giữ, cất hàng chờ giữ (phải ra sân mới có tác dụng), bán mất, hết trận xoá. Thẻ xem lính có dòng "Thẻ: ...".
+- Hàng chờ đầy: thẻ cho lính bị mờ, không tự bán (Bản sao vẫn dùng được nếu ghép ngay).
+- Không đưa ra thẻ vô dụng (máy max, máu đầy, không có mục tiêu, đã có). Bậc hết thẻ thì lùi xuống bậc thấp hơn.
+- Cộng dồn: vàng, vé quay, đẩy thêm, heo đất, phiếu thợ, thưởng thắng/thua. Không cộng dồn: buff trên cùng 1 lính, buff cả đội, Quân lương, Lãi đậm, Hạ giá.
+- Máy (bot) chưa dùng thẻ.
+
+### Khi làm online
+- Server quyết: kết quả quay, danh sách thẻ, tính hợp lệ của lựa chọn/mục tiêu (`live`, `ready`, `valid`, `apply` trong the.js), lính/đồ ngẫu nhiên, vàng, máu, đồng hồ. Máy người chơi chỉ gửi "thẻ nào, lên đâu".
+- Trận đánh còn dùng `Math.random` và bước thời gian theo khung hình: phải đổi sang seed và bước cố định thì mới tất định.
