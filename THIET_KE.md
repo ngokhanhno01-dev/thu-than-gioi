@@ -540,5 +540,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Đánh số sao từ 1, tối đa 3 sao (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Quân mới là ★; gom 3 con cùng sao lên 1 sao, tối đa ★★★ (9 con). Mọi bậc gom 3, kể cả Huyền thoại, Truyền thuyết (thay luật gom 2 con).
 - Trong code `u.s` là 0..2 (số lần lên sao), hiển thị `u.s+1` (`soSao`).
-- Bỏ cấp sao thứ 4 cũ và chỉ số của nó. Chiêu riêng mở ở ★★★; hào quang Huyền thoại, Truyền thuyết từ ★★, to hơn ở ★★★.
+- Bỏ cấp sao thứ 4 cũ. Huyền thoại, Truyền thuyết ★★★ lấy chỉ số của cấp đó (x15, x30), buff Đại tướng ★★★ cũng vậy (+70%, khiên 30%); Thường đến Sử thi ★★★ giữ x3,2. Chiêu riêng mở ở ★★★; hào quang Huyền thoại, Truyền thuyết từ ★★, to hơn ở ★★★.
 - Các mục ở trên ghi số sao, hệ số theo cách cũ: mục này thay thế.
