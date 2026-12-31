@@ -396,3 +396,9 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Chỉ xem. Hàng chờ cũng đổi sang của họ (lính dư ngoài sân, tối đa 8 con mạnh nhất). Máy quay của mình vẫn quay được; muốn xếp quân thì về nhà.
 - Hiện máy chưa có trận riêng nên lúc nào cũng thấy đội hình đứng yên. Khi làm online: xem được trận đang đánh của người khác.
 - (31/12, người dùng yêu cầu) Nút "Về nhà" nằm giữa phía trên sân. Đang đánh mà xem đúng đối thủ: thấy trận từ phía nhà họ như ĐTCL (lật gương, quân mình ở bên phải); đang ở nhà họ lúc vào trận thì không bị kéo về. Người khác không phải đối thủ: vẫn đứng yên vì máy chưa đấu trận thật với nhau.
+
+## Máy đấu thật với nhau, sân nhà / sân khách (31/12, người dùng duyệt) — ĐÃ LÀM, chờ test. Thay ghi chú "lật gương" và "máy chưa đấu thật" ở trên
+- Vòng đấu người: các máy ghép cặp (lẻ thì đấu bản sao, bản sao thua không mất máu) và đánh bằng cùng bộ máy trận (`pairBots`, `runBattle`, `inBattle` trong game.js). Máu trừ khi trận đó xong. Máy không dùng thẻ.
+- Mỗi cặp một sân: chủ nhà bên trái, khách bên phải. Mình ngẫu nhiên 50/50 sân nhà hoặc sân khách; đầu trận phe khách chạy sang.
+- Chạm ai ở cột máu thì xem đúng trận của người đó (phe người đó thanh máu xanh). Đang xem trận chưa xong thì game đợi xong mới qua vòng.
+- Vòng quái: máy không đánh quái thật, qua xem thấy đội hình đứng yên.
