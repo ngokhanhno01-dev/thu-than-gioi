@@ -29,7 +29,7 @@ Chất riêng: chết vẫn có ích. Người chơi xếp xem ai gục trước
 
 Lối chơi: Vua hồn (Vật chủ + Hồn chiến: dồn hết vào một con), Tường xương (Ráp xương + Nhặt xương), Bom cảm tử (Xác nổ + Ráp xương), Nối chí (Di mệnh + Oán linh).
 
-## 20 lính — ĐÃ DUYỆT (01/01/2027). Đã có hình, chưa code; số là NHÁP
+## 20 lính — ĐÃ DUYỆT (01/01/2027). Đã code (vonglinh.js), chưa cân; số là NHÁP
 
 Chia vai: cận 4, xa 4, sát 4, đỡ 5, hỗ 3. Mỗi vai có 1 Thường và 1 Huyền thoại/Truyền thuyết.
 BĐ = bị động, CĐ = chủ động. "×2" = sát thương bằng 2 lần công. "Mẫu" = lấy chỉ số con Nhân cùng vai, bậc.

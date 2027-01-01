@@ -665,6 +665,7 @@ const veNoi=(g,x,y,X,Y,now)=>{pline(g,x,y,X,Y,'#2f7a2a',1);pline(g,x,y-2,X,Y-2,'
 function veSuong(g,x,y,now){g.globalAlpha=.42;for(let i=0;i<3;i++){const a=now/600+i*2+x/40;pdisc(g,x-14+i*14+Math.sin(a)*4,y-3+Math.cos(a)*2,7,'#dfe8ff')}g.globalAlpha=1}
 function veDay(g,sc){const now=performance.now(),X=u=>sc.flip?975-u.x:u.x;
   if(sc.intro>0)return;
+  vlVe(g,sc,X,now);
   for(const u of sc.sim)if(u.noi&&u.hp>0&&u.noi.hp>0&&u.slot<u.noi.slot)veNoi(g,X(u),u.y-12,X(u.noi),u.noi.y-12,now)}
 function veTl(g,p,now){ // lúc xếp quân: thấy trước dây sẽ nối và hàng sẽ phủ sương
   const T=tiers(field(p));
@@ -703,7 +704,8 @@ function frameOf(u,now,run){
 }
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
   const z=fit?.68:co(u);
-  ring(g,x,y,u.t,fit?14:VONG);sprite(g,u.k,idle(u,now),x,y,z);
+  if(vlVeRieng(g,u,x,y,now))return;
+  ring(g,x,y,u.t,fit?14:VONG);sprite(g,u.k,idle(u,now),x,y,z);vlVeHon(g,u,x,y,now);
   pstars(g,soSao(u),x,y-cao(u.k)*z-2,RARE[u.t][1]);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
   if(label){const n=U[u.k].n;g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(n,x,y+9);g.fillStyle='#fff';g.fillText(n,x,y+9)}

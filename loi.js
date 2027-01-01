@@ -27,7 +27,7 @@ function loiTao(p,k){ // lõi ấn tộc: ghi sẵn 1 tộc nhỏ, ưu tiên t�
   return{k,tr:ds[R(ds.length)].k};
 }
 function loiBoc(p,bac,tranh){ // 1 lõi bậc này, không trùng lõi đang có / đã hiện
-  const ds=Object.keys(LOI).filter(k=>LOI[k][0]===bac&&!coLoi(p,k)&&!tranh.includes(k)&&!(p.toc===3&&(k==='antoc'||k==='daian')));
+  const ds=Object.keys(LOI).filter(k=>LOI[k][0]===bac&&!coLoi(p,k)&&!tranh.includes(k));
   return ds[R(ds.length)];
 }
 function loiMoi(p,bac){const ra=[];while(ra.length<3)ra.push(loiBoc(p,bac,ra));return ra.map(k=>loiTao(p,k))}
