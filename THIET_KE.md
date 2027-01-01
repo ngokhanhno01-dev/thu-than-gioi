@@ -565,3 +565,11 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Đầu ván: cả màn hình cháy rụi (pixelfx `transitions/burn-away`, 400x180 vẽ 2x) rồi cháy mở ra thẻ kỳ ngộ trên quầng sáng; bù 3 giây chuẩn bị. Chạm để bỏ qua. Nút ✦ xem lại thì không cháy.
 - Dải ảnh `assets/fx/chayrui.png`: 61 khung, lưới 8 cột, 20 hình/giây.
 - Khung rồng vàng và 12 icon (người dùng vẽ, ảnh gốc `assets/ui/goc/kn_*.png`, cắt bằng `tools/cat_kyngo.py` -> `assets/ui/kyngo/`). Icon cũng hiện ở nút xem lại trên sân.
+
+## Đi chợ súc sắc (01/01/2027, người dùng chốt) — ĐÃ LÀM, chờ test
+- Vòng 7, 12, 17, 22, 27 (2-4, 3-4, 4-4, 5-4, 6-4; không trùng vòng quái, vòng lõi).
+- 12 ô mỗi ô 1 món, 1 súc sắc 12 mặt: ra số nào lấy ô đó, ô đã bị lấy thì mất lượt. Không tung lại, không thưởng đôi.
+- Mỗi người còn sống tung 2 lượt (cả bàn tung hết lượt 1 rồi tới lượt 2), ít máu tung trước. Máy tự tung; người chơi chạm súc sắc, quá 5 giây tự tung. Cả chợ khoảng 30 giây; đồng hồ chuẩn bị đứng yên, không quay máy được. Chạm ô để xem công dụng.
+- Món: đồ gốc / nhỏ / lớn, ngọc sao chép, vàng, lính (cùng tộc người nhận); chợ sau xịn hơn (`CHO_HANG`). Từ chợ thứ 2, 20% ra chợ đặc biệt: toàn đồ lớn, toàn ngọc, hoặc toàn Huyền thoại (từ chợ thứ 3) (`CHO_DB`).
+- Máy: đồ đeo thẳng, ngọc chép tướng mạnh nhất, 8 vàng = 1 lượt quay.
+- `cho.js`. Nổ dùng `assets/fx/bung.png`. Số tạm, CHƯA cân bằng.

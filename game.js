@@ -237,7 +237,7 @@ function start(){
   anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(3),hp:100,gold:0,lv:0,units:[],grid:[]})),};
   G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').innerHTML=`<img src="assets/ui/kyngo/${G.kn}.png" alt="">${KN[G.kn][0]}`;$('giai').hidden=true;$('kngt').hidden=true;
   if(G.kn==='sinhtu')for(const x of[G.me,...G.bots])x.hp=70;
-  $('sum').hidden=true;$('pick').hidden=true;cardKey='';$('kngt').hidden=true;show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
+  $('sum').hidden=true;$('pick').hidden=true;cardKey='';$('kngt').hidden=true;choMo();show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
 }
 // vào trận mới chọn tộc: đủ 8 người chọn xong mới bắt đầu; hết 30 giây ai chưa chọn thì ngẫu nhiên
 // máy giả vờ nghĩ b.cho giây (b.toc đã bốc sẵn, chỉ chưa lộ)
@@ -269,7 +269,7 @@ function next(){
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0)});
   knDauVong();loiDauVong();G.prepMax=G.time;
   G.bots.filter(b=>b.hp>0).forEach(b=>{for(let i=0;i<4+(G.round>3)+(G.kn==='thantoc')+loiQuayMay(b);i++)botSpin(b,i)});
-  G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
+  G.free=true;G.spins=0;p.grid=p.grid.map(v=>v===HOANG?R(5):v);autoMerge();const h=G.hold||[];G.hold=[];h.forEach(give);choDauVong();// như TFT: không gặp lại 3 đối thủ gần nhất, những ai còn có thể gặp thì gắn icon kiếm
   const m=pve(G.round);if(m){G.pool=[];G.foe={name:m.name,pve:m,hp:1,units:[]};ui();return}
   const alive=G.bots.filter(b=>b.hp>0);let pool=alive;
   for(let n=3;n>0;n--){pool=alive.filter(b=>!(G.recent||[]).slice(-n).includes(b));if(pool.length)break}
@@ -350,7 +350,7 @@ function runBattle(B,dt){
 const finishBattles=()=>{for(const B of G.battles||[])for(B.intro=0;!B.done;)runBattle(B,.05)};
 function fight(){
   $('tienhoa')?.remove();
-  loiHetGio();settle();
+  loiHetGio();choHetGio();settle();
   autoFill();if(G.view!==G.foe)G.view=null;$('card').hidden=true; // vào trận thì về nhà, trừ khi đang ở nhà đối thủ sắp đánh
   G.bounty=0;G.phase='fight';G.time=40;G.el=0;G.ot=0;G.intro=G.foe.pve?1.1:1.4;
   G.sim=(G.foe.pve?[G.me]:[G.me,G.foe]).flatMap(lineup);
@@ -561,7 +561,8 @@ function tick(now){
   if(!G)return;G.time-=dt;
   if(G.phase==='chon'){tocTick(now);loop=requestAnimationFrame(tick);return}
   if(G.phase==='fight'||G.phase==='result')for(const B of G.battles||[])runBattle(B,dt);
-  if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
+  if(G.phase==='prep'&&G.cho){G.time+=dt;choTick(dt)} // đi chợ: đồng hồ chuẩn bị đứng yên
+  else if(G.phase==='prep'){if(G.time<=0&&!anim)fight()}
   else if(G.phase==='fight'){if(G.intro>0){G.intro-=dt;G.time+=dt}else{if(G.sim.canh?.t>0)G.time+=dt;step(dt)}if(G.time<=0||[0,1].some(s=>!G.sim.some(u=>u.side===s&&u.hp>0)))end()}
   else if(G.phase==='result'&&G.pend&&now>=G.pend){G.pend=0;sfx('die');buzz(80);if(G.lostMe)showLoss(G.lost);ui()}
   else if(G.phase==='result'&&G.time<=0&&!scene()?.waiting){ // đang xem trận máy chưa xong thì đợi
@@ -793,7 +794,7 @@ const SKIN=[...Array(LV_MAX+1).keys()].map(l=>{const s=l?'_'+(l+1):'';return{may
 const skin=(k,lv)=>{for(let l=lv;l>=0;l--)if(ok(SKIN[l][k]))return{im:SKIN[l][k],l}};
 const free=()=>G.phase==='prep'&&!anim;
 const locked=()=>G.phase!=='prep'||G.time<=LOCK; // khoá quay và đẩy
-const canRoll=()=>free()&&!locked()&&!G.pick&&!G.loiPick; // đang có bảng thẻ thì chọn xong mới quay tiếp
+const canRoll=()=>free()&&!locked()&&!G.pick&&!G.loiPick&&!G.cho; // đang có bảng thẻ thì chọn xong mới quay tiếp
 const benchFull=()=>!G.me.bench.includes(null);
 // giá quay: lượt đầu vòng miễn phí, sau đó 3, 4, 5... mỗi lần quay đắt thêm 1; qua vòng mới tính lại
 const SPIN_BASE=3,SPIN_STEP=1;
