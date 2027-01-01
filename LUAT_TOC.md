@@ -6,7 +6,8 @@
 - Không tộc nào quá mạnh hay quá yếu; thắng thua do người chơi.
 
 ## Khung chung (lấy Nhân tộc làm chuẩn)
-- 18 lính: 5 Thường, 5 Hiếm, 5 Sử thi, 2 Huyền thoại, 1 Truyền thuyết.
+- 20 lính: 5 Thường, 5 Hiếm, 5 Sử thi, 3 Huyền thoại, 2 Truyền thuyết (người dùng chốt 01/01/2027).
+- Mỗi vai (cận, xa, sát, đỡ, hỗ) phải có ít nhất 1 con Huyền thoại HOẶC Truyền thuyết. Áp dụng cho cả tộc làm sau.
 - Vai x độ hiếm: mỗi tộc TỰ XẾP, không theo khuôn Nhân tộc (người dùng chốt 31/12). Truyền thuyết, Huyền thoại cận hay xa đều được. Đủ 5 vai (cận, xa, sát, đỡ, hỗ), vai nào cũng phải có con Thường (máy quay dựa vào đây).
 - Chỉ số, mana: con nào trùng vai và độ hiếm với một con Nhân thì lấy theo con đó (`STATS` trong nhan.js); không trùng thì đặt riêng và cân bằng giả lập. 9 bị động, 9 chủ động.
 - Ngoại lệ (người dùng duyệt 31/12): Thú nhân được +20% máu, công (`THU_K` trong tocnho.js).
@@ -29,3 +30,12 @@
 - Chibi 2.5 đầu, vẽ như 48x48, 16 màu, nền #FF00FF. Mẫu: `assets/units/goc4/thu/sutu.png`.
 - Mỗi con phải nổi bật, ngầu; lính từ Hiếm trở lên càng rõ. Prompt soạn đầy đủ từng con.
 - Vẽ lại cả Nhân tộc lẫn Thú nhân (`PROMPT_NHAN.md`, `PROMPT_THU.md`).
+
+## 6 con bổ sung cho 3 tộc hiện có (đã duyệt 01/01/2027, CHƯA làm kỹ năng, hình, code)
+| Tộc | Sát thủ | Hỗ trợ |
+|---|---|---|
+| Nhân | Bóng vương (Truyền thuyết) | Thánh nữ (Huyền thoại) |
+| Thú | Hắc hổ vương (Huyền thoại) | Đại vu hồ ly (Truyền thuyết) |
+| Tinh linh | Vũ nữ bóng trăng (Huyền thoại) | Mẫu thần cây đời (Truyền thuyết) |
+
+Khi code: thêm Truyền thuyết mới thì thêm hệ số `TT3` và đo lại tỉ lệ 50/70/90 (xem THIET_KE.md).
