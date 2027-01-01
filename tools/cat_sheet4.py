@@ -12,7 +12,7 @@ W,H,FX,FY,VS=224,176,112,168,192
 CAO=76/(215/1145)   # cùng một tỉ lệ cho mọi sheet: lính thường cao ~76px
 # VFX mọc từ mặt đất (neo đáy), còn lại neo giữa
 DAT={'voi','khidot','khino','casau','thanlan','trau','lon','ho','sutu','daituong','phaothu','linhnemda','vebinhbua','linhkhien','kysi','mucsu','thaythuoc','gaccong',
-     'thancay','reu','hsday','canhgo','nam','xagai'}
+     'thancay','reu','hsday','canhgo','nam','xagai','bongvuong','thanhnu','hacho','mauthan'}
 
 def nen_trang(a):   # sheet vẽ nhầm nền trắng: đổi phần trắng nối với mép thành hồng
     lab,n=nd.label(a.min(2)>232)
@@ -96,11 +96,11 @@ def cat(toc,ten,loi):
     hh,ww=a.shape[:2]
     if a[:4,:4].min()>232: a=nen_trang(a)
     if abs(hh-ww)>4: loi.append(f'{ten}: ảnh không vuông {ww}x{hh}')
-    rgb,fg=khu_nen(a);vrgb,val=khu_vfx(a,110 if ten in ('thichkhach','thaolang','nuhoang') else 40)
+    rgb,fg=khu_nen(a);vrgb,val=khu_vfx(a,110 if ten in ('thichkhach','thaolang','nuhoang','bongvuong','mauthan','thanhnu') else 40)
     fg[hh*3//4:]=val[hh*3//4:]>0
-    if ten in ('thaolang','nuhoang'):   # quầng sáng vẽ bị ngả hồng: đổi về xanh lá / vàng
+    if ten in ('thaolang','nuhoang','mauthan','thanhnu'):   # quầng sáng vẽ bị ngả hồng: đổi về xanh lá / vàng
         r,g,b=vrgb[...,0],vrgb[...,1],vrgb[...,2];h=(np.minimum(r,b)-g>15)
-        moi=(g,np.maximum(r,b),g) if ten=='thaolang' else (r,np.maximum(g,r*4//5),np.minimum(b,r//3))
+        moi=(g,np.maximum(r,b),g) if ten in ('thaolang','mauthan') else (r,np.maximum(g,r*4//5),np.minimum(b,r//3))
         vrgb=np.where(h[...,None],np.dstack(moi),vrgb)
     o=chia_o(fg,loi,ten);k=CAO/ww
     for i in range(16):
