@@ -446,14 +446,15 @@ const SAN_TREN=204,SAN_DUOI=298;
 const VONG=21,coVong=()=>VONG; // mọi vòng cùng cỡ (bằng tướng 3 sao), dùng cho cả vẽ lẫn va chạm
 const tamX=(a,b)=>coVong(a)+coVong(b)+4,tamY=(a,b)=>(coVong(a)+coVong(b))*.32+4; // +2 mỗi bên cho viền
 const cach=(a,b,x=a.x,y=a.y)=>Math.hypot((x-b.x)/tamX(a,b),(y-b.y)/tamY(a,b)); // < 1 là hai vòng đè nhau
-const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm chỗ
+const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!w.xuyen&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm chỗ
 const kepY=y=>Math.max(SAN_TREN,Math.min(SAN_DUOI,y));
 const vuong=(u,x,y,S)=>S.some(w=>{if(w===u||!coO(w))return false;const d=cach(u,w,x,y);return d<1&&d<cach(u,w)}); // đã lỡ chồng thì vẫn được bước ra xa
 // Tìm đường vòng trên lưới nhỏ tới chỗ trống gần nhất đánh được một địch. Trả về các điểm phải đi, null nếu hết chỗ.
 const L_O=6,L_X=150,L_COT=114,L_HANG=17;
 const toiTam=(u,w,x,y)=>Math.abs(w.x-x)<=tamDanh(u,w)&&(u.range>50||Math.abs(w.y-y)<=HANG_CACH);
 const tamDanh=(u,w)=>Math.max(u.range,tamX(u,w)+8); // cận chiến đánh từ mép vòng
-function timDuong(u,foes,S){
+const choTrong=(u,x,y,S)=>!S.some(w=>w!==u&&coO(w)&&cach(u,w,x,y)<1);
+function timDuong(u,foes,S){ // u.xuyen: đi xuyên qua người, chỉ cần chỗ đứng cuối còn trống
   const chan=new Uint8Array(L_COT*L_HANG),truoc=new Int16Array(L_COT*L_HANG).fill(-1),X=i=>L_X+(i%L_COT)*L_O,Y=i=>Math.min(SAN_DUOI,SAN_TREN+(i/L_COT|0)*L_O);
   for(const w of S){if(w===u||!coO(w))continue;const R=tamX(u,w),H=tamY(u,w),hien=cach(u,w);
     for(let r=Math.max(0,Math.ceil((w.y-H-SAN_TREN)/L_O));r<L_HANG&&SAN_TREN+r*L_O<w.y+H;r++)
@@ -462,19 +463,22 @@ function timDuong(u,foes,S){
   const dau=Math.max(0,Math.min(L_HANG-1,Math.round((u.y-SAN_TREN)/L_O)))*L_COT+Math.max(0,Math.min(L_COT-1,Math.round((u.x-L_X)/L_O))),hang=[dau];truoc[dau]=dau;
   for(let k=0;k<hang.length;k++){
     const i=hang[k],c=i%L_COT,r=i/L_COT|0;
-    if(k&&foes.some(w=>toiTam(u,w,X(i),Y(i)))){const ra=[];for(let j=i;j!==dau;j=truoc[j])ra.push({x:X(j),y:Y(j)});return ra.reverse()}
+    if(foes.some(w=>toiTam(u,w,X(i),Y(i)))&&(!u.xuyen||choTrong(u,X(i),Y(i),S))){const ra=i===dau?[{x:X(i),y:Y(i)}]:[];for(let j=i;j!==dau;j=truoc[j])ra.push({x:X(j),y:Y(j)});return ra.reverse()}
     for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
-      const cc=c+dc,rr=r+dr,j=rr*L_COT+cc;if(cc<0||cc>=L_COT||rr<0||rr>=L_HANG||truoc[j]>=0||chan[j])continue;truoc[j]=i;hang.push(j)}
+      const cc=c+dc,rr=r+dr,j=rr*L_COT+cc;if(cc<0||cc>=L_COT||rr<0||rr>=L_HANG||truoc[j]>=0||chan[j]&&!u.xuyen)continue;truoc[j]=i;hang.push(j)}
   }
   return null;
 }
 function buocToi(u,foes,dt,S){
   u.doi-=dt;
-  if(!(u.doi>0)||!u.duong?.length){u.duong=timDuong(u,foes,S);u.doi=.25}
+  const dich=u.duong?.at(-1); // giữ nguyên đích đã chọn cho tới khi hết dùng được, khỏi đi tới đi lui
+  if(!(u.doi>0)||!dich||!foes.some(w=>toiTam(u,w,dich.x,dich.y))||!choTrong(u,dich.x,dich.y,S)){u.duong=timDuong(u,foes,S);u.doi=1;
+    if(!u.xuyen&&(!u.duong||u.ket>2.5)){u.xuyen=true;u.duong=timDuong(u,foes,S)} // kẹt: đi xuyên qua
+  }
   if(!u.duong)return;
   let b=u.spd*dt;
   while(b>0&&u.duong.length){const p=u.duong[0],dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy);
-    if(vuong(u,p.x,p.y,S)){u.doi=0;break} // có đứa vừa chen vào: lần sau tìm đường khác
+    if(!u.xuyen&&vuong(u,p.x,p.y,S)){u.doi=0;break} // có đứa vừa chen vào: lần sau tìm đường khác
     if(d<=b){u.x=p.x;u.y=p.y;b-=d;u.duong.shift()}else{u.x+=dx/d*b;u.y+=dy/d*b;b=0}
     u.walk=true}
 }
@@ -596,14 +600,13 @@ function step(dt){
       gan=l=>l.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
     let e=gan(muc.filter(w=>toiTam(u,w,u.x,u.y)));
     u.cd-=u.slow>0?dt*.7:dt;
-    // quá 2,5 giây chưa tới được ai (bị vây, đi lòng vòng): tay vươn dài dần, đánh qua đầu đồng đội
-    if(!e&&u.ket>2.5)e=gan(muc.filter(w=>Math.abs(w.x-u.x)<=tamDanh(u,w)*(u.ket-1.5)));
+    if(e&&u.xuyen&&!choTrong(u,u.x,u.y,S))e=null; // đang đi xuyên thì tới chỗ trống mới được đánh
     if(!e){u.ket=(u.ket||0)+dt;
       const g=gan(muc.slice());if(g.x!==u.x)u.left=g.x<u.x;
       if(!(u.root>0)&&u.spd>0)buocToi(u,muc,dt,S);
       continue}
-    u.duong=null;if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
-    if(toiTam(u,e,u.x,u.y))u.ket=0;
+    u.duong=null;u.xuyen=false;if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
+    u.ket=0;
     if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
     else if(u.cd<=0)attack(u,e);
   }
@@ -760,7 +763,7 @@ function draw(now){
     if(u.re||u.troi>0)veRe(g,ux,u.y);
     if(u.battu>0)pring(g,ux,u.y-16,18,22,'#ffe27a');
     if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),'#ffe27a')} // hào quang ★★, ★★★: vàng cho khỏi lẫn màu phe
-    g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
+    g.globalAlpha=u.hide>0&&!u.cuoi?.35:u.xuyen?.6:1; // đang đi xuyên thì hơi mờ
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
     if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
