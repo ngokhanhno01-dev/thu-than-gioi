@@ -8,7 +8,7 @@ function sim([K,seed,thu]){
   start();cancelAnimationFrame(loop);G.q=true;
   const tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]),thap=U.filter(u=>u.v<5&&u.t<3);
   const nen=[...Array(K)].map(()=>[...tron(thap.filter(u=>u.toc===3)).slice(0,3),...tron(thap.filter(u=>u.toc!==3)).slice(0,3)]);
-  const ng=ds=>({lv:2,gold:0,hp:100,items:[],thit:15,units:ds.map(u=>({k:u.k,t:u.t,s:0}))});
+  const S=+(globalThis.SAO||0);const ng=ds=>({lv:2,gold:0,hp:100,items:[],thit:15,units:ds.map(u=>({k:u.k,t:u.t,s:S}))});
   const danh=(a,b,dao)=>{G.sim=dao?[lineup(ng(b),0),lineup(ng(a),1)].flat():[lineup(ng(a),0),lineup(ng(b),1)].flat();G.el=0;G.ot=0;fx=[];
     const al=s=>G.sim.filter(u=>u.side===s&&u.hp>0);while(G.el<40&&al(0).length&&al(1).length)step(.05);
     const sum=s=>al(s).reduce((x,u)=>x+u.hp,0),d=sum(0)-sum(1);return d===0?.5:(d>0)!==!!dao?1:0};

@@ -77,7 +77,9 @@ vlKy('phaoquan','Bắn quan tài','Nã vào chỗ đông, rơi ra xương khô. 
 vlKy('hacvothuong','Xích câu hồn','Kéo địch xa nhất về trước đội ta. ★★★: kéo 3.',(u,e,c)=>{for(const t of c.foes.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x)).slice(0,u.s===2?3:1)){t.x=giu(u.x+(u.side?-30:30));t.y=u.y;t.stun=Math.max(t.stun,1.2);c.hit(t,u.atk*3)}});
 vlKy('giapcot','Giáp cốt','Đắp giáp xương rồi đập đất. ★★★: gọi 2 xương khô.',(u,e,c)=>{c.shield(u,flat(u,250));for(const w of near(c.foes,u,75))c.hit(w,u.atk*1.6);if(u.s===2){vlXuong(u,u.x,u.y-20);vlXuong(u,u.x,u.y+20)}});
 vlKy('khongdau','Ném đầu lâu','Đầu lâu lửa xuyên cả hàng. ★★★: cả 3 hàng.',(u,e,c)=>{for(const w of u.s===2?c.foes:hang(c,e))c.hit(w,u.atk*2.5);c.shot('ball',e,'#5fe')});
-vlKy('nuchua','Rút hồn','Rút hồn 3 địch mạnh nhất, chia máu cho cả đội. ★★★: cả sân.',(u,e,c)=>{let g=0;for(const t of u.s===2?c.foes:c.foes.slice().sort((a,b)=>b.atk-a.atk).slice(0,3)){g+=u.atk*3;c.hit(t,u.atk*3)}for(const a of c.allies)c.heal(a,u.s===2?a.max:g/c.allies.length)});
+vlKy('nuchua','Rút hồn','Rút hồn 3 địch mạnh nhất, chia máu cho cả đội. ★★★: rút hồn cả sân, mỗi địch mất ít nhất nửa máu tối đa, cả đội đầy máu và được khiên.',(u,e,c)=>{const s3=u.s===2;let g=0;
+  for(const t of s3?c.foes:c.foes.slice().sort((a,b)=>b.atk-a.atk).slice(0,3)){const n=s3?Math.max(u.atk*3,t.max*.5):u.atk*3;g+=n;c.hit(t,n)}
+  for(const a of c.allies){c.heal(a,s3?a.max:g/c.allies.length);if(s3)c.shield(a,a.max*.3)}});
 // nổ khi gục, ẩn khi hạ địch
 function vlHa(a,v){
   if(U[v.k].f==='xacphinh'){add_fx('boom',350,{x:v.x,y:v.y-12,r:40,c:'#9dff6a'});khoe(v,'xacphinh',v,110);for(const w of foesOf(v))if(v.s===2||Math.hypot(w.x-v.x,w.y-v.y)<80)damage(v,w,v.max*(v.s===2?.15:.3),'m')}
