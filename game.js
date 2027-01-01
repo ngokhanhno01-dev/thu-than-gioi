@@ -580,7 +580,7 @@ function step(dt){
   const S=G.sim;if(canhBuoc(dt))return;G.el+=dt;
   const ot=G.el>25?1+(G.el-25|0):0; // TỬ CHIẾN từ giây 25: mỗi giây +10% sát thương, tốc đánh; -10% hồi máu, khiên (tối đa -70%)
   if(ot&&!G.ot)add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN!'});
-  G.ot=ot;tlTran(dt);vlTran(dt);vlHen(dt);m6Tran(dt);henBuoc(dt);
+  G.ot=ot;tlTran(dt);vlTran(dt);m6Tran(dt);henBuoc(dt);
   for(const u of S)datO(u,S);
   for(const u of S){
     if(u.hp<=0)continue;

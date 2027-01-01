@@ -25,7 +25,7 @@ function vlGuc(v){
 }
 function vlBay(tu,ds){
   const a=vlDoi(tu.side).filter(w=>w!==tu&&U[w.k].toc===3).sort((p,q)=>Math.hypot(p.x-tu.x,p.y-tu.y)-Math.hypot(q.x-tu.x,q.y-tu.y)||p.slot-q.slot)[0];
-  if(a)(G.sim.bay||(G.sim.bay=[])).push({tu,a,ds,t:1});
+  if(a)(G.sim.vlHon||(G.sim.vlHon=[])).push({tu,a,ds,t:1});
 }
 function vlCong(a,r,d){ // d=1: nhận, d=-1: trả
   d*=(r/10|0)+1;r%=10;
@@ -37,8 +37,8 @@ function vlCong(a,r,d){ // d=1: nhận, d=-1: trả
 }
 function vlNhan(a,r){(a.hon||(a.hon=[])).push(r);vlCong(a,r,1)}
 function vlTran(dt){
-  const S=G.sim;if(!S.bay)return;
-  for(const b of S.bay.slice())if((b.t-=dt)<=0){S.bay.splice(S.bay.indexOf(b),1);
+  const S=G.sim;if(!S.vlHon)return;
+  for(const b of S.vlHon.slice())if((b.t-=dt)<=0){S.vlHon.splice(S.vlHon.indexOf(b),1);
     if(b.a.hp<=0){vlBay(b.a,b.ds);continue}
     for(const r of b.ds)vlNhan(b.a,r);if(b.ds.di)addShield(b.a,b.a,120*b.ds.di);add_fx('text',800,{x:b.a.x,y:b.a.y-40,c:'#7dfcff',s:'Hồn +'+b.ds.length})}
 }
@@ -67,20 +67,17 @@ for(const f in VLS)SKILL[f]={n:VLS[f][0],passive:true,d:u=>VLS[f][1]};
 const vlKy=(f,n,d,cast)=>SKILL[f]={n,d:u=>d,cast};
 const yeu=l=>weakest(l,1)[0];
 vlKy('nemso','Ném sọ','Ném sọ nổ mảnh. ★★★: 3 sọ.',(u,e,c)=>{for(const t of u.s===2?c.foes.slice(0,3):[e]){c.shot('stone',t,'#eee');for(const w of near(c.foes,t,55))c.hit(w,u.atk*2)}});
-vlKy('phuken','Kèn tang','Đồng đội gần +20% công trong 4 giây (★★★: cả đội).',(u,e,c)=>{for(const a of u.s===2?c.allies:near(c.allies,u,110))if(!a.ken){a.ken=a.atk*.2;a.atk+=a.ken;henBuocVL(4,()=>{a.atk-=a.ken;a.ken=0})}});
+vlKy('phuken','Kèn tang','Đồng đội gần +20% công trong 4 giây (★★★: cả đội).',(u,e,c)=>{for(const a of u.s===2?c.allies:near(c.allies,u,110))if(!a.ken){a.ken=a.atk*.2;a.atk+=a.ken;hen(4,()=>{a.atk-=a.ken;a.ken=0})}});
 vlKy('riset','Khiên rỉ','Dựng khiên cho mình và đồng đội cùng hàng gần đó.',(u,e,c)=>{for(const a of c.allies)if(a===u||(Math.abs(a.y-u.y)<20&&(u.s===2||Math.abs(a.x-u.x)<70)))c.shield(a,flat(u,150))});
 vlKy('badong','Gọi vía','Hồi máu đồng đội yếu nhất. ★★★: cả đội.',(u,e,c)=>{for(const a of u.s===2?c.allies:[yeu(c.allies)]){if(!a)continue;if(a.hp>=a.max&&u.s===2)c.shield(a,flat(u,180));else c.heal(a,flat(u,200))}});
 vlKy('daophu','Cối chém','Bổ mạnh; địch dưới 20% máu thì kết liễu.',(u,e,c)=>{c.hit(e,u.atk*2.5);if(e.hp>0&&e.hp<e.max*(u.s===2?.35:.2))c.hit(e,e.max*3)});
 vlKy('codau','Oán hận','Hiện sau địch yếu nhất và đâm. ★★★: 3 địch.',(u,e,c)=>{for(const t of weakest(c.foes,u.s===2?3:1)){u.x=giu(t.x+(u.side?16:-16));u.y=t.y;c.hit(t,u.atk*3)}});
-vlKy('gacmo','Bia mộ','Cắm bia mộ chắn trước mặt 4 giây. ★★★: 3 bia.',(u,e,c)=>{for(const r of u.s===2?[0,1,2]:[null]){const y=r===null?u.y:hangY(r),b=vlXuong(u,u.x+(u.side?-40:40),y);b.vlBia=1;b.atk=0;b.spd=0;b.stun=999;b.hp=b.max=500*sao(u);for(const w of near(c.foes,b,110)){w.taunt=b;w.tauntT=4}henBuocVL(4,()=>b.hp=0)}});
+vlKy('gacmo','Bia mộ','Cắm bia mộ chắn trước mặt 4 giây. ★★★: 3 bia.',(u,e,c)=>{for(const r of u.s===2?[0,1,2]:[null]){const y=r===null?u.y:hangY(r),b=vlXuong(u,u.x+(u.side?-40:40),y);b.vlBia=1;b.atk=0;b.spd=0;b.stun=999;b.hp=b.max=500*sao(u);for(const w of near(c.foes,b,110)){w.taunt=b;w.tauntT=4}hen(4,()=>b.hp=0)}});
 vlKy('phaoquan','Bắn quan tài','Nã vào chỗ đông, rơi ra xương khô. ★★★: 3 quan tài.',(u,e,c)=>{const ds=c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length);for(const t of ds.slice(0,u.s===2?3:1)){c.shot('ball',t,'#5fe');for(const w of near(c.foes,t,60))c.hit(w,u.atk*2.2);vlXuong(u,t.x,t.y)}});
 vlKy('hacvothuong','Xích câu hồn','Kéo địch xa nhất về trước đội ta. ★★★: kéo 3.',(u,e,c)=>{for(const t of c.foes.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x)).slice(0,u.s===2?3:1)){t.x=giu(u.x+(u.side?-30:30));t.y=u.y;t.stun=Math.max(t.stun,1.2);c.hit(t,u.atk*3)}});
 vlKy('giapcot','Giáp cốt','Đắp giáp xương rồi đập đất. ★★★: gọi 2 xương khô.',(u,e,c)=>{c.shield(u,flat(u,250));for(const w of near(c.foes,u,75))c.hit(w,u.atk*1.6);if(u.s===2){vlXuong(u,u.x,u.y-20);vlXuong(u,u.x,u.y+20)}});
 vlKy('khongdau','Ném đầu lâu','Đầu lâu lửa xuyên cả hàng. ★★★: cả 3 hàng.',(u,e,c)=>{for(const w of u.s===2?c.foes:hang(c,e))c.hit(w,u.atk*2.5);c.shot('ball',e,'#5fe')});
 vlKy('nuchua','Rút hồn','Rút hồn 3 địch mạnh nhất, chia máu cho cả đội. ★★★: cả sân.',(u,e,c)=>{let g=0;for(const t of u.s===2?c.foes:c.foes.slice().sort((a,b)=>b.atk-a.atk).slice(0,3)){g+=u.atk*3;c.hit(t,u.atk*3)}for(const a of c.allies)c.heal(a,u.s===2?a.max:g/c.allies.length)});
-// hẹn giờ theo nhịp trận
-function henBuocVL(t,fn){(G.sim.hen||(G.sim.hen=[])).push({t,fn})}
-function vlHen(dt){const h=G.sim.hen;if(h)for(const x of h.slice())if((x.t-=dt)<=0){h.splice(h.indexOf(x),1);x.fn()}}
 // nổ khi gục, ẩn khi hạ địch
 function vlHa(a,v){
   if(U[v.k].f==='xacphinh'){add_fx('boom',350,{x:v.x,y:v.y-12,r:40,c:'#9dff6a'});khoe(v,'xacphinh',v,110);for(const w of foesOf(v))if(v.s===2||Math.hypot(w.x-v.x,w.y-v.y)<80)damage(v,w,v.max*(v.s===2?.15:.3),'m')}
@@ -89,8 +86,8 @@ function vlHa(a,v){
   const no=vlCo(v,'xacno');if(no){add_fx('boom',300,{x:v.x,y:v.y-12,r:34,c:'#ff9a3a'});for(const w of foesOf(v))if(Math.hypot(w.x-v.x,w.y-v.y)<80)damage(v,w,v.max*(no>1?.3:.2),'m')}
   if(!v.summon)for(const w of vlDoi(v.side)){const n=vlCo(w,'nhatxuong');if(n&&w!==v&&Math.hypot(w.x-v.x,w.y-v.y)<110&&w.shield<w.max*.5)addShield(w,w,n>1?200:120)}
   if(U[v.k].f==='khongdau'&&!v.lia){v.lia=1;const d=vlXuong(v,v.x+(v.side?90:-90),v.y);d.vlDau=1;d.atk=0;d.spd=0;d.stun=999;d.hp=d.max=600*sao(v);
-    henBuocVL(5,()=>{if(d.hp>0){d.hp=0;vlDay(v,.6)}else vlGuc(v)});return}
-  const rap=vlCo(v,'rapxuong');if(rap&&!v.rap){v.rap=1;henBuocVL(4,()=>vlDay(v,rap>1?.55:.35));return}
+    hen(5,()=>{if(d.hp>0){d.hp=0;vlDay(v,.6)}else vlGuc(v)});return}
+  const rap=vlCo(v,'rapxuong');if(rap&&!v.rap){v.rap=1;hen(4,()=>vlDay(v,rap>1?.55:.35));return}
   vlGuc(v);
   if(!v.summon)vlTuVuong(v.side);
 }
@@ -99,7 +96,7 @@ function vlDay(v,p){v.dead=false;v.hp=v.max*p;v.shield=0;v.shieldBy=[];v.stun=0;
 function vlTuVuong(s){
   const doi=vlDoi(s),chet=G.sim.filter(w=>w.side===s&&w.hp<=0&&!w.summon).length,chua=doi.find(w=>vlCo(w,'tuvuong')&&!w.vua);
   if(!chua||chet<3)return;chua.vua=1;
-  for(const a of doi){const ds=(a.hon||[]).slice();for(const r of ds)vlCong(a,r,1);henBuocVL(5,()=>{for(const r of ds)vlCong(a,r,-1)})}
+  for(const a of doi){const ds=(a.hon||[]).slice();for(const r of ds)vlCong(a,r,1);hen(5,()=>{for(const r of ds)vlCong(a,r,-1)})}
   add_fx('text',1500,{x:chua.x,y:chua.y-60,c:'#7dfcff',s:'TỬ VƯƠNG!'});
 }
 /* 8 tộc nhỏ + tộc riêng của Kỵ sĩ */
@@ -124,4 +121,4 @@ function vlVeRieng(g,u,x,y,now){
   return true;
 }
 function vlVeHon(g,u,x,y,now){(u.hon||[]).slice(0,8).forEach((r,i,l)=>{const a=now/900+i*6.283/l.length;vlMa(g,r,x+Math.cos(a)*22,y-28+Math.sin(a)*10,now)})}
-function vlVe(g,sc,X,now){for(const b of sc.sim.bay||[]){const q=1-Math.max(0,b.t);b.ds.slice(0,8).forEach((r,i)=>vlMa(g,r,X(b.tu)+(X(b.a)-X(b.tu))*q+i*5,b.tu.y+(b.a.y-b.tu.y)*q-28-Math.sin(q*3.14)*24,now))}}
+function vlVe(g,sc,X,now){for(const b of sc.sim.vlHon||[]){const q=1-Math.max(0,b.t);b.ds.slice(0,8).forEach((r,i)=>vlMa(g,r,X(b.tu)+(X(b.a)-X(b.tu))*q+i*5,b.tu.y+(b.a.y-b.tu.y)*q-28-Math.sin(q*3.14)*24,now))}}
