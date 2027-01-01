@@ -572,5 +572,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Mỗi người còn sống tung 2 lượt (cả bàn tung hết lượt 1 rồi tới lượt 2), ít máu tung trước. Máy tự tung; người chơi chạm súc sắc, quá 5 giây tự tung. Cả chợ khoảng 30 giây; đồng hồ chuẩn bị đứng yên, không quay máy được. Chạm ô để xem công dụng.
 - Món: đồ gốc / nhỏ / lớn, ngọc sao chép, vàng, lính (cùng tộc người nhận); chợ sau xịn hơn (`CHO_HANG`). Từ chợ thứ 2, 20% ra chợ đặc biệt: toàn đồ lớn, toàn ngọc, hoặc toàn Huyền thoại (từ chợ thứ 3) (`CHO_DB`).
 - Máy: đồ đeo thẳng, ngọc chép tướng mạnh nhất, 8 vàng = 1 lượt quay.
-- Giao diện (người dùng đổi 01/01): 12 món xếp vòng tròn, thương nhân đứng giữa (bong bóng thoại, chạm để nói), 8 người đứng 2 bên; đến lượt thì đi vào gặp thương nhân, tung xong chạy tới ô trúng. Thương nhân và người chơi đang là HÌNH TRÒN + TÊN tạm, chờ vẽ nhân vật.
+- Giao diện: nền chợ đêm, 12 bệ quà xếp vòng tròn (bệ theo độ hiếm, đã lấy thì xám), thương nhân ở giữa (4 động tác: chờ, mời, mừng, tiếc; chạm để nói), súc sắc hoạt hình, 8 bệ đứng màu 2 bên; đến lượt thì người đó đi vào gặp thương nhân, tung xong chạy tới bệ trúng. NHÂN VẬT người chơi vẫn là hình tròn + tên tạm (người dùng để làm sau vì liên quan nhiều thứ).
+- Hình người dùng vẽ bằng GPT (`PROMPT_CHO.md`), gốc `assets/ui/goc/cho_*.png`, cắt bằng `tools/cat_cho.py` -> `assets/ui/cho/`.
 - `cho.js`. Nổ dùng `assets/fx/bung.png`. Số tạm, CHƯA cân bằng.
