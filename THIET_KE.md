@@ -625,3 +625,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Cân bằng Truyền thuyết ★★★ (người dùng yêu cầu: với nhau 50/50, thắng Huyền thoại ★★★ 70%, thắng ụ pháo 4 sao 90%). `TT3` trong nhan.js = [hệ số máu, hệ số đòn đánh thường], chiêu giữ nguyên. Giả lập 1 chọi 1, máu/công dao động ±15% (với Truyền thuyết / Huyền thoại / ụ): Đại tướng 57/76/83, Vua Sư tử 47/89/90, Nữ hoàng Rừng 46/77/74.
 - Bảng sát thương: ụ pháo (cả hai phe) luôn có dòng riêng dù ngoài top 6, ảnh theo cấp. Icon bánh răng/thịt của địch chỉ hiện khi trận đã bắt đầu (`demDich`); icon của mình như cũ.
 - Mốc 4 sao giảm từ 80 còn 50 bánh răng (người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
+- Giảm máu mất khi thua (người dùng yêu cầu): nền theo giai đoạn 0/1/4/5/7/8/12/150 (cũ 0/2/6/7/10/12/17/150) + nửa số lính địch còn sống, làm tròn lên (cũ mỗi lính 1 máu).

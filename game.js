@@ -608,9 +608,9 @@ function step(dt){
   unoGhim(S);
 }
 // máu mất kiểu TFT: sát thương giai đoạn + 1 mỗi quân thắng còn sống. Vòng 1-3 là giai đoạn 1, sau đó 5 vòng/giai đoạn, kết thúc bằng vòng quái
-const STAGE_DMG=[0,2,6,7,10,12,17,150];
+const STAGE_DMG=[0,1,4,5,7,8,12,150];
 const stage=r=>r<=3?1:Math.min(STAGE_DMG.length,2+((r-4)/5|0));
-const dmgOf=(r,left)=>STAGE_DMG[stage(r)-1]+left;
+const dmgOf=(r,left)=>STAGE_DMG[stage(r)-1]+Math.ceil(left/2);
 // thanh trên kiểu TFT: giai đoạn-vòng + chấm từng vòng (xanh thắng, đỏ thua, thoi = vòng quái)
 function stageBar(){
   const r=G.round,first=r<=3,s=first?1:2+((r-4)/5|0),len=first?3:5,start=first?1:4+(s-2)*5;
