@@ -302,11 +302,14 @@ function mk(u,side,i,T,size){
   if(d.f==='kiemsi'||d.f==='ho'||d.f==='qua')o.ls+=.15;
   o.max=o.hp;return o;
 }
-// ụ nỏ mạnh theo tổng sao của Công binh trên sân (mỗi loại lính lấy con cao sao nhất)
+// ụ nỏ: lên cấp theo vòng (vòng 9, 14, 19), nhân thêm theo tổng sao Công binh (mỗi loại lính lấy con cao sao nhất)
+// mỗi cấp: máu, công, % máu tối đa của mục tiêu cộng vào mỗi phát
+const UNO=[[900,65,0],[1400,95,.02],[2100,135,.035],[3000,190,.05]];
+const capUno=r=>r>=19?3:r>=14?2:r>=9?1:0;
 function turret(side,T,list){const k=KEY.unno,best={};
   for(const[u]of list)if(TRAITS[3].u.includes(U[u.k].f))best[u.k]=Math.max(best[u.k]||0,u.s);
-  const sao=Object.values(best),m=Math.min(5.8,1+.4*sao.reduce((a,b)=>a+b,0));
-  return{k,t:0,s:Math.max(0,...sao),side,summon:true,hp:500*m,max:500*m,atk:42*m,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
+  const sao=Object.values(best),m=Math.min(5.8,1+.4*sao.reduce((a,b)=>a+b,0)),cap=capUno(G.round),[hp,atk,pct]=UNO[cap];
+  return{k,t:0,s:Math.max(0,...sao),side,summon:true,cap,pct,ramp:.05,rampT:0,hp:hp*m,max:hp*m,atk:atk*m,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
 // 3 lính Triều đình thẳng hàng trên lưới 3x3 (chỉ số ô)
 const formations=slots=>LINES.filter(l=>l.every(i=>slots[i]&&TRAITS[1].u.includes(U[slots[i].k].f)));
 const HANG_Y=218,HANG_CACH=38,COT_CACH=56; // lưới 3x3: chừa lề giữa các ô, trùng tâm ô ẩn trên sân
@@ -518,6 +521,7 @@ function attack(u,e){
   const at={x:u.x,y:u.y-16,X:e.x,Y:e.y-16,dir},on={x:e.x,y:e.y-16,dir};
   let dmg=u.atk*(u.first?2:1);u.first=false;u.n++;u.cd=u.as/(1+(u.hasteT>0?u.haste:0)+(u.rampT||0)+.1*G.ot);
   if(u.ramp)u.rampT=Math.min(1,u.rampT+u.ramp);u.hide=0;
+  if(u.pct)dmg+=e.max*u.pct; // ụ nỏ cấp 2+: xuyên được đỡ đòn máu trâu
   u.lunge=.2;u.aim=dir;u.atkT=u.atkD=Math.min(.4,u.cd*.9);
   if(u.ramp&&f==='trinhsat'&&u.rampT>=1&&!u.maxRamp){u.maxRamp=true;khoe(u,f,e,65,dir<0)}
   sfx(u.range>50?'shot':'hit');
@@ -672,8 +676,10 @@ function ring(g,x,y,t,w,phe){ // vòng dưới chân: trong trận tô theo phe,
   const c=phe||RARE[t][1],o=oval(x,y,w,w*.32);cells(g,2,c+(phe?'66':'40'),o.fill);cells(g,2,'#0009',oval(x,y,w+2,w*.32+2).edge);cells(g,2,c,o.edge);
   if(phe)cells(g,2,c,oval(x,y,w-2,w*.32-2).edge); // viền dày cho dễ thấy
 }
-function sprite(g,k,fr,x,y,z,flip,flash){
-  const im=SPR[k];if(!im||!ok(im))return;
+// hình ụ nỏ cấp 2..4: chưa có file thì dùng hình cấp 1
+const UNO_HINH=[2,3,4].map(c=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/quai/unno'+c+'.png';return i});
+function sprite(g,k,fr,x,y,z,flip,flash,cap){
+  const im=cap&&UNO_HINH[cap-1]?.naturalWidth?UNO_HINH[cap-1]:SPR[k];if(!im||!ok(im))return;
   g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(flip)g.scale(-1,1);if(flash)g.filter='brightness(2)';
   g.drawImage(im,fr*224,0,224,176,-56*z,-84*z,112*z,88*z);g.restore();
 }
@@ -760,7 +766,7 @@ function draw(now){
     if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),'#ffe27a')} // hào quang ★★, ★★★: vàng cho khỏi lẫn màu phe
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
-    else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
+    else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0,u.cap);g.globalAlpha=1;
     if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
     if(u.T.suong?.includes(hangCua(u)))veSuong(g,ux,u.y,now);
     const top=u.y-(u.h||(cao(u.k)+2)*z)-4;

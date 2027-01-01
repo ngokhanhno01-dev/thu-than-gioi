@@ -602,3 +602,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Lưới 3x3 thưa hơn: hàng cách 38 (cũ 34), cột cách 60 (cũ 55).
 - Ô ẩn kiểu Đấu Trường Chân Lý (người dùng chốt, thay va chạm vòng và đi xuyên): sân 9 cột x 5 hàng, ô 56x19, mỗi ô một lính; cận chiến đánh ô kề; hết chỗ thì đứng đợi (`datO`, `diToiO`, `chonO` trong `game.js`). Lưới 3x3 cách 56 cho trùng ô; tầm đánh lan ngang nới 45→60.
 - Cận chiến: chạm ô địch là đánh ngay; khi chọn chỗ đứng thì ưu tiên đối mặt (cùng hàng) > chéo > trên/dưới.
+
+## Ụ nỏ thiết kế lại (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- 4 cấp theo vòng: 1-8, 9-13, 14-18, 19+. Máu 900/1400/2100/3000, công 65/95/135/190, cộng thêm 0/2/3,5/5% máu tối đa mục tiêu mỗi phát. Vẫn nhân theo tổng sao Công binh (tối đa x5,8).
+- Trong trận bắn nhanh dần: mỗi phát +5% tốc đánh, tối đa +100%.
+- Hình cấp 2-4: `assets/units/quai/unno2.png`..`unno4.png` (1792x176, 4 khung đứng + 4 khung bắn, cùng kiểu `unno.png`), chưa có thì dùng hình cấp 1.
