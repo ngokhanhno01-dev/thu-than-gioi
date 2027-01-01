@@ -50,3 +50,67 @@ Row 2: shooting, 4 frames: aim, core blazes and muzzles glow, huge triple fire b
 Same turret, same size and colors in all 8 frames, base fixed on the same baseline, centered, nothing crossing into another cell, leave space around each frame.
 Solid flat #FF00FF background, no grid lines, no ground shadow, no text, no magenta in the artwork.
 ```
+
+## Đạn bay và nổ
+
+Đính kèm ảnh ụ cùng cấp để khớp màu. Hàng 1 đạn bay sang phải, hàng 2 nổ. Để ở `assets/units/goc4/nhan/`.
+
+### Sao 1 (dan1.png) - trắng
+```
+Pixel art VFX sprite sheet for a side-view auto battler mobile game: the projectile and explosion of a human siege cannon. No cannon, no characters, effects only.
+Level 1: a small plain iron cannonball with a short WHITE smoke trail. Explosion: small, white-grey dust puff with a little yellow spark.
+Style: retro 16-bit, large square pixels, limited palette, flat colors, thick dark outline on the projectile, no anti-aliasing, no soft glow, no gradients, no semi-transparency.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: the projectile in flight, flying horizontally to the RIGHT, 4 looping frames, same size and same position in every cell, trail pointing left.
+Row 2: the explosion on impact, 4 frames in order: initial flash, full blast, breaking apart, fading smoke. Centered in each cell.
+Nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground, no shadow, no text, no magenta in the artwork.
+```
+
+### Sao 2 (dan2.png) - lam
+```
+Pixel art VFX sprite sheet for a side-view auto battler mobile game: the projectile and explosion of a human siege cannon. No cannon, no characters, effects only.
+Level 2: a bronze shell with a BLUE energy trail. Explosion: medium blast, blue and white, with flying metal shards.
+Style: retro 16-bit, large square pixels, limited palette, flat colors, thick dark outline on the projectile, no anti-aliasing, no soft glow, no gradients, no semi-transparency.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: the projectile in flight, flying horizontally to the RIGHT, 4 looping frames, same size and same position in every cell, trail pointing left.
+Row 2: the explosion on impact, 4 frames in order: initial flash, full blast, breaking apart, fading smoke. Centered in each cell.
+Nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground, no shadow, no text, no magenta in the artwork.
+```
+
+### Sao 3 (dan3.png) - tím
+```
+Pixel art VFX sprite sheet for a side-view auto battler mobile game: the projectile and explosion of a human siege cannon. No cannon, no characters, effects only.
+Level 3: TWO dark steel shells flying together, wrapped in blue-violet PURPLE rune energy. Explosion: large purple shockwave ring with sparks and dark smoke.
+Style: retro 16-bit, large square pixels, limited palette, flat colors, thick dark outline on the projectile, no anti-aliasing, no soft glow, no gradients, no semi-transparency.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: the projectile in flight, flying horizontally to the RIGHT, 4 looping frames, same size and same position in every cell, trail pointing left.
+Row 2: the explosion on impact, 4 frames in order: initial flash, full blast, breaking apart, fading smoke. Centered in each cell.
+Nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground, no shadow, no text, no magenta in the artwork.
+```
+
+### Sao 4 (dan4.png) - cam
+```
+Pixel art VFX sprite sheet for a side-view auto battler mobile game: the projectile and explosion of a human siege cannon. No cannon, no characters, effects only.
+Level 4: a large blazing ORANGE fireball shell with a long roaring flame trail and embers. Explosion: huge fiery blast, white-hot core, orange flames, shockwave ring, black smoke.
+Style: retro 16-bit, large square pixels, limited palette, flat colors, thick dark outline on the projectile, no anti-aliasing, no soft glow, no gradients, no semi-transparency.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: the projectile in flight, flying horizontally to the RIGHT, 4 looping frames, same size and same position in every cell, trail pointing left.
+Row 2: the explosion on impact, 4 frames in order: initial flash, full blast, breaking apart, fading smoke. Centered in each cell.
+Nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground, no shadow, no text, no magenta in the artwork.
+```
+
+### Sao 4, đại pháo (dan4x.png)
+```
+Pixel art VFX sprite sheet for a side-view auto battler mobile game: the projectile and explosion of a human siege cannon. No cannon, no characters, effects only.
+Level 4 ultimate shot: a gigantic golden lion-headed fire shell filling most of the cell, with a spiralling ORANGE flame trail. Explosion: enormous mushroom-shaped fire blast with a wide shockwave ring and flying debris, filling the whole cell.
+Style: retro 16-bit, large square pixels, limited palette, flat colors, thick dark outline on the projectile, no anti-aliasing, no soft glow, no gradients, no semi-transparency.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: the projectile in flight, flying horizontally to the RIGHT, 4 looping frames, same size and same position in every cell, trail pointing left.
+Row 2: the explosion on impact, 4 frames in order: initial flash, full blast, breaking apart, fading smoke. Centered in each cell.
+Nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground, no shadow, no text, no magenta in the artwork.
+```
