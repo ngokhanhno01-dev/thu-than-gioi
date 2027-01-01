@@ -611,7 +611,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Ụ súng 4 sao + bánh răng (01/01/2027, người dùng chốt) — thay "Ụ nỏ thiết kế lại", chờ chơi thử
 - Code ở `uno.js` (số liệu đầu file). Bỏ cấp theo vòng, hệ số sao Công binh, bắn nhanh dần, % máu tối đa.
 - Công binh 3: lính Công binh hạ 1 địch = 1 bánh răng (quân gọi thêm không tính), giữ cả ván. Mốc 0/8/20/40.
-- Máu/công/đòn mỗi giây: 900/70/0,7 · 1600/120/0,85 · 2600/200/1 · 5000/450/1,4.
+- Máu/công/đòn mỗi giây: 900/70/0,7 · 1600/120/0,85 · 2600/200/1 · 2900/250/1,1.
 - Sao 4 có sẵn: bắn 3 hàng, nổ lan 60%, phát thứ 5 là đại pháo 300% choáng 1 giây.
 - Chọn 1/3 kỹ năng mỗi lần lên sao (bảng hiện lúc chuẩn bị; hết giờ lấy ô đầu; máy chọn ngẫu nhiên).
 - Hình: prompt trong `PROMPT_U_NO.md`, cắt bằng `tools/cat_unno.py`.
@@ -619,3 +619,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Ụ pháo ghim tại chỗ (`unoGhim`): không trượt vào tâm ô, không bị chiêu hất/kéo (01/01/2027, người dùng yêu cầu).
 - Icon 9 kỹ năng `assets/ui/unokn/`, hiệu ứng `assets/fx/unofx.png` (độc, giáp, mưa pháo, kho nổ). Chữ Bánh răng/Thịt trên sân đổi thành nút icon + số, chạm xem thông tin.
 - Mốc 4 sao đổi từ 40 lên 80 bánh răng (01/01/2027, người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
+- Ụ pháo 4 sao giảm còn 2900 máu, 250 công, 1,1 phát/giây (cũ 5000/450/1,4), để thua nhẹ lính Huyền thoại 3 sao. Giả lập 1 chọi 1, không đồ/thẻ/buff, 27 bộ kỹ năng: tướng thắng trung bình khoảng 59% (Pháo thủ, Đại bàng vẫn thua ụ nhiều).
