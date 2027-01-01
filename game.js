@@ -399,6 +399,8 @@ const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||TL_PHEP.includes(f);
 const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],thancay:['Rễ trói ★★★']};
 const chuLoai=f=>{const ph=t=>`<span class="ph">${t}</span>`;
   return`<p>Đánh thường: ${danhPhep(f)?ph('Phép'):'<span class="vl">Vật lý</span>'}${NGUON_PHEP[f]?` · ${NGUON_PHEP[f].join(', ')}: ${ph('Phép')}`:''}</p>`};
+const ST_CHI=1.5; // chí mạng gây 150% sát thương
+const pt=x=>String(Math.round(x*1000)/10).replace('.',',')+'%'; // 0.015 -> 1,5%
 function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép (trừ kháng phép)
   if(v.hp<=0)return 0;
   let def=type==='m'?v.mr:v.arm*(1-v.shred);
@@ -478,7 +480,7 @@ function attack(u,e){
   else if(f==='rong')add_fx('ball',260,{...at,y:u.y-30,c:'#ff9a3a'});
   else add_fx('slash',220,{...on,r:f==='daituong'||f==='gau'?24:17,c:f==='daituong'?'#ffe27a':'#e8f4ff'});
   if(u.tr.includes('danhthue')&&u.T.danhthue){e.mark=4;e.markBy=u.side}
-  if(u.crit&&R(100)<u.crit*100){dmg*=1.5;add_fx('bash',220,{x:e.x,y:e.y-26})}
+  if(u.crit&&R(100)<u.crit*100){dmg*=ST_CHI;add_fx('bash',220,{x:e.x,y:e.y-26})}
   // nội tại của lính bị động
   if(f==='danbinh')dmg*=1+.08*G.sim.filter(w=>w!==u&&w.side===u.side&&w.hp>0&&w.tr.includes('danlang')).length;
   if(f==='danbinh'&&u.n===1&&dmg>u.atk)khoe(u,f,u,65);
@@ -1078,8 +1080,8 @@ function unitCard(u,live,keep){
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
   openCard(`<header><canvas class="chan" width="120" height="140" role="img" aria-label="${d.n} ${soSao(u)} sao"></canvas><div class="ten"><h3 style="color:${RARE[u.t][1]}">${d.n}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
-    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>K.phép <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
-    ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
+    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>K.phép <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span><span>Chí mạng <b>${pt(s.crit)}</b></span><span>ST c.mạng <b>${pt(ST_CHI)}</b></span><span>Hút máu <b>${pt(s.ls)}</b></span><span>Hồi/giây <b>${pt(s.regen)}</b></span><span>Phản đòn <b>${pt(s.thorns)}</b></span><span>Khiên đầu <b>${pt(s.ward)}</b></span></div>
+    ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana} · +${10+(s.mp||0)}/đòn</b></div>`:''}
     ${chuLoai(d.f)}
     <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }

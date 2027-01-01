@@ -587,3 +587,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Thẻ tướng: dòng "Đánh thường: Vật lý / Phép" và nguồn phép khác (`chuLoai`); ô "Kháng" đổi thành "K.phép".
 - Bảng sát thương mục "Gây ra": phần phép là vạch tím.
 - Thêm tướng hay chiêu gây phép thì sửa `danhPhep` / `NGUON_PHEP` (game.js).
+
+## Thẻ tướng đủ chỉ số (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Thêm chí mạng, ST chí mạng (`ST_CHI` = 150%), hút máu, hồi máu mỗi giây, phản đòn, khiên đầu trận (hiện cả khi 0%); thanh mana ghi mana mỗi đòn.
