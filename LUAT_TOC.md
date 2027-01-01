@@ -39,3 +39,11 @@
 | Tinh linh | Vũ nữ bóng trăng (Huyền thoại) | Mẫu thần cây đời (Truyền thuyết) |
 
 Khi code: thêm Truyền thuyết mới thì thêm hệ số `TT3` và đo lại tỉ lệ 50/70/90 (xem THIET_KE.md).
+
+Kỹ năng đã duyệt (thường | ★★★). Prompt vẽ: `PROMPT_6_TUONG.md`.
+- Bóng vương: cướp bóng địch công cao nhất (bóng đánh 100% sức, chủ bị câm, giảm nửa công; hết giờ bóng nổ) | cướp bóng toàn bộ địch, nổ dây chuyền.
+- Thánh nữ: chia đều máu cả đội rồi hồi thêm, lượng hồi giáng thành cột sáng đánh địch | cả đội đầy máu, cột sáng khắp sân.
+- Hắc hổ vương: đấu tay đôi với tướng mạnh nhất, hút máu, đánh nhanh gấp đôi; thắng thì tăng công trong trận, kéo con tiếp theo | xử lần lượt từng con, mỗi mạng hồi đầy máu.
+- Đại vu hồ ly: hoá gà 2 địch mạnh nhất (nhận gấp đôi sát thương) + cầu lửa | cả sân hoá gà, 9 đuôi lửa quét.
+- Vũ nữ bóng trăng: mê hoặc lính xa mạnh nhất bắn đồng đội (tốc đánh gấp đôi), chém hàng sau | cả hàng sau đánh lẫn nhau.
+- Mẫu thần cây đời: đưa máu đội về mức 4 giây trước, rễ đâm gây sát thương bằng lượng vừa hồi | cả đội đầy máu, đầy mana, rễ đâm mọi địch.
