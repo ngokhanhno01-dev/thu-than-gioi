@@ -37,7 +37,7 @@ function bits(g,rows,x,y,cols,P=2){ // hình nhỏ vẽ bằng ký tự, (x,y) =
   for(const c in cols){const out=[];rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(v===c)out.push([X+i,Y+j])}));cells(g,P,cols[c],out)}
 }
 const STAR=['...k...','..kok..','kkkokkk','koooook','.koook.','.kokok.','.kk.kk.'];
-const pstars=(g,n,x,y)=>{for(let i=0;i<n;i++)bits(g,STAR,x+(i-(n-1)/2)*8,y-2,{k:'#3a2008',o:'#ffd35c'},1.5)};
+const pstars=(g,n,x,y,c='#ffd35c')=>{for(let i=0;i<n;i++)bits(g,STAR,x+(i-(n-1)/2)*8,y-2,{k:'#140b1c',o:c},1.5)};
 const SPARK=['.a.','aoa','.a.'];
 const DOWN=['kkkkk','koook','.kok.','..k..'];
 /* Chữ pixel: vẽ cỡ nhỏ, bỏ điểm mờ, thêm viền tối rồi phóng to. Giữ được dấu tiếng Việt */

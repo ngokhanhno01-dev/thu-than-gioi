@@ -661,7 +661,7 @@ function frameOf(u,now,run){
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
   const z=fit?.68:co(u);
   ring(g,x,y,u.t,fit?14:17+u.s*2);sprite(g,u.k,idle(u,now),x,y,z);
-  pstars(g,soSao(u),x,y-cao(u.k)*z-2);
+  pstars(g,soSao(u),x,y-cao(u.k)*z-2,RARE[u.t][1]);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
   if(label){const n=U[u.k].n;g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(n,x,y+9);g.fillStyle='#fff';g.fillText(n,x,y+9)}
 }
@@ -743,7 +743,7 @@ function draw(now){
     for(let i=0;i<(u.mam||0);i++)bits(g,['.a.','aoa','.a.'],ux-6+i*6,top-9,{a:'#4cc23c',o:'#e8ff9a'}); // mầm đang cắm
     if(u.mark>0)bits(g,DOWN,ux,top-10,{k:'#3a0c0c',o:'#ff5a4a'});
     if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,ux+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
-    if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-(u.shield>=1?11:5)); // quái không có sao; có khiên thì sao nhích lên cho khỏi đè
+    if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-(u.shield>=1?11:5),RARE[u.t][1]); // quái không có sao; có khiên thì sao nhích lên cho khỏi đè
   }}
   renderInv();veChan(now);
   fx=fx.filter(f=>now-f.t<f.d);
@@ -1128,7 +1128,7 @@ function veChan(now){
   const c=!$('card').hidden&&$('card').querySelector('canvas.chan');if(!c||!cardArg)return;
   const u=cardArg[0],g=c.getContext('2d'),z=Math.min(co(u),44/cao(u.k));
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,60,70);
-  ring(g,30,58,u.t,17+u.s*2);sprite(g,u.k,idle(u,now),30,58,z);pstars(g,soSao(u),30,58-cao(u.k)*z-2);
+  ring(g,30,58,u.t,17+u.s*2);sprite(g,u.k,idle(u,now),30,58,z);pstars(g,soSao(u),30,58-cao(u.k)*z-2,RARE[u.t][1]);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;

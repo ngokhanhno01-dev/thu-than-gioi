@@ -598,5 +598,6 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 ## Dễ phân biệt địch ta (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Trong trận vòng dưới chân tô theo phe (ta xanh dương, địch đỏ), ngoài trận vẫn theo độ hiếm. Hào quang ★★/★★★ đổi sang vàng.
+- Màu sao trên đầu lính theo độ hiếm (trắng, xanh, tím, cam, đỏ), cả trong và ngoài trận.
 - Lưới 3x3 thưa hơn: hàng cách 38 (cũ 34), cột cách 60 (cũ 55).
 - Ô va chạm tàng hình 36x22 dưới chân: chạm nhau thì dừng, bị chặn thì lách lên/xuống (`buocToi`, `tachO` trong `game.js`). Cận chiến đánh từ tầm tối thiểu 37.
