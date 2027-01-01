@@ -56,3 +56,20 @@ Same style. New image: sprite sheet of a magical 12-sided die (dodecahedron), cr
 Cells 1-6: six tumbling rotation frames with small motion sparks. Cell 7: resting, one flat BLANK pentagon face pointing straight at the viewer (a number is added later). Cell 8: same resting pose with a golden burst of light behind it.
 All faces blank. Solid flat #FF00FF background, no grid lines, no shadows, no text, no numbers.
 ```
+
+## 7. Lính bí ẩn (thay ngôi sao ★)
+Đính kèm `assets/ui/goc/cho_be.png` (phong cách + màu độ hiếm). Nên gửi trong cuộc chat đã vẽ đi chợ.
+```
+Same pixel art style as the attached pedestal sheet. New image: sprite sheet of a "mystery unit" prize icon, landscape 1536x1024, exactly 5 equal cells in ONE horizontal row, vertically centered.
+Subject: a dark silhouette of a fantasy hero, head and shoulders bust (hood and broad shoulder pads), solid very dark navy #1a1426 with a thin 2-3 pixel outline in the rarity color, no face, no inner details. A very big chunky question mark, cream white with a dark outline, fills the middle of the chest.
+IMPORTANT: the silhouette and the question mark are IDENTICAL in all 5 cells: same shape, same size, same position, same baseline. Only the outline color and the aura behind the figure change.
+Auras, left to right, each rarer one clearly more spectacular:
+1. white #ffffff: a faint, thin, soft halo.
+2. blue #4aa8ff: a brighter, wider halo with a few small sparkles.
+3. purple #c77dff (bluish violet, never pink or magenta): a strong halo with rising wisps of arcane energy and orbiting sparks.
+4. orange #ffa03a: a blazing halo with radiant light rays and flame tongues.
+5. red #ff5555 (true red, never pink): the most epic, roaring fire aura, sharp long rays, embers and small lightning bolts.
+Keep every aura compact, fully inside its own cell with a clear gap to the neighbours, so the figure stays large. Bold simple shapes, must read clearly when scaled down to 36 pixels.
+Solid flat #FF00FF background, no grid lines, no frames, no pedestal, no ground, no shadow, no text or letters other than the question mark.
+Retro 16-bit, crisp square pixels, hard-edged cel shading.
+```

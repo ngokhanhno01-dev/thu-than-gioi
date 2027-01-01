@@ -575,3 +575,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Giao diện: nền chợ đêm, 12 bệ quà xếp vòng tròn (bệ theo độ hiếm, đã lấy thì xám), thương nhân ở giữa (4 động tác: chờ, mời, mừng, tiếc; chạm để nói), súc sắc hoạt hình, 8 bệ đứng màu 2 bên; đến lượt thì người đó đi vào gặp thương nhân, tung xong chạy tới bệ trúng. NHÂN VẬT người chơi vẫn là hình tròn + tên tạm (người dùng để làm sau vì liên quan nhiều thứ).
 - Hình người dùng vẽ bằng GPT (`PROMPT_CHO.md`), gốc `assets/ui/goc/cho_*.png`, cắt bằng `tools/cat_cho.py` -> `assets/ui/cho/`.
 - `cho.js`. Nổ dùng `assets/fx/bung.png`. Số tạm, CHƯA cân bằng.
+- Đang làm: quà lính thay ★ bằng bóng người có dấu "?" + quầng sáng 5 màu độ hiếm. Đã soạn prompt (`PROMPT_CHO.md` mục 7), chờ ảnh. Khi cắt: `tach(sang=True)` tính độ trong theo kênh lục, quầng tím/cam/đỏ phải tách theo màu từng ô.
