@@ -635,3 +635,5 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - `TT3` cân lại sau tộc độc quyền. `node tools/giala_tt.js 200` (với TT / HT / ụ): Đại tướng 51/77/87, Vua Sư tử 48/100/88, Nữ hoàng Rừng 48/76/80, Bóng vương 56/100/90, Đại vu 50/95/82, Mẫu thần 47/88/96. Thắng HT còn cao hơn mục tiêu 70.
 - Tỉ lệ máy quay thật (Thường/Hiếm/Sử thi/HT/TT), 3 tộc như nhau: máy 7 12/17/40/26/5; 8 5/8/36/40/11; 9 2/5/31/47/15; 10 0/2/25/54/19.
 - CHƯA xong: cân 3 tộc lớn (`giala_doi.js` đo nhanh 20 đội: Thú yếu rõ so với Nhân, số dao động mạnh, cần đo đủ 150 đội); kiểm từng chiêu.
+
+- Hoa sen (Vạn Mộc Hồi Xuân) dùng sheet GPT vẽ: `assets/units/goc4/tinhlinh/hoasen.png` → `python3 tools/cat_hoasen.py` → `assets/fx/hoasen.png`. `veSen` (tuong6.js): nở 1 lần, thở lặp, tỏa sáng mỗi 2 giây, lính chết thì sen tàn.

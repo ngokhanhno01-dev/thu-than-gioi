@@ -76,12 +76,20 @@ function m6No(s){const S=G.sim,n=tlDoi(s).filter(u=>TL_NO.includes(U[u.k].f)).le
     u.an=Math.min(AN_MAX,(u.an||0)+n);add_fx('text',900,{x:u.x,y:u.y-56,c:'#ffb0d8',s:'Hồi Xuân '+u.an});
     if(u.an>=AN_MAX){u.daSen=true;u.an=0;(S.sen||(S.sen=[]))[s]={hs:SEN[u.s],u};G.shake=performance.now();
       add_fx('text',1800,{x:484,y:150,c:'#ff9ad8',s:'HOA SEN NỞ!'});vfx('mauthan',u,120,900)}}}
-const SEN_HINH=['......w......','.....wpw.....','..w..wpw..w..','.wpw.wpw.wpw.','.wppwpppwppw.','wwpppPPPpppww','wppPPPyPPPppw','.wpPPyyyPPpw.','..wwPPPPPww..','.gg.wwwww.gg.','gggggggggggg.'];
-function veSen(g,sc,now){const S=sc.sim;if(!S.sen)return; // sen nở dưới chân từng đồng minh, vẽ trước lính
-  for(const u of S){const s=pheGoc(u);if(u.hp<=0||u.summon||!S.sen[s])continue;
-    const x=sc.flip?975-u.x:u.x;g.save();g.translate(x,u.y+2);g.scale(3,1.6);g.globalAlpha=.85+.15*Math.sin(now/300);
-    bits(g,SEN_HINH,0,-6,{w:'#fff0f6',p:'#ff9ac8',P:'#e85aa0',y:'#ffe27a',g:'#3a9a4a'});g.restore();
-    pring(g,x,u.y+2,20+(now/60%8),7+(now/150%4),'#ffb0d8')}}
+// hoa sen: assets/fx/hoasen.png (tools/cat_hoasen.py), hàng 0 nở, 1 nhịp thở, 2 tỏa sáng, 3 tàn; mỗi khung 148x116
+const SEN_ANH=typeof Image==='undefined'?null:Object.assign(new Image(),{src:'assets/fx/hoasen.png'});
+const SEN_KHUNG=150,SEN_CHU_KY=2000,SEN_CO=.75; // ms mỗi khung, ms giữa hai lần tỏa sáng, tỉ lệ vẽ
+function veSen(g,sc,now){const S=sc.sim;if(!S.sen||!SEN_ANH)return; // sen dưới chân từng đồng minh, vẽ trước lính
+  for(const u of S){const s=pheGoc(u),h=S.sen[s];if(u.summon||!h)continue;
+    let hang,cot;
+    if(u.hp>0){u.senTan=null;const t=now-(u.senNo??=now);
+      if(t<SEN_KHUNG*4){hang=0;cot=t/SEN_KHUNG|0}
+      else{const c=(t-SEN_KHUNG*4)%SEN_CHU_KY,sang=SEN_CHU_KY-SEN_KHUNG*4;
+        if(c<sang){hang=1;cot=(c/(SEN_KHUNG*1.5)|0)%4}else{hang=2;cot=(c-sang)/SEN_KHUNG|0}}}
+    else{if(u.senNo==null)continue;const t=now-(u.senTan??=now);
+      if(t>=SEN_KHUNG*4){u.senNo=null;continue}hang=3;cot=t/SEN_KHUNG|0}
+    const x=sc.flip?975-u.x:u.x,w=148*SEN_CO,c=116*SEN_CO;
+    g.drawImage(SEN_ANH,Math.min(cot,3)*148,hang*116,148,116,x-w/2,u.y+16-112*SEN_CO,w,c)}}
 
 // gọi mỗi nhịp cho từng lính còn sống
 function m6Buoc(u,dt){
