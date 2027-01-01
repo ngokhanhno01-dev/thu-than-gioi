@@ -626,3 +626,10 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Bảng sát thương: ụ pháo (cả hai phe) luôn có dòng riêng dù ngoài top 6, ảnh theo cấp. Icon bánh răng/thịt của địch chỉ hiện khi trận đã bắt đầu (`demDich`); icon của mình như cũ.
 - Mốc 4 sao giảm từ 80 còn 50 bánh răng (người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
 - Giảm máu mất khi thua (người dùng yêu cầu): nền theo giai đoạn 0/1/4/5/7/8/12/150 (cũ 0/2/6/7/10/12/17/150) + nửa số lính địch còn sống, làm tròn lên (cũ mỗi lính 1 máu).
+
+## 6 tướng mới (01/01/2027) — ĐÃ CODE, chờ chơi thử
+- Bóng vương (Nhân TT, sát), Thánh nữ (Nhân HT, hỗ), Hắc hổ vương (Thú HT, sát), Đại vu hồ ly (Thú TT, hỗ), Vũ nữ bóng trăng (TL HT, sát), Mẫu thần cây đời (TL TT, hỗ).
+- Chỉ số, kỹ năng thường và ★★★, số chỉnh được (`S6`): `tuong6.js`. Hình: `assets/units/sheet4/`.
+- Claude tự hiểu, chờ duyệt: Thánh nữ chia máu đều theo %; Hắc hổ vương bản thường thắng thì kéo tiếp, không hồi đầy. Ụ pháo: không cướp bóng được (bóng nổ thẳng, ụ giảm nửa công), không hoá gà.
+- `TT3` mới cho cả 6 Truyền thuyết. Đo `node tools/giala_tt.js 200` (1 chọi 1, ★★★; với TT / HT / ụ 4 sao): Đại tướng 61/85/69, Vua Sư tử 47/100/95, Nữ hoàng Rừng 47/77/82, Bóng vương 49/95/91, Đại vu 48/93/73, Mẫu thần 48/82/92. Thắng HT còn cao hơn mục tiêu 70. Vài hệ số rất lớn (Sư tử đòn x12), cần xem lại khi chơi thử.
+- CHƯA làm: tộc nhỏ độc quyền (chờ duyệt: Án tử / Bùa phong ấn / Quả cây đời) và icon; `giala_doi.js`; đo tỉ lệ ra tướng ở máy quay; kiểm từng chiêu. Thêm tộc độc quyền xong phải đo lại `TT3`.

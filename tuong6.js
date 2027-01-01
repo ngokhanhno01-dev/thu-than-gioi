@@ -23,6 +23,9 @@ function cuopBong(u,v,giay){
   G.sim.push(b);v.cam=v.yeu=Math.max(v.cam||0,giay);add_fx('puff',400,{x:v.x,y:v.y-12});vfx('bongvuong',v,60,600);
   add_fx('text',900,{x:v.x,y:v.y-44,c:'#c9a0ff',s:'Mất bóng!'});
 }
+// ụ pháo không có bóng để cướp: bóng nổ thẳng vào ụ, ụ giảm nửa công
+function bongCong(u,w,giay){if(!w.unno)return cuopBong(u,w,giay);
+  w.yeu=giay;vfx('bongvuong',w,110,650);damage(u,w,u.atk*phep(u)*S6.bongNo,'m')}
 function noBong(b){
   const u=b.bong.vua;b.hp=0;vfx('bongvuong',b,110,650);add_fx('boom',350,{x:b.x,y:b.y-10,r:34,c:'#c9a0ff'});
   for(const w of near(foesOf(u),b,65))damage(u,w,u.atk*phep(u)*S6.bongNo,'m');
@@ -59,7 +62,7 @@ const doiMinh=c=>c.allies.filter(a=>a.hp>0&&!a.summon);
 
 Object.assign(SKILL,{
   bongvuong:{n:'Cướp bóng',d:u=>`Cướp bóng địch công cao nhất: bóng đánh ${S6.bongGiay} giây, chủ bị câm và giảm nửa công. Hết giờ bóng nổ ${pct(u,S6.bongNo)}.`,
-    cast(u,e,c){const v=manhNhat(c.foes.filter(w=>!w.summon&&!w.unno))[0]||e;cuopBong(u,v,S6.bongGiay)}},
+    cast(u,e,c){const v=manhNhat(c.foes.filter(w=>!w.summon))[0]||e;bongCong(u,v,S6.bongGiay)}},
   thanhnu:{n:'Cán cân thánh',d:u=>`Chia đều máu cả đội, hồi thêm ${flat(u,S6.thanhHoi)}; lượng máu vừa hồi giáng thành cột sáng.`,
     cast(u,e,c){const ds=doiMinh(c),tb=ds.reduce((n,a)=>n+a.hp,0)/ds.reduce((n,a)=>n+a.max,0);
       for(const a of ds)a.hp=Math.max(1,a.max*tb);
@@ -78,7 +81,7 @@ Object.assign(SKILL,{
 });
 Object.assign(CHIEU3,{
   bongvuong:{n:'Vạn bóng quy vương',d:u=>`Cướp bóng toàn bộ địch rồi cho nổ dây chuyền.`,
-    cast(u,e,c){const ds=c.foes.filter(w=>!w.summon&&!w.unno);for(const w of ds)cuopBong(u,w,99);
+    cast(u,e,c){const ds=c.foes.filter(w=>!w.summon||w.unno);for(const w of ds)bongCong(u,w,99);
       const bs=G.sim.filter(b=>b.bong?.vua===u&&b.hp>0);bs.forEach((b,i)=>{b.bong.t=2.5+i*.15});for(const w of ds)w.cam=w.yeu=4}},
   thanhnu:{n:'Ngày phán xét',d:u=>`Cả đội đầy máu, cột sáng giáng khắp sân.`,
     cast(u,e,c){let tong=0;for(const a of doiMinh(c)){const truoc=a.hp;heal(u,a,a.max);tong+=a.hp-truoc;add_fx('heal',600,{x:a.x,y:a.y-16})}

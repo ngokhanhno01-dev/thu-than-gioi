@@ -3,7 +3,7 @@
 const SAO_MAU=[1,1.8,3.24],SAO_CONG=[1,1.5,2.25];
 const SAO_CHIEU=[SAO_CONG,[1,2.25,11],[1,3,18]]; // [Thường→Sử thi, Huyền thoại, Truyền thuyết]
 // cân bằng riêng Truyền thuyết ★★★: [hệ số máu, hệ số đòn đánh thường]; chiêu giữ nguyên
-const TT3={daituong:[.5,1.25],sutu:[.95,5.05],nuhoang:[3.9,2.95]};
+const TT3={daituong:[.51,3.31],sutu:[1.17,12],nuhoang:[9.38,2.15],bongvuong:[3.13,1.39],holy:[2.86,2.97],mauthan:[6.56,.36]};
 const sao=u=>SAO_CHIEU[Math.max(0,u.t-2)][u.s]; // tổng hệ số chiêu (máu hồi, khiên, sát thương chiêu)
 const phep=u=>sao(u)/SAO_CONG[u.s]; // phần chiêu được thêm ngoài công đã tăng
 // máu, công, đòn/giây, giáp, kháng phép, tầm, mana đầu, mana đầy (mana đầy = 0: lính bị động)
