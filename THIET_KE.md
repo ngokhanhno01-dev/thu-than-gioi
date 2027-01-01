@@ -600,5 +600,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Trong trận vòng dưới chân tô theo phe (ta xanh dương, địch đỏ), ngoài trận vẫn theo độ hiếm. Hào quang ★★/★★★ đổi sang vàng.
 - Màu sao trên đầu lính theo độ hiếm (trắng, xanh, tím, cam, đỏ), cả trong và ngoài trận.
 - Lưới 3x3 thưa hơn: hàng cách 38 (cũ 34), cột cách 60 (cũ 55).
-- Va chạm theo đúng vòng dưới chân (thay ô vuông 36x22, người dùng chốt), mọi vòng cùng cỡ 21 (bằng tướng 3 sao): hai vòng không đè nhau, bị chặn thì lách lên/xuống (`cach`, `buocToi`, `tachO`). Cận chiến đánh từ mép vòng.
-- Sửa lỗi cận chiến bị chặn là đứng yên: đi theo đường vòng tìm trên lưới (`timDuong`); bị vây kín hoặc quá 2,5 giây chưa tới được ai thì đi xuyên qua (`u.xuyen`, hơi mờ) tới chỗ trống sát địch rồi mới đánh; không đánh vươn xa.
+- Ô ẩn kiểu Đấu Trường Chân Lý (người dùng chốt, thay va chạm vòng và đi xuyên): sân 9 cột x 5 hàng, ô 56x19, mỗi ô một lính; cận chiến đánh ô kề; hết chỗ thì đứng đợi (`datO`, `diToiO`, `chonO` trong `game.js`). Lưới 3x3 cách 56 cho trùng ô; tầm đánh lan ngang nới 45→60.

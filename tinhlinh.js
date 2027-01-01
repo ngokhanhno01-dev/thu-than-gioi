@@ -127,7 +127,7 @@ function tlDanh(u,e,dmg){
     khoe(e,'vucong',e,85,dir>0);add_fx('text',700,{x:e.x,y:e.y-44,c:'#ff9ab0',s:'Né!'});damage(e,u,e.atk*TL_SO.vucong);return -1}
   if(f==='choi'){u.lau=u.cu===e?Math.min(8,u.lau+1):0;u.cu=e;dmg*=1+TL_SO.choi*u.lau;if(u.lau===8&&u.n%4===0)khoe(u,f,e,55)}
   if(f==='kiemla'&&u.chem2){u.chem2=false;khoe(u,f,e,75,dir<0);damage(u,e,dmg*TL_SO.kiemla)}
-  if(f==='suong'&&!foesOf(u).some(w=>w!==e&&Math.abs(w.x-e.x)<50&&Math.abs(w.y-e.y)<40)){dmg*=1+TL_SO.suong;if(u.n%3===1)khoe(u,f,e,65,dir<0)}
+  if(f==='suong'&&!foesOf(u).some(w=>w!==e&&Math.abs(w.x-e.x)<60&&Math.abs(w.y-e.y)<40)){dmg*=1+TL_SO.suong;if(u.n%3===1)khoe(u,f,e,65,dir<0)}
   return dmg;
 }
 function tlSauDanh(u,e,dmg){
