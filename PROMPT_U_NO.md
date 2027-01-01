@@ -1,42 +1,52 @@
-# Prompt ụ nỏ cấp 2-4
+# Prompt ụ súng 1-4 sao
 
-Đính kèm ảnh mẫu `unu_no_mau.png`. Chép nguyên khối, gửi file gốc. Để ở `assets/units/goc4/nhan/`.
+Vẽ sao 1 trước. Sao 2, 3, 4: đính kèm ảnh sao 1 vừa vẽ. Chép nguyên khối, gửi file gốc.
+Để ở `assets/units/goc4/nhan/` tên `unno1.png` .. `unno4.png`, rồi chạy `python3 tools/cat_unno.py`.
 
-## Cấp 2 (unno2.png), từ vòng 9
+## Sao 1 (unno1.png) - trắng
 ```
-Pixel art sprite sheet for a side-view auto battler mobile game. Object: a siege crossbow turret (a stationary war machine, no human crew), facing right.
-Level 2: reinforced wooden frame with iron bands, steel bow arms, two stacked bolts loaded, small red pennant.
-The attached image is the level 1 turret. Keep the same art style, viewing angle and basic design, and make this upgrade clearly stronger.
+Pixel art sprite sheet for a side-view auto battler mobile game. Object: a human siege gun turret, a stationary war machine with no human crew, facing right.
+Level 1: a small cannon with a short thick iron barrel on a sturdy wooden carriage with two wheels, a few cannonballs, a small WHITE pennant. Humble but clearly a weapon.
 Style: retro 16-bit, drawn as if 56x56 pixels then upscaled, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
 Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
-Row 1: idle, 4 frames: the pennant waves, the gears turn slightly.
-Row 2: shooting, 4 frames (loaded, string pulled back, fire with a small flash, recoil): two bolts fly out together.
+Row 1: idle, 4 frames: the pennant waves.
+Row 2: shooting, 4 frames: aim, fuse spark, fire with a muzzle flash, recoil with smoke.
 Same turret, same size and colors in all 8 frames, base fixed on the same baseline, centered, nothing crossing into another cell, leave space around each frame.
-Solid flat #FF00FF background, no grid lines, no shadows, no text, no pink or purple in the artwork.
+Solid flat #FF00FF background, no grid lines, no ground shadow, no text, no magenta in the artwork.
 ```
 
-## Cấp 3 (unno3.png), từ vòng 14
+## Sao 2 (unno2.png) - lam
 ```
-Pixel art sprite sheet for a side-view auto battler mobile game. Object: a siege crossbow turret (a stationary war machine, no human crew), facing right.
-Level 3: heavy iron turret on a stone base, large double bow, rotating gears, magazine of steel bolts, armored front shield, red banner with gold trim.
-The attached image is the level 1 turret. Keep the same art style, viewing angle and basic design, and make this upgrade clearly stronger.
-Style: retro 16-bit, drawn as if 64x64 pixels then upscaled, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
+Pixel art sprite sheet for a side-view auto battler mobile game. The attached image is the level 1 turret: a human siege gun, facing right, no crew. Draw its level 2 upgrade in the same art style and viewing angle, clearly bigger and stronger.
+Level 2: longer bronze barrel reinforced with iron bands, iron-rimmed wheels, small front armor shield, a gear on the side, BLUE banner and blue trim.
+Style: retro 16-bit, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
 Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
-Row 1: idle, 4 frames: the banner waves, the gears turn.
-Row 2: shooting, 4 frames (loaded, string pulled back, fire with a small flash, recoil): a thick volley of three bolts.
+Row 1: idle, 4 frames: the banner waves, the gear turns.
+Row 2: shooting, 4 frames: aim, fuse spark, big muzzle flash, recoil with smoke.
 Same turret, same size and colors in all 8 frames, base fixed on the same baseline, centered, nothing crossing into another cell, leave space around each frame.
-Solid flat #FF00FF background, no grid lines, no shadows, no text, no pink or purple in the artwork.
+Solid flat #FF00FF background, no grid lines, no ground shadow, no text, no magenta in the artwork.
 ```
 
-## Cấp 4 (unno4.png), từ vòng 19
+## Sao 3 (unno3.png) - tím
 ```
-Pixel art sprite sheet for a side-view auto battler mobile game. Object: a siege crossbow turret (a stationary war machine, no human crew), facing right.
-Level 4: royal war ballista, white stone and dark steel with gold ornaments, huge triple bow, glowing orange fire-tipped bolts, lion head crest, long red and gold banner.
-The attached image is the level 1 turret. Keep the same art style, viewing angle and basic design, and make this upgrade clearly stronger.
-Style: retro 16-bit, drawn as if 64x64 pixels then upscaled, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
+Pixel art sprite sheet for a side-view auto battler mobile game. The attached image is the level 1 turret: a human siege gun, facing right, no crew. Draw its level 3 upgrade in the same art style and viewing angle, clearly much stronger.
+Level 3: heavy TWIN-barrel cannon in dark steel on a stone and iron base, armored shield, two turning gears, ammunition crate, PURPLE banner and glowing purple rune lines (blue-violet purple, never magenta).
+Style: retro 16-bit, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
 Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
-Row 1: idle, 4 frames: the banner waves, the fire tips flicker.
-Row 2: shooting, 4 frames (loaded, string pulled back, fire with a small flash, recoil): a blazing giant bolt with a fiery muzzle flash.
+Row 1: idle, 4 frames: the banner waves, the gears turn, the runes pulse.
+Row 2: shooting, 4 frames: aim, barrels charge, both barrels fire with a large flash, recoil with smoke.
 Same turret, same size and colors in all 8 frames, base fixed on the same baseline, centered, nothing crossing into another cell, leave space around each frame.
-Solid flat #FF00FF background, no grid lines, no shadows, no text, no pink or purple in the artwork.
+Solid flat #FF00FF background, no grid lines, no ground shadow, no text.
+```
+
+## Sao 4 (unno4.png) - cam
+```
+Pixel art sprite sheet for a side-view auto battler mobile game. The attached image is the level 1 turret: a human siege gun, facing right, no crew. Draw its final level 4 form in the same art style and viewing angle. It must look legendary and able to wipe out a whole army.
+Level 4: a colossal royal war cannon with THREE barrels (one huge center barrel, two smaller ones), a golden lion head around the main muzzle, white stone and dark steel fortress base with gold ornaments, large gears, glowing ORANGE furnace core, long ORANGE banners.
+Style: retro 16-bit, drawn as if 72x72 pixels then upscaled, large square pixels, limited palette of 16 colors, thick dark outline, flat cel shading, no anti-aliasing, no gradients.
+Layout: strict grid of 4 columns x 2 rows, 8 equal square cells, wide 2:1 image.
+Row 1: idle, 4 frames: banners wave, furnace core flickers, embers rise.
+Row 2: shooting, 4 frames: aim, core blazes and muzzles glow, huge triple fire blast, heavy recoil with smoke.
+Same turret, same size and colors in all 8 frames, base fixed on the same baseline, centered, nothing crossing into another cell, leave space around each frame.
+Solid flat #FF00FF background, no grid lines, no ground shadow, no text, no magenta in the artwork.
 ```

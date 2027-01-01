@@ -607,3 +607,11 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - 4 cấp theo vòng: 1-8, 9-13, 14-18, 19+. Máu 900/1400/2100/3000, công 65/95/135/190, cộng thêm 0/2/3,5/5% máu tối đa mục tiêu mỗi phát. Vẫn nhân theo tổng sao Công binh (tối đa x5,8).
 - Trong trận bắn nhanh dần: mỗi phát +5% tốc đánh, tối đa +100%.
 - Hình cấp 2-4: `assets/units/quai/unno2.png`..`unno4.png` (1792x176, 4 khung đứng + 4 khung bắn, cùng kiểu `unno.png`), chưa có thì dùng hình cấp 1.
+
+## Ụ súng 4 sao + bánh răng (01/01/2027, người dùng chốt) — thay "Ụ nỏ thiết kế lại", chờ chơi thử
+- Code ở `uno.js` (số liệu đầu file). Bỏ cấp theo vòng, hệ số sao Công binh, bắn nhanh dần, % máu tối đa.
+- Công binh 3: lính Công binh hạ 1 địch = 1 bánh răng (quân gọi thêm không tính), giữ cả ván. Mốc 0/8/20/40.
+- Máu/công/đòn mỗi giây: 900/70/0,7 · 1600/120/0,85 · 2600/200/1 · 5000/450/1,4.
+- Sao 4 có sẵn: bắn 3 hàng, nổ lan 60%, phát thứ 5 là đại pháo 300% choáng 1 giây.
+- Chọn 1/3 kỹ năng mỗi lần lên sao (bảng hiện lúc chuẩn bị; hết giờ lấy ô đầu; máy chọn ngẫu nhiên).
+- Hình: prompt trong `PROMPT_U_NO.md`, cắt bằng `tools/cat_unno.py`.
