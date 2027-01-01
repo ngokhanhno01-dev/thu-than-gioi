@@ -27,18 +27,4 @@ Claude tự điền, CHỜ DUYỆT (số nháp):
 - Mốc hồn 0/8/20/50 (như bánh răng). 4★: 80% Huyền thoại, 20% Truyền thuyết.
 - Tướng cho ra là lính Vong linh. Dưới 3 quân thì cổng vẫn giữ ô, không cho tướng. Không bán được cổng.
 - Cổng không ra sân, không bị đánh.
-
-### Kỹ năng Cổng âm (người dùng: có, ví dụ tỉ lệ ra 2 con; đừng quá mạnh) — CHỜ DUYỆT, số nháp
-Mỗi lần lên 2★, 3★, 4★ chọn 1 trong 3, giữ cả ván (như ụ pháo). Máy chọn ngẫu nhiên.
-
-| Cấp | Kỹ năng | Tác dụng |
-|---|---|---|
-| 2★ | Song hồn | 20% mỗi vòng ra thêm 1 tướng, thấp hơn 1 bậc |
-| 2★ | Hồn quen | 50% ra đúng loại tướng đang có (cùng bậc cổng) để dễ ghép sao |
-| 2★ | Cống phẩm | +2 vàng mỗi vòng |
-| 3★ | Chọn hồn | Hiện 2 tướng, chọn 1 (hết giờ lấy con đầu) |
-| 3★ | Đồ tuỳ táng | Cứ 4 vòng, kèm 1 đồ gốc |
-| 3★ | Âm khí | Tướng do cổng cho +8% máu, công |
-| 4★ | Cửa sâu | Tỉ lệ Truyền thuyết 20% lên 30% |
-| 4★ | Cửa hẹp | Cổng không còn chiếm ô hàng chờ |
-| 4★ | Âm binh | Đầu trận cổng thả 2 hồn lính đánh 6 giây |
+- Cổng KHÔNG có kỹ năng khi lên sao (người dùng chốt 01/01/2027: cổng đã đủ mạnh).
