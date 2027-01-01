@@ -117,10 +117,12 @@ function unoInfo(p){ // thẻ tộc Công binh và bảng khi chạm icon bánh 
 }
 // icon + số thay cho chữ "Bánh răng", "Thịt": mình bên trái, đối thủ bên phải; chạm để xem
 const DEM_ANH=['congbinh',  'anthit'];
-const demCo=q=>q&&!q.pve&&((q.toc===1&&q.thit>0)||(q.toc===0&&q.rang>0)); // chỉ hiện khi đã kiếm được ít nhất 1
+const demCo=q=>q&&!q.pve&&(q.toc===1||(q.toc===0&&(q.rang>0||tiers(field(q)).congbinh>1)));
+// icon của địch chỉ hiện khi trận đã bắt đầu, địch đã sang tới nơi
+const demDich=()=>G.phase==='fight'&&G.intro<=0&&(!G.view||G.view===G.foe);
 const demNguoi=i=>i?G.foe:G.me;
 function demVe(){
-  for(const i of[0,1]){const q=demNguoi(i),e=$('dem'+i),co=!!demCo(q);e.hidden=!co;if(!co){e.dataset.k='';continue}
+  for(const i of[0,1]){const q=demNguoi(i),e=$('dem'+i),co=!!demCo(q)&&(!i||demDich());e.hidden=!co;if(!co){e.dataset.k='';continue}
     const t=q.toc,so=t?q.thit||0:q.rang||0,mau=t?'#ff9d8a':UNO_MAU[unoSao(q)],k=t+':'+so+':'+mau;
     if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=`<img src="assets/ui/toc/${DEM_ANH[t]}.png" alt="${t?'Thịt':'Bánh răng'}"><span style="color:${mau}">${so}</span>`}}
 }

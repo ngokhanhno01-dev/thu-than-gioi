@@ -623,4 +623,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Giảm 3 kỹ năng ụ pháo: Lên dây nhanh +30% (cũ 35%), Đại pháo nổ mỗi 4 phát (cũ 3), Kho thuốc súng nổ 300% công, dựng lại 20% máu (cũ 400%, 50%). Giả lập 1 chọi 1: còn 4/27 bộ thắng Huyền thoại 3 sao quá nửa số trận.
 - Người dùng muốn ụ 4 sao ngang ngửa Huyền thoại 3 sao (khoảng 50/50): chỉ số 3300/290/1,1. Giả lập 1 chọi 1, trung bình 27 bộ: tướng thắng 50% (13 bộ ụ thắng, 5 hoà, 9 thua).
 - Cân bằng Truyền thuyết ★★★ (người dùng yêu cầu: với nhau 50/50, thắng Huyền thoại ★★★ 70%, thắng ụ pháo 4 sao 90%). `TT3` trong nhan.js = [hệ số máu, hệ số đòn đánh thường], chiêu giữ nguyên. Giả lập 1 chọi 1, máu/công dao động ±15% (với Truyền thuyết / Huyền thoại / ụ): Đại tướng 57/76/83, Vua Sư tử 47/89/90, Nữ hoàng Rừng 46/77/74.
-- Bảng sát thương: ụ pháo (cả hai phe) luôn có dòng riêng dù ngoài top 6, ảnh theo cấp. Icon bánh răng/thịt chỉ hiện khi số > 0.
+- Bảng sát thương: ụ pháo (cả hai phe) luôn có dòng riêng dù ngoài top 6, ảnh theo cấp. Icon bánh răng/thịt của địch chỉ hiện khi trận đã bắt đầu (`demDich`); icon của mình như cũ.
