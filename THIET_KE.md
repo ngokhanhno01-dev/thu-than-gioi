@@ -601,3 +601,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Màu sao trên đầu lính theo độ hiếm (trắng, xanh, tím, cam, đỏ), cả trong và ngoài trận.
 - Lưới 3x3 thưa hơn: hàng cách 38 (cũ 34), cột cách 60 (cũ 55).
 - Va chạm theo đúng vòng dưới chân (thay ô vuông 36x22, người dùng chốt), mọi vòng cùng cỡ 21 (bằng tướng 3 sao): hai vòng không đè nhau, bị chặn thì lách lên/xuống (`cach`, `buocToi`, `tachO`). Cận chiến đánh từ mép vòng.
+- Sửa lỗi cận chiến bị chặn là đứng yên: đi theo đường vòng tìm trên lưới (`timDuong`); quá 2,5 giây chưa tới được ai thì tầm với dài dần để đánh qua đầu đồng đội.

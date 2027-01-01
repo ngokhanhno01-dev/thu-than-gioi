@@ -449,13 +449,34 @@ const cach=(a,b,x=a.x,y=a.y)=>Math.hypot((x-b.x)/tamX(a,b),(y-b.y)/tamY(a,b)); /
 const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm chỗ
 const kepY=y=>Math.max(SAN_TREN,Math.min(SAN_DUOI,y));
 const vuong=(u,x,y,S)=>S.some(w=>{if(w===u||!coO(w))return false;const d=cach(u,w,x,y);return d<1&&d<cach(u,w)}); // đã lỡ chồng thì vẫn được bước ra xa
-function buocToi(u,e,can,dt,S){ // bước về phía địch; bị chặn thì lách lên hoặc xuống
-  const b=u.spd*dt,dx=e.x-u.x,dy=e.y-u.y,
-    x=u.x+Math.sign(dx)*Math.max(0,Math.min(b,Math.abs(dx)-can+1)),y=kepY(u.y+Math.sign(dy)*Math.min(b*.6,Math.max(0,Math.abs(dy)-tamY(u,e))));
-  const thu=(X,Y)=>{if(Math.abs(X-u.x)+Math.abs(Y-u.y)<.01||vuong(u,X,Y,S))return false;u.x=X;u.y=Y;return u.walk=true};
-  if(thu(x,y)||thu(x,u.y))return;
-  u.lach||=Math.sign(dy)||(u.slot%2?1:-1);
-  if(!thu(u.x,kepY(u.y+u.lach*b))){u.lach=-u.lach;thu(u.x,kepY(u.y+u.lach*b))}
+// Tìm đường vòng trên lưới nhỏ tới chỗ trống gần nhất đánh được một địch. Trả về các điểm phải đi, null nếu hết chỗ.
+const L_O=6,L_X=150,L_COT=114,L_HANG=17;
+const toiTam=(u,w,x,y)=>Math.abs(w.x-x)<=tamDanh(u,w)&&(u.range>50||Math.abs(w.y-y)<=HANG_CACH);
+const tamDanh=(u,w)=>Math.max(u.range,tamX(u,w)+8); // cận chiến đánh từ mép vòng
+function timDuong(u,foes,S){
+  const chan=new Uint8Array(L_COT*L_HANG),truoc=new Int16Array(L_COT*L_HANG).fill(-1),X=i=>L_X+(i%L_COT)*L_O,Y=i=>Math.min(SAN_DUOI,SAN_TREN+(i/L_COT|0)*L_O);
+  for(const w of S){if(w===u||!coO(w))continue;const R=tamX(u,w),H=tamY(u,w),hien=cach(u,w);
+    for(let r=Math.max(0,Math.ceil((w.y-H-SAN_TREN)/L_O));r<L_HANG&&SAN_TREN+r*L_O<w.y+H;r++)
+      for(let c=Math.max(0,Math.ceil((w.x-R-L_X)/L_O));c<L_COT&&L_X+c*L_O<w.x+R;c++){
+        const d=cach(u,w,X(r*L_COT+c),Y(r*L_COT+c));if(d<1&&d<hien)chan[r*L_COT+c]=1}}
+  const dau=Math.max(0,Math.min(L_HANG-1,Math.round((u.y-SAN_TREN)/L_O)))*L_COT+Math.max(0,Math.min(L_COT-1,Math.round((u.x-L_X)/L_O))),hang=[dau];truoc[dau]=dau;
+  for(let k=0;k<hang.length;k++){
+    const i=hang[k],c=i%L_COT,r=i/L_COT|0;
+    if(k&&foes.some(w=>toiTam(u,w,X(i),Y(i)))){const ra=[];for(let j=i;j!==dau;j=truoc[j])ra.push({x:X(j),y:Y(j)});return ra.reverse()}
+    for(const[dc,dr]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const cc=c+dc,rr=r+dr,j=rr*L_COT+cc;if(cc<0||cc>=L_COT||rr<0||rr>=L_HANG||truoc[j]>=0||chan[j])continue;truoc[j]=i;hang.push(j)}
+  }
+  return null;
+}
+function buocToi(u,foes,dt,S){
+  u.doi-=dt;
+  if(!(u.doi>0)||!u.duong?.length){u.duong=timDuong(u,foes,S);u.doi=.25}
+  if(!u.duong)return;
+  let b=u.spd*dt;
+  while(b>0&&u.duong.length){const p=u.duong[0],dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy);
+    if(vuong(u,p.x,p.y,S)){u.doi=0;break} // có đứa vừa chen vào: lần sau tìm đường khác
+    if(d<=b){u.x=p.x;u.y=p.y;b-=d;u.duong.shift()}else{u.x+=dx/d*b;u.y+=dy/d*b;b=0}
+    u.walk=true}
 }
 function tachO(S,dt){ // sau khi nhảy, bị hất, bị kéo: đẩy nhẹ cho tách ra
   const L=S.filter(coO),dung=w=>w.spd>0;
@@ -570,12 +591,19 @@ function step(dt){
     }
     if(u.jump){const j=u.jump,q=Math.min(1,(j.t+=dt)/.4);u.x=j.x+(j.X-j.x)*q;u.y=j.y+(j.Y-j.y)*q;u.z=Math.sin(q*Math.PI)*60;
       if(q>=1){u.jump=null;u.z=0;u.cd=0;add_fx('boom',220,{x:u.x,y:u.y-10,r:14,c:'#c9a0ff'})}continue}
-    const e=u.tauntT>0&&u.taunt.hp>0?u.taunt:foes.sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
-    if(!e)continue;u.cd-=u.slow>0?dt*.7:dt;const d=Math.abs(e.x-u.x);
-    if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
-    const tam=Math.max(u.range,tamX(u,e)+1),xa=d>tam; // cận chiến đánh từ mép vòng
-    if((xa||u.range<=50&&Math.abs(e.y-u.y)>HANG_CACH+2)&&!(u.root>0)&&u.spd>0)buocToi(u,e,tam,dt,S);
-    if(xa)continue;
+    if(!foes.length)continue;
+    const ep=u.tauntT>0&&u.taunt.hp>0?u.taunt:null,muc=ep?[ep]:foes,
+      gan=l=>l.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
+    let e=gan(muc.filter(w=>toiTam(u,w,u.x,u.y)));
+    u.cd-=u.slow>0?dt*.7:dt;
+    // quá 2,5 giây chưa tới được ai (bị vây, đi lòng vòng): tay vươn dài dần, đánh qua đầu đồng đội
+    if(!e&&u.ket>2.5)e=gan(muc.filter(w=>Math.abs(w.x-u.x)<=tamDanh(u,w)*(u.ket-1.5)));
+    if(!e){u.ket=(u.ket||0)+dt;
+      const g=gan(muc.slice());if(g.x!==u.x)u.left=g.x<u.x;
+      if(!(u.root>0)&&u.spd>0)buocToi(u,muc,dt,S);
+      continue}
+    u.duong=null;if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
+    if(toiTam(u,e,u.x,u.y))u.ket=0;
     if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
     else if(u.cd<=0)attack(u,e);
   }
