@@ -5,7 +5,6 @@ function henBuoc(dt){const h=G.sim.hen;if(!h?.length)return;
   for(const x of h.slice())if((x.t-=dt)<=0){h.splice(h.indexOf(x),1);x.fn()}}
 const tung=(w,t=.7)=>{if(U[w.k].f!=='cothu'&&!w.jump){w.tung=w.tungD=t;w.stun=Math.max(w.stun,t)}}; // hất tung
 const rung=()=>G.shake=performance.now();
-const hangY=r=>222+r*34;
 const CHIEU3={
   daituong:{n:'Thiên binh giáng thế',d:u=>`Cả đội bất tử 3 giây, mưa tên khắp sân.`,
     cast(u,e,c){for(const a of c.allies){a.battu=3;add_fx('shield',900,{u:a});c.anh('sang',{x:a.x,y:a.y-22},.6,900)}

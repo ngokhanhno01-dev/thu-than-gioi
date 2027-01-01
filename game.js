@@ -309,10 +309,12 @@ function turret(side,T,list){const k=KEY.unno,best={};
   return{k,t:0,s:Math.max(0,...sao),side,summon:true,hp:500*m,max:500*m,atk:42*m,range:320,cd:0,as:1.1,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T,items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690:290,y:256}}
 // 3 lính Triều đình thẳng hàng trên lưới 3x3 (chỉ số ô)
 const formations=slots=>LINES.filter(l=>l.every(i=>slots[i]&&TRAITS[1].u.includes(U[slots[i].k].f)));
-const spot=(side,i)=>({x:side?535+(i/3|0)*55:440-(i/3|0)*55,y:222+(i%3)*34});
+const HANG_Y=218,HANG_CACH=38,COT_CACH=60; // lưới 3x3: chừa lề giữa các ô
+const hangY=r=>HANG_Y+r*HANG_CACH;
+const spot=(side,i)=>({x:side?535+(i/3|0)*COT_CACH:440-(i/3|0)*COT_CACH,y:hangY(i%3)});
 function mobs({list,loot,gold,m}){
   const out=list.map((f,i)=>{const d=MOB[f],j=list.length===1?1:i;
-    return{k:d.k,t:0,s:0,side:1,hp:d.hp*m,max:d.hp*m,atk:d.atk*m,range:d.rg,cd:0,as:d.as,arm:d.arm,mr:d.arm,mana:0,maxMana:0,spd:d.spd,sc:d.sc,h:65*d.sc,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},loot:0,dive:f==='chim',x:545+(j/3|0)*65,y:222+(j%3)*34}});
+    return{k:d.k,t:0,s:0,side:1,hp:d.hp*m,max:d.hp*m,atk:d.atk*m,range:d.rg,cd:0,as:d.as,arm:d.arm,mr:d.arm,mana:0,maxMana:0,spd:d.spd,sc:d.sc,h:65*d.sc,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},loot:0,dive:f==='chim',x:545+(j/3|0)*65,y:hangY(j%3)}});
   for(let i=0;i<loot;i++)out[out.length-1-i%out.length].loot++;
   for(let i=0;i<gold;i++){const v=out[i%out.length];v.vang=(v.vang||0)+1}
   return out;
@@ -439,6 +441,28 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
   return done;
 }
 const foesOf=u=>G.sim.filter(w=>w.side!==u.side&&w.hp>0);
+/* ---- Ô va chạm tàng hình dưới chân: hai ô chạm nhau là dừng, không lính nào đè lên lính nào ---- */
+const O_W=36,O_H=22,SAN_TREN=204,SAN_DUOI=298;
+const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm ô
+const kepY=y=>Math.max(SAN_TREN,Math.min(SAN_DUOI,y));
+const vuong=(u,x,y,S)=>S.some(w=>w!==u&&coO(w)&&Math.abs(x-w.x)<O_W&&Math.abs(y-w.y)<O_H&&Math.hypot((x-w.x)/O_W,(y-w.y)/O_H)<Math.hypot((u.x-w.x)/O_W,(u.y-w.y)/O_H)); // đã lỡ chồng thì vẫn được bước ra xa
+function buocToi(u,e,can,dt,S){ // bước về phía địch; bị chặn thì lách lên hoặc xuống
+  const b=u.spd*dt,dx=e.x-u.x,dy=e.y-u.y,
+    x=u.x+Math.sign(dx)*Math.max(0,Math.min(b,Math.abs(dx)-can+1)),y=kepY(u.y+Math.sign(dy)*Math.min(b*.6,Math.max(0,Math.abs(dy)-O_H)));
+  const thu=(X,Y)=>{if(Math.abs(X-u.x)+Math.abs(Y-u.y)<.01||vuong(u,X,Y,S))return false;u.x=X;u.y=Y;return u.walk=true};
+  if(thu(x,y)||thu(x,u.y))return;
+  u.lach||=Math.sign(dy)||(u.slot%2?1:-1);
+  if(!thu(u.x,kepY(u.y+u.lach*b))){u.lach=-u.lach;thu(u.x,kepY(u.y+u.lach*b))}
+}
+function tachO(S,dt){ // sau khi nhảy, bị hất, bị kéo: đẩy nhẹ cho tách ra
+  const L=S.filter(coO),dung=w=>w.spd>0;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],c=L[j],dx=c.x-a.x,dy=c.y-a.y,ox=O_W-Math.abs(dx),oy=O_H-Math.abs(dy);
+    if(ox<=0||oy<=0||!(dung(a)||dung(c)))continue;
+    const doc=oy/O_H<=ox/O_W,day=Math.min(doc?oy:ox,90*dt),h=Math.sign(doc?dy:dx)||(j%2?1:-1),ka=dung(a)?dung(c)?.5:1:0;
+    for(const[w,k]of[[a,-h*ka],[c,h*(1-ka)]]){if(doc)w.y=kepY(w.y+k*day);else w.x+=k*day}
+  }
+}
 function cast(u,e){
   const k=chieuCua(u),dir=Math.sign(e.x-u.x)||(u.side?-1:1);
   u.mana=0;u.lock=1;u.cd=u.as;u.hide=0;u.lunge=.2;u.aim=dir;u.casting=.5;u.sk=SK;u.atkT=0;
@@ -545,10 +569,13 @@ function step(dt){
     const e=u.tauntT>0&&u.taunt.hp>0?u.taunt:foes.sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
     if(!e)continue;u.cd-=u.slow>0?dt*.7:dt;const d=Math.abs(e.x-u.x);
     if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
-    if(d>u.range){if(u.root>0)continue;u.walk=true;u.x+=Math.sign(e.x-u.x)*Math.min(u.spd*dt,d-u.range+1)}
-    else if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
+    const tam=Math.max(u.range,O_W+1),xa=d>tam; // cận chiến đánh từ mép ô
+    if((xa||u.range<=50&&Math.abs(e.y-u.y)>HANG_CACH+2)&&!(u.root>0)&&u.spd>0)buocToi(u,e,tam,dt,S);
+    if(xa)continue;
+    if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
     else if(u.cd<=0)attack(u,e);
   }
+  tachO(S,dt);
 }
 // máu mất kiểu TFT: sát thương giai đoạn + 1 mỗi quân thắng còn sống. Vòng 1-3 là giai đoạn 1, sau đó 5 vòng/giai đoạn, kết thúc bằng vòng quái
 const STAGE_DMG=[0,2,6,7,10,12,17,150];
@@ -610,8 +637,10 @@ const img=f=>{const i=new Image();i.src='assets/ui/'+f;return i};
 const ART={day:img('ic_day.png'),vang:img('ic_vang.png')};
 const ok=i=>i.complete&&i.naturalWidth;
 const BX=i=>253+i*58,BY=316,BW=55,BH=42;
-function ring(g,x,y,t,w){ // vòng dưới chân theo độ hiếm
-  const o=oval(x,y,w,w*.32);cells(g,2,RARE[t][1]+'40',o.fill);cells(g,2,'#0009',oval(x,y,w+2,w*.32+2).edge);cells(g,2,RARE[t][1],o.edge);
+const PHE_TA='#2f9bff',PHE_DICH='#ff3b30';
+function ring(g,x,y,t,w,phe){ // vòng dưới chân: trong trận tô theo phe, ngoài trận theo độ hiếm
+  const c=phe||RARE[t][1],o=oval(x,y,w,w*.32);cells(g,2,c+(phe?'66':'40'),o.fill);cells(g,2,'#0009',oval(x,y,w+2,w*.32+2).edge);cells(g,2,c,o.edge);
+  if(phe)cells(g,2,c,oval(x,y,w-2,w*.32-2).edge); // viền dày cho dễ thấy
 }
 function sprite(g,k,fr,x,y,z,flip,flash){
   const im=SPR[k];if(!im||!ok(im))return;
@@ -694,11 +723,11 @@ function draw(now){
     }
     const z=u.sc||co(u)+(u.to||0),fr=frameOf(u,now,run),
       nhun=(u.walk||run)&&S4(U[u.k].f)?Math.abs(Math.sin(now/95+(u.slot|0)))*4:0; // đi = idle nhún
-    ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2);
+    ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2,u.side!==sc.green?PHE_DICH:PHE_TA);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
     if(u.re||u.troi>0)veRe(g,ux,u.y);
     if(u.battu>0)pring(g,ux,u.y-16,18,22,'#ffe27a');
-    if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),RARE[u.t][1])} // hào quang ★★, ★★★
+    if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),'#ffe27a')} // hào quang ★★, ★★★: vàng cho khỏi lẫn màu phe
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;

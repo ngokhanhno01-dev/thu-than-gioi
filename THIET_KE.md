@@ -595,3 +595,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Lỗi cũ: vạch khiên 2px trên thanh máu bị sao đè nên không thấy.
 - Bong bóng khiên (pixelfx `holy/divine-shield`, đổi màu xanh), nứt 4 mức theo phần khiên còn lại, hết thì vỡ thành mảnh. Xuất bằng `tools/khien_fx.mjs` -> `assets/fx/khien.png`, `vokhien.png`.
 - Thanh khiên trắng xanh riêng trên thanh máu, chỉ hiện khi có khiên. `kDinh` = lượng khiên lúc vừa nhận (nhận thêm thì lành lại).
+
+## Dễ phân biệt địch ta (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Trong trận vòng dưới chân tô theo phe (ta xanh dương, địch đỏ), ngoài trận vẫn theo độ hiếm. Hào quang ★★/★★★ đổi sang vàng.
+- Lưới 3x3 thưa hơn: hàng cách 38 (cũ 34), cột cách 60 (cũ 55).
+- Ô va chạm tàng hình 36x22 dưới chân: chạm nhau thì dừng, bị chặn thì lách lên/xuống (`buocToi`, `tachO` trong `game.js`). Cận chiến đánh từ tầm tối thiểu 37.

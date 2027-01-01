@@ -49,7 +49,7 @@ function capNoi(list,max){ // list: [{f,slot}]
 }
 // hàng được phủ sương: đông quân nhất trước, bằng nhau thì hàng trên
 const hangSuong=(slots,n)=>[0,1,2].map(r=>({r,n:slots.filter(i=>i%3===r).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.r-b.r).slice(0,n).map(x=>x.r);
-const hangCua=u=>Math.max(0,Math.min(2,Math.round((u.y-222)/34)));
+const hangCua=u=>Math.max(0,Math.min(2,Math.round((u.y-HANG_Y)/HANG_CACH)));
 const TL_K={hp:1.08,atk:1.08}; // nút cân bằng chung của Tinh linh (cân với Nhân ~50%, tools/giala_doi.js)
 function tlRaTran(team,T){ // gọi 1 lần lúc ra trận cho mỗi đội
   for(const o of team)if(U[o.k].toc===2){o.hp*=TL_K.hp;o.atk*=TL_K.atk;o.max=o.hp}
@@ -75,7 +75,7 @@ function noHoa(s){
 function goiCay(u,hang){ // hang: chỉ định hàng (★★★ Nữ hoàng mọc mỗi hàng 1 cây)
   const foes=foesOf(u).filter(w=>!w.summon);if(!foes.length)return;u.daGoi=true;
   const r=hang??[0,1,2].map(r=>({r,n:foes.filter(w=>hangCua(w)===r).length})).sort((a,b)=>b.n-a.n||a.r-b.r)[0].r;
-  const ds=foes.filter(w=>hangCua(w)===r),truoc=ds.sort((a,b)=>u.side?b.x-a.x:a.x-b.x)[0],hp=CAY_MAU*sao(u),y=222+r*34;if(!truoc)return; // hàng trống
+  const ds=foes.filter(w=>hangCua(w)===r),truoc=ds.sort((a,b)=>u.side?b.x-a.x:a.x-b.x)[0],hp=CAY_MAU*sao(u),y=hangY(r);if(!truoc)return; // hàng trống
   const cay={k:KEY.cothu,t:4,s:u.s,side:u.side,summon:true,hp,max:hp,atk:0,range:0,cd:0,as:9,arm:40,mr:40,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:999,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},sc:.85,h:88,cuaHau:hang===undefined?null:u,x:giu(truoc.x+(u.side?30:-30)),y:y+1};
   G.sim.push(cay);for(const w of ds){w.taunt=cay;w.tauntT=CAY_LAU}
   G.shake=performance.now();khoe(u,'nuhoang',cay,110);add_fx('text',1500,{x:cay.x,y:y-70,c:'#9dff6a',s:'CỔ THỤ!'});add_fx('boom',350,{x:cay.x,y:y-6,r:16,c:'#8a5a32'});
