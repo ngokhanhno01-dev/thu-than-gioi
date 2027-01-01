@@ -945,7 +945,7 @@ function ui(){
   $('visit').hidden=!G.view;$('meter').hidden=!!G.view&&G.view!==G.foe;
   if(G.view)$('visit').innerHTML=`${G.sim?'Xem':'Nhà'} ${G.view.name}${field(G.view).length?'':' (chưa có quân)'} · <b>Về nhà</b>`;
   const p=G.me,f=field(p),c=count(G.view?field(G.view):f),price=p.lv<LV_MAX?giaNang(p):0,prep=G.phase==='prep',over=G.phase==='over';
-  $('up').innerHTML=p.lv<LV_MAX?`<b>▲${p.lv+2}</b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:'<b>MAX</b>';
+  $('up').innerHTML=p.lv<LV_MAX?`<b>${p.lv+1}▲<i>${p.lv+2}</i></b><span><img src="assets/ui/ic_vang.png" alt="vàng">${price}</span><small>NÂNG MÁY</small>`:`<b>${p.lv+1}</b><small>MAX</small>`;
   $('up').disabled=!prep||!!anim||p.lv>=LV_MAX||p.gold<price;
   $('up').classList.toggle('ready',!$('up').disabled);
   $('up').hidden=over;
@@ -953,8 +953,9 @@ function ui(){
   $('cnt').textContent='Quân '+f.length+'/'+cap(p);
   $('buff').innerHTML=c.map((n,i)=>({n,i,t:TRAITS[i].need.filter(x=>n>=x).length})).filter(x=>x.n).sort((a,b)=>b.t-a.t||b.n-a.n)
     .map(({n,i,t})=>{const tr=TRAITS[i],next=tr.need[t]??tr.need[tr.need.length-1];return `<div class="${t?'on':''}" data-v="${i}" title="${tr.n}">${badge(tr,t)}<b>${n}/${next}</b></div>`}).join('');
-  // tỉ lệ bậc ở cấp máy hiện tại, màu = độ hiếm
-  $('rate').innerHTML=RARE.map(([n,col],t)=>`<b style="color:${col};border-color:${col}" title="${n}">${RATE[lvRa(p)][t]}%</b>`).join('');
+  // tỉ lệ bậc đang áp dụng, màu = độ hiếm; ô nào được buff (may mắn, Máy thần) thì xanh lá + số cộng thêm
+  const tang=p.luck||(anim&&anim.lucky&&!anim.paid),goc=RATE[p.lv],nay=RATE[lvRa(p,tang)];
+  $('rate').innerHTML=RARE.map(([n,col],t)=>{const d=nay[t]-goc[t];return `<b class="${d>0?'tang':''}" style="color:${col};border-color:${col}" title="${n}">${nay[t]}%${d>0?`<small>+${d}</small>`:''}</b>`}).join('');
   loiHang();side();
 }
 // huy hiệu tộc nhỏ: viền đồng/bạc/vàng theo mốc đạt được, chưa đủ thì xám
