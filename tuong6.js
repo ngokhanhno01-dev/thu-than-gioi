@@ -43,10 +43,51 @@ function veGa(g,x,y,now){const n=(now/160|0)%2;bits(g,['....rr..','...wwww.','..
 function meHoac(w,giay){if(w.unno)return;w.me=giay;w.o=w.o??null;vfx('vunu',w,70,700);add_fx('text',900,{x:w.x,y:w.y-44,c:'#ff9ad8',s:'Mê hoặc!'})}
 const hangSau=(u,ds)=>{const sau=ds.filter(w=>u.side?w.x<=385:w.x>=605);return sau.length?sau:ds.slice().sort((a,b)=>u.side?a.x-b.x:b.x-a.x).slice(0,3)};
 
+/* ---- 3 tộc nhỏ độc quyền (người dùng nghĩ ra, mốc 1) ---- */
+[{k:'tuthan',n:'Đứa con tử thần',buff:'Bóng tối',u:['bongvuong'],d:['Lần đầu bị hạ: vào Bóng tối, hồi đầy máu rồi mất 5% mỗi giây; +50% công, tốc đánh, giáp, kháng phép. Hạ được 1 địch thì sống lại 50% máu, không thì chết hẳn']},
+ {k:'mehoac',n:'Mê hoặc',buff:'Hồn hồ ly',thu:1,u:['holy'],d:['Khi chết: kẻ hạ mình thành đồng minh 10 giây, hết giờ còn sống thì tỉnh lại và choáng 5 giây']},
+ {k:'hoixuan',n:'Vạn Mộc Hồi Xuân',buff:'Hoa sen',tl:1,u:['mauthan'],d:['Mỗi lính Nở hoa nở 1 lần = 1 ấn (hồi 1% máu mỗi giây cho Mẫu thần, tối đa 30). Đủ 30: Hoa Sen mọc giữa sân, cả đội hồi 10/20/30% máu mỗi giây (theo sao) đến hết trận, mất ấn']}
+].forEach(t=>TRAITS.push({need:[1],...t}));
+const AN_MAX=30,SEN=[.1,.2,.3],ME_GIAY=10,ME_CHOANG=5,BONG_RUT=.05,BONG_BUFF=1.5;
+const pheGoc=u=>u.goc??u.side; // phe thật, kể cả khi đang bị mê hoặc
+const chu=(u,k)=>u.tr.includes(k)&&u.T[k];
+function bongToi(u,bat){const h=bat?BONG_BUFF:1/BONG_BUFF;u.atk*=h;u.as/=h;u.arm*=h;u.mr*=h;u.bongToi=bat}
+function doiPhe(w){w.goc=w.side;w.side=1-w.side;w.meT=ME_GIAY;w.taunt=null;w.tauntT=0;w.dau=null;w.me=0;
+  add_fx('text',1400,{x:w.x,y:w.y-46,c:'#ff9ad8',s:'Bị mê hoặc!'});add_fx('puff',400,{x:w.x,y:w.y-12})}
+function traPhe(w,choang){if(w.goc==null)return;w.side=w.goc;w.goc=null;w.meT=0;w.tauntT=0;if(choang&&w.hp>0)w.stun=Math.max(w.stun,choang)}
+// gọi trong chiu() ngay khi v về 0 máu: true = chưa chết
+function m6Nga(a,v){
+  if(!chu(v,'tuthan')||v.daBong)return false;
+  v.daBong=true;v.hp=v.max;v.shield=0;v.shieldBy=[];v.ke=a;bongToi(v,true);
+  add_fx('text',1500,{x:v.x,y:v.y-48,c:'#c9a0ff',s:'BÓNG TỐI!'});vfx('bongvuong',v,110,700);return true}
+// gọi khi a vừa hạ v
+function m6Ha(a,v){
+  const u=a.bong?a.bong.vua:a;
+  if(u.bongToi&&u.hp>0&&a.side!==v.side&&(!v.summon||v.unno)){bongToi(u,false);u.hp=u.max*.5;add_fx('text',1500,{x:u.x,y:u.y-48,c:'#ffd35c',s:'Sống lại!'});vfx('bongvuong',u,100,700)}
+  if(chu(v,'mehoac')&&a.side!==v.side&&a.hp>0&&a.goc==null)doiPhe(a)}
+// nhịp trận: ấn Hồi Xuân, hoa sen
+function m6Tran(dt){const S=G.sim;
+  for(const u of S){if(u.hp<=0||!chu(u,'hoixuan'))continue;
+    if(u.an>0)heal(u,u,u.max*.01*u.an*dt)}
+  for(const s of[0,1]){const h=S.sen?.[s];if(!h)continue;
+    for(const a of S)if(a.hp>0&&!a.summon&&pheGoc(a)===s)heal(h.u,a,a.max*h.hs*dt)}}
+function m6No(s){const S=G.sim,n=tlDoi(s).filter(u=>TL_NO.includes(U[u.k].f)).length;
+  for(const u of tlDoi(s)){if(!chu(u,'hoixuan')||u.daSen)continue;
+    u.an=Math.min(AN_MAX,(u.an||0)+n);add_fx('text',900,{x:u.x,y:u.y-56,c:'#ffb0d8',s:'Hồi Xuân '+u.an});
+    if(u.an>=AN_MAX){u.daSen=true;u.an=0;(S.sen||(S.sen=[]))[s]={hs:SEN[u.s],u};G.shake=performance.now();
+      add_fx('text',1800,{x:484,y:150,c:'#ff9ad8',s:'HOA SEN NỞ!'});vfx('mauthan',{x:484,y:hangY(1)},200,900)}}}
+const SEN_HINH=['......w......','.....wpw.....','..w..wpw..w..','.wpw.wpw.wpw.','.wppwpppwppw.','wwpppPPPpppww','wppPPPyPPPppw','.wpPPyyyPPpw.','..wwPPPPPww..','.gg.wwwww.gg.','gggggggggggg.'];
+function veSen(g,sc,now){const S=sc.sim;for(const s of[0,1]){if(!S.sen?.[s])continue;
+  const x=484+(s?55:-55),y=hangY(0)-34;g.save();g.translate(x,y);g.scale(2,2);g.globalAlpha=.85+.15*Math.sin(now/300);
+  bits(g,SEN_HINH,0,-8,{w:'#fff0f6',p:'#ff9ac8',P:'#e85aa0',y:'#ffe27a',g:'#3a9a4a'});g.restore();
+  pring(g,x,y,34+(now/40%30),11+(now/120%10),'#ffb0d8')}}
+
 // gọi mỗi nhịp cho từng lính còn sống
 function m6Buoc(u,dt){
   u.cam-=dt;u.yeu-=dt;u.ga-=dt;u.me-=dt;
   if(u.bong&&(u.bong.t-=dt)<=0){noBong(u);return}
+  if(u.goc!=null&&(u.meT-=dt)<=0)traPhe(u,ME_CHOANG);
+  if(u.bongToi){u.hp-=u.max*BONG_RUT*dt;if(u.hp<=0){u.hp=.01;u.shield=0;u.battu=0;chiu(u.ke,u,1,'m');return}} // cạn máu thì chết hẳn
   if((u.nhoT=(u.nhoT??0)-dt)<=0){u.nhoT+=.5;(u.nho||(u.nho=[])).push(u.hp);if(u.nho.length>9)u.nho.shift()} // máu 4 giây trước
   const w=u.dau;if(!w)return;
   if(w.hp>0){u.hasteT=.2;u.haste=1;return}

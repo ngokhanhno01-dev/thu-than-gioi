@@ -70,6 +70,7 @@ function noHoa(s){
     const m=u.tr.includes('nohoa')&&u.T.nohoa;if(!m)continue;
     u.atk0??=u.atk;u.atk+=u.atk0*NO_CONG[m];heal(u,u,u.max*NO_HOI[m]);
     add_fx('heal',600,{x:u.x,y:u.y-16});add_fx('text',700,{x:u.x,y:u.y-44,c:'#ffb0d8',s:'Nở!'})}
+  m6No(s);
 }
 // Cổ thụ: cây mọc trước mặt hàng đông địch nhất, ép địch hàng đó đánh cây
 function goiCay(u,hang){ // hang: chỉ định hàng (★★★ Nữ hoàng mọc mỗi hàng 1 cây)
@@ -114,6 +115,7 @@ function tlInfo(p,k,t){
     dayleo:()=>{const c=capNoi(ds,DAY_CAP[t]);return c.length?`${c.length} cặp chia đôi sát thương: ${c.map(([a,b])=>a.n+' ⇄ '+b.n).join(' · ')}`:'Chưa có cặp: xếp lính Dây leo đứng cạnh đồng đội'},
     suongmu:()=>`Đang phủ hàng ${hangSuong(ds.map(o=>o.slot),SUONG_HANG[t]).map(r=>HANG[r]).join(' và ')}: đòn xa thứ 3 bắn vào đó bị trượt`,
     gieomam:()=>`${q} lính Gieo mầm: mỗi đòn cắm 1 mầm, mầm nở hồi ${MAM_HOI[t]} máu (nhân theo sao)`,
+    hoixuan:()=>`Đủ ${AN_MAX} ấn thì nở Hoa Sen hồi máu cả đội`,
     diemlanh:()=>`Lượt quay miễn phí mỗi vòng có 1 ô hoang`,
     cothu:()=>`1 cây ${Math.round(CAY_MAU*sao({t:4,s:Math.max(0,...ds.filter(o=>o.f==='nuhoang').map(o=>o.u.s))}))} máu, mọc sau ${CAY_CHO} giây, đứng ${CAY_LAU} giây`,
   }[k]();
