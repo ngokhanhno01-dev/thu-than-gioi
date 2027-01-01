@@ -615,3 +615,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Sao 4 có sẵn: bắn 3 hàng, nổ lan 60%, phát thứ 5 là đại pháo 300% choáng 1 giây.
 - Chọn 1/3 kỹ năng mỗi lần lên sao (bảng hiện lúc chuẩn bị; hết giờ lấy ô đầu; máy chọn ngẫu nhiên).
 - Hình: prompt trong `PROMPT_U_NO.md`, cắt bằng `tools/cat_unno.py`.
+- Đã gắn hình GPT vẽ (ụ 4 cấp, đạn bay + nổ, đại pháo); gốc ở `assets/units/goc4/nhan/phao*.png, dan*.png`. Đổi tên: Đạn xuyên, Đạn độc, Mưa pháo.

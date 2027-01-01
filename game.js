@@ -89,7 +89,7 @@ function putItem(u,i){ // đeo đồ: ghép được với món đang giữ thì
   u.it=[...it,i];return i;
 }
 const ITIMG=ITEM.map(([f])=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/items/'+f+'.png';return i});
-U.push({f:'unno',n:'Ụ nỏ',t:0,v:5,rg:320,k:U.length});
+U.push({f:'unno',n:'Ụ pháo',t:0,v:5,rg:320,k:U.length});
 U.push({f:'cothu',n:'Cổ thụ',t:4,v:5,rg:0,k:U.length});
 for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.rg,toc:1,k:U.length})}
 for(const[f,n,t,v]of TINH)U.push({f,n,t,v,rg:STATS[f][5],toc:2,k:U.length});
@@ -521,7 +521,8 @@ function attack(u,e){
   // hiệu ứng đánh
   if(don)add_fx(don[0],don[0]==='stone'?260:220,{...at,c:don[1]});
   else if(thu&&u.range>50)add_fx(f==='khino'||f==='casau'||f==='xanu'?'arrow':'bolt',220,{...at,c:f==='xanu'||f==='casau'?'#9dff6a':'#ffe27a'});
-  else if(f==='cungthu'||f==='linhno'||f==='unno')add_fx('arrow',200,{...at,c:f==='linhno'?'#9fe8ff':'#e8c58a'});
+  else if(u.unno){} // ụ pháo tự vẽ đạn trong unoDanh
+  else if(f==='cungthu'||f==='linhno')add_fx('arrow',200,{...at,c:f==='linhno'?'#9fe8ff':'#e8c58a'});
   else if(f==='linhnemda')add_fx('stone',260,at);
   else if(f==='phaothu')add_fx('ball',260,at);
   else if(f==='mucsu'||f==='thaythuoc')add_fx('bolt',220,{...at,c:f==='mucsu'?'#ffe27a':'#8dff9a'});
@@ -681,6 +682,7 @@ const co=u=>.74+u.s*.05+(u.t>2?(u.t-2)*.04+(u.s?.08:0):0);
 const idle=(u,now)=>S4(U[u.k].f)?((now/180|0)+(u.id|0)+(u.slot|0))%4:0;
 function frameOf(u,now,run){
   const move=u.walk||run;
+  if(u.unno)return u.cd>0&&u.n&&u.as-u.cd<.4?4+Math.min(3,(u.as-u.cd)*10|0):(now/180|0)%4;
   if(!S4(U[u.k].f)){const since=u.as-u.cd;return !move&&u.cd>0&&u.n&&since<.4?4+Math.min(3,since*10|0):move?(now/130|0)%4:0}
   if(u.sk>0)return 8+Math.min(3,(1-u.sk/SK)*4|0);
   if(!move&&u.atkT>0)return 4+Math.min(3,(1-u.atkT/u.atkD)*4|0);
@@ -699,6 +701,7 @@ function drawFx(g,f,q){
   const line=(a,b,c,e,col,w=1)=>pline(g,a,b,c,e,col,w);
   g.save();
   if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.translate(f.x,f.y);if(f.lat)g.scale(-1,1);g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,-px*f.z,-py*f.z,w*f.z,h*f.z)}}
+  else if(f.k==='dan'||f.k==='danno')veDan(g,f,q);
   else if(f.k==='vokhien'){if(ok(VOKHIEN)){g.imageSmoothingEnabled=false;g.drawImage(VOKHIEN,Math.min(12,q*13|0)*112,0,112,104,f.u.x-56,f.u.y-76,112,104)}}
   else if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
     bits(g,d>0?['a..','aa.','aaa','aa.','a..']:['..a','.aa','aaa','.aa','..a'],x+d,y,{a:'#fff'})}
@@ -751,7 +754,7 @@ function draw(now){
       const k=Math.min(1,(1.4-sc.intro)/1.1);
       if(u.side===sc.away&&k<1){const from=sc.flip&&!u.side?u.x:ux+420;face=from>ux;ux=from+(ux-from)*k;run=true}
     }
-    const z=u.sc||co(u)+(u.to||0),fr=frameOf(u,now,run),
+    const z=u.unno?unoCo_(u.cap):u.sc||co(u)+(u.to||0),fr=frameOf(u,now,run),
       nhun=(u.walk||run)&&S4(U[u.k].f)?Math.abs(Math.sin(now/95+(u.slot|0)))*4:0; // đi = idle nhún
     ring(g,ux,u.y,u.t,coVong(u),u.side!==sc.green?PHE_DICH:PHE_TA);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
