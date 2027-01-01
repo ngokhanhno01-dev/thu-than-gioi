@@ -72,7 +72,7 @@ const TRAITS=[
   {k:'thanhdien',n:'Thánh điện',buff:'Lời thề',need:[2,4],u:['kiemsi','kysi','mucsu','thaythuoc'],
    d:['Lần đầu xuống dưới nửa máu được khiên 25% máu','Khiên 35% máu, vỡ thì nổ ánh sáng gây sát thương phép']},
   {k:'congbinh',n:'Công binh',buff:'Thuốc súng',need:[2,3],u:['linhno','phaothu','vebinhbua','gaccong'],
-   d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng một ụ pháo. Lính Công binh hạ 1 địch được 1 bánh răng; 8, 20, 40 bánh răng thì ụ lên 2, 3, 4 sao và được chọn kỹ năng']},
+   d:['Đòn đánh của Công binh nổ lan 30%','Đầu trận dựng một ụ pháo. Lính Công binh hạ 1 địch được 1 bánh răng; 8, 20, 80 bánh răng thì ụ lên 2, 3, 4 sao và được chọn kỹ năng']},
   {k:'danhthue',n:'Lính đánh thuê',buff:'Treo thưởng',need:[3],u:['trinhsat','daotac','thichkhach'],
    d:['Địch bị họ đánh trúng nhận thêm 20% sát thương từ cả đội; hạ được có 35% rơi 1 vàng (tối đa 2 mỗi trận)']},
   {k:'thongsoai',n:'Thống soái',buff:'Thống lĩnh',need:[1],u:['daituong'],d:['Cả đội tăng công, tốc đánh và có khiên đầu trận. Đại tướng 1/2/3 sao: công, tốc đánh +25/50/70%, khiên 10/20/30% máu']},

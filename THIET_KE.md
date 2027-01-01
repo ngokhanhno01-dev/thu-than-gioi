@@ -618,3 +618,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Đã gắn hình GPT vẽ (ụ 4 cấp, đạn bay + nổ, đại pháo); gốc ở `assets/units/goc4/nhan/phao*.png, dan*.png`. Đổi tên: Đạn xuyên, Đạn độc, Mưa pháo.
 - Ụ pháo ghim tại chỗ (`unoGhim`): không trượt vào tâm ô, không bị chiêu hất/kéo (01/01/2027, người dùng yêu cầu).
 - Icon 9 kỹ năng `assets/ui/unokn/`, hiệu ứng `assets/fx/unofx.png` (độc, giáp, mưa pháo, kho nổ). Chữ Bánh răng/Thịt trên sân đổi thành nút icon + số, chạm xem thông tin.
+- Mốc 4 sao đổi từ 40 lên 80 bánh răng (01/01/2027, người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
