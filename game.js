@@ -370,6 +370,12 @@ function fight(){
 const FXA={no:[10,183,148,99,105],khoi:[12,84,75,39,64],lensao:[12,154,136,77,113],thuong:[12,77,83,35,79],phaohoa:[20,198,93,99,80],
   chieu:[10,164,145,82,120],set:[14,178,174,89,146],cot:[16,192,224,96,204],dia:[14,242,158,121,115],bung:[18,301,270,154,238],sang:[12,110,110,55,55],chem:[10,183,101,79,82],dam:[10,119,96,13,81],xien:[8,142,71,8,58],datnut:[10,242,145,121,102]};
 for(const n in FXA){const i=new Image();i.src='assets/fx/'+n+'.png';FXA[n].im=i}
+// khiên (tools/khien_fx.mjs, từ pixelfx): khien.png 4 hàng nứt x 12 khung xoay; vokhien.png 13 khung vỡ
+const KHIEN=new Image(),VOKHIEN=new Image();KHIEN.src='assets/fx/khien.png';VOKHIEN.src='assets/fx/vokhien.png';
+function veKhien(g,u,x,y,now){ // còn >75% lành, >50% nứt nhẹ, >25% nứt nhiều, còn lại sắp vỡ
+  if(!ok(KHIEN))return;const con=u.shield/(u.kDinh||u.shield),muc=con>.75?0:con>.5?1:con>.25?2:3;
+  g.save();g.imageSmoothingEnabled=false;g.globalAlpha=.9;g.drawImage(KHIEN,((now/200|0)+(u.slot|0))%12*88,muc*84,88,84,x-44,y-68,88,84);g.restore();
+}
 const anh=(n,x,y,z,d,t=performance.now(),lat=false)=>fx.push({k:'anh',n,x,y,z,d,t,lat});
 for(const f in typeof SHEET4!=='undefined'?SHEET4:{}){const i=new Image();i.src='assets/units/sheet4/'+f+'_vfx.png';FXA['v_'+f]=[4,192,192,96,SHEET4[f].vy];FXA['v_'+f].im=i}
 // VFX hàng 4: đặt ở chân w (loại mọc từ đất) hoặc giữa người w; size = bề ngang trên sân
@@ -393,7 +399,7 @@ const add_fx=(k,d,o)=>{
 };
 const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khiên
 function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
-function addShield(src,v,n){n*=cut();v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
+function addShield(src,v,n){n*=cut();v.shield+=n;v.kDinh=v.shield;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
 // đòn đánh thường gây phép; còn lại là vật lý. NGUON_PHEP: phần phép ngoài đòn đánh thường, ghi trên thẻ tướng
 const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||TL_PHEP.includes(f);
 const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],thancay:['Rễ trói ★★★']};
@@ -413,6 +419,7 @@ function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép
 function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
   if(v.hp<=0||v.battu>0)return 0; // bất tử (★★★ Đại tướng)
   const block=Math.min(v.shield,dmg);v.shield-=block;
+  if(block>0&&v.shield<=0){add_fx('vokhien',650,{u:v});if(!G.q)sfx('hit')} // khiên vỡ
   let b=block;while(b>0&&v.shieldBy?.length){const sh=v.shieldBy[0],t=Math.min(b,sh.n);sh.n-=t;b-=t;sh.src.stat.heal+=t;if(sh.n<=0)v.shieldBy.shift()} // khiên đỡ được tính cho người tạo
   const done=block+Math.min(dmg-block,v.hp);v.hp-=dmg-block;v.hit=.12;
   a.stat[type]+=done;v.stat.taken+=done;
@@ -635,6 +642,7 @@ function drawFx(g,f,q){
   const line=(a,b,c,e,col,w=1)=>pline(g,a,b,c,e,col,w);
   g.save();
   if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.translate(f.x,f.y);if(f.lat)g.scale(-1,1);g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,-px*f.z,-py*f.z,w*f.z,h*f.z)}}
+  else if(f.k==='vokhien'){if(ok(VOKHIEN)){g.imageSmoothingEnabled=false;g.drawImage(VOKHIEN,Math.min(12,q*13|0)*112,0,112,104,f.u.x-56,f.u.y-76,112,104)}}
   else if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
     bits(g,d>0?['a..','aa.','aaa','aa.','a..']:['..a','.aa','aaa','.aa','..a'],x+d,y,{a:'#fff'})}
   else if(f.k==='stone'||f.k==='ball'){const h=y-Math.sin(q*Math.PI)*(f.k==='ball'?10:28);
@@ -694,6 +702,7 @@ function draw(now){
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0);g.globalAlpha=1;
+    if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
     if(u.T.suong?.includes(hangCua(u)))veSuong(g,ux,u.y,now);
     const top=u.y-(u.h||(cao(u.k)+2)*z)-4;
     const bx=Math.round(ux/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);
@@ -701,11 +710,11 @@ function draw(now){
     const red=u.side!==sc.green;bar(by,4,u.hp/u.max,red?'#e8403a':'#4cc23c',red?'#ff8a75':'#b6ff9a');
     if(u.maxMana)bar(by+6,2,u.mana/u.maxMana,'#4aa8ff','#4aa8ff'); // vẽ sau thanh máu để không bị đè
     if(u.casting>0)pring(g,ux,u.y,26*(1-u.casting),9*(1-u.casting),'#8fd0ff');
-    if(u.shield>0){g.fillStyle='#ffe27a';g.fillRect(bx+2,by-4,Math.ceil(10*Math.min(1,u.shield/u.max))*2,2)}
+    if(u.shield>=1)bar(by-6,4,u.shield/(u.kDinh||u.shield),'#9fe8ff','#fff'); // thanh khiên riêng trên thanh máu, vơi dần tới lúc vỡ
     for(let i=0;i<(u.mam||0);i++)bits(g,['.a.','aoa','.a.'],ux-6+i*6,top-9,{a:'#4cc23c',o:'#e8ff9a'}); // mầm đang cắm
     if(u.mark>0)bits(g,DOWN,ux,top-10,{k:'#3a0c0c',o:'#ff5a4a'});
     if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,ux+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
-    if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-5); // quái không có sao
+    if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-(u.shield>=1?11:5)); // quái không có sao; có khiên thì sao nhích lên cho khỏi đè
   }}
   renderInv();veChan(now);
   fx=fx.filter(f=>now-f.t<f.d);

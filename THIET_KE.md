@@ -590,3 +590,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 
 ## Thẻ tướng đủ chỉ số (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
 - Thêm chí mạng, ST chí mạng (`ST_CHI` = 150%), hút máu, hồi máu mỗi giây, phản đòn, khiên đầu trận (hiện cả khi 0%); thanh mana ghi mana mỗi đòn.
+
+## Hiển thị khiên (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Lỗi cũ: vạch khiên 2px trên thanh máu bị sao đè nên không thấy.
+- Bong bóng khiên (pixelfx `holy/divine-shield`, đổi màu xanh), nứt 4 mức theo phần khiên còn lại, hết thì vỡ thành mảnh. Xuất bằng `tools/khien_fx.mjs` -> `assets/fx/khien.png`, `vokhien.png`.
+- Thanh khiên trắng xanh riêng trên thanh máu, chỉ hiện khi có khiên. `kDinh` = lượng khiên lúc vừa nhận (nhận thêm thì lành lại).
