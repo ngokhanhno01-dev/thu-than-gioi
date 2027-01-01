@@ -1,5 +1,5 @@
 /* Ụ pháo Công binh: 4 sao mua bằng bánh răng (lính Công binh hạ địch), mỗi lần lên sao chọn 1 trong 3 kỹ năng */
-const UNO_MOC=[0,8,20,80];                 // bánh răng cần cho 1..4 sao
+const UNO_MOC=[0,8,20,50];                 // bánh răng cần cho 1..4 sao
 const UNO_CHI=[[900,70,.7],[1600,120,.85],[2600,200,1],[3300,290,1.1]]; // máu, công, đòn/giây
 const UNO_MAU=['#ffffff','#4aa8ff','#c77dff','#ffa03a'];
 const UNO_KN=[ // kỹ năng khi lên 2, 3, 4 sao: [mã, tên, mô tả]
@@ -130,7 +130,7 @@ function demMo(i){
   const q=demNguoi(i);if(!demCo(q))return;
   const t=tiers(field(q)),ai=i?q.name:'Bạn';
   openCard(q.toc===1?`<h3>Thịt: ${ai}</h3>${thitInfo(q,t.anthit)}<p><small>Quân Ăn thịt hạ địch được 1 miếng, tối đa 50.</small></p>`
-    :`<h3>Bánh răng: ${ai}</h3>${unoInfo(q)}<p><small>Đủ 3 Công binh, lính Công binh hạ 1 địch được 1 bánh răng. Mốc 8, 20, 80 lên 2, 3, 4 sao.</small></p>`,i?430:300,250);
+    :`<h3>Bánh răng: ${ai}</h3>${unoInfo(q)}<p><small>Đủ 3 Công binh, lính Công binh hạ 1 địch được 1 bánh răng. Mốc 8, 20, 50 lên 2, 3, 4 sao.</small></p>`,i?430:300,250);
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
 #uno{position:absolute;left:256px;top:70px;width:455px;z-index:9;text-align:center;background:#140d1cf2;border:2px solid #d9a85c;padding:6px;font:15px/15px VT323,monospace;color:#fff}
