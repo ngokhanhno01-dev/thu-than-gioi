@@ -1,7 +1,7 @@
 /* Đi chợ: 12 món trong 12 ô, mỗi người tung súc sắc 12 mặt 2 lượt (ít máu tung trước). Ra ô nào lấy ô đó, ô đã bị lấy thì mất lượt. Số tạm, chưa cân. */
 const CHO_VONG=[7,12,17,22,27]; // 2-4, 3-4, 4-4, 5-4, 6-4
 // g0 đồ gốc, g1 món nhỏ, g2 món lớn, uN lính bậc N (0..4), vN vàng, cN ngọc sao chép số N
-const CHO_HANG=['g0 g0 g0 g1 g1 u1 u1 u2 v10 v10 v20 c18','g0 g1 g1 g1 g1 u2 u2 u3 v15 v20 v25 c18',
+const CHO_HANG=['g0 g0 g1 g1 u0 u0 u1 u1 u2 v10 v20 c18','g0 g1 g1 g1 g1 u2 u2 u3 v15 v20 v25 c18',
   'g1 g1 g1 g2 g2 u2 u3 u3 v20 v30 c18 c19','g1 g2 g2 g2 u3 u3 u3 u4 v30 v40 c18 c19','g2 g2 g2 g2 u3 u4 u4 u4 v40 v50 c19 c19'];
 // chợ đặc biệt: [tên, vòng chợ sớm nhất (0..4), 12 ô]
 const CHO_DB=[['Chợ đồ lớn',1,Array(12).fill('g2')],['Chợ ngọc sao chép',1,'c18 c18 c18 c18 c18 c18 c18 c18 c19 c19 c19 c19'.split(' ')],['Chợ Huyền thoại',2,Array(12).fill('u3')]];
