@@ -616,3 +616,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Chọn 1/3 kỹ năng mỗi lần lên sao (bảng hiện lúc chuẩn bị; hết giờ lấy ô đầu; máy chọn ngẫu nhiên).
 - Hình: prompt trong `PROMPT_U_NO.md`, cắt bằng `tools/cat_unno.py`.
 - Đã gắn hình GPT vẽ (ụ 4 cấp, đạn bay + nổ, đại pháo); gốc ở `assets/units/goc4/nhan/phao*.png, dan*.png`. Đổi tên: Đạn xuyên, Đạn độc, Mưa pháo.
+- Ụ pháo ghim tại chỗ (`unoGhim`): không trượt vào tâm ô, không bị chiêu hất/kéo (01/01/2027, người dùng yêu cầu).

@@ -30,12 +30,15 @@ function turret(side,p){
   if(p!==G.me)while(ds.length<cap)ds.push(R(3)); // máy chọn ngẫu nhiên
   const kn=ds.slice(0,cap).map((n,c)=>UNO_KN[c][n][0]);
   const u={k:KEY.unno,h:UNO_CAO[cap]*.5*unoCo_(cap),t:0,s:0,side,summon:true,unno:true,cap,kn,hp,max:hp,atk,range:320,cd:0,as:1/tocDo,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690-cap*8:290+cap*8,y:256};
+  u.x0=u.x;u.y0=u.y;
   if(unoCo(u,'giap')){u.max=u.hp*=1.4;u.arm+=30;u.mr+=30}
   if(unoCo(u,'nhanh'))u.as/=1.35;
   if(unoCo(u,'xuyengiap'))u.xg=.4;
   if(unoCo(u,'kho'))u.revive=.5;
   return u;
 }
+// ụ đứng yên một chỗ: chiêu hất, kéo không dời được (vẫn choáng, mất máu)
+function unoGhim(S){for(const u of S)if(u.unno){u.x=u.gx=u.x0;u.y=u.gy=u.y0}}
 // gọi khi a vừa hạ v
 function unoRang(a,v){
   const p=a.owner;

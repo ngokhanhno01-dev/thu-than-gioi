@@ -453,7 +453,7 @@ function datO(u,S){ // lính mới ra sân, hoặc vừa bị chiêu dời đi: 
   u.gx=u.x;u.gy=u.y;
 }
 function diToiO(u,dt){ // lướt về tâm ô đang giữ; true nếu còn đang đi
-  if(u.o==null)return false;
+  if(u.o==null||u.unno)return false; // ụ pháo giữ ô nhưng không trượt về tâm ô
   const dx=oX(u.o)-u.x,dy=oY(u.o)-u.y,d=Math.hypot(dx,dy);
   if(d<.01)return false;
   if(u.root>0&&u.spd>0)return false;
@@ -603,6 +603,7 @@ function step(dt){
     if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
     else if(u.cd<=0)attack(u,e);
   }
+  unoGhim(S);
 }
 // máu mất kiểu TFT: sát thương giai đoạn + 1 mỗi quân thắng còn sống. Vòng 1-3 là giai đoạn 1, sau đó 5 vòng/giai đoạn, kết thúc bằng vòng quái
 const STAGE_DMG=[0,2,6,7,10,12,17,150];
