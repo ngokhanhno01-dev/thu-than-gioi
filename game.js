@@ -63,14 +63,14 @@ const LOI_DO=[
   ['Cận chiến đánh nhanh',[10,28,26],'linhcau choi'],
   ['Đánh nhanh hút máu',[28,8,11],'trinhsat qua'],
   ['Sát thủ kết liễu',[14,8,28],'daotac cao suong nam'],
-  ['Sát thủ dồn chiêu',[30,8,14],'thichkhach bao buom'],
+  ['Sát thủ dồn chiêu',[30,8,14],'thichkhach bao buom bongvuong hacho vunu'],
   ['Chủ tướng',[12,31,28],'daituong sutu'],
   ['Cận chiến dồn chiêu',[30,8,31],'trang'],
   ['Tầm xa cấu rỉa',[10,14,30],'cungthu linhno xagai'],
   ['Tầm xa đánh nhanh',[10,15,29],'casau xanu cungla'],
   ['Tầm xa dồn chiêu',[30,14,15],'phaothu daibang khino'],
   ['Tầm xa khống chế',[15,30,12],'linhnemda nemqua'],
-  ['Hỗ trợ hồi chiêu',[15,12,9],'linhco thanlan thaythuoc hac nhaccong thaolang nuhoang'],
+  ['Hỗ trợ hồi chiêu',[15,12,9],'linhco thanlan thaythuoc hac nhaccong thaolang nuhoang thanhnu holy mauthan'],
   ['Hỗ trợ đánh nhanh',[10,29,12],'mucsu'],
   ['Hỗ trợ sống lâu',[9,17,16],'soitute tute']];
 const DE_XUAT=Object.fromEntries(LOI_DO.flatMap(([ten,do3,ds])=>ds.split(' ').map(f=>[f,{ten,do3}])));
@@ -93,6 +93,7 @@ U.push({f:'unno',n:'Ụ pháo',t:0,v:5,rg:320,k:U.length});
 U.push({f:'cothu',n:'Cổ thụ',t:4,v:5,rg:0,k:U.length});
 for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.rg,toc:1,k:U.length})}
 for(const[f,n,t,v]of TINH)U.push({f,n,t,v,rg:STATS[f][5],toc:2,k:U.length});
+for(const[f,n,t,v,toc]of MOI6)U.push({f,n,t,v,rg:STATS[f][5],toc,k:U.length});
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
 const GROUP=[0,1,2].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8],[12,17,28,31,12],[5,8,20,40,27],[2,5,15,40,38],[0,2,8,42,48]],COST=[10,20,36,56,80,108,140,176,216],LV_MAX=COST.length, // p.lv 0..9 = máy cấp 1..10
@@ -386,6 +387,7 @@ const CAST_VFX={daituong:['foe',120,900,150],linhnemda:['foe',70,600,240],phaoth
   linhkhien:['self',150,800,150],vebinhbua:['self',130,700,200],kysi:['self',95,900,100],linhco:['self',130,800,150],
   sutu:['foe',120,900,150],khino:['foe',70,600,200],daibang:['foe',100,800,150],bao:['foe',75,600,80],lon:['foe',90,700,120],khidot:['self',110,700,200],voi:['self',120,900,120],thanlan:['foe',110,900,150],hac:['self',90,800,100],
   trang:['foe',130,800,150],nemqua:['foe',80,700,240],nuhoang:['self',110,1000,100],buom:['self',70,600,80],hsday:['foe',75,900,100],
+  bongvuong:['self',80,800,100],thanhnu:['self',90,800,150],hacho:['self',100,800,100],holy:['self',120,900,120],vunu:['self',100,800,120],mauthan:['self',120,900,120],
   reu:['self',110,800,200],thancay:['self',130,900,200],nhaccong:['self',100,900,100]};
 // kỹ năng cận chiến: [ảnh, lùi về phía người đánh, thời gian]
 const CHIEU_FX={slash:['chem',0,450],stab:['dam',24,450],thrust:['xien',30,400]};
@@ -399,8 +401,8 @@ const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khi
 function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
 function addShield(src,v,n){n*=cut();v.shield+=n;v.kDinh=v.shield;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
 // đòn đánh thường gây phép; còn lại là vật lý. NGUON_PHEP: phần phép ngoài đòn đánh thường, ghi trên thẻ tướng
-const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||TL_PHEP.includes(f);
-const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],thancay:['Rễ trói ★★★']};
+const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||f in DANH6||TL_PHEP.includes(f);
+const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],bongvuong:['Bóng nổ'],thancay:['Rễ trói ★★★']};
 const chuLoai=f=>{const ph=t=>`<span class="ph">${t}</span>`;
   return`<p>Đánh thường: ${danhPhep(f)?ph('Phép'):'<span class="vl">Vật lý</span>'}${NGUON_PHEP[f]?` · ${NGUON_PHEP[f].join(', ')}: ${ph('Phép')}`:''}</p>`};
 const ST_CHI=1.5; // chí mạng gây 150% sát thương
@@ -411,6 +413,8 @@ function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép
   let dmg=raw*100/(100+Math.max(0,def))*(1+.1*G.ot); // tử chiến: cộng dồn mỗi giây
   if(a.range>50&&(U[v.k].f==='gaccong'||U[v.k].f==='trau')){dmg*=.7;if(!v.shut){v.shut=true;khoe(v,U[v.k].f,v,80)}}
   if(v.mark>0&&v.markBy===a.side)dmg*=1.2;
+  if(a.yeu>0)dmg*=.5; // mất bóng
+  if(v.ga>0)dmg*=2; // đang là gà
   if(v.noi?.hp>0){dmg/=2;return chiu(a,v.noi,dmg,type)+chiu(a,v,dmg,type)} // nối dây: chia đôi
   return chiu(a,v,dmg,type);
 }
@@ -427,7 +431,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
     else if(v.blast&&v.shield<=0){v.blast=false;add_fx('boom',450,{x:v.x,y:v.y-14,r:46,c:'#ffe27a'});
       for(const w of foesOf(v))if(Math.abs(w.x-v.x)<70&&Math.abs(w.y-v.y)<40)damage(v,w,150*sao(v),'m')}
   }
-  if(v.maxMana&&v.lock<=0)v.mana=Math.min(v.maxMana,v.mana+Math.min(12,dmg/v.max*70)); // bị đánh cũng hồi mana
+  if(v.maxMana&&v.lock<=0&&!(v.cam>0))v.mana=Math.min(v.maxMana,v.mana+Math.min(12,dmg/v.max*70)); // bị đánh cũng hồi mana
   if(v.hp<=0&&v.unno)unoVo(v);
   if(v.hp<=0&&v.revive){const hs=v.revive===true?.3:v.revive;v.revive=false;v.hp=v.max*hs;add_fx('shield',600,{u:v})}
   if(v.hp<=0&&!v.dead){v.dead=true;thuHa(a,v);unoRang(a,v);
@@ -437,7 +441,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
     for(let n=0;n<(v.loot||0);n++){const i=R(4);G.me.items.push({i});add_fx('text',1400,{x:v.x,y:v.y-28-n*14,c:'#7dfcff',s:'+ '+ITEM[i][1]})}}
   return done;
 }
-const foesOf=u=>G.sim.filter(w=>w.side!==u.side&&w.hp>0);
+const foesOf=u=>G.sim.filter(w=>(u.me>0?w.side===u.side&&w!==u:w.side!==u.side)&&w.hp>0); // bị mê hoặc: đồng đội thành địch
 /* ---- Ô ẩn phủ cả sân kiểu Đấu Trường Chân Lý: mỗi ô một lính, đi từng ô, hết chỗ thì đứng đợi ---- */
 const VONG=21,coVong=()=>VONG; // mọi vòng cùng cỡ (bằng tướng 3 sao)
 const O_X=272,O_Y=218,O_RONG=COT_CACH,O_CAO=HANG_CACH/2,O_COT=9,O_HANG=5;
@@ -520,7 +524,8 @@ function attack(u,e){
   sfx(u.range>50?'shot':'hit');
   if(u.charge){u.charge=false;u.spd=45;dmg*=2;e.stun=1;add_fx('boom',300,{...on,r:20,c:'#cfe6ff'})}
   // hiệu ứng đánh
-  if(don)add_fx(don[0],don[0]==='stone'?260:220,{...at,c:don[1]});
+  if(DANH6[f])add_fx('bolt',220,{...at,c:DANH6[f]});
+  else if(don)add_fx(don[0],don[0]==='stone'?260:220,{...at,c:don[1]});
   else if(thu&&u.range>50)add_fx(f==='khino'||f==='casau'||f==='xanu'?'arrow':'bolt',220,{...at,c:f==='xanu'||f==='casau'?'#9dff6a':'#ffe27a'});
   else if(u.unno){} // ụ pháo tự vẽ đạn trong unoDanh
   else if(f==='cungthu'||f==='linhno')add_fx('arrow',200,{...at,c:f==='linhno'?'#9fe8ff':'#e8c58a'});
@@ -563,7 +568,7 @@ function attack(u,e){
   if(e.thorns)damage(e,u,done*e.thorns,'m');
   if(dmg>0&&u.tr.includes('congbinh')&&u.T.congbinh){add_fx('boom',250,{x:e.x,y:e.y-12,r:18,c:'#ff9a3a'});
     for(const w of foesOf(u))if(w!==e&&Math.abs(w.x-e.x)<60&&Math.abs(w.y-e.y)<40)damage(u,w,dmg*.3)}
-  if(u.maxMana&&u.lock<=0)u.mana=Math.min(u.maxMana,u.mana+10+(u.mp||0));
+  if(u.maxMana&&u.lock<=0&&!(u.cam>0))u.mana=Math.min(u.maxMana,u.mana+10+(u.mp||0));
   if(dmg>0&&(f==='rong'||f==='gau')){if(f==='rong')add_fx('boom',350,{x:e.x,y:e.y-12,r:28,c:'#ff9a3a',t:performance.now()+240});
     for(const w of foesOf(u))if(w!==e&&Math.abs(w.x-e.x)<60&&Math.abs(w.y-e.y)<40)damage(u,w,dmg*.6,f==='rong'?'m':'p')}
 }
@@ -581,9 +586,9 @@ function step(dt){
     u.slow-=dt;const dc=u.doc;
     if(dc&&dc.t>0){dc.t-=dt;if((dc.tick-=dt)<=0){dc.tick+=.5;damage(dc.src,u,dc.dps*dc.n*.5,'m')}if(dc.t<=0)dc.n=0;if(u.hp<=0)continue}
     thuBuoc(u,S.filter(v=>v.side!==u.side&&v.hp>0));
-    tlBuoc(u,dt);unoBuoc(u,dt);if(u.hp<=0)continue;
+    tlBuoc(u,dt);unoBuoc(u,dt);m6Buoc(u,dt);if(u.hp<=0)continue;
     if(u.stun>0){u.stun-=dt;continue}
-    const foes=S.filter(v=>v.side!==u.side&&v.hp>0&&v.hide<=0);
+    const foes=foesOf(u).filter(v=>v.hide<=0);
     if((U[u.k].v===2||u.dive)&&!u.cuoi&&!u.summon&&!u.jumped&&u.age>.5&&foes.length){ // sát thủ: nhảy một phát ra sau lưng con đứng sâu nhất
       const far=foes.slice().sort((a,b)=>(u.side?a.x-b.x:b.x-a.x))[0];
       u.jumped=true;u.jump={t:0,x:u.x,y:u.y,X:far.x+(u.side?-20:20),Y:far.y};add_fx('puff',350,{x:u.x,y:u.y-12,c:'#c9a0ff'});
@@ -591,9 +596,9 @@ function step(dt){
     if(u.jump){const j=u.jump,q=Math.min(1,(j.t+=dt)/.4);u.x=j.x+(j.X-j.x)*q;u.y=j.y+(j.Y-j.y)*q;u.z=Math.sin(q*Math.PI)*60;
       if(q>=1){u.jump=null;u.z=0;u.cd=0;add_fx('boom',220,{x:u.x,y:u.y-10,r:14,c:'#c9a0ff'})}continue}
     if(!foes.length)continue;
-    const ep=u.tauntT>0&&u.taunt.hp>0?u.taunt:null,muc=ep?[ep]:foes,
+    const ep=!(u.me>0)&&u.tauntT>0&&u.taunt.hp>0?u.taunt:null,muc=ep?[ep]:foes,
       gan=l=>l.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
-    u.cd-=u.slow>0?dt*.7:dt;
+    u.cd-=(u.slow>0?dt*.7:dt)*(u.me>0?2:1);
     datO(u,S);
     if(diToiO(u,dt)){const g=gan(muc.slice());if(g.x!==u.x)u.left=g.x<u.x;continue} // đang bước sang ô
     const e=gan(muc.filter(w=>toiTam(u,w,u.x,u.y)));
@@ -602,7 +607,7 @@ function step(dt){
       if(!(u.root>0)&&u.spd>0&&u.o!=null){chonO(u,muc,S);diToiO(u,dt)}
       continue}
     if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
-    if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
+    if(u.maxMana&&u.mana>=u.maxMana&&!(u.cam>0||u.me>0||u.dau))cast(u,e); // đầy mana: tung chiêu
     else if(u.cd<=0)attack(u,e);
   }
   unoGhim(S);
@@ -765,7 +770,9 @@ function draw(now){
     if(u.t>2&&u.s>0&&!u.summon)for(let i=0;i<(u.s>1?3:1);i++){const p=(now/900+i/3)%1;pring(g,ux,u.y,16+p*(u.s>1?20:10),6+p*(u.s>1?8:4),'#ffe27a')} // hào quang ★★, ★★★: vàng cho khỏi lẫn màu phe
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
-    else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0,u.cap);g.globalAlpha=1;
+    else if(u.ga>0)veGa(g,ux,u.y-(u.z||0),now);
+    else{if(u.bong)g.filter='brightness(.35) saturate(.4)';sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0&&!u.bong,u.cap);g.filter='none'}g.globalAlpha=1;
+    if(u.me>0)bits(g,['.a.a.','aaaaa','.aaa.','..a..'],ux,u.y-52,{a:'#ff6ac8'});
     if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
     veUnoTren(g,u,ux,u.y,now);
     if(u.T.suong?.includes(hangCua(u)))veSuong(g,ux,u.y,now);

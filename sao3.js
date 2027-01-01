@@ -53,14 +53,15 @@ const chieuCua=u=>(u.s>1&&CHIEU3[U[u.k].f])||SKILL[U[u.k].f];
 
 /* Màn ra chiêu riêng của Truyền thuyết ★★★: trận đứng hình, sân tối, tướng hiện to, rồi chiêu nổ khắp sân. */
 const CANH_LAU=1.3,MAU_CANH={daituong:'#ffd35c',sutu:'#ff7a2a',nuhoang:'#7dff7a'};
-for(const f in MAU_CANH){const goc=CHIEU3[f].cast;
+const bocCanh=f=>{const goc=CHIEU3[f].cast;
   CHIEU3[f].cast=(u,e,c)=>{G.sim.canh={t:CANH_LAU,u,f,n:CHIEU3[f].n};rung();buzz([80,50,200]);
     hen(.01,()=>{ // chạy ngay khi trận chạy lại
       rung();const t=performance.now();
       if(f==='daituong')for(let i=0;i<12;i++)anh(i%2?'set':'cot',300+i*34,hangY(i%3)+6,1.1,1100,t+i*90);
       if(f==='nuhoang')for(let i=0;i<9;i++){const x=320+(i/3|0)*165,y=hangY(i%3)+8;anh('lensao',x,y,1.1,1200,t+i*70);anh('dia',x,y,.7,1000,t+i*70)}
       if(f==='sutu'){G.sim.bay={t,phai:!u.side,k:u.k};for(let i=0;i<10;i++)anh('datnut',300+i*42,hangY(i%3)+4,.9,900,t+i*110)}
-      goc(u,e,{...c,allies:c.allies.filter(a=>a.hp>0),foes:foesOf(u)})})}}
+      goc(u,e,{...c,allies:c.allies.filter(a=>a.hp>0),foes:foesOf(u)})})}};
+for(const f in MAU_CANH)bocCanh(f);
 function canhBuoc(dt){const c=G.sim.canh;if(!c||c.t<=0)return false;c.t-=dt;rungNhe();return true} // true = trận đang đứng hình
 const rungNhe=()=>{if(G.sim.canh.t<.25)rung()};
 // bầy thú khổng lồ chạy ngang sân (Vạn thú giẫm đạp)
