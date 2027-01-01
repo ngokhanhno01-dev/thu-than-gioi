@@ -31,6 +31,9 @@ function veUnoTren(g,u,x,y,now){
   if(u.chay?.t>0){g.globalAlpha=.85;veO(g,0,(now/140|0)%4,x,y-22,.26);g.globalAlpha=1}
   if(unoCo(u,'giap')&&u.age<1.2)veO(g,1,Math.min(3,u.age/.3|0),x,y-26,.55*unoCo_(u.cap),80,80);
 }
+// ảnh ụ pháo thu nhỏ theo cấp cho bảng sát thương: [rộng, cao, x, y] của dải 8 khung
+const unoIcon=c=>{const[w,h,x,y]=[[372,36,-15,-18],[317,31,-11,-13],[265,26,-8,-8],[242,24,-7,-6]][c];
+  return`background-image:url(assets/units/quai/unno${c?c+1:''}.png);background-size:${w}px ${h}px;background-position:${x}px ${y}px`};
 const unoAnh=ma=>`assets/ui/unokn/${ma}.png`;
 // miệng nòng
 const unoNong=(u,dir)=>[u.x+dir*30,u.y-UNO_CAO[u.cap]*.5*unoCo_(u.cap)*.5];
@@ -114,7 +117,7 @@ function unoInfo(p){ // thẻ tộc Công binh và bảng khi chạm icon bánh 
 }
 // icon + số thay cho chữ "Bánh răng", "Thịt": mình bên trái, đối thủ bên phải; chạm để xem
 const DEM_ANH=['congbinh',  'anthit'];
-const demCo=q=>q&&!q.pve&&(q.toc===1||(q.toc===0&&(q.rang>0||tiers(field(q)).congbinh>1)));
+const demCo=q=>q&&!q.pve&&((q.toc===1&&q.thit>0)||(q.toc===0&&q.rang>0)); // chỉ hiện khi đã kiếm được ít nhất 1
 const demNguoi=i=>i?G.foe:G.me;
 function demVe(){
   for(const i of[0,1]){const q=demNguoi(i),e=$('dem'+i),co=!!demCo(q);e.hidden=!co;if(!co){e.dataset.k='';continue}

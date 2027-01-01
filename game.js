@@ -1105,8 +1105,9 @@ function renderMeter(){
   let h='';
   if(G.meter.length){
     const[name,val]=METRIC[metric],list=G.meter.slice().sort((a,b)=>val(b)-val(a)).slice(0,6),top=Math.max(1,val(list[0]));
+    for(const u of G.meter)if(u.unno&&!list.includes(u))list.push(u); // ụ pháo luôn có trên bảng dù ngoài top 6
     h=folded?'<button data-a="fold">Dame ▾</button>':`<nav><button data-a="metric">${name} ▸</button><button data-a="fold" aria-label="Thu gọn">▴</button></nav>`+
-      list.map(u=>`<div class="${u.side?'foe':''}"><i style="background-image:url(assets/units/${U[u.k].v===5?'quai':S4(U[u.k].f)?'sheet4':'nhan'}/${U[u.k].f}.png)${S4(U[u.k].f)?';background-size:600px 39px;background-position:-16px -21px':''}"></i><span>${(metric?[val(u)]:[u.stat.p,u.stat.m]).map((v,i)=>`<em${i?' class="ph"':''} style="width:${v/top*100}%"></em>`).join('')}</span><b>${Math.round(val(u))}</b></div>`).join('')+(!metric&&list.some(u=>u.stat.m>0)?'<p>Vạch tím = phép</p>':'');
+      list.map(u=>`<div class="${u.side?'foe':''}"><i style="${u.unno?unoIcon(u.cap):`background-image:url(assets/units/${U[u.k].v===5?'quai':S4(U[u.k].f)?'sheet4':'nhan'}/${U[u.k].f}.png)${S4(U[u.k].f)?';background-size:600px 39px;background-position:-16px -21px':''}`}"></i><span>${(metric?[val(u)]:[u.stat.p,u.stat.m]).map((v,i)=>`<em${i?' class="ph"':''} style="width:${v/top*100}%"></em>`).join('')}</span><b>${Math.round(val(u))}</b></div>`).join('')+(!metric&&list.some(u=>u.stat.m>0)?'<p>Vạch tím = phép</p>':'');
   }
   if(h!==meterHtml)$('meter').innerHTML=meterHtml=h;
 }
