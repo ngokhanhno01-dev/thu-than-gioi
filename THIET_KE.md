@@ -576,4 +576,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Hình người dùng vẽ bằng GPT (`PROMPT_CHO.md`), gốc `assets/ui/goc/cho_*.png`, cắt bằng `tools/cat_cho.py` -> `assets/ui/cho/`.
 - `cho.js`. Nổ dùng `assets/fx/bung.png`. Số tạm, CHƯA cân bằng.
 - Quà lính hiện bằng bóng người có dấu "?" + quầng sáng theo độ hiếm (`assets/ui/cho/linh0..4.png`, gốc `assets/ui/goc/cho_linh.png`, cắt ở cuối `tools/cat_cho.py`, độ trong tách theo màu quầng từng ô). Ô bị lấy thì ẩn hình. Đã chạy thử trên trình duyệt giả lập. Chạy lại `cat_cho.py` có thể ghi đè nhẹ hình cũ, không đổi hình gốc thì `git checkout` lại.
-- Nút nâng máy hiện `cấp hiện tại ▲ cấp kế` (cấp kế màu xanh lá). Bảng tỉ lệ: ô được tăng nhờ lượt may mắn hoặc lõi Máy thần chuyển xanh lá, ghi tỉ lệ mới kèm `+N`; hết buff thì về màu thường.
+- Nút nâng máy hiện `cấp hiện tại ▲ cấp kế` (cấp kế màu xanh lá). Bảng tỉ lệ: ô được tăng nhờ lượt may mắn hoặc lõi Máy thần chuyển xanh lá, ghi số tỉ lệ mới (không ghi phần cộng thêm); hết buff thì về màu thường.
