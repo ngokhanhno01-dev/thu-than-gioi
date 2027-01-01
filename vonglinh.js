@@ -9,8 +9,8 @@ Object.assign(STATS,{
 xaclinh:[520,42,.70,15,10,28,0,0],nemso:[360,40,.65,8,10,130,20,70],tromo:[380,48,.80,12,10,28,0,0],khiengquan:[640,32,.60,30,15,28,0,0],phuken:[400,28,.65,12,20,120,30,80],
 kiemxuong:[640,55,.75,22,15,28,0,0],luahon:[440,54,.75,10,12,150,0,0],vailiem:[480,64,.85,15,15,28,0,0],riset:[820,42,.60,40,22,28,40,90],badong:[500,34,.65,15,25,130,30,80],
 daophu:[860,74,.65,28,20,28,30,90],thaymo:[540,62,.70,14,18,140,0,0],codau:[620,80,.80,20,22,28,30,90],xacphinh:[1150,44,.55,30,25,28,0,0],gacmo:[980,48,.60,40,32,30,40,100],
-phaoquan:[640,86,.55,18,20,170,30,100],hacvothuong:[760,96,.85,24,24,28,30,90],giapcot:[1350,66,.65,48,35,28,40,100],
-khongdau:[1200,105,.75,40,30,28,30,90],nuchua:[860,70,.70,28,40,150,40,110]});
+phaoquan:[600,80,.55,18,20,170,20,100],hacvothuong:[980,112,.85,30,30,28,40,90],giapcot:[1220,62,.65,44,32,28,40,100],
+khongdau:[1300,115,.75,42,32,28,40,90],nuchua:[1000,90,.72,30,42,150,50,100]});
 const VL_K={hp:1.08,atk:1.08}; // nút cân bằng chung (đo tools/giala_doi.js, mẫu nhỏ, dao động lớn)
 const VL_PHEP=['badong','nuchua'];
 function vlRaTran(team){for(const o of team)if(U[o.k].toc===3){o.hp*=VL_K.hp;o.atk*=VL_K.atk;o.max=o.hp}}
@@ -74,10 +74,10 @@ vlKy('daophu','Cối chém','Bổ mạnh; địch dưới 20% máu thì kết li
 vlKy('codau','Oán hận','Hiện sau địch yếu nhất và đâm. ★★★: 3 địch.',(u,e,c)=>{for(const t of weakest(c.foes,u.s===2?3:1)){u.x=giu(t.x+(u.side?16:-16));u.y=t.y;c.hit(t,u.atk*3)}});
 vlKy('gacmo','Bia mộ','Cắm bia mộ chắn trước mặt 4 giây. ★★★: 3 bia.',(u,e,c)=>{for(const r of u.s===2?[0,1,2]:[null]){const y=r===null?u.y:hangY(r),b=vlXuong(u,u.x+(u.side?-40:40),y);b.vlBia=1;b.atk=0;b.spd=0;b.stun=999;b.hp=b.max=500*sao(u);for(const w of near(c.foes,b,110)){w.taunt=b;w.tauntT=4}henBuocVL(4,()=>b.hp=0)}});
 vlKy('phaoquan','Bắn quan tài','Nã vào chỗ đông, rơi ra xương khô. ★★★: 3 quan tài.',(u,e,c)=>{const ds=c.foes.slice().sort((a,b)=>near(c.foes,b,60).length-near(c.foes,a,60).length);for(const t of ds.slice(0,u.s===2?3:1)){c.shot('ball',t,'#5fe');for(const w of near(c.foes,t,60))c.hit(w,u.atk*2.2);vlXuong(u,t.x,t.y)}});
-vlKy('hacvothuong','Xích câu hồn','Kéo địch xa nhất về trước đội ta. ★★★: kéo 3.',(u,e,c)=>{for(const t of c.foes.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x)).slice(0,u.s===2?3:1)){t.x=giu(u.x+(u.side?-30:30));t.y=u.y;t.stun=Math.max(t.stun,.6);c.hit(t,u.atk*2)}});
+vlKy('hacvothuong','Xích câu hồn','Kéo địch xa nhất về trước đội ta. ★★★: kéo 3.',(u,e,c)=>{for(const t of c.foes.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x)).slice(0,u.s===2?3:1)){t.x=giu(u.x+(u.side?-30:30));t.y=u.y;t.stun=Math.max(t.stun,1.2);c.hit(t,u.atk*3)}});
 vlKy('giapcot','Giáp cốt','Đắp giáp xương rồi đập đất. ★★★: gọi 2 xương khô.',(u,e,c)=>{c.shield(u,flat(u,250));for(const w of near(c.foes,u,75))c.hit(w,u.atk*1.6);if(u.s===2){vlXuong(u,u.x,u.y-20);vlXuong(u,u.x,u.y+20)}});
 vlKy('khongdau','Ném đầu lâu','Đầu lâu lửa xuyên cả hàng. ★★★: cả 3 hàng.',(u,e,c)=>{for(const w of u.s===2?c.foes:hang(c,e))c.hit(w,u.atk*2.5);c.shot('ball',e,'#5fe')});
-vlKy('nuchua','Rút hồn','Rút hồn địch mạnh nhất, chia máu cho cả đội. ★★★: cả sân.',(u,e,c)=>{let g=0;for(const t of u.s===2?c.foes:[c.foes.slice().sort((a,b)=>b.atk-a.atk)[0]]){g+=u.atk*2;c.hit(t,u.atk*2)}for(const a of c.allies)c.heal(a,u.s===2?a.max:g/c.allies.length)});
+vlKy('nuchua','Rút hồn','Rút hồn 3 địch mạnh nhất, chia máu cho cả đội. ★★★: cả sân.',(u,e,c)=>{let g=0;for(const t of u.s===2?c.foes:c.foes.slice().sort((a,b)=>b.atk-a.atk).slice(0,3)){g+=u.atk*3;c.hit(t,u.atk*3)}for(const a of c.allies)c.heal(a,u.s===2?a.max:g/c.allies.length)});
 // hẹn giờ theo nhịp trận
 function henBuocVL(t,fn){(G.sim.hen||(G.sim.hen=[])).push({t,fn})}
 function vlHen(dt){const h=G.sim.hen;if(h)for(const x of h.slice())if((x.t-=dt)<=0){h.splice(h.indexOf(x),1);x.fn()}}
