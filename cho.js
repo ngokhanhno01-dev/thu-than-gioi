@@ -6,7 +6,7 @@ const CHO_HANG=['g0 g0 g1 g1 u0 u0 u1 u1 u2 v10 v20 c18','g0 g1 g1 g1 g1 u2 u2 u
 // chợ đặc biệt: [tên, vòng chợ sớm nhất (0..4), 12 ô]
 const CHO_DB=[['Chợ đồ lớn',1,Array(12).fill('g2')],['Chợ ngọc sao chép',1,'c18 c18 c18 c18 c18 c18 c18 c18 c19 c19 c19 c19'.split(' ')],['Chợ Huyền thoại',2,Array(12).fill('u3')]];
 const CHO_KHO=[[0,1,2,3],[4,5,6,7,20,21,22,23,24,25],[8,9,10,11,12,13,14,15,16,17,26,27,28,29,30,31]];
-const CHO_NHAY=.5,CHO_LAN=.8,CHO_XEM=1.2,CHO_XEM_TOI=3.5,CHO_TAN=6,CHO_DOI=5; // giây: máy chờ, súc sắc lăn, xem quà máy, xem quà mình, bảng tổng kết, đợi người chơi bấm
+const CHO_GOI=1.6,CHO_NHAY=.6,CHO_LAN=1.1,CHO_SANG=2.4,CHO_THE=3.5,CHO_TAN=6,CHO_DOI=5; // giây: gọi tên, máy cầm súc sắc, lăn, ô sáng + báo quà, thẻ quà của mình, tổng kết, đợi người chơi bấm
 function choMon(ma){const a=ma[0],n=+ma.slice(1);
   if(a==='g')return{i:CHO_KHO[n][R(CHO_KHO[n].length)]};
   if(a==='c')return{i:n};
@@ -32,31 +32,40 @@ function choDauVong(){
     const db=R(5)?[]:CHO_DB.filter(d=>d[1]<=k),d=db[R(db.length)];
     const ds=(d?d[2]:CHO_HANG[k].split(' ')).map(choMon).sort(()=>Math.random()-.5);
     const thu=[G.me,...G.bots].filter(p=>p.hp>0).sort(()=>Math.random()-.5).sort((a,b)=>a.hp-b.hp);
-    G.cho={ten:d?d[0]:'Đi chợ',ds,thu,n:0,buoc:'cho',t:0,so:0,nhay:0,gio:0,hut:false,tin:'Tung ra số nào, lấy quà ô số đó!'};
+    G.cho={ten:d?d[0]:'Đi chợ',ds,thu,n:0,buoc:'goi',t:0,so:0,nhay:0,gio:0,hut:false,tin:''};
+    G.cho.tin=`Tung số nào, lấy quà ô đó! Đầu tiên: ${choTenNg(thu[0])}!`;
   }
   choMo();
 }
 const choAi=c=>c.thu[c.n%c.thu.length];
 function choTung(){const c=G.cho;if(!c||c.buoc!=='cho')return;c.buoc='lan';c.t=0;sfx('hit');choVe()}
 function choTrung(c){ // súc sắc dừng: trao quà ở ô số đó
-  const p=choAi(c),o=c.so=R(12)+1,m=c.ds[o-1],toi=p===G.me,ai=toi?'Bạn':p.name;
+  const p=choAi(c),o=c.so=R(12)+1,m=c.ds[o-1],toi=p===G.me,ai=choTenNg(p);
   c.hut=!!m.ai;
-  if(m.ai)c.tin=`${ai} ra ${o}: ô đã trống, mất lượt`;
-  else{m.ai=p;const linh=choNhan(p,m);c.tin=`${ai} ra ${o}: ${linh?linh+' ('+RARE[m.t][0]+')':choTen(m)}`;c.no=o;if(toi){sfx('up');buzz(40)}}
+  if(m.ai)c.tin=`${ai} ra ${o}. Ô đó hết quà rồi!`;
+  else{m.ai=p;choNhan(p,m);c.tin=`${ai} trúng ô ${o}: ${m.i==null&&!m.v?U[m.k].n+' ('+RARE[m.t][0]+')':choTen(m)}!`;c.no=o;sfx('up');if(toi)buzz(40)}
   c.buoc='xem';c.t=0;
+}
+function choTiep(c){ // hết lượt: thương nhân gọi người kế
+  c.n++;c.no=0;c.so=0;c.t=0;
+  if(c.n<c.thu.length*2){c.buoc='goi';c.tin=`Tiếp theo, tới lượt ${choTenNg(choAi(c))}!`}
+  else{c.buoc='het';c.tin='Tan chợ!';c.gio=0}
+  choVe();
 }
 function choXong(){G.cho=null;choMo();ui()}
 function choTick(dt){
   const c=G.cho;c.t+=dt;c.gio+=dt;
-  if(c.buoc==='cho'){if(c.t>=(choAi(c)===G.me?CHO_DOI:CHO_NHAY))choTung();else if(choAi(c)===G.me)choGio(c)}
-  else if(c.buoc==='lan'){if(c.t>=CHO_LAN){choTrung(c);choVe()}else if((c.nhay-=dt)<=0){c.nhay=.07;c.so=R(12)+1;$('chos').textContent=c.so}}
-    else if(c.buoc==='xem'){if(c.t>=(choAi(c)===G.me?CHO_XEM_TOI:CHO_XEM)){c.n++;c.no=0;c.t=0;if(c.n<c.thu.length*2){c.buoc='cho';choVe()}else{c.buoc='het';c.tin='Tan chợ!';c.gio=0;choVe()}}}
+  if(c.buoc==='goi'){if(c.t>=CHO_GOI){c.buoc='cho';c.t=0;choVe()}}
+  else if(c.buoc==='cho'){if(c.t>=(choAi(c)===G.me?CHO_DOI:CHO_NHAY))choTung();else if(choAi(c)===G.me)choGio(c)}
+  else if(c.buoc==='lan'){if(c.t>=CHO_LAN){choTrung(c);choVe()}else if((c.nhay-=dt)<=0){c.nhay=.09;c.so=R(12)+1;$('chos').textContent=c.so}}
+  else if(c.buoc==='xem'){if(c.t>=CHO_SANG){if(choAi(c)===G.me&&!c.hut){c.buoc='the';c.t=0;choVe()}else choTiep(c)}}
+  else if(c.buoc==='the'){if(c.t>=CHO_THE)choTiep(c)}
   else if(c.t>=CHO_TAN)return choXong();
   choHoat();
 }
 function choHetGio(){ // vào trận giữa chừng: tung nốt hết
   const c=G.cho;if(!c)return;
-  if(c.buoc==='xem')c.n++;
+  if(c.buoc==='xem'||c.buoc==='the')c.n++;
   for(;c.n<c.thu.length*2;c.n++)choTrung(c);
   choXong();
 }
@@ -82,10 +91,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #chog img{position:absolute;left:19px;top:3px;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008);animation:chonoi 1.4s infinite alternate ease-in-out}#chog img.linh{left:11px;top:-7px;width:48px;height:48px;image-rendering:auto}
 @keyframes chonoi{to{transform:translateY(-3px)}}
 #chog span{position:absolute;left:-8px;right:-8px;top:23px;text-align:center;white-space:nowrap;color:#ffe27a;text-shadow:0 0 3px #000,1px 1px 0 #000}
-#chog button.het img{display:none}#chog button.het span{top:21px;color:#ff9d8a}
-#chog button.trung{z-index:2;filter:brightness(1.2)}
-#chog u{position:absolute;left:-30px;top:-66px;width:120px;height:108px;pointer-events:none;background:url(assets/fx/bung.png) 0 0/2167.2px 108px;image-rendering:pixelated;animation:chono .7s steps(18) forwards}
-@keyframes chono{to{background-position:-2167.2px 0}}
+#chog button.het:not(.trung) img{display:none}#chog button.het:not(.trung) span{top:21px;color:#ff9d8a}
+#chog button.trung{z-index:3;animation:chosang .45s infinite alternate ease-in-out}
+@keyframes chosang{from{transform:scale(1.15);filter:brightness(1.15) drop-shadow(0 0 4px #ffd35c)}to{transform:scale(1.3);filter:brightness(1.6) drop-shadow(0 0 12px #ffe27a)}}
 .chobe{position:absolute;width:76px;height:56px;margin:-28px -38px;pointer-events:none}.chobe img{position:absolute;left:0;top:0;width:100%}
 .chobe img+img{left:-6px;top:-20px;width:87px;display:none}.chobe.dang img+img{display:block}
 .chonv{position:absolute;width:28px;height:28px;margin:-14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 #0008;z-index:3;pointer-events:none}
@@ -93,7 +101,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .chonv i{position:absolute;left:-20px;right:-20px;top:28px;text-align:center;font:13px/13px VT323,monospace;color:#ffd0c4;text-shadow:0 0 3px #000,1px 1px 0 #000}
 .chonv.toi b{color:#8dff6a}.chonv.dang{z-index:5;box-shadow:0 0 10px 4px #ffd35c}
 #chob{position:absolute;left:308px;top:121px;width:100px;height:90px;padding:0;border:0;background:url(assets/ui/cho/thuongnhan.png) 0 0/400px 360px no-repeat;cursor:pointer;z-index:2}
-#chom{position:absolute;left:273px;top:104px;width:170px;height:29px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:12px;color:#2a1d33;background:#ffe9b0;border:2px solid #6b4a30;border-radius:8px;padding:0 4px;z-index:4}
+#chom{position:absolute;left:253px;top:98px;width:210px;height:36px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:14px;color:#2a1d33;background:#ffe9b0;border:2px solid #6b4a30;border-radius:8px;padding:0 4px;z-index:4}
 #chom:after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#ffe9b0}
 #chod{position:absolute;left:321px;top:187px;width:74px;height:74px;padding:0;border:0;background:url(assets/ui/cho/sucsac.png) -444px 0/592px 74px no-repeat;z-index:4}
 #chos{position:absolute;left:0;right:0;top:28px;text-align:center;font:25px/24px VT323,monospace;color:#fff;text-shadow:0 0 3px #4a0a10,1px 1px 0 #4a0a10;pointer-events:none}
@@ -123,7 +131,7 @@ function choMo(){ // dựng bảng 1 lần, sau đó chỉ cập nhật
 const choGio=c=>$('chon').innerHTML=`Lượt của bạn!<br>Chạm súc sắc (${Math.max(0,Math.ceil(CHO_DOI-c.t))})`;
 function choHoat(){ // hoạt hình thương nhân (hàng: 0 chờ, 1 mời, 2 mừng, 3 tiếc) và súc sắc
   const c=G.cho,nhip=c.gio*6|0;
-  const hang=c.buoc==='cho'?1:c.buoc==='xem'?(c.hut?3:2):0,
+  const hang=c.buoc==='goi'?1:c.buoc==='xem'||c.buoc==='the'?(c.hut?3:2):0,
     cot=hang===1?Math.min(3,c.t*10|0):nhip%4;
   $('chob').style.backgroundPosition=`${-cot*100}px ${-hang*90}px`;
   const f=c.buoc==='lan'?(c.gio*14|0)%6:c.buoc==='xem'&&c.t<.4?7:6;
@@ -131,15 +139,14 @@ function choHoat(){ // hoạt hình thương nhân (hàng: 0 chờ, 1 mời, 2 m
 }
 const choAnhQua=m=>m.i==null&&!m.v?`<canvas width="112" height="96" data-k="${m.k}"></canvas>`:choHinh(m);
 function choThe(){ // thẻ to: ai vừa nhận gì; tan chợ thì tổng kết quà của mình
-  const c=G.cho,e=$('chok');e.hidden=c.buoc!=='xem'&&c.buoc!=='het';if(e.hidden){e.dataset.khoa='';return}
+  const c=G.cho,e=$('chok');e.hidden=c.buoc!=='the'&&c.buoc!=='het';if(e.hidden){e.dataset.khoa='';return}
   const khoa=c.buoc+c.n;if(e.dataset.khoa===khoa)return;e.dataset.khoa=khoa;
   const ten=m=>m.i==null&&!m.v?U[m.k].n:choTen(m),mau=m=>choMau(m);
   let h,vien='#d9a85c';
   if(c.buoc==='het'){const qua=c.ds.filter(m=>m.ai===G.me);
     h=`<h4 class="toi">Bạn nhận được</h4>${qua.length?`<div class="ds">${qua.map(m=>`<div>${choAnhQua(m)}<span style="color:${mau(m)}">${ten(m)}</span></div>`).join('')}</div>`:'<strong>Không có gì</strong>'}<small>Chạm để đóng</small>`}
   else{const p=choAi(c),toi=p===G.me,ai=toi?'Bạn':p.name,m=c.ds[c.so-1];
-    if(c.hut){h=`<h4>${ai} tung ra ${c.so}</h4><strong>Ô đã trống</strong><small>Mất lượt này</small>`;vien='#6b5a70'}
-    else{vien=mau(m);h=`<h4 class="${toi?'toi':''}">${ai} nhận được</h4>${choAnhQua(m)}<strong style="color:${mau(m)}">${ten(m)}</strong><small>${m.i!=null?ITEM[m.i][2]:m.v?'Cộng vào túi vàng':'Lính '+RARE[m.t][0]}</small>`}}
+    vien=mau(m);h=`<h4 class="${toi?'toi':''}">${ai} nhận được</h4>${choAnhQua(m)}<strong style="color:${mau(m)}">${ten(m)}</strong><small>${m.i!=null?ITEM[m.i][2]:m.v?'Cộng vào túi vàng':'Lính '+RARE[m.t][0]}</small>`}
   e.style.borderColor=vien;e.innerHTML=h;
   for(const cv of e.querySelectorAll('canvas')){const k=+cv.dataset.k,ve=()=>sprite(cv.getContext('2d'),k,0,56,90,1);ok(SPR[k])?ve():SPR[k].addEventListener('load',ve,{once:true})}
 }
@@ -150,20 +157,19 @@ function choVe(){
   c.thu.forEach((p,i)=>{const e=$('chol').children[i],dang=p===ai;e.classList.toggle('dang',dang);$('chol2').children[i].classList.toggle('dang',dang)});
   c.ds.forEach((m,n)=>{const b=$('chog').children[n],trung=c.no===n+1;b.classList.toggle('het',!!m.ai);b.classList.toggle('trung',trung);
     b.style.backgroundImage=`url(${CHO_URL('be'+(trung?6:m.ai?5:choBe(m))+'.png')})`;
-    if(m.ai)b.querySelector('span').textContent=choTenNg(m.ai);
-    if(trung&&!b.querySelector('u'))b.insertAdjacentHTML('beforeend','<u></u>');
-    if(!trung)b.querySelector('u')?.remove()});
+    if(m.ai&&!trung)b.querySelector('span').textContent=choTenNg(m.ai);});
   const d=$('chod'),moi=c.buoc==='cho'&&ai===G.me;
+  d.hidden=c.buoc==='goi'||c.buoc==='het';
   d.className=c.buoc==='lan'?'lan':moi?'moi':'';
-  if(c.so&&c.buoc!=='lan')$('chos').textContent=c.so;
+  if(c.buoc!=='lan')$('chos').textContent=c.so||'';
   $('chot').textContent=`Lượt ${luot}/2`;
-  if(moi)choGio(c);else $('chon').textContent=ai?choTenNg(ai)+' đang tung':'';
+  if(moi)choGio(c);else $('chon').textContent=ai&&c.buoc!=='goi'?choTenNg(ai)+' đang tung':'';
   $('chom').textContent=c.tin;
   choThe();
 }
 $('cho').addEventListener('click',ev=>{
   const c=G?.cho;if(!c)return;
-  if(ev.target.closest('#chok')){if(c.buoc==='het')choXong();else c.t=CHO_XEM_TOI;return}
+  if(ev.target.closest('#chok')){if(c.buoc==='het')choXong();else c.t=CHO_THE;return}
   if(ev.target.closest('#chod')){if(choAi(c)===G.me)choTung();return}
   if(ev.target.closest('#chob')){$('chom').textContent=CHO_CHUYEN[R(CHO_CHUYEN.length)];return}
   const b=ev.target.closest('[data-o]');if(b){const m=c.ds[b.dataset.o];$('chom').textContent=choTen(m)+': '+choMoTa(m)}
