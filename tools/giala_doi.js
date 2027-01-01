@@ -7,7 +7,7 @@ function sim([M,seed,thu]){
   if(thu)(0,eval)(thu);
   let s=seed;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   start();cancelAnimationFrame(loop);G.q=true;
-  const TEN=['Nhân','Thú','TL'],TOC=[0,1,2],tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  const TEN=['Nhân','Thú','TL','VL'],TOC=[0,1,2,3],tron=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
   // đội 7 quân 0 sao, tổng bậc <= TRAN, tối đa 1 Truyền thuyết, 2 Huyền thoại: mọi tộc cùng ngân sách
   const TRAN=12,hop=d=>d.reduce((x,u)=>x+u.t,0)<=TRAN&&d.filter(u=>u.t===4).length<=1&&d.filter(u=>u.t===3).length<=2;
   const taoDoi=toc=>{const pool=U.filter(u=>u.v<5&&(u.toc|0)===toc),trs=TRAITS.filter(t=>t.u.every(f=>(U[KEY[f]].toc|0)===toc));
@@ -25,7 +25,7 @@ function sim([M,seed,thu]){
     for(const t of TOC)for(const D of ung[t]){D.w=0;D.n=0;for(const o of TOC)if(o!==t)for(let i=0;i<14;i++){D.w+=danh(D,moc[o][(i+vong*7)%moc[o].length],i&1);D.n++}}
     moc=TOC.map(t=>chon(ung[t],10))}
   const top=moc.map(x=>x.slice(0,5)),out={cap:{},doi:[]};
-  for(const[a,b]of[[2,0],[2,1],[1,0]]){const R2=top[a].map(X=>top[b].map(Y=>{let w=0;for(let i=0;i<40;i++)w+=danh(X,Y,i&1);return w/40}));
+  for(const[a,b]of[[3,0],[3,1],[3,2]]){const R2=top[a].map(X=>top[b].map(Y=>{let w=0;for(let i=0;i<40;i++)w+=danh(X,Y,i&1);return w/40}));
     const tb=x=>Math.round(x.reduce((p,q)=>p+q,0)/x.length*100);
     out.cap[TEN[a]+' thắng '+TEN[b]]={'5 đội mạnh TB':tb(R2.flat()),'đội mạnh nhất':Math.round(R2[0][0]*100),'từng đội':R2.map(tb)}}
   for(const t of TOC)top[t].forEach((D,i)=>out.doi.push(TEN[t]+' '+(i+1)+': '+D.ds.map(u=>u.n).join(', ')));

@@ -5,9 +5,13 @@ const VL=[['xaclinh','Xác lính',0,0,'danbinh'],['nemso','Phu ném sọ',0,1,'l
 ['daophu','Đao phủ vác cối chém',2,0,'kiemsi'],['thaymo','Thầy mổ ném bình',2,1,'linhno'],['codau','Cô dâu oán',2,2,'thichkhach'],['xacphinh','Xác phình',2,3,'vebinhbua'],['gacmo','Người gác mộ',2,3],
 ['phaoquan','Pháo quan tài',3,1,'phaothu'],['hacvothuong','Hắc vô thường',3,2],['giapcot','Tướng quân giáp cốt',3,3,'kysi'],
 ['khongdau','Kỵ sĩ không đầu',4,0,'daituong'],['nuchua','Nữ chúa vong hồn',4,4]];
-STATS.gacmo=[820,45,.65,35,30,28,30,80];STATS.hacvothuong=[640,92,.85,22,22,28,20,80];STATS.nuchua=[760,66,.70,30,40,140,30,90];
-for(const[f,,,,m]of VL)if(m)STATS[f]=STATS[m];
-const VL_K={hp:1,atk:1}; // nút cân bằng chung
+Object.assign(STATS,{
+xaclinh:[520,42,.70,15,10,28,0,0],nemso:[360,40,.65,8,10,130,20,70],tromo:[380,48,.80,12,10,28,0,0],khiengquan:[640,32,.60,30,15,28,0,0],phuken:[400,28,.65,12,20,120,30,80],
+kiemxuong:[640,55,.75,22,15,28,0,0],luahon:[440,54,.75,10,12,150,0,0],vailiem:[480,64,.85,15,15,28,0,0],riset:[820,42,.60,40,22,28,40,90],badong:[500,34,.65,15,25,130,30,80],
+daophu:[860,74,.65,28,20,28,30,90],thaymo:[540,62,.70,14,18,140,0,0],codau:[620,80,.80,20,22,28,30,90],xacphinh:[1150,44,.55,30,25,28,0,0],gacmo:[980,48,.60,40,32,30,40,100],
+phaoquan:[640,86,.55,18,20,170,30,100],hacvothuong:[760,96,.85,24,24,28,30,90],giapcot:[1350,66,.65,48,35,28,40,100],
+khongdau:[1200,105,.75,40,30,28,30,90],nuchua:[860,70,.70,28,40,150,40,110]});
+const VL_K={hp:1.08,atk:1.08}; // nút cân bằng chung (đo tools/giala_doi.js, mẫu nhỏ, dao động lớn)
 const VL_PHEP=['badong','nuchua'];
 function vlRaTran(team){for(const o of team)if(U[o.k].toc===3){o.hp*=VL_K.hp;o.atk*=VL_K.atk;o.max=o.hp}}
 const vlDoi=s=>G.sim.filter(w=>w.side===s&&w.hp>0&&!w.summon);
@@ -17,15 +21,16 @@ function vlGuc(v){
   for(const w of G.sim)if(w.hp>0&&U[w.k].f==='tromo'&&(w.gom||0)<(w.s===2?8:5)){w.gom=(w.gom||0)+1;w.atk0??=w.atk;w.atk+=w.atk0*(w.s===2?.15:.06)}
   if(v.summon||U[v.k].toc!==3)return;
   for(const r of v.hon||[])vlCong(v,r,-1); // trả buff, phòng khi đứng dậy
-  const ds=[...(v.hon||[]),U[v.k].v];v.di=vlCo(v,'vldi');const oan=vlCo(v,'oanlinh');if(oan)for(let i=0;i<oan;i++)ds.push(U[v.k].v);if(v.di)ds.di=v.di;v.hon=[];vlBay(v,ds);
+  const ds=[...(v.hon||[]),U[v.k].v];v.di=vlCo(v,'vldi');const oan=vlCo(v,'oanlinh');if(oan)ds[ds.length-1]+=10*oan;if(v.di)ds.di=v.di;v.hon=[];vlBay(v,ds);
 }
 function vlBay(tu,ds){
   const a=vlDoi(tu.side).filter(w=>w!==tu&&U[w.k].toc===3).sort((p,q)=>Math.hypot(p.x-tu.x,p.y-tu.y)-Math.hypot(q.x-tu.x,q.y-tu.y)||p.slot-q.slot)[0];
   if(a)(G.sim.bay||(G.sim.bay=[])).push({tu,a,ds,t:1});
 }
 function vlCong(a,r,d){ // d=1: nhận, d=-1: trả
+  d*=(r/10|0)+1;r%=10;
   if(r===0){a.atk0??=a.atk;a.atk+=d*a.atk0*.1}
-  if(r===1)a.as*=d>0?1/1.1:1.1;
+  if(r===1)a.as*=Math.pow(1.1,-d);
   if(r===2)a.ls=(a.ls||0)+d*.06;
   if(r===3){a.max0??=a.max;const m=d*a.max0*.08;a.max+=m;a.hp=d>0?a.hp+m:Math.min(a.hp,a.max);a.arm+=d*8;a.mr+=d*8}
   if(r===4)a.hoi=(a.hoi||0)+d;
@@ -73,8 +78,6 @@ vlKy('hacvothuong','Xích câu hồn','Kéo địch xa nhất về trước đ�
 vlKy('giapcot','Giáp cốt','Đắp giáp xương rồi đập đất. ★★★: gọi 2 xương khô.',(u,e,c)=>{c.shield(u,flat(u,250));for(const w of near(c.foes,u,75))c.hit(w,u.atk*1.6);if(u.s===2){vlXuong(u,u.x,u.y-20);vlXuong(u,u.x,u.y+20)}});
 vlKy('khongdau','Ném đầu lâu','Đầu lâu lửa xuyên cả hàng. ★★★: cả 3 hàng.',(u,e,c)=>{for(const w of u.s===2?c.foes:hang(c,e))c.hit(w,u.atk*2.5);c.shot('ball',e,'#5fe')});
 vlKy('nuchua','Rút hồn','Rút hồn địch mạnh nhất, chia máu cho cả đội. ★★★: cả sân.',(u,e,c)=>{let g=0;for(const t of u.s===2?c.foes:[c.foes.slice().sort((a,b)=>b.atk-a.atk)[0]]){g+=u.atk*2;c.hit(t,u.atk*2)}for(const a of c.allies)c.heal(a,u.s===2?a.max:g/c.allies.length)});
-// mana theo kỹ năng của mình, không theo con mẫu: bị động thì 0
-for(const[f]of VL){const s=STATS[f].slice();if(VLS[f])s[6]=s[7]=0;else if(!s[7]){s[6]=20;s[7]=80}STATS[f]=s}
 // hẹn giờ theo nhịp trận
 function henBuocVL(t,fn){(G.sim.hen||(G.sim.hen=[])).push({t,fn})}
 function vlHen(dt){const h=G.sim.hen;if(h)for(const x of h.slice())if((x.t-=dt)<=0){h.splice(h.indexOf(x),1);x.fn()}}
@@ -113,7 +116,7 @@ function vlTuVuong(s){
 /* vẽ: hồn bám quanh quân, hồn đang bay, đầu lâu, bia mộ */
 const vlAnh=n=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/sheet4/'+n+'.png';return i};
 const VL_HON=vlAnh('hon'),VL_DAU=vlAnh('dau'),VL_BIA=vlAnh('gacmo_vfx');
-const vlMa=(g,r,x,y,now)=>g.drawImage(VL_HON,(now/160&3)*48,r*48,48,48,x-9,y-9,18,18);
+const vlMa=(g,r,x,y,now)=>g.drawImage(VL_HON,(now/160&3)*48,r%10*48,48,48,x-9,y-9,18,18);
 function vlVeRieng(g,u,x,y,now){
   if(u.vlDau)g.drawImage(VL_DAU,(now/200&3)*96,96,96,96,x-15,y-28,30,30);
   else if(u.vlBia)g.drawImage(VL_BIA,384,0,192,192,x-28,y-48,56,56);
