@@ -631,5 +631,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Bóng vương (Nhân TT, sát), Thánh nữ (Nhân HT, hỗ), Hắc hổ vương (Thú HT, sát), Đại vu hồ ly (Thú TT, hỗ), Vũ nữ bóng trăng (TL HT, sát), Mẫu thần cây đời (TL TT, hỗ).
 - Chỉ số, kỹ năng thường và ★★★, số chỉnh được (`S6`): `tuong6.js`. Hình: `assets/units/sheet4/`.
 - Claude tự hiểu, chờ duyệt: Thánh nữ chia máu đều theo %; Hắc hổ vương bản thường thắng thì kéo tiếp, không hồi đầy. Ụ pháo: không cướp bóng được (bóng nổ thẳng, ụ giảm nửa công), không hoá gà.
-- `TT3` mới cho cả 6 Truyền thuyết. Đo `node tools/giala_tt.js 200` (1 chọi 1, ★★★; với TT / HT / ụ 4 sao): Đại tướng 61/85/69, Vua Sư tử 47/100/95, Nữ hoàng Rừng 47/77/82, Bóng vương 49/95/91, Đại vu 48/93/73, Mẫu thần 48/82/92. Thắng HT còn cao hơn mục tiêu 70. Vài hệ số rất lớn (Sư tử đòn x12), cần xem lại khi chơi thử.
-- CHƯA làm: tộc nhỏ độc quyền (chờ duyệt: Án tử / Bùa phong ấn / Quả cây đời) và icon; `giala_doi.js`; đo tỉ lệ ra tướng ở máy quay; kiểm từng chiêu. Thêm tộc độc quyền xong phải đo lại `TT3`.
+- Tộc độc quyền (người dùng nghĩ, đã code): Đứa con tử thần (Bóng vương, hồi 100% máu), Mê hoặc (Đại vu), Vạn Mộc Hồi Xuân (Mẫu thần).
+- `TT3` cân lại sau tộc độc quyền. `node tools/giala_tt.js 200` (với TT / HT / ụ): Đại tướng 51/77/87, Vua Sư tử 48/100/88, Nữ hoàng Rừng 48/76/80, Bóng vương 56/100/90, Đại vu 50/95/82, Mẫu thần 47/88/96. Thắng HT còn cao hơn mục tiêu 70.
+- Tỉ lệ máy quay thật (Thường/Hiếm/Sử thi/HT/TT), 3 tộc như nhau: máy 7 12/17/40/26/5; 8 5/8/36/40/11; 9 2/5/31/47/15; 10 0/2/25/54/19.
+- CHƯA xong: cân 3 tộc lớn (`giala_doi.js` đo nhanh 20 đội: Thú yếu rõ so với Nhân, số dao động mạnh, cần đo đủ 150 đội); kiểm từng chiêu.
