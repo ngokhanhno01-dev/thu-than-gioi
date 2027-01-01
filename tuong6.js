@@ -46,7 +46,7 @@ const hangSau=(u,ds)=>{const sau=ds.filter(w=>u.side?w.x<=385:w.x>=605);return s
 /* ---- 3 tộc nhỏ độc quyền (người dùng nghĩ ra, mốc 1) ---- */
 [{k:'tuthan',n:'Đứa con tử thần',buff:'Bóng tối',u:['bongvuong'],d:['Lần đầu bị hạ: vào Bóng tối, hồi đầy máu rồi mất 5% mỗi giây; +50% công, tốc đánh, giáp, kháng phép. Hạ được 1 địch thì sống lại 50% máu, không thì chết hẳn']},
  {k:'mehoac',n:'Mê hoặc',buff:'Hồn hồ ly',thu:1,u:['holy'],d:['Khi chết: kẻ hạ mình thành đồng minh 10 giây, hết giờ còn sống thì tỉnh lại và choáng 5 giây']},
- {k:'hoixuan',n:'Vạn Mộc Hồi Xuân',buff:'Hoa sen',tl:1,u:['mauthan'],d:['Mỗi lính Nở hoa nở 1 lần = 1 ấn (hồi 1% máu mỗi giây cho Mẫu thần, tối đa 30). Đủ 30: Hoa Sen mọc giữa sân, cả đội hồi 10/20/30% máu mỗi giây (theo sao) đến hết trận, mất ấn']}
+ {k:'hoixuan',n:'Vạn Mộc Hồi Xuân',buff:'Hoa sen',tl:1,u:['mauthan'],d:['Mỗi lính Nở hoa nở 1 lần = 1 ấn (hồi 1% máu mỗi giây cho Mẫu thần, tối đa 30). Đủ 30: Hoa Sen nở dưới chân đồng minh, cả đội hồi 10/20/30% máu mỗi giây (theo sao) đến hết trận, mất ấn']}
 ].forEach(t=>TRAITS.push({need:[1],...t}));
 const AN_MAX=30,SEN=[.1,.2,.3],ME_GIAY=10,ME_CHOANG=5,BONG_RUT=.05,BONG_BUFF=1.5;
 const pheGoc=u=>u.goc??u.side; // phe thật, kể cả khi đang bị mê hoặc
@@ -75,12 +75,13 @@ function m6No(s){const S=G.sim,n=tlDoi(s).filter(u=>TL_NO.includes(U[u.k].f)).le
   for(const u of tlDoi(s)){if(!chu(u,'hoixuan')||u.daSen)continue;
     u.an=Math.min(AN_MAX,(u.an||0)+n);add_fx('text',900,{x:u.x,y:u.y-56,c:'#ffb0d8',s:'Hồi Xuân '+u.an});
     if(u.an>=AN_MAX){u.daSen=true;u.an=0;(S.sen||(S.sen=[]))[s]={hs:SEN[u.s],u};G.shake=performance.now();
-      add_fx('text',1800,{x:484,y:150,c:'#ff9ad8',s:'HOA SEN NỞ!'});vfx('mauthan',{x:484,y:hangY(1)},200,900)}}}
+      add_fx('text',1800,{x:484,y:150,c:'#ff9ad8',s:'HOA SEN NỞ!'});vfx('mauthan',u,120,900)}}}
 const SEN_HINH=['......w......','.....wpw.....','..w..wpw..w..','.wpw.wpw.wpw.','.wppwpppwppw.','wwpppPPPpppww','wppPPPyPPPppw','.wpPPyyyPPpw.','..wwPPPPPww..','.gg.wwwww.gg.','gggggggggggg.'];
-function veSen(g,sc,now){const S=sc.sim;for(const s of[0,1]){if(!S.sen?.[s])continue;
-  const x=484+(s?55:-55),y=hangY(0)-34;g.save();g.translate(x,y);g.scale(2,2);g.globalAlpha=.85+.15*Math.sin(now/300);
-  bits(g,SEN_HINH,0,-8,{w:'#fff0f6',p:'#ff9ac8',P:'#e85aa0',y:'#ffe27a',g:'#3a9a4a'});g.restore();
-  pring(g,x,y,34+(now/40%30),11+(now/120%10),'#ffb0d8')}}
+function veSen(g,sc,now){const S=sc.sim;if(!S.sen)return; // sen nở dưới chân từng đồng minh, vẽ trước lính
+  for(const u of S){const s=pheGoc(u);if(u.hp<=0||u.summon||!S.sen[s])continue;
+    const x=sc.flip?975-u.x:u.x;g.save();g.translate(x,u.y+2);g.scale(3,1.6);g.globalAlpha=.85+.15*Math.sin(now/300);
+    bits(g,SEN_HINH,0,-6,{w:'#fff0f6',p:'#ff9ac8',P:'#e85aa0',y:'#ffe27a',g:'#3a9a4a'});g.restore();
+    pring(g,x,u.y+2,20+(now/60%8),7+(now/150%4),'#ffb0d8')}}
 
 // gọi mỗi nhịp cho từng lính còn sống
 function m6Buoc(u,dt){
