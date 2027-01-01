@@ -441,14 +441,17 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
   return done;
 }
 const foesOf=u=>G.sim.filter(w=>w.side!==u.side&&w.hp>0);
-/* ---- Ô va chạm tàng hình dưới chân: hai ô chạm nhau là dừng, không lính nào đè lên lính nào ---- */
-const O_W=36,O_H=22,SAN_TREN=204,SAN_DUOI=298;
-const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm ô
+/* ---- Va chạm theo đúng vòng dưới chân: hai vòng chạm nhau là dừng, không đè lên nhau ---- */
+const SAN_TREN=204,SAN_DUOI=298;
+const VONG=21,coVong=()=>VONG; // mọi vòng cùng cỡ (bằng tướng 3 sao), dùng cho cả vẽ lẫn va chạm
+const tamX=(a,b)=>coVong(a)+coVong(b)+4,tamY=(a,b)=>(coVong(a)+coVong(b))*.32+4; // +2 mỗi bên cho viền
+const cach=(a,b,x=a.x,y=a.y)=>Math.hypot((x-b.x)/tamX(a,b),(y-b.y)/tamY(a,b)); // < 1 là hai vòng đè nhau
+const coO=w=>w.hp>0&&!w.jump&&!w.cuoi&&!(w.tung>0); // đang bay, đang cưỡi thì không chiếm chỗ
 const kepY=y=>Math.max(SAN_TREN,Math.min(SAN_DUOI,y));
-const vuong=(u,x,y,S)=>S.some(w=>w!==u&&coO(w)&&Math.abs(x-w.x)<O_W&&Math.abs(y-w.y)<O_H&&Math.hypot((x-w.x)/O_W,(y-w.y)/O_H)<Math.hypot((u.x-w.x)/O_W,(u.y-w.y)/O_H)); // đã lỡ chồng thì vẫn được bước ra xa
+const vuong=(u,x,y,S)=>S.some(w=>{if(w===u||!coO(w))return false;const d=cach(u,w,x,y);return d<1&&d<cach(u,w)}); // đã lỡ chồng thì vẫn được bước ra xa
 function buocToi(u,e,can,dt,S){ // bước về phía địch; bị chặn thì lách lên hoặc xuống
   const b=u.spd*dt,dx=e.x-u.x,dy=e.y-u.y,
-    x=u.x+Math.sign(dx)*Math.max(0,Math.min(b,Math.abs(dx)-can+1)),y=kepY(u.y+Math.sign(dy)*Math.min(b*.6,Math.max(0,Math.abs(dy)-O_H)));
+    x=u.x+Math.sign(dx)*Math.max(0,Math.min(b,Math.abs(dx)-can+1)),y=kepY(u.y+Math.sign(dy)*Math.min(b*.6,Math.max(0,Math.abs(dy)-tamY(u,e))));
   const thu=(X,Y)=>{if(Math.abs(X-u.x)+Math.abs(Y-u.y)<.01||vuong(u,X,Y,S))return false;u.x=X;u.y=Y;return u.walk=true};
   if(thu(x,y)||thu(x,u.y))return;
   u.lach||=Math.sign(dy)||(u.slot%2?1:-1);
@@ -457,9 +460,10 @@ function buocToi(u,e,can,dt,S){ // bước về phía địch; bị chặn thì 
 function tachO(S,dt){ // sau khi nhảy, bị hất, bị kéo: đẩy nhẹ cho tách ra
   const L=S.filter(coO),dung=w=>w.spd>0;
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
-    const a=L[i],c=L[j],dx=c.x-a.x,dy=c.y-a.y,ox=O_W-Math.abs(dx),oy=O_H-Math.abs(dy);
-    if(ox<=0||oy<=0||!(dung(a)||dung(c)))continue;
-    const doc=oy/O_H<=ox/O_W,day=Math.min(doc?oy:ox,90*dt),h=Math.sign(doc?dy:dx)||(j%2?1:-1),ka=dung(a)?dung(c)?.5:1:0;
+    const a=L[i],c=L[j],dx=c.x-a.x,dy=c.y-a.y,R=tamX(a,c),H=tamY(a,c);
+    if(cach(a,c)>=1||!(dung(a)||dung(c)))continue;
+    const ox=R*Math.sqrt(1-(dy/H)**2)-Math.abs(dx),oy=H*Math.sqrt(1-(dx/R)**2)-Math.abs(dy), // còn đè bao nhiêu theo mỗi chiều
+      doc=oy/H<=ox/R,day=Math.min(doc?oy:ox,90*dt),h=Math.sign(doc?dy:dx)||(j%2?1:-1),ka=dung(a)?dung(c)?.5:1:0;
     for(const[w,k]of[[a,-h*ka],[c,h*(1-ka)]]){if(doc)w.y=kepY(w.y+k*day);else w.x+=k*day}
   }
 }
@@ -569,7 +573,7 @@ function step(dt){
     const e=u.tauntT>0&&u.taunt.hp>0?u.taunt:foes.sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
     if(!e)continue;u.cd-=u.slow>0?dt*.7:dt;const d=Math.abs(e.x-u.x);
     if(e.x!==u.x)u.left=e.x<u.x; // quay mặt về phía mục tiêu
-    const tam=Math.max(u.range,O_W+1),xa=d>tam; // cận chiến đánh từ mép ô
+    const tam=Math.max(u.range,tamX(u,e)+1),xa=d>tam; // cận chiến đánh từ mép vòng
     if((xa||u.range<=50&&Math.abs(e.y-u.y)>HANG_CACH+2)&&!(u.root>0)&&u.spd>0)buocToi(u,e,tam,dt,S);
     if(xa)continue;
     if(u.maxMana&&u.mana>=u.maxMana)cast(u,e); // đầy mana: tung chiêu
@@ -660,7 +664,7 @@ function frameOf(u,now,run){
 }
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
   const z=fit?.68:co(u);
-  ring(g,x,y,u.t,fit?14:17+u.s*2);sprite(g,u.k,idle(u,now),x,y,z);
+  ring(g,x,y,u.t,fit?14:VONG);sprite(g,u.k,idle(u,now),x,y,z);
   pstars(g,soSao(u),x,y-cao(u.k)*z-2,RARE[u.t][1]);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
   if(label){const n=U[u.k].n;g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(n,x,y+9);g.fillStyle='#fff';g.fillText(n,x,y+9)}
@@ -723,7 +727,7 @@ function draw(now){
     }
     const z=u.sc||co(u)+(u.to||0),fr=frameOf(u,now,run),
       nhun=(u.walk||run)&&S4(U[u.k].f)?Math.abs(Math.sin(now/95+(u.slot|0)))*4:0; // đi = idle nhún
-    ring(g,ux,u.y,u.t,u.sc?8+18*u.sc:17+u.s*2,u.side!==sc.green?PHE_DICH:PHE_TA);
+    ring(g,ux,u.y,u.t,coVong(u),u.side!==sc.green?PHE_DICH:PHE_TA);
     const dx=u.lunge>0?Math.sin(u.lunge/.2*Math.PI)*11*u.aim*(sc.flip?-1:1):0; // chồm về phía mục tiêu
     if(u.re||u.troi>0)veRe(g,ux,u.y);
     if(u.battu>0)pring(g,ux,u.y-16,18,22,'#ffe27a');
