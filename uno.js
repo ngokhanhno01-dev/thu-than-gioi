@@ -1,6 +1,6 @@
 /* Ụ pháo Công binh: 4 sao mua bằng bánh răng (lính Công binh hạ địch), mỗi lần lên sao chọn 1 trong 3 kỹ năng */
 const UNO_MOC=[0,8,20,80];                 // bánh răng cần cho 1..4 sao
-const UNO_CHI=[[900,70,.7],[1600,120,.85],[2600,200,1],[2900,250,1.1]]; // máu, công, đòn/giây
+const UNO_CHI=[[900,70,.7],[1600,120,.85],[2600,200,1],[3300,290,1.1]]; // máu, công, đòn/giây
 const UNO_MAU=['#ffffff','#4aa8ff','#c77dff','#ffa03a'];
 const UNO_KN=[ // kỹ năng khi lên 2, 3, 4 sao: [mã, tên, mô tả]
  [['xuyen','Đạn xuyên','Đạn xuyên tiếp 1 địch phía sau cùng hàng'],['doc','Đạn độc','Đốt 4% máu tối đa mỗi giây trong 3 giây'],['giap','Giáp sắt','+40% máu, +30 giáp và kháng phép']],

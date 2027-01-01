@@ -611,7 +611,7 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 ## Ụ súng 4 sao + bánh răng (01/01/2027, người dùng chốt) — thay "Ụ nỏ thiết kế lại", chờ chơi thử
 - Code ở `uno.js` (số liệu đầu file). Bỏ cấp theo vòng, hệ số sao Công binh, bắn nhanh dần, % máu tối đa.
 - Công binh 3: lính Công binh hạ 1 địch = 1 bánh răng (quân gọi thêm không tính), giữ cả ván. Mốc 0/8/20/40.
-- Máu/công/đòn mỗi giây: 900/70/0,7 · 1600/120/0,85 · 2600/200/1 · 2900/250/1,1.
+- Máu/công/đòn mỗi giây: 900/70/0,7 · 1600/120/0,85 · 2600/200/1 · 3300/290/1,1.
 - Sao 4 có sẵn: bắn 3 hàng, nổ lan 60%, phát thứ 5 là đại pháo 300% choáng 1 giây.
 - Chọn 1/3 kỹ năng mỗi lần lên sao (bảng hiện lúc chuẩn bị; hết giờ lấy ô đầu; máy chọn ngẫu nhiên).
 - Hình: prompt trong `PROMPT_U_NO.md`, cắt bằng `tools/cat_unno.py`.
@@ -621,3 +621,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Mốc 4 sao đổi từ 40 lên 80 bánh răng (01/01/2027, người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
 - Ụ pháo 4 sao giảm còn 2900 máu, 250 công, 1,1 phát/giây (cũ 5000/450/1,4), để thua nhẹ lính Huyền thoại 3 sao. Giả lập 1 chọi 1, không đồ/thẻ/buff, 27 bộ kỹ năng: tướng thắng trung bình khoảng 59% (Pháo thủ, Đại bàng vẫn thua ụ nhiều).
 - Giảm 3 kỹ năng ụ pháo: Lên dây nhanh +30% (cũ 35%), Đại pháo nổ mỗi 4 phát (cũ 3), Kho thuốc súng nổ 300% công, dựng lại 20% máu (cũ 400%, 50%). Giả lập 1 chọi 1: còn 4/27 bộ thắng Huyền thoại 3 sao quá nửa số trận.
+- Người dùng muốn ụ 4 sao ngang ngửa Huyền thoại 3 sao (khoảng 50/50): chỉ số 3300/290/1,1. Giả lập 1 chọi 1, trung bình 27 bộ: tướng thắng 50% (13 bộ ụ thắng, 5 hoà, 9 thua).
