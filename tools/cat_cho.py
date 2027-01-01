@@ -78,3 +78,27 @@ for i in range(8):
 tam.save(R+'sucsac.png')
 
 Image.open(G+'nen.png').convert('RGB').crop((0,165,1536,937)).resize((1432,720),Image.LANCZOS).save(R+'nen.jpg',quality=86)
+
+# lính bí ẩn: 5 ô ngang theo độ hiếm -> linh0..4.png 128x128, cùng khung quanh thân
+li=mo('linh'); M=np.array([255,0,255.])
+MAU=[(255,255,255),(74,168,255),(199,125,255),(255,160,58),(255,85,85)]
+for i,F in enumerate(MAU):
+    c=o(li,5,1,i); d=np.array(F)-M
+    k=np.clip(((c-M)*d).sum(-1)/(d*d).sum(),0,1)        # độ trong theo màu quầng của ô
+    k=np.maximum(k,np.clip((c[...,1]-8)/245,0,1)); k[k<.08]=0
+    s=np.maximum(k,1e-3)[...,None]
+    ra=np.clip((c-(1-s)*M)/s,0,255); a=k*255
+    toi=(c.sum(-1)<240)                                  # thân tối -> lấp kín cả dấu ? rồi nới ra viền
+    lab,n=nd.label(toi); than=lab==np.argmax(nd.sum(toi,lab,range(1,n+1)))+1
+    than=nd.binary_fill_holes(nd.binary_closing(than,iterations=4))
+    dac=nd.binary_dilation(than,iterations=7)&(k>.5)|than
+    ra[dac]=c[dac]; a[dac]=255
+    y,x=np.nonzero(than); W=round((y.max()-y.min())*1.3)  # thân chiếm ~3/4 khung
+    cx,cy=(x.min()+x.max())//2,(y.min()+y.max())//2-round(W*.04)
+    rgba=np.dstack([ra,a]).astype(np.uint8)
+    p=np.zeros((W,W,4),np.uint8); sx,sy=cx-W//2,cy-W//2
+    xa,ya,xb,yb=max(sx,0),max(sy,0),min(sx+W,c.shape[1]),min(sy+W,c.shape[0])
+    p[ya-sy:yb-sy,xa-sx:xb-sx]=rgba[ya:yb,xa:xb]
+    e=np.minimum(np.arange(W),np.arange(W)[::-1])/(W*.07); e=np.clip(e,0,1)
+    p[...,3]=(p[...,3]*np.minimum.outer(e,e)).astype(np.uint8) # mờ dần ở mép, tia dài không bị cụt
+    thu(p,128,128).save(R+f'linh{i}.png')

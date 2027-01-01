@@ -15,7 +15,7 @@ function choMon(ma){const a=ma[0],n=+ma.slice(1);
 const choTen=m=>m.i!=null?ITEM[m.i][1]:m.v?m.v+' vàng':'Lính '+RARE[m.t][0];
 const choMoTa=m=>m.i!=null?ITEM[m.i][2]:m.v?'Nhận vàng (máy đổi thành lượt quay)':'1 lính '+RARE[m.t][0]+' ngẫu nhiên cùng tộc';
 const choMau=m=>m.i!=null?(m.i in COPY?'#7dfcff':['#c9b7a0','#4aa8ff','#ffd35c'][itemTier(m.i)]):m.v?'#ffd35c':RARE[m.t][1];
-const choHinh=m=>m.i!=null?`<img src="assets/items/${ITEM[m.i][0]}.png" alt="">`:m.v?'<img src="assets/ui/ic_vang.png" alt="">':`<em style="color:${RARE[m.t][1]}">★</em>`;
+const choHinh=m=>m.i!=null?`<img src="assets/items/${ITEM[m.i][0]}.png" alt="">`:m.v?'<img src="assets/ui/ic_vang.png" alt="">':`<img class="linh" src="${CHO_URL('linh'+m.t+'.png')}" alt="">`;
 function choNhan(p,m){ // trao quà
   const toi=p===G.me;
   if(m.i!=null){if(toi)p.items.push({i:m.i});
@@ -68,7 +68,7 @@ const choNha=i=>[i<4?[100,52,52,100][i]:[616,664,664,616][i-4],[86,160,234,308][
 const CHO_NGUOI=['#3f9a3a','#ff8a75','#4aa8ff','#c77dff','#ffa03a','#5ad1b0','#e86fb0','#b0c24a']; // khớp màu cho0..cho7.png
 const CHO_CHUYEN=['Hàng mới về, tung đi!','Trúng ô nào lấy ô đó, miễn trả lại.','Ô trống thì đừng trách lão nhé.','Bấm vào món, lão nói công dụng cho.'];
 const CHO_URL=f=>'assets/ui/cho/'+f;
-const choAnh=['nen.jpg','thuongnhan.png','sucsac.png',...[0,1,2,3,4,5,6,7].flatMap(i=>[`be${i}.png`,`cho${i}.png`])].map(f=>{const i=new Image();i.src=CHO_URL(f);return i});
+const choAnh=['nen.jpg','thuongnhan.png','sucsac.png',...[0,1,2,3,4,5,6,7].flatMap(i=>[`be${i}.png`,`cho${i}.png`]),...[0,1,2,3,4].map(i=>`linh${i}.png`)].map(f=>{const i=new Image();i.src=CHO_URL(f);return i});
 // bệ theo độ hiếm: 0 gỗ, 1 lam, 2 tím, 3 vàng, 4 rồng lửa; 5 đã lấy, 6 vừa trúng, 7 vòng chọn
 const choBe=m=>m.i!=null?(m.i in COPY?(m.i===18?2:3):[0,1,3][itemTier(m.i)]):m.v?(m.v<20?0:3):m.t;
 const choMauNg=p=>p===G.me?0:1+G.bots.indexOf(p);
@@ -79,10 +79,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #cho h3,#chot{position:absolute;top:7px;padding:1px 8px;background:#140d1ccc;border:2px solid #d9a85c;font:21px/22px VT323,monospace;color:#ffd35c}#cho h3{left:8px}#chot{right:8px;font-size:18px;color:#ffe9b0}
 #chog button{position:absolute;width:70px;height:62px;margin:-31px -35px;padding:0;border:0;color:#fff;font:14px/14px VT323,monospace;background:center bottom/70px auto no-repeat;z-index:1}
 #chog button>b{position:absolute;left:0;right:0;top:42px;color:#4a2a18;font:bold 13px/14px VT323,monospace}
-#chog img,#chog em{position:absolute;left:19px;top:3px;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008);animation:chonoi 1.4s infinite alternate ease-in-out}#chog em{font:normal 34px/32px serif;text-align:center;font-style:normal}
+#chog img{position:absolute;left:19px;top:3px;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008);animation:chonoi 1.4s infinite alternate ease-in-out}#chog img.linh{left:11px;top:-7px;width:48px;height:48px;image-rendering:auto}
 @keyframes chonoi{to{transform:translateY(-3px)}}
 #chog span{position:absolute;left:-8px;right:-8px;top:23px;text-align:center;white-space:nowrap;color:#ffe27a;text-shadow:0 0 3px #000,1px 1px 0 #000}
-#chog button.het img,#chog button.het em{display:none}#chog button.het span{top:21px;color:#ff9d8a}
+#chog button.het img{display:none}#chog button.het span{top:21px;color:#ff9d8a}
 #chog button.trung{z-index:2;filter:brightness(1.2)}
 #chog u{position:absolute;left:-30px;top:-66px;width:120px;height:108px;pointer-events:none;background:url(assets/fx/bung.png) 0 0/2167.2px 108px;image-rendering:pixelated;animation:chono .7s steps(18) forwards}
 @keyframes chono{to{background-position:-2167.2px 0}}
