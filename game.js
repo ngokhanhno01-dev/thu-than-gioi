@@ -774,7 +774,9 @@ function draw(now){
     g.globalAlpha=u.hide>0&&!u.cuoi?.35:1;
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else if(u.ga>0)veGa(g,ux,u.y-(u.z||0),now);
-    else{if(u.bong)g.filter='brightness(.35) saturate(.4)';sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0&&!u.bong,u.cap);g.filter='none'}g.globalAlpha=1;
+    else if(u.bongToi)veTuThan(g,u,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,now);
+    else if(u.bong)spriteToi(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,.72);
+    else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0,u.cap);g.globalAlpha=1;
     if(u.me>0)bits(g,['.a.a.','aaaaa','.aaa.','..a..'],ux,u.y-52,{a:'#ff6ac8'});
     if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
     veUnoTren(g,u,ux,u.y,now);

@@ -637,3 +637,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - CHƯA xong: cân 3 tộc lớn (`giala_doi.js` đo nhanh 20 đội: Thú yếu rõ so với Nhân, số dao động mạnh, cần đo đủ 150 đội); kiểm từng chiêu.
 
 - Hoa sen (Vạn Mộc Hồi Xuân) dùng sheet GPT vẽ: `assets/units/goc4/tinhlinh/hoasen.png` → `python3 tools/cat_hoasen.py` → `assets/fx/hoasen.png`. `veSen` (tuong6.js): nở 1 lần, thở lặp, tỏa sáng mỗi 2 giây, lính chết thì sen tàn.
+- Đứa con tử thần (`veTuThan`, tuong6.js): đen thui, mắt đỏ kéo vệt, khói tối uốn lượn khi đi. Bóng bị cướp dùng `spriteToi` (không dùng `ctx.filter`); vòng chân theo đội Bóng vương.

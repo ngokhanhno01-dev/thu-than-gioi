@@ -91,6 +91,37 @@ function veSen(g,sc,now){const S=sc.sim;if(!S.sen||!SEN_ANH)return; // sen dư�
     const x=sc.flip?975-u.x:u.x,w=148*SEN_CO,c=116*SEN_CO;
     g.drawImage(SEN_ANH,Math.min(cot,3)*148,hang*116,148,116,x-w/2,u.y+16-112*SEN_CO,w,c)}}
 
+/* ---- hình bóng: tô đen bằng cách vẽ chồng (không dùng ctx.filter vì Safari iPhone bỏ qua) ---- */
+const TOI={};
+function spriteToi(g,k,fr,x,y,z,flip,dam){const im=SPR[k];if(!im||!ok(im))return;
+  let c=TOI[k+':'+dam];
+  if(!c){c=TOI[k+':'+dam]=document.createElement('canvas');c.width=im.width;c.height=im.height;const q=c.getContext('2d');
+    q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.fillStyle=`rgba(5,0,12,${dam})`;q.fillRect(0,0,c.width,c.height)}
+  g.save();g.imageSmoothingEnabled=false;g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(c,fr*224,0,224,176,-56*z,-84*z,112*z,88*z);g.restore()}
+// vị trí 2 mắt Bóng vương trên từng khung sheet4 (x trái, x phải, y)
+const MAT=[[114,125,117],[117,127,117],[115,127,117],[115,125,117],[115,125,117],[114,124,118],[125,133,120],[116,126,117],[118,127,118],[117,125,117],[107,115,123],[116,126,118]];
+const VET_MS=600;
+// Đứa con tử thần: người đen thui, mắt đỏ kéo vệt sáng, khói bóng tối uốn lượn phía sau khi di chuyển
+function veTuThan(g,u,k,fr,x,y,z,flip,now){
+  const m=MAT[fr]||MAT[0],mat=[m[0],m[1]].map(ex=>({x:x+(flip?-1:1)*(-56+ex*.5)*z,y:y+(-84+m[2]*.5)*z}));
+  const v=u.vet=(u.vet||[]).filter(p=>now-p.t<VET_MS&&p.t<=now);
+  g.save();
+  for(let j=0;j<3;j++){const cao=(8+j*11)*z;let truoc={x,y:y-cao}; // 3 dải khói liền, càng xa càng mảnh và lượn mạnh
+    for(let i=v.length-1;i>=0;i--){const p=v[i],a=(now-p.t)/VET_MS,q={x:p.x,y:p.y-cao+Math.sin(now/110-a*10+j*2.1)*9*a*z};
+      if(Math.hypot(p.x-x,p.y-y)>=3){g.globalAlpha=.9*(1-a*a);
+        pline(g,truoc.x,truoc.y,q.x,q.y,j===1?'#4a1670':'#0a0212',Math.max(2,Math.round((1-a)*4)*2));
+        if(i%2===0)pdisc(g,q.x,q.y-4*a,Math.max(1,4*(1-a)),'#12041f')}
+      truoc=q}}
+  g.restore();
+  spriteToi(g,k,fr,x,y,z,flip,.94);
+  g.save();
+  for(let n=0;n<2;n++){let truoc=mat[n];
+    for(let i=v.length-1;i>=0;i--){const q=v[i].mat[n];g.globalAlpha=.9*(1-(now-v[i].t)/VET_MS);pline(g,truoc.x,truoc.y,q.x,q.y,'#ff2030',2);truoc=q}
+    g.globalAlpha=.35+.15*Math.sin(now/120);pdisc(g,mat[n].x,mat[n].y,3,'#ff2030');
+    g.globalAlpha=1;g.fillStyle='#ff4048';g.fillRect(mat[n].x-1,mat[n].y-1,2,2)}
+  g.restore();
+  v.push({x,y,mat,t:now})}
+
 // gọi mỗi nhịp cho từng lính còn sống
 function m6Buoc(u,dt){
   u.cam-=dt;u.yeu-=dt;u.ga-=dt;u.me-=dt;
