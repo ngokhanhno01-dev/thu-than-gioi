@@ -582,3 +582,8 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Thẻ tướng: góc trái có hình tướng đứng trên vòng độ hiếm, đội sao (`veChan`); bỏ sao dạng chữ cạnh tên.
 - Chạm ô vàng: ngoài lãi và chuỗi, hiện "Nguồn khác" (Mưa vàng, Heo đất, lõi vàng), tổng nhận đầu vòng sau, và vàng thắng/thua trận này. Dòng báo đầu vòng cũng liệt kê đủ.
 - Thêm nguồn vàng đầu vòng mới thì thêm vào `nguonVang` (game.js); lõi vàng thêm vào `loiVangVong` (loi.js).
+
+## Hiện rõ sát thương phép (01/01/2027, người dùng yêu cầu) — ĐÃ LÀM, chờ test
+- Thẻ tướng: dòng "Đánh thường: Vật lý / Phép" và nguồn phép khác (`chuLoai`); ô "Kháng" đổi thành "K.phép".
+- Bảng sát thương mục "Gây ra": phần phép là vạch tím.
+- Thêm tướng hay chiêu gây phép thì sửa `danhPhep` / `NGUON_PHEP` (game.js).

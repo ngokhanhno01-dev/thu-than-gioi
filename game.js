@@ -394,6 +394,11 @@ const add_fx=(k,d,o)=>{
 const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khiên
 function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
 function addShield(src,v,n){n*=cut();v.shield+=n;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
+// đòn đánh thường gây phép; còn lại là vật lý. NGUON_PHEP: phần phép ngoài đòn đánh thường, ghi trên thẻ tướng
+const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||TL_PHEP.includes(f);
+const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],thancay:['Rễ trói ★★★']};
+const chuLoai=f=>{const ph=t=>`<span class="ph">${t}</span>`;
+  return`<p>Đánh thường: ${danhPhep(f)?ph('Phép'):'<span class="vl">Vật lý</span>'}${NGUON_PHEP[f]?` · ${NGUON_PHEP[f].join(', ')}: ${ph('Phép')}`:''}</p>`};
 function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép (trừ kháng phép)
   if(v.hp<=0)return 0;
   let def=type==='m'?v.mr:v.arm*(1-v.shred);
@@ -494,7 +499,7 @@ function attack(u,e){
   if(f==='qua'&&u.n%5===0)khoe(u,f,e,65,dir<0);
   dmg=tlDanh(u,e,dmg);
   const alive=e.hp>0;
-  const done=dmg<0?0:damage(u,e,dmg,f==='mucsu'||f==='thaythuoc'||TL_PHEP.includes(f)?'m':'p');
+  const done=dmg<0?0:damage(u,e,dmg,danhPhep(f)?'m':'p');
   if(dmg>0)tlSauDanh(u,e,dmg);
   if(f==='daotac'&&alive&&e.hp<=0&&!u.side&&!G.q&&(u.stole||0)<2){u.stole=(u.stole||0)+1;khoe(u,f,e,65);G.me.gold++;add_fx('text',800,{x:e.x,y:e.y-30,c:'#ffd35c',s:'+1 vàng'})}
   if(f==='mucsu'){const a=weakest(G.sim.filter(w=>w.side===u.side&&w.hp>0&&w.hp<w.max),1)[0];
@@ -1024,7 +1029,7 @@ function renderMeter(){
   if(G.meter.length){
     const[name,val]=METRIC[metric],list=G.meter.slice().sort((a,b)=>val(b)-val(a)).slice(0,6),top=Math.max(1,val(list[0]));
     h=folded?'<button data-a="fold">Dame ▾</button>':`<nav><button data-a="metric">${name} ▸</button><button data-a="fold" aria-label="Thu gọn">▴</button></nav>`+
-      list.map(u=>`<div class="${u.side?'foe':''}"><i style="background-image:url(assets/units/${U[u.k].v===5?'quai':S4(U[u.k].f)?'sheet4':'nhan'}/${U[u.k].f}.png)${S4(U[u.k].f)?';background-size:600px 39px;background-position:-16px -21px':''}"></i><span><em style="width:${val(u)/top*100}%"></em></span><b>${Math.round(val(u))}</b></div>`).join('');
+      list.map(u=>`<div class="${u.side?'foe':''}"><i style="background-image:url(assets/units/${U[u.k].v===5?'quai':S4(U[u.k].f)?'sheet4':'nhan'}/${U[u.k].f}.png)${S4(U[u.k].f)?';background-size:600px 39px;background-position:-16px -21px':''}"></i><span>${(metric?[val(u)]:[u.stat.p,u.stat.m]).map((v,i)=>`<em${i?' class="ph"':''} style="width:${v/top*100}%"></em>`).join('')}</span><b>${Math.round(val(u))}</b></div>`).join('')+(!metric&&list.some(u=>u.stat.m>0)?'<p>Vạch tím = phép</p>':'');
   }
   if(h!==meterHtml)$('meter').innerHTML=meterHtml=h;
 }
@@ -1073,8 +1078,9 @@ function unitCard(u,live,keep){
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
   openCard(`<header><canvas class="chan" width="120" height="140" role="img" aria-label="${d.n} ${soSao(u)} sao"></canvas><div class="ten"><h3 style="color:${RARE[u.t][1]}">${d.n}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
-    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
+    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>K.phép <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
+    ${chuLoai(d.f)}
     <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
 }
 // hình tướng trong thẻ: đứng trên vòng độ hiếm, đội sao, nhún như trên sân (vẽ lại mỗi khung hình trong draw)
