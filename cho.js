@@ -87,7 +87,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #chog u{position:absolute;left:-30px;top:-66px;width:120px;height:108px;pointer-events:none;background:url(assets/fx/bung.png) 0 0/2167.2px 108px;image-rendering:pixelated;animation:chono .7s steps(18) forwards}
 @keyframes chono{to{background-position:-2167.2px 0}}
 .chobe{position:absolute;width:76px;height:56px;margin:-28px -38px;pointer-events:none}.chobe img{position:absolute;left:0;top:0;width:100%}
-.chobe img+img{left:3px;top:10px;width:70px;display:none}.chobe.dang img+img{display:block}
+.chobe img+img{left:-6px;top:-20px;width:87px;display:none}.chobe.dang img+img{display:block}
 .chonv{position:absolute;width:28px;height:28px;margin:-14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 #0008;z-index:3;pointer-events:none}
 .chonv b{position:absolute;left:-30px;right:-30px;bottom:26px;text-align:center;font:15px/15px VT323,monospace;white-space:nowrap;text-shadow:0 0 3px #000,1px 1px 0 #000}
 .chonv i{position:absolute;left:-20px;right:-20px;top:28px;text-align:center;font:13px/13px VT323,monospace;color:#ffd0c4;text-shadow:0 0 3px #000,1px 1px 0 #000}
