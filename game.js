@@ -93,9 +93,11 @@ U.push({f:'unno',n:'Ụ pháo',t:0,v:5,rg:320,k:U.length});
 U.push({f:'cothu',n:'Cổ thụ',t:4,v:5,rg:0,k:U.length});
 for(const[f,n,m]of THU){const b=U.find(u=>u.f===m);U.push({f,n,t:b.t,v:b.v,rg:b.rg,toc:1,k:U.length})}
 for(const[f,n,t,v]of TINH)U.push({f,n,t,v,rg:STATS[f][5],toc:2,k:U.length});
+U.push({f:'xuongkho',n:'Xương khô',t:0,v:5,rg:28,k:U.length});
+for(const[f,n,t,v]of VL)U.push({f,n,t,v,rg:STATS[f][5],toc:3,k:U.length});
 for(const[f,n,t,v,toc]of MOI6)U.push({f,n,t,v,rg:STATS[f][5],toc,k:U.length});
 const KEY=Object.fromEntries(U.map(u=>[u.f,u.k]));
-const GROUP=[0,1,2].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
+const GROUP=[0,1,2,3].map(c=>[0,1,2,3,4].map(v=>U.filter(u=>u.v===v&&(u.toc|0)===c)));// máy: mỗi vai 1 biểu tượng
 const RATE=[[80,20,0,0,0],[60,30,10,0,0],[45,33,20,2,0],[30,35,27,7,1],[20,28,32,16,4],[15,20,30,27,8],[12,17,28,31,12],[5,8,20,40,27],[2,5,15,40,38],[0,2,8,42,48]],COST=[10,20,36,56,80,108,140,176,216],LV_MAX=COST.length, // p.lv 0..9 = máy cấp 1..10
  BENCH=8,PREP=35,LOCK=5; // chuẩn bị 35s = 30s quay + 5s cuối khoá máy; vào trận cũng khoá
 const RARE=[['Thường','#ffffff'],['Hiếm','#4aa8ff'],['Sử thi','#c77dff'],['Huyền thoại','#ffa03a'],['Truyền thuyết','#ff5555']];
@@ -106,7 +108,7 @@ const SWORDS='<img src="assets/ui/px/kiem_gap.png" alt="Có thể gặp">';
    Hình mới (có trong SHEET4, cắt bằng tools/cat_sheet4.py): 12 khung = 0-3 idle, 4-7 đánh, 8-11 kỹ năng; VFX riêng.
    Hình cũ: 8 khung = 0-3 đi, 4-7 đánh. */
 const S4=f=>typeof SHEET4!=='undefined'&&SHEET4[f];
-const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/'+(u.v===5?'quai/':S4(u.f)?'sheet4/':'nhan/')+u.f+'.png';return i});
+const SPR=U.map(u=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/'+(S4(u.f)?'sheet4/':u.v===5?'quai/':'nhan/')+u.f+'.png';return i});
 const R=n=>Math.random()*n|0;
 const power=u=>(u.t+1)*[1,2.2,5][u.s]*(u.it||[]).reduce((n,i)=>n+[.2,.45,1][itemTier(i)],1);
 const itemsOf=list=>list.flatMap(u=>u.it||[]);
@@ -235,7 +237,7 @@ const shift=(g,col)=>{const n=g.slice();for(let y=0;y<3;y++)n[y*3+col]=g[((y+2)%
 function botSpin(p,i){p.grid=roll(p,undefined,!i);award(p,lines(p.grid))}
 
 function start(){
-  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(3),hp:100,gold:0,lv:0,units:[],grid:[]})),};
+  anim=null;fx=[];drag=null;meterHtml=invHtml='';hpRows=new Map();$('meter').innerHTML='';$('card').hidden=true;G={meter:[],hist:{},round:0,me:{name:'Bạn',toc:null,hp:100,gold:0,lv:0,units:[],grid:[],slots:Array(9).fill(null),bench:Array(8).fill(null),miss:0,items:[]},born:{},up:{},dmg:{},shake:0,seen:0,gshow:0,intro:0,pend:0,hold:[],lock:-1,...cardState(),bots:[...Array(7)].map((_,i)=>({name:'Máy '+(i+1),toc:R(4),hp:100,gold:0,lv:0,units:[],grid:[]})),};
   G.kn=window.KN_THU||Object.keys(KN)[R(Object.keys(KN).length)];$('kn').innerHTML=`<img src="assets/ui/kyngo/${G.kn}.png" alt="">${KN[G.kn][0]}`;$('giai').hidden=true;$('kngt').hidden=true;
   if(G.kn==='sinhtu')for(const x of[G.me,...G.bots])x.hp=70;
   $('sum').hidden=true;$('pick').hidden=true;$('uno').hidden=true;cardKey='';$('kngt').hidden=true;choMo();show('game');fit();cancelAnimationFrame(loop);last=performance.now();G.phase='chon';G.time=CHON;$('tocgio').textContent=CHON;for(const b of G.bots)b.cho=2+Math.random()*10;tocVe();$('toc').hidden=false;loop=requestAnimationFrame(tick);
@@ -246,14 +248,14 @@ const CHON=30;
 function tocVe(){
   const toi=G.me.toc;
   $('tocds').innerHTML=[G.me,...G.bots].map(x=>{const xong=x===G.me?toi!==null:x.xong;
-    return `<div class="${x===G.me?'me':''}"><i>${xong?`<img src="assets/ui/toc_${x.toc}.png" alt="${['Nhân tộc','Thú nhân','Tinh linh'][x.toc]}">`:''}</i><span>${x.name}</span></div>`}).join('');
+    return `<div class="${x===G.me?'me':''}"><i>${xong?`<img src="assets/ui/toc_${x.toc}.png" alt="${['Nhân tộc','Thú nhân','Tinh linh','Vong linh'][x.toc]}">`:''}</i><span>${x.name}</span></div>`}).join('');
   for(const b of document.querySelectorAll('[data-toc]')){b.disabled=toi!==null;b.classList.toggle('chon',+b.dataset.toc===toi)}
   $('tocnote').textContent=toi===null?'Hết giờ sẽ chọn ngẫu nhiên':'Đang đợi người khác chọn…';
 }
 function chonToc(t){if(G?.phase!=='chon'||G.me.toc!==null)return;G.me.toc=t;tocVe()}
 function tocTick(now){
   const het=G.time<=0;$('tocgio').textContent=Math.max(0,Math.ceil(G.time));
-  if(het&&G.me.toc===null){G.me.toc=R(3);tocVe()}
+  if(het&&G.me.toc===null){G.me.toc=R(4);tocVe()}
   for(const b of G.bots)if(!b.xong&&(het||CHON-G.time>=b.cho)){b.xong=true;tocVe()}
   if(G.me.toc===null||!G.bots.every(b=>b.xong))return;
   G.vao??=now+1200; // chừa chút để thấy người cuối chọn gì
@@ -320,7 +322,7 @@ function mobs({list,loot,gold,m}){
 function lineup(p,side){
   const f=field(p),T=tiers(f),list=p.slots?p.slots.map((u,i)=>u&&[u,i]).filter(Boolean):f.sort((a,b)=>ranged(a)-ranged(b)).map((u,i)=>[u,i]);
   const team=list.map(([u,i])=>mk(u,side,i,T,list.length));
-  thuRaTran(team,p,T);tlRaTran(team,T);
+  thuRaTran(team,p,T);tlRaTran(team,T);vlRaTran(team);
   if(T.trieudinh>2){const slots=Array(9).fill(null);for(const u of team)slots[u.slot]=u;
     for(const u of new Set(formations(slots).flat().map(i=>slots[i])))u.mana=Math.min(u.maxMana,u.mana+30)}
   const top=loiTop(list);for(const o of team){loiChiSo(o,p,T,top)}
@@ -398,10 +400,10 @@ const add_fx=(k,d,o)=>{
   fx.push({k,d,t:performance.now(),...o});
 };
 const cut=()=>1-Math.min(.7,.1*G.ot); // tử chiến làm yếu hồi máu, khiên
-function heal(src,v,n){const got=Math.min(n*cut(),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
+function heal(src,v,n){const got=Math.min(n*cut()*(v.chay>0?.5:1),v.max-v.hp);if(got<=0||v.hp<=0)return;v.hp+=got;src.stat.heal+=got}
 function addShield(src,v,n){n*=cut();v.shield+=n;v.kDinh=v.shield;(v.shieldBy||(v.shieldBy=[])).push({src,n})}
 // đòn đánh thường gây phép; còn lại là vật lý. NGUON_PHEP: phần phép ngoài đòn đánh thường, ghi trên thẻ tướng
-const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||f in DANH6||TL_PHEP.includes(f);
+const danhPhep=f=>f==='mucsu'||f==='thaythuoc'||f in DANH6||TL_PHEP.includes(f)||VL_PHEP.includes(f);
 const NGUON_PHEP={casau:['Độc'],xanu:['Độc'],gaccong:['Phản đòn'],rong:['Đòn lan'],phaothu:['Biển lửa ★★★'],bongvuong:['Bóng nổ'],thancay:['Rễ trói ★★★']};
 const chuLoai=f=>{const ph=t=>`<span class="ph">${t}</span>`;
   return`<p>Đánh thường: ${danhPhep(f)?ph('Phép'):'<span class="vl">Vật lý</span>'}${NGUON_PHEP[f]?` · ${NGUON_PHEP[f].join(', ')}: ${ph('Phép')}`:''}</p>`};
@@ -413,6 +415,7 @@ function damage(a,v,raw,type='p'){ // loại: p vật lý (trừ giáp), m phép
   let dmg=raw*100/(100+Math.max(0,def))*(1+.1*G.ot); // tử chiến: cộng dồn mỗi giây
   if(a.range>50&&(U[v.k].f==='gaccong'||U[v.k].f==='trau')){dmg*=.7;if(!v.shut){v.shut=true;khoe(v,U[v.k].f,v,80)}}
   if(v.mark>0&&v.markBy===a.side)dmg*=1.2;
+  dmg*=vlThu(a,v);
   if(a.yeu>0)dmg*=.5; // mất bóng
   if(v.ga>0)dmg*=2; // đang là gà
   if(v.noi?.hp>0){dmg/=2;return chiu(a,v.noi,dmg,type)+chiu(a,v,dmg,type)} // nối dây: chia đôi
@@ -434,7 +437,7 @@ function chiu(a,v,dmg,type){ // nhận sát thương đã trừ giáp
   if(v.maxMana&&v.lock<=0&&!(v.cam>0))v.mana=Math.min(v.maxMana,v.mana+Math.min(12,dmg/v.max*70)); // bị đánh cũng hồi mana
   if(v.hp<=0&&v.unno)unoVo(v);
   if(v.hp<=0&&v.revive){const hs=v.revive===true?.3:v.revive;v.revive=false;v.hp=v.max*hs;add_fx('shield',600,{u:v})}
-  if(v.hp<=0&&!v.dead&&!m6Nga(a,v)){v.dead=true;m6Ha(a,v);thuHa(a,v);unoRang(a,v);
+  if(v.hp<=0&&!v.dead&&!m6Nga(a,v)){v.dead=true;m6Ha(a,v);vlHa(a,v);thuHa(a,v);unoRang(a,v);
     for(const s of G.sim)if(s.hp>0&&s.side===a.side&&s.side!==v.side&&U[s.k].f==='soitute'){khoe(s,'soitute',s,80);for(const w of G.sim)if(w.side===s.side&&w.hp>0)heal(s,w,flat(s,90))}
     if(!G.q&&v.mark>0&&v.markBy===0&&(G.bounty||0)<2&&R(100)<35){G.bounty=(G.bounty||0)+1;G.me.gold++;add_fx('text',900,{x:v.x,y:v.y-34,c:'#ffd35c',s:'Thưởng +1 vàng'})}sfx('die');add_fx('puff',450,{x:v.x,y:v.y-12,c:RARE[v.t][1]});
     if(v.vang){G.me.gold+=v.vang;add_fx('text',1400,{x:v.x,y:v.y-44,c:'#ffd35c',s:'+'+v.vang+' vàng'})}
@@ -558,6 +561,7 @@ function attack(u,e){
   if(f==='cao'&&u.n===1){addShield(u,u,u.max*.25);khoe(u,f,u,70,dir<0)}
   if(f==='qua'&&u.n%5===0)khoe(u,f,e,65,dir<0);
   dmg=tlDanh(u,e,dmg);
+  if(dmg>0)dmg=vlDanh(u,e,dmg);
   dmg*=u.don||1;
   const alive=e.hp>0;
   const done=dmg<0?0:u.unno?(unoDanh(u,e,dmg),0):damage(u,e,dmg,danhPhep(f)?'m':'p');
@@ -576,7 +580,7 @@ function step(dt){
   const S=G.sim;if(canhBuoc(dt))return;G.el+=dt;
   const ot=G.el>25?1+(G.el-25|0):0; // TỬ CHIẾN từ giây 25: mỗi giây +10% sát thương, tốc đánh; -10% hồi máu, khiên (tối đa -70%)
   if(ot&&!G.ot)add_fx('text',1500,{x:484,y:110,c:'#ff5a4a',s:'TỬ CHIẾN!'});
-  G.ot=ot;tlTran(dt);m6Tran(dt);henBuoc(dt);
+  G.ot=ot;tlTran(dt);vlTran(dt);vlHen(dt);m6Tran(dt);henBuoc(dt);
   for(const u of S)datO(u,S);
   for(const u of S){
     if(u.hp<=0)continue;
@@ -586,7 +590,7 @@ function step(dt){
     u.slow-=dt;const dc=u.doc;
     if(dc&&dc.t>0){dc.t-=dt;if((dc.tick-=dt)<=0){dc.tick+=.5;damage(dc.src,u,dc.dps*dc.n*.5,'m')}if(dc.t<=0)dc.n=0;if(u.hp<=0)continue}
     thuBuoc(u,S.filter(v=>v.side!==u.side&&v.hp>0));
-    tlBuoc(u,dt);unoBuoc(u,dt);m6Buoc(u,dt);if(u.hp<=0)continue;
+    tlBuoc(u,dt);vlBuoc(u,dt);unoBuoc(u,dt);m6Buoc(u,dt);if(u.hp<=0)continue;
     if(u.stun>0){u.stun-=dt;continue}
     const foes=foesOf(u).filter(v=>v.hide<=0);
     if((U[u.k].v===2||u.dive)&&!u.cuoi&&!u.summon&&!u.jumped&&u.age>.5&&foes.length){ // sát thủ: nhảy một phát ra sau lưng con đứng sâu nhất
