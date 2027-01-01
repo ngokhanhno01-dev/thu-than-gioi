@@ -466,15 +466,20 @@ function diToiO(u,dt){ // lướt về tâm ô đang giữ; true nếu còn đan
   u.gx=u.x;u.gy=u.y;u.walk=u.spd>0;return d>b;
 }
 // cận chiến: địch ở ô kề (kể cả chéo); đánh xa: trong tầm theo chiều ngang
-const toiTam=(u,w,x,y)=>u.range>50?Math.abs(w.x-x)<=u.range:Math.abs(w.x-x)<=O_RONG*1.25&&Math.abs(w.y-y)<=O_CAO*1.25;
+const choX=w=>w.o!=null?oX(w.o):w.x,choY=w=>w.o!=null?oY(w.o):w.y; // tính theo ô đang giữ, kể cả khi còn đang bước
+const toiTam=(u,w,x,y)=>u.range>50?Math.abs(w.x-x)<=u.range:Math.abs(choX(w)-x)<=O_RONG*1.25&&Math.abs(choY(w)-y)<=O_CAO*1.25;
+// khi chọn chỗ đứng: ưu tiên đối mặt (cùng hàng), rồi tới chéo, cuối cùng mới trên/dưới
+const leTuThe=(u,foes,x,y)=>u.range>50?0:Math.min(...foes.filter(w=>toiTam(u,w,x,y)).map(w=>Math.abs(choY(w)-y)<1?0:Math.abs(choX(w)-x)>1?.5:1.5));
 function chonO(u,foes,S){ // giữ ô kế tiếp trên đường ngắn nhất tới chỗ đánh được; hết đường thì tiến sát nhất có thể rồi đợi
   const dau=u.o,truoc=Array(O_COT*O_HANG).fill(-1),hang=[dau];truoc[dau]=dau;
   const xa=i=>Math.min(...foes.map(w=>Math.hypot(w.x-oX(i),(w.y-oY(i))*2)));
-  let dich=dau,gan=xa(dau);
+  let dich=dau,gan=xa(dau),diem=1e9;const buoc=Array(O_COT*O_HANG).fill(0);
   for(let k=0;k<hang.length;k++){
     const i=hang[k],c=i%O_COT,r=i/O_COT|0;
-    if(k&&foes.some(w=>toiTam(u,w,oX(i),oY(i)))){dich=i;break}
-    const d=xa(i);if(d<gan-1){gan=d;dich=i}
+    if(k)buoc[i]=buoc[truoc[i]]+1;
+    if(buoc[i]>=diem)break;
+    if(k&&foes.some(w=>toiTam(u,w,oX(i),oY(i)))){const p=buoc[i]+leTuThe(u,foes,oX(i),oY(i));if(p<diem){diem=p;dich=i}}
+    else if(diem===1e9){const d=xa(i);if(d<gan-1){gan=d;dich=i}}
     for(const[dc,dr]of[[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1],[0,1],[0,-1]]){
       const cc=c+dc,rr=r+dr,j=rr*O_COT+cc;if(cc<0||cc>=O_COT||rr<0||rr>=O_HANG||truoc[j]>=0||banO(u,j,S))continue;truoc[j]=i;hang.push(j)}
   }
