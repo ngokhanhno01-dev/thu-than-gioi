@@ -50,3 +50,18 @@ for n in ['dan1','dan2','dan3','dan4','dan4x']:
         x,y=(152-im.width,80-im.height//2) if i<4 else (80-im.width//2,80-im.height//2)
         out.alpha_composite(im,(160*i+x,y))
     out.save(f'assets/fx/{n}.png');print('đạn',n)
+# icon kỹ năng (unokn.png 3x3) -> assets/ui/unokn/<mã>.png; hiệu ứng (unofx.png 4x4) -> assets/fx/unofx.png ô 160x160
+import os
+def nen_trong(n):
+    a=np.array(Image.open(S+n+'.png').convert('RGBA'));r,g,b=(a[...,i].astype(int) for i in range(3))
+    a[(r>210)&(b>210)&(g<70),3]=0;return Image.fromarray(a)
+os.makedirs('assets/ui/unokn',exist_ok=True)
+im=nen_trong('unokn');w=im.width/3
+for i,ma in enumerate(['xuyen','doc','giap','no','nhanh','xuyengiap','mua','daiphao','kho']):
+    o=im.crop((round(i%3*w),round(i//3*w),round((i%3+1)*w),round((i//3+1)*w)))
+    o.resize((96,96),Image.NEAREST).save(f'assets/ui/unokn/{ma}.png')
+im=nen_trong('unofx');w=im.width/4;out=Image.new('RGBA',(640,640))
+for i in range(16):
+    o=im.crop((round(i%4*w),round(i//4*w),round((i%4+1)*w),round((i//4+1)*w)))
+    out.paste(o.resize((160,160),Image.NEAREST),(i%4*160,i//4*160))
+out.save('assets/fx/unofx.png');print('xong icon, hiệu ứng')

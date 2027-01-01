@@ -19,6 +19,19 @@ function veDan(g,f,q){
     g.drawImage(im,(performance.now()/70&3)*160,0,160,160,-130*z,-80*z,160*z,160*z)}
   else{const z=NO_CO[f.c];g.drawImage(im,(4+Math.min(3,q*4|0))*160,0,160,160,f.x-80*z,f.y-80*z,160*z,160*z)}
 }
+// hiệu ứng kỹ năng: hàng 0 độc, 1 giáp sắt, 2 mưa pháo, 3 kho thuốc súng nổ
+const UNO_FX=(()=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/fx/unofx.png';return i})();
+function veO(g,hang,khung,x,y,z,ax=80,ay=80){if(!UNO_FX||!ok(UNO_FX))return;g.imageSmoothingEnabled=false;g.drawImage(UNO_FX,khung*160,hang*160,160,160,x-ax*z,y-ay*z,160*z,160*z)}
+function veMua(g,f,q){ // 2 khung rơi thẳng, 2 khung chạm đất
+  if(q<.55){const k=(performance.now()/90|0)%2,p=q/.55,[ax,ay]=k?[80,96]:[81,68];veO(g,2,k,f.x,f.y-150*(1-p)-12,.4,ax,ay)}
+  else veO(g,2,q<.78?2:3,f.x,f.y+4,.45,80,139);
+}
+// trên đầu quân: đám độc khi đang trúng; vòm giáp dựng lên lúc đầu trận
+function veUnoTren(g,u,x,y,now){
+  if(u.chay?.t>0){g.globalAlpha=.85;veO(g,0,(now/140|0)%4,x,y-22,.26);g.globalAlpha=1}
+  if(unoCo(u,'giap')&&u.age<1.2)veO(g,1,Math.min(3,u.age/.3|0),x,y-26,.55*unoCo_(u.cap),80,80);
+}
+const unoAnh=ma=>`assets/ui/unokn/${ma}.png`;
 // miệng nòng
 const unoNong=(u,dir)=>[u.x+dir*30,u.y-UNO_CAO[u.cap]*.5*unoCo_(u.cap)*.5];
 const unoSao=p=>UNO_MOC.filter(x=>(p?.rang||0)>=x).length-1; // 0..3
@@ -72,12 +85,12 @@ function unoBuoc(u,dt){
   const c=u.chay;
   if(c&&c.t>0){c.t-=dt;if((c.tick-=dt)<=0){c.tick+=.5;damage(c.src,u,u.max*.02,'m')}}
   if(u.hp>0&&unoCo(u,'mua')&&(u.muaT=(u.muaT||0)+dt)>=8){u.muaT=0;
-    for(const w of foesOf(u)){unoBan(3,w.x-30,w.y-150,w.x,w.y-12,350);unoBum(3,w.x,w.y-14,350);damage(u,w,u.atk)}}
+    for(const w of foesOf(u)){fx.push({k:'mua',x:w.x,y:w.y,d:700,t:performance.now()+Math.random()*250});damage(u,w,u.atk)}}
 }
 // ụ bị phá (kể cả lần sẽ được dựng lại)
 function unoVo(u){
   if(!unoCo(u,'kho'))return;
-  unoBum(4,u.x,u.y-34);for(const w of unoVung(u,u,200,90))damage(u,w,u.atk*4);
+  fx.push({k:'kho',x:u.x,y:u.y,d:650,t:performance.now()});for(const w of unoVung(u,u,200,90))damage(u,w,u.atk*4);
 }
 
 /* ---- Giao diện ---- */
@@ -86,7 +99,7 @@ function unoVe(){ // bảng chọn kỹ năng, chỉ hiện lúc chuẩn bị kh
   G.unoPick=hien;e.hidden=!hien;if(!hien)return;
   if(G.unoGio!==c){G.unoGio=c;G.time+=15;G.prepMax+=15}
   const mau=UNO_MAU[c+1];
-  e.innerHTML=`<h3 style="color:${mau}">Ụ pháo lên ${c+2} sao: chọn 1 kỹ năng</h3><div>${UNO_KN[c].map(([,ten,mota],n)=>`<button data-kn="${n}" style="border-color:${mau}"><b style="color:${mau}">${ten}</b><span>${mota}</span></button>`).join('')}</div>`;
+  e.innerHTML=`<h3 style="color:${mau}">Ụ pháo lên ${c+2} sao: chọn 1 kỹ năng</h3><div>${UNO_KN[c].map(([ma,ten,mota],n)=>`<button data-kn="${n}" style="border-color:${mau}"><img src="${unoAnh(ma)}" alt=""><b style="color:${mau}">${ten}</b><span>${mota}</span></button>`).join('')}</div>`;
 }
 function unoChon(n){
   const p=G.me,ds=p.unoKN||(p.unoKN=[]),c=ds.length;
@@ -94,16 +107,37 @@ function unoChon(n){
   ds.push(n);sfx('up');note('Ụ pháo: '+unoTen(c,n));ui();
 }
 function unoHetGio(){const p=G.me,ds=p.unoKN||(p.unoKN=[]);while(ds.length<unoSao(p))ds.push(0);G.unoPick=false;$('uno').hidden=true}
-function unoInfo(p){ // thêm vào thẻ tộc Công binh
-  const cap=unoSao(p),ke=UNO_MOC[cap+1],kn=(p.unoKN||[]).slice(0,cap).map((n,c)=>unoTen(c,n));
-  return`<p style="color:${UNO_MAU[cap]}">Ụ pháo ${cap+1} sao · Bánh răng ${p.rang||0}${ke?'/'+ke:''}${kn.length?' · '+kn.join(', '):''}</p>`;
+function unoInfo(p){ // thẻ tộc Công binh và bảng khi chạm icon bánh răng
+  const cap=unoSao(p),ke=UNO_MOC[cap+1],[hp,atk,td]=UNO_CHI[cap],ds=(p.unoKN||[]).slice(0,cap);
+  return`<p style="color:${UNO_MAU[cap]}">Ụ pháo ${cap+1} sao · Bánh răng ${p.rang||0}${ke?'/'+ke:' (tối đa)'}</p><p>${hp} máu · ${atk} công · ${String(td).replace('.',',')} phát/giây</p>`+
+    ds.map((n,c)=>{const[ma,ten,mota]=UNO_KN[c][n];return`<div class="kn"><img src="${unoAnh(ma)}" alt=""><span><b style="color:${UNO_MAU[c+1]}">${ten}</b><br>${mota}</span></div>`}).join('');
+}
+// icon + số thay cho chữ "Bánh răng", "Thịt": mình bên trái, đối thủ bên phải; chạm để xem
+const DEM_ANH=['congbinh',  'anthit'];
+const demCo=q=>q&&!q.pve&&(q.toc===1||(q.toc===0&&(q.rang>0||tiers(field(q)).congbinh>1)));
+const demNguoi=i=>i?G.foe:G.me;
+function demVe(){
+  for(const i of[0,1]){const q=demNguoi(i),e=$('dem'+i),co=!!demCo(q);e.hidden=!co;if(!co){e.dataset.k='';continue}
+    const t=q.toc,so=t?q.thit||0:q.rang||0,mau=t?'#ff9d8a':UNO_MAU[unoSao(q)],k=t+':'+so+':'+mau;
+    if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=`<img src="assets/ui/toc/${DEM_ANH[t]}.png" alt="${t?'Thịt':'Bánh răng'}"><span style="color:${mau}">${so}</span>`}}
+}
+function demMo(i){
+  const q=demNguoi(i);if(!demCo(q))return;
+  const t=tiers(field(q)),ai=i?q.name:'Bạn';
+  openCard(q.toc===1?`<h3>Thịt: ${ai}</h3>${thitInfo(q,t.anthit)}<p><small>Quân Ăn thịt hạ địch được 1 miếng, tối đa 50.</small></p>`
+    :`<h3>Bánh răng: ${ai}</h3>${unoInfo(q)}<p><small>Đủ 3 Công binh, lính Công binh hạ 1 địch được 1 bánh răng. Mốc 8, 20, 40 lên 2, 3, 4 sao.</small></p>`,i?430:300,250);
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
 #uno{position:absolute;left:256px;top:70px;width:455px;z-index:9;text-align:center;background:#140d1cf2;border:2px solid #d9a85c;padding:6px;font:15px/15px VT323,monospace;color:#fff}
 #uno[hidden]{display:none}#uno h3{font:19px/20px VT323,monospace;margin:0 0 5px}#uno div{display:flex;gap:6px}
 #uno button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 5px;min-height:96px;color:#fff;font:inherit;background:#2a1d33;border:2px solid;cursor:pointer}
-#uno b{font-size:18px}#uno button:active{transform:scale(.94);filter:brightness(1.3)}
+#uno img{width:52px;height:52px;image-rendering:pixelated}#uno b{font-size:18px}
+#game .dem{top:58px;z-index:5;display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 5px;background:#140d1cd9;border:1px solid #d9a85c;border-radius:4px;color:#fff;font:bold 12px/20px sans-serif;cursor:pointer}
+#game .dem[hidden]{display:none}.dem img{width:17px;height:17px;image-rendering:pixelated}
+#card .kn{display:flex;align-items:center;gap:6px;margin-top:4px}#card .kn img{width:30px;height:30px;flex:none;image-rendering:pixelated}#uno button:active{transform:scale(.94);filter:brightness(1.3)}
 </style>`);
 $('pick').insertAdjacentHTML('afterend','<div id="uno" hidden></div>');
 $('uno').onclick=e=>{const b=e.target.closest('[data-kn]');if(G&&b)unoChon(+b.dataset.kn)};
 $('uno').onpointerdown=e=>e.stopPropagation();
+$('uno').insertAdjacentHTML('afterend','<button class="dem" id="dem0" style="left:304px" hidden></button><button class="dem" id="dem1" style="left:560px" hidden></button>');
+for(const i of[0,1]){$('dem'+i).onclick=()=>{if(G)demMo(i)};$('dem'+i).onpointerdown=e=>e.stopPropagation()}

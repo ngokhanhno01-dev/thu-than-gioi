@@ -703,6 +703,8 @@ function drawFx(g,f,q){
   g.save();
   if(f.k==='anh'){const[n,w,h,px,py]=FXA[f.n],im=FXA[f.n].im;if(ok(im)){g.imageSmoothingEnabled=false;g.translate(f.x,f.y);if(f.lat)g.scale(-1,1);g.drawImage(im,Math.min(n-1,q*n|0)*w,0,w,h,-px*f.z,-py*f.z,w*f.z,h*f.z)}}
   else if(f.k==='dan'||f.k==='danno')veDan(g,f,q);
+  else if(f.k==='mua')veMua(g,f,q);
+  else if(f.k==='kho')veO(g,3,Math.min(3,q*4|0),f.x,f.y-30,1.3);
   else if(f.k==='vokhien'){if(ok(VOKHIEN)){g.imageSmoothingEnabled=false;g.drawImage(VOKHIEN,Math.min(12,q*13|0)*112,0,112,104,f.u.x-56,f.u.y-76,112,104)}}
   else if(f.k==='arrow'){line(x-12*d,y,x-2*d,y,f.c);line(x-12*d,y-2,x-10*d,y,'#fff');line(x-12*d,y+2,x-10*d,y,'#fff');
     bits(g,d>0?['a..','aa.','aaa','aa.','a..']:['..a','.aa','aaa','.aa','..a'],x+d,y,{a:'#fff'})}
@@ -732,10 +734,7 @@ function draw(now){
   g.textAlign='center';
   const sk=now-G.shake;if(G.shake&&sk<450)g.translate(Math.sin(sk/18)*6*(1-sk/450),Math.cos(sk/23)*4*(1-sk/450));
   const p=G.me,held=drag&&p[drag.from.a][drag.from.i],sc=scene();
-  // số thịt: mình bên trái, đối thủ bên phải
-  for(const[q,x]of[[p,330],[G.foe,640]])if(q?.toc===1){g.font='bold 10px sans-serif';g.lineWidth=3;g.strokeStyle='#000';const s='Thịt '+(q.thit||0);g.strokeText(s,x,70);g.fillStyle='#ff9d8a';g.fillText(s,x,70)}
-  // bánh răng của ụ súng (Công binh 3)
-  for(const[q,x]of[[p,330],[G.foe,640]])if(q&&!q.pve&&q.toc===0&&(q.rang||tiers(field(q)).congbinh>1)){const c=unoSao(q),ke=UNO_MOC[c+1];g.font='bold 10px sans-serif';g.lineWidth=3;g.strokeStyle='#000';const s='Bánh răng '+(q.rang||0)+(ke?'/'+ke:'');g.strokeText(s,x,70);g.fillStyle=UNO_MAU[c];g.fillText(s,x,70)}
+  demVe(); // icon bánh răng, thịt
   // hàng chờ
   (G.view?[...Array(BENCH).keys()].map((i,_,a,l=viewBench())=>l[i]):p.bench).forEach((u,i)=>{const x=BX(i);khung9(g,'lom',x,BY,BW,BH,4);
     if(u){g.fillStyle=RARE[u.t][1];g.fillRect(x+6,BY+BH-6,BW-12,2)} // vạch màu = độ hiếm
@@ -766,6 +765,7 @@ function draw(now){
     if(U[u.k].f==='cothu')sprite(g,u.k,u.age<.6?u.age/.15|0:4+(u.age*5|0)%4,ux,u.y+3,z,false,u.hit>0); // mọc lên rồi đung đưa
     else sprite(g,u.k,fr,ux+dx,u.y-(u.z||0)-nhun,z,face,u.hit>0,u.cap);g.globalAlpha=1;
     if(u.shield>=1)veKhien(g,u,ux,u.y-(u.z||0),now);
+    veUnoTren(g,u,ux,u.y,now);
     if(u.T.suong?.includes(hangCua(u)))veSuong(g,ux,u.y,now);
     const top=u.y-(u.h||(cao(u.k)+2)*z)-4;
     const bx=Math.round(ux/2)*2-12,by=Math.round(top/2)*2,bar=(y,h,v,col,hi)=>{g.fillStyle='#140b1c';g.fillRect(bx+2,y-2,20,h+4);g.fillRect(bx,y,24,h);
