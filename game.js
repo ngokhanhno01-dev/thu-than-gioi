@@ -300,6 +300,7 @@ function mk(u,side,i,T,size){
   if(d.f==='trinhsat')o.ramp+=.08;
   if(d.f==='gaccong')o.thorns+=.2;
   if(d.f==='kiemsi'||d.f==='ho'||d.f==='qua')o.ls+=.15;
+  const tt=u.s===2&&TT3[d.f];if(tt){o.hp*=tt[0];o.don=tt[1]}
   o.max=o.hp;return o;
 }
 // 3 lính Triều đình thẳng hàng trên lưới 3x3 (chỉ số ô)
@@ -552,6 +553,7 @@ function attack(u,e){
   if(f==='cao'&&u.n===1){addShield(u,u,u.max*.25);khoe(u,f,u,70,dir<0)}
   if(f==='qua'&&u.n%5===0)khoe(u,f,e,65,dir<0);
   dmg=tlDanh(u,e,dmg);
+  dmg*=u.don||1;
   const alive=e.hp>0;
   const done=dmg<0?0:u.unno?(unoDanh(u,e,dmg),0):damage(u,e,dmg,danhPhep(f)?'m':'p');
   if(dmg>0)tlSauDanh(u,e,dmg);
