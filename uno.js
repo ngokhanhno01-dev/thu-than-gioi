@@ -4,8 +4,8 @@ const UNO_CHI=[[900,70,.7],[1600,120,.85],[2600,200,1],[2900,250,1.1]]; // máu,
 const UNO_MAU=['#ffffff','#4aa8ff','#c77dff','#ffa03a'];
 const UNO_KN=[ // kỹ năng khi lên 2, 3, 4 sao: [mã, tên, mô tả]
  [['xuyen','Đạn xuyên','Đạn xuyên tiếp 1 địch phía sau cùng hàng'],['doc','Đạn độc','Đốt 4% máu tối đa mỗi giây trong 3 giây'],['giap','Giáp sắt','+40% máu, +30 giáp và kháng phép']],
- [['no','Đạn nổ','Nổ lan 40% sát thương'],['nhanh','Lên dây nhanh','+35% tốc đánh'],['xuyengiap','Xuyên giáp','Bỏ qua 40% giáp mục tiêu']],
- [['mua','Mưa pháo','Mỗi 8 giây nã mọi địch, 100% công'],['daiphao','Đại pháo','Đại pháo nổ mỗi 3 phát (thay vì 5), choáng 1,5 giây'],['kho','Kho thuốc súng','Bị phá thì nổ lớn 400% công; dựng lại 1 lần với 50% máu']]];
+ [['no','Đạn nổ','Nổ lan 40% sát thương'],['nhanh','Lên dây nhanh','+30% tốc đánh'],['xuyengiap','Xuyên giáp','Bỏ qua 40% giáp mục tiêu']],
+ [['mua','Mưa pháo','Mỗi 8 giây nã mọi địch, 100% công'],['daiphao','Đại pháo','Đại pháo nổ mỗi 4 phát (thay vì 5), choáng 1,5 giây'],['kho','Kho thuốc súng','Bị phá thì nổ lớn 300% công; dựng lại 1 lần với 20% máu']]];
 // đạn bay và nổ (tools/cat_unno.py): dải 8 khung 160x160; cỡ vẽ theo 1..4 sao, ô cuối là đại pháo
 const UNO_DAN=['dan1','dan2','dan3','dan4','dan4x'].map(n=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/fx/'+n+'.png';return i});
 const DAN_CO=[.28,.32,.38,.44,.62],NO_CO=[.3,.4,.46,.48,1],DAN_BAY=220;
@@ -45,9 +45,9 @@ function turret(side,p){
   const u={k:KEY.unno,h:UNO_CAO[cap]*.5*unoCo_(cap),t:0,s:0,side,summon:true,unno:true,cap,kn,hp,max:hp,atk,range:320,cd:0,as:1/tocDo,arm:30,mr:30,mana:0,maxMana:0,spd:0,n:0,shield:0,stun:0,hide:0,hit:0,age:0,haste:0,hasteT:0,shred:0,tauntT:0,lock:0,mark:0,tr:[],T:{},items:[],stat:{p:0,m:0,taken:0,heal:0},x:side?690-cap*8:290+cap*8,y:256};
   u.x0=u.x;u.y0=u.y;
   if(unoCo(u,'giap')){u.max=u.hp*=1.4;u.arm+=30;u.mr+=30}
-  if(unoCo(u,'nhanh'))u.as/=1.35;
+  if(unoCo(u,'nhanh'))u.as/=1.3;
   if(unoCo(u,'xuyengiap'))u.xg=.4;
-  if(unoCo(u,'kho'))u.revive=.5;
+  if(unoCo(u,'kho'))u.revive=.2;
   return u;
 }
 // ụ đứng yên một chỗ: chiêu hất, kéo không dời được (vẫn choáng, mất máu)
@@ -62,7 +62,7 @@ const unoDot=(u,w)=>{if(unoCo(u,'doc'))w.chay={src:u,t:3,tick:.5}};
 // phát bắn của ụ pháo, thay cho sát thương đòn thường
 function unoDanh(u,e,dmg){
   const dir=e.x>=u.x?1:-1,[mx0,my0]=unoNong(u,dir);
-  if(u.cap===3&&u.n%(unoCo(u,'daiphao')?3:5)===0){ // đại pháo
+  if(u.cap===3&&u.n%(unoCo(u,'daiphao')?4:5)===0){ // đại pháo
     const choang=unoCo(u,'daiphao')?1.5:1;unoBan(4,mx0,my0,e.x,e.y-14);unoBum(4,e.x,e.y-34,DAN_BAY);G.shake=G.q?G.shake:performance.now();
     for(const w of unoVung(u,e,90,50)){damage(u,w,dmg*3);w.stun=Math.max(w.stun,choang);unoDot(u,w)}
     return;
@@ -90,7 +90,7 @@ function unoBuoc(u,dt){
 // ụ bị phá (kể cả lần sẽ được dựng lại)
 function unoVo(u){
   if(!unoCo(u,'kho'))return;
-  fx.push({k:'kho',x:u.x,y:u.y,d:650,t:performance.now()});for(const w of unoVung(u,u,200,90))damage(u,w,u.atk*4);
+  fx.push({k:'kho',x:u.x,y:u.y,d:650,t:performance.now()});for(const w of unoVung(u,u,200,90))damage(u,w,u.atk*3);
 }
 
 /* ---- Giao diện ---- */

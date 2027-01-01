@@ -620,3 +620,4 @@ Người dùng giải thích (31/12): thẻ hỗ trợ trên máy quay là hỗ 
 - Icon 9 kỹ năng `assets/ui/unokn/`, hiệu ứng `assets/fx/unofx.png` (độc, giáp, mưa pháo, kho nổ). Chữ Bánh răng/Thịt trên sân đổi thành nút icon + số, chạm xem thông tin.
 - Mốc 4 sao đổi từ 40 lên 80 bánh răng (01/01/2027, người dùng yêu cầu); mốc 2, 3 sao giữ 8, 20.
 - Ụ pháo 4 sao giảm còn 2900 máu, 250 công, 1,1 phát/giây (cũ 5000/450/1,4), để thua nhẹ lính Huyền thoại 3 sao. Giả lập 1 chọi 1, không đồ/thẻ/buff, 27 bộ kỹ năng: tướng thắng trung bình khoảng 59% (Pháo thủ, Đại bàng vẫn thua ụ nhiều).
+- Giảm 3 kỹ năng ụ pháo: Lên dây nhanh +30% (cũ 35%), Đại pháo nổ mỗi 4 phát (cũ 3), Kho thuốc súng nổ 300% công, dựng lại 20% máu (cũ 400%, 50%). Giả lập 1 chọi 1: còn 4/27 bộ thắng Huyền thoại 3 sao quá nửa số trận.
