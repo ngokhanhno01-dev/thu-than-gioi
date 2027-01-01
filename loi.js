@@ -66,13 +66,13 @@ function loiNhan(p,c){
   if(x.k==='guongthan')loiDo(p,18);
   if(x.k==='loren'&&!loiRen(p))x.cho=1;
 }
+// vàng 1 lõi trả mỗi đầu vòng
+const loiVangVong=(p,x)=>x.k==='trocap'?2:x.k==='movang'?5:x.k==='maythan'&&p.lv>=LV_MAX?3:0;
 function loiVong(p){ // đầu mỗi vòng
   if(nguoi(p))G.quayLoi=coLoi(p,'quaysom')?1:0;
   for(const x of p.loi||[]){
     const moi=n=>G.round>x.r&&(G.round-x.r)%n===0;
-    if(x.k==='trocap')loiVang(p,2);
-    if(x.k==='movang')loiVang(p,5);
-    if(x.k==='maythan'&&p.lv>=LV_MAX)loiVang(p,3);
+    loiVang(p,loiVangVong(p,x));
     if(x.k==='ruong'&&moi(5))loiDo(p,R(4));
     if(x.k==='khoqk'&&moi(4))loiDo(p,R(4));
     if(x.k==='khohg'&&moi(3))loiDo(p,4+R(4));

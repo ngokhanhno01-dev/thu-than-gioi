@@ -261,10 +261,17 @@ function tocTick(now){
 // chuỗi thắng (+) / thua (-) như ĐTCL: 3-4 trận +1 vàng, 5 trận +2, từ 6 trận +3. Đánh quái không tính
 const ghiChuoi=(x,thang)=>x.chuoi=thang?Math.max(0,x.chuoi|0)+1:Math.min(0,x.chuoi|0)-1;
 const vangChuoi=x=>{const n=Math.abs(x.chuoi|0);return n>=6?3:n>=5?2:n>=3?1:0};
+// vàng chắc chắn nhận khi sang vòng r (chưa tính thắng/thua trận): [tên, số]. Dùng cho dòng báo đầu vòng và ô giải thích vàng
+function nguonVang(p,r){
+  const lai=tienLai(p);
+  return[['Lương',10],['Mưa vàng',G.kn==='muavang'?5:0],[G.dbl?'Tiền lãi (Lãi đậm x2)':'Tiền lãi',G.dbl?Math.min(laiTranCua(p)*2,lai*2):lai],
+    [`Chuỗi ${p.chuoi>0?'thắng':'thua'}`,vangChuoi(p)],['Heo đất',12*G.pig.filter(x=>x<=r).length],
+    ...(p.loi||[]).map(x=>['Lõi '+loiTen(x),loiVangVong(p,x)])].filter(x=>x[1]);
+}
 function next(){
   const p=G.me;G.round++;thuHoi();G.phase='prep';G.time=PREP;G.sim=null;G.battles=[];$('card').hidden=true;
-  const lai=tienLai(p),them=G.kn==='muavang'?5:0;p.gold+=10+them+(G.dbl?Math.min(laiTranCua(p)*2,lai*2):lai);G.dbl=false;G.flat=99;
-  const vc=vangChuoi(p);p.gold+=vc;if(lai||vc)note(['Lương 10',them&&'Mưa vàng '+them,lai&&'Tiền lãi '+lai,vc&&`Chuỗi ${p.chuoi>0?'thắng':'thua'} ${vc}`].filter(Boolean).join(' + ')+' vàng');G.extra=0;G.pushed=false;
+  const nguon=nguonVang(p,G.round),lai=tienLai(p),them=G.kn==='muavang'?5:0;p.gold+=10+them+(G.dbl?Math.min(laiTranCua(p)*2,lai*2):lai);G.dbl=false;G.flat=99;
+  p.gold+=vangChuoi(p);if(nguon.length>1)note(nguon.map(x=>x.join(' ')).join(' + ')+' vàng');G.extra=0;G.pushed=false;
   p.gold+=12*G.pig.filter(r=>r<=G.round).length;G.pig=G.pig.filter(r=>r>G.round);
   G.bots.filter(b=>b.hp>0).forEach(b=>{b.lv=Math.min(LV_MAX,G.round/2|0)});
   knDauVong();loiDauVong();G.prepMax=G.time;
@@ -693,7 +700,7 @@ function draw(now){
     if(u.stun>0)for(let i=0;i<3;i++){const a=now/150+i*2.1;bits(g,SPARK,ux+Math.cos(a)*10,top-7+Math.sin(a)*3,{a:'#ffe27a',o:'#fff'})}
     if(!u.sc||u.summon)pstars(g,soSao(u),ux,top-5); // quái không có sao
   }}
-  renderInv();
+  renderInv();veChan(now);
   fx=fx.filter(f=>now-f.t<f.d);
   for(const f of sc&&!sc.mine?[...sc.fx,...fx.filter(f=>f.note)]:fx){const q=(now-f.t)/f.d,w=!!sc?.flip;if(q<0||(G.view&&!sc&&!f.note))continue;
     if(f.k!=='coin'&&f.k!=='text'&&f.k!=='orb'){g.save();if(w){g.translate(975,0);g.scale(-1,1)}drawFx(g,f,q);g.restore()}
@@ -983,8 +990,13 @@ $('hps').onpointerdown=e=>{const row=e.target.closest('.hp');if(!G||!row)return;
 $('visit').onclick=()=>visit(null);
 // chạm ô vàng: giải thích lãi và chuỗi
 $('res').onpointerdown=()=>{if(!G)return;const e=$('giai'),p=G.me,c=p.chuoi|0;if(!e.hidden)return void(e.hidden=true);
-  e.innerHTML=`<b>Tiền lãi: +${tienLai(p)} vàng</b><br>Giữ mỗi ${laiMoi(p)} vàng được thêm 1, tối đa ${laiTranCua(p)}<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3`;
-  e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)};
+  const ds=nguonVang(p,G.round+1),them=ds.filter(x=>x[0]!=='Lương'&&!/^(Tiền lãi|Chuỗi)/.test(x[0])),
+    tran=[['Thắng trận này',2+G.winG],['Thua trận này',G.loseG]].filter(x=>x[1]);
+  e.innerHTML=`<b>Tiền lãi: +${tienLai(p)} vàng</b><br>Giữ mỗi ${laiMoi(p)} vàng được thêm 1, tối đa ${laiTranCua(p)}<br><b>${c?`Đang ${c>0?'thắng':'thua'} liền ${Math.abs(c)} trận`:'Chưa có chuỗi'}: +${vangChuoi(p)} vàng</b><br>Thắng hoặc thua liền 3–4 trận +1, 5 trận +2, từ 6 trận +3
+    ${them.length?`<hr><b>Nguồn khác</b>${them.map(x=>`<p><span>${x[0]}</span><span>+${x[1]}</span></p>`).join('')}`:''}
+    <hr><p class="tong"><span>Đầu vòng sau nhận</span><span>+${ds.reduce((n,x)=>n+x[1],0)}</span></p><small>Gồm lương 10${ds.length>1?' và các khoản trên':''}</small>
+    ${tran.map(x=>`<p><span>${x[0]}</span><span>+${x[1]}</span></p>`).join('')}`;
+  e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,8000)};
 $('kn').onpointerdown=()=>G&&knXem();
 $('kngt').onpointerdown=()=>$('kngt').hidden=true;
 $('giai').onpointerdown=()=>$('giai').hidden=true;
@@ -1059,11 +1071,18 @@ function unitCard(u,live,keep){
   const it=u.it||u.items||[],sel=it[cardSlot],
     can=!live&&G.phase==='prep'&&owned().includes(u);
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
-  openCard(`<header><div><h3 style="color:${RARE[u.t][1]}">${d.n} ${'★'.repeat(soSao(u))}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
+  openCard(`<header><canvas class="chan" width="120" height="140" role="img" aria-label="${d.n} ${soSao(u)} sao"></canvas><div class="ten"><h3 style="color:${RARE[u.t][1]}">${d.n}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
     <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>Kháng <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span></div>
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana}</b></div>`:''}
     <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
+}
+// hình tướng trong thẻ: đứng trên vòng độ hiếm, đội sao, nhún như trên sân (vẽ lại mỗi khung hình trong draw)
+function veChan(now){
+  const c=!$('card').hidden&&$('card').querySelector('canvas.chan');if(!c||!cardArg)return;
+  const u=cardArg[0],g=c.getContext('2d'),z=Math.min(co(u),44/cao(u.k));
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,60,70);
+  ring(g,30,58,u.t,17+u.s*2);sprite(g,u.k,idle(u,now),30,58,z);pstars(g,soSao(u),30,58-cao(u.k)*z-2);
 }
 function buffCard(i){
   const tr=TRAITS[i],n=count(field(G.view||G.me))[i],t=tr.need.filter(x=>n>=x).length;
