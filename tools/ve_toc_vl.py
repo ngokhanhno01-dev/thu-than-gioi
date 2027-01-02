@@ -24,7 +24,12 @@ def vuong(d):
 def dau(d):
     d.ellipse((3,3,11,12),D);d.rectangle((3,8,11,12),D);d.line((7,3,7,12),Y);d.line((4,7,10,7),Y);d.point((5,9),T);d.point((9,9),T)
     d.polygon([(9,3),(11,0),(12,2),(14,1),(12,6)],T)
-for k,f in dict(rapxuong=bone,vldi=khien,oanlinh=oan,xacno=no,nhatxuong=so,vatchu=chu,honchien=chien,tuvuong=vuong,dauliaxac=dau).items():
+def am(d):
+    d.arc((0,4,14,12),0,360,Y)
+    d.ellipse((4,1,10,8),T);d.polygon([(4,5),(10,5),(9,11),(12,14),(7,12),(5,10)],T)
+    for x in(5,8):d.rectangle((x,4,x+1,5),K)
+    d.arc((0,4,14,12),20,160,Y)
+for k,f in dict(amhon=am,rapxuong=bone,vldi=khien,oanlinh=oan,xacno=no,nhatxuong=so,vatchu=chu,honchien=chien,tuvuong=vuong,dauliaxac=dau).items():
     a=Image.new('RGBA',(15,15));d=ImageDraw.Draw(a);d.fontmode='1';f(d)
     o=Image.new('RGBA',(17,17));o.paste(a,(1,1));p=o.copy()
     for x in range(17):

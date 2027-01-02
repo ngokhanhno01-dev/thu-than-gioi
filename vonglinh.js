@@ -101,6 +101,10 @@ function vlTuVuong(s){
   for(const a of doi){const ds=(a.hon||[]).slice();for(const r of ds)vlCong(a,r,1);hen(5,()=>{for(const r of ds)vlCong(a,r,-1)})}
   add_fx('text',1500,{x:chua.x,y:chua.y-60,c:'#7dfcff',s:'TỬ VƯƠNG!'});
 }
+/* luật chung cả tộc: hiện như một biểu tượng để người chơi biết (mốc 1, lính Vong linh nào cũng có) */
+TRAITS.push({k:'amhon',n:'Âm hồn bất tán',need:[1],u:VL.map(x=>x[0]),
+  buff:'Đồng minh gục thì hóa hồn ma bám đồng minh gần nhất; kẻ giữ hồn gục thì cả chùm bay tiếp',
+  d:['Mỗi hồn cộng theo vai kẻ đã gục. Cận: +10% công. Xa: +10% tốc đánh. Sát thủ: +6% hút máu. Đỡ đòn: +8% máu, +8 giáp và kháng phép. Hỗ trợ: +6 mana mỗi giây (không có mana thì hồi máu).']});
 /* 8 tộc nhỏ + tộc riêng của Kỵ sĩ */
 [['rapxuong','Ráp xương',[2,4],'xaclinh khiengquan kiemxuong xacphinh giapcot',['Gục thì 4 giây sau đứng dậy 35% máu (1 lần)','Đứng dậy 55% máu']],
 ['vldi','Di mệnh',[2,3],'tromo phuken vailiem riset daophu khongdau',['Con nhận hồn của họ được khiên 120','Khiên 240']],
