@@ -122,5 +122,14 @@ function vlVeRieng(g,u,x,y,now){
   else return false;
   return true;
 }
-function vlVeHon(g,u,x,y,now){(u.hon||[]).slice(0,8).forEach((r,i,l)=>{const a=now/900+i*6.283/l.length;vlMa(g,r,x+Math.cos(a)*22,y-28+Math.sin(a)*10,now)})}
+// hồn lượn vòng quanh đồng minh và nhấp nhô; nửa vòng sau vẽ khuất sau lưng (sau=1)
+function vlVeHon(g,u,x,y,now,sau){(u.hon||[]).slice(0,8).forEach((r,i,l)=>{const a=now/420+i*6.283/l.length,s=Math.sin(a);if((s<0)===!!sau)vlMa(g,r,x+Math.cos(a)*24,y-26+s*9+Math.sin(now/170+i*1.7)*4,now)})}
 function vlVe(g,sc,X,now){for(const b of sc.sim.vlHon||[]){const q=1-Math.max(0,b.t);b.ds.slice(0,8).forEach((r,i)=>vlMa(g,r,X(b.tu)+(X(b.a)-X(b.tu))*q+i*5,b.tu.y+(b.a.y-b.tu.y)*q-28-Math.sin(q*3.14)*24,now))}}
+// thẻ thông tin: phần hồn ma cộng thêm, chữ xanh lá kèm icon hồn
+function vlThe(u){
+  const n=[0,0,0,0,0];for(const r of u?.hon||[])n[r%10]+=(r/10|0)+1;
+  const ic='<i style="display:inline-block;width:12px;height:12px;background:url(assets/units/sheet4/hon.png) 0 -48px/48px 60px"></i>';
+  const x=(c,v)=>c?` <em style="color:#5fe35f;font-style:normal">+${v}${ic}</em>`:'';
+  return{mau:x(n[3],Math.round((u?.max0||0)*.08*n[3])),cong:x(n[0],Math.round((u?.atk0||0)*.1*n[0])),toc:x(n[1],n[1]&&(1/u.as-1/(u.as*1.1**n[1])).toFixed(2)),giap:x(n[3],8*n[3]),
+    them:(n[2]?`<p>Hút máu${x(1,n[2]*6+'%')}</p>`:'')+(n[4]?`<p>Hồi mana/giây${x(1,6*n[4])}</p>`:'')};
+}

@@ -705,7 +705,7 @@ function frameOf(u,now,run){
 function drawUnit(g,u,x,y,now,label,fit){ // x,y = chân lính; fit: cỡ cố định cho ô hàng chờ
   const z=fit?.68:co(u);
   if(vlVeRieng(g,u,x,y,now))return;
-  ring(g,x,y,u.t,fit?14:VONG);sprite(g,u.k,idle(u,now),x,y,z);vlVeHon(g,u,x,y,now);
+  ring(g,x,y,u.t,fit?14:VONG);vlVeHon(g,u,x,y,now,1);sprite(g,u.k,idle(u,now),x,y,z);vlVeHon(g,u,x,y,now);
   pstars(g,soSao(u),x,y-cao(u.k)*z-2,RARE[u.t][1]);
   (u.it||[]).forEach((i,j)=>itemIcon(g,i,x+12,y-32*z+j*10,12));
   if(label){const n=U[u.k].n;g.font='8px sans-serif';g.lineWidth=2.5;g.strokeStyle='#000';g.strokeText(n,x,y+9);g.fillStyle='#fff';g.fillText(n,x,y+9)}
@@ -1174,7 +1174,7 @@ function unitCard(u,live,keep){
   const slots=[0,1,2].map(n=>it[n]===undefined?'<i></i>':`<i data-s="${n}" class="${n===cardSlot?'sel':''}"><img src="assets/items/${ITEM[it[n]][0]}.png" alt="${ITEM[it[n]][1]}"></i>`).join('');
   openCard(`<header><canvas class="chan" width="120" height="140" role="img" aria-label="${d.n} ${soSao(u)} sao"></canvas><div class="ten"><h3 style="color:${RARE[u.t][1]}">${d.n}</h3><small>${RARE[u.t][0]} · ${RN[d.v]}</small></div><div class="cot"><div class="do">${slots}</div><small>Đề xuất</small><div class="do">${(DE_XUAT[d.f]?.do3||[]).map(i=>`<i class="xem" data-dx="${i}">${icon(i)}</i>`).join('')}</div><small>${DE_XUAT[d.f]?.ten||''}</small></div></header>
     ${sel===undefined?`${s.cards?.length?`<p class="on">Thẻ: ${s.cards.join(', ')}</p>`:''}    <div class="tags">${traitsOf(u.k).map(t=>`<span>${badge(t,(live?live.T:tiers(f))[t.k]||0)}${t.n}</span>`).join('')}</div>
-    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b></span><span>Công <b>${Math.round(s.atk)}</b></span><span>Tốc <b>${(1/s.as).toFixed(2)}</b></span><span>Giáp <b>${Math.round(s.arm)}</b></span><span>K.phép <b>${Math.round(s.mr)}</b></span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span><span>Chí mạng <b>${pt(s.crit)}</b></span><span>ST c.mạng <b>${pt(ST_CHI)}</b></span><span>Hút máu <b>${pt(s.ls)}</b></span><span>Hồi/giây <b>${pt(s.regen)}</b></span><span>Phản đòn <b>${pt(s.thorns)}</b></span><span>Khiên đầu <b>${pt(s.ward)}</b></span></div>
+    <div class="st"><span>Máu <b>${live?Math.max(0,Math.ceil(s.hp)):Math.round(s.max)}</b>${vlThe(live).mau}</span><span>Công <b>${Math.round(s.atk)}</b>${vlThe(live).cong}</span><span>Tốc <b>${(1/s.as).toFixed(2)}</b>${vlThe(live).toc}</span><span>Giáp <b>${Math.round(s.arm)}</b>${vlThe(live).giap}</span><span>K.phép <b>${Math.round(s.mr)}</b>${vlThe(live).giap}</span><span>Tầm <b>${s.range>50?'Xa':'Gần'}</b></span><span>Chí mạng <b>${pt(s.crit)}</b></span><span>ST c.mạng <b>${pt(ST_CHI)}</b></span><span>Hút máu <b>${pt(s.ls)}</b></span><span>Hồi/giây <b>${pt(s.regen)}</b></span><span>Phản đòn <b>${pt(s.thorns)}</b></span><span>Khiên đầu <b>${pt(s.ward)}</b></span></div>${vlThe(live).them}
     ${s.maxMana?`<div class="mana"><i style="width:${s.mana/s.maxMana*100}%"></i><b>Mana ${Math.floor(s.mana)}/${s.maxMana} · +${10+(s.mp||0)}/đòn</b></div>`:''}
     ${chuLoai(d.f)}
     <p><b>${SKILL[d.f].passive?'Bị động':'Chủ động'} · ${SKILL[d.f].n}:</b> ${SKILL[d.f].d(s)}</p>${CHIEU3[d.f]?`<p><b>★★★ ${CHIEU3[d.f].n}:</b> ${CHIEU3[d.f].d(s)}</p>`:''}`:itemInfo(sel)+(can?'<button id="un">Tháo</button>':'')}`,x,242);
