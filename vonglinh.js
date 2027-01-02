@@ -102,7 +102,7 @@ function vlTuVuong(s){
   add_fx('text',1500,{x:chua.x,y:chua.y-60,c:'#7dfcff',s:'TỬ VƯƠNG!'});
 }
 /* luật chung cả tộc: hiện như một biểu tượng để người chơi biết (mốc 1, lính Vong linh nào cũng có) */
-TRAITS.push({k:'amhon',n:'Âm hồn bất tán',need:[1],u:VL.map(x=>x[0]),
+TRAITS.push({k:'amhon',vl:1,n:'Âm hồn bất tán',need:[1],u:VL.map(x=>x[0]),
   buff:'Đồng minh gục thì hóa hồn ma bám đồng minh gần nhất; kẻ giữ hồn gục thì cả chùm bay tiếp',
   d:['Mỗi hồn cộng theo vai kẻ đã gục. Cận: +10% công. Xa: +10% tốc đánh. Sát thủ: +6% hút máu. Đỡ đòn: +8% máu, +8 giáp và kháng phép. Hỗ trợ: +6 mana mỗi giây (không có mana thì hồi máu).']});
 /* 8 tộc nhỏ + tộc riêng của Kỵ sĩ */
@@ -115,7 +115,7 @@ TRAITS.push({k:'amhon',n:'Âm hồn bất tán',need:[1],u:VL.map(x=>x[0]),
 ['honchien','Hồn chiến',[2,3],'nemso badong thaymo hacvothuong nuchua',['Đòn thứ 4: mỗi hồn đánh ké 20% công','Đánh ké 30%']],
 ['tuvuong','Tử vương',[1],'nuchua',['1 lần mỗi trận, khi 3 quân gục: mọi hồn cho buff gấp đôi 5 giây']],
 ['dauliaxac','Đầu lìa xác',[1],'khongdau',['Lần đầu gục, đầu lăn về sau. Đầu sống 5 giây thì thân đứng dậy 60% máu']]
-].forEach(([k,n,need,u,d])=>TRAITS.push({k,n,buff:n,need,u:u.split(' '),d}));
+].forEach(([k,n,need,u,d])=>TRAITS.push({k,n,vl:1,buff:n,need,u:u.split(' '),d}));
 /* vẽ: hồn bám quanh quân, hồn đang bay, đầu lâu, bia mộ */
 const vlAnh=n=>{if(typeof Image==='undefined')return null;const i=new Image();i.src='assets/units/sheet4/'+n+'.png';return i};
 const VL_HON=vlAnh('hon'),VL_DAU=vlAnh('dau'),VL_BIA=vlAnh('gacmo_vfx');
